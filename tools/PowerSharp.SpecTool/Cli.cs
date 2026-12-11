@@ -20,7 +20,9 @@ internal static class Cli
 
         Commands:
           spec validate               Check requirement rows in docs/spec (ID pattern, area code, uniqueness,
-                                      five columns, priority, milestone, verify letters, RFC 2119 keyword).
+                                      five columns, priority, milestone, verify letters, RFC 2119 keyword) and
+                                      that every ECMA-, ISO, ISO/IEC, ISO/CIE and [MS- citation in docs/spec
+                                      (chapters and ADRs) matches a key of docs/standards/README.md.
           backlog validate [files]    Check the epic files in docs/backlog (format, fields, IDs, dependencies,
                                       citations, overrides, cycles, readiness deadlocks, milestone inversions).
                                       With files, only findings in those files are reported.
@@ -140,6 +142,7 @@ internal static class Cli
     private static int SpecValidate(RepositoryLayout layout, TextWriter output)
     {
         SpecDocument spec = SpecParser.Load(layout);
+        Citations.Check(layout, spec.Diagnostics);
         int errors = Report(spec.Diagnostics.Sorted(), output);
         output.WriteLine(FormattableString.Invariant(
             $"spec validate: {spec.Chapters.Count} chapters, {spec.RequirementRowCount} requirement rows, {errors} errors."));
