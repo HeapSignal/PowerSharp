@@ -420,7 +420,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.06.03 — Worker isolation and watchdog
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T36.06.02
 - Spec: FR-TST-217
@@ -430,7 +430,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.06.04 — Byte and ZIP mutators
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T36.06.02, T36.21.01
 - Spec: FR-TST-212
@@ -440,7 +440,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.06.05 — XML mutator
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T36.06.02
 - Spec: FR-TST-212
@@ -450,7 +450,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.06.06 — CFB, record, image and font mutators
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: L
 - Depends on: T36.06.02, T36.21.03
 - Spec: FR-TST-212
