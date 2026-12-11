@@ -48,6 +48,7 @@ public sealed partial class Presentation
     private NotesMaster? _notesMaster;
     private HandoutMaster? _handoutMaster;
     private MacroProject? _vbaProject;
+    private VbaProjectReader? _vbaProjectReader;
     private DeckSize _slideSize = DeckSize.Default;
     private Size2D _notesSize = s_defaultNotesSize;
     private int _firstSlideNumber = DefaultFirstSlideNumber;
@@ -188,13 +189,38 @@ public sealed partial class Presentation
     /// project on a presentation that has none.
     /// </summary>
     /// <remarks>
-    /// The lazy parse of a loaded project (FR-VBA-004, NFR-VBA-003) follows with the VBA reader of E33 S33.01. The VBA
+    /// A loaded project is opened lazily (FR-VBA-004, NFR-VBA-003): the first read of this property opens its compound file
+    /// and maps its entries (<see cref="VbaProjectReader"/>), which can fail with <c>CorruptDocumentException</c> when the
+    /// bytes are damaged; loading the presentation does not touch the bytes. The VBA
     /// project does not yet derive from the model node base type, so assigning it does not change <see cref="Version"/>.
     /// </remarks>
     public MacroProject? MacroProject
     {
-        get => _vbaProject;
-        set => _vbaProject = value;
+        get => _vbaProjectReader is { } reader ? reader.GetProject() : _vbaProject;
+        set
+        {
+            _vbaProject = value;
+            DropVbaProjectReader();
+        }
+    }
+
+    /// <summary>
+    /// Attaches the reader that holds the bytes of the loaded VBA project; the project is opened when
+    /// <see cref="MacroProject"/> is first read. The format readers call it instead of assigning the property.
+    /// </summary>
+    /// <param name="reader">The reader. The presentation owns it and disposes it with the presentation.</param>
+    internal void AttachVbaProjectReader(VbaProjectReader reader)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        _vbaProject = null;
+        DropVbaProjectReader();
+        _vbaProjectReader = reader;
+    }
+
+    private void DropVbaProjectReader()
+    {
+        _vbaProjectReader?.Dispose();
+        _vbaProjectReader = null;
     }
 
     /// <summary>
@@ -204,19 +230,19 @@ public sealed partial class Presentation
     /// <returns>The existing project, or the newly created project, which is now <see cref="MacroProject"/>.</returns>
     public MacroProject EnsureVbaProject()
     {
-        return _vbaProject ??= new MacroProject();
+        return MacroProject ??= new MacroProject();
     }
 
     /// <summary>Removes the VBA project from the model; the same as assigning <see langword="null"/> to <see cref="MacroProject"/> (FR-VBA-103).</summary>
     /// <returns><see langword="true"/> when a project was removed; <see langword="false"/> when there was none.</returns>
     public bool RemoveVbaProject()
     {
-        if (_vbaProject is null)
+        if (MacroProject is null)
         {
             return false;
         }
 
-        _vbaProject = null;
+        MacroProject = null;
         return true;
     }
 
