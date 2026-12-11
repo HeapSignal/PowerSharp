@@ -1174,6 +1174,11 @@ PowerSharp.Shapes.AlternateContentInfo.Block.get -> PowerSharp.PreservedPayload!
 PowerSharp.Shapes.AlternateContentInfo.FallbackKind.get -> PowerSharp.Shapes.ShapeKind?
 PowerSharp.Shapes.AlternateContentInfo.IsFallbackSelected.get -> bool
 PowerSharp.Shapes.AlternateContentInfo.RequiredNamespaces.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedNamespace>!
+PowerSharp.Shapes.VectorShape
+PowerSharp.Shapes.VectorShape.IsTextBox.get -> bool
+PowerSharp.Shapes.VectorShape.IsTextBox.set -> void
+PowerSharp.Shapes.VectorShape.FillsLikeBackground.get -> bool
+PowerSharp.Shapes.VectorShape.FillsLikeBackground.set -> void
 PowerSharp.Shapes.GrayscaleMode
 PowerSharp.Shapes.GrayscaleMode.Automatic = 1 -> PowerSharp.Shapes.GrayscaleMode
 PowerSharp.Shapes.GrayscaleMode.Black = 8 -> PowerSharp.Shapes.GrayscaleMode
@@ -1187,6 +1192,17 @@ PowerSharp.Shapes.GrayscaleMode.InverseGray = 4 -> PowerSharp.Shapes.GrayscaleMo
 PowerSharp.Shapes.GrayscaleMode.LightGray = 3 -> PowerSharp.Shapes.GrayscaleMode
 PowerSharp.Shapes.GrayscaleMode.Unknown = 11 -> PowerSharp.Shapes.GrayscaleMode
 PowerSharp.Shapes.GrayscaleMode.White = 9 -> PowerSharp.Shapes.GrayscaleMode
+PowerSharp.Shapes.ConnectionEnd
+PowerSharp.Shapes.ConnectionEnd.ConnectionEnd() -> void
+PowerSharp.Shapes.ConnectionEnd.ConnectionEnd(uint shapeId, int siteIndex) -> void
+PowerSharp.Shapes.ConnectionEnd.Equals(PowerSharp.Shapes.ConnectionEnd other) -> bool
+PowerSharp.Shapes.ConnectionEnd.ShapeId.get -> uint
+PowerSharp.Shapes.ConnectionEnd.SiteIndex.get -> int
+PowerSharp.Shapes.Connector
+PowerSharp.Shapes.Connector.End.get -> PowerSharp.Shapes.ConnectionEnd?
+PowerSharp.Shapes.Connector.End.set -> void
+PowerSharp.Shapes.Connector.Start.get -> PowerSharp.Shapes.ConnectionEnd?
+PowerSharp.Shapes.Connector.Start.set -> void
 PowerSharp.Shapes.ContentPart
 PowerSharp.Shapes.ContentPart.Target.get -> PowerSharp.Shapes.PartReference!
 PowerSharp.Shapes.GraphicShape
@@ -1209,9 +1225,13 @@ PowerSharp.Shapes.Shape.GrayscaleMode.set -> void
 PowerSharp.Shapes.Shape.BlackWhiteModeToken.get -> string?
 PowerSharp.Shapes.Shape.ClickAction.get -> PowerSharp.Hyperlink?
 PowerSharp.Shapes.Shape.ClickAction.set -> void
+PowerSharp.Shapes.Shape.CreationId.get -> System.Guid?
+PowerSharp.Shapes.Shape.GetAccessibleName() -> string!
 PowerSharp.Shapes.Shape.HoverAction.get -> PowerSharp.Hyperlink?
 PowerSharp.Shapes.Shape.HoverAction.set -> void
 PowerSharp.Shapes.Shape.Id.get -> uint
+PowerSharp.Shapes.Shape.IsDecorative.get -> bool
+PowerSharp.Shapes.Shape.IsDecorative.set -> void
 PowerSharp.Shapes.Shape.IsHidden.get -> bool
 PowerSharp.Shapes.Shape.IsHidden.set -> void
 PowerSharp.Shapes.Shape.IsPhoto.get -> bool
@@ -1868,6 +1888,9 @@ override PowerSharp.SaveOptions.Equals(object? obj) -> bool
 override PowerSharp.SaveOptions.GetHashCode() -> int
 override PowerSharp.SaveOptions.ToString() -> string!
 override PowerSharp.SaveOptions.Validate() -> void
+override PowerSharp.Shapes.VectorShape.Kind.get -> PowerSharp.Shapes.ShapeKind
+override PowerSharp.Shapes.ConnectionEnd.GetHashCode() -> int
+override PowerSharp.Shapes.Connector.Kind.get -> PowerSharp.Shapes.ShapeKind
 override PowerSharp.Shapes.ShapeGroup.Kind.get -> PowerSharp.Shapes.ShapeKind
 override PowerSharp.Shapes.PartReference.ToString() -> string!
 override PowerSharp.Shapes.UnknownContentPart.Kind.get -> PowerSharp.Shapes.ShapeKind
@@ -2082,6 +2105,8 @@ static PowerSharp.RichText.UnderlineLine.operator !=(PowerSharp.RichText.Underli
 static PowerSharp.RichText.UnderlineLine.operator ==(PowerSharp.RichText.UnderlineLine? left, PowerSharp.RichText.UnderlineLine? right) -> bool
 static PowerSharp.SaveOptions.operator !=(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
 static PowerSharp.SaveOptions.operator ==(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
+static PowerSharp.Shapes.ConnectionEnd.operator !=(PowerSharp.Shapes.ConnectionEnd left, PowerSharp.Shapes.ConnectionEnd right) -> bool
+static PowerSharp.Shapes.ConnectionEnd.operator ==(PowerSharp.Shapes.ConnectionEnd left, PowerSharp.Shapes.ConnectionEnd right) -> bool
 static PowerSharp.SlideShowRange.All.get -> PowerSharp.SlideShowRange
 static PowerSharp.SlideShowRange.FromCustomShow(PowerSharp.CustomShow! show) -> PowerSharp.SlideShowRange
 static PowerSharp.SlideShowRange.FromSlides(int start, int end) -> PowerSharp.SlideShowRange
@@ -2168,6 +2193,8 @@ virtual PowerSharp.Vba.MacroModule.DocumentModuleCookie.get -> int?
 ~override PowerSharp.RichText.TabStop.ToString() -> string
 ~override PowerSharp.RichText.TextSpacing.Equals(object obj) -> bool
 ~override PowerSharp.RichText.TextSpacing.ToString() -> string
+~override PowerSharp.Shapes.ConnectionEnd.Equals(object obj) -> bool
+~override PowerSharp.Shapes.ConnectionEnd.ToString() -> string
 ~override PowerSharp.SlideShowRange.Equals(object obj) -> bool
 ~override PowerSharp.SlideShowRange.ToString() -> string
 ~override PowerSharp.DeckSize.Equals(object obj) -> bool
