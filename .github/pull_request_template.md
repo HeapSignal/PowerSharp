@@ -1,0 +1,31 @@
+## Backlog tasks
+
+<!-- Task IDs from docs/backlog, for example T04.02.01. One PR should normally close one task. -->
+
+- Tasks:
+
+## Requirements
+
+<!-- Requirement IDs cited by the tasks, for example FR-TXT-042 or NFR-TST-009. Find them in the chapter tables under docs/spec. -->
+
+- Requirements:
+
+## Summary
+
+<!-- What changed and why, in a few sentences. -->
+
+## Test evidence
+
+<!-- Commands run and their results, for example `dotnet test PowerSharp.slnx`, plus links to CI runs or golden files. -->
+
+- [ ] `dotnet build PowerSharp.slnx -c Release` passes
+- [ ] `dotnet test PowerSharp.slnx` passes
+- [ ] Tests named in the task's "Tests" field exist and pass
+
+Evidence:
+
+## Checklist
+
+- [ ] The task's Definition of Done in docs/backlog/README.md holds
+- [ ] Operations, `DeckView` fields and lint rules exist for any feature (AGENTS.md rule 4)
+- [ ] `powersharp-spec backlog validate` and `backlog status` run clean
