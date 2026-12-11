@@ -8,7 +8,7 @@ PowerSharp is an AI-first, MIT-licensed .NET 10 library for creating, reading, e
 |---|---|
 | Spec | 42 chapters (00–41), 8,857 requirement rows, 10 ADRs |
 | Backlog | 42 epics, 915 stories, 4,779 tasks (about 7,000 task-days by estimate) |
-| Decisions | 149 entries in `docs/decisions.md`; pending ones state the default the spec assumes |
+| Decisions | 150 entries in `docs/decisions.md`; pending ones state the default the spec assumes |
 
 When the docs were handed over, every requirement row, every backlog field and dependency passed the rules of [docs/backlog/README.md](docs/backlog/README.md) and [docs/spec/README.md](docs/spec/README.md). There were no cycles, readiness deadlocks or milestone inversions, so keep it that way.
 
