@@ -45,6 +45,30 @@ PowerSharp.CommenterList.Clear() -> void
 PowerSharp.CommenterList.FindByName(string! name) -> PowerSharp.Commenter?
 PowerSharp.CommenterList.FindByIdentity(string! name, string! initials) -> PowerSharp.Commenter?
 PowerSharp.CommenterList.Remove(PowerSharp.Commenter! author) -> bool
+PowerSharp.CommonSlideViewSettings
+PowerSharp.CommonSlideViewSettings.CommonSlideViewSettings() -> void
+PowerSharp.CommonSlideViewSettings.EffectiveShowGuides.get -> bool
+PowerSharp.CommonSlideViewSettings.EffectiveSnapToGrid.get -> bool
+PowerSharp.CommonSlideViewSettings.EffectiveSnapToObjects.get -> bool
+PowerSharp.CommonSlideViewSettings.ShowGuides.get -> bool?
+PowerSharp.CommonSlideViewSettings.ShowGuides.set -> void
+PowerSharp.CommonSlideViewSettings.SnapToGrid.get -> bool?
+PowerSharp.CommonSlideViewSettings.SnapToGrid.set -> void
+PowerSharp.CommonSlideViewSettings.SnapToObjects.get -> bool?
+PowerSharp.CommonSlideViewSettings.SnapToObjects.set -> void
+PowerSharp.CommonViewSettings
+PowerSharp.CommonViewSettings.EffectiveOrigin.get -> PowerSharp.Primitives.Geometry.Point2D
+PowerSharp.CommonViewSettings.EffectiveScaleX.get -> PowerSharp.Primitives.Rational
+PowerSharp.CommonViewSettings.EffectiveScaleY.get -> PowerSharp.Primitives.Rational
+PowerSharp.CommonViewSettings.EffectiveVariableScale.get -> bool
+PowerSharp.CommonViewSettings.Origin.get -> PowerSharp.Primitives.Geometry.Point2D?
+PowerSharp.CommonViewSettings.Origin.set -> void
+PowerSharp.CommonViewSettings.ScaleX.get -> PowerSharp.Primitives.Rational?
+PowerSharp.CommonViewSettings.ScaleX.set -> void
+PowerSharp.CommonViewSettings.ScaleY.get -> PowerSharp.Primitives.Rational?
+PowerSharp.CommonViewSettings.ScaleY.set -> void
+PowerSharp.CommonViewSettings.VariableScale.get -> bool?
+PowerSharp.CommonViewSettings.VariableScale.set -> void
 PowerSharp.CreateOptions
 PowerSharp.CreateOptions.CreateOptions() -> void
 PowerSharp.CreateOptions.Equals(PowerSharp.CreateOptions? other) -> bool
@@ -248,6 +272,14 @@ PowerSharp.HyperlinkSound.Name.get -> string!
 PowerSharp.InspectOptions
 PowerSharp.InspectOptions.Equals(PowerSharp.InspectOptions? other) -> bool
 PowerSharp.InspectOptions.InspectOptions() -> void
+PowerSharp.KinsokuSettings
+PowerSharp.KinsokuSettings.InvalidLineEndChars.get -> string!
+PowerSharp.KinsokuSettings.InvalidLineEndChars.set -> void
+PowerSharp.KinsokuSettings.InvalidLineStartChars.get -> string!
+PowerSharp.KinsokuSettings.InvalidLineStartChars.set -> void
+PowerSharp.KinsokuSettings.KinsokuSettings() -> void
+PowerSharp.KinsokuSettings.Language.get -> string?
+PowerSharp.KinsokuSettings.Language.set -> void
 PowerSharp.LayoutList
 PowerSharp.LoadOptions
 PowerSharp.LoadOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
@@ -278,12 +310,51 @@ PowerSharp.ModelNode.HasPreserved.get -> bool
 PowerSharp.ModelNode.Parent.get -> PowerSharp.ModelNode?
 PowerSharp.ModelNode.Presentation.get -> PowerSharp.Presentation?
 PowerSharp.ModelNode.Preserved.get -> PowerSharp.PreservedContent!
+PowerSharp.NormalViewSettings
+PowerSharp.NormalViewSettings.EffectiveHorizontalBarState.get -> PowerSharp.SplitterBarState
+PowerSharp.NormalViewSettings.EffectivePreferSingleView.get -> bool
+PowerSharp.NormalViewSettings.EffectiveShowOutlineIcons.get -> bool
+PowerSharp.NormalViewSettings.EffectiveSnapVerticalSplitter.get -> bool
+PowerSharp.NormalViewSettings.EffectiveVerticalBarState.get -> PowerSharp.SplitterBarState
+PowerSharp.NormalViewSettings.HorizontalBarState.get -> PowerSharp.SplitterBarState?
+PowerSharp.NormalViewSettings.HorizontalBarState.set -> void
+PowerSharp.NormalViewSettings.NormalViewSettings() -> void
+PowerSharp.NormalViewSettings.UsesOnePane.get -> bool?
+PowerSharp.NormalViewSettings.UsesOnePane.set -> void
+PowerSharp.NormalViewSettings.RestoredLeft.get -> PowerSharp.RestoredRegion?
+PowerSharp.NormalViewSettings.RestoredLeft.set -> void
+PowerSharp.NormalViewSettings.RestoredTop.get -> PowerSharp.RestoredRegion?
+PowerSharp.NormalViewSettings.RestoredTop.set -> void
+PowerSharp.NormalViewSettings.ShowsOutlineIcons.get -> bool?
+PowerSharp.NormalViewSettings.ShowsOutlineIcons.set -> void
+PowerSharp.NormalViewSettings.SnapsVerticalDivider.get -> bool?
+PowerSharp.NormalViewSettings.SnapsVerticalDivider.set -> void
+PowerSharp.NormalViewSettings.VerticalBarState.get -> PowerSharp.SplitterBarState?
+PowerSharp.NormalViewSettings.VerticalBarState.set -> void
 PowerSharp.NotesMaster
 PowerSharp.NotesPage
 PowerSharp.NotesPage.ShowMasterPlaceholderAnimations.get -> bool
 PowerSharp.NotesPage.ShowMasterPlaceholderAnimations.set -> void
 PowerSharp.NotesPage.DrawsMasterShapes.get -> bool
 PowerSharp.NotesPage.DrawsMasterShapes.set -> void
+PowerSharp.NotesTextViewSettings
+PowerSharp.NotesTextViewSettings.NotesTextViewSettings() -> void
+PowerSharp.OutlineSlideEntry
+PowerSharp.OutlineSlideEntry.Collapsed.get -> bool
+PowerSharp.OutlineSlideEntry.Collapsed.init -> void
+PowerSharp.OutlineSlideEntry.Deconstruct(out PowerSharp.Slide! Slide, out bool Collapsed) -> void
+PowerSharp.OutlineSlideEntry.Equals(PowerSharp.OutlineSlideEntry other) -> bool
+PowerSharp.OutlineSlideEntry.OutlineSlideEntry() -> void
+PowerSharp.OutlineSlideEntry.OutlineSlideEntry(PowerSharp.Slide! Slide, bool Collapsed) -> void
+PowerSharp.OutlineSlideEntry.Slide.get -> PowerSharp.Slide!
+PowerSharp.OutlineSlideEntry.Slide.init -> void
+PowerSharp.OutlineViewSettings
+PowerSharp.OutlineViewSettings.Clear() -> void
+PowerSharp.OutlineViewSettings.Entries.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.OutlineSlideEntry>!
+PowerSharp.OutlineViewSettings.IsCollapsed(PowerSharp.Slide! slide) -> bool
+PowerSharp.OutlineViewSettings.OutlineViewSettings() -> void
+PowerSharp.OutlineViewSettings.Remove(PowerSharp.Slide! slide) -> bool
+PowerSharp.OutlineViewSettings.SetCollapsed(PowerSharp.Slide! slide, bool collapsed) -> void
 PowerSharp.PageKind
 PowerSharp.PageKind.HandoutMaster = 5 -> PowerSharp.PageKind
 PowerSharp.PageKind.Layout = 1 -> PowerSharp.PageKind
@@ -291,6 +362,36 @@ PowerSharp.PageKind.Master = 2 -> PowerSharp.PageKind
 PowerSharp.PageKind.NotesMaster = 4 -> PowerSharp.PageKind
 PowerSharp.PageKind.NotesPage = 3 -> PowerSharp.PageKind
 PowerSharp.PageKind.Slide = 0 -> PowerSharp.PageKind
+PowerSharp.PhotoAlbumFrameShape
+PowerSharp.PhotoAlbumFrameShape.FrameStyle1 = 0 -> PowerSharp.PhotoAlbumFrameShape
+PowerSharp.PhotoAlbumFrameShape.FrameStyle2 = 1 -> PowerSharp.PhotoAlbumFrameShape
+PowerSharp.PhotoAlbumFrameShape.FrameStyle3 = 2 -> PowerSharp.PhotoAlbumFrameShape
+PowerSharp.PhotoAlbumFrameShape.FrameStyle4 = 3 -> PowerSharp.PhotoAlbumFrameShape
+PowerSharp.PhotoAlbumFrameShape.FrameStyle5 = 4 -> PowerSharp.PhotoAlbumFrameShape
+PowerSharp.PhotoAlbumFrameShape.FrameStyle6 = 5 -> PowerSharp.PhotoAlbumFrameShape
+PowerSharp.PhotoAlbumFrameShape.FrameStyle7 = 6 -> PowerSharp.PhotoAlbumFrameShape
+PowerSharp.PhotoAlbumLayout
+PowerSharp.PhotoAlbumLayout.FitToSlide = 0 -> PowerSharp.PhotoAlbumLayout
+PowerSharp.PhotoAlbumLayout.FourPictures = 3 -> PowerSharp.PhotoAlbumLayout
+PowerSharp.PhotoAlbumLayout.FourPicturesWithTitle = 6 -> PowerSharp.PhotoAlbumLayout
+PowerSharp.PhotoAlbumLayout.OnePicture = 1 -> PowerSharp.PhotoAlbumLayout
+PowerSharp.PhotoAlbumLayout.OnePictureWithTitle = 4 -> PowerSharp.PhotoAlbumLayout
+PowerSharp.PhotoAlbumLayout.TwoPictures = 2 -> PowerSharp.PhotoAlbumLayout
+PowerSharp.PhotoAlbumLayout.TwoPicturesWithTitle = 5 -> PowerSharp.PhotoAlbumLayout
+PowerSharp.PhotoAlbumSettings
+PowerSharp.PhotoAlbumSettings.BlackAndWhite.get -> bool?
+PowerSharp.PhotoAlbumSettings.BlackAndWhite.set -> void
+PowerSharp.PhotoAlbumSettings.EffectiveBlackAndWhite.get -> bool
+PowerSharp.PhotoAlbumSettings.EffectiveFrameShape.get -> PowerSharp.PhotoAlbumFrameShape
+PowerSharp.PhotoAlbumSettings.EffectiveLayout.get -> PowerSharp.PhotoAlbumLayout
+PowerSharp.PhotoAlbumSettings.EffectiveShowCaptions.get -> bool
+PowerSharp.PhotoAlbumSettings.FrameShape.get -> PowerSharp.PhotoAlbumFrameShape?
+PowerSharp.PhotoAlbumSettings.FrameShape.set -> void
+PowerSharp.PhotoAlbumSettings.Layout.get -> PowerSharp.PhotoAlbumLayout?
+PowerSharp.PhotoAlbumSettings.Layout.set -> void
+PowerSharp.PhotoAlbumSettings.PhotoAlbumSettings() -> void
+PowerSharp.PhotoAlbumSettings.ShowCaptions.get -> bool?
+PowerSharp.PhotoAlbumSettings.ShowCaptions.set -> void
 PowerSharp.Pictures.IImageProcessingService
 PowerSharp.Presentation
 PowerSharp.Presentation.Commenters.get -> PowerSharp.CommenterList!
@@ -301,22 +402,29 @@ PowerSharp.Presentation.FindById(uint id) -> PowerSharp.SlideBase?
 PowerSharp.Presentation.FirstSlideNumber.get -> int
 PowerSharp.Presentation.FirstSlideNumber.set -> void
 PowerSharp.Presentation.HandoutMaster.get -> PowerSharp.HandoutMaster?
+PowerSharp.Presentation.Kinsoku.get -> PowerSharp.KinsokuSettings?
+PowerSharp.Presentation.Kinsoku.set -> void
 PowerSharp.Presentation.Layouts.get -> PowerSharp.PresentationLayouts!
 PowerSharp.Presentation.Masters.get -> PowerSharp.MasterList!
 PowerSharp.Presentation.NotesMaster.get -> PowerSharp.NotesMaster?
 PowerSharp.Presentation.NotesSize.get -> PowerSharp.Primitives.Geometry.Size2D
 PowerSharp.Presentation.NotesSize.set -> void
+PowerSharp.Presentation.PhotoAlbum.get -> PowerSharp.PhotoAlbumSettings?
+PowerSharp.Presentation.PhotoAlbum.set -> void
+PowerSharp.Presentation.Print.get -> PowerSharp.PrintSettings!
 PowerSharp.Presentation.RemoveVbaProject() -> bool
 PowerSharp.Presentation.Save(System.IO.Stream! stream, PowerSharp.DocumentFormat format, PowerSharp.SaveOptions? options = null) -> void
 PowerSharp.Presentation.Save(string! path, PowerSharp.SaveOptions? options = null) -> void
 PowerSharp.Presentation.SaveAsync(System.IO.Stream! stream, PowerSharp.DocumentFormat format, PowerSharp.SaveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
 PowerSharp.Presentation.Settings.get -> PowerSharp.PresentationSettings!
+PowerSharp.Presentation.SlideShow.get -> PowerSharp.ShowSettings!
 PowerSharp.Presentation.DeckSize.get -> PowerSharp.DeckSize
 PowerSharp.Presentation.Slides.get -> PowerSharp.SlideList!
 PowerSharp.Presentation.SourceFormat.get -> PowerSharp.DocumentFormat?
 PowerSharp.Presentation.MacroProject.get -> PowerSharp.Vba.MacroProject?
 PowerSharp.Presentation.MacroProject.set -> void
 PowerSharp.Presentation.Version.get -> long
+PowerSharp.Presentation.ViewSettings.get -> PowerSharp.ViewSettings!
 PowerSharp.PresentationFileInfo
 PowerSharp.PresentationFileInfo.Format.get -> PowerSharp.DocumentFormat
 PowerSharp.PresentationLayouts
@@ -434,6 +542,46 @@ PowerSharp.PreservedRelationshipReference.ValueLength.get -> int
 PowerSharp.PreservedRelationshipReference.ValueLength.init -> void
 PowerSharp.PreservedRelationshipReference.ValueStart.get -> int
 PowerSharp.PreservedRelationshipReference.ValueStart.init -> void
+PowerSharp.PrintColorMode
+PowerSharp.PrintColorMode.BlackAndWhite = 0 -> PowerSharp.PrintColorMode
+PowerSharp.PrintColorMode.Color = 2 -> PowerSharp.PrintColorMode
+PowerSharp.PrintColorMode.Grayscale = 1 -> PowerSharp.PrintColorMode
+PowerSharp.PrintSettings
+PowerSharp.PrintSettings.ColorMode.get -> PowerSharp.PrintColorMode?
+PowerSharp.PrintSettings.ColorMode.set -> void
+PowerSharp.PrintSettings.EffectiveColorMode.get -> PowerSharp.PrintColorMode
+PowerSharp.PrintSettings.EffectiveFrameSlides.get -> bool
+PowerSharp.PrintSettings.EffectivePrintHiddenSlides.get -> bool
+PowerSharp.PrintSettings.EffectiveScaleToFitPaper.get -> bool
+PowerSharp.PrintSettings.EffectiveWhat.get -> PowerSharp.PrintWhat
+PowerSharp.PrintSettings.FrameSlides.get -> bool?
+PowerSharp.PrintSettings.FrameSlides.set -> void
+PowerSharp.PrintSettings.PrintHiddenSlides.get -> bool?
+PowerSharp.PrintSettings.PrintHiddenSlides.set -> void
+PowerSharp.PrintSettings.ScaleToFitPaper.get -> bool?
+PowerSharp.PrintSettings.ScaleToFitPaper.set -> void
+PowerSharp.PrintSettings.What.get -> PowerSharp.PrintWhat?
+PowerSharp.PrintSettings.What.set -> void
+PowerSharp.PrintWhat
+PowerSharp.PrintWhat.Handouts1 = 1 -> PowerSharp.PrintWhat
+PowerSharp.PrintWhat.Handouts2 = 2 -> PowerSharp.PrintWhat
+PowerSharp.PrintWhat.Handouts3 = 3 -> PowerSharp.PrintWhat
+PowerSharp.PrintWhat.Handouts4 = 4 -> PowerSharp.PrintWhat
+PowerSharp.PrintWhat.Handouts6 = 5 -> PowerSharp.PrintWhat
+PowerSharp.PrintWhat.Handouts9 = 6 -> PowerSharp.PrintWhat
+PowerSharp.PrintWhat.Notes = 7 -> PowerSharp.PrintWhat
+PowerSharp.PrintWhat.Outline = 8 -> PowerSharp.PrintWhat
+PowerSharp.PrintWhat.Slides = 0 -> PowerSharp.PrintWhat
+PowerSharp.RestoredRegion
+PowerSharp.RestoredRegion.AutoAdjust.get -> bool?
+PowerSharp.RestoredRegion.AutoAdjust.init -> void
+PowerSharp.RestoredRegion.Deconstruct(out PowerSharp.Primitives.Ratio Size, out bool? AutoAdjust) -> void
+PowerSharp.RestoredRegion.EffectiveAutoAdjust.get -> bool
+PowerSharp.RestoredRegion.Equals(PowerSharp.RestoredRegion other) -> bool
+PowerSharp.RestoredRegion.RestoredRegion() -> void
+PowerSharp.RestoredRegion.RestoredRegion(PowerSharp.Primitives.Ratio Size, bool? AutoAdjust = null) -> void
+PowerSharp.RestoredRegion.Size.get -> PowerSharp.Primitives.Ratio
+PowerSharp.RestoredRegion.Size.init -> void
 PowerSharp.SaveOptions
 PowerSharp.SaveOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
 PowerSharp.SaveOptions.Diagnostics.init -> void
@@ -558,6 +706,49 @@ PowerSharp.SlideMaster.Preserve.set -> void
 PowerSharp.PageOrientation
 PowerSharp.PageOrientation.Landscape = 0 -> PowerSharp.PageOrientation
 PowerSharp.PageOrientation.Portrait = 1 -> PowerSharp.PageOrientation
+PowerSharp.SlideShowMode
+PowerSharp.SlideShowMode.Browsed = 1 -> PowerSharp.SlideShowMode
+PowerSharp.SlideShowMode.Kiosk = 2 -> PowerSharp.SlideShowMode
+PowerSharp.SlideShowMode.Presenter = 0 -> PowerSharp.SlideShowMode
+PowerSharp.SlideShowRange
+PowerSharp.SlideShowRange.End.get -> int
+PowerSharp.SlideShowRange.Equals(PowerSharp.SlideShowRange other) -> bool
+PowerSharp.SlideShowRange.Kind.get -> PowerSharp.SlideShowRangeKind
+PowerSharp.SlideShowRange.SlideShowRange() -> void
+PowerSharp.SlideShowRange.Start.get -> int
+PowerSharp.SlideShowRangeKind
+PowerSharp.SlideShowRangeKind.All = 0 -> PowerSharp.SlideShowRangeKind
+PowerSharp.SlideShowRangeKind.Slides = 1 -> PowerSharp.SlideShowRangeKind
+PowerSharp.ShowSettings
+PowerSharp.ShowSettings.EffectiveKioskRestart.get -> System.TimeSpan
+PowerSharp.ShowSettings.EffectiveLoop.get -> bool
+PowerSharp.ShowSettings.EffectiveShowAnimation.get -> bool
+PowerSharp.ShowSettings.EffectiveShowMediaControls.get -> bool
+PowerSharp.ShowSettings.EffectiveShowNarration.get -> bool
+PowerSharp.ShowSettings.EffectiveShowScrollbar.get -> bool
+PowerSharp.ShowSettings.EffectiveUseTimings.get -> bool
+PowerSharp.ShowSettings.KioskRestart.get -> System.TimeSpan?
+PowerSharp.ShowSettings.KioskRestart.set -> void
+PowerSharp.ShowSettings.LaserColor.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.ShowSettings.LaserColor.set -> void
+PowerSharp.ShowSettings.Loop.get -> bool?
+PowerSharp.ShowSettings.Loop.set -> void
+PowerSharp.ShowSettings.Mode.get -> PowerSharp.SlideShowMode
+PowerSharp.ShowSettings.Mode.set -> void
+PowerSharp.ShowSettings.PenColor.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.ShowSettings.PenColor.set -> void
+PowerSharp.ShowSettings.Range.get -> PowerSharp.SlideShowRange
+PowerSharp.ShowSettings.Range.set -> void
+PowerSharp.ShowSettings.ShowAnimation.get -> bool?
+PowerSharp.ShowSettings.ShowAnimation.set -> void
+PowerSharp.ShowSettings.ShowMediaControls.get -> bool?
+PowerSharp.ShowSettings.ShowMediaControls.set -> void
+PowerSharp.ShowSettings.ShowNarration.get -> bool?
+PowerSharp.ShowSettings.ShowNarration.set -> void
+PowerSharp.ShowSettings.ShowScrollbar.get -> bool?
+PowerSharp.ShowSettings.ShowScrollbar.set -> void
+PowerSharp.ShowSettings.UseTimings.get -> bool?
+PowerSharp.ShowSettings.UseTimings.set -> void
 PowerSharp.DeckSize
 PowerSharp.DeckSize.Deconstruct(out PowerSharp.Primitives.Length Width, out PowerSharp.Primitives.Length Height, out PowerSharp.SlideSizePreset Preset) -> void
 PowerSharp.DeckSize.Equals(PowerSharp.DeckSize other) -> bool
@@ -589,6 +780,11 @@ PowerSharp.SlideSizePreset.Screen4x3 = 1 -> PowerSharp.SlideSizePreset
 PowerSharp.SlideSizePreset.Slide35mm = 4 -> PowerSharp.SlideSizePreset
 PowerSharp.SlideSizePreset.Widescreen = 16 -> PowerSharp.SlideSizePreset
 PowerSharp.SmartArt.ISmartArtLayoutService
+PowerSharp.SorterViewSettings
+PowerSharp.SorterViewSettings.EffectiveShowFormatting.get -> bool
+PowerSharp.SorterViewSettings.ShowFormatting.get -> bool?
+PowerSharp.SorterViewSettings.ShowFormatting.set -> void
+PowerSharp.SorterViewSettings.SorterViewSettings() -> void
 PowerSharp.SourceLevel
 PowerSharp.SourceLevel.BuiltInDefault = 9 -> PowerSharp.SourceLevel
 PowerSharp.SourceLevel.Declared = 0 -> PowerSharp.SourceLevel
@@ -600,6 +796,10 @@ PowerSharp.SourceLevel.Placeholder = 2 -> PowerSharp.SourceLevel
 PowerSharp.SourceLevel.PresentationDefault = 7 -> PowerSharp.SourceLevel
 PowerSharp.SourceLevel.ShapeStyle = 5 -> PowerSharp.SourceLevel
 PowerSharp.SourceLevel.Theme = 8 -> PowerSharp.SourceLevel
+PowerSharp.SplitterBarState
+PowerSharp.SplitterBarState.Maximized = 2 -> PowerSharp.SplitterBarState
+PowerSharp.SplitterBarState.Minimized = 0 -> PowerSharp.SplitterBarState
+PowerSharp.SplitterBarState.Restored = 1 -> PowerSharp.SplitterBarState
 PowerSharp.Spreadsheet.BuiltInNumberFormats
 PowerSharp.Spreadsheet.DateSerial
 PowerSharp.Spreadsheet.DateSystem
@@ -804,6 +1004,37 @@ PowerSharp.Vba.VbaWriteOptions.PreserveSignaturesWhenUnchanged.get -> bool
 PowerSharp.Vba.VbaWriteOptions.PreserveSignaturesWhenUnchanged.init -> void
 PowerSharp.Vba.VbaWriteOptions.Validate() -> void
 PowerSharp.Vba.VbaWriteOptions.VbaWriteOptions() -> void
+PowerSharp.ViewSettings
+PowerSharp.ViewSettings.EffectiveLastView.get -> PowerSharp.EditorView
+PowerSharp.ViewSettings.EffectiveShowComments.get -> bool
+PowerSharp.ViewSettings.GridSpacing.get -> PowerSharp.Primitives.Geometry.Size2D?
+PowerSharp.ViewSettings.GridSpacing.set -> void
+PowerSharp.ViewSettings.LastView.get -> PowerSharp.EditorView
+PowerSharp.ViewSettings.LastView.set -> void
+PowerSharp.ViewSettings.Normal.get -> PowerSharp.NormalViewSettings?
+PowerSharp.ViewSettings.Normal.set -> void
+PowerSharp.ViewSettings.Notes.get -> PowerSharp.CommonSlideViewSettings?
+PowerSharp.ViewSettings.Notes.set -> void
+PowerSharp.ViewSettings.NotesText.get -> PowerSharp.NotesTextViewSettings?
+PowerSharp.ViewSettings.NotesText.set -> void
+PowerSharp.ViewSettings.Outline.get -> PowerSharp.OutlineViewSettings?
+PowerSharp.ViewSettings.Outline.set -> void
+PowerSharp.ViewSettings.ShowComments.get -> bool?
+PowerSharp.ViewSettings.ShowComments.set -> void
+PowerSharp.ViewSettings.Slide.get -> PowerSharp.CommonSlideViewSettings?
+PowerSharp.ViewSettings.Slide.set -> void
+PowerSharp.ViewSettings.Sorter.get -> PowerSharp.SorterViewSettings?
+PowerSharp.ViewSettings.Sorter.set -> void
+PowerSharp.EditorView
+PowerSharp.EditorView.Handout = 4 -> PowerSharp.EditorView
+PowerSharp.EditorView.NotDefined = 0 -> PowerSharp.EditorView
+PowerSharp.EditorView.Notes = 3 -> PowerSharp.EditorView
+PowerSharp.EditorView.NotesMaster = 5 -> PowerSharp.EditorView
+PowerSharp.EditorView.Outline = 6 -> PowerSharp.EditorView
+PowerSharp.EditorView.Slide = 1 -> PowerSharp.EditorView
+PowerSharp.EditorView.SlideMaster = 2 -> PowerSharp.EditorView
+PowerSharp.EditorView.SlideSorter = 7 -> PowerSharp.EditorView
+PowerSharp.EditorView.SlideThumbnail = 8 -> PowerSharp.EditorView
 abstract PowerSharp.Shapes.Shape.Kind.get -> PowerSharp.Shapes.ShapeKind
 abstract PowerSharp.SlideBase.Kind.get -> PowerSharp.PageKind
 const PowerSharp.Animation.KeyTime.MaxUnits = 100000 -> int
@@ -864,11 +1095,13 @@ override PowerSharp.LoadOptions.ToString() -> string!
 override PowerSharp.LoadOptions.Validate() -> void
 override PowerSharp.NotesMaster.Kind.get -> PowerSharp.PageKind
 override PowerSharp.NotesPage.Kind.get -> PowerSharp.PageKind
+override PowerSharp.OutlineSlideEntry.GetHashCode() -> int
 override PowerSharp.PreservedAnchor.GetHashCode() -> int
 override PowerSharp.PreservedAnchor.ToString() -> string!
 override PowerSharp.PreservedNamespace.GetHashCode() -> int
 override PowerSharp.PreservedPayload.ToString() -> string!
 override PowerSharp.PreservedRelationshipReference.GetHashCode() -> int
+override PowerSharp.RestoredRegion.GetHashCode() -> int
 override PowerSharp.SaveOptions.<Clone>$() -> PowerSharp.SaveOptions!
 override PowerSharp.SaveOptions.Equals(object? obj) -> bool
 override PowerSharp.SaveOptions.GetHashCode() -> int
@@ -878,6 +1111,7 @@ override PowerSharp.Shapes.ShapeGroup.Kind.get -> PowerSharp.Shapes.ShapeKind
 override PowerSharp.Slide.Kind.get -> PowerSharp.PageKind
 override PowerSharp.SlideLayout.Kind.get -> PowerSharp.PageKind
 override PowerSharp.SlideMaster.Kind.get -> PowerSharp.PageKind
+override PowerSharp.SlideShowRange.GetHashCode() -> int
 override PowerSharp.DeckSize.GetHashCode() -> int
 override PowerSharp.Spreadsheet.FormattedValue.GetHashCode() -> int
 override PowerSharp.Spreadsheet.NumberFormatCode.ToString() -> string!
@@ -978,6 +1212,8 @@ static PowerSharp.InspectOptions.operator !=(PowerSharp.InspectOptions? left, Po
 static PowerSharp.InspectOptions.operator ==(PowerSharp.InspectOptions? left, PowerSharp.InspectOptions? right) -> bool
 static PowerSharp.LoadOptions.operator !=(PowerSharp.LoadOptions? left, PowerSharp.LoadOptions? right) -> bool
 static PowerSharp.LoadOptions.operator ==(PowerSharp.LoadOptions? left, PowerSharp.LoadOptions? right) -> bool
+static PowerSharp.OutlineSlideEntry.operator !=(PowerSharp.OutlineSlideEntry left, PowerSharp.OutlineSlideEntry right) -> bool
+static PowerSharp.OutlineSlideEntry.operator ==(PowerSharp.OutlineSlideEntry left, PowerSharp.OutlineSlideEntry right) -> bool
 static PowerSharp.Presentation.Create(PowerSharp.CreateOptions? options = null) -> PowerSharp.Presentation!
 static PowerSharp.Presentation.Inspect(System.IO.Stream! stream, PowerSharp.InspectOptions? options = null) -> PowerSharp.PresentationFileInfo!
 static PowerSharp.Presentation.Inspect(string! path, PowerSharp.InspectOptions? options = null) -> PowerSharp.PresentationFileInfo!
@@ -998,8 +1234,14 @@ static PowerSharp.PreservedPayload.CreateRecord(PowerSharp.PreservedAnchor ancho
 static PowerSharp.PreservedPayload.CreateXml(PowerSharp.PreservedFormat format, PowerSharp.PreservedKind kind, PowerSharp.PreservedAnchor anchor, string? namespaceUri, string! localName, string! text, string? prefix = null, System.Collections.Generic.IEnumerable<PowerSharp.PreservedNamespace>? namespaces = null, PowerSharp.PreservedMceContext? mce = null, System.Collections.Generic.IEnumerable<PowerSharp.PreservedRelationshipReference>? relationshipReferences = null, string? extensionUri = null) -> PowerSharp.PreservedPayload!
 static PowerSharp.PreservedRelationshipReference.operator !=(PowerSharp.PreservedRelationshipReference left, PowerSharp.PreservedRelationshipReference right) -> bool
 static PowerSharp.PreservedRelationshipReference.operator ==(PowerSharp.PreservedRelationshipReference left, PowerSharp.PreservedRelationshipReference right) -> bool
+static PowerSharp.RestoredRegion.operator !=(PowerSharp.RestoredRegion left, PowerSharp.RestoredRegion right) -> bool
+static PowerSharp.RestoredRegion.operator ==(PowerSharp.RestoredRegion left, PowerSharp.RestoredRegion right) -> bool
 static PowerSharp.SaveOptions.operator !=(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
 static PowerSharp.SaveOptions.operator ==(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
+static PowerSharp.SlideShowRange.All.get -> PowerSharp.SlideShowRange
+static PowerSharp.SlideShowRange.FromSlides(int start, int end) -> PowerSharp.SlideShowRange
+static PowerSharp.SlideShowRange.operator !=(PowerSharp.SlideShowRange left, PowerSharp.SlideShowRange right) -> bool
+static PowerSharp.SlideShowRange.operator ==(PowerSharp.SlideShowRange left, PowerSharp.SlideShowRange right) -> bool
 static PowerSharp.DeckSize.FromPreset(PowerSharp.SlideSizePreset preset, PowerSharp.PageOrientation orientation = PowerSharp.PageOrientation.Landscape) -> PowerSharp.DeckSize
 static PowerSharp.DeckSize.operator !=(PowerSharp.DeckSize left, PowerSharp.DeckSize right) -> bool
 static PowerSharp.DeckSize.operator ==(PowerSharp.DeckSize left, PowerSharp.DeckSize right) -> bool
@@ -1045,11 +1287,17 @@ virtual PowerSharp.Vba.MacroModule.DocumentModuleCookie.get -> int?
 ~override PowerSharp.Animation.RepeatCount.Equals(object obj) -> bool
 ~override PowerSharp.Animation.TimeValue.Equals(object obj) -> bool
 ~override PowerSharp.EffectiveExplanationStep.Equals(object obj) -> bool
+~override PowerSharp.OutlineSlideEntry.Equals(object obj) -> bool
+~override PowerSharp.OutlineSlideEntry.ToString() -> string
 ~override PowerSharp.PreservedAnchor.Equals(object obj) -> bool
 ~override PowerSharp.PreservedNamespace.Equals(object obj) -> bool
 ~override PowerSharp.PreservedNamespace.ToString() -> string
 ~override PowerSharp.PreservedRelationshipReference.Equals(object obj) -> bool
 ~override PowerSharp.PreservedRelationshipReference.ToString() -> string
+~override PowerSharp.RestoredRegion.Equals(object obj) -> bool
+~override PowerSharp.RestoredRegion.ToString() -> string
+~override PowerSharp.SlideShowRange.Equals(object obj) -> bool
+~override PowerSharp.SlideShowRange.ToString() -> string
 ~override PowerSharp.DeckSize.Equals(object obj) -> bool
 ~override PowerSharp.DeckSize.ToString() -> string
 ~override PowerSharp.Spreadsheet.FormattedValue.Equals(object obj) -> bool

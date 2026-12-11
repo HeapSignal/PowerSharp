@@ -57,5 +57,6 @@ public sealed class SlideList : ModelList<Slide>, ISlidePositions
     {
         _presentation.PageIndex.Remove(item);
         item.Positions = null;
+        _presentation.OnSlideRemoved(item);
     }
 }
