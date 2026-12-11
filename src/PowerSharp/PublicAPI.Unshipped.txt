@@ -5325,3 +5325,11 @@ static PowerSharp.Equations.EquationFunctionNameExtensions.TakesLimitBelow(this 
 static PowerSharp.Equations.EquationFunctionNameExtensions.ToText(this PowerSharp.Equations.EquationFunctionName name) -> string!
 static PowerSharp.Equations.MathIntegralKindExtensions.ToCharacter(this PowerSharp.Equations.MathIntegralKind kind) -> string!
 static PowerSharp.Equations.EquationNaryOperatorExtensions.ToCharacter(this PowerSharp.Equations.EquationNaryOperator op) -> string!
+PowerSharp.Equations.EquationItem.ApplyFormat(System.Action<PowerSharp.RichText.RunProperties!>! format) -> void
+PowerSharp.Equations.EquationMatrix.InsertColumn(int index) -> void
+PowerSharp.Equations.EquationMatrix.InsertRow(int index) -> void
+PowerSharp.Equations.EquationMatrix.RemoveColumnAt(int index) -> void
+PowerSharp.Equations.EquationMatrix.RemoveRowAt(int index) -> void
+PowerSharp.Equations.EquationZone.Delimit(string! separator = "|", string! open = "(", string! close = ")") -> PowerSharp.Equations.EquationDelimiter!
+PowerSharp.RichText.Paragraph.InsertMath(int offset, PowerSharp.Equations.EquationItem! item) -> void
+PowerSharp.RichText.TextBody.InsertMathParagraph(int index, PowerSharp.Equations.EquationItem! item, PowerSharp.RichText.FormatSource formatFrom = PowerSharp.RichText.FormatSource.Neighbor) -> PowerSharp.RichText.Paragraph!

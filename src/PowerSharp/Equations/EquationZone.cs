@@ -17,7 +17,7 @@ namespace PowerSharp.Equations;
 /// marks the text body that holds it layout-dirty (FR-MTH-010).
 /// </para>
 /// </remarks>
-public sealed class EquationZone : MathContent
+public sealed partial class EquationZone : MathContent
 {
     private readonly MathNodeList _nodes;
 

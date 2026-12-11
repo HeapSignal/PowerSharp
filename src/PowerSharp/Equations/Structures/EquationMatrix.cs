@@ -24,7 +24,7 @@ namespace PowerSharp.Equations;
 /// (spec 19 section 6.6.5). The alignment of each column is declared per column; a column that declares none is centered.
 /// </para>
 /// </remarks>
-public sealed class EquationMatrix : EquationNode
+public sealed partial class EquationMatrix : EquationNode
 {
     /// <summary>The most cells a matrix has, the default of <c>Math.MaxMatrixCells</c> (spec 19 section 8.2).</summary>
     internal const int MaximumCells = MathLimits.MaxMatrixCells;
@@ -40,8 +40,8 @@ public sealed class EquationMatrix : EquationNode
 
     private readonly CellList _cells;
     private readonly List<MathEnumSlot<EquationHorizontalAlignment>?> _columnAlignments;
-    private readonly int _rowCount;
-    private readonly int _columnCount;
+    private int _rowCount;
+    private int _columnCount;
     private MathEnumSlot<EquationVerticalAlignment>? _baseJustification;
     private bool? _hidePlaceholders;
     private MathEnumSlot<EquationSpacingRule>? _rowSpacingRule;
