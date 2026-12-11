@@ -363,7 +363,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.08.01 — Options conventions
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: review (DiagnosticsOptions, BlobStoreOptions and FontOptions composed in when their types exist)
 - Estimate: S
 - Depends on: T01.01.02
 - Spec: IR-ARC-005, IR-ARC-009
@@ -373,7 +373,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.08.02 — Exception hierarchy
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: XS
 - Depends on: T01.01.02
 - Spec: IR-ARC-006
@@ -383,7 +383,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.08.03 — ActivitySource and Meter
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T01.01.02
 - Spec: FR-ARC-085
