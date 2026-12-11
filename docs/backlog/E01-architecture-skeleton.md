@@ -86,7 +86,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.02.01 — Layering test
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T01.01.02
 - Spec: IR-ARC-002, TR-ARC-001
@@ -96,7 +96,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.02.02 — Banned API analyzer configuration
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.01.01
 - Spec: FR-ARC-080
@@ -106,7 +106,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.02.03 — AOT and trim analysis gate
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.01.01
 - Spec: NFR-ARC-001
@@ -128,7 +128,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.03.01 — PublicApiAnalyzers in every library
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.01.01
 - Spec: IR-ARC-004
@@ -138,7 +138,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.03.02 — API review guide and checklist
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: none
 - Spec: IR-ARC-003
@@ -363,7 +363,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.08.01 — Options conventions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.01.02
 - Spec: IR-ARC-005, IR-ARC-009
@@ -373,7 +373,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.08.02 — Exception hierarchy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: XS
 - Depends on: T01.01.02
 - Spec: IR-ARC-006
@@ -383,7 +383,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.08.03 — ActivitySource and Meter
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T01.01.02
 - Spec: FR-ARC-085
