@@ -21,6 +21,8 @@ public sealed class MetaPackageTests
     // FR-PLT-045: the library packages that the meta-package does not reference.
     private static readonly string[] s_excludedByRequirement =
     [
+        // The optional logging bridge (ADR-0011) is not part of the meta-package either; FR-PLT-045 names it once D-007 is reflected in spec 02.
+        "PowerSharp.Extensions.Logging",
     ];
 
     private static readonly string[] s_mustBeIncluded = ["PowerSharp.Ai", "PowerSharp.Agents"];
