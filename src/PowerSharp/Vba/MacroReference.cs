@@ -9,6 +9,7 @@ namespace PowerSharp.Vba;
 /// ([MS-OVBA] 2.3.4.2.2). The kind is fixed by the sealed subclass: <see cref="VbaRegisteredReference"/>,
 /// <see cref="VbaProjectReference"/> or <see cref="VbaControlReference"/>.
 /// </summary>
+[ModelHierarchy]
 public abstract class MacroReference
 {
     private string _name;

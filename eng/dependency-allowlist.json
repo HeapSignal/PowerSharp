@@ -205,7 +205,7 @@
       "scope": "build",
       "license": "MIT",
       "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
-      "notes": "Build-time analyzer reference of the source generator and the analyzers (PrivateAssets=all); never a runtime dependency (spec 02 section 2.1, section 2.2)."
+      "notes": "Build-time analyzer reference of the source generator and the analyzers (PrivateAssets=all); never a runtime dependency (spec 02 section 2.1, section 2.2). PowerSharp.Analyzers (tools/, the PSR API analyzers, T01.03.03) and its test project compile snippets with it."
     },
     {
       "id": "Microsoft.CodeAnalysis.PublicApiAnalyzers",
