@@ -460,7 +460,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.06.07 — Minimizer and de-duplication
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: M
 - Depends on: T36.06.04, T36.06.05
 - Spec: FR-TST-214
@@ -480,7 +480,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.06.09 — Untrusted limits and operating-system limits for fuzz and hostile-file jobs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Milestone: M1
 - Estimate: S
 - Depends on: T36.06.03
