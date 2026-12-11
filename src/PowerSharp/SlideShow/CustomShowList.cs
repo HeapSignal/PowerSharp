@@ -36,6 +36,7 @@ public sealed class CustomShowList : ModelList<CustomShow>
         : base(presentation)
     {
         _presentation = presentation;
+        AddReferrer(removed => HyperlinkTargetTracker.OnCustomShowRemoved(presentation, removed));
     }
 
     /// <summary>
