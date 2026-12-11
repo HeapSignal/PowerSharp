@@ -144,7 +144,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.04.02 — Citation check and fetch script
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: T00.04.01, T00.03.01
 - Spec: FR-GEN-005
