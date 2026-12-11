@@ -56,6 +56,10 @@ PowerSharp.ModelNode.Presentation.get -> PowerSharp.Presentation?
 PowerSharp.ModelNode.Preserved.get -> PowerSharp.PreservedContent!
 PowerSharp.NotesMaster
 PowerSharp.NotesPage
+PowerSharp.NotesPage.ShowMasterPlaceholderAnimations.get -> bool
+PowerSharp.NotesPage.ShowMasterPlaceholderAnimations.set -> void
+PowerSharp.NotesPage.DrawsMasterShapes.get -> bool
+PowerSharp.NotesPage.DrawsMasterShapes.set -> void
 PowerSharp.PageKind
 PowerSharp.PageKind.HandoutMaster = 5 -> PowerSharp.PageKind
 PowerSharp.PageKind.Layout = 1 -> PowerSharp.PageKind
@@ -65,6 +69,37 @@ PowerSharp.PageKind.NotesPage = 3 -> PowerSharp.PageKind
 PowerSharp.PageKind.Slide = 0 -> PowerSharp.PageKind
 PowerSharp.Presentation
 PowerSharp.Presentation.Version.get -> long
+PowerSharp.PresentationSettings
+PowerSharp.PresentationSettings.AutoCompressPictures.get -> bool?
+PowerSharp.PresentationSettings.AutoCompressPictures.set -> void
+PowerSharp.PresentationSettings.BookmarkIdSeed.get -> uint?
+PowerSharp.PresentationSettings.BookmarkIdSeed.set -> void
+PowerSharp.PresentationSettings.CompatibilityMode.get -> bool?
+PowerSharp.PresentationSettings.CompatibilityMode.set -> void
+PowerSharp.PresentationSettings.EffectiveAutoCompressPictures.get -> bool
+PowerSharp.PresentationSettings.EffectiveBookmarkIdSeed.get -> uint
+PowerSharp.PresentationSettings.EffectiveCompatibilityMode.get -> bool
+PowerSharp.PresentationSettings.EffectiveEmbedTrueTypeFonts.get -> bool
+PowerSharp.PresentationSettings.EffectiveRemovePersonalInfoOnSave.get -> bool
+PowerSharp.PresentationSettings.EffectiveRightToLeft.get -> bool
+PowerSharp.PresentationSettings.EffectiveSaveSubsetFonts.get -> bool
+PowerSharp.PresentationSettings.EffectiveServerZoom.get -> PowerSharp.Primitives.Ratio
+PowerSharp.PresentationSettings.EffectiveShowSpecialPlaceholdersOnTitleSlide.get -> bool
+PowerSharp.PresentationSettings.EffectiveStrictFirstAndLastChars.get -> bool
+PowerSharp.PresentationSettings.EmbedTrueTypeFonts.get -> bool?
+PowerSharp.PresentationSettings.EmbedTrueTypeFonts.set -> void
+PowerSharp.PresentationSettings.RemovePersonalInfoOnSave.get -> bool?
+PowerSharp.PresentationSettings.RemovePersonalInfoOnSave.set -> void
+PowerSharp.PresentationSettings.RightToLeft.get -> bool?
+PowerSharp.PresentationSettings.RightToLeft.set -> void
+PowerSharp.PresentationSettings.SaveSubsetFonts.get -> bool?
+PowerSharp.PresentationSettings.SaveSubsetFonts.set -> void
+PowerSharp.PresentationSettings.ServerZoom.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.PresentationSettings.ServerZoom.set -> void
+PowerSharp.PresentationSettings.ShowSpecialPlaceholdersOnTitleSlide.get -> bool?
+PowerSharp.PresentationSettings.ShowSpecialPlaceholdersOnTitleSlide.set -> void
+PowerSharp.PresentationSettings.StrictFirstAndLastChars.get -> bool?
+PowerSharp.PresentationSettings.StrictFirstAndLastChars.set -> void
 PowerSharp.PreservedAnchor
 PowerSharp.PreservedAnchor.ChildIndex.get -> int
 PowerSharp.PreservedAnchor.Equals(PowerSharp.PreservedAnchor other) -> bool
@@ -152,12 +187,73 @@ PowerSharp.SaveOptions.TimeProvider.init -> void
 PowerSharp.SaveOptions.UpdateModifiedTime.get -> bool
 PowerSharp.SaveOptions.UpdateModifiedTime.init -> void
 PowerSharp.Slide
+PowerSharp.Slide.Hidden.get -> bool
+PowerSharp.Slide.Hidden.set -> void
+PowerSharp.Slide.Index.get -> int
+PowerSharp.Slide.Number.get -> int
+PowerSharp.Slide.ShowMasterPlaceholderAnimations.get -> bool
+PowerSharp.Slide.ShowMasterPlaceholderAnimations.set -> void
+PowerSharp.Slide.DrawsMasterShapes.get -> bool
+PowerSharp.Slide.DrawsMasterShapes.set -> void
 PowerSharp.SlideBase
 PowerSharp.SlideBase.CreationId.get -> uint?
 PowerSharp.SlideBase.Name.get -> string?
 PowerSharp.SlideBase.Name.set -> void
 PowerSharp.SlideLayout
+PowerSharp.SlideLayout.LayoutType.get -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayout.LayoutType.set -> void
+PowerSharp.SlideLayout.LayoutTypeToken.get -> string!
+PowerSharp.SlideLayout.MatchingName.get -> string?
+PowerSharp.SlideLayout.MatchingName.set -> void
+PowerSharp.SlideLayout.Preserve.get -> bool
+PowerSharp.SlideLayout.Preserve.set -> void
+PowerSharp.SlideLayout.ShowMasterPlaceholderAnimations.get -> bool
+PowerSharp.SlideLayout.ShowMasterPlaceholderAnimations.set -> void
+PowerSharp.SlideLayout.DrawsMasterShapes.get -> bool
+PowerSharp.SlideLayout.DrawsMasterShapes.set -> void
+PowerSharp.SlideLayout.UserDrawn.get -> bool
+PowerSharp.SlideLayout.UserDrawn.set -> void
+PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.Blank = 11 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.Chart = 7 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.ChartAndText = 5 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.ClipArtAndText = 9 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.ClipArtAndVerticalText = 25 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.Custom = 31 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.Diagram = 6 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.FourObjects = 23 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.MediaAndText = 17 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.ObjectAndText = 13 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.ObjectAndTwoObjects = 29 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.ObjectOnly = 14 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.ObjectOverText = 18 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.ObjectWithCaption = 34 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.PictureWithCaption = 35 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.SectionHeader = 32 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.SingleObject = 15 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.Table = 3 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.Text = 1 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.TextAndChart = 4 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.TextAndClipArt = 8 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.TextAndMedia = 16 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.TextAndObject = 12 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.TextAndTwoObjects = 20 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.TextOverObject = 19 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.Title = 0 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.TitleOnly = 10 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.TwoColumnText = 2 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.TwoObjects = 28 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.TwoObjectsAndObject = 30 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.TwoObjectsAndText = 21 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.TwoObjectsOverText = 22 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.TwoTextAndTwoObjects = 33 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.Unknown = 36 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.VerticalText = 24 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.VerticalTitleAndText = 26 -> PowerSharp.SlideLayoutKind
+PowerSharp.SlideLayoutKind.VerticalTitleAndTextOverChart = 27 -> PowerSharp.SlideLayoutKind
 PowerSharp.SlideMaster
+PowerSharp.SlideMaster.Preserve.get -> bool
+PowerSharp.SlideMaster.Preserve.set -> void
 PowerSharp.SourceLevel
 PowerSharp.SourceLevel.BuiltInDefault = 9 -> PowerSharp.SourceLevel
 PowerSharp.SourceLevel.Declared = 0 -> PowerSharp.SourceLevel
