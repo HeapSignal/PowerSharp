@@ -4572,3 +4572,271 @@ PowerSharp.StatisticsPolicy.Always = 2 -> PowerSharp.StatisticsPolicy
 PowerSharp.StatisticsPolicy.Preserve = 1 -> PowerSharp.StatisticsPolicy
 PowerSharp.StatisticsPolicy.UpdateIfModified = 0 -> PowerSharp.StatisticsPolicy
 const PowerSharp.CustomPropertyList.MaxNameLength = 255 -> int
+PowerSharp.Equations.EquationAccent
+PowerSharp.Equations.EquationAccent.Base.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationAccent.Character.get -> string?
+PowerSharp.Equations.EquationAccent.Character.set -> void
+PowerSharp.Equations.EquationAccent.EffectiveCharacter.get -> string!
+PowerSharp.Equations.EquationAccent.EquationAccent() -> void
+PowerSharp.Equations.EquationArgument.ControlProperties.get -> PowerSharp.RichText.RunProperties!
+PowerSharp.Equations.EquationBar
+PowerSharp.Equations.EquationBar.Base.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationBar.EffectivePosition.get -> PowerSharp.Equations.EquationVerticalPosition
+PowerSharp.Equations.EquationBar.EquationBar() -> void
+PowerSharp.Equations.EquationBar.Position.get -> PowerSharp.Equations.EquationVerticalPosition?
+PowerSharp.Equations.EquationBar.Position.set -> void
+PowerSharp.Equations.EquationBorderBox
+PowerSharp.Equations.EquationBorderBox.Base.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationBorderBox.EffectiveHideBottom.get -> bool
+PowerSharp.Equations.EquationBorderBox.EffectiveHideLeft.get -> bool
+PowerSharp.Equations.EquationBorderBox.EffectiveHideRight.get -> bool
+PowerSharp.Equations.EquationBorderBox.EffectiveHideTop.get -> bool
+PowerSharp.Equations.EquationBorderBox.EffectiveStrikeBottomLeftToTopRight.get -> bool
+PowerSharp.Equations.EquationBorderBox.EffectiveStrikeHorizontal.get -> bool
+PowerSharp.Equations.EquationBorderBox.EffectiveStrikeTopLeftToBottomRight.get -> bool
+PowerSharp.Equations.EquationBorderBox.EffectiveStrikeVertical.get -> bool
+PowerSharp.Equations.EquationBorderBox.HideBottom.get -> bool?
+PowerSharp.Equations.EquationBorderBox.HideBottom.set -> void
+PowerSharp.Equations.EquationBorderBox.HideLeft.get -> bool?
+PowerSharp.Equations.EquationBorderBox.HideLeft.set -> void
+PowerSharp.Equations.EquationBorderBox.HideRight.get -> bool?
+PowerSharp.Equations.EquationBorderBox.HideRight.set -> void
+PowerSharp.Equations.EquationBorderBox.HideTop.get -> bool?
+PowerSharp.Equations.EquationBorderBox.HideTop.set -> void
+PowerSharp.Equations.EquationBorderBox.EquationBorderBox() -> void
+PowerSharp.Equations.EquationBorderBox.StrikeBottomLeftToTopRight.get -> bool?
+PowerSharp.Equations.EquationBorderBox.StrikeBottomLeftToTopRight.set -> void
+PowerSharp.Equations.EquationBorderBox.StrikeHorizontal.get -> bool?
+PowerSharp.Equations.EquationBorderBox.StrikeHorizontal.set -> void
+PowerSharp.Equations.EquationBorderBox.StrikeTopLeftToBottomRight.get -> bool?
+PowerSharp.Equations.EquationBorderBox.StrikeTopLeftToBottomRight.set -> void
+PowerSharp.Equations.EquationBorderBox.StrikeVertical.get -> bool?
+PowerSharp.Equations.EquationBorderBox.StrikeVertical.set -> void
+PowerSharp.Equations.EquationBox
+PowerSharp.Equations.EquationBox.IsAlignmentPoint.get -> bool?
+PowerSharp.Equations.EquationBox.IsAlignmentPoint.set -> void
+PowerSharp.Equations.EquationBox.Base.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationBox.Break.get -> PowerSharp.Equations.EquationBreak?
+PowerSharp.Equations.EquationBox.Break.set -> void
+PowerSharp.Equations.EquationBox.Differential.get -> bool?
+PowerSharp.Equations.EquationBox.Differential.set -> void
+PowerSharp.Equations.EquationBox.EffectiveIsAlignmentPoint.get -> bool
+PowerSharp.Equations.EquationBox.EffectiveDifferential.get -> bool
+PowerSharp.Equations.EquationBox.EffectiveNoBreak.get -> bool
+PowerSharp.Equations.EquationBox.EffectiveActsAsOperator.get -> bool
+PowerSharp.Equations.EquationBox.EquationBox() -> void
+PowerSharp.Equations.EquationBox.NoBreak.get -> bool?
+PowerSharp.Equations.EquationBox.NoBreak.set -> void
+PowerSharp.Equations.EquationBox.ActsAsOperator.get -> bool?
+PowerSharp.Equations.EquationBox.ActsAsOperator.set -> void
+PowerSharp.Equations.EquationDelimiter
+PowerSharp.Equations.EquationDelimiter.AddArgument() -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationDelimiter.Arguments.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Equations.EquationArgument!>!
+PowerSharp.Equations.EquationDelimiter.BeginCharacter.get -> string?
+PowerSharp.Equations.EquationDelimiter.BeginCharacter.set -> void
+PowerSharp.Equations.EquationDelimiter.EffectiveBeginCharacter.get -> string!
+PowerSharp.Equations.EquationDelimiter.EffectiveEndCharacter.get -> string!
+PowerSharp.Equations.EquationDelimiter.EffectiveGrow.get -> bool
+PowerSharp.Equations.EquationDelimiter.EffectiveSeparatorSign.get -> string!
+PowerSharp.Equations.EquationDelimiter.EffectiveShape.get -> PowerSharp.Equations.EquationDelimiterShape
+PowerSharp.Equations.EquationDelimiter.EndCharacter.get -> string?
+PowerSharp.Equations.EquationDelimiter.EndCharacter.set -> void
+PowerSharp.Equations.EquationDelimiter.Grow.get -> bool?
+PowerSharp.Equations.EquationDelimiter.Grow.set -> void
+PowerSharp.Equations.EquationDelimiter.EquationDelimiter() -> void
+PowerSharp.Equations.EquationDelimiter.RemoveArgumentAt(int index) -> void
+PowerSharp.Equations.EquationDelimiter.SeparatorSign.get -> string?
+PowerSharp.Equations.EquationDelimiter.SeparatorSign.set -> void
+PowerSharp.Equations.EquationDelimiter.Shape.get -> PowerSharp.Equations.EquationDelimiterShape?
+PowerSharp.Equations.EquationDelimiter.Shape.set -> void
+PowerSharp.Equations.EquationRows
+PowerSharp.Equations.EquationRows.BaselineAlignment.get -> PowerSharp.Equations.EquationVerticalAlignment?
+PowerSharp.Equations.EquationRows.BaselineAlignment.set -> void
+PowerSharp.Equations.EquationRows.EffectiveBaselineAlignment.get -> PowerSharp.Equations.EquationVerticalAlignment
+PowerSharp.Equations.EquationRows.EffectiveMaximumDistribution.get -> bool
+PowerSharp.Equations.EquationRows.EffectiveObjectDistribution.get -> bool
+PowerSharp.Equations.EquationRows.EffectiveRowSpacing.get -> int
+PowerSharp.Equations.EquationRows.EffectiveRowSpacingRule.get -> PowerSharp.Equations.EquationSpacingRule
+PowerSharp.Equations.EquationRows.InsertRow(int index) -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationRows.EquationRows() -> void
+PowerSharp.Equations.EquationRows.MaximumDistribution.get -> bool?
+PowerSharp.Equations.EquationRows.MaximumDistribution.set -> void
+PowerSharp.Equations.EquationRows.ObjectDistribution.get -> bool?
+PowerSharp.Equations.EquationRows.ObjectDistribution.set -> void
+PowerSharp.Equations.EquationRows.RemoveRowAt(int index) -> void
+PowerSharp.Equations.EquationRows.RowSpacing.get -> int?
+PowerSharp.Equations.EquationRows.RowSpacing.set -> void
+PowerSharp.Equations.EquationRows.RowSpacingRule.get -> PowerSharp.Equations.EquationSpacingRule?
+PowerSharp.Equations.EquationRows.RowSpacingRule.set -> void
+PowerSharp.Equations.EquationRows.Rows.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Equations.EquationArgument!>!
+PowerSharp.Equations.EquationFraction
+PowerSharp.Equations.EquationFraction.Denominator.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationFraction.EffectiveKind.get -> PowerSharp.Equations.EquationFractionKind
+PowerSharp.Equations.EquationFraction.Kind.get -> PowerSharp.Equations.EquationFractionKind?
+PowerSharp.Equations.EquationFraction.Kind.set -> void
+PowerSharp.Equations.EquationFraction.EquationFraction() -> void
+PowerSharp.Equations.EquationFraction.Numerator.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationFunction
+PowerSharp.Equations.EquationFunction.Base.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationFunction.EquationFunction() -> void
+PowerSharp.Equations.EquationFunction.Name.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationGroupCharacter
+PowerSharp.Equations.EquationGroupCharacter.Base.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationGroupCharacter.Character.get -> string?
+PowerSharp.Equations.EquationGroupCharacter.Character.set -> void
+PowerSharp.Equations.EquationGroupCharacter.EffectiveCharacter.get -> string!
+PowerSharp.Equations.EquationGroupCharacter.EffectivePosition.get -> PowerSharp.Equations.EquationVerticalPosition
+PowerSharp.Equations.EquationGroupCharacter.EffectiveVerticalJustification.get -> PowerSharp.Equations.EquationVerticalPosition
+PowerSharp.Equations.EquationGroupCharacter.EquationGroupCharacter() -> void
+PowerSharp.Equations.EquationGroupCharacter.Position.get -> PowerSharp.Equations.EquationVerticalPosition?
+PowerSharp.Equations.EquationGroupCharacter.Position.set -> void
+PowerSharp.Equations.EquationGroupCharacter.VerticalJustification.get -> PowerSharp.Equations.EquationVerticalPosition?
+PowerSharp.Equations.EquationGroupCharacter.VerticalJustification.set -> void
+PowerSharp.Equations.EquationLowerLimit
+PowerSharp.Equations.EquationLowerLimit.Base.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationLowerLimit.Limit.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationLowerLimit.EquationLowerLimit() -> void
+PowerSharp.Equations.EquationMatrix
+PowerSharp.Equations.EquationMatrix.BaselineAlignment.get -> PowerSharp.Equations.EquationVerticalAlignment?
+PowerSharp.Equations.EquationMatrix.BaselineAlignment.set -> void
+PowerSharp.Equations.EquationMatrix.ColumnCount.get -> int
+PowerSharp.Equations.EquationMatrix.ColumnGap.get -> int?
+PowerSharp.Equations.EquationMatrix.ColumnGap.set -> void
+PowerSharp.Equations.EquationMatrix.ColumnGapRule.get -> PowerSharp.Equations.EquationSpacingRule?
+PowerSharp.Equations.EquationMatrix.ColumnGapRule.set -> void
+PowerSharp.Equations.EquationMatrix.EffectiveBaselineAlignment.get -> PowerSharp.Equations.EquationVerticalAlignment
+PowerSharp.Equations.EquationMatrix.EffectiveColumnGap.get -> int
+PowerSharp.Equations.EquationMatrix.EffectiveColumnGapRule.get -> PowerSharp.Equations.EquationSpacingRule
+PowerSharp.Equations.EquationMatrix.EffectiveHidePlaceholders.get -> bool
+PowerSharp.Equations.EquationMatrix.EffectiveMinColumnWidth.get -> int
+PowerSharp.Equations.EquationMatrix.EffectiveRowSpacing.get -> int
+PowerSharp.Equations.EquationMatrix.EffectiveRowSpacingRule.get -> PowerSharp.Equations.EquationSpacingRule
+PowerSharp.Equations.EquationMatrix.GetColumnAlignment(int column) -> PowerSharp.Equations.EquationHorizontalAlignment
+PowerSharp.Equations.EquationMatrix.GetDeclaredColumnAlignment(int column) -> PowerSharp.Equations.EquationHorizontalAlignment?
+PowerSharp.Equations.EquationMatrix.HidePlaceholders.get -> bool?
+PowerSharp.Equations.EquationMatrix.HidePlaceholders.set -> void
+PowerSharp.Equations.EquationMatrix.EquationMatrix(int rows, int columns) -> void
+PowerSharp.Equations.EquationMatrix.MinColumnWidth.get -> int?
+PowerSharp.Equations.EquationMatrix.MinColumnWidth.set -> void
+PowerSharp.Equations.EquationMatrix.RowCount.get -> int
+PowerSharp.Equations.EquationMatrix.RowSpacing.get -> int?
+PowerSharp.Equations.EquationMatrix.RowSpacing.set -> void
+PowerSharp.Equations.EquationMatrix.RowSpacingRule.get -> PowerSharp.Equations.EquationSpacingRule?
+PowerSharp.Equations.EquationMatrix.RowSpacingRule.set -> void
+PowerSharp.Equations.EquationMatrix.SetColumnAlignment(int column, PowerSharp.Equations.EquationHorizontalAlignment? value, int count = 1) -> void
+PowerSharp.Equations.EquationMatrix.this[int row, int column].get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationNary
+PowerSharp.Equations.EquationNary.Base.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationNary.EffectiveGrow.get -> bool
+PowerSharp.Equations.EquationNary.EffectiveHideSubscript.get -> bool
+PowerSharp.Equations.EquationNary.EffectiveHideSuperscript.get -> bool
+PowerSharp.Equations.EquationNary.EffectiveLimitLocation.get -> PowerSharp.Equations.EquationLimitLocation
+PowerSharp.Equations.EquationNary.EffectiveOperator.get -> string!
+PowerSharp.Equations.EquationNary.Grow.get -> bool?
+PowerSharp.Equations.EquationNary.Grow.set -> void
+PowerSharp.Equations.EquationNary.HideSubscript.get -> bool?
+PowerSharp.Equations.EquationNary.HideSubscript.set -> void
+PowerSharp.Equations.EquationNary.HideSuperscript.get -> bool?
+PowerSharp.Equations.EquationNary.HideSuperscript.set -> void
+PowerSharp.Equations.EquationNary.LimitLocation.get -> PowerSharp.Equations.EquationLimitLocation?
+PowerSharp.Equations.EquationNary.LimitLocation.set -> void
+PowerSharp.Equations.EquationNary.EquationNary() -> void
+PowerSharp.Equations.EquationNary.Operator.get -> string?
+PowerSharp.Equations.EquationNary.Operator.set -> void
+PowerSharp.Equations.EquationNary.Subscript.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationNary.Superscript.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationNode.ControlProperties.get -> PowerSharp.RichText.RunProperties?
+PowerSharp.Equations.EquationPhantom
+PowerSharp.Equations.EquationPhantom.Base.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationPhantom.EffectiveShow.get -> bool
+PowerSharp.Equations.EquationPhantom.EffectiveTransparent.get -> bool
+PowerSharp.Equations.EquationPhantom.EffectiveZeroAscent.get -> bool
+PowerSharp.Equations.EquationPhantom.EffectiveZeroDescent.get -> bool
+PowerSharp.Equations.EquationPhantom.EffectiveZeroWidth.get -> bool
+PowerSharp.Equations.EquationPhantom.EquationPhantom() -> void
+PowerSharp.Equations.EquationPhantom.Show.get -> bool?
+PowerSharp.Equations.EquationPhantom.Show.set -> void
+PowerSharp.Equations.EquationPhantom.Transparent.get -> bool?
+PowerSharp.Equations.EquationPhantom.Transparent.set -> void
+PowerSharp.Equations.EquationPhantom.ZeroAscent.get -> bool?
+PowerSharp.Equations.EquationPhantom.ZeroAscent.set -> void
+PowerSharp.Equations.EquationPhantom.ZeroDescent.get -> bool?
+PowerSharp.Equations.EquationPhantom.ZeroDescent.set -> void
+PowerSharp.Equations.EquationPhantom.ZeroWidth.get -> bool?
+PowerSharp.Equations.EquationPhantom.ZeroWidth.set -> void
+PowerSharp.Equations.EquationPreSubSuperscript
+PowerSharp.Equations.EquationPreSubSuperscript.Base.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationPreSubSuperscript.EquationPreSubSuperscript() -> void
+PowerSharp.Equations.EquationPreSubSuperscript.Subscript.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationPreSubSuperscript.Superscript.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationRadical
+PowerSharp.Equations.EquationRadical.Base.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationRadical.Degree.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationRadical.EffectiveHideDegree.get -> bool
+PowerSharp.Equations.EquationRadical.HideDegree.get -> bool?
+PowerSharp.Equations.EquationRadical.HideDegree.set -> void
+PowerSharp.Equations.EquationRadical.EquationRadical() -> void
+PowerSharp.Equations.EquationRun
+PowerSharp.Equations.EquationRun.DrawingProperties.get -> PowerSharp.RichText.RunProperties?
+PowerSharp.Equations.EquationRun.GetOrCreateDrawingProperties() -> PowerSharp.RichText.RunProperties!
+PowerSharp.Equations.EquationRun.EquationRun(string! text, PowerSharp.RichText.RunProperties? drawingProperties = null) -> void
+PowerSharp.Equations.EquationRun.Properties.get -> PowerSharp.Equations.MathRunProperties!
+PowerSharp.Equations.EquationRun.Text.get -> string!
+PowerSharp.Equations.EquationRun.Text.set -> void
+PowerSharp.Equations.MathRunProperties
+PowerSharp.Equations.MathRunProperties.IsAlignmentPoint.get -> bool?
+PowerSharp.Equations.MathRunProperties.IsAlignmentPoint.set -> void
+PowerSharp.Equations.MathRunProperties.Break.get -> PowerSharp.Equations.EquationBreak?
+PowerSharp.Equations.MathRunProperties.Break.set -> void
+PowerSharp.Equations.MathRunProperties.EffectiveIsAlignmentPoint.get -> bool
+PowerSharp.Equations.MathRunProperties.EffectiveLiteral.get -> bool
+PowerSharp.Equations.MathRunProperties.EffectiveNormalText.get -> bool
+PowerSharp.Equations.MathRunProperties.EffectiveScript.get -> PowerSharp.Equations.EquationScript
+PowerSharp.Equations.MathRunProperties.Literal.get -> bool?
+PowerSharp.Equations.MathRunProperties.Literal.set -> void
+PowerSharp.Equations.MathRunProperties.NormalText.get -> bool?
+PowerSharp.Equations.MathRunProperties.NormalText.set -> void
+PowerSharp.Equations.MathRunProperties.Script.get -> PowerSharp.Equations.EquationScript?
+PowerSharp.Equations.MathRunProperties.Script.set -> void
+PowerSharp.Equations.MathRunProperties.Style.get -> PowerSharp.Equations.MathStyle?
+PowerSharp.Equations.MathRunProperties.Style.set -> void
+PowerSharp.Equations.EquationSubSuperscript
+PowerSharp.Equations.EquationSubSuperscript.AlignScripts.get -> bool?
+PowerSharp.Equations.EquationSubSuperscript.AlignScripts.set -> void
+PowerSharp.Equations.EquationSubSuperscript.Base.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationSubSuperscript.EffectiveAlignScripts.get -> bool
+PowerSharp.Equations.EquationSubSuperscript.EquationSubSuperscript() -> void
+PowerSharp.Equations.EquationSubSuperscript.Subscript.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationSubSuperscript.Superscript.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationSubscript
+PowerSharp.Equations.EquationSubscript.Base.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationSubscript.EquationSubscript() -> void
+PowerSharp.Equations.EquationSubscript.Subscript.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationSuperscript
+PowerSharp.Equations.EquationSuperscript.Base.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationSuperscript.EquationSuperscript() -> void
+PowerSharp.Equations.EquationSuperscript.Superscript.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationUpperLimit
+PowerSharp.Equations.EquationUpperLimit.Base.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationUpperLimit.Limit.get -> PowerSharp.Equations.EquationArgument!
+PowerSharp.Equations.EquationUpperLimit.EquationUpperLimit() -> void
+override PowerSharp.Equations.EquationAccent.Clone() -> PowerSharp.Equations.EquationAccent!
+override PowerSharp.Equations.EquationBar.Clone() -> PowerSharp.Equations.EquationBar!
+override PowerSharp.Equations.EquationBorderBox.Clone() -> PowerSharp.Equations.EquationBorderBox!
+override PowerSharp.Equations.EquationBox.Clone() -> PowerSharp.Equations.EquationBox!
+override PowerSharp.Equations.EquationDelimiter.Clone() -> PowerSharp.Equations.EquationDelimiter!
+override PowerSharp.Equations.EquationRows.Clone() -> PowerSharp.Equations.EquationRows!
+override PowerSharp.Equations.EquationFraction.Clone() -> PowerSharp.Equations.EquationFraction!
+override PowerSharp.Equations.EquationFunction.Clone() -> PowerSharp.Equations.EquationFunction!
+override PowerSharp.Equations.EquationGroupCharacter.Clone() -> PowerSharp.Equations.EquationGroupCharacter!
+override PowerSharp.Equations.EquationLowerLimit.Clone() -> PowerSharp.Equations.EquationLowerLimit!
+override PowerSharp.Equations.EquationMatrix.Clone() -> PowerSharp.Equations.EquationMatrix!
+override PowerSharp.Equations.EquationNary.Clone() -> PowerSharp.Equations.EquationNary!
+override PowerSharp.Equations.EquationPhantom.Clone() -> PowerSharp.Equations.EquationPhantom!
+override PowerSharp.Equations.EquationPreSubSuperscript.Clone() -> PowerSharp.Equations.EquationPreSubSuperscript!
+override PowerSharp.Equations.EquationRadical.Clone() -> PowerSharp.Equations.EquationRadical!
+override PowerSharp.Equations.EquationRun.Clone() -> PowerSharp.Equations.EquationRun!
+override PowerSharp.Equations.EquationSubSuperscript.Clone() -> PowerSharp.Equations.EquationSubSuperscript!
+override PowerSharp.Equations.EquationSubscript.Clone() -> PowerSharp.Equations.EquationSubscript!
+override PowerSharp.Equations.EquationSuperscript.Clone() -> PowerSharp.Equations.EquationSuperscript!
+override PowerSharp.Equations.EquationUpperLimit.Clone() -> PowerSharp.Equations.EquationUpperLimit!
