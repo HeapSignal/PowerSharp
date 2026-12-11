@@ -181,7 +181,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.04.02 — Scoped ID allocators
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T01.04.01
 - Spec: IR-ARC-011
@@ -191,7 +191,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.04.03 — Version stamp and change notification
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T01.04.01
 - Spec: FR-ARC-031
