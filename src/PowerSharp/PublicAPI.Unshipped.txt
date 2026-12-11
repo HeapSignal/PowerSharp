@@ -1,4 +1,23 @@
 #nullable enable
+PowerSharp.Commenter
+PowerSharp.Commenter.ColorIndex.get -> int
+PowerSharp.Commenter.ColorIndex.set -> void
+PowerSharp.Commenter.Initials.get -> string!
+PowerSharp.Commenter.Initials.set -> void
+PowerSharp.Commenter.LegacyId.get -> uint?
+PowerSharp.Commenter.ModernId.get -> System.Guid?
+PowerSharp.Commenter.Name.get -> string!
+PowerSharp.Commenter.Name.set -> void
+PowerSharp.Commenter.ProviderId.get -> string?
+PowerSharp.Commenter.ProviderId.set -> void
+PowerSharp.Commenter.UserId.get -> string?
+PowerSharp.Commenter.UserId.set -> void
+PowerSharp.CommenterList
+PowerSharp.CommenterList.Add(string! name, string! initials) -> PowerSharp.Commenter!
+PowerSharp.CommenterList.Clear() -> void
+PowerSharp.CommenterList.FindByName(string! name) -> PowerSharp.Commenter?
+PowerSharp.CommenterList.FindByIdentity(string! name, string! initials) -> PowerSharp.Commenter?
+PowerSharp.CommenterList.Remove(PowerSharp.Commenter! author) -> bool
 PowerSharp.CreateOptions
 PowerSharp.CreateOptions.CreateOptions() -> void
 PowerSharp.CreateOptions.Equals(PowerSharp.CreateOptions? other) -> bool
@@ -146,6 +165,59 @@ PowerSharp.Formats.TextFitReport.Deconstruct(out int BodiesExamined, out int Bod
 PowerSharp.Formats.TextFitReport.Equals(PowerSharp.Formats.TextFitReport? other) -> bool
 PowerSharp.Formats.TextFitReport.TextFitReport(int BodiesExamined, int BodiesUpdated) -> void
 PowerSharp.HandoutMaster
+PowerSharp.Hyperlink
+PowerSharp.Hyperlink.<Clone>$() -> PowerSharp.Hyperlink!
+PowerSharp.Hyperlink.ActionType.get -> PowerSharp.LinkAction
+PowerSharp.Hyperlink.ColorSource.get -> PowerSharp.LinkColorSource
+PowerSharp.Hyperlink.ColorSource.init -> void
+PowerSharp.Hyperlink.EndSounds.get -> bool
+PowerSharp.Hyperlink.EndSounds.init -> void
+PowerSharp.Hyperlink.Equals(PowerSharp.Hyperlink? other) -> bool
+PowerSharp.Hyperlink.FlashesOnClick.get -> bool
+PowerSharp.Hyperlink.FlashesOnClick.init -> void
+PowerSharp.Hyperlink.History.get -> bool
+PowerSharp.Hyperlink.History.init -> void
+PowerSharp.Hyperlink.MacroName.get -> string?
+PowerSharp.Hyperlink.OleVerb.get -> int?
+PowerSharp.Hyperlink.Path.get -> string?
+PowerSharp.Hyperlink.RawAction.get -> string?
+PowerSharp.Hyperlink.RawTarget.get -> string?
+PowerSharp.Hyperlink.ReturnAfterCustomShow.get -> bool
+PowerSharp.Hyperlink.SlideIndexInTarget.get -> int?
+PowerSharp.Hyperlink.Sound.get -> PowerSharp.HyperlinkSound?
+PowerSharp.Hyperlink.Sound.init -> void
+PowerSharp.Hyperlink.TargetFrame.get -> string?
+PowerSharp.Hyperlink.TargetFrame.init -> void
+PowerSharp.Hyperlink.TargetSlide.get -> PowerSharp.Slide?
+PowerSharp.Hyperlink.Tooltip.get -> string?
+PowerSharp.Hyperlink.Tooltip.init -> void
+PowerSharp.Hyperlink.Url.get -> string?
+PowerSharp.LinkAction
+PowerSharp.LinkAction.CustomShow = 9 -> PowerSharp.LinkAction
+PowerSharp.LinkAction.EndShow = 6 -> PowerSharp.LinkAction
+PowerSharp.LinkAction.FirstSlide = 2 -> PowerSharp.LinkAction
+PowerSharp.LinkAction.LastSlide = 5 -> PowerSharp.LinkAction
+PowerSharp.LinkAction.LastViewedSlide = 7 -> PowerSharp.LinkAction
+PowerSharp.LinkAction.Macro = 13 -> PowerSharp.LinkAction
+PowerSharp.LinkAction.NextSlide = 4 -> PowerSharp.LinkAction
+PowerSharp.LinkAction.NoAction = 0 -> PowerSharp.LinkAction
+PowerSharp.LinkAction.OleVerb = 15 -> PowerSharp.LinkAction
+PowerSharp.LinkAction.OpenFile = 10 -> PowerSharp.LinkAction
+PowerSharp.LinkAction.OpenPresentation = 11 -> PowerSharp.LinkAction
+PowerSharp.LinkAction.PreviousSlide = 3 -> PowerSharp.LinkAction
+PowerSharp.LinkAction.Program = 14 -> PowerSharp.LinkAction
+PowerSharp.LinkAction.Slide = 8 -> PowerSharp.LinkAction
+PowerSharp.LinkAction.StartStopMedia = 12 -> PowerSharp.LinkAction
+PowerSharp.LinkAction.Unknown = 16 -> PowerSharp.LinkAction
+PowerSharp.LinkAction.Url = 1 -> PowerSharp.LinkAction
+PowerSharp.LinkColorSource
+PowerSharp.LinkColorSource.Text = 1 -> PowerSharp.LinkColorSource
+PowerSharp.LinkColorSource.Theme = 0 -> PowerSharp.LinkColorSource
+PowerSharp.HyperlinkSound
+PowerSharp.HyperlinkSound.BuiltIn.get -> bool
+PowerSharp.HyperlinkSound.Data.get -> System.ReadOnlyMemory<byte>
+PowerSharp.HyperlinkSound.Equals(PowerSharp.HyperlinkSound? other) -> bool
+PowerSharp.HyperlinkSound.Name.get -> string!
 PowerSharp.InspectOptions
 PowerSharp.InspectOptions.Equals(PowerSharp.InspectOptions? other) -> bool
 PowerSharp.InspectOptions.InspectOptions() -> void
@@ -194,6 +266,7 @@ PowerSharp.PageKind.NotesPage = 3 -> PowerSharp.PageKind
 PowerSharp.PageKind.Slide = 0 -> PowerSharp.PageKind
 PowerSharp.Pictures.IImageProcessingService
 PowerSharp.Presentation
+PowerSharp.Presentation.Commenters.get -> PowerSharp.CommenterList!
 PowerSharp.Presentation.Dispose() -> void
 PowerSharp.Presentation.DisposeAsync() -> System.Threading.Tasks.ValueTask
 PowerSharp.Presentation.EnsureVbaProject() -> PowerSharp.Vba.MacroProject!
@@ -736,6 +809,12 @@ override PowerSharp.Formats.TextFitReport.Equals(object? obj) -> bool
 override PowerSharp.Formats.TextFitReport.GetHashCode() -> int
 override PowerSharp.Formats.TextFitReport.ToString() -> string!
 override PowerSharp.HandoutMaster.Kind.get -> PowerSharp.PageKind
+override PowerSharp.Hyperlink.Equals(object? obj) -> bool
+override PowerSharp.Hyperlink.GetHashCode() -> int
+override PowerSharp.Hyperlink.ToString() -> string!
+override PowerSharp.HyperlinkSound.Equals(object? obj) -> bool
+override PowerSharp.HyperlinkSound.GetHashCode() -> int
+override PowerSharp.HyperlinkSound.ToString() -> string!
 override PowerSharp.InspectOptions.<Clone>$() -> PowerSharp.InspectOptions!
 override PowerSharp.InspectOptions.Equals(object? obj) -> bool
 override PowerSharp.InspectOptions.GetHashCode() -> int
@@ -807,6 +886,24 @@ static PowerSharp.Formats.TextFitMeasurement.operator !=(PowerSharp.Formats.Text
 static PowerSharp.Formats.TextFitMeasurement.operator ==(PowerSharp.Formats.TextFitMeasurement? left, PowerSharp.Formats.TextFitMeasurement? right) -> bool
 static PowerSharp.Formats.TextFitReport.operator !=(PowerSharp.Formats.TextFitReport? left, PowerSharp.Formats.TextFitReport? right) -> bool
 static PowerSharp.Formats.TextFitReport.operator ==(PowerSharp.Formats.TextFitReport? left, PowerSharp.Formats.TextFitReport? right) -> bool
+static PowerSharp.Hyperlink.EndShow.get -> PowerSharp.Hyperlink!
+static PowerSharp.Hyperlink.FirstSlide.get -> PowerSharp.Hyperlink!
+static PowerSharp.Hyperlink.InvokeOleVerb(int verb) -> PowerSharp.Hyperlink!
+static PowerSharp.Hyperlink.LastSlide.get -> PowerSharp.Hyperlink!
+static PowerSharp.Hyperlink.LastViewedSlide.get -> PowerSharp.Hyperlink!
+static PowerSharp.Hyperlink.NextSlide.get -> PowerSharp.Hyperlink!
+static PowerSharp.Hyperlink.None.get -> PowerSharp.Hyperlink!
+static PowerSharp.Hyperlink.OpenFile(string! path) -> PowerSharp.Hyperlink!
+static PowerSharp.Hyperlink.OpenPresentation(string! path, int? slideIndex = null) -> PowerSharp.Hyperlink!
+static PowerSharp.Hyperlink.PreviousSlide.get -> PowerSharp.Hyperlink!
+static PowerSharp.Hyperlink.RunMacro(string! name) -> PowerSharp.Hyperlink!
+static PowerSharp.Hyperlink.RunProgram(string! path) -> PowerSharp.Hyperlink!
+static PowerSharp.Hyperlink.StartStopMedia.get -> PowerSharp.Hyperlink!
+static PowerSharp.Hyperlink.ToSlide(PowerSharp.Slide! slide) -> PowerSharp.Hyperlink!
+static PowerSharp.Hyperlink.ToUrl(string! url, bool allowUnsafeScheme = false) -> PowerSharp.Hyperlink!
+static PowerSharp.Hyperlink.operator !=(PowerSharp.Hyperlink? left, PowerSharp.Hyperlink? right) -> bool
+static PowerSharp.Hyperlink.operator ==(PowerSharp.Hyperlink? left, PowerSharp.Hyperlink? right) -> bool
+static PowerSharp.HyperlinkSound.FromWav(string! name, System.ReadOnlyMemory<byte> wav, bool builtIn = false) -> PowerSharp.HyperlinkSound!
 static PowerSharp.InspectOptions.operator !=(PowerSharp.InspectOptions? left, PowerSharp.InspectOptions? right) -> bool
 static PowerSharp.InspectOptions.operator ==(PowerSharp.InspectOptions? left, PowerSharp.InspectOptions? right) -> bool
 static PowerSharp.LoadOptions.operator !=(PowerSharp.LoadOptions? left, PowerSharp.LoadOptions? right) -> bool
