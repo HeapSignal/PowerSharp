@@ -29,3 +29,7 @@ Evidence:
 - [ ] The task's Definition of Done in docs/backlog/README.md holds
 - [ ] Operations, `DeckView` fields and lint rules exist for any feature (AGENTS.md rule 4)
 - [ ] `powersharp-spec backlog validate` and `backlog status` run clean
+
+## API review
+
+- [ ] This PR does not change any `PublicAPI.Unshipped.txt`, or the API review is complete: each item of the checklist in [docs/api/review-guide.md](../docs/api/review-guide.md) is checked and the sign-off is recorded in docs/decisions.md
