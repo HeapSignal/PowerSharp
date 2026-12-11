@@ -2486,7 +2486,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.37.01 — EnhancementLimits options
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-400, FR-ENH-401, FR-ENH-405..409
@@ -2549,7 +2549,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.37.07 — Private-key handling review
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-11)
 - Milestone: M6
 - Estimate: S
 - Depends on: T40.22.04
