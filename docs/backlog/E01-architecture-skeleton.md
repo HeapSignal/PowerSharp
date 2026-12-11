@@ -96,7 +96,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.02.02 — Banned API analyzer configuration
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T01.01.01
 - Spec: FR-ARC-080
@@ -106,7 +106,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.02.03 — AOT and trim analysis gate
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done (CI publish step lands with T02.03.01)
 - Estimate: S
 - Depends on: T01.01.01
 - Spec: NFR-ARC-001
@@ -128,7 +128,7 @@ Projects and references, layering and banned-API enforcement, public API baselin
 
 #### T01.03.01 — PublicApiAnalyzers in every library
 
-- Status: in-progress (claude, 2026-12-11)
+- Status: done
 - Estimate: S
 - Depends on: T01.01.01
 - Spec: IR-ARC-004
