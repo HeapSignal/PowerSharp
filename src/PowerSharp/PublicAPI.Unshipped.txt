@@ -4546,3 +4546,29 @@ virtual PowerSharp.Animation.ColorShift.Equals(PowerSharp.Animation.ColorShift? 
 virtual PowerSharp.Animation.ColorShift.PrintMembers(System.Text.StringBuilder! builder) -> bool
 ~override PowerSharp.Animation.ScalePoint.Equals(object obj) -> bool
 ~override PowerSharp.Animation.ScalePoint.ToString() -> string
+PowerSharp.CustomProperty
+PowerSharp.CustomProperty.LinkTarget.get -> string?
+PowerSharp.CustomProperty.LinkTarget.set -> void
+PowerSharp.CustomProperty.Name.get -> string!
+PowerSharp.CustomProperty.Pid.get -> int
+PowerSharp.CustomProperty.Value.get -> PowerSharp.PropertyValue
+PowerSharp.CustomProperty.Value.set -> void
+PowerSharp.CustomPropertyList
+PowerSharp.CustomPropertyList.Clear() -> void
+PowerSharp.CustomPropertyList.Contains(string! name) -> bool
+PowerSharp.CustomPropertyList.Remove(string! name) -> bool
+PowerSharp.CustomPropertyList.Set(string! name, PowerSharp.PropertyValue value) -> PowerSharp.CustomProperty!
+PowerSharp.CustomPropertyList.TryGet(string! name, out PowerSharp.CustomProperty? property) -> bool
+PowerSharp.CustomPropertyList.this[string! name].get -> PowerSharp.CustomProperty!
+PowerSharp.PresentationMetadata.Custom.get -> PowerSharp.CustomPropertyList!
+PowerSharp.SaveOptions.IncrementRevision.get -> bool
+PowerSharp.SaveOptions.IncrementRevision.init -> void
+PowerSharp.SaveOptions.LastModifiedBy.get -> string?
+PowerSharp.SaveOptions.LastModifiedBy.init -> void
+PowerSharp.SaveOptions.Statistics.get -> PowerSharp.StatisticsPolicy
+PowerSharp.SaveOptions.Statistics.init -> void
+PowerSharp.StatisticsPolicy
+PowerSharp.StatisticsPolicy.Always = 2 -> PowerSharp.StatisticsPolicy
+PowerSharp.StatisticsPolicy.Preserve = 1 -> PowerSharp.StatisticsPolicy
+PowerSharp.StatisticsPolicy.UpdateIfModified = 0 -> PowerSharp.StatisticsPolicy
+const PowerSharp.CustomPropertyList.MaxNameLength = 255 -> int
