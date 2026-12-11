@@ -22,7 +22,9 @@ internal static class Cli
           spec validate               Check requirement rows in docs/spec (ID pattern, area code, uniqueness,
                                       five columns, priority, milestone, verify letters, RFC 2119 keyword) and
                                       that every ECMA-, ISO, ISO/IEC, ISO/CIE and [MS- citation in docs/spec
-                                      (chapters and ADRs) matches a key of docs/standards/README.md.
+                                      (chapters and ADRs) matches a key of docs/standards/README.md; warns (OQ001)
+                                      when an open question of a chapter has no D- link and is not marked decided
+                                      or resolved, and fails (OQ002) on a D- number that docs/decisions.md lacks.
           backlog validate [files]    Check the epic files in docs/backlog (format, fields, IDs, dependencies,
                                       citations, overrides, cycles, readiness deadlocks, milestone inversions).
                                       With files, only findings in those files are reported.
@@ -143,9 +145,12 @@ internal static class Cli
     {
         SpecDocument spec = SpecParser.Load(layout);
         Citations.Check(layout, spec.Diagnostics);
+        OpenQuestions.Check(layout, spec, spec.Diagnostics);
         int errors = Report(spec.Diagnostics.Sorted(), output);
+        int warnings = spec.Diagnostics.WarningCount;
+        string warningText = warnings == 0 ? string.Empty : FormattableString.Invariant($", {warnings} warnings");
         output.WriteLine(FormattableString.Invariant(
-            $"spec validate: {spec.Chapters.Count} chapters, {spec.RequirementRowCount} requirement rows, {errors} errors."));
+            $"spec validate: {spec.Chapters.Count} chapters, {spec.RequirementRowCount} requirement rows, {errors} errors{warningText}."));
         return errors == 0 ? Success : ValidationFailed;
     }
 
