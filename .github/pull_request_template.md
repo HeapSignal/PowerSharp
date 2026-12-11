@@ -29,6 +29,7 @@ Evidence:
 - [ ] The task's Definition of Done in docs/backlog/README.md holds
 - [ ] Operations, `DeckView` fields and lint rules exist for any feature (AGENTS.md rule 4)
 - [ ] `powersharp-spec backlog validate` and `backlog status` run clean
+- [ ] If this PR fixes a security defect, it adds the regression test (unit test or fuzz reproducer) that reproduces it ([SECURITY.md](../SECURITY.md), NFR-NFR-184)
 
 ## API review
 
