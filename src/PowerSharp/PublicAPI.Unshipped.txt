@@ -198,15 +198,20 @@ PowerSharp.Presentation.Dispose() -> void
 PowerSharp.Presentation.DisposeAsync() -> System.Threading.Tasks.ValueTask
 PowerSharp.Presentation.EnsureVbaProject() -> PowerSharp.Vba.MacroProject!
 PowerSharp.Presentation.FindById(uint id) -> PowerSharp.SlideBase?
+PowerSharp.Presentation.FirstSlideNumber.get -> int
+PowerSharp.Presentation.FirstSlideNumber.set -> void
 PowerSharp.Presentation.HandoutMaster.get -> PowerSharp.HandoutMaster?
 PowerSharp.Presentation.Layouts.get -> PowerSharp.PresentationLayouts!
 PowerSharp.Presentation.Masters.get -> PowerSharp.MasterList!
 PowerSharp.Presentation.NotesMaster.get -> PowerSharp.NotesMaster?
+PowerSharp.Presentation.NotesSize.get -> PowerSharp.Primitives.Geometry.Size2D
+PowerSharp.Presentation.NotesSize.set -> void
 PowerSharp.Presentation.RemoveVbaProject() -> bool
 PowerSharp.Presentation.Save(System.IO.Stream! stream, PowerSharp.DocumentFormat format, PowerSharp.SaveOptions? options = null) -> void
 PowerSharp.Presentation.Save(string! path, PowerSharp.SaveOptions? options = null) -> void
 PowerSharp.Presentation.SaveAsync(System.IO.Stream! stream, PowerSharp.DocumentFormat format, PowerSharp.SaveOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
 PowerSharp.Presentation.Settings.get -> PowerSharp.PresentationSettings!
+PowerSharp.Presentation.DeckSize.get -> PowerSharp.DeckSize
 PowerSharp.Presentation.Slides.get -> PowerSharp.SlideList!
 PowerSharp.Presentation.SourceFormat.get -> PowerSharp.DocumentFormat?
 PowerSharp.Presentation.MacroProject.get -> PowerSharp.Vba.MacroProject?
@@ -417,6 +422,39 @@ PowerSharp.SlideMaster.Id.get -> uint
 PowerSharp.SlideMaster.Layouts.get -> PowerSharp.LayoutList!
 PowerSharp.SlideMaster.Preserve.get -> bool
 PowerSharp.SlideMaster.Preserve.set -> void
+PowerSharp.PageOrientation
+PowerSharp.PageOrientation.Landscape = 0 -> PowerSharp.PageOrientation
+PowerSharp.PageOrientation.Portrait = 1 -> PowerSharp.PageOrientation
+PowerSharp.DeckSize
+PowerSharp.DeckSize.Deconstruct(out PowerSharp.Primitives.Length Width, out PowerSharp.Primitives.Length Height, out PowerSharp.SlideSizePreset Preset) -> void
+PowerSharp.DeckSize.Equals(PowerSharp.DeckSize other) -> bool
+PowerSharp.DeckSize.Height.get -> PowerSharp.Primitives.Length
+PowerSharp.DeckSize.Height.init -> void
+PowerSharp.DeckSize.Orientation.get -> PowerSharp.PageOrientation
+PowerSharp.DeckSize.Preset.get -> PowerSharp.SlideSizePreset
+PowerSharp.DeckSize.Preset.init -> void
+PowerSharp.DeckSize.DeckSize() -> void
+PowerSharp.DeckSize.DeckSize(PowerSharp.Primitives.Length Width, PowerSharp.Primitives.Length Height, PowerSharp.SlideSizePreset Preset = PowerSharp.SlideSizePreset.Custom) -> void
+PowerSharp.DeckSize.Width.get -> PowerSharp.Primitives.Length
+PowerSharp.DeckSize.Width.init -> void
+PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.A3 = 8 -> PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.A4 = 3 -> PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.B4Iso = 9 -> PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.B4Jis = 11 -> PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.B5Iso = 10 -> PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.B5Jis = 12 -> PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.Banner = 6 -> PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.Custom = 0 -> PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.HagakiCard = 13 -> PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.Ledger = 7 -> PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.Letter = 2 -> PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.Overhead = 5 -> PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.Screen16x10 = 15 -> PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.Screen16x9 = 14 -> PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.Screen4x3 = 1 -> PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.Slide35mm = 4 -> PowerSharp.SlideSizePreset
+PowerSharp.SlideSizePreset.Widescreen = 16 -> PowerSharp.SlideSizePreset
 PowerSharp.SmartArt.ISmartArtLayoutService
 PowerSharp.SourceLevel
 PowerSharp.SourceLevel.BuiltInDefault = 9 -> PowerSharp.SourceLevel
@@ -689,6 +727,7 @@ override PowerSharp.SaveOptions.Validate() -> void
 override PowerSharp.Slide.Kind.get -> PowerSharp.PageKind
 override PowerSharp.SlideLayout.Kind.get -> PowerSharp.PageKind
 override PowerSharp.SlideMaster.Kind.get -> PowerSharp.PageKind
+override PowerSharp.DeckSize.GetHashCode() -> int
 override PowerSharp.Spreadsheet.FormattedValue.GetHashCode() -> int
 override PowerSharp.Spreadsheet.NumberFormatCode.ToString() -> string!
 override PowerSharp.Spreadsheet.NumberFormatColor.GetHashCode() -> int
@@ -759,6 +798,9 @@ static PowerSharp.PreservedRelationshipReference.operator !=(PowerSharp.Preserve
 static PowerSharp.PreservedRelationshipReference.operator ==(PowerSharp.PreservedRelationshipReference left, PowerSharp.PreservedRelationshipReference right) -> bool
 static PowerSharp.SaveOptions.operator !=(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
 static PowerSharp.SaveOptions.operator ==(PowerSharp.SaveOptions? left, PowerSharp.SaveOptions? right) -> bool
+static PowerSharp.DeckSize.FromPreset(PowerSharp.SlideSizePreset preset, PowerSharp.PageOrientation orientation = PowerSharp.PageOrientation.Landscape) -> PowerSharp.DeckSize
+static PowerSharp.DeckSize.operator !=(PowerSharp.DeckSize left, PowerSharp.DeckSize right) -> bool
+static PowerSharp.DeckSize.operator ==(PowerSharp.DeckSize left, PowerSharp.DeckSize right) -> bool
 static PowerSharp.Spreadsheet.BuiltInNumberFormats.GetCode(int id, PowerSharp.Spreadsheet.NumberFormatCulture! culture) -> string?
 static PowerSharp.Spreadsheet.DateSerial.FromDateOnly(System.DateOnly value, PowerSharp.Spreadsheet.DateSystem system) -> double
 static PowerSharp.Spreadsheet.DateSerial.FromDateTime(System.DateTime value, PowerSharp.Spreadsheet.DateSystem system) -> double
@@ -801,6 +843,8 @@ virtual PowerSharp.Vba.MacroModule.DocumentModuleCookie.get -> int?
 ~override PowerSharp.PreservedNamespace.ToString() -> string
 ~override PowerSharp.PreservedRelationshipReference.Equals(object obj) -> bool
 ~override PowerSharp.PreservedRelationshipReference.ToString() -> string
+~override PowerSharp.DeckSize.Equals(object obj) -> bool
+~override PowerSharp.DeckSize.ToString() -> string
 ~override PowerSharp.Spreadsheet.FormattedValue.Equals(object obj) -> bool
 ~override PowerSharp.Spreadsheet.FormattedValue.ToString() -> string
 ~override PowerSharp.Spreadsheet.NumberFormatColor.Equals(object obj) -> bool
