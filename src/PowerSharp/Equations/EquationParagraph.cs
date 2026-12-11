@@ -58,6 +58,12 @@ public sealed class EquationParagraph : MathContent
         }
     }
 
+    /// <summary>
+    /// Gets <see cref="Justification"/> when declared with a schema member, otherwise the default
+    /// <see cref="EquationJustification.CenterGroup"/> (spec 19 section 6.1). A declared <see cref="EquationJustification.Unknown"/> reads as the default.
+    /// </summary>
+    public EquationJustification EffectiveJustification => MathProperties.Resolve(MathTokens.Justifications, _justification, MathDefaults.Justification);
+
     /// <summary>Gets the zones in document order. There is always at least one.</summary>
     public IReadOnlyList<EquationZone> Zones => _zones;
 

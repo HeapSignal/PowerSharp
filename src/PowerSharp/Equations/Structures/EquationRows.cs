@@ -152,6 +152,12 @@ public sealed class EquationRows : EquationNode
         _ = _rows.DetachAt(index);
     }
 
+    /// <inheritdoc/>
+    internal override void CollectArguments(List<EquationArgument> arguments)
+    {
+        arguments.AddRange(_rows);
+    }
+
     /// <summary>Creates a detached deep copy: the declared values, every row, the control properties and the preserved content (FR-MTH-009).</summary>
     /// <returns>The copy, which has no owner.</returns>
     public override EquationRows Clone()

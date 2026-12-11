@@ -800,6 +800,11 @@ public sealed class MathContainerTests
 
         internal override string DiagnosticName => "ProbeNode(" + Name + ")";
 
+        internal override void CollectArguments(List<EquationArgument> arguments)
+        {
+            arguments.Add(Body);
+        }
+
         public override EquationNode Clone()
         {
             var copy = new ProbeNode(Name);

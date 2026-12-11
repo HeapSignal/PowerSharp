@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
+
 namespace PowerSharp.Equations;
 
 /// <summary>
@@ -81,6 +83,12 @@ public sealed class EquationPhantom : EquationNode
 
     /// <summary>Gets the argument that is laid out as a phantom (<c>m:e</c>).</summary>
     public EquationArgument Base { get; }
+
+    /// <inheritdoc/>
+    internal override void CollectArguments(List<EquationArgument> arguments)
+    {
+        arguments.Add(Base);
+    }
 
     /// <summary>Creates a detached deep copy: the declared values, the base, the control properties and the preserved content (FR-MTH-009).</summary>
     /// <returns>The copy, which has no owner.</returns>

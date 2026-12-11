@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
+
 namespace PowerSharp.Equations;
 
 /// <summary>
@@ -30,6 +32,14 @@ public sealed class EquationPreSubSuperscript : EquationNode
 
     /// <summary>Gets the base (<c>m:e</c>).</summary>
     public EquationArgument Base { get; }
+
+    /// <inheritdoc/>
+    internal override void CollectArguments(List<EquationArgument> arguments)
+    {
+        arguments.Add(Subscript);
+        arguments.Add(Superscript);
+        arguments.Add(Base);
+    }
 
     /// <summary>Creates a detached deep copy: the three arguments, the control properties and the preserved content (FR-MTH-009).</summary>
     /// <returns>The copy, which has no owner.</returns>
@@ -68,6 +78,13 @@ public sealed class EquationSubscript : EquationNode
     /// <summary>Gets the subscript (<c>m:sub</c>).</summary>
     public EquationArgument Subscript { get; }
 
+    /// <inheritdoc/>
+    internal override void CollectArguments(List<EquationArgument> arguments)
+    {
+        arguments.Add(Base);
+        arguments.Add(Subscript);
+    }
+
     /// <summary>Creates a detached deep copy: both arguments, the control properties and the preserved content (FR-MTH-009).</summary>
     /// <returns>The copy, which has no owner.</returns>
     public override EquationSubscript Clone()
@@ -103,6 +120,13 @@ public sealed class EquationSuperscript : EquationNode
 
     /// <summary>Gets the superscript (<c>m:sup</c>).</summary>
     public EquationArgument Superscript { get; }
+
+    /// <inheritdoc/>
+    internal override void CollectArguments(List<EquationArgument> arguments)
+    {
+        arguments.Add(Base);
+        arguments.Add(Superscript);
+    }
 
     /// <summary>Creates a detached deep copy: both arguments, the control properties and the preserved content (FR-MTH-009).</summary>
     /// <returns>The copy, which has no owner.</returns>
@@ -157,6 +181,14 @@ public sealed class EquationSubSuperscript : EquationNode
 
     /// <summary>Gets the superscript (<c>m:sup</c>).</summary>
     public EquationArgument Superscript { get; }
+
+    /// <inheritdoc/>
+    internal override void CollectArguments(List<EquationArgument> arguments)
+    {
+        arguments.Add(Base);
+        arguments.Add(Subscript);
+        arguments.Add(Superscript);
+    }
 
     /// <summary>Creates a detached deep copy: the declared values, the three arguments, the control properties and the preserved content (FR-MTH-009).</summary>
     /// <returns>The copy, which has no owner.</returns>
