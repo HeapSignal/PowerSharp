@@ -646,3 +646,32 @@ override PowerSharp.Text.Embedding.SubsetRequest.ToString() -> string!
 static PowerSharp.Text.Embedding.FontSubsetter.Subset(PowerSharp.Text.Fonts.FontFace! face, PowerSharp.Text.Embedding.SubsetRequest! request) -> PowerSharp.Text.Embedding.FontSubset!
 static PowerSharp.Text.Embedding.SubsetRequest.operator !=(PowerSharp.Text.Embedding.SubsetRequest? left, PowerSharp.Text.Embedding.SubsetRequest? right) -> bool
 static PowerSharp.Text.Embedding.SubsetRequest.operator ==(PowerSharp.Text.Embedding.SubsetRequest? left, PowerSharp.Text.Embedding.SubsetRequest? right) -> bool
+PowerSharp.Text.Fonts.SubstitutedFont
+PowerSharp.Text.Fonts.SubstitutedFont.<Clone>$() -> PowerSharp.Text.Fonts.SubstitutedFont!
+PowerSharp.Text.Fonts.SubstitutedFont.Deconstruct(out string! RequestedTypeface, out PowerSharp.Primitives.Unicode.FontSlot Slot, out string! UsedFamily, out PowerSharp.Text.Fonts.FontFaceId? UsedFace, out PowerSharp.Text.Fonts.SubstitutionReason Reason) -> void
+PowerSharp.Text.Fonts.SubstitutedFont.Equals(PowerSharp.Text.Fonts.SubstitutedFont? other) -> bool
+PowerSharp.Text.Fonts.SubstitutedFont.SubstitutedFont(string! RequestedTypeface, PowerSharp.Primitives.Unicode.FontSlot Slot, string! UsedFamily, PowerSharp.Text.Fonts.FontFaceId? UsedFace, PowerSharp.Text.Fonts.SubstitutionReason Reason) -> void
+PowerSharp.Text.Fonts.SubstitutedFont.Reason.get -> PowerSharp.Text.Fonts.SubstitutionReason
+PowerSharp.Text.Fonts.SubstitutedFont.Reason.init -> void
+PowerSharp.Text.Fonts.SubstitutedFont.RequestedTypeface.get -> string!
+PowerSharp.Text.Fonts.SubstitutedFont.RequestedTypeface.init -> void
+PowerSharp.Text.Fonts.SubstitutedFont.Slot.get -> PowerSharp.Primitives.Unicode.FontSlot
+PowerSharp.Text.Fonts.SubstitutedFont.Slot.init -> void
+PowerSharp.Text.Fonts.SubstitutedFont.UsedFace.get -> PowerSharp.Text.Fonts.FontFaceId?
+PowerSharp.Text.Fonts.SubstitutedFont.UsedFace.init -> void
+PowerSharp.Text.Fonts.SubstitutedFont.UsedFamily.get -> string!
+PowerSharp.Text.Fonts.SubstitutedFont.UsedFamily.init -> void
+PowerSharp.Text.Fonts.SubstitutionReason
+PowerSharp.Text.Fonts.SubstitutionReason.BuiltIn = 3 -> PowerSharp.Text.Fonts.SubstitutionReason
+PowerSharp.Text.Fonts.SubstitutionReason.Default = 4 -> PowerSharp.Text.Fonts.SubstitutionReason
+PowerSharp.Text.Fonts.SubstitutionReason.Embedded = 6 -> PowerSharp.Text.Fonts.SubstitutionReason
+PowerSharp.Text.Fonts.SubstitutionReason.Fallback = 5 -> PowerSharp.Text.Fonts.SubstitutionReason
+PowerSharp.Text.Fonts.SubstitutionReason.Missing = 0 -> PowerSharp.Text.Fonts.SubstitutionReason
+PowerSharp.Text.Fonts.SubstitutionReason.RuleAlways = 1 -> PowerSharp.Text.Fonts.SubstitutionReason
+PowerSharp.Text.Fonts.SubstitutionReason.RuleWhenMissing = 2 -> PowerSharp.Text.Fonts.SubstitutionReason
+PowerSharp.Text.Fonts.SubstitutionReason.SyntheticStyle = 7 -> PowerSharp.Text.Fonts.SubstitutionReason
+override PowerSharp.Text.Fonts.SubstitutedFont.Equals(object? obj) -> bool
+override PowerSharp.Text.Fonts.SubstitutedFont.GetHashCode() -> int
+override PowerSharp.Text.Fonts.SubstitutedFont.ToString() -> string!
+static PowerSharp.Text.Fonts.SubstitutedFont.operator !=(PowerSharp.Text.Fonts.SubstitutedFont? left, PowerSharp.Text.Fonts.SubstitutedFont? right) -> bool
+static PowerSharp.Text.Fonts.SubstitutedFont.operator ==(PowerSharp.Text.Fonts.SubstitutedFont? left, PowerSharp.Text.Fonts.SubstitutedFont? right) -> bool
