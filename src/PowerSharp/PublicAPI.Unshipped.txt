@@ -9678,3 +9678,142 @@ virtual PowerSharp.Shapes.Geometry.AdjustHandle.PrintMembers(System.Text.StringB
 virtual PowerSharp.Shapes.Geometry.PathCommand.EqualityContract.get -> System.Type!
 virtual PowerSharp.Shapes.Geometry.PathCommand.Equals(PowerSharp.Shapes.Geometry.PathCommand? other) -> bool
 virtual PowerSharp.Shapes.Geometry.PathCommand.PrintMembers(System.Text.StringBuilder! builder) -> bool
+override PowerSharp.Charts.ChartSaveOptions.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartSaveOptions.GetHashCode() -> int
+override PowerSharp.Charts.ChartSaveOptions.ToString() -> string!
+PowerSharp.Charts.ChartCombinationException
+PowerSharp.Charts.ChartCombinationException.ChartCombinationException(PowerSharp.Charts.ChartCombinationRule rule, PowerSharp.Charts.ChartVariant requested, PowerSharp.Charts.ChartGroupKind? conflicting = null, string? elementReference = null) -> void
+PowerSharp.Charts.ChartCombinationException.Conflicting.get -> PowerSharp.Charts.ChartGroupKind?
+PowerSharp.Charts.ChartCombinationException.Requested.get -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartCombinationException.Rule.get -> PowerSharp.Charts.ChartCombinationRule
+PowerSharp.Charts.ChartCombinationRule
+PowerSharp.Charts.ChartCombinationRule.AxesNotCombinable = 1 -> PowerSharp.Charts.ChartCombinationRule
+PowerSharp.Charts.ChartCombinationRule.ExtendedNotCombinable = 4 -> PowerSharp.Charts.ChartCombinationRule
+PowerSharp.Charts.ChartCombinationRule.Mixed2DAnd3D = 0 -> PowerSharp.Charts.ChartCombinationRule
+PowerSharp.Charts.ChartCombinationRule.TooManyAxisGroups = 3 -> PowerSharp.Charts.ChartCombinationRule
+PowerSharp.Charts.ChartCombinationRule.TypeNotCombinable = 2 -> PowerSharp.Charts.ChartCombinationRule
+PowerSharp.Charts.ChartException
+PowerSharp.Charts.ChartException.ChartException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! message, string? elementReference = null, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, System.Exception? innerException = null) -> void
+PowerSharp.Charts.ChartException.ElementReference.get -> string?
+PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.Area = 4 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.Area3D = 5 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.Bar = 0 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.Bar3D = 1 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.Bubble = 15 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.Doughnut = 8 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.Extended = 16 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.Line = 2 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.Line3D = 3 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.OfPie = 9 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.Pie = 6 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.Pie3D = 7 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.Radar = 10 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.Scatter = 11 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.Stock = 12 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.Surface = 13 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupKind.Surface3D = 14 -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartSaveOptions
+PowerSharp.Charts.ChartSaveOptions.<Clone>$() -> PowerSharp.Charts.ChartSaveOptions!
+PowerSharp.Charts.ChartSaveOptions.ChartSaveOptions() -> void
+PowerSharp.Charts.ChartSaveOptions.Equals(PowerSharp.Charts.ChartSaveOptions? other) -> bool
+PowerSharp.Charts.ChartSaveOptions.ExtendedFallback.get -> PowerSharp.Charts.ExtendedChartFallback
+PowerSharp.Charts.ChartSaveOptions.ExtendedFallback.init -> void
+PowerSharp.Charts.ChartSaveOptions.RefreshStaleCaches.get -> bool
+PowerSharp.Charts.ChartSaveOptions.RefreshStaleCaches.init -> void
+PowerSharp.Charts.ChartSaveOptions.WriteStyleParts.get -> bool
+PowerSharp.Charts.ChartSaveOptions.WriteStyleParts.init -> void
+PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Area = 47 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Area3D = 50 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.BarOfPie = 29 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.BoxAndWhisker = 77 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Bubble = 68 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.BubbleWith3D = 69 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ClusteredBar = 32 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ClusteredBar3D = 35 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ClusteredColumn = 0 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ClusteredColumn3D = 3 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ClusteredCone = 11 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ClusteredCylinder = 7 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ClusteredHorizontalCone = 41 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ClusteredHorizontalCylinder = 38 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ClusteredHorizontalPyramid = 44 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ClusteredPyramid = 15 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Column3D = 6 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Combination = 81 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Cone3D = 14 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Contour = 64 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Cylinder3D = 10 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Doughnut = 66 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ExplodedDoughnut = 67 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ExplodedPie = 30 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ExplodedPie3D = 31 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.FilledRadar = 72 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Funnel = 79 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.HighLowClose = 58 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Histogram = 75 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Line = 19 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Line3D = 25 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.LineWithMarkers = 22 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.OpenHighLowClose = 59 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Pareto = 76 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.PercentStackedArea = 49 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.PercentStackedArea3D = 52 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.PercentStackedBar = 34 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.PercentStackedBar3D = 37 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.PercentStackedColumn = 2 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.PercentStackedColumn3D = 5 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.PercentStackedCone = 13 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.PercentStackedCylinder = 9 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.PercentStackedHorizontalCone = 43 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.PercentStackedHorizontalCylinder = 40 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.PercentStackedHorizontalPyramid = 46 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.PercentStackedLine = 21 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.PercentStackedLineWithMarkers = 24 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.PercentStackedPyramid = 17 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Pie = 26 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Pie3D = 27 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.PieOfPie = 28 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Pyramid3D = 18 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Radar = 70 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.RadarWithMarkers = 71 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.RegionMap = 80 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ScatterWithMarkers = 53 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ScatterWithSmoothLines = 57 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ScatterWithSmoothLinesAndMarkers = 56 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ScatterWithStraightLines = 55 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.ScatterWithStraightLinesAndMarkers = 54 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.StackedArea = 48 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.StackedArea3D = 51 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.StackedBar = 33 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.StackedBar3D = 36 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.StackedColumn = 1 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.StackedColumn3D = 4 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.StackedCone = 12 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.StackedCylinder = 8 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.StackedHorizontalCone = 42 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.StackedHorizontalCylinder = 39 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.StackedHorizontalPyramid = 45 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.StackedLine = 20 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.StackedLineWithMarkers = 23 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.StackedPyramid = 16 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Sunburst = 74 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Surface3D = 62 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Treemap = 73 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Unknown = 82 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.VolumeHighLowClose = 60 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.VolumeOpenHighLowClose = 61 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.Waterfall = 78 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.WireframeContour = 65 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ChartVariant.WireframeSurface3D = 63 -> PowerSharp.Charts.ChartVariant
+PowerSharp.Charts.ExtendedChartFallback
+PowerSharp.Charts.ExtendedChartFallback.Keep = 0 -> PowerSharp.Charts.ExtendedChartFallback
+PowerSharp.Charts.ExtendedChartFallback.Placeholder = 3 -> PowerSharp.Charts.ExtendedChartFallback
+PowerSharp.Charts.ExtendedChartFallback.Snapshot = 2 -> PowerSharp.Charts.ExtendedChartFallback
+PowerSharp.Charts.ExtendedChartFallback.SnapshotWhenChanged = 1 -> PowerSharp.Charts.ExtendedChartFallback
+PowerSharp.SaveOptions.Charts.get -> PowerSharp.Charts.ChartSaveOptions!
+PowerSharp.SaveOptions.Charts.init -> void
+static PowerSharp.Charts.ChartSaveOptions.Default.get -> PowerSharp.Charts.ChartSaveOptions!
+static PowerSharp.Charts.ChartSaveOptions.operator !=(PowerSharp.Charts.ChartSaveOptions? left, PowerSharp.Charts.ChartSaveOptions? right) -> bool
+static PowerSharp.Charts.ChartSaveOptions.operator ==(PowerSharp.Charts.ChartSaveOptions? left, PowerSharp.Charts.ChartSaveOptions? right) -> bool
