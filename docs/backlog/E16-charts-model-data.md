@@ -1649,7 +1649,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.21.03 — P1 math and statistical functions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: L
 - Priority: P1
 - Depends on: T16.21.02
@@ -1660,7 +1660,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.21.04 — P1 conditional functions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Priority: P1
 - Depends on: T16.21.02
@@ -1671,7 +1671,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.21.05 — P1 text, logical and information functions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Priority: P1
 - Depends on: T16.21.02, T16.24.03
@@ -1682,7 +1682,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.21.06 — P1 date and time functions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Priority: P1
 - Depends on: T16.21.02, T16.24.05
@@ -1693,7 +1693,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.21.07 — P1 lookup and reference functions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Priority: P1
 - Depends on: T16.21.02

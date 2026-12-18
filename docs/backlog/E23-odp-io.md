@@ -1055,7 +1055,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.17.02 — Text writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T23.16.05
 - Spec: FR-ODP-380, FR-ODP-381, FR-ODP-443
@@ -1065,7 +1065,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.17.03 — Images, media, OLE and fonts writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T23.16.01
 - Spec: FR-ODP-384, FR-ODP-385, FR-ODP-390, FR-ODP-391
@@ -1075,7 +1075,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.17.04 — Notes, handouts and comments writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T23.16.05
 - Spec: FR-ODP-387, FR-ODP-388
@@ -1085,7 +1085,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.17.05 — Metadata, settings and shows writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T23.16.01
 - Spec: FR-ODP-389
