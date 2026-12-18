@@ -202,7 +202,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlidePictureFormat` for HTM
 
 #### T29.04.03 — Patterns and tiled images
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T29.04.01
 - Spec: FR-SVG-031, SR-SVG-012
