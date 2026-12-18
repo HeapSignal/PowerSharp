@@ -6869,3 +6869,5 @@ PowerSharp.Spreadsheet.Worksheet.DeleteColumns(int column, int count) -> void
 PowerSharp.Spreadsheet.Worksheet.DeleteRows(int row, int count) -> void
 PowerSharp.Spreadsheet.Worksheet.InsertColumns(int column, int count) -> void
 PowerSharp.Spreadsheet.Worksheet.InsertRows(int row, int count) -> void
+PowerSharp.Vba.MacroProject.ToBinary() -> byte[]!
+static PowerSharp.Vba.MacroProject.FromBinary(System.ReadOnlyMemory<byte> data, PowerSharp.Vba.VbaReadOptions? options = null) -> PowerSharp.Vba.MacroProject!
