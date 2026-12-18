@@ -62,3 +62,24 @@ PowerSharp.Export.Svg.SvgTextSpanContext.SetData(string! name, string! value) ->
 PowerSharp.Export.Svg.SvgTextSpanContext.TextBody.get -> PowerSharp.RichText.TextBody!
 static PowerSharp.Export.Svg.SvgCallbacks.operator !=(PowerSharp.Export.Svg.SvgCallbacks? left, PowerSharp.Export.Svg.SvgCallbacks? right) -> bool
 static PowerSharp.Export.Svg.SvgCallbacks.operator ==(PowerSharp.Export.Svg.SvgCallbacks? left, PowerSharp.Export.Svg.SvgCallbacks? right) -> bool
+PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnAbort = 11 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnActivate = 2 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnBegin = 16 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnClick = 3 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnEnd = 17 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnError = 12 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnFocusIn = 0 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnFocusOut = 1 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnLoad = 9 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnMouseDown = 4 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnMouseMove = 7 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnMouseOut = 8 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnMouseOver = 6 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnMouseUp = 5 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnRepeat = 18 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnResize = 13 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnScroll = 14 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnUnload = 10 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgElementEvent.OnZoom = 15 -> PowerSharp.Export.Svg.SvgElementEvent
+PowerSharp.Export.Svg.SvgShapeContext.SetEventHandler(PowerSharp.Export.Svg.SvgElementEvent svgEvent, string! script) -> void
