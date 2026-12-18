@@ -146,7 +146,7 @@ internal static class TextFormatters
             LayoutText = layout,
             NotesText = notes,
             CommentsText = comments,
-            ContentHash = SlideTextParts.ComputeContentHash(text, master, layout, notes, comments),
+            ContentHash = SlideTextParts.ComputeContentHash(slide.Number, slide.SlideId, text, notes, comments),
         };
     }
 

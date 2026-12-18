@@ -170,7 +170,7 @@ public sealed class TextFormatterTests
         Assert.AreEqual("n", normalized.NotesText);
         Assert.AreEqual("Ada: x\n  Bob: y", normalized.CommentsText);
         Assert.AreNotEqual(NoHash, normalized.ContentHash);
-        Assert.AreEqual(SlideTextParts.ComputeContentHash("t\nu", "m", "l", "n", "Ada: x\n  Bob: y"), normalized.ContentHash);
+        Assert.AreEqual(SlideTextParts.ComputeContentHash(1, 256, "t\nu", "n", "Ada: x\n  Bob: y"), normalized.ContentHash);
     }
 
     [TestMethod]
@@ -205,8 +205,8 @@ public sealed class TextFormatterTests
         Assert.AreEqual("\u00F1", normalized.LayoutText);
         Assert.AreEqual("\u00F6", normalized.NotesText);
         Assert.AreEqual("Ada: \u00FC", normalized.CommentsText);
-        Assert.AreEqual(SlideTextParts.ComputeContentHash("\u00E9", "\u00E5", "\u00F1", "\u00F6", "Ada: \u00FC"), normalized.ContentHash);
-        Assert.AreNotEqual(SlideTextParts.ComputeContentHash("e\u0301", "a\u030A", "n\u0303", "o\u0308", "Ada: u\u0308"), normalized.ContentHash);
+        Assert.AreEqual(SlideTextParts.ComputeContentHash(1, 256, "\u00E9", "\u00F6", "Ada: \u00FC"), normalized.ContentHash);
+        Assert.AreNotEqual(SlideTextParts.ComputeContentHash(1, 256, "e\u0301", "o\u0308", "Ada: u\u0308"), normalized.ContentHash);
     }
 
     [TestMethod]
