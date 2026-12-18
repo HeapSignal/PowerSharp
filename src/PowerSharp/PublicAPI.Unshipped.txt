@@ -7019,3 +7019,54 @@ PowerSharp.Section.RefNumber.get -> int
 PowerSharp.Section.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>!
 PowerSharp.SectionList
 PowerSharp.Slide.Section.get -> PowerSharp.Section?
+PowerSharp.Themes.ThemeColors
+PowerSharp.Themes.ThemeColors.Accent1.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Themes.ThemeColors.Accent1.set -> void
+PowerSharp.Themes.ThemeColors.Accent2.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Themes.ThemeColors.Accent2.set -> void
+PowerSharp.Themes.ThemeColors.Accent3.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Themes.ThemeColors.Accent3.set -> void
+PowerSharp.Themes.ThemeColors.Accent4.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Themes.ThemeColors.Accent4.set -> void
+PowerSharp.Themes.ThemeColors.Accent5.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Themes.ThemeColors.Accent5.set -> void
+PowerSharp.Themes.ThemeColors.Accent6.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Themes.ThemeColors.Accent6.set -> void
+PowerSharp.Themes.ThemeColors.Clone() -> PowerSharp.Themes.ThemeColors!
+PowerSharp.Themes.ThemeColors.ThemeColors() -> void
+PowerSharp.Themes.ThemeColors.CopyFrom(PowerSharp.Themes.ThemeColors! other) -> void
+PowerSharp.Themes.ThemeColors.Dark1.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Themes.ThemeColors.Dark1.set -> void
+PowerSharp.Themes.ThemeColors.Dark2.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Themes.ThemeColors.Dark2.set -> void
+PowerSharp.Themes.ThemeColors.FollowedHyperlink.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Themes.ThemeColors.FollowedHyperlink.set -> void
+PowerSharp.Themes.ThemeColors.Hyperlink.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Themes.ThemeColors.Hyperlink.set -> void
+PowerSharp.Themes.ThemeColors.Light1.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Themes.ThemeColors.Light1.set -> void
+PowerSharp.Themes.ThemeColors.Light2.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Themes.ThemeColors.Light2.set -> void
+PowerSharp.Themes.ThemeColors.Name.get -> string!
+PowerSharp.Themes.ThemeColors.Name.set -> void
+PowerSharp.Themes.ThemeColors.this[PowerSharp.Themes.ThemeColorSlot slot].get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Themes.ThemeColors.this[PowerSharp.Themes.ThemeColorSlot slot].set -> void
+PowerSharp.Themes.Theme
+PowerSharp.Themes.Theme.Clone() -> PowerSharp.Themes.Theme!
+PowerSharp.Themes.Theme.Colors.get -> PowerSharp.Themes.ThemeColors!
+PowerSharp.Themes.Theme.Name.get -> string!
+PowerSharp.Themes.Theme.Name.set -> void
+PowerSharp.Themes.Theme.Theme() -> void
+PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ThemeColorSlot.Accent1 = 4 -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ThemeColorSlot.Accent2 = 5 -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ThemeColorSlot.Accent3 = 6 -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ThemeColorSlot.Accent4 = 7 -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ThemeColorSlot.Accent5 = 8 -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ThemeColorSlot.Accent6 = 9 -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ThemeColorSlot.Dark1 = 0 -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ThemeColorSlot.Dark2 = 2 -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ThemeColorSlot.FollowedHyperlink = 11 -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ThemeColorSlot.Hyperlink = 10 -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ThemeColorSlot.Light1 = 1 -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ThemeColorSlot.Light2 = 3 -> PowerSharp.Themes.ThemeColorSlot
