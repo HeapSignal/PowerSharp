@@ -7714,3 +7714,83 @@ static PowerSharp.Themes.ThemeFont.operator ==(PowerSharp.Themes.ThemeFont left,
 ~override PowerSharp.Themes.ScriptFont.ToString() -> string
 ~override PowerSharp.Themes.ThemeFont.Equals(object obj) -> bool
 ~override PowerSharp.Themes.ThemeFont.ToString() -> string
+PowerSharp.Themes.CustomColor
+PowerSharp.Themes.CustomColor.Color.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.Themes.CustomColor.Color.init -> void
+PowerSharp.Themes.CustomColor.CustomColor() -> void
+PowerSharp.Themes.CustomColor.CustomColor(string? Name, PowerSharp.Primitives.Colors.ColorSpec! Color) -> void
+PowerSharp.Themes.CustomColor.Deconstruct(out string? Name, out PowerSharp.Primitives.Colors.ColorSpec! Color) -> void
+PowerSharp.Themes.CustomColor.Equals(PowerSharp.Themes.CustomColor other) -> bool
+PowerSharp.Themes.CustomColor.Name.get -> string?
+PowerSharp.Themes.CustomColor.Name.init -> void
+PowerSharp.Themes.CustomColorList
+PowerSharp.Themes.CustomColorList.Add(PowerSharp.Themes.CustomColor color) -> void
+PowerSharp.Themes.CustomColorList.Clear() -> void
+PowerSharp.Themes.CustomColorList.Count.get -> int
+PowerSharp.Themes.CustomColorList.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Themes.CustomColor>!
+PowerSharp.Themes.CustomColorList.RemoveAt(int index) -> void
+PowerSharp.Themes.CustomColorList.this[int index].get -> PowerSharp.Themes.CustomColor
+PowerSharp.Themes.AlternateColors
+PowerSharp.Themes.AlternateColors.Colors.get -> PowerSharp.Themes.ThemeColors!
+PowerSharp.Themes.AlternateColors.Name.get -> string!
+PowerSharp.Themes.AlternateColorsList
+PowerSharp.Themes.AlternateColorsList.Add(PowerSharp.Themes.ThemeColors! colors) -> PowerSharp.Themes.AlternateColors!
+PowerSharp.Themes.AlternateColorsList.FindByName(string! name) -> PowerSharp.Themes.AlternateColors?
+PowerSharp.Themes.AlternateColorsList.Remove(PowerSharp.Themes.AlternateColors! scheme) -> bool
+PowerSharp.Themes.ThemeFormats
+PowerSharp.Themes.ThemeFormats.AddBackgroundFillStyle(PowerSharp.PreservedPayload! entry) -> void
+PowerSharp.Themes.ThemeFormats.AddEffectStyle(PowerSharp.PreservedPayload! entry) -> void
+PowerSharp.Themes.ThemeFormats.AddFillStyle(PowerSharp.PreservedPayload! entry) -> void
+PowerSharp.Themes.ThemeFormats.AddLineStyle(PowerSharp.PreservedPayload! entry) -> void
+PowerSharp.Themes.ThemeFormats.BackgroundFillStyles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedPayload!>!
+PowerSharp.Themes.ThemeFormats.Clone() -> PowerSharp.Themes.ThemeFormats!
+PowerSharp.Themes.ThemeFormats.EffectStyles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedPayload!>!
+PowerSharp.Themes.ThemeFormats.FillStyles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedPayload!>!
+PowerSharp.Themes.ThemeFormats.ThemeFormats() -> void
+PowerSharp.Themes.ThemeFormats.LineStyles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedPayload!>!
+PowerSharp.Themes.ThemeFormats.Name.get -> string!
+PowerSharp.Themes.ThemeFormats.Name.set -> void
+PowerSharp.Themes.ThemeFormats.RemoveBackgroundFillStyleAt(int index) -> void
+PowerSharp.Themes.ThemeFormats.RemoveEffectStyleAt(int index) -> void
+PowerSharp.Themes.ThemeFormats.RemoveFillStyleAt(int index) -> void
+PowerSharp.Themes.ThemeFormats.RemoveLineStyleAt(int index) -> void
+PowerSharp.Themes.ThemeFormats.SetBackgroundFillStyle(int index, PowerSharp.PreservedPayload! entry) -> void
+PowerSharp.Themes.ThemeFormats.SetEffectStyle(int index, PowerSharp.PreservedPayload! entry) -> void
+PowerSharp.Themes.ThemeFormats.SetFillStyle(int index, PowerSharp.PreservedPayload! entry) -> void
+PowerSharp.Themes.ThemeFormats.SetLineStyle(int index, PowerSharp.PreservedPayload! entry) -> void
+PowerSharp.Themes.ObjectDefaults
+PowerSharp.Themes.ObjectDefaults.Clone() -> PowerSharp.Themes.ObjectDefaults!
+PowerSharp.Themes.ObjectDefaults.Line.get -> PowerSharp.PreservedPayload?
+PowerSharp.Themes.ObjectDefaults.Line.set -> void
+PowerSharp.Themes.ObjectDefaults.ObjectDefaults() -> void
+PowerSharp.Themes.ObjectDefaults.Shape.get -> PowerSharp.PreservedPayload?
+PowerSharp.Themes.ObjectDefaults.Shape.set -> void
+PowerSharp.Themes.ObjectDefaults.Text.get -> PowerSharp.PreservedPayload?
+PowerSharp.Themes.ObjectDefaults.Text.set -> void
+PowerSharp.Themes.Theme.CustomColors.get -> PowerSharp.Themes.CustomColorList!
+PowerSharp.Themes.Theme.ExtraColorSchemes.get -> PowerSharp.Themes.AlternateColorsList!
+PowerSharp.Themes.Theme.Family.get -> PowerSharp.Themes.ThemeFamily?
+PowerSharp.Themes.Theme.Family.set -> void
+PowerSharp.Themes.Theme.Formats.get -> PowerSharp.Themes.ThemeFormats!
+PowerSharp.Themes.Theme.ObjectDefaults.get -> PowerSharp.Themes.ObjectDefaults!
+PowerSharp.Themes.ThemeFamily
+PowerSharp.Themes.ThemeFamily.<Clone>$() -> PowerSharp.Themes.ThemeFamily!
+PowerSharp.Themes.ThemeFamily.Deconstruct(out string! Name, out System.Guid Id, out System.Guid VariantId) -> void
+PowerSharp.Themes.ThemeFamily.Equals(PowerSharp.Themes.ThemeFamily? other) -> bool
+PowerSharp.Themes.ThemeFamily.Id.get -> System.Guid
+PowerSharp.Themes.ThemeFamily.Id.init -> void
+PowerSharp.Themes.ThemeFamily.Name.get -> string!
+PowerSharp.Themes.ThemeFamily.Name.init -> void
+PowerSharp.Themes.ThemeFamily.ThemeFamily(string! Name, System.Guid Id, System.Guid VariantId) -> void
+PowerSharp.Themes.ThemeFamily.VariantId.get -> System.Guid
+PowerSharp.Themes.ThemeFamily.VariantId.init -> void
+override PowerSharp.Themes.CustomColor.GetHashCode() -> int
+override PowerSharp.Themes.ThemeFamily.Equals(object? obj) -> bool
+override PowerSharp.Themes.ThemeFamily.GetHashCode() -> int
+override PowerSharp.Themes.ThemeFamily.ToString() -> string!
+static PowerSharp.Themes.CustomColor.operator !=(PowerSharp.Themes.CustomColor left, PowerSharp.Themes.CustomColor right) -> bool
+static PowerSharp.Themes.CustomColor.operator ==(PowerSharp.Themes.CustomColor left, PowerSharp.Themes.CustomColor right) -> bool
+static PowerSharp.Themes.ThemeFamily.operator !=(PowerSharp.Themes.ThemeFamily? left, PowerSharp.Themes.ThemeFamily? right) -> bool
+static PowerSharp.Themes.ThemeFamily.operator ==(PowerSharp.Themes.ThemeFamily? left, PowerSharp.Themes.ThemeFamily? right) -> bool
+~override PowerSharp.Themes.CustomColor.Equals(object obj) -> bool
+~override PowerSharp.Themes.CustomColor.ToString() -> string
