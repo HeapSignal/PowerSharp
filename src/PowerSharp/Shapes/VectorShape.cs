@@ -18,7 +18,7 @@ namespace PowerSharp.Shapes;
 /// owner contract of T11.01.08).
 /// </para>
 /// </remarks>
-public sealed class VectorShape : Shape
+public sealed partial class VectorShape : Shape
 {
     private bool _isTextBox;
     private bool _useBackgroundFill;
