@@ -7794,3 +7794,13 @@ static PowerSharp.Themes.ThemeFamily.operator !=(PowerSharp.Themes.ThemeFamily? 
 static PowerSharp.Themes.ThemeFamily.operator ==(PowerSharp.Themes.ThemeFamily? left, PowerSharp.Themes.ThemeFamily? right) -> bool
 ~override PowerSharp.Themes.CustomColor.Equals(object obj) -> bool
 ~override PowerSharp.Themes.CustomColor.ToString() -> string
+PowerSharp.SectionList.Add(string! name, PowerSharp.Slide! firstSlide) -> PowerSharp.Section!
+PowerSharp.SectionList.AddEmpty(string! name, int index) -> PowerSharp.Section!
+PowerSharp.SectionList.Append(string! name) -> PowerSharp.Section!
+PowerSharp.SectionList.Clear() -> void
+PowerSharp.SectionList.Move(PowerSharp.Section! section, int newIndex) -> void
+PowerSharp.SectionList.MoveSlides(System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>! slides, PowerSharp.Section! target, int? indexInSection = null) -> void
+PowerSharp.SectionList.Remove(PowerSharp.Section! section, PowerSharp.SectionRemoval mode = PowerSharp.SectionRemoval.KeepSlides) -> void
+PowerSharp.SectionRemoval
+PowerSharp.SectionRemoval.DeleteSlides = 1 -> PowerSharp.SectionRemoval
+PowerSharp.SectionRemoval.KeepSlides = 0 -> PowerSharp.SectionRemoval
