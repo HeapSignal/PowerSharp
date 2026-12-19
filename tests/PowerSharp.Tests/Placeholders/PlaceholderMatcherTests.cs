@@ -619,6 +619,16 @@ public sealed class PlaceholderMatcherTests
     }
 
     [TestMethod]
+    public void FindCounterpart_SlideIsMatchedAgainstTheLayoutItIsBoundTo()
+    {
+        var deck = new Deck();
+        VectorShape onSlide = AddPlaceholder(deck.Slide, PlaceholderRole.Title);
+        deck.Slide.Layout = deck.Layout;
+
+        Assert.AreSame(deck.Layout, PlaceholderMatcher.FindCounterpart(onSlide));
+    }
+
+    [TestMethod]
     public void FindCounterpart_PagesWithoutOne_GiveNull()
     {
         var deck = new Deck();
@@ -629,7 +639,7 @@ public sealed class PlaceholderMatcherTests
         NotesMaster notesMaster = deck.AddNotesMaster();
         VectorShape onNotesMaster = AddPlaceholder(notesMaster, PlaceholderRole.Body, 1);
 
-        Assert.IsNull(PlaceholderMatcher.FindCounterpart(onSlide), "Slides have no layout binding yet.");
+        Assert.IsNull(PlaceholderMatcher.FindCounterpart(onSlide), "The slide is not bound to a layout.");
         Assert.IsNull(PlaceholderMatcher.FindCounterpart(onMaster));
         Assert.IsNull(PlaceholderMatcher.FindCounterpart(onLooseLayout), "A layout that is not in a master has nothing to match.");
         Assert.IsNull(PlaceholderMatcher.FindCounterpart(new VectorShape { Placeholder = new Placeholder() }));
