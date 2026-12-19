@@ -10523,3 +10523,92 @@ PowerSharp.SlideMaster.HeaderFooter.get -> PowerSharp.HeaderFooterFlags?
 PowerSharp.SlideMaster.HeaderFooter.set -> void
 static PowerSharp.HeaderFooterFlags.operator !=(PowerSharp.HeaderFooterFlags? left, PowerSharp.HeaderFooterFlags? right) -> bool
 static PowerSharp.HeaderFooterFlags.operator ==(PowerSharp.HeaderFooterFlags? left, PowerSharp.HeaderFooterFlags? right) -> bool
+PowerSharp.Tables.Cell3D
+PowerSharp.Tables.Cell3D.<Clone>$() -> PowerSharp.Tables.Cell3D!
+PowerSharp.Tables.Cell3D.Bevel.get -> PowerSharp.Formatting.Bevel3D?
+PowerSharp.Tables.Cell3D.Bevel.init -> void
+PowerSharp.Tables.Cell3D.Cell3D(PowerSharp.Formatting.Bevel3D? Bevel, PowerSharp.Formatting.LightRig3D? LightRig, PowerSharp.Formatting.PresetMaterial? Material, string? RawMaterialToken = null) -> void
+PowerSharp.Tables.Cell3D.Deconstruct(out PowerSharp.Formatting.Bevel3D? Bevel, out PowerSharp.Formatting.LightRig3D? LightRig, out PowerSharp.Formatting.PresetMaterial? Material, out string? RawMaterialToken) -> void
+PowerSharp.Tables.Cell3D.Equals(PowerSharp.Tables.Cell3D? other) -> bool
+PowerSharp.Tables.Cell3D.LightRig.get -> PowerSharp.Formatting.LightRig3D?
+PowerSharp.Tables.Cell3D.LightRig.init -> void
+PowerSharp.Tables.Cell3D.Material.get -> PowerSharp.Formatting.PresetMaterial?
+PowerSharp.Tables.Cell3D.Material.init -> void
+PowerSharp.Tables.Cell3D.RawMaterialToken.get -> string?
+PowerSharp.Tables.Cell3D.RawMaterialToken.init -> void
+PowerSharp.Tables.CellAppearance
+PowerSharp.Tables.CellAppearance.Anchor.get -> PowerSharp.RichText.TextAnchor?
+PowerSharp.Tables.CellAppearance.Anchor.set -> void
+PowerSharp.Tables.CellAppearance.AnchorCenter.get -> bool?
+PowerSharp.Tables.CellAppearance.AnchorCenter.set -> void
+PowerSharp.Tables.CellAppearance.AnchorRawToken.get -> string?
+PowerSharp.Tables.CellAppearance.BorderBottom.get -> PowerSharp.Formatting.LineProperties?
+PowerSharp.Tables.CellAppearance.BorderBottom.set -> void
+PowerSharp.Tables.CellAppearance.BorderDiagonalDown.get -> PowerSharp.Formatting.LineProperties?
+PowerSharp.Tables.CellAppearance.BorderDiagonalDown.set -> void
+PowerSharp.Tables.CellAppearance.BorderDiagonalUp.get -> PowerSharp.Formatting.LineProperties?
+PowerSharp.Tables.CellAppearance.BorderDiagonalUp.set -> void
+PowerSharp.Tables.CellAppearance.BorderLeft.get -> PowerSharp.Formatting.LineProperties?
+PowerSharp.Tables.CellAppearance.BorderLeft.set -> void
+PowerSharp.Tables.CellAppearance.BorderRight.get -> PowerSharp.Formatting.LineProperties?
+PowerSharp.Tables.CellAppearance.BorderRight.set -> void
+PowerSharp.Tables.CellAppearance.BorderTop.get -> PowerSharp.Formatting.LineProperties?
+PowerSharp.Tables.CellAppearance.BorderTop.set -> void
+PowerSharp.Tables.CellAppearance.Cell3D.get -> PowerSharp.Tables.Cell3D?
+PowerSharp.Tables.CellAppearance.Cell3D.set -> void
+PowerSharp.Tables.CellAppearance.Fill.get -> PowerSharp.Formatting.Fill?
+PowerSharp.Tables.CellAppearance.Fill.set -> void
+PowerSharp.Tables.CellAppearance.HorizontalOverflow.get -> PowerSharp.RichText.TextHorizontalOverflow?
+PowerSharp.Tables.CellAppearance.HorizontalOverflow.set -> void
+PowerSharp.Tables.CellAppearance.HorizontalOverflowRawToken.get -> string?
+PowerSharp.Tables.CellAppearance.MarginBottom.get -> PowerSharp.Primitives.Length?
+PowerSharp.Tables.CellAppearance.MarginBottom.set -> void
+PowerSharp.Tables.CellAppearance.MarginLeft.get -> PowerSharp.Primitives.Length?
+PowerSharp.Tables.CellAppearance.MarginLeft.set -> void
+PowerSharp.Tables.CellAppearance.MarginRight.get -> PowerSharp.Primitives.Length?
+PowerSharp.Tables.CellAppearance.MarginRight.set -> void
+PowerSharp.Tables.CellAppearance.MarginTop.get -> PowerSharp.Primitives.Length?
+PowerSharp.Tables.CellAppearance.MarginTop.set -> void
+PowerSharp.Tables.CellAppearance.Vertical.get -> PowerSharp.RichText.VerticalTextKind?
+PowerSharp.Tables.CellAppearance.Vertical.set -> void
+PowerSharp.Tables.CellAppearance.VerticalRawToken.get -> string?
+PowerSharp.Tables.Table.GetMergeArea(int row, int column) -> PowerSharp.Tables.TableRange?
+PowerSharp.Tables.TableCell.ColumnSpan.get -> int
+PowerSharp.Tables.TableCell.Format.get -> PowerSharp.Tables.CellAppearance!
+PowerSharp.Tables.TableCell.IsHorizontalContinuation.get -> bool
+PowerSharp.Tables.TableCell.IsMergeOrigin.get -> bool
+PowerSharp.Tables.TableCell.IsVerticalContinuation.get -> bool
+PowerSharp.Tables.TableCell.MergeOrigin.get -> PowerSharp.Tables.TableCell!
+PowerSharp.Tables.TableCell.RowSpan.get -> int
+PowerSharp.Tables.TableRange
+PowerSharp.Tables.TableRange.CellCount.get -> long
+PowerSharp.Tables.TableRange.Column.get -> int
+PowerSharp.Tables.TableRange.ColumnSpan.get -> int
+PowerSharp.Tables.TableRange.Contains(PowerSharp.Tables.TableRange other) -> bool
+PowerSharp.Tables.TableRange.Contains(int row, int column) -> bool
+PowerSharp.Tables.TableRange.Deconstruct(out int row, out int column, out int rowSpan, out int columnSpan) -> void
+PowerSharp.Tables.TableRange.Equals(PowerSharp.Tables.TableRange other) -> bool
+PowerSharp.Tables.TableRange.IntersectsWith(PowerSharp.Tables.TableRange other) -> bool
+PowerSharp.Tables.TableRange.LastColumn.get -> int
+PowerSharp.Tables.TableRange.LastRow.get -> int
+PowerSharp.Tables.TableRange.Row.get -> int
+PowerSharp.Tables.TableRange.RowSpan.get -> int
+PowerSharp.Tables.TableRange.TableRange() -> void
+PowerSharp.Tables.TableRange.TableRange(int row, int column, int rowSpan, int columnSpan) -> void
+const PowerSharp.Tables.CellAppearance.DefaultAnchor = PowerSharp.RichText.TextAnchor.Top -> PowerSharp.RichText.TextAnchor
+const PowerSharp.Tables.CellAppearance.DefaultAnchorCenter = false -> bool
+const PowerSharp.Tables.CellAppearance.DefaultHorizontalOverflow = PowerSharp.RichText.TextHorizontalOverflow.Clip -> PowerSharp.RichText.TextHorizontalOverflow
+const PowerSharp.Tables.CellAppearance.DefaultMaterial = PowerSharp.Formatting.PresetMaterial.Plastic -> PowerSharp.Formatting.PresetMaterial
+const PowerSharp.Tables.CellAppearance.DefaultVertical = PowerSharp.RichText.VerticalTextKind.Horizontal -> PowerSharp.RichText.VerticalTextKind
+override PowerSharp.Tables.Cell3D.Equals(object? obj) -> bool
+override PowerSharp.Tables.Cell3D.GetHashCode() -> int
+override PowerSharp.Tables.Cell3D.ToString() -> string!
+override PowerSharp.Tables.TableRange.GetHashCode() -> int
+static PowerSharp.Tables.Cell3D.operator !=(PowerSharp.Tables.Cell3D? left, PowerSharp.Tables.Cell3D? right) -> bool
+static PowerSharp.Tables.Cell3D.operator ==(PowerSharp.Tables.Cell3D? left, PowerSharp.Tables.Cell3D? right) -> bool
+static PowerSharp.Tables.TableRange.operator !=(PowerSharp.Tables.TableRange left, PowerSharp.Tables.TableRange right) -> bool
+static PowerSharp.Tables.TableRange.operator ==(PowerSharp.Tables.TableRange left, PowerSharp.Tables.TableRange right) -> bool
+static readonly PowerSharp.Tables.CellAppearance.DefaultHorizontalMargin -> PowerSharp.Primitives.Length
+static readonly PowerSharp.Tables.CellAppearance.DefaultVerticalMargin -> PowerSharp.Primitives.Length
+~override PowerSharp.Tables.TableRange.Equals(object obj) -> bool
+~override PowerSharp.Tables.TableRange.ToString() -> string
