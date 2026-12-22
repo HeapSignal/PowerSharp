@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Formats.Pptx.Shapes;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.SmartArt;
@@ -25,8 +26,11 @@ public sealed class DiagramShape : GraphicShape
     /// <summary>Gets the diagram, which the frame owns for its whole life.</summary>
     public SmartArtDiagram Diagram { get; }
 
-    internal DiagramShape Copy()
+    /// <summary>Copies the frame with its diagram, detached.</summary>
+    /// <param name="map">What the copy translates in its text, or <see langword="null"/> for a copy in the same presentation.</param>
+    /// <returns>The copy.</returns>
+    internal DiagramShape Copy(TextCloneMap? map = null)
     {
-        return new DiagramShape(Diagram.Copy());
+        return new DiagramShape(Diagram.Copy(map));
     }
 }
