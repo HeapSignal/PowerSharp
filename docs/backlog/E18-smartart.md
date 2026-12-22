@@ -1491,7 +1491,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.20.01 — Hierarchy child algorithm
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-176
@@ -1501,7 +1501,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.20.02 — Hierarchy root algorithm
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.20.01
 - Spec: FR-SMA-175
@@ -1511,7 +1511,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.20.03 — Assistant placement
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.20.01
 - Spec: FR-SMA-234
@@ -1521,7 +1521,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.20.04 — Branch style API and storage
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.10.05
 - Spec: FR-SMA-230, FR-SMA-231, FR-SMA-233
@@ -1531,7 +1531,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.20.05 — Effective branch styles in layout
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.20.02, T18.20.04
 - Spec: FR-SMA-232, FR-SMA-233
@@ -1553,7 +1553,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.21.01 — Connector algorithm
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-177
@@ -1563,7 +1563,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.21.02 — Text algorithm and text rectangles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-179, FR-SMA-190
@@ -1573,7 +1573,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.21.03 — Fit test and shrink loop
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T18.21.02
 - Spec: FR-SMA-191, FR-SMA-192
@@ -1583,7 +1583,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.21.04 — Shared font sizes and custom text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.21.03
 - Spec: FR-SMA-193, FR-SMA-194
@@ -1593,7 +1593,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.21.05 — Bullets and secondary text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.21.03
 - Spec: FR-SMA-195
@@ -1603,7 +1603,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.21.06 — Vertical text and automatic rotation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.21.02
 - Spec: FR-SMA-196
@@ -1613,7 +1613,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.21.07 — Fit reports
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.21.04
 - Spec: FR-SMA-197
