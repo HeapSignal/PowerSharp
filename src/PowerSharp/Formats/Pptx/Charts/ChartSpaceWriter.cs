@@ -79,6 +79,5 @@ internal static class ChartSpaceWriter
         children.Boolean("plotVisOnly", chart.PlotVisibleOnly);
         children.Token("dispBlanksAs", chart.EmptyCellsAs, ChartSimpleTypes.BlankDisplays);
         children.DeclaredBoolean("showDLblsOverMax", chart.ShowLabelsAboveMaximum, absent: false);
-        ChartElementWriters.Refuse16R3(children, chart);
     }
 }
