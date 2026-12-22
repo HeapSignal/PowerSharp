@@ -833,7 +833,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.11.06 — Diagram creation with AddSmartArt
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.11.03, T18.10.06, T18.09.01
 - Spec: FR-SMA-007, FR-SMA-003
@@ -843,7 +843,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.11.07 — Changing layout, colors and quick style
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.11.06
 - Spec: FR-SMA-054, FR-SMA-055, FR-SMA-056, FR-SMA-057
@@ -1459,7 +1459,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.19.05 — Reversal
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.19.01, T18.19.03
 - Spec: FR-SMA-180
@@ -1491,7 +1491,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.20.01 — Hierarchy child algorithm
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-176
@@ -1501,7 +1501,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.20.02 — Hierarchy root algorithm
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.20.01
 - Spec: FR-SMA-175
@@ -1511,7 +1511,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.20.03 — Assistant placement
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.20.01
 - Spec: FR-SMA-234
@@ -1521,7 +1521,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.20.04 — Branch style API and storage
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.10.05
 - Spec: FR-SMA-230, FR-SMA-231, FR-SMA-233
@@ -1531,7 +1531,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.20.05 — Effective branch styles in layout
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.20.02, T18.20.04
 - Spec: FR-SMA-232, FR-SMA-233
@@ -1553,7 +1553,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.21.01 — Connector algorithm
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-177
@@ -1573,17 +1573,17 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.21.03 — Fit test and shrink loop
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.21.02
 - Spec: FR-SMA-191, FR-SMA-192
 - Files: src/PowerSharp.Rendering/SmartArt/TextFit/TextFitter.cs
-- Done when: Text fits per FR-SMA-191; sizes shrink by 1 pt above 10 pt and 0.5 pt below toward the rule floor (default 5 pt), with a binary search over the same grid.
+- Done when: Text fits per FR-SMA-191; a rule takes the greatest whole number of points that fits, or its floor, by binary search (measured, spec section 6.7).
 - Tests: tests/PowerSharp.Rendering.Tests/SmartArt/TextFit/TextFitterTests.cs (fits at start size, shrinks, floor reached, long word).
 
 #### T18.21.04 — Shared font sizes and custom text
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.21.03
 - Spec: FR-SMA-193, FR-SMA-194
@@ -1593,17 +1593,17 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.21.05 — Bullets and secondary text
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.21.03
 - Spec: FR-SMA-195
 - Files: src/PowerSharp.Rendering/SmartArt/TextFit/ChildTextComposer.cs
-- Done when: Child text shown inside a parent shape uses `secFontSz` and bullets from `stBulletLvl` when `bulletEnabled` is true.
+- Done when: Child text shown inside a parent shape uses `secFontSz` and bullets, from the first level when `stBulletLvl` is 1 (measured, FR-SMA-195).
 - Tests: tests/PowerSharp.Rendering.Tests/SmartArt/TextFit/ChildTextTests.cs.
 
 #### T18.21.06 — Vertical text and automatic rotation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.21.02
 - Spec: FR-SMA-196
@@ -1613,7 +1613,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.21.07 — Fit reports
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.21.04
 - Spec: FR-SMA-197
@@ -1811,7 +1811,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.24.05 — Text scopes and retrieval chunks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.24.02
 - Spec: FR-SMA-240, FR-SMA-242, FR-SMA-304
@@ -1894,7 +1894,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.25.07 — Results, dry run and rollback
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.25.02, T18.25.04, T18.25.05
 - Spec: FR-SMA-321, FR-SMA-322, TR-SMA-013
