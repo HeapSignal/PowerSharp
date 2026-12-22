@@ -7,7 +7,7 @@ using PowerSharp.Shapes;
 namespace PowerSharp.SmartArt;
 
 /// <summary>A graphic frame that holds a SmartArt diagram (FR-SMA-001, spec 18 section 3.4).</summary>
-public sealed class DiagramShape : GraphicShape
+public sealed partial class DiagramShape : GraphicShape
 {
     internal DiagramShape()
         : this(new SmartArtDiagram())
