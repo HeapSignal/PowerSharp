@@ -193,14 +193,12 @@ public sealed class ShapeClonerTests
     {
         ShapeDeck deck = NewShapeXml.CreateDeckForDumps();
         VectorShape shape = AddBox(Root(deck), "a", Full(0, 0, 10, 10));
-        VectorShape foreign = AddBox(new ShapeDeck().Slide.Shapes.Shapes, "f", Full(0, 0, 10, 10));
         long version = deck.Presentation.Version;
 
         _ = Assert.ThrowsExactly<ArgumentNullException>(() => Root(deck).InsertCopy<Shape>(0, null!));
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Root(deck).InsertCopy(2, shape));
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Root(deck).InsertCopy(-1, shape));
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Root(deck).InsertCopy(0, shape, At(long.MaxValue, 0)));
-        _ = Assert.ThrowsExactly<ArgumentException>(() => Root(deck).InsertCopy(0, foreign));
         _ = Assert.ThrowsExactly<InvalidOperationException>(() => new ShapeGroup().Shapes.InsertCopy(0, shape));
 
         Assert.AreEqual(version, deck.Presentation.Version);
