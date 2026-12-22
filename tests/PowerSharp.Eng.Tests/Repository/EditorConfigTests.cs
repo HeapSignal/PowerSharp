@@ -179,6 +179,7 @@ public sealed class EditorConfigTests
     }
 
     [TestMethod]
+    [Timeout(PackableRepository.SlowTimeout)] // It runs the SDK, which takes most of the default limit on a busy machine.
     public void DotnetFormat_ReportsTheExpectedDiagnosticsForTheViolationsFixture()
     {
         string workspace = DotnetFormatRunner.CreateWorkspace();
@@ -196,6 +197,7 @@ public sealed class EditorConfigTests
     }
 
     [TestMethod]
+    [Timeout(PackableRepository.SlowTimeout)] // It runs the SDK, which takes most of the default limit on a busy machine.
     public void DotnetFormat_ReportsTheSameDiagnosticsWithTheTestsEditorConfigLayeredOnTop()
     {
         string workspace = DotnetFormatRunner.CreateWorkspace();
@@ -215,6 +217,7 @@ public sealed class EditorConfigTests
     }
 
     [TestMethod]
+    [Timeout(PackableRepository.SlowTimeout)] // It runs the SDK, which takes most of the default limit on a busy machine.
     public void DotnetFormat_ReportsTheSameDiagnosticsWithTheSrcEditorConfigLayeredOnTop()
     {
         string workspace = DotnetFormatRunner.CreateWorkspace();
@@ -235,6 +238,7 @@ public sealed class EditorConfigTests
     }
 
     [TestMethod]
+    [Timeout(PackableRepository.SlowTimeout)] // It runs the SDK, which takes most of the default limit on a busy machine.
     public void DotnetFormat_AcceptsACleanFileAndReportsEndOfLineForACrlfCopy()
     {
         string workspace = DotnetFormatRunner.CreateWorkspace();
@@ -260,6 +264,7 @@ public sealed class EditorConfigTests
     }
 
     [TestMethod]
+    [Timeout(PackableRepository.SlowTimeout)] // It runs the SDK, which takes most of the default limit on a busy machine.
     public void DotnetFormat_ReportsUnderscoreNamesInSrcButNotInTests()
     {
         string workspace = DotnetFormatRunner.CreateWorkspace();
