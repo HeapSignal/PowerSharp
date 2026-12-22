@@ -66,7 +66,7 @@ public sealed partial class EmbeddedObjectShape : GraphicShape, IPreviewImageOwn
         get => _preview;
         set
         {
-            _isPreviewStale = false;
+            ModelProperty.Set(this, ref _isPreviewStale, false);
             ModelProperty.Set(this, ref _preview, value);
         }
     }
