@@ -869,3 +869,26 @@ PowerSharp.Rendering.Raster.RenderedImage.Save(System.IO.Stream! output, PowerSh
 PowerSharp.Rendering.Raster.RenderedImage.Save(string! path) -> void
 PowerSharp.Rendering.Raster.RenderedImage.Encode(PowerSharp.Rendering.Raster.RasterFormat? format = null) -> System.ReadOnlyMemory<byte>
 PowerSharp.Rendering.Raster.RenderedImage.Dispose() -> void
+PowerSharp.Rendering.Raster.TiffExportOptions
+override PowerSharp.Rendering.Raster.TiffExportOptions.ToString() -> string!
+static PowerSharp.Rendering.Raster.TiffExportOptions.operator !=(PowerSharp.Rendering.Raster.TiffExportOptions? left, PowerSharp.Rendering.Raster.TiffExportOptions? right) -> bool
+static PowerSharp.Rendering.Raster.TiffExportOptions.operator ==(PowerSharp.Rendering.Raster.TiffExportOptions? left, PowerSharp.Rendering.Raster.TiffExportOptions? right) -> bool
+override PowerSharp.Rendering.Raster.TiffExportOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Raster.TiffExportOptions.Equals(object? obj) -> bool
+PowerSharp.Rendering.Raster.TiffExportOptions.Equals(PowerSharp.Rendering.Raster.TiffExportOptions? other) -> bool
+PowerSharp.Rendering.Raster.TiffExportOptions.<Clone>$() -> PowerSharp.Rendering.Raster.TiffExportOptions!
+PowerSharp.Rendering.Raster.TiffExportOptions.TiffExportOptions() -> void
+PowerSharp.Rendering.Raster.TiffExportOptions.Raster.get -> PowerSharp.Rendering.Raster.RasterOptions!
+PowerSharp.Rendering.Raster.TiffExportOptions.Raster.init -> void
+PowerSharp.Rendering.Raster.TiffExportOptions.Render.get -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Rendering.Raster.TiffExportOptions.Render.init -> void
+PowerSharp.Rendering.Raster.TiffExportOptions.Compression.get -> PowerSharp.Rendering.Raster.TiffOutputCompression
+PowerSharp.Rendering.Raster.TiffExportOptions.Compression.init -> void
+PowerSharp.Rendering.Raster.TiffExportOptions.PixelFormat.get -> PowerSharp.Rendering.Raster.RasterPixelFormat
+PowerSharp.Rendering.Raster.TiffExportOptions.PixelFormat.init -> void
+PowerSharp.Rendering.Raster.TiffExportOptions.BlackWhite.get -> PowerSharp.Rendering.BlackWhiteConversion
+PowerSharp.Rendering.Raster.TiffExportOptions.BlackWhite.init -> void
+PowerSharp.Rendering.Raster.TiffExportOptions.WritePageNames.get -> bool
+PowerSharp.Rendering.Raster.TiffExportOptions.WritePageNames.init -> void
+static PowerSharp.Rendering.Raster.RasterExportExtensions.SaveAsTiff(this PowerSharp.Presentation! presentation, System.IO.Stream! output, PowerSharp.Rendering.Raster.TiffExportOptions? options = null, PowerSharp.Rendering.PageSelection? pages = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> void
+static PowerSharp.Rendering.RenderingExtensions.RenderThumbnail(this PowerSharp.Slide! slide, int maxLongEdge = 256, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Raster.RenderedImage!
