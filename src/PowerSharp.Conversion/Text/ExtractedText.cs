@@ -163,7 +163,6 @@ public sealed class ExtractedText
     // The seam that tests use to supply the text bodies of shapes before the model exposes them.
     internal static ExtractedText ExtractWith(Presentation presentation, TextExtractionOptions options, TraversalSources sources)
     {
-        // Both arrangements go through the document-order extractor until the reading-order extractor exists (T34.07.02).
         List<SlideTextParts> slides = DocumentOrderExtractor.Extract(presentation, options, sources);
         return Create(slides, presentation.Properties.Core.Title, options.NormalizeToNfc);
     }
