@@ -33,7 +33,7 @@ internal static class TextScopeWalker
     {
         foreach (SlideBase page in Pages(presentation, options))
         {
-            foreach (TextBody body in Bodies(page, options))
+            foreach (TextBody body in Bodies(page.Shapes.Shapes, options.IncludeTables, options.IncludeSmartArt))
             {
                 IReadOnlyList<Paragraph> paragraphs = body.Paragraphs;
                 for (int i = 0; i < paragraphs.Count; i++)
@@ -98,11 +98,12 @@ internal static class TextScopeWalker
         }
     }
 
-    private static IEnumerable<TextBody> Bodies(SlideBase page, FindTextOptions options)
+    /// <summary>The text bodies of shapes and of what they hold, in z-order and depth-first; reading creates nothing.</summary>
+    internal static IEnumerable<TextBody> Bodies(IReadOnlyList<Shape> shapes, bool includeTables = true, bool includeSmartArt = true)
     {
         // An explicit stack: the depth of nested groups is the file's choice.
         var pending = new Stack<Shape>();
-        Push(pending, page.Shapes.Shapes);
+        Push(pending, shapes);
         while (pending.TryPop(out Shape? shape))
         {
             switch (shape)
@@ -110,7 +111,7 @@ internal static class TextScopeWalker
                 case ShapeGroup group:
                     Push(pending, group.Shapes);
                     break;
-                case Table table when options.IncludeTables:
+                case Table table when includeTables:
                     foreach (TableRow row in table.Rows)
                     {
                         foreach (TableCell cell in row.Cells)
@@ -123,7 +124,7 @@ internal static class TextScopeWalker
                     }
 
                     break;
-                case DiagramShape frame when options.IncludeSmartArt:
+                case DiagramShape frame when includeSmartArt:
                     foreach (SmartArtItem node in frame.Diagram.GetAllNodes())
                     {
                         // Not SmartArtItem.Text, which hands out a stand-in body for a node without one.
