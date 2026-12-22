@@ -253,7 +253,9 @@ public sealed class TextLayoutInputBuilderTests
         paragraph.AppendRun("No. ");
         paragraph.AppendField(TextFieldKind.SlideNumber).CachedText = "<number>";
         paragraph.AppendRun(" of ");
-        paragraph.AppendField(new TextFieldKind("datetime1")).Properties.Language = "en-US";
+        TextField date = paragraph.AppendField(new TextFieldKind("datetime1"));
+        date.Properties.Language = "en-US";
+        date.CachedText = "";
         paragraph.AppendField(new TextFieldKind("somethingElse")).CachedText = "kept";
         paragraph.AppendLineBreak();
         var context = FieldContext.For(deck.Slide, new TestClock(new DateTimeOffset(2026, 3, 9, 12, 0, 0, TimeSpan.Zero)));
