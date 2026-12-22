@@ -44,6 +44,15 @@ internal static class PicturePlaceholders
         return found;
     }
 
+    /// <summary>Gets whether a shape is an empty picture, content or body placeholder, which a picture can replace (FR-IMG-119).</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns><see langword="true"/> when it is.</returns>
+    internal static bool CanHoldPicture(Shape shape)
+    {
+        return shape is VectorShape { Placeholder.Type: PlaceholderRole.Picture or PlaceholderRole.Object or PlaceholderRole.Body } box
+            && (!IsFilled(box) || box.IsPromptTextPlaceholder);
+    }
+
     private static bool IsFilled(VectorShape shape)
     {
         return shape.FormatOrNull?.Fill is PictureFill
