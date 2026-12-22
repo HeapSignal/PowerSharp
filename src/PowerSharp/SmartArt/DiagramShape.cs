@@ -1,6 +1,5 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-
-using System;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Shapes;
 
@@ -26,8 +25,8 @@ public sealed class DiagramShape : GraphicShape
     /// <summary>Gets the diagram, which the frame owns for its whole life.</summary>
     public SmartArtDiagram Diagram { get; }
 
-    internal DiagramShape Copy(Func<PreservedPayload, PreservedPayload> remap)
+    internal DiagramShape Copy()
     {
-        return new DiagramShape(Diagram.Copy(remap));
+        return new DiagramShape(Diagram.Copy());
     }
 }

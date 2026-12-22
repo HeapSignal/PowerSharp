@@ -13,11 +13,6 @@ namespace PowerSharp.Tests.SmartArt;
 [Requirement("IR-SMA-001")]
 public sealed class DiagramShapeTests
 {
-    private static PreservedPayload Payload()
-    {
-        return PreservedPayload.CreateRecord(default, "x", "x"u8);
-    }
-
     [TestMethod]
     public void Frame_OwnsOneDiagram()
     {
@@ -36,13 +31,13 @@ public sealed class DiagramShapeTests
     public void DrawingState_FollowsTheDrawingAndMarkStale(bool drawing, SmartArtDrawingState loaded, SmartArtDrawingState marked)
     {
         var frame = new DiagramShape();
-        frame.Diagram.Load(Payload(), Payload(), Payload(), Payload(), drawing ? Payload() : null);
+        frame.Diagram.Load(drawing ? new SmartArtDrawing([]) : null);
         Assert.AreEqual(loaded, frame.Diagram.DrawingState);
 
         frame.Diagram.MarkStale(SmartArtStaleReason.NodeTree);
 
         Assert.AreEqual(marked, frame.Diagram.DrawingState);
-        DiagramShape copy = frame.Copy(static payload => payload);
+        DiagramShape copy = frame.Copy();
         Assert.AreEqual(marked, copy.Diagram.DrawingState);
         Assert.AreNotSame(frame.Diagram, copy.Diagram);
     }
