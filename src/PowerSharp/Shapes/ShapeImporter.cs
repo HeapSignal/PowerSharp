@@ -8,6 +8,7 @@ using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Tables;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formatting;
+using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
@@ -202,8 +203,9 @@ internal sealed class ShapeImporter
             case Connector { FormatOrNull: { } format }:
                 format.MapImages(Images.Map, Images.Map);
                 break;
-            case PictureShape { FormatOrNull: { } format }:
-                format.MapImages(Images.Map, Images.Map);
+            case PictureShape picture:
+                picture.FormatOrNull?.MapImages(Images.Map, Images.Map);
+                (picture as MediaShape)?.ImportMedia(Target.Media);
                 break;
             case ShapeGroup { FormatOrNull: { } format }:
                 format.MapImages(Images.Map, Images.Map);

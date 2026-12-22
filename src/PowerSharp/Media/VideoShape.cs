@@ -7,7 +7,8 @@ namespace PowerSharp.Media;
 /// <summary>A picture that plays a video (<c>a:videoFile</c> or <c>a:quickTimeFile</c>, FR-MED-020); its picture is the poster.</summary>
 public sealed class VideoShape : MediaShape
 {
-    internal VideoShape()
+    internal VideoShape(MediaSource source)
+        : base(source)
     {
     }
 
@@ -17,8 +18,8 @@ public sealed class VideoShape : MediaShape
     /// <summary>Gets <see cref="MediaKind.Video"/>.</summary>
     public override MediaKind MediaKind => MediaKind.Video;
 
-    private protected override MediaShape CreateCopy()
+    private protected override MediaShape CreateCopy(MediaSource source)
     {
-        return new VideoShape();
+        return new VideoShape(source);
     }
 }
