@@ -41,7 +41,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.01.01 — Chart element base, chart frame and chart space
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-001, FR-CHM-003, FR-CHM-004, FR-CHM-005, FR-CHM-006, FR-CHM-007, FR-CHM-009, IR-CHM-001
@@ -51,7 +51,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.01.02 — Element and text format wrappers
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.01.01
 - Spec: FR-CHM-190, FR-CHM-191, FR-CHM-192, FR-CHM-193, IR-CHM-002, IR-CHM-008
@@ -61,7 +61,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.01.03 — Plot area, chart groups and kind capability table
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T16.01.02
 - Spec: FR-CHM-020, FR-CHM-021, FR-CHM-022, FR-CHM-023, FR-CHM-024, FR-CHM-025, FR-CHM-026, FR-CHM-027, FR-CHM-028, FR-CHM-029, FR-CHM-030, FR-CHM-031
@@ -71,7 +71,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.01.04 — Series, dimensions and values
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T16.01.03
 - Spec: FR-CHM-002, FR-CHM-040, FR-CHM-042, FR-CHM-043, FR-CHM-044, FR-CHM-045, FR-CHM-049, FR-CHM-060, FR-CHM-061, FR-CHM-064, FR-CHM-067, FR-CHM-068
@@ -81,7 +81,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.01.05 — Categories, chart data shell and data points
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.01.04
 - Spec: FR-CHM-080, FR-CHM-081, FR-CHM-090, FR-CHM-091, FR-CHM-092, FR-CHM-093, FR-CHM-094
@@ -91,7 +91,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.01.06 — Axes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.01.03
 - Spec: FR-CHM-100, FR-CHM-102, FR-CHM-103, FR-CHM-104, FR-CHM-105, FR-CHM-106, FR-CHM-107, FR-CHM-108, FR-CHM-109, FR-CHM-110, FR-CHM-112
@@ -101,7 +101,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.01.07 — Titles, legend, manual layout and data labels
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T16.01.04
 - Spec: FR-CHM-120, FR-CHM-121, FR-CHM-122, FR-CHM-123, FR-CHM-124, FR-CHM-125, FR-CHM-126, FR-CHM-127, FR-CHM-128, FR-CHM-140, FR-CHM-141, FR-CHM-142, FR-CHM-143, FR-CHM-144, FR-CHM-145, FR-CHM-146, FR-CHM-147
@@ -111,7 +111,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.01.08 — Decorations: trendlines, error bars, bars, lines, markers, 3D view, surfaces and data table
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.01.04
 - Spec: FR-CHM-160, FR-CHM-161, FR-CHM-162, FR-CHM-163, FR-CHM-164, FR-CHM-165, FR-CHM-166, FR-CHM-180, FR-CHM-181, FR-CHM-182, FR-CHM-183, FR-CHM-184, FR-CHM-185
@@ -322,7 +322,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.04.04 — Graphic frame and chartEx alternate content read
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.04.03
 - Spec: SR-CHM-010, SR-CHM-011, SR-CHM-085
@@ -396,7 +396,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.05.03 — Chart style block read
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.05.02
 - Spec: SR-CHM-021, SR-CHM-085
@@ -406,7 +406,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.05.04 — Structural repairs of chart parts
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.05.02
 - Spec: SR-CHM-025
@@ -416,7 +416,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.05.05 — Plot area, chart groups and axis references read
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.05.02
 - Spec: SR-CHM-030, SR-CHM-031, SR-CHM-032, SR-CHM-033, FR-CHM-101
@@ -426,7 +426,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.05.06 — Series elements read
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.05.05
 - Spec: SR-CHM-034, SR-CHM-035, FR-CHM-041
