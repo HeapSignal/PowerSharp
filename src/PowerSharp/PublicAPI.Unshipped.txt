@@ -14925,3 +14925,17 @@ override PowerSharp.Security.SecuritySaveOptions.GetHashCode() -> int
 override PowerSharp.Security.SecuritySaveOptions.Equals(object? obj) -> bool
 PowerSharp.Security.SecuritySaveOptions.Equals(PowerSharp.Security.SecuritySaveOptions? other) -> bool
 PowerSharp.Security.SecuritySaveOptions.<Clone>$() -> PowerSharp.Security.SecuritySaveOptions!
+PowerSharp.SmartArt.SmartArtDiagram.AddNode(string? text = null) -> PowerSharp.SmartArt.SmartArtItem!
+PowerSharp.SmartArt.SmartArtDiagram.InsertNode(int position, string? text = null) -> PowerSharp.SmartArt.SmartArtItem!
+PowerSharp.SmartArt.SmartArtItem.AddChild(string? text = null) -> PowerSharp.SmartArt.SmartArtItem!
+PowerSharp.SmartArt.SmartArtItem.InsertChild(int position, string? text = null) -> PowerSharp.SmartArt.SmartArtItem!
+PowerSharp.SmartArt.NodeRemoval
+PowerSharp.SmartArt.NodeRemoval.DeleteSubtree = 0 -> PowerSharp.SmartArt.NodeRemoval
+PowerSharp.SmartArt.NodeRemoval.PromoteChildren = 1 -> PowerSharp.SmartArt.NodeRemoval
+PowerSharp.SmartArt.SmartArtItem.Remove(PowerSharp.SmartArt.NodeRemoval removal = PowerSharp.SmartArt.NodeRemoval.DeleteSubtree) -> void
+PowerSharp.SmartArt.SmartArtItem.MoveTo(PowerSharp.SmartArt.SmartArtItem? newParent, int position) -> void
+PowerSharp.SmartArt.SmartArtItem.MoveUp() -> bool
+PowerSharp.SmartArt.SmartArtItem.MoveDown() -> bool
+PowerSharp.SmartArt.SmartArtItem.Promote() -> void
+PowerSharp.SmartArt.SmartArtItem.Demote() -> void
+PowerSharp.SmartArt.SmartArtDiagram.RemoveNode(PowerSharp.SmartArt.SmartArtItem! node, PowerSharp.SmartArt.NodeRemoval removal = PowerSharp.SmartArt.NodeRemoval.DeleteSubtree) -> void

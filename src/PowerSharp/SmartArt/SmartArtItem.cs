@@ -12,7 +12,7 @@ namespace PowerSharp.SmartArt;
 /// The object stays the same for the life of the node, wherever it moves in the tree. A node that was removed from its diagram has no parent, no
 /// children and no shapes.
 /// </remarks>
-public sealed class SmartArtItem
+public sealed partial class SmartArtItem
 {
     internal SmartArtItem(SmartArtPoint point)
     {
