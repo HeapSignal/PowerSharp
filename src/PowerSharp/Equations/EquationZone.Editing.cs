@@ -24,7 +24,7 @@ public sealed partial class EquationZone
     /// <returns>The new delimiter, which the zone owns; its properties declare the three characters.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="separator"/>, <paramref name="open"/> or <paramref name="close"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">A character has more than one code point or is not valid XML 1.0 text. Nothing changes.</exception>
-    /// <exception cref="InvalidOperationException">The wrapped equation would nest deeper than <c>Math.MaxNestingDepth</c> (FR-MTH-008); nothing changes.</exception>
+    /// <exception cref="InvalidOperationException">The wrapped equation would nest deeper than <c>MathMaxNestingDepth</c> (FR-MTH-008); nothing changes.</exception>
     public EquationDelimiter Delimit(string separator = "|", string open = "(", string close = ")")
     {
         ArgumentNullException.ThrowIfNull(separator);
@@ -42,7 +42,7 @@ public sealed partial class EquationZone
             {
                 throw new InvalidOperationException(
                     "Cannot wrap " + _nodes[i].DiagnosticName + " in an EquationDelimiter: the equation would nest more than "
-                    + MathLimits.MaxNestingDepth + " levels (Math.MaxNestingDepth).");
+                    + MathLimits.MaxNestingDepth + " levels (MathMaxNestingDepth).");
             }
         }
 
@@ -59,6 +59,8 @@ public sealed partial class EquationZone
             }
         }
 
+        // The delimiter is one node more, and each separator run that goes is one less.
+        MathNodeCount.ThrowIfTooMany(this, 2 - groups.Count);
         var delimiter = new EquationDelimiter
         {
             BeginCharacter = open,

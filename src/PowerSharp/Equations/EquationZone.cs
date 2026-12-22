@@ -103,6 +103,7 @@ public sealed partial class EquationZone : MathContent
     {
         var copy = new EquationZone();
         copy._nodes.AppendClonesOf(_nodes);
+        copy.NodeBound = MathNodeCount.Of(copy);
         MathCloning.CopyPreserved(this, copy);
         return copy;
     }
