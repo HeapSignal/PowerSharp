@@ -174,8 +174,6 @@ public sealed class ShapeTreeWalkerTests
 
         group.GrayscaleMode = GrayscaleMode.Black;
         Assert.AreEqual(0, Layers(OutputColorMode.Color));
-        Assert.AreEqual(1, Layers(OutputColorMode.Grayscale));
-        group.GrayscaleMode = GrayscaleMode.Automatic;
         Assert.AreEqual(0, Layers(OutputColorMode.Grayscale));
 
         group.Format.Effects = s_shadow;
