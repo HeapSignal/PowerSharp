@@ -19,7 +19,7 @@ public sealed partial class VideoShape
 
         foreach (CaptionTrack track in _captions)
         {
-            _ = copy.Captions.AddContent(track.Label, track.Language, track.Content.ToArray());
+            _ = copy.Captions.AddContent(track.Label, track.Language, track.Content.ToArray(), track.Id);
         }
     }
 }

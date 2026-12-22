@@ -9,11 +9,14 @@ using System.Text;
 namespace PowerSharp.Media;
 
 /// <summary>The caption tracks of a video frame (spec 15 section 4.5).</summary>
-public sealed class CaptionTrackList : ModelList<CaptionTrack>
+public sealed partial class CaptionTrackList : ModelList<CaptionTrack>
 {
-    internal CaptionTrackList(ModelNode owner)
+    private readonly VideoShape _video;
+
+    internal CaptionTrackList(VideoShape owner)
         : base(owner)
     {
+        _video = owner;
     }
 
 #pragma warning disable RS0026 // The two factories of spec 15 section 3.2.
@@ -70,9 +73,9 @@ public sealed class CaptionTrackList : ModelList<CaptionTrack>
     }
 
     // For tracks that are read from a file, which are kept even when they are invalid (FR-MED-063), and for copies.
-    internal CaptionTrack AddContent(string label, string? language, byte[] content)
+    internal CaptionTrack AddContent(string label, string? language, byte[] content, Guid? id = null)
     {
-        var track = new CaptionTrack(CreateId(label, language, content), label, language, content);
+        var track = new CaptionTrack(id ?? CreateId(label, language, content), label, language, content);
         AttachLast(track);
         return track;
     }
