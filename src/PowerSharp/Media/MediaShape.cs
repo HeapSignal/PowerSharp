@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using PowerSharp.Pictures;
 using PowerSharp.Shapes;
 
@@ -18,18 +19,25 @@ public abstract partial class MediaShape : PictureShape, IDetachedCopy
         CheckSource(source, nameof(source));
     }
 
+    // For the readers and for copies: the source that was read is made when it is asked for, so that a load does not look at the media.
+    private protected MediaShape(Lazy<MediaSource>? read)
+    {
+        _read = read;
+    }
+
     /// <summary>Gets whether the frame plays sound or video.</summary>
     public abstract MediaKind MediaKind { get; }
 
     // The shape cloner copies what every picture has.
     Shape IDetachedCopy.CopyContent()
     {
-        MediaShape copy = CreateCopy(_source);
+        MediaShape copy = CreateCopy(_read);
+        copy._source = _source;
         copy._trim = _trim;
         copy._fade = _fade;
         copy._bookmarks = _bookmarks;
         return copy;
     }
 
-    private protected abstract MediaShape CreateCopy(MediaSource source);
+    private protected abstract MediaShape CreateCopy(Lazy<MediaSource>? read);
 }

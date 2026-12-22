@@ -13,6 +13,11 @@ public sealed class AudioShape : MediaShape
     {
     }
 
+    internal AudioShape(Lazy<MediaSource>? read)
+        : base(read)
+    {
+    }
+
     /// <summary>Gets <see cref="ShapeKind.Audio"/>.</summary>
     public override ShapeKind Kind => ShapeKind.Audio;
 
@@ -39,8 +44,8 @@ public sealed class AudioShape : MediaShape
         }
     }
 
-    private protected override MediaShape CreateCopy(MediaSource source)
+    private protected override MediaShape CreateCopy(Lazy<MediaSource>? read)
     {
-        return new AudioShape(source);
+        return new AudioShape(read);
     }
 }
