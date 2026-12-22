@@ -7730,26 +7730,14 @@ PowerSharp.Themes.AlternateColorsList
 PowerSharp.Themes.AlternateColorsList.FindByName(string! name) -> PowerSharp.Themes.AlternateColors?
 PowerSharp.Themes.AlternateColorsList.Remove(PowerSharp.Themes.AlternateColors! scheme) -> bool
 PowerSharp.Themes.ThemeFormats
-PowerSharp.Themes.ThemeFormats.AddBackgroundFillStyle(PowerSharp.PreservedPayload! entry) -> void
-PowerSharp.Themes.ThemeFormats.AddEffectStyle(PowerSharp.PreservedPayload! entry) -> void
-PowerSharp.Themes.ThemeFormats.AddFillStyle(PowerSharp.PreservedPayload! entry) -> void
-PowerSharp.Themes.ThemeFormats.AddLineStyle(PowerSharp.PreservedPayload! entry) -> void
-PowerSharp.Themes.ThemeFormats.BackgroundFillStyles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedPayload!>!
 PowerSharp.Themes.ThemeFormats.Clone() -> PowerSharp.Themes.ThemeFormats!
-PowerSharp.Themes.ThemeFormats.EffectStyles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedPayload!>!
-PowerSharp.Themes.ThemeFormats.FillStyles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedPayload!>!
 PowerSharp.Themes.ThemeFormats.ThemeFormats() -> void
-PowerSharp.Themes.ThemeFormats.LineStyles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedPayload!>!
 PowerSharp.Themes.ThemeFormats.Name.get -> string!
 PowerSharp.Themes.ThemeFormats.Name.set -> void
 PowerSharp.Themes.ThemeFormats.RemoveBackgroundFillStyleAt(int index) -> void
 PowerSharp.Themes.ThemeFormats.RemoveEffectStyleAt(int index) -> void
 PowerSharp.Themes.ThemeFormats.RemoveFillStyleAt(int index) -> void
 PowerSharp.Themes.ThemeFormats.RemoveLineStyleAt(int index) -> void
-PowerSharp.Themes.ThemeFormats.SetBackgroundFillStyle(int index, PowerSharp.PreservedPayload! entry) -> void
-PowerSharp.Themes.ThemeFormats.SetEffectStyle(int index, PowerSharp.PreservedPayload! entry) -> void
-PowerSharp.Themes.ThemeFormats.SetFillStyle(int index, PowerSharp.PreservedPayload! entry) -> void
-PowerSharp.Themes.ThemeFormats.SetLineStyle(int index, PowerSharp.PreservedPayload! entry) -> void
 PowerSharp.Themes.ObjectDefaults
 PowerSharp.Themes.ObjectDefaults.Clone() -> PowerSharp.Themes.ObjectDefaults!
 PowerSharp.Themes.ObjectDefaults.Line.get -> PowerSharp.PreservedPayload?
@@ -11549,10 +11537,6 @@ PowerSharp.Shapes.VectorShape.Style.get -> PowerSharp.Themes.ShapeStyleReference
 PowerSharp.Shapes.VectorShape.Style.set -> void
 PowerSharp.Shapes.Connector.Style.get -> PowerSharp.Themes.ShapeStyleReference?
 PowerSharp.Shapes.Connector.Style.set -> void
-PowerSharp.Themes.EffectiveTheme.GetBackgroundStyle(int index, PowerSharp.Primitives.Colors.ColorSpec? placeholderColor) -> PowerSharp.Themes.StyleMatrixEntry
-PowerSharp.Themes.EffectiveTheme.GetEffectStyle(int index, PowerSharp.Primitives.Colors.ColorSpec? placeholderColor) -> PowerSharp.Themes.StyleMatrixEntry
-PowerSharp.Themes.EffectiveTheme.GetFillStyle(int index, PowerSharp.Primitives.Colors.ColorSpec? placeholderColor) -> PowerSharp.Themes.StyleMatrixEntry
-PowerSharp.Themes.EffectiveTheme.GetLineStyle(int index, PowerSharp.Primitives.Colors.ColorSpec? placeholderColor) -> PowerSharp.Themes.StyleMatrixEntry
 PowerSharp.Themes.EffectiveTheme.ResolveTypeface(PowerSharp.RichText.ThemeFontRef reference, string? script) -> string?
 PowerSharp.Themes.FontReference
 PowerSharp.Themes.FontReference.Collection.get -> PowerSharp.Themes.ThemeFontCollectionIndex
@@ -11573,15 +11557,6 @@ PowerSharp.Themes.ShapeStyleReference.Font.set -> void
 PowerSharp.Themes.ShapeStyleReference.Line.get -> PowerSharp.Themes.StyleMatrixReference
 PowerSharp.Themes.ShapeStyleReference.Line.set -> void
 PowerSharp.Themes.ShapeStyleReference.ShapeStyleReference() -> void
-PowerSharp.Themes.StyleMatrixEntry
-PowerSharp.Themes.StyleMatrixEntry.Colors.get -> PowerSharp.Themes.EffectiveTheme!
-PowerSharp.Themes.StyleMatrixEntry.Colors.init -> void
-PowerSharp.Themes.StyleMatrixEntry.Deconstruct(out PowerSharp.PreservedPayload? Style, out PowerSharp.Themes.EffectiveTheme! Colors) -> void
-PowerSharp.Themes.StyleMatrixEntry.Equals(PowerSharp.Themes.StyleMatrixEntry other) -> bool
-PowerSharp.Themes.StyleMatrixEntry.Style.get -> PowerSharp.PreservedPayload?
-PowerSharp.Themes.StyleMatrixEntry.Style.init -> void
-PowerSharp.Themes.StyleMatrixEntry.StyleMatrixEntry() -> void
-PowerSharp.Themes.StyleMatrixEntry.StyleMatrixEntry(PowerSharp.PreservedPayload? Style, PowerSharp.Themes.EffectiveTheme! Colors) -> void
 PowerSharp.Themes.StyleMatrixReference
 PowerSharp.Themes.StyleMatrixReference.Color.get -> PowerSharp.Primitives.Colors.ColorSpec?
 PowerSharp.Themes.StyleMatrixReference.Color.init -> void
@@ -11596,18 +11571,13 @@ PowerSharp.Themes.ThemeFontCollectionIndex.Major = 1 -> PowerSharp.Themes.ThemeF
 PowerSharp.Themes.ThemeFontCollectionIndex.Minor = 2 -> PowerSharp.Themes.ThemeFontCollectionIndex
 PowerSharp.Themes.ThemeFontCollectionIndex.None = 0 -> PowerSharp.Themes.ThemeFontCollectionIndex
 override PowerSharp.Themes.FontReference.GetHashCode() -> int
-override PowerSharp.Themes.StyleMatrixEntry.GetHashCode() -> int
 override PowerSharp.Themes.StyleMatrixReference.GetHashCode() -> int
 static PowerSharp.Themes.FontReference.operator !=(PowerSharp.Themes.FontReference left, PowerSharp.Themes.FontReference right) -> bool
 static PowerSharp.Themes.FontReference.operator ==(PowerSharp.Themes.FontReference left, PowerSharp.Themes.FontReference right) -> bool
-static PowerSharp.Themes.StyleMatrixEntry.operator !=(PowerSharp.Themes.StyleMatrixEntry left, PowerSharp.Themes.StyleMatrixEntry right) -> bool
-static PowerSharp.Themes.StyleMatrixEntry.operator ==(PowerSharp.Themes.StyleMatrixEntry left, PowerSharp.Themes.StyleMatrixEntry right) -> bool
 static PowerSharp.Themes.StyleMatrixReference.operator !=(PowerSharp.Themes.StyleMatrixReference left, PowerSharp.Themes.StyleMatrixReference right) -> bool
 static PowerSharp.Themes.StyleMatrixReference.operator ==(PowerSharp.Themes.StyleMatrixReference left, PowerSharp.Themes.StyleMatrixReference right) -> bool
 ~override PowerSharp.Themes.FontReference.Equals(object obj) -> bool
 ~override PowerSharp.Themes.FontReference.ToString() -> string
-~override PowerSharp.Themes.StyleMatrixEntry.Equals(object obj) -> bool
-~override PowerSharp.Themes.StyleMatrixEntry.ToString() -> string
 ~override PowerSharp.Themes.StyleMatrixReference.Equals(object obj) -> bool
 ~override PowerSharp.Themes.StyleMatrixReference.ToString() -> string
 PowerSharp.Shapes.ShapeGroup.RecalculateBounds() -> void
@@ -12000,3 +11970,35 @@ static PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.operator
 static PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation? right) -> bool
+PowerSharp.Themes.ThemeFormats.AddBackgroundFillStyle(PowerSharp.Formatting.Fill! fill) -> void
+PowerSharp.Themes.ThemeFormats.AddEffectStyle(PowerSharp.Themes.ThemeEffectStyle! style) -> void
+PowerSharp.Themes.ThemeFormats.AddFillStyle(PowerSharp.Formatting.Fill! fill) -> void
+PowerSharp.Themes.ThemeFormats.AddLineStyle(PowerSharp.Formatting.LineProperties! line) -> void
+PowerSharp.Themes.ThemeFormats.BackgroundFillStyles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.Fill!>!
+PowerSharp.Themes.ThemeFormats.EffectStyles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Themes.ThemeEffectStyle!>!
+PowerSharp.Themes.ThemeFormats.FillStyles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.Fill!>!
+PowerSharp.Themes.ThemeFormats.LineStyles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.LineProperties!>!
+PowerSharp.Themes.ThemeFormats.SetBackgroundFillStyle(int index, PowerSharp.Formatting.Fill! fill) -> void
+PowerSharp.Themes.ThemeFormats.SetEffectStyle(int index, PowerSharp.Themes.ThemeEffectStyle! style) -> void
+PowerSharp.Themes.ThemeFormats.SetFillStyle(int index, PowerSharp.Formatting.Fill! fill) -> void
+PowerSharp.Themes.ThemeFormats.SetLineStyle(int index, PowerSharp.Formatting.LineProperties! line) -> void
+PowerSharp.Themes.EffectiveTheme.GetFillStyle(int index, PowerSharp.Primitives.Colors.ColorSpec? placeholderColor) -> PowerSharp.Formatting.Fill?
+PowerSharp.Themes.EffectiveTheme.GetBackgroundStyle(int index, PowerSharp.Primitives.Colors.ColorSpec? placeholderColor) -> PowerSharp.Formatting.Fill?
+PowerSharp.Themes.EffectiveTheme.GetLineStyle(int index, PowerSharp.Primitives.Colors.ColorSpec? placeholderColor) -> PowerSharp.Formatting.LineProperties?
+PowerSharp.Themes.EffectiveTheme.GetEffectStyle(int index, PowerSharp.Primitives.Colors.ColorSpec? placeholderColor) -> PowerSharp.Themes.ThemeEffectStyle?
+override PowerSharp.Themes.ThemeEffectStyle.Equals(object? obj) -> bool
+override PowerSharp.Themes.ThemeEffectStyle.GetHashCode() -> int
+override PowerSharp.Themes.ThemeEffectStyle.ToString() -> string!
+PowerSharp.Themes.ThemeEffectStyle
+PowerSharp.Themes.ThemeEffectStyle.<Clone>$() -> PowerSharp.Themes.ThemeEffectStyle!
+PowerSharp.Themes.ThemeEffectStyle.Deconstruct(out PowerSharp.Formatting.EffectProperties? Effects, out PowerSharp.Formatting.Scene3D? Scene, out PowerSharp.Formatting.Shape3D? Shape3D) -> void
+PowerSharp.Themes.ThemeEffectStyle.ThemeEffectStyle(PowerSharp.Formatting.EffectProperties? Effects, PowerSharp.Formatting.Scene3D? Scene, PowerSharp.Formatting.Shape3D? Shape3D) -> void
+PowerSharp.Themes.ThemeEffectStyle.Effects.get -> PowerSharp.Formatting.EffectProperties?
+PowerSharp.Themes.ThemeEffectStyle.Effects.init -> void
+PowerSharp.Themes.ThemeEffectStyle.Equals(PowerSharp.Themes.ThemeEffectStyle? other) -> bool
+PowerSharp.Themes.ThemeEffectStyle.Scene.get -> PowerSharp.Formatting.Scene3D?
+PowerSharp.Themes.ThemeEffectStyle.Scene.init -> void
+PowerSharp.Themes.ThemeEffectStyle.Shape3D.get -> PowerSharp.Formatting.Shape3D?
+PowerSharp.Themes.ThemeEffectStyle.Shape3D.init -> void
+static PowerSharp.Themes.ThemeEffectStyle.operator !=(PowerSharp.Themes.ThemeEffectStyle? left, PowerSharp.Themes.ThemeEffectStyle? right) -> bool
+static PowerSharp.Themes.ThemeEffectStyle.operator ==(PowerSharp.Themes.ThemeEffectStyle? left, PowerSharp.Themes.ThemeEffectStyle? right) -> bool
