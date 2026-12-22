@@ -1140,7 +1140,7 @@ Times are measured after warm-up on the chapter 35 reference machine.
 | `Style` | None (themes are chapter 08) |
 | `Full` | Tags and custom data per element (tag names and values, custom XML item IDs, root elements, sizes); comment authors; extended properties; view properties summary; slide-show settings; custom shows {id, name, slideRefs}; print and photo-album settings; creation IDs |
 
-`TemplateView` (38 §5.2) takes from this chapter: every layout's name, `SlideLayoutKind`, placeholders (role, index, bounds, prompt) and the usage hint mapped from the layout type: `title` → title; `secHead` → section; `obj`, `tx`, `objOnly` → bullets; `twoObj`, `twoColTx` → twoColumn; `twoTxTwoObj` → comparison; `picTx` → picture; `chart`, `txAndChart`, `chartAndTx` → chart; `tbl` → table; `objTx` → quote; `blank` → blank; `titleOnly` → closing; others → bullets.
+`TemplateView` (38 §5.2) takes from this chapter: every layout's name, `SlideLayoutKind`, placeholders (role, index, bounds, prompt) and the usage hint mapped from the layout type: `title` → title; `secHead` → section; `obj`, `tx`, `objOnly` → bullets; `twoObj`, `twoColTx` → twoColumn; `twoTxTwoObj` → comparison; `picTx` → picture; `chart`, `txAndChart`, `chartAndTx` → chart; `tbl` → table; `objTx` → quote; `blank` → blank; `titleOnly` → closing; other types → bullets. A layout of the type `cust` or without a type is judged by its placeholders (38 §14, question 22).
 
 ### 12.2 Element refs
 
