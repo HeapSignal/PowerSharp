@@ -1087,7 +1087,7 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
 
     // ---- p:graphicFrame (SR-SHP-006, SR-SHP-009) ----
 
-    private static void WriteGraphicFrame(ShapeWriteServices services, GraphicShape frame)
+    internal static void WriteGraphicFrame(ShapeWriteServices services, GraphicShape frame)
     {
         PptxXmlWriter writer = services.Writer;
         List<PreservedPayload> own = GetOwnPayloads(services, frame);
