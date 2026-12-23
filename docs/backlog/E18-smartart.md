@@ -1563,7 +1563,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.21.02 — Text algorithm and text rectangles
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-179, FR-SMA-190
@@ -1635,7 +1635,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.22.01 — Drawing generator
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-200, FR-SMA-201, FR-SMA-203
@@ -1645,7 +1645,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.22.02 — Drawing text with fitted sizes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.22.01
 - Spec: FR-SMA-202
@@ -1655,7 +1655,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.22.03 — Save-time regeneration and omission
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.22.01, T18.07.04, T01.09.03
 - Spec: FR-SMA-204, FR-SMA-207, FR-SMA-208
@@ -1665,7 +1665,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.22.04 — Explicit drawing refresh
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.22.01
 - Spec: FR-SMA-209
@@ -1675,7 +1675,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.22.05 — Convert to shapes: group and shapes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.22.01
 - Spec: FR-SMA-220, FR-SMA-221, FR-SMA-223
@@ -1685,7 +1685,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.22.06 — Convert to shapes: text, relationships and animation targets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.22.05, S20.01
 - Spec: FR-SMA-222, FR-SMA-224, FR-SMA-225, FR-SMA-245
@@ -1708,17 +1708,17 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.23.01 — Scene builder for drawing shapes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: RR-SMA-001, RR-SMA-002, RR-SMA-004, RR-SMA-005, RR-SMA-006, RR-SMA-011, RR-SMA-017
 - Files: src/PowerSharp.Rendering/Scene/SmartArtSceneBuilder.cs
 - Done when: A frame renders its drawing shapes through the [24] shape pipeline inside one group (frame transform, no clip), text in text transforms, style references against the hosting theme and color map.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/SmartArtSceneTests.cs (display-list snapshots for list, cycle and organization-chart corpus files; engine call counter stays 0).
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/SmartArtSceneTests.cs (display-list snapshots for a list, a cycle and an organization chart that the test makes, because corpus files are not in every checkout; the engine call counter stays 0 for the corpus files).
 
 #### T18.23.02 — Engine path and fallbacks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.23.01
 - Spec: RR-SMA-003, RR-SMA-016
@@ -1728,7 +1728,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.23.03 — Background, outline, placeholders and hidden content
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.23.01
 - Spec: RR-SMA-007, RR-SMA-008, RR-SMA-009, RR-SMA-010, RR-SMA-012
@@ -1738,7 +1738,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.23.04 — Structure tags and vision marks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.23.01, S38.05
 - Spec: RR-SMA-013, RR-SMA-015
@@ -1844,7 +1844,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.25.02 — addSmartArt and setSmartArtNodes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.25.01
 - Spec: FR-SMA-311, FR-SMA-312
@@ -1864,7 +1864,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.25.04 — Node structure operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.25.01
 - Spec: FR-SMA-314
@@ -1884,7 +1884,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.25.06 — Branch, conversion and refresh operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.25.01, T18.20.04, T18.22.04, T18.22.06
 - Spec: FR-SMA-318, FR-SMA-319
@@ -1916,7 +1916,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.26.01 — Capacity, hidden and empty node rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-SMA-330
@@ -1926,7 +1926,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.26.02 — Assistant, wording, staleness, override and branch rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.20.04
 - Spec: FR-SMA-330
@@ -1936,7 +1936,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.26.03 — Fit rules in the rendering package
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.21.07
 - Spec: FR-SMA-330, FR-SMA-332
