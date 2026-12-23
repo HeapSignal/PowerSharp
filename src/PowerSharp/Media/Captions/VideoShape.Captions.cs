@@ -10,6 +10,9 @@ public sealed partial class VideoShape
     /// <summary>Gets the caption tracks. They are not yet written to or read from files (T15.04.03).</summary>
     public CaptionTrackList Captions => _captions ??= new CaptionTrackList(this);
 
+    /// <summary>Gets the caption tracks without creating the collection.</summary>
+    internal CaptionTrackList? CaptionsOrNull => _captions;
+
     private void CopyCaptionsTo(VideoShape copy)
     {
         if (_captions is null)
