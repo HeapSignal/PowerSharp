@@ -6,13 +6,14 @@
 
 #nullable enable
 
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 
 namespace PowerSharp.Animation;
 
 public static partial class EffectPresets
 {
-    private const int Version = 1;
+    private const int Version = 2;
 
     private static EffectPreset[] CreateEntrance()
     {
@@ -32,7 +33,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "entr-appear", true),
+                    new(0, AnimationVariant.None, "animations-entrance/appear", true),
                 ],
                 Template = new()
                 {
@@ -47,14 +48,14 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(1, AnimationVariant.Top, "entr-fly-top", true) { Values = [TemplateValue.OfText("#ppt_x"), TemplateValue.OfText("0-#ppt_h/2")] },
-                    new(2, AnimationVariant.Right, "entr-fly-right", true) { Values = [TemplateValue.OfText("1+#ppt_w/2"), TemplateValue.OfText("#ppt_y")] },
-                    new(4, AnimationVariant.Bottom, "entr-fly-bottom", true) { Values = [TemplateValue.OfText("#ppt_x"), TemplateValue.OfText("1+#ppt_h/2")] },
-                    new(8, AnimationVariant.Left, "entr-fly-left", true) { Values = [TemplateValue.OfText("0-#ppt_w/2"), TemplateValue.OfText("#ppt_y")] },
-                    new(9, AnimationVariant.TopLeft, "entr-fly-topleft", true) { Values = [TemplateValue.OfText("0-#ppt_w/2"), TemplateValue.OfText("0-#ppt_h/2")] },
-                    new(3, AnimationVariant.TopRight, "entr-fly-topright", true) { Values = [TemplateValue.OfText("1+#ppt_w/2"), TemplateValue.OfText("0-#ppt_h/2")] },
-                    new(6, AnimationVariant.BottomRight, "entr-fly-bottomright", true) { Values = [TemplateValue.OfText("1+#ppt_w/2"), TemplateValue.OfText("1+#ppt_h/2")] },
-                    new(12, AnimationVariant.BottomLeft, "entr-fly-bottomleft", true) { Values = [TemplateValue.OfText("0-#ppt_w/2"), TemplateValue.OfText("1+#ppt_h/2")] },
+                    new(1, AnimationVariant.Top, "animations-entrance/fly-top", true) { Values = [TemplateValue.OfText("#ppt_x"), TemplateValue.OfText("0-#ppt_h/2")] },
+                    new(2, AnimationVariant.Right, "animations-entrance/fly-right", true) { Values = [TemplateValue.OfText("1+#ppt_w/2"), TemplateValue.OfText("#ppt_y")] },
+                    new(4, AnimationVariant.Bottom, "animations-entrance/fly-bottom", true) { Values = [TemplateValue.OfText("#ppt_x"), TemplateValue.OfText("1+#ppt_h/2")] },
+                    new(8, AnimationVariant.Left, "animations-entrance/fly-left", true) { Values = [TemplateValue.OfText("0-#ppt_w/2"), TemplateValue.OfText("#ppt_y")] },
+                    new(9, AnimationVariant.TopLeft, "animations-entrance/fly-topleft", true) { Values = [TemplateValue.OfText("0-#ppt_w/2"), TemplateValue.OfText("0-#ppt_h/2")] },
+                    new(3, AnimationVariant.TopRight, "animations-entrance/fly-topright", true) { Values = [TemplateValue.OfText("1+#ppt_w/2"), TemplateValue.OfText("0-#ppt_h/2")] },
+                    new(6, AnimationVariant.BottomRight, "animations-entrance/fly-bottomright", true) { Values = [TemplateValue.OfText("1+#ppt_w/2"), TemplateValue.OfText("1+#ppt_h/2")] },
+                    new(12, AnimationVariant.BottomLeft, "animations-entrance/fly-bottomleft", true) { Values = [TemplateValue.OfText("0-#ppt_w/2"), TemplateValue.OfText("1+#ppt_h/2")] },
                 ],
                 Template = new()
                 {
@@ -62,77 +63,141 @@ public static partial class EffectPresets
                     Behaviors =
                     [
                         new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
-                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfVariable(0), To = TemplateValue.OfText("#ppt_x"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, IsAdditive = true },
-                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfVariable(1), To = TemplateValue.OfText("#ppt_y"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, IsAdditive = true },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfVariable(0), To = TemplateValue.OfText("#ppt_x"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, Additive = BehaviorAdditive.Base },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfVariable(1), To = TemplateValue.OfText("#ppt_y"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, Additive = BehaviorAdditive.Base },
                     ],
                 },
             },
-            new(EffectClass.Entrance, 3, "blinds", "Blinds", [], [AnimationPreset.Blinds], 10, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 3, "blinds", "Blinds", [], [AnimationPreset.Blinds], 10, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(10, AnimationVariant.Horizontal, "animations-effects", false),
-                    new(5, AnimationVariant.Vertical, "animations-effects", false),
+                    new(10, AnimationVariant.Horizontal, "animations-entrance/blinds-horizontal", true) { Values = [TemplateValue.OfText("blinds(horizontal)")] },
+                    new(5, AnimationVariant.Vertical, "animations-entrance/blinds-vertical", true) { Values = [TemplateValue.OfText("blinds(vertical)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 4, "box", "Box", [], [AnimationPreset.Box], 16, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 4, "box", "Box", [], [AnimationPreset.Box], 16, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(16, AnimationVariant.In, "animations-effects", false),
-                    new(32, AnimationVariant.Out, "animations-effects", false),
+                    new(16, AnimationVariant.In, "animations-entrance/box-in", true) { Values = [TemplateValue.OfText("box(in)")] },
+                    new(32, AnimationVariant.Out, "animations-entrance/box-out", true) { Values = [TemplateValue.OfText("box(out)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 5, "checkerboard", "Checkerboard", [], [AnimationPreset.Checkerboard], 10, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 5, "checkerboard", "Checkerboard", [], [AnimationPreset.Checkerboard], 10, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(10, AnimationVariant.Across, "animations-effects", false),
-                    new(5, AnimationVariant.Vertical, "animations-effects", false),
+                    new(10, AnimationVariant.Across, "animations-entrance/checkerboard-horizontal", true) { Values = [TemplateValue.OfText("checkerboard(across)")] },
+                    new(5, AnimationVariant.Vertical, "animations-entrance/checkerboard-vertical", true) { Values = [TemplateValue.OfText("checkerboard(down)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 6, "circle", "Circle", [], [AnimationPreset.Circle], 16, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 6, "circle", "Circle", [], [AnimationPreset.Circle], 16, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(16, AnimationVariant.In, "animations-effects", false),
-                    new(32, AnimationVariant.Out, "animations-effects", false),
+                    new(16, AnimationVariant.In, "animations-entrance/circle-in", true) { Values = [TemplateValue.OfText("circle(in)")] },
+                    new(32, AnimationVariant.Out, "animations-entrance/circle-out", true) { Values = [TemplateValue.OfText("circle(out)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 7, "crawl", "Crawl", [], [AnimationPreset.Crawl], 4, TimeValue.FromMilliseconds(5000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 7, "crawl", "Crawl", [], [AnimationPreset.Crawl], 4, TimeValue.FromMilliseconds(5000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(1, AnimationVariant.Top, "animations-effects", false),
-                    new(2, AnimationVariant.Right, "animations-effects", false),
-                    new(4, AnimationVariant.Bottom, "animations-effects", false),
-                    new(8, AnimationVariant.Left, "animations-effects", false),
-                    new(9, AnimationVariant.TopLeft, "animations-effects", false),
-                    new(3, AnimationVariant.TopRight, "animations-effects", false),
-                    new(6, AnimationVariant.BottomRight, "animations-effects", false),
-                    new(12, AnimationVariant.BottomLeft, "animations-effects", false),
+                    new(1, AnimationVariant.Top, "animations-entrance/crawl-top", true) { Values = [TemplateValue.OfText("#ppt_x"), TemplateValue.OfText("0-#ppt_h/2")] },
+                    new(2, AnimationVariant.Right, "animations-entrance/crawl-right", true) { Values = [TemplateValue.OfText("1+#ppt_w/2"), TemplateValue.OfText("#ppt_y")] },
+                    new(4, AnimationVariant.Bottom, "animations-entrance/crawl-bottom", true) { Values = [TemplateValue.OfText("#ppt_x"), TemplateValue.OfText("1+#ppt_h/2")] },
+                    new(8, AnimationVariant.Left, "animations-entrance/crawl-left", true) { Values = [TemplateValue.OfText("0-#ppt_w/2"), TemplateValue.OfText("#ppt_y")] },
+                    new(9, AnimationVariant.TopLeft, "animations-entrance/crawl-topleft", true) { Values = [TemplateValue.OfText("0-#ppt_w/2"), TemplateValue.OfText("0-#ppt_h/2")] },
+                    new(3, AnimationVariant.TopRight, "animations-entrance/crawl-topright", true) { Values = [TemplateValue.OfText("1+#ppt_w/2"), TemplateValue.OfText("0-#ppt_h/2")] },
+                    new(6, AnimationVariant.BottomRight, "animations-entrance/crawl-bottomright", true) { Values = [TemplateValue.OfText("1+#ppt_w/2"), TemplateValue.OfText("1+#ppt_h/2")] },
+                    new(12, AnimationVariant.BottomLeft, "animations-entrance/crawl-bottomleft", true) { Values = [TemplateValue.OfText("0-#ppt_w/2"), TemplateValue.OfText("1+#ppt_h/2")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfVariable(0), To = TemplateValue.OfText("#ppt_x"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, Additive = BehaviorAdditive.Base },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfVariable(1), To = TemplateValue.OfText("#ppt_y"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, Additive = BehaviorAdditive.Base },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 8, "diamond", "Diamond", [], [AnimationPreset.Diamond], 16, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 8, "diamond", "Diamond", [], [AnimationPreset.Diamond], 16, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(16, AnimationVariant.In, "animations-effects", false),
-                    new(32, AnimationVariant.Out, "animations-effects", false),
+                    new(16, AnimationVariant.In, "animations-entrance/diamond-in", true) { Values = [TemplateValue.OfText("diamond(in)")] },
+                    new(32, AnimationVariant.Out, "animations-entrance/diamond-out", true) { Values = [TemplateValue.OfText("diamond(out)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 9, "dissolve", "Dissolve", [], [AnimationPreset.Dissolve], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 9, "dissolve", "Dissolve", [], [AnimationPreset.Dissolve], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/dissolve", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("dissolve"), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
             new(EffectClass.Entrance, 10, "fade", "Fade", [], [AnimationPreset.Fade], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "entr-fade", true),
+                    new(0, AnimationVariant.None, "animations-entrance/fade", true),
                 ],
                 Template = new()
                 {
@@ -144,37 +209,65 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.Entrance, 11, "flashOnce", "Flash Once", [], [AnimationPreset.FlashOnce], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 11, "flashOnce", "Flash Once", [], [AnimationPreset.FlashOnce], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/flashonce", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfDuration(), Delay = TemplateValue.OfNumber(0) },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 12, "peek", "Peek", [], [AnimationPreset.Peek], 4, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 12, "peek", "Peek", [], [AnimationPreset.Peek], 4, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(1, AnimationVariant.Top, "animations-effects", false),
-                    new(2, AnimationVariant.Right, "animations-effects", false),
-                    new(4, AnimationVariant.Bottom, "animations-effects", false),
-                    new(8, AnimationVariant.Left, "animations-effects", false),
+                    new(1, AnimationVariant.Top, "animations-entrance/peek-top", true) { Values = [TemplateValue.OfText("#ppt_y-#ppt_h*1.125000"), TemplateValue.OfText("wipe(down)"), default] },
+                    new(2, AnimationVariant.Right, "animations-entrance/peek-right", true) { Values = [default, TemplateValue.OfText("wipe(left)"), TemplateValue.OfText("#ppt_x+#ppt_w*1.125000")] },
+                    new(4, AnimationVariant.Bottom, "animations-entrance/peek-bottom", true) { Values = [TemplateValue.OfText("#ppt_y+#ppt_h*1.125000"), TemplateValue.OfText("wipe(up)"), default] },
+                    new(8, AnimationVariant.Left, "animations-entrance/peek-left", true) { Values = [default, TemplateValue.OfText("wipe(right)"), TemplateValue.OfText("#ppt_x-#ppt_w*1.125000")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { When = [1, 4], Attributes = ["ppt_y"], From = TemplateValue.OfVariable(0), To = TemplateValue.OfText("#ppt_y"), Duration = TemplateValue.OfDuration(), Additive = BehaviorAdditive.Base },
+                        new(TemplateBehaviorKind.Animate) { When = [2, 8], Attributes = ["ppt_x"], From = TemplateValue.OfVariable(2), To = TemplateValue.OfText("#ppt_x"), Duration = TemplateValue.OfDuration(), Additive = BehaviorAdditive.Base },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfVariable(1), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 13, "plus", "Plus", [], [AnimationPreset.Plus], 16, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 13, "plus", "Plus", [], [AnimationPreset.Plus], 16, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(16, AnimationVariant.In, "animations-effects", false),
-                    new(32, AnimationVariant.Out, "animations-effects", false),
+                    new(16, AnimationVariant.In, "animations-entrance/plus-in", true) { Values = [TemplateValue.OfText("plus(in)")] },
+                    new(32, AnimationVariant.Out, "animations-entrance/plus-out", true) { Values = [TemplateValue.OfText("plus(out)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
             new(EffectClass.Entrance, 14, "randomBars", "Random Bars", [], [AnimationPreset.RandomBars], 10, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(10, AnimationVariant.Horizontal, "entr-randombars-horizontal", true) { Values = [TemplateValue.OfText("randombar(horizontal)")] },
-                    new(5, AnimationVariant.Vertical, "entr-randombars-vertical", true) { Values = [TemplateValue.OfText("randombar(vertical)")] },
+                    new(10, AnimationVariant.Horizontal, "animations-entrance/randombars-horizontal", true) { Values = [TemplateValue.OfText("randombar(horizontal)")] },
+                    new(5, AnimationVariant.Vertical, "animations-entrance/randombars-vertical", true) { Values = [TemplateValue.OfText("randombar(vertical)")] },
                 ],
                 Template = new()
                 {
@@ -186,21 +279,33 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.Entrance, 15, "spiral", "Spiral", [], [AnimationPreset.Spiral], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 15, "spiral", "Spiral", [], [AnimationPreset.Spiral], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/spiral", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfNumber(0), To = TemplateValue.OfText("#ppt_w"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfNumber(0), To = TemplateValue.OfText("#ppt_h"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], Frames = [new(0, TemplateValue.OfNumber(0), "#ppt_x+(cos(-2*pi*(1-$))*-#ppt_x-sin(-2*pi*(1-$))*(1-#ppt_y))*(1-$)"), new(100000, TemplateValue.OfNumber(1))], Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], Frames = [new(0, TemplateValue.OfNumber(0), "#ppt_y+(sin(-2*pi*(1-$))*-#ppt_x+cos(-2*pi*(1-$))*(1-#ppt_y))*(1-$)"), new(100000, TemplateValue.OfNumber(1))], Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Entrance, 16, "split", "Split", [], [AnimationPreset.Split], 21, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(26, AnimationVariant.HorizontalIn, "entr-split-horizontalin", true) { Values = [TemplateValue.OfText("barn(inHorizontal)")] },
-                    new(42, AnimationVariant.HorizontalOut, "entr-split-horizontalout", true) { Values = [TemplateValue.OfText("barn(outHorizontal)")] },
-                    new(21, AnimationVariant.VerticalIn, "entr-split-verticalin", true) { Values = [TemplateValue.OfText("barn(inVertical)")] },
-                    new(37, AnimationVariant.VerticalOut, "entr-split-verticalout", true) { Values = [TemplateValue.OfText("barn(outVertical)")] },
+                    new(26, AnimationVariant.HorizontalIn, "animations-entrance/split-horizontalin", true) { Values = [TemplateValue.OfText("barn(inHorizontal)")] },
+                    new(42, AnimationVariant.HorizontalOut, "animations-entrance/split-horizontalout", true) { Values = [TemplateValue.OfText("barn(outHorizontal)")] },
+                    new(21, AnimationVariant.VerticalIn, "animations-entrance/split-verticalin", true) { Values = [TemplateValue.OfText("barn(inVertical)")] },
+                    new(37, AnimationVariant.VerticalOut, "animations-entrance/split-verticalout", true) { Values = [TemplateValue.OfText("barn(outVertical)")] },
                 ],
                 Template = new()
                 {
@@ -212,51 +317,93 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.Entrance, 17, "stretch", "Stretch", [], [AnimationPreset.Stretch], 10, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 17, "stretch", "Stretch", [], [AnimationPreset.Stretch], 10, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(1, AnimationVariant.Top, "animations-effects", false),
-                    new(2, AnimationVariant.Right, "animations-effects", false),
-                    new(4, AnimationVariant.Bottom, "animations-effects", false),
-                    new(8, AnimationVariant.Left, "animations-effects", false),
-                    new(10, AnimationVariant.Across, "animations-effects", false),
+                    new(1, AnimationVariant.Top, "animations-entrance/stretch-top", true) { Values = [TemplateValue.OfText("#ppt_x"), TemplateValue.OfText("#ppt_y-#ppt_h/2"), TemplateValue.OfText("#ppt_w"), TemplateValue.OfNumber(0)] },
+                    new(2, AnimationVariant.Right, "animations-entrance/stretch-right", true) { Values = [TemplateValue.OfText("#ppt_x+#ppt_w/2"), TemplateValue.OfText("#ppt_y"), TemplateValue.OfNumber(0), TemplateValue.OfText("#ppt_h")] },
+                    new(4, AnimationVariant.Bottom, "animations-entrance/stretch-bottom", true) { Values = [TemplateValue.OfText("#ppt_x"), TemplateValue.OfText("#ppt_y+#ppt_h/2"), TemplateValue.OfText("#ppt_w"), TemplateValue.OfNumber(0)] },
+                    new(8, AnimationVariant.Left, "animations-entrance/stretch-left", true) { Values = [TemplateValue.OfText("#ppt_x-#ppt_w/2"), TemplateValue.OfText("#ppt_y"), TemplateValue.OfNumber(0), TemplateValue.OfText("#ppt_h")] },
+                    new(10, AnimationVariant.Across, "animations-entrance/stretch-horizontal", true) { Values = [default, default, TemplateValue.OfNumber(0), TemplateValue.OfText("#ppt_h")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { When = [1, 2, 4, 8], Attributes = ["ppt_x"], From = TemplateValue.OfVariable(0), To = TemplateValue.OfText("#ppt_x"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { When = [1, 2, 4, 8], Attributes = ["ppt_y"], From = TemplateValue.OfVariable(1), To = TemplateValue.OfText("#ppt_y"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfVariable(2), To = TemplateValue.OfText("#ppt_w"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfVariable(3), To = TemplateValue.OfText("#ppt_h"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 18, "strips", "Strips", [], [AnimationPreset.Strips], 12, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 18, "strips", "Strips", [], [AnimationPreset.Strips], 12, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(9, AnimationVariant.UpLeft, "animations-effects", false),
-                    new(3, AnimationVariant.UpRight, "animations-effects", false),
-                    new(6, AnimationVariant.DownRight, "animations-effects", false),
-                    new(12, AnimationVariant.DownLeft, "animations-effects", false),
+                    new(9, AnimationVariant.UpLeft, "animations-entrance/strips-topleft", true) { Values = [TemplateValue.OfText("strips(upLeft)")] },
+                    new(3, AnimationVariant.UpRight, "animations-entrance/strips-topright", true) { Values = [TemplateValue.OfText("strips(upRight)")] },
+                    new(6, AnimationVariant.DownRight, "animations-entrance/strips-bottomright", true) { Values = [TemplateValue.OfText("strips(downRight)")] },
+                    new(12, AnimationVariant.DownLeft, "animations-entrance/strips-bottomleft", true) { Values = [TemplateValue.OfText("strips(downLeft)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 19, "swivel", "Swivel", [], [AnimationPreset.Swivel], 10, TimeValue.FromMilliseconds(5000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 19, "swivel", "Swivel", [], [AnimationPreset.Swivel], 10, TimeValue.FromMilliseconds(5000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(10, AnimationVariant.Horizontal, "animations-effects", false),
-                    new(5, AnimationVariant.Vertical, "animations-effects", false),
+                    new(10, AnimationVariant.Horizontal, "animations-entrance/swivel-horizontal", true),
+                    new(5, AnimationVariant.Vertical, "animations-entrance/swivel-vertical", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { When = [10], Attributes = ["ppt_w"], Frames = [new(0, TemplateValue.OfNumber(0), "#ppt_w*sin(2.5*pi*$)"), new(100000, TemplateValue.OfNumber(1))], Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { When = [10], Attributes = ["ppt_h"], From = TemplateValue.OfText("#ppt_h"), To = TemplateValue.OfText("#ppt_h"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { When = [5], Attributes = ["ppt_w"], From = TemplateValue.OfText("#ppt_w"), To = TemplateValue.OfText("#ppt_w"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { When = [5], Attributes = ["ppt_h"], Frames = [new(0, TemplateValue.OfNumber(0), "#ppt_h*sin(2.5*pi*$)"), new(100000, TemplateValue.OfNumber(1))], Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 20, "wedge", "Wedge", [], [AnimationPreset.Wedge], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 20, "wedge", "Wedge", [], [AnimationPreset.Wedge], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/wedge", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("wedge"), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
             new(EffectClass.Entrance, 21, "wheel", "Wheel", [], [AnimationPreset.Wheel], 1, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(1, AnimationVariant.Wheel1, "entr-wheel-1", true) { Values = [TemplateValue.OfText("wheel(1)")] },
-                    new(2, AnimationVariant.Wheel2, "entr-wheel-2", true) { Values = [TemplateValue.OfText("wheel(2)")] },
-                    new(3, AnimationVariant.Wheel3, "entr-wheel-3", true) { Values = [TemplateValue.OfText("wheel(3)")] },
-                    new(4, AnimationVariant.Wheel4, "entr-wheel-4", true) { Values = [TemplateValue.OfText("wheel(4)")] },
-                    new(8, AnimationVariant.Wheel8, "entr-wheel-8", true) { Values = [TemplateValue.OfText("wheel(8)")] },
+                    new(1, AnimationVariant.Wheel1, "animations-entrance/wheel-1", true) { Values = [TemplateValue.OfText("wheel(1)")] },
+                    new(2, AnimationVariant.Wheel2, "animations-entrance/wheel-2", true) { Values = [TemplateValue.OfText("wheel(2)")] },
+                    new(3, AnimationVariant.Wheel3, "animations-entrance/wheel-3", true) { Values = [TemplateValue.OfText("wheel(3)")] },
+                    new(4, AnimationVariant.Wheel4, "animations-entrance/wheel-4", true) { Values = [TemplateValue.OfText("wheel(4)")] },
+                    new(8, AnimationVariant.Wheel8, "animations-entrance/wheel-8", true) { Values = [TemplateValue.OfText("wheel(8)")] },
                 ],
                 Template = new()
                 {
@@ -272,10 +419,10 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(1, AnimationVariant.Top, "entr-wipe-top", true) { Values = [TemplateValue.OfText("wipe(up)")] },
-                    new(2, AnimationVariant.Right, "entr-wipe-right", true) { Values = [TemplateValue.OfText("wipe(right)")] },
-                    new(4, AnimationVariant.Bottom, "entr-wipe-bottom", true) { Values = [TemplateValue.OfText("wipe(down)")] },
-                    new(8, AnimationVariant.Left, "entr-wipe-left", true) { Values = [TemplateValue.OfText("wipe(left)")] },
+                    new(1, AnimationVariant.Top, "animations-entrance/wipe-top", true) { Values = [TemplateValue.OfText("wipe(up)")] },
+                    new(2, AnimationVariant.Right, "animations-entrance/wipe-right", true) { Values = [TemplateValue.OfText("wipe(right)")] },
+                    new(4, AnimationVariant.Bottom, "animations-entrance/wipe-bottom", true) { Values = [TemplateValue.OfText("wipe(down)")] },
+                    new(8, AnimationVariant.Left, "animations-entrance/wipe-left", true) { Values = [TemplateValue.OfText("wipe(left)")] },
                 ],
                 Template = new()
                 {
@@ -291,12 +438,12 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(16, AnimationVariant.In, "entr-zoom-in", true) { Values = [TemplateValue.OfNumber(0), TemplateValue.OfNumber(0), default] },
-                    new(32, AnimationVariant.Out, "entr-zoom-out", true) { Values = [TemplateValue.OfText("4*#ppt_w"), TemplateValue.OfText("4*#ppt_h"), default] },
-                    new(272, AnimationVariant.InSlightly, "entr-zoom-inslightly", true) { Values = [TemplateValue.OfText("2/3*#ppt_w"), TemplateValue.OfText("2/3*#ppt_h"), default] },
-                    new(528, AnimationVariant.InCenter, "entr-zoom-incenter", true) { Values = [TemplateValue.OfNumber(0), TemplateValue.OfNumber(0), TemplateValue.OfNumber(0.5)] },
-                    new(288, AnimationVariant.OutSlightly, "entr-zoom-outslightly", true) { Values = [TemplateValue.OfText("4/3*#ppt_w"), TemplateValue.OfText("4/3*#ppt_h"), default] },
-                    new(36, AnimationVariant.OutBottom, "entr-zoom-outbottom", true) { Values = [TemplateValue.OfText("(6*min(max(#ppt_w*#ppt_h,.3),1)-7.4)/-.7*#ppt_w"), TemplateValue.OfText("(6*min(max(#ppt_w*#ppt_h,.3),1)-7.4)/-.7*#ppt_h"), TemplateValue.OfText("1+(6*min(max(#ppt_w*#ppt_h,.3),1)-7.4)/-.7*#ppt_h/2")] },
+                    new(16, AnimationVariant.In, "animations-entrance/zoom-in", true) { Values = [TemplateValue.OfNumber(0), TemplateValue.OfNumber(0), default] },
+                    new(32, AnimationVariant.Out, "animations-entrance/zoom-out", true) { Values = [TemplateValue.OfText("4*#ppt_w"), TemplateValue.OfText("4*#ppt_h"), default] },
+                    new(272, AnimationVariant.InSlightly, "animations-entrance/zoom-inslightly", true) { Values = [TemplateValue.OfText("2/3*#ppt_w"), TemplateValue.OfText("2/3*#ppt_h"), default] },
+                    new(528, AnimationVariant.InCenter, "animations-entrance/zoom-incenter", true) { Values = [TemplateValue.OfNumber(0), TemplateValue.OfNumber(0), TemplateValue.OfNumber(0.5)] },
+                    new(288, AnimationVariant.OutSlightly, "animations-entrance/zoom-outslightly", true) { Values = [TemplateValue.OfText("4/3*#ppt_w"), TemplateValue.OfText("4/3*#ppt_h"), default] },
+                    new(36, AnimationVariant.OutBottom, "animations-entrance/zoom-outbottom", true) { Values = [TemplateValue.OfText("(6*min(max(#ppt_w*#ppt_h,.3),1)-7.4)/-.7*#ppt_w"), TemplateValue.OfText("(6*min(max(#ppt_w*#ppt_h,.3),1)-7.4)/-.7*#ppt_h"), TemplateValue.OfText("1+(6*min(max(#ppt_w*#ppt_h,.3),1)-7.4)/-.7*#ppt_h/2")] },
                 ],
                 Template = new()
                 {
@@ -311,116 +458,312 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.Entrance, 24, "randomEffects", "Random Effects", [], [AnimationPreset.RandomEffects], 0, TimeValue.FromMilliseconds(1), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 24, "randomEffects", "Random Effects", [], [AnimationPreset.RandomEffects], 0, TimeValue.FromMilliseconds(1), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/randomeffects", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = [""], ToText = "", Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 25, "boomerang", "Boomerang", [], [AnimationPreset.Boomerang], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 25, "boomerang", "Boomerang", [], [AnimationPreset.Boomerang], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/boomerang", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.rotation"], From = TemplateValue.OfNumber(-90), To = TemplateValue.OfNumber(0), Decelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("#ppt_w"), To = TemplateValue.OfText("#ppt_w*.05"), Decelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("#ppt_w*.05"), To = TemplateValue.OfText("#ppt_w"), Accelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfDuration(0.5), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("#ppt_h"), To = TemplateValue.OfText("#ppt_h"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("#ppt_x+.4"), To = TemplateValue.OfText("#ppt_x"), Decelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y-.2"), To = TemplateValue.OfText("#ppt_y+.1"), Decelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y+.1"), To = TemplateValue.OfText("#ppt_y"), Accelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfDuration(0.5), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Decelerate = 50, Duration = TemplateValue.OfDuration(), Delay = TemplateValue.OfNumber(0) },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 26, "bounce", "Bounce", [], [AnimationPreset.Bounce], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 26, "bounce", "Bounce", [], [AnimationPreset.Bounce], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/bounce", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("wipe(down)"), Duration = TemplateValue.OfDuration(0.29), Delay = TemplateValue.OfNumber(0) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("#ppt_x-0.25"), To = TemplateValue.OfText("#ppt_x"), Duration = TemplateValue.OfDuration(0.911), Delay = TemplateValue.OfNumber(0), TimeFilter = "0,0; 0.14,0.36; 0.43,0.73; 0.71,0.91; 1.0,1.0" },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], Frames = [new(0, TemplateValue.OfNumber(0.5), "#ppt_y-sin(pi*$)/3"), new(100000, TemplateValue.OfNumber(1))], Duration = TemplateValue.OfDuration(0.332), Delay = TemplateValue.OfNumber(0), TimeFilter = "0.0,0.0; 0.25,0.07; 0.50,0.2; 0.75,0.467; 1.0,1.0" },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], Frames = [new(0, TemplateValue.OfNumber(0), "#ppt_y-sin(pi*$)/9"), new(100000, TemplateValue.OfNumber(1))], Duration = TemplateValue.OfDuration(0.332), Delay = TemplateValue.OfDuration(0.332), TimeFilter = "0, 0; 0.125,0.2665; 0.25,0.4; 0.375,0.465; 0.5,0.5;  0.625,0.535; 0.75,0.6; 0.875,0.7335; 1,1" },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], Frames = [new(0, TemplateValue.OfNumber(0), "#ppt_y-sin(pi*$)/27"), new(100000, TemplateValue.OfNumber(1))], Duration = TemplateValue.OfDuration(0.166), Delay = TemplateValue.OfDuration(0.662), TimeFilter = "0, 0; 0.125,0.2665; 0.25,0.4; 0.375,0.465; 0.5,0.5;  0.625,0.535; 0.75,0.6; 0.875,0.7335; 1,1" },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], Frames = [new(0, TemplateValue.OfNumber(0), "#ppt_y-sin(pi*$)/81"), new(100000, TemplateValue.OfNumber(1))], Duration = TemplateValue.OfDuration(0.082), Delay = TemplateValue.OfDuration(0.828), TimeFilter = "0, 0; 0.125,0.2665; 0.25,0.4; 0.375,0.465; 0.5,0.5;  0.625,0.535; 0.75,0.6; 0.875,0.7335; 1,1" },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (100, 60), Duration = TemplateValue.OfDuration(0.013), Delay = TemplateValue.OfDuration(0.325) },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (100, 100), Decelerate = 50, Duration = TemplateValue.OfDuration(0.083), Delay = TemplateValue.OfDuration(0.338) },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (100, 80), Duration = TemplateValue.OfDuration(0.013), Delay = TemplateValue.OfDuration(0.656) },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (100, 100), Decelerate = 50, Duration = TemplateValue.OfDuration(0.083), Delay = TemplateValue.OfDuration(0.669) },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (100, 90), Duration = TemplateValue.OfDuration(0.013), Delay = TemplateValue.OfDuration(0.821) },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (100, 100), Decelerate = 50, Duration = TemplateValue.OfDuration(0.083), Delay = TemplateValue.OfDuration(0.834) },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (100, 95), Duration = TemplateValue.OfDuration(0.013), Delay = TemplateValue.OfDuration(0.904) },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (100, 100), Decelerate = 50, Duration = TemplateValue.OfDuration(0.083), Delay = TemplateValue.OfDuration(0.917) },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 27, "colorTypewriter", "Color Typewriter", ["colorReveal"], [AnimationPreset.ColorTypewriter], 0, TimeValue.FromMilliseconds(80), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 27, "colorTypewriter", "Color Typewriter", ["colorReveal"], [AnimationPreset.ColorTypewriter], 0, TimeValue.FromMilliseconds(80), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/colorreveal", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Iteration = new(IterationUnit.Letter, false, Ratio.FromPercent(50)),
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.color"], Frames = [new(0, TemplateValue.OfColor(ThemeColorName.Accent2)), new(50000, TemplateValue.OfColor(ThemeColorName.Hyperlink))], CalcMode = AnimateCalcMode.Discrete, ValueType = AnimateValueType.Color, Duration = TemplateValue.OfDuration(), OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["fillcolor"], Frames = [new(0, TemplateValue.OfColor(ThemeColorName.Accent2)), new(50000, TemplateValue.OfColor(ThemeColorName.Hyperlink))], CalcMode = AnimateCalcMode.Discrete, ValueType = AnimateValueType.Color, Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.type"], To = TemplateValue.OfText("solid"), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 28, "credits", "Credits", [], [AnimationPreset.Credits], 0, TimeValue.FromMilliseconds(15000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 28, "credits", "Credits", [], [AnimationPreset.Credits], 0, TimeValue.FromMilliseconds(15000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/credits", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("#ppt_x"), To = TemplateValue.OfText("#ppt_x"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y+1"), To = TemplateValue.OfText("#ppt_y-1"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 29, "easeInOut", "Ease In Out", ["easeIn"], [AnimationPreset.EaseInOut], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 29, "easeInOut", "Ease In Out", ["easeIn"], [AnimationPreset.EaseInOut], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/easein", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("#ppt_x-.2"), To = TemplateValue.OfText("#ppt_x"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y"), To = TemplateValue.OfText("#ppt_y"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("wipe(right)"), Properties = TemplateValue.OfText("gradientSize: 0.1"), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 30, "float", "Float", [], [AnimationPreset.Float], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 30, "float", "Float", [], [AnimationPreset.Float], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/float", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Decelerate = 100, Duration = TemplateValue.OfDuration(0.8) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.rotation"], From = TemplateValue.OfNumber(-90), To = TemplateValue.OfNumber(0), Decelerate = 100, Duration = TemplateValue.OfDuration(0.8), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("#ppt_x+0.4"), To = TemplateValue.OfText("#ppt_x-0.05"), Decelerate = 100, Duration = TemplateValue.OfDuration(0.8), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y-0.4"), To = TemplateValue.OfText("#ppt_y+0.1"), Decelerate = 100, Duration = TemplateValue.OfDuration(0.8), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("#ppt_x-0.05"), To = TemplateValue.OfText("#ppt_x"), Accelerate = 100, Duration = TemplateValue.OfDuration(0.2), Delay = TemplateValue.OfDuration(0.8), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y+0.1"), To = TemplateValue.OfText("#ppt_y"), Accelerate = 100, Duration = TemplateValue.OfDuration(0.2), Delay = TemplateValue.OfDuration(0.8), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 31, "growAndTurn", "Grow And Turn", [], [AnimationPreset.GrowAndTurn], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 31, "growAndTurn", "Grow And Turn", [], [AnimationPreset.GrowAndTurn], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/growandturn", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfNumber(0), To = TemplateValue.OfText("#ppt_w"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfNumber(0), To = TemplateValue.OfText("#ppt_h"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.rotation"], From = TemplateValue.OfNumber(90), To = TemplateValue.OfNumber(0), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 34, "lightSpeed", "Light Speed", [], [AnimationPreset.LightSpeed], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 34, "lightSpeed", "Light Speed", [], [AnimationPreset.LightSpeed], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/lightspeed", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], FromText = "(-#ppt_w/2)", ToText = "(#ppt_x)", Duration = TemplateValue.OfDuration(0.6), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["xshear"], FromText = "0", ToText = "-1.0", Decelerate = 50, Duration = TemplateValue.OfDuration(0.2), Delay = TemplateValue.OfDuration(0.6), Fill = TimeNodeFill.Hold, AutoReverse = true },
+                        new(TemplateBehaviorKind.Scale) { FromScale = (100, 100), ToScale = (80, 100), Decelerate = 100, Duration = TemplateValue.OfDuration(0.2), Delay = TemplateValue.OfDuration(0.6), Fill = TimeNodeFill.Hold, AutoReverse = true },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], ByText = "(#ppt_h/3+#ppt_w*0.1)", Decelerate = 100, Duration = TemplateValue.OfDuration(0.2), Delay = TemplateValue.OfDuration(0.6), Fill = TimeNodeFill.Hold, AutoReverse = true, Additive = BehaviorAdditive.Sum },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 35, "pinwheel", "Pinwheel", [], [AnimationPreset.Pinwheel], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 35, "pinwheel", "Pinwheel", [], [AnimationPreset.Pinwheel], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/pinwheel", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.rotation"], From = TemplateValue.OfNumber(720), To = TemplateValue.OfNumber(0), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfNumber(0), To = TemplateValue.OfText("#ppt_h"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfNumber(0), To = TemplateValue.OfText("#ppt_w"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 37, "riseUp", "Rise Up", [], [AnimationPreset.RiseUp], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 37, "riseUp", "Rise Up", [], [AnimationPreset.RiseUp], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/riseup", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("#ppt_x"), To = TemplateValue.OfText("#ppt_x"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y+1"), To = TemplateValue.OfText("#ppt_y-.03"), Decelerate = 100, Duration = TemplateValue.OfDuration(0.9), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y-.03"), To = TemplateValue.OfText("#ppt_y"), Accelerate = 100, Duration = TemplateValue.OfDuration(0.1), Delay = TemplateValue.OfDuration(0.9), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 38, "swish", "Swish", [], [AnimationPreset.Swish], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 38, "swish", "Swish", [], [AnimationPreset.Swish], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/swish", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Iteration = new(IterationUnit.Letter, false, Ratio.FromPercent(50)),
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.rotation"], To = TemplateValue.OfText("-45.0"), Duration = TemplateValue.OfDuration(0.455), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.rotation"], Frames = [new(0, TemplateValue.OfNumber(-45)), new(69900, TemplateValue.OfNumber(45)), new(100000, TemplateValue.OfNumber(0))], Duration = TemplateValue.OfDuration(0.455), Delay = TemplateValue.OfDuration(0.455), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y-1"), To = TemplateValue.OfText("#ppt_y-(0.354*#ppt_w-0.172*#ppt_h)"), Duration = TemplateValue.OfDuration(0.455), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y-(0.354*#ppt_w-0.172*#ppt_h)"), To = TemplateValue.OfText("#ppt_y-(0.354*#ppt_w-0.172*#ppt_h)-#ppt_h/2"), Decelerate = 50, Duration = TemplateValue.OfDuration(0.156), Delay = TemplateValue.OfDuration(0.455), Fill = TimeNodeFill.Hold, AutoReverse = true },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y-(0.354*#ppt_w-0.172*#ppt_h)"), To = TemplateValue.OfText("#ppt_y"), Duration = TemplateValue.OfDuration(0.136), Delay = TemplateValue.OfDuration(0.864), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 39, "thread", "Thread", ["thinLine"], [AnimationPreset.Thread], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 39, "thread", "Thread", ["thinLine"], [AnimationPreset.Thread], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/thinline", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 100,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], Frames = [new(0, TemplateValue.OfText("#ppt_h/20")), new(50000, TemplateValue.OfText("#ppt_h/20")), new(100000, TemplateValue.OfText("#ppt_h"))], Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], Frames = [new(0, TemplateValue.OfText("#ppt_w+.3")), new(50000, TemplateValue.OfText("#ppt_w+.3")), new(100000, TemplateValue.OfText("#ppt_w"))], Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], Frames = [new(0, TemplateValue.OfText("#ppt_x-.3")), new(50000, TemplateValue.OfText("#ppt_x")), new(100000, TemplateValue.OfText("#ppt_x"))], Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y"), To = TemplateValue.OfText("#ppt_y"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 40, "unfold", "Unfold", [], [AnimationPreset.Unfold], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 40, "unfold", "Unfold", [], [AnimationPreset.Unfold], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/unfold", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Iteration = new(IterationUnit.Letter, false, Ratio.FromPercent(10)),
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("#ppt_x-.1"), To = TemplateValue.OfText("#ppt_x"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y"), To = TemplateValue.OfText("#ppt_y"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 41, "whip", "Whip", [], [AnimationPreset.Whip], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 41, "whip", "Whip", [], [AnimationPreset.Whip], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/whip", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Iteration = new(IterationUnit.Letter, false, Ratio.FromPercent(10)),
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], Frames = [new(0, TemplateValue.OfText("#ppt_x")), new(50000, TemplateValue.OfText("#ppt_x+.1")), new(100000, TemplateValue.OfText("#ppt_x"))], Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y"), To = TemplateValue.OfText("#ppt_y"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], Frames = [new(0, TemplateValue.OfText("#ppt_h/10")), new(50000, TemplateValue.OfText("#ppt_h+.01")), new(100000, TemplateValue.OfText("#ppt_h"))], Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], Frames = [new(0, TemplateValue.OfText("#ppt_w/10")), new(50000, TemplateValue.OfText("#ppt_w+.01")), new(100000, TemplateValue.OfText("#ppt_w"))], Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration(), TimeFilter = "0,0; .5, 1; 1, 1" },
+                    ],
+                },
             },
             new(EffectClass.Entrance, 42, "ascend", "Ascend", ["floatUp", "floatIn"], [AnimationPreset.Ascend], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "entr-ascend", true),
+                    new(0, AnimationVariant.None, "animations-entrance/ascend", true),
                 ],
                 Template = new()
                 {
@@ -434,25 +777,49 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.Entrance, 43, "centerRevolve", "Center Revolve", [], [AnimationPreset.CenterRevolve], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 43, "centerRevolve", "Center Revolve", [], [AnimationPreset.CenterRevolve], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/centerrevolve", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration(0.1) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("#ppt_x"), To = TemplateValue.OfText("#ppt_x"), Duration = TemplateValue.OfDuration(0.4), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y+0.31"), To = TemplateValue.OfText("#ppt_y+0.31"), Duration = TemplateValue.OfDuration(0.4), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], Frames = [new(0, TemplateValue.OfText("#ppt_x")), new(5000, TemplateValue.OfText("#ppt_x+0.0242")), new(10000, TemplateValue.OfText("#ppt_x+0.0479")), new(15000, TemplateValue.OfText("#ppt_x+0.0704")), new(20000, TemplateValue.OfText("#ppt_x+0.0911")), new(25000, TemplateValue.OfText("#ppt_x+0.1096")), new(30000, TemplateValue.OfText("#ppt_x+0.1254")), new(35000, TemplateValue.OfText("#ppt_x+0.1381")), new(40000, TemplateValue.OfText("#ppt_x+0.1474")), new(45000, TemplateValue.OfText("#ppt_x+0.1531")), new(50000, TemplateValue.OfText("#ppt_x+0.1550")), new(55000, TemplateValue.OfText("#ppt_x+0.1531")), new(60000, TemplateValue.OfText("#ppt_x+0.1474")), new(65000, TemplateValue.OfText("#ppt_x+0.1381")), new(70000, TemplateValue.OfText("#ppt_x+0.1254")), new(75000, TemplateValue.OfText("#ppt_x+0.1096")), new(80000, TemplateValue.OfText("#ppt_x+0.0911")), new(85000, TemplateValue.OfText("#ppt_x+0.0704")), new(90000, TemplateValue.OfText("#ppt_x+0.0479")), new(95000, TemplateValue.OfText("#ppt_x+0.0242")), new(100000, TemplateValue.OfText("#ppt_x"))], Decelerate = 50, Duration = TemplateValue.OfDuration(0.6), Delay = TemplateValue.OfDuration(0.4), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], Frames = [new(0, TemplateValue.OfText("#ppt_y+0.31")), new(5000, TemplateValue.OfText("#ppt_y+0.308")), new(10000, TemplateValue.OfText("#ppt_y+0.3024")), new(15000, TemplateValue.OfText("#ppt_y+0.2931")), new(20000, TemplateValue.OfText("#ppt_y+0.2804")), new(25000, TemplateValue.OfText("#ppt_y+0.2646")), new(30000, TemplateValue.OfText("#ppt_y+0.2461")), new(35000, TemplateValue.OfText("#ppt_y+0.2253")), new(40000, TemplateValue.OfText("#ppt_y+0.2029")), new(45000, TemplateValue.OfText("#ppt_y+0.1792")), new(50000, TemplateValue.OfText("#ppt_y+0.155")), new(55000, TemplateValue.OfText("#ppt_y+0.1307")), new(60000, TemplateValue.OfText("#ppt_y+0.1071")), new(65000, TemplateValue.OfText("#ppt_y+0.0846")), new(70000, TemplateValue.OfText("#ppt_y+0.0639")), new(75000, TemplateValue.OfText("#ppt_y+0.0454")), new(80000, TemplateValue.OfText("#ppt_y+0.0296")), new(85000, TemplateValue.OfText("#ppt_y+0.0169")), new(90000, TemplateValue.OfText("#ppt_y+0.0076")), new(95000, TemplateValue.OfText("#ppt_y+0.0019")), new(100000, TemplateValue.OfText("#ppt_y"))], Decelerate = 50, Duration = TemplateValue.OfDuration(0.6), Delay = TemplateValue.OfDuration(0.4), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 45, "fadeAndSwivel", "Faded Swivel", [], [AnimationPreset.FadeAndSwivel], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 45, "fadeAndSwivel", "Faded Swivel", [], [AnimationPreset.FadeAndSwivel], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/fadedswivel", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], Frames = [new(0, TemplateValue.OfNumber(0), "#ppt_w*sin(2.5*pi*$)"), new(100000, TemplateValue.OfNumber(1))], Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("#ppt_h"), To = TemplateValue.OfText("#ppt_h"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Entrance, 47, "descend", "Descend", ["floatDown"], [AnimationPreset.Descend], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "entr-descend", true),
+                    new(0, AnimationVariant.None, "animations-entrance/descend", true),
                 ],
                 Template = new()
                 {
@@ -466,47 +833,111 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.Entrance, 48, "sling", "Sling", [], [AnimationPreset.Sling], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 48, "sling", "Sling", [], [AnimationPreset.Sling], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/sling", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.rotation"], Frames = [new(0, TemplateValue.OfNumber(90)), new(80000, TemplateValue.OfNumber(90)), new(80000, TemplateValue.OfNumber(90)), new(100000, TemplateValue.OfNumber(0))], Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], Frames = [new(0, TemplateValue.OfNumber(-1)), new(50000, TemplateValue.OfNumber(0.95)), new(100000, TemplateValue.OfText("#ppt_x"))], Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y"), To = TemplateValue.OfText("#ppt_y"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 49, "spinner", "Spinner", [], [AnimationPreset.Spinner], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 49, "spinner", "Spinner", [], [AnimationPreset.Spinner], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/spinner", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Decelerate = 100,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfNumber(0), To = TemplateValue.OfText("#ppt_w"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfNumber(0), To = TemplateValue.OfText("#ppt_h"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.rotation"], From = TemplateValue.OfNumber(360), To = TemplateValue.OfNumber(0), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 50, "compress", "Compress", ["stretchy"], [AnimationPreset.Compress], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 50, "compress", "Compress", ["stretchy"], [AnimationPreset.Compress], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/stretchy", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Decelerate = 100,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("#ppt_w+.3"), To = TemplateValue.OfText("#ppt_w"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("#ppt_h"), To = TemplateValue.OfText("#ppt_h"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 51, "magnify", "Magnify", ["zip"], [AnimationPreset.Magnify], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 51, "magnify", "Magnify", ["zip"], [AnimationPreset.Magnify], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/zip", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Decelerate = 100, Duration = TemplateValue.OfDuration(0.385) },
+                        new(TemplateBehaviorKind.Scale) { FromScale = (10, 10), ToScale = (200, 450), Decelerate = 100, Duration = TemplateValue.OfDuration(0.385) },
+                        new(TemplateBehaviorKind.Scale) { FromScale = (200, 450), ToScale = (100, 100), Accelerate = 100, Duration = TemplateValue.OfDuration(0.615), Delay = TemplateValue.OfDuration(0.385), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["ppt_x"], To = TemplateValue.OfText("(0.5)"), Duration = TemplateValue.OfDuration(0.385), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], FromText = "(0.5)", ToText = "(#ppt_x)", Accelerate = 100, Duration = TemplateValue.OfDuration(0.615), Delay = TemplateValue.OfDuration(0.385), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["ppt_y"], To = TemplateValue.OfText("(#ppt_y+0.4)"), Duration = TemplateValue.OfDuration(0.385), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], FromText = "(#ppt_y+0.4)", ToText = "(#ppt_y)", Accelerate = 100, Duration = TemplateValue.OfDuration(0.615), Delay = TemplateValue.OfDuration(0.385), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 52, "curveUpDown", "Curve Up Down", ["arcUp"], [AnimationPreset.CurveUpDown], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 52, "curveUpDown", "Curve Up Down", ["arcUp"], [AnimationPreset.CurveUpDown], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/arcup", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Scale) { FromScale = (250, 250), ToScale = (100, 100), Decelerate = 50, Duration = TemplateValue.OfDuration(), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfText("M -0.46736 0.92887  C -0.37517 0.88508  -0.02552 0.75279  0.0908 0.66613  C  0.20747 0.57948  0.21649 0.50394  0.23177 0.40825  C 0.24705 0.31256  0.22118 0.15964   0.18264 0.09152  C 0.1441 0.02341  0.03802 0.0  0.0 0.0  "), Decelerate = 50, Duration = TemplateValue.OfDuration(), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
             new(EffectClass.Entrance, 53, "fadeAndZoom", "Faded Zoom", [], [AnimationPreset.FadeAndZoom], 16, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(16, AnimationVariant.In, "entr-fadedzoom-in", true),
-                    new(528, AnimationVariant.InCenter, "entr-fadedzoom-incenter", true),
+                    new(16, AnimationVariant.In, "animations-entrance/fadedzoom-in", true),
+                    new(528, AnimationVariant.InCenter, "animations-entrance/fadedzoom-incenter", true),
                 ],
                 Template = new()
                 {
@@ -522,33 +953,85 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.Entrance, 54, "glide", "Glide", [], [AnimationPreset.Glide], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 54, "glide", "Glide", [], [AnimationPreset.Glide], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/glide", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 100,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("#ppt_w*0.05"), To = TemplateValue.OfText("#ppt_w"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("#ppt_h"), To = TemplateValue.OfText("#ppt_h"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("#ppt_x-.2"), To = TemplateValue.OfText("#ppt_x"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y"), To = TemplateValue.OfText("#ppt_y"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 55, "expand", "Expand", [], [AnimationPreset.Expand], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 55, "expand", "Expand", [], [AnimationPreset.Expand], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/expand", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("#ppt_w*0.70"), To = TemplateValue.OfText("#ppt_w"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("#ppt_h"), To = TemplateValue.OfText("#ppt_h"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 56, "flip", "Flip", [], [AnimationPreset.Flip], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 56, "flip", "Flip", [], [AnimationPreset.Flip], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/flip", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Iteration = new(IterationUnit.Letter, false, Ratio.FromPercent(10)),
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], ByText = "(-#ppt_w*2)", Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold, AutoReverse = true, RuntimeContext = "PPT" },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], ByText = "(#ppt_w*0.50)", Decelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold, AutoReverse = true },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], FromText = "(-#ppt_h/2)", ToText = "(#ppt_y)", Duration = TemplateValue.OfDuration(), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Rotation) { Attributes = ["r"], By = TemplateValue.OfNumber(360), Duration = TemplateValue.OfDuration(), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Entrance, 58, "fold", "Fold", [], [AnimationPreset.Fold], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Entrance, 58, "fold", "Fold", [], [AnimationPreset.Fold], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/fold", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 100,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("visible"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("#ppt_w*2.5"), To = TemplateValue.OfText("#ppt_w"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("#ppt_h*0.01"), To = TemplateValue.OfText("#ppt_h"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("#ppt_x"), To = TemplateValue.OfText("#ppt_x"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_h+1"), To = TemplateValue.OfText("#ppt_y"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.In, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                    ],
+                },
             },
         ];
     }
@@ -571,7 +1054,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "exit-appear", true),
+                    new(0, AnimationVariant.None, "animations-exit/appear", true),
                 ],
                 Template = new()
                 {
@@ -586,92 +1069,156 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(1, AnimationVariant.Top, "exit-fly-top", true) { Values = [TemplateValue.OfText("ppt_x"), TemplateValue.OfText("0-ppt_h/2")] },
-                    new(2, AnimationVariant.Right, "exit-fly-right", true) { Values = [TemplateValue.OfText("1+ppt_w/2"), TemplateValue.OfText("ppt_y")] },
-                    new(4, AnimationVariant.Bottom, "exit-fly-bottom", true) { Values = [TemplateValue.OfText("ppt_x"), TemplateValue.OfText("1+ppt_h/2")] },
-                    new(8, AnimationVariant.Left, "exit-fly-left", true) { Values = [TemplateValue.OfText("0-ppt_w/2"), TemplateValue.OfText("ppt_y")] },
-                    new(9, AnimationVariant.TopLeft, "exit-fly-topleft", true) { Values = [TemplateValue.OfText("0-ppt_w/2"), TemplateValue.OfText("0-ppt_h/2")] },
-                    new(3, AnimationVariant.TopRight, "exit-fly-topright", true) { Values = [TemplateValue.OfText("1+ppt_w/2"), TemplateValue.OfText("0-ppt_h/2")] },
-                    new(6, AnimationVariant.BottomRight, "exit-fly-bottomright", true) { Values = [TemplateValue.OfText("1+ppt_w/2"), TemplateValue.OfText("1+ppt_h/2")] },
-                    new(12, AnimationVariant.BottomLeft, "exit-fly-bottomleft", true) { Values = [TemplateValue.OfText("0-ppt_w/2"), TemplateValue.OfText("1+ppt_h/2")] },
+                    new(1, AnimationVariant.Top, "animations-exit/fly-top", true) { Values = [TemplateValue.OfText("ppt_x"), TemplateValue.OfText("0-ppt_h/2")] },
+                    new(2, AnimationVariant.Right, "animations-exit/fly-right", true) { Values = [TemplateValue.OfText("1+ppt_w/2"), TemplateValue.OfText("ppt_y")] },
+                    new(4, AnimationVariant.Bottom, "animations-exit/fly-bottom", true) { Values = [TemplateValue.OfText("ppt_x"), TemplateValue.OfText("1+ppt_h/2")] },
+                    new(8, AnimationVariant.Left, "animations-exit/fly-left", true) { Values = [TemplateValue.OfText("0-ppt_w/2"), TemplateValue.OfText("ppt_y")] },
+                    new(9, AnimationVariant.TopLeft, "animations-exit/fly-topleft", true) { Values = [TemplateValue.OfText("0-ppt_w/2"), TemplateValue.OfText("0-ppt_h/2")] },
+                    new(3, AnimationVariant.TopRight, "animations-exit/fly-topright", true) { Values = [TemplateValue.OfText("1+ppt_w/2"), TemplateValue.OfText("0-ppt_h/2")] },
+                    new(6, AnimationVariant.BottomRight, "animations-exit/fly-bottomright", true) { Values = [TemplateValue.OfText("1+ppt_w/2"), TemplateValue.OfText("1+ppt_h/2")] },
+                    new(12, AnimationVariant.BottomLeft, "animations-exit/fly-bottomleft", true) { Values = [TemplateValue.OfText("0-ppt_w/2"), TemplateValue.OfText("1+ppt_h/2")] },
                 ],
                 Template = new()
                 {
                     Fill = TimeNodeFill.Hold,
                     Behaviors =
                     [
-                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration(), IsAdditive = true },
-                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfVariable(1), Duration = TemplateValue.OfDuration(), IsAdditive = true },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration(), Additive = BehaviorAdditive.Base },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfVariable(1), Duration = TemplateValue.OfDuration(), Additive = BehaviorAdditive.Base },
                         new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
                     ],
                 },
             },
-            new(EffectClass.Exit, 3, "blinds", "Blinds", [], [AnimationPreset.Blinds], 10, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 3, "blinds", "Blinds", [], [AnimationPreset.Blinds], 10, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(10, AnimationVariant.Horizontal, "animations-effects", false),
-                    new(5, AnimationVariant.Vertical, "animations-effects", false),
+                    new(10, AnimationVariant.Horizontal, "animations-exit/blinds-horizontal", true) { Values = [TemplateValue.OfText("blinds(horizontal)")] },
+                    new(5, AnimationVariant.Vertical, "animations-exit/blinds-vertical", true) { Values = [TemplateValue.OfText("blinds(vertical)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 4, "box", "Box", [], [AnimationPreset.Box], 16, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 4, "box", "Box", [], [AnimationPreset.Box], 16, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(16, AnimationVariant.In, "animations-effects", false),
-                    new(32, AnimationVariant.Out, "animations-effects", false),
+                    new(16, AnimationVariant.In, "animations-exit/box-in", true) { Values = [TemplateValue.OfText("box(in)")] },
+                    new(32, AnimationVariant.Out, "animations-exit/box-out", true) { Values = [TemplateValue.OfText("box(out)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 5, "checkerboard", "Checkerboard", [], [AnimationPreset.Checkerboard], 10, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 5, "checkerboard", "Checkerboard", [], [AnimationPreset.Checkerboard], 10, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(10, AnimationVariant.Across, "animations-effects", false),
-                    new(5, AnimationVariant.Vertical, "animations-effects", false),
+                    new(10, AnimationVariant.Across, "animations-exit/checkerboard-horizontal", true) { Values = [TemplateValue.OfText("checkerboard(across)")] },
+                    new(5, AnimationVariant.Vertical, "animations-exit/checkerboard-vertical", true) { Values = [TemplateValue.OfText("checkerboard(down)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 6, "circle", "Circle", [], [AnimationPreset.Circle], 16, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 6, "circle", "Circle", [], [AnimationPreset.Circle], 16, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(16, AnimationVariant.In, "animations-effects", false),
-                    new(32, AnimationVariant.Out, "animations-effects", false),
+                    new(16, AnimationVariant.In, "animations-exit/circle-in", true) { Values = [TemplateValue.OfText("circle(in)")] },
+                    new(32, AnimationVariant.Out, "animations-exit/circle-out", true) { Values = [TemplateValue.OfText("circle(out)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 7, "crawl", "Crawl", [], [AnimationPreset.Crawl], 4, TimeValue.FromMilliseconds(5000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 7, "crawl", "Crawl", [], [AnimationPreset.Crawl], 4, TimeValue.FromMilliseconds(5000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(1, AnimationVariant.Top, "animations-effects", false),
-                    new(2, AnimationVariant.Right, "animations-effects", false),
-                    new(4, AnimationVariant.Bottom, "animations-effects", false),
-                    new(8, AnimationVariant.Left, "animations-effects", false),
-                    new(9, AnimationVariant.TopLeft, "animations-effects", false),
-                    new(3, AnimationVariant.TopRight, "animations-effects", false),
-                    new(6, AnimationVariant.BottomRight, "animations-effects", false),
-                    new(12, AnimationVariant.BottomLeft, "animations-effects", false),
+                    new(1, AnimationVariant.Top, "animations-exit/crawl-top", true) { Values = [TemplateValue.OfText("ppt_x"), TemplateValue.OfText("0-ppt_h/2")] },
+                    new(2, AnimationVariant.Right, "animations-exit/crawl-right", true) { Values = [TemplateValue.OfText("1+ppt_w/2"), TemplateValue.OfText("ppt_y")] },
+                    new(4, AnimationVariant.Bottom, "animations-exit/crawl-bottom", true) { Values = [TemplateValue.OfText("ppt_x"), TemplateValue.OfText("1+ppt_h/2")] },
+                    new(8, AnimationVariant.Left, "animations-exit/crawl-left", true) { Values = [TemplateValue.OfText("0-ppt_w/2"), TemplateValue.OfText("ppt_y")] },
+                    new(9, AnimationVariant.TopLeft, "animations-exit/crawl-topleft", true) { Values = [TemplateValue.OfText("0-ppt_w/2"), TemplateValue.OfText("0-ppt_h/2")] },
+                    new(3, AnimationVariant.TopRight, "animations-exit/crawl-topright", true) { Values = [TemplateValue.OfText("1+ppt_w/2"), TemplateValue.OfText("0-ppt_h/2")] },
+                    new(6, AnimationVariant.BottomRight, "animations-exit/crawl-bottomright", true) { Values = [TemplateValue.OfText("1+ppt_w/2"), TemplateValue.OfText("1+ppt_h/2")] },
+                    new(12, AnimationVariant.BottomLeft, "animations-exit/crawl-bottomleft", true) { Values = [TemplateValue.OfText("0-ppt_w/2"), TemplateValue.OfText("1+ppt_h/2")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration(), Additive = BehaviorAdditive.Base },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfVariable(1), Duration = TemplateValue.OfDuration(), Additive = BehaviorAdditive.Base },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 8, "diamond", "Diamond", [], [AnimationPreset.Diamond], 16, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 8, "diamond", "Diamond", [], [AnimationPreset.Diamond], 16, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(16, AnimationVariant.In, "animations-effects", false),
-                    new(32, AnimationVariant.Out, "animations-effects", false),
+                    new(16, AnimationVariant.In, "animations-exit/diamond-in", true) { Values = [TemplateValue.OfText("diamond(in)")] },
+                    new(32, AnimationVariant.Out, "animations-exit/diamond-out", true) { Values = [TemplateValue.OfText("diamond(out)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 9, "dissolve", "Dissolve", [], [AnimationPreset.Dissolve], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 9, "dissolve", "Dissolve", [], [AnimationPreset.Dissolve], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/dissolve", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("dissolve"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Exit, 10, "fade", "Fade", [], [AnimationPreset.Fade], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "exit-fade", true),
+                    new(0, AnimationVariant.None, "animations-exit/fade", true),
                 ],
                 Template = new()
                 {
@@ -683,111 +1230,221 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.Exit, 11, "flashOnce", "Flash Once", [], [AnimationPreset.FlashOnce], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 11, "flashOnce", "Flash Once", [], [AnimationPreset.FlashOnce], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/flashonce", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.visibility"], Frames = [new(0, TemplateValue.OfText("hidden")), new(50000, TemplateValue.OfText("visible"))], CalcMode = AnimateCalcMode.Discrete, ValueType = AnimateValueType.String, Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 12, "peek", "Peek", [], [AnimationPreset.Peek], 4, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 12, "peek", "Peek", [], [AnimationPreset.Peek], 4, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(1, AnimationVariant.Top, "animations-effects", false),
-                    new(2, AnimationVariant.Right, "animations-effects", false),
-                    new(4, AnimationVariant.Bottom, "animations-effects", false),
-                    new(8, AnimationVariant.Left, "animations-effects", false),
+                    new(1, AnimationVariant.Top, "animations-exit/peek-top", true) { Values = [TemplateValue.OfText("#ppt_y-#ppt_h*1.125000"), TemplateValue.OfText("wipe(up)"), default] },
+                    new(2, AnimationVariant.Right, "animations-exit/peek-right", true) { Values = [default, TemplateValue.OfText("wipe(right)"), TemplateValue.OfText("#ppt_x+#ppt_w*1.125000")] },
+                    new(4, AnimationVariant.Bottom, "animations-exit/peek-bottom", true) { Values = [TemplateValue.OfText("#ppt_y+#ppt_h*1.125000"), TemplateValue.OfText("wipe(down)"), default] },
+                    new(8, AnimationVariant.Left, "animations-exit/peek-left", true) { Values = [default, TemplateValue.OfText("wipe(left)"), TemplateValue.OfText("#ppt_x-#ppt_w*1.125000")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { When = [1, 4], Attributes = ["ppt_y"], From = TemplateValue.OfText("#ppt_y"), To = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration(), Additive = BehaviorAdditive.Base },
+                        new(TemplateBehaviorKind.Animate) { When = [2, 8], Attributes = ["ppt_x"], From = TemplateValue.OfText("#ppt_x"), To = TemplateValue.OfVariable(2), Duration = TemplateValue.OfDuration(), Additive = BehaviorAdditive.Base },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfVariable(1), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 13, "plus", "Plus", [], [AnimationPreset.Plus], 16, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 13, "plus", "Plus", [], [AnimationPreset.Plus], 16, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(16, AnimationVariant.In, "animations-effects", false),
-                    new(32, AnimationVariant.Out, "animations-effects", false),
+                    new(16, AnimationVariant.In, "animations-exit/plus-in", true) { Values = [TemplateValue.OfText("plus(in)")] },
+                    new(32, AnimationVariant.Out, "animations-exit/plus-out", true) { Values = [TemplateValue.OfText("plus(out)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 14, "randomBars", "Random Bars", [], [AnimationPreset.RandomBars], 10, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 14, "randomBars", "Random Bars", [], [AnimationPreset.RandomBars], 10, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(10, AnimationVariant.Horizontal, "animations-effects", false),
-                    new(5, AnimationVariant.Vertical, "animations-effects", false),
+                    new(10, AnimationVariant.Horizontal, "animations-exit/randombars-horizontal", true) { Values = [TemplateValue.OfText("randombar(horizontal)")] },
+                    new(5, AnimationVariant.Vertical, "animations-exit/randombars-vertical", true) { Values = [TemplateValue.OfText("randombar(vertical)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 15, "spiral", "Spiral", [], [AnimationPreset.Spiral], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 15, "spiral", "Spiral", [], [AnimationPreset.Spiral], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/spiral", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("ppt_w"), To = TemplateValue.OfNumber(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("ppt_h"), To = TemplateValue.OfNumber(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], Frames = [new(0, TemplateValue.OfText("ppt_x")), new(5000, TemplateValue.OfText("ppt_x+-0.0500*(ppt_x*0.9511+(1-ppt_y)*0.3090)")), new(10000, TemplateValue.OfText("ppt_x+-0.1000*(ppt_x*0.8090+(1-ppt_y)*0.5878)")), new(15000, TemplateValue.OfText("ppt_x+-0.1500*(ppt_x*0.5878+(1-ppt_y)*0.8090)")), new(20000, TemplateValue.OfText("ppt_x+-0.2000*(ppt_x*0.3090+(1-ppt_y)*0.9511)")), new(25000, TemplateValue.OfText("ppt_x+-0.2500*(ppt_x*-0.0000+(1-ppt_y)*1.0000)")), new(30000, TemplateValue.OfText("ppt_x+-0.3000*(ppt_x*-0.3090+(1-ppt_y)*0.9511)")), new(35000, TemplateValue.OfText("ppt_x+-0.3500*(ppt_x*-0.5878+(1-ppt_y)*0.8090)")), new(40000, TemplateValue.OfText("ppt_x+-0.4000*(ppt_x*-0.8090+(1-ppt_y)*0.5878)")), new(45000, TemplateValue.OfText("ppt_x+-0.4500*(ppt_x*-0.9511+(1-ppt_y)*0.3090)")), new(50000, TemplateValue.OfText("ppt_x+-0.5000*(ppt_x*-1.0000+(1-ppt_y)*-0.0000)")), new(55000, TemplateValue.OfText("ppt_x+-0.5500*(ppt_x*-0.9511+(1-ppt_y)*-0.3090)")), new(60000, TemplateValue.OfText("ppt_x+-0.6000*(ppt_x*-0.8090+(1-ppt_y)*-0.5878)")), new(65000, TemplateValue.OfText("ppt_x+-0.6500*(ppt_x*-0.5878+(1-ppt_y)*-0.8090)")), new(70000, TemplateValue.OfText("ppt_x+-0.7000*(ppt_x*-0.3090+(1-ppt_y)*-0.9511)")), new(75000, TemplateValue.OfText("ppt_x+-0.7500*(ppt_x*0.0000+(1-ppt_y)*-1.0000)")), new(80000, TemplateValue.OfText("ppt_x+-0.8000*(ppt_x*0.3090+(1-ppt_y)*-0.9511)")), new(85000, TemplateValue.OfText("ppt_x+-0.8500*(ppt_x*0.5878+(1-ppt_y)*-0.8090)")), new(90000, TemplateValue.OfText("ppt_x+-0.9000*(ppt_x*0.8090+(1-ppt_y)*-0.5878)")), new(95000, TemplateValue.OfText("ppt_x+-0.9500*(ppt_x*0.9511+(1-ppt_y)*-0.3090)")), new(100000, TemplateValue.OfText("ppt_x+-1.0000*(ppt_x*1.0000+(1-ppt_y)*0.0000)"))], Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], Frames = [new(0, TemplateValue.OfText("ppt_y")), new(5000, TemplateValue.OfText("ppt_y+-0.0500*(ppt_x*0.3090-(1-ppt_y)*0.9511)")), new(10000, TemplateValue.OfText("ppt_y+-0.1000*(ppt_x*0.5878-(1-ppt_y)*0.8090)")), new(15000, TemplateValue.OfText("ppt_y+-0.1500*(ppt_x*0.8090-(1-ppt_y)*0.5878)")), new(20000, TemplateValue.OfText("ppt_y+-0.2000*(ppt_x*0.9511-(1-ppt_y)*0.3090)")), new(25000, TemplateValue.OfText("ppt_y+-0.2500*(ppt_x*1.0000-(1-ppt_y)*-0.0000)")), new(30000, TemplateValue.OfText("ppt_y+-0.3000*(ppt_x*0.9511-(1-ppt_y)*-0.3090)")), new(35000, TemplateValue.OfText("ppt_y+-0.3500*(ppt_x*0.8090-(1-ppt_y)*-0.5878)")), new(40000, TemplateValue.OfText("ppt_y+-0.4000*(ppt_x*0.5878-(1-ppt_y)*-0.8090)")), new(45000, TemplateValue.OfText("ppt_y+-0.4500*(ppt_x*0.3090-(1-ppt_y)*-0.9511)")), new(50000, TemplateValue.OfText("ppt_y+-0.5000*(ppt_x*-0.0000-(1-ppt_y)*-1.0000)")), new(55000, TemplateValue.OfText("ppt_y+-0.5500*(ppt_x*-0.3090-(1-ppt_y)*-0.9511)")), new(60000, TemplateValue.OfText("ppt_y+-0.6000*(ppt_x*-0.5878-(1-ppt_y)*-0.8090)")), new(65000, TemplateValue.OfText("ppt_y+-0.6500*(ppt_x*-0.8090-(1-ppt_y)*-0.5878)")), new(70000, TemplateValue.OfText("ppt_y+-0.7000*(ppt_x*-0.9511-(1-ppt_y)*-0.3090)")), new(75000, TemplateValue.OfText("ppt_y+-0.7500*(ppt_x*-1.0000-(1-ppt_y)*0.0000)")), new(80000, TemplateValue.OfText("ppt_y+-0.8000*(ppt_x*-0.9511-(1-ppt_y)*0.3090)")), new(85000, TemplateValue.OfText("ppt_y+-0.8500*(ppt_x*-0.8090-(1-ppt_y)*0.5878)")), new(90000, TemplateValue.OfText("ppt_y+-0.9000*(ppt_x*-0.5878-(1-ppt_y)*0.8090)")), new(95000, TemplateValue.OfText("ppt_y+-0.9500*(ppt_x*-0.3090-(1-ppt_y)*0.9511)")), new(100000, TemplateValue.OfText("ppt_y+-1.0000*(ppt_x*0.0000-(1-ppt_y)*1.0000)"))], Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 16, "split", "Split", [], [AnimationPreset.Split], 21, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 16, "split", "Split", [], [AnimationPreset.Split], 21, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(26, AnimationVariant.HorizontalIn, "animations-effects", false),
-                    new(42, AnimationVariant.HorizontalOut, "animations-effects", false),
-                    new(21, AnimationVariant.VerticalIn, "animations-effects", false),
-                    new(37, AnimationVariant.VerticalOut, "animations-effects", false),
+                    new(26, AnimationVariant.HorizontalIn, "animations-exit/split-horizontalin", true) { Values = [TemplateValue.OfText("barn(inHorizontal)")] },
+                    new(42, AnimationVariant.HorizontalOut, "animations-exit/split-horizontalout", true) { Values = [TemplateValue.OfText("barn(outHorizontal)")] },
+                    new(21, AnimationVariant.VerticalIn, "animations-exit/split-verticalin", true) { Values = [TemplateValue.OfText("barn(inVertical)")] },
+                    new(37, AnimationVariant.VerticalOut, "animations-exit/split-verticalout", true) { Values = [TemplateValue.OfText("barn(outVertical)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 17, "stretch", "Stretch", [], [AnimationPreset.Stretch], 10, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 17, "stretch", "Stretch", [], [AnimationPreset.Stretch], 10, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(1, AnimationVariant.Top, "animations-effects", false),
-                    new(2, AnimationVariant.Right, "animations-effects", false),
-                    new(4, AnimationVariant.Bottom, "animations-effects", false),
-                    new(8, AnimationVariant.Left, "animations-effects", false),
-                    new(10, AnimationVariant.Across, "animations-effects", false),
+                    new(1, AnimationVariant.Top, "animations-exit/stretch-top", true) { Values = [TemplateValue.OfText("ppt_x"), TemplateValue.OfText("ppt_y-ppt_h/2"), TemplateValue.OfText("ppt_w"), TemplateValue.OfNumber(0)] },
+                    new(2, AnimationVariant.Right, "animations-exit/stretch-right", true) { Values = [TemplateValue.OfText("ppt_x+ppt_w/2"), TemplateValue.OfText("ppt_y"), TemplateValue.OfNumber(0), TemplateValue.OfText("ppt_h")] },
+                    new(4, AnimationVariant.Bottom, "animations-exit/stretch-bottom", true) { Values = [TemplateValue.OfText("ppt_x"), TemplateValue.OfText("ppt_y+ppt_h/2"), TemplateValue.OfText("ppt_w"), TemplateValue.OfNumber(0)] },
+                    new(8, AnimationVariant.Left, "animations-exit/stretch-left", true) { Values = [TemplateValue.OfText("ppt_x-ppt_w/2"), TemplateValue.OfText("ppt_y"), TemplateValue.OfNumber(0), TemplateValue.OfText("ppt_h")] },
+                    new(10, AnimationVariant.Across, "animations-exit/stretch-horizontal", true) { Values = [default, default, TemplateValue.OfNumber(0), TemplateValue.OfText("ppt_h")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { When = [1, 2, 4, 8], Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { When = [1, 2, 4, 8], Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfVariable(1), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("ppt_w"), To = TemplateValue.OfVariable(2), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("ppt_h"), To = TemplateValue.OfVariable(3), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 18, "strips", "Strips", [], [AnimationPreset.Strips], 12, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 18, "strips", "Strips", [], [AnimationPreset.Strips], 12, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(9, AnimationVariant.UpLeft, "animations-effects", false),
-                    new(3, AnimationVariant.UpRight, "animations-effects", false),
-                    new(6, AnimationVariant.DownRight, "animations-effects", false),
-                    new(12, AnimationVariant.DownLeft, "animations-effects", false),
+                    new(9, AnimationVariant.UpLeft, "animations-exit/strips-topleft", true) { Values = [TemplateValue.OfText("strips(upLeft)")] },
+                    new(3, AnimationVariant.UpRight, "animations-exit/strips-topright", true) { Values = [TemplateValue.OfText("strips(upRight)")] },
+                    new(6, AnimationVariant.DownRight, "animations-exit/strips-bottomright", true) { Values = [TemplateValue.OfText("strips(downRight)")] },
+                    new(12, AnimationVariant.DownLeft, "animations-exit/strips-bottomleft", true) { Values = [TemplateValue.OfText("strips(downLeft)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 19, "swivel", "Swivel", [], [AnimationPreset.Swivel], 10, TimeValue.FromMilliseconds(5000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 19, "swivel", "Swivel", [], [AnimationPreset.Swivel], 10, TimeValue.FromMilliseconds(5000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(10, AnimationVariant.Horizontal, "animations-effects", false),
-                    new(5, AnimationVariant.Vertical, "animations-effects", false),
+                    new(10, AnimationVariant.Horizontal, "animations-exit/swivel-horizontal", true),
+                    new(5, AnimationVariant.Vertical, "animations-exit/swivel-vertical", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { When = [10], Attributes = ["ppt_h"], From = TemplateValue.OfText("ppt_h"), To = TemplateValue.OfText("ppt_h"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { When = [10], Attributes = ["ppt_w"], Frames = [new(0, TemplateValue.OfText("ppt_w")), new(5000, TemplateValue.OfText("0.92*ppt_w")), new(10000, TemplateValue.OfText("0.71*ppt_w")), new(15000, TemplateValue.OfText("0.38*ppt_w")), new(20000, TemplateValue.OfNumber(0)), new(25000, TemplateValue.OfText("-0.38*ppt_w")), new(30000, TemplateValue.OfText("-0.71*ppt_w")), new(35000, TemplateValue.OfText("-0.92*ppt_w")), new(40000, TemplateValue.OfText("-ppt_w")), new(45000, TemplateValue.OfText("-0.92*ppt_w")), new(50000, TemplateValue.OfText("-0.71*ppt_w")), new(55000, TemplateValue.OfText("-0.38*ppt_w")), new(60000, TemplateValue.OfNumber(0)), new(65000, TemplateValue.OfText("0.38*ppt_w")), new(70000, TemplateValue.OfText("0.71*ppt_w")), new(75000, TemplateValue.OfText("0.92*ppt_w")), new(80000, TemplateValue.OfText("ppt_w")), new(85000, TemplateValue.OfText("0.92*ppt_w")), new(90000, TemplateValue.OfText("0.71*ppt_w")), new(95000, TemplateValue.OfText("0.38*ppt_w")), new(100000, TemplateValue.OfNumber(0))], Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { When = [5], Attributes = ["ppt_w"], From = TemplateValue.OfText("ppt_w"), To = TemplateValue.OfText("ppt_w"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { When = [5], Attributes = ["ppt_h"], Frames = [new(0, TemplateValue.OfText("ppt_h")), new(5000, TemplateValue.OfText("0.92*ppt_h")), new(10000, TemplateValue.OfText("0.71*ppt_h")), new(15000, TemplateValue.OfText("0.38*ppt_h")), new(20000, TemplateValue.OfNumber(0)), new(25000, TemplateValue.OfText("-0.38*ppt_h")), new(30000, TemplateValue.OfText("-0.71*ppt_h")), new(35000, TemplateValue.OfText("-0.92*ppt_h")), new(40000, TemplateValue.OfText("-ppt_h")), new(45000, TemplateValue.OfText("-0.92*ppt_h")), new(50000, TemplateValue.OfText("-0.71*ppt_h")), new(55000, TemplateValue.OfText("-0.38*ppt_h")), new(60000, TemplateValue.OfNumber(0)), new(65000, TemplateValue.OfText("0.38*ppt_h")), new(70000, TemplateValue.OfText("0.71*ppt_h")), new(75000, TemplateValue.OfText("0.92*ppt_h")), new(80000, TemplateValue.OfText("ppt_h")), new(85000, TemplateValue.OfText("0.92*ppt_h")), new(90000, TemplateValue.OfText("0.71*ppt_h")), new(95000, TemplateValue.OfText("0.38*ppt_h")), new(100000, TemplateValue.OfNumber(0))], Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 20, "wedge", "Wedge", [], [AnimationPreset.Wedge], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 20, "wedge", "Wedge", [], [AnimationPreset.Wedge], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/wedge", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("wedge"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 21, "wheel", "Wheel", [], [AnimationPreset.Wheel], 1, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 21, "wheel", "Wheel", [], [AnimationPreset.Wheel], 1, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(1, AnimationVariant.Wheel1, "animations-effects", false),
-                    new(2, AnimationVariant.Wheel2, "animations-effects", false),
-                    new(3, AnimationVariant.Wheel3, "animations-effects", false),
-                    new(4, AnimationVariant.Wheel4, "animations-effects", false),
-                    new(8, AnimationVariant.Wheel8, "animations-effects", false),
+                    new(1, AnimationVariant.Wheel1, "animations-exit/wheel-1", true) { Values = [TemplateValue.OfText("wheel(1)")] },
+                    new(2, AnimationVariant.Wheel2, "animations-exit/wheel-2", true) { Values = [TemplateValue.OfText("wheel(2)")] },
+                    new(3, AnimationVariant.Wheel3, "animations-exit/wheel-3", true) { Values = [TemplateValue.OfText("wheel(3)")] },
+                    new(4, AnimationVariant.Wheel4, "animations-exit/wheel-4", true) { Values = [TemplateValue.OfText("wheel(4)")] },
+                    new(8, AnimationVariant.Wheel8, "animations-exit/wheel-8", true) { Values = [TemplateValue.OfText("wheel(8)")] },
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfVariable(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Exit, 22, "wipe", "Wipe", [], [AnimationPreset.Wipe], 4, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(1, AnimationVariant.Top, "exit-wipe-top", true) { Values = [TemplateValue.OfText("wipe(up)")] },
-                    new(2, AnimationVariant.Right, "exit-wipe-right", true) { Values = [TemplateValue.OfText("wipe(right)")] },
-                    new(4, AnimationVariant.Bottom, "exit-wipe-bottom", true) { Values = [TemplateValue.OfText("wipe(down)")] },
-                    new(8, AnimationVariant.Left, "exit-wipe-left", true) { Values = [TemplateValue.OfText("wipe(left)")] },
+                    new(1, AnimationVariant.Top, "animations-exit/wipe-top", true) { Values = [TemplateValue.OfText("wipe(up)")] },
+                    new(2, AnimationVariant.Right, "animations-exit/wipe-right", true) { Values = [TemplateValue.OfText("wipe(right)")] },
+                    new(4, AnimationVariant.Bottom, "animations-exit/wipe-bottom", true) { Values = [TemplateValue.OfText("wipe(down)")] },
+                    new(8, AnimationVariant.Left, "animations-exit/wipe-left", true) { Values = [TemplateValue.OfText("wipe(left)")] },
                 ],
                 Template = new()
                 {
@@ -803,12 +1460,12 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(32, AnimationVariant.Out, "exit-zoom-out", true) { Values = [TemplateValue.OfNumber(0), TemplateValue.OfNumber(0), default] },
-                    new(16, AnimationVariant.In, "exit-zoom-in", true) { Values = [TemplateValue.OfText("4*ppt_w"), TemplateValue.OfText("4*ppt_h"), default] },
-                    new(272, AnimationVariant.InSlightly, "exit-zoom-inslightly", true) { Values = [TemplateValue.OfText("4/3*ppt_w"), TemplateValue.OfText("4/3*ppt_h"), default] },
-                    new(20, AnimationVariant.InBottom, "exit-zoom-inbottom", true) { Values = [TemplateValue.OfText("(6*min(max(ppt_w*ppt_h,.3),1)-7.4)/-.7*ppt_w"), TemplateValue.OfText("(6*min(max(ppt_w*ppt_h,.3),1)-7.4)/-.7*ppt_h"), TemplateValue.OfText("1+(6*min(max(ppt_w*ppt_h,.3),1)-7.4)/-.7*ppt_h/2")] },
-                    new(288, AnimationVariant.OutSlightly, "exit-zoom-outslightly", true) { Values = [TemplateValue.OfText("2/3*ppt_w"), TemplateValue.OfText("2/3*ppt_h"), default] },
-                    new(544, AnimationVariant.OutCenter, "exit-zoom-outcenter", true) { Values = [TemplateValue.OfNumber(0), TemplateValue.OfNumber(0), TemplateValue.OfNumber(0.5)] },
+                    new(32, AnimationVariant.Out, "animations-exit/zoom-out", true) { Values = [TemplateValue.OfNumber(0), TemplateValue.OfNumber(0), default] },
+                    new(16, AnimationVariant.In, "animations-exit/zoom-in", true) { Values = [TemplateValue.OfText("4*ppt_w"), TemplateValue.OfText("4*ppt_h"), default] },
+                    new(272, AnimationVariant.InSlightly, "animations-exit/zoom-inslightly", true) { Values = [TemplateValue.OfText("4/3*ppt_w"), TemplateValue.OfText("4/3*ppt_h"), default] },
+                    new(20, AnimationVariant.InBottom, "animations-exit/zoom-inbottom", true) { Values = [TemplateValue.OfText("(6*min(max(ppt_w*ppt_h,.3),1)-7.4)/-.7*ppt_w"), TemplateValue.OfText("(6*min(max(ppt_w*ppt_h,.3),1)-7.4)/-.7*ppt_h"), TemplateValue.OfText("1+(6*min(max(ppt_w*ppt_h,.3),1)-7.4)/-.7*ppt_h/2")] },
+                    new(288, AnimationVariant.OutSlightly, "animations-exit/zoom-outslightly", true) { Values = [TemplateValue.OfText("2/3*ppt_w"), TemplateValue.OfText("2/3*ppt_h"), default] },
+                    new(544, AnimationVariant.OutCenter, "animations-exit/zoom-outcenter", true) { Values = [TemplateValue.OfNumber(0), TemplateValue.OfNumber(0), TemplateValue.OfNumber(0.5)] },
                 ],
                 Template = new()
                 {
@@ -823,180 +1480,484 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.Exit, 24, "randomEffects", "Random Effects", [], [AnimationPreset.RandomEffects], 0, TimeValue.FromMilliseconds(1), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 24, "randomEffects", "Random Effects", [], [AnimationPreset.RandomEffects], 0, TimeValue.FromMilliseconds(1), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/randomeffects", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = [""], ToText = "", Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 25, "boomerang", "Boomerang", [], [AnimationPreset.Boomerang], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 25, "boomerang", "Boomerang", [], [AnimationPreset.Boomerang], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/boomerang", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Accelerate = 50, Duration = TemplateValue.OfDuration(), Delay = TemplateValue.OfNumber(0) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y+.1"), Accelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y-.1"), Decelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfDuration(0.5) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfText("ppt_x+.4"), Accelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfDuration(0.5) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("ppt_h"), To = TemplateValue.OfText("ppt_h"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("ppt_w"), To = TemplateValue.OfText("ppt_w*.05"), Accelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("ppt_w"), To = TemplateValue.OfText("ppt_w/.05"), Decelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfDuration(0.5) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.rotation"], From = TemplateValue.OfNumber(0), To = TemplateValue.OfNumber(-90), Accelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfDuration(0.5) },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 26, "bounce", "Bounce", [], [AnimationPreset.Bounce], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 26, "bounce", "Bounce", [], [AnimationPreset.Bounce], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/bounce", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("wipe(down)"), Accelerate = 50, Duration = TemplateValue.OfDuration(0.09), Delay = TemplateValue.OfDuration(0.91) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfText("#ppt_x+0.25"), Duration = TemplateValue.OfDuration(0.911), Delay = TemplateValue.OfNumber(0), TimeFilter = "0,0; 0.14,0.31; 0.43,0.73; 0.71,0.91; 1.0,1.0" },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfText("ppt_x"), Duration = TemplateValue.OfDuration(0.089), Delay = TemplateValue.OfDuration(0.911) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], Frames = [new(0, TemplateValue.OfText("ppt_y")), new(5000, TemplateValue.OfText("ppt_y+0.026")), new(10000, TemplateValue.OfText("ppt_y+0.052")), new(15000, TemplateValue.OfText("ppt_y+0.078")), new(20000, TemplateValue.OfText("ppt_y+0.103")), new(30000, TemplateValue.OfText("ppt_y+0.151")), new(40000, TemplateValue.OfText("ppt_y+0.196")), new(50000, TemplateValue.OfText("ppt_y+0.236")), new(60000, TemplateValue.OfText("ppt_y+0.270")), new(70000, TemplateValue.OfText("ppt_y+0.297")), new(80000, TemplateValue.OfText("ppt_y+0.317")), new(90000, TemplateValue.OfText("ppt_y+0.329")), new(100000, TemplateValue.OfText("ppt_y+0.333"))], Duration = TemplateValue.OfDuration(0.332), Delay = TemplateValue.OfNumber(0), TimeFilter = "0.0,0.0;0.25,0.07;0.50,0.2;0.75,0.467;1.0,1.0" },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], Frames = [new(0, TemplateValue.OfText("ppt_y")), new(10000, TemplateValue.OfText("ppt_y-0.034")), new(20000, TemplateValue.OfText("ppt_y-0.065")), new(30000, TemplateValue.OfText("ppt_y-0.090")), new(40000, TemplateValue.OfText("ppt_y-0.106")), new(50000, TemplateValue.OfText("ppt_y-0.111")), new(60000, TemplateValue.OfText("ppt_y-0.106")), new(70000, TemplateValue.OfText("ppt_y-0.090")), new(80000, TemplateValue.OfText("ppt_y-0.065")), new(90000, TemplateValue.OfText("ppt_y-0.034")), new(100000, TemplateValue.OfText("ppt_y"))], Duration = TemplateValue.OfDuration(0.332), Delay = TemplateValue.OfDuration(0.332), TimeFilter = "0, 0; 0.125,0.2665; 0.25,0.4; 0.375,0.465; 0.5,0.5;  0.625,0.535; 0.75,0.6; 0.875,0.7335; 1,1" },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], Frames = [new(0, TemplateValue.OfText("ppt_y")), new(10000, TemplateValue.OfText("ppt_y-0.011")), new(20000, TemplateValue.OfText("ppt_y-0.022")), new(30000, TemplateValue.OfText("ppt_y-0.030")), new(40000, TemplateValue.OfText("ppt_y-0.035")), new(50000, TemplateValue.OfText("ppt_y-0.037")), new(60000, TemplateValue.OfText("ppt_y-0.035")), new(70000, TemplateValue.OfText("ppt_y-0.030")), new(80000, TemplateValue.OfText("ppt_y-0.022")), new(90000, TemplateValue.OfText("ppt_y-0.011")), new(100000, TemplateValue.OfText("ppt_y"))], Duration = TemplateValue.OfDuration(0.166), Delay = TemplateValue.OfDuration(0.662), TimeFilter = "0, 0; 0.125,0.2665; 0.25,0.4; 0.375,0.465; 0.5,0.5;  0.625,0.535; 0.75,0.6; 0.875,0.7335; 1,1" },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], Frames = [new(0, TemplateValue.OfText("ppt_y")), new(10000, TemplateValue.OfText("ppt_y-0.004")), new(20000, TemplateValue.OfText("ppt_y-0.007")), new(30000, TemplateValue.OfText("ppt_y-0.010")), new(40000, TemplateValue.OfText("ppt_y-0.012")), new(50000, TemplateValue.OfText("ppt_y-0.0123")), new(60000, TemplateValue.OfText("ppt_y-0.012")), new(70000, TemplateValue.OfText("ppt_y-0.010")), new(80000, TemplateValue.OfText("ppt_y-0.007")), new(90000, TemplateValue.OfText("ppt_y-0.004")), new(100000, TemplateValue.OfText("ppt_y"))], Duration = TemplateValue.OfDuration(0.082), Delay = TemplateValue.OfDuration(0.828), TimeFilter = "0, 0; 0.125,0.2665; 0.25,0.4; 0.375,0.465; 0.5,0.5;  0.625,0.535; 0.75,0.6; 0.875,0.7335; 1,1" },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y+ppt_h"), Accelerate = 50, Duration = TemplateValue.OfDuration(0.09), Delay = TemplateValue.OfDuration(0.91) },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (100, 60), Duration = TemplateValue.OfDuration(0.013), Delay = TemplateValue.OfDuration(0.31) },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (100, 100), Decelerate = 50, Duration = TemplateValue.OfDuration(0.083), Delay = TemplateValue.OfDuration(0.323) },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (100, 80), Duration = TemplateValue.OfDuration(0.013), Delay = TemplateValue.OfDuration(0.656) },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (100, 100), Decelerate = 50, Duration = TemplateValue.OfDuration(0.083), Delay = TemplateValue.OfDuration(0.669) },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (100, 90), Duration = TemplateValue.OfDuration(0.013), Delay = TemplateValue.OfDuration(0.821) },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (100, 100), Decelerate = 50, Duration = TemplateValue.OfDuration(0.083), Delay = TemplateValue.OfDuration(0.834) },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (100, 95), Duration = TemplateValue.OfDuration(0.013), Delay = TemplateValue.OfDuration(0.904) },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (100, 100), Decelerate = 50, Duration = TemplateValue.OfDuration(0.083), Delay = TemplateValue.OfDuration(0.917) },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 27, "colorTypewriter", "Color Typewriter", ["colorReveal"], [AnimationPreset.ColorTypewriter], 0, TimeValue.FromMilliseconds(80), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 27, "colorTypewriter", "Color Typewriter", ["colorReveal"], [AnimationPreset.ColorTypewriter], 0, TimeValue.FromMilliseconds(80), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/colorreveal", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Iteration = new(IterationUnit.Letter, false, Ratio.FromPercent(50)),
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.color"], Frames = [new(0, TemplateValue.OfColor(ThemeColorName.Hyperlink)), new(50000, TemplateValue.OfColor(ThemeColorName.Accent2))], CalcMode = AnimateCalcMode.Discrete, ValueType = AnimateValueType.Color, Duration = TemplateValue.OfDuration(), OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["fillcolor"], Frames = [new(0, TemplateValue.OfColor(ThemeColorName.Hyperlink)), new(50000, TemplateValue.OfColor(ThemeColorName.Accent2))], CalcMode = AnimateCalcMode.Discrete, ValueType = AnimateValueType.Color, Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.type"], To = TemplateValue.OfText("solid"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 28, "credits", "Credits", [], [AnimationPreset.Credits], 0, TimeValue.FromMilliseconds(15000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 28, "credits", "Credits", [], [AnimationPreset.Credits], 0, TimeValue.FromMilliseconds(15000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/credits", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfText("ppt_x"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y-1"), To = TemplateValue.OfText("ppt_y+1"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 29, "easeInOut", "Ease In Out", ["easeIn"], [AnimationPreset.EaseInOut], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 29, "easeInOut", "Ease In Out", ["easeIn"], [AnimationPreset.EaseInOut], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/easein", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfText("ppt_x-.2"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 30, "float", "Float", [], [AnimationPreset.Float], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 30, "float", "Float", [], [AnimationPreset.Float], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/float", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Accelerate = 100, Duration = TemplateValue.OfDuration(0.8), Delay = TemplateValue.OfDuration(0.2) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.rotation"], From = TemplateValue.OfNumber(0), To = TemplateValue.OfNumber(-90), Accelerate = 100, Duration = TemplateValue.OfDuration(0.8), Delay = TemplateValue.OfDuration(0.2) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfText("ppt_x-0.05"), Decelerate = 100, Duration = TemplateValue.OfDuration(0.2) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y+0.1"), Decelerate = 100, Duration = TemplateValue.OfDuration(0.2) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfText("ppt_x+0.4+0.05"), Accelerate = 100, Duration = TemplateValue.OfDuration(0.8), Delay = TemplateValue.OfDuration(0.2) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y-0.4-0.1"), Accelerate = 100, Duration = TemplateValue.OfDuration(0.8), Delay = TemplateValue.OfDuration(0.2) },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 31, "growAndTurn", "Grow And Turn", [], [AnimationPreset.GrowAndTurn], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 31, "growAndTurn", "Grow And Turn", [], [AnimationPreset.GrowAndTurn], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/growandturn", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("ppt_w"), To = TemplateValue.OfNumber(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("ppt_h"), To = TemplateValue.OfNumber(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.rotation"], From = TemplateValue.OfNumber(0), To = TemplateValue.OfNumber(90), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 34, "lightSpeed", "Light Speed", [], [AnimationPreset.LightSpeed], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 34, "lightSpeed", "Light Speed", [], [AnimationPreset.LightSpeed], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/lightspeed", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], FromText = "(ppt_x)", ToText = "(ppt_x+1)", Duration = TemplateValue.OfDuration(), Delay = TemplateValue.OfNumber(0) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["xshear"], FromText = "0", ToText = "-1.0", Accelerate = 50, Duration = TemplateValue.OfDuration(0.2), Delay = TemplateValue.OfNumber(0) },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["xshear"], To = TemplateValue.OfText("-1.0"), Duration = TemplateValue.OfDuration(0.8), Delay = TemplateValue.OfDuration(0.2) },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 35, "pinwheel", "Pinwheel", [], [AnimationPreset.Pinwheel], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 35, "pinwheel", "Pinwheel", [], [AnimationPreset.Pinwheel], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/pinwheel", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.rotation"], From = TemplateValue.OfNumber(0), To = TemplateValue.OfNumber(720), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("ppt_h"), To = TemplateValue.OfNumber(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("ppt_w"), To = TemplateValue.OfNumber(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 37, "riseUp", "Rise Up", [], [AnimationPreset.RiseUp], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 37, "riseUp", "Rise Up", [], [AnimationPreset.RiseUp], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/riseup", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfText("ppt_x"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y-.03"), Decelerate = 100, Duration = TemplateValue.OfDuration(0.1) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y+1"), Accelerate = 100, Duration = TemplateValue.OfDuration(0.9), Delay = TemplateValue.OfDuration(0.1) },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 38, "swish", "Swish", [], [AnimationPreset.Swish], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 38, "swish", "Swish", [], [AnimationPreset.Swish], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/swish", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Iteration = new(IterationUnit.Letter, false, Ratio.FromPercent(50)),
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.rotation"], From = TemplateValue.OfNumber(0), To = TemplateValue.OfNumber(45), Duration = TemplateValue.OfDuration(), Delay = TemplateValue.OfNumber(0) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y+1"), Duration = TemplateValue.OfDuration(), Delay = TemplateValue.OfNumber(0) },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 39, "thread", "Thread", ["thinLine"], [AnimationPreset.Thread], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 39, "thread", "Thread", ["thinLine"], [AnimationPreset.Thread], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/thinline", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Decelerate = 100,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], Frames = [new(0, TemplateValue.OfText("ppt_h")), new(50000, TemplateValue.OfText("ppt_h/20")), new(100000, TemplateValue.OfText("ppt_h/20"))], Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], Frames = [new(0, TemplateValue.OfText("ppt_w")), new(50000, TemplateValue.OfText("ppt_w+.3")), new(100000, TemplateValue.OfText("ppt_w+.3"))], Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], Frames = [new(0, TemplateValue.OfText("ppt_x")), new(50000, TemplateValue.OfText("ppt_x")), new(100000, TemplateValue.OfText("ppt_x-.3"))], Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 40, "unfold", "Unfold", [], [AnimationPreset.Unfold], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 40, "unfold", "Unfold", [], [AnimationPreset.Unfold], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/unfold", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Iteration = new(IterationUnit.Letter, false, Ratio.FromPercent(10)),
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfText("ppt_x-.1"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 41, "whip", "Whip", [], [AnimationPreset.Whip], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 41, "whip", "Whip", [], [AnimationPreset.Whip], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/whip", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Iteration = new(IterationUnit.Letter, false, Ratio.FromPercent(10)),
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], Frames = [new(0, TemplateValue.OfText("ppt_x")), new(50000, TemplateValue.OfText("ppt_x+.1")), new(100000, TemplateValue.OfText("ppt_x"))], Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], Frames = [new(0, TemplateValue.OfText("ppt_h")), new(50000, TemplateValue.OfText("ppt_h+.01")), new(100000, TemplateValue.OfText("ppt_h/10"))], Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], Frames = [new(0, TemplateValue.OfText("ppt_w")), new(50000, TemplateValue.OfText("ppt_w+.01")), new(100000, TemplateValue.OfText("ppt_w/10"))], Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration(), TimeFilter = "0,0; .5, 0; 1, 1" },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 42, "ascend", "Ascend", ["floatUp", "floatIn"], [AnimationPreset.Ascend], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 42, "ascend", "Ascend", ["floatUp", "floatIn"], [AnimationPreset.Ascend], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/ascend", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfText("ppt_x"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y+.1"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 43, "centerRevolve", "Center Revolve", [], [AnimationPreset.CenterRevolve], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 43, "centerRevolve", "Center Revolve", [], [AnimationPreset.CenterRevolve], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/centerrevolve", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], Frames = [new(0, TemplateValue.OfText("ppt_x")), new(5000, TemplateValue.OfText("ppt_x+0.0242")), new(10000, TemplateValue.OfText("ppt_x+0.0479")), new(15000, TemplateValue.OfText("ppt_x+0.0704")), new(20000, TemplateValue.OfText("ppt_x+0.0911")), new(25000, TemplateValue.OfText("ppt_x+0.1096")), new(30000, TemplateValue.OfText("ppt_x+0.1254")), new(35000, TemplateValue.OfText("ppt_x+0.1381")), new(40000, TemplateValue.OfText("ppt_x+0.1474")), new(45000, TemplateValue.OfText("ppt_x+0.1531")), new(50000, TemplateValue.OfText("ppt_x+0.155")), new(55000, TemplateValue.OfText("ppt_x+0.1531")), new(60000, TemplateValue.OfText("ppt_x+0.1474")), new(65000, TemplateValue.OfText("ppt_x+0.1381")), new(70000, TemplateValue.OfText("ppt_x+0.1254")), new(75000, TemplateValue.OfText("ppt_x+0.1096")), new(80000, TemplateValue.OfText("ppt_x+0.0911")), new(85000, TemplateValue.OfText("ppt_x+0.0704")), new(90000, TemplateValue.OfText("ppt_x+0.0479")), new(95000, TemplateValue.OfText("ppt_x+0.0242")), new(100000, TemplateValue.OfText("ppt_x"))], Decelerate = 50, Duration = TemplateValue.OfDuration(0.6), Delay = TemplateValue.OfNumber(0) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfText("ppt_x"), Duration = TemplateValue.OfDuration(0.4), Delay = TemplateValue.OfDuration(0.6) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], Frames = [new(0, TemplateValue.OfText("ppt_y")), new(5000, TemplateValue.OfText("ppt_y+0.0019")), new(10000, TemplateValue.OfText("ppt_y+0.0076")), new(15000, TemplateValue.OfText("ppt_y+0.0169")), new(20000, TemplateValue.OfText("ppt_y+0.0296")), new(25000, TemplateValue.OfText("ppt_y+0.0454")), new(30000, TemplateValue.OfText("ppt_y+0.0639")), new(35000, TemplateValue.OfText("ppt_y+0.0846")), new(40000, TemplateValue.OfText("ppt_y+0.1071")), new(45000, TemplateValue.OfText("ppt_y+0.1307")), new(50000, TemplateValue.OfText("ppt_y+0.155")), new(55000, TemplateValue.OfText("ppt_y+0.1792")), new(60000, TemplateValue.OfText("ppt_y+0.2029")), new(65000, TemplateValue.OfText("ppt_y+0.2253")), new(70000, TemplateValue.OfText("ppt_y+0.2461")), new(75000, TemplateValue.OfText("ppt_y+0.2646")), new(80000, TemplateValue.OfText("ppt_y+0.2804")), new(85000, TemplateValue.OfText("ppt_y+0.2931")), new(90000, TemplateValue.OfText("ppt_y+0.3024")), new(95000, TemplateValue.OfText("ppt_y+0.308")), new(100000, TemplateValue.OfText("ppt_y+0.31"))], Decelerate = 50, Duration = TemplateValue.OfDuration(0.6), Delay = TemplateValue.OfNumber(0) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y"), Duration = TemplateValue.OfDuration(0.4), Delay = TemplateValue.OfDuration(0.6) },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration(0.1), Delay = TemplateValue.OfDuration(0.9) },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 45, "fadeAndSwivel", "Faded Swivel", [], [AnimationPreset.FadeAndSwivel], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 45, "fadeAndSwivel", "Faded Swivel", [], [AnimationPreset.FadeAndSwivel], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/fadedswivel", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], Frames = [new(0, TemplateValue.OfText("ppt_w")), new(5000, TemplateValue.OfText("0.92*ppt_w")), new(10000, TemplateValue.OfText("0.71*ppt_w")), new(15000, TemplateValue.OfText("0.38*ppt_w")), new(20000, TemplateValue.OfNumber(0)), new(25000, TemplateValue.OfText("-0.38*ppt_w")), new(30000, TemplateValue.OfText("-0.71*ppt_w")), new(35000, TemplateValue.OfText("-0.92*ppt_w")), new(40000, TemplateValue.OfText("-ppt_w")), new(45000, TemplateValue.OfText("-0.92*ppt_w")), new(50000, TemplateValue.OfText("-0.71*ppt_w")), new(55000, TemplateValue.OfText("-0.38*ppt_w")), new(60000, TemplateValue.OfNumber(0)), new(65000, TemplateValue.OfText("0.38*ppt_w")), new(70000, TemplateValue.OfText("0.71*ppt_w")), new(75000, TemplateValue.OfText("0.92*ppt_w")), new(80000, TemplateValue.OfText("ppt_w")), new(85000, TemplateValue.OfText("0.92*ppt_w")), new(90000, TemplateValue.OfText("0.71*ppt_w")), new(95000, TemplateValue.OfText("0.38*ppt_w")), new(100000, TemplateValue.OfNumber(0))], Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("ppt_h"), To = TemplateValue.OfText("ppt_h"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 47, "descend", "Descend", ["floatDown"], [AnimationPreset.Descend], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 47, "descend", "Descend", ["floatDown"], [AnimationPreset.Descend], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/descend", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfText("ppt_x"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y-.1"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 48, "sling", "Sling", [], [AnimationPreset.Sling], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 48, "sling", "Sling", [], [AnimationPreset.Sling], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/sling", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Decelerate = 50,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.rotation"], Frames = [new(0, TemplateValue.OfNumber(0)), new(20000, TemplateValue.OfNumber(90)), new(20000, TemplateValue.OfNumber(90)), new(100000, TemplateValue.OfNumber(90))], Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], Frames = [new(0, TemplateValue.OfText("ppt_x")), new(50000, TemplateValue.OfNumber(0.95)), new(100000, TemplateValue.OfNumber(-1))], Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 49, "spinner", "Spinner", [], [AnimationPreset.Spinner], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 49, "spinner", "Spinner", [], [AnimationPreset.Spinner], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/spinner", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 100,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("ppt_w"), To = TemplateValue.OfNumber(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("ppt_h"), To = TemplateValue.OfNumber(0), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.rotation"], From = TemplateValue.OfNumber(0), To = TemplateValue.OfNumber(360), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 50, "compress", "Compress", ["stretchy"], [AnimationPreset.Compress], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 50, "compress", "Compress", ["stretchy"], [AnimationPreset.Compress], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/stretchy", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 100,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("ppt_w"), To = TemplateValue.OfText("ppt_w+.3"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("ppt_h"), To = TemplateValue.OfText("ppt_h"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 51, "magnify", "Magnify", ["zip"], [AnimationPreset.Magnify], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 51, "magnify", "Magnify", ["zip"], [AnimationPreset.Magnify], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/zip", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Accelerate = 100, Duration = TemplateValue.OfDuration(0.385), Delay = TemplateValue.OfDuration(0.615) },
+                        new(TemplateBehaviorKind.Scale) { FromScale = (200, 450), ToScale = (10, 10), Accelerate = 100, Duration = TemplateValue.OfDuration(0.385), Delay = TemplateValue.OfDuration(0.615) },
+                        new(TemplateBehaviorKind.Scale) { FromScale = (100, 100), ToScale = (200, 450), Decelerate = 100, Duration = TemplateValue.OfDuration(0.615) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], FromText = "(ppt_x)", ToText = "(0.5)", Decelerate = 100, Duration = TemplateValue.OfDuration(0.615) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], FromText = "(0.5)", ToText = "(0.5)", Duration = TemplateValue.OfDuration(0.385), Delay = TemplateValue.OfDuration(0.615) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], FromText = "(ppt_y)", ToText = "(ppt_y+0.4)", Decelerate = 100, Duration = TemplateValue.OfDuration(0.615) },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], FromText = "(ppt_y)", ToText = "(ppt_y)", Duration = TemplateValue.OfDuration(0.385), Delay = TemplateValue.OfDuration(0.615) },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 52, "curveUpDown", "Curve Up Down", ["arcUp"], [AnimationPreset.CurveUpDown], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 52, "curveUpDown", "Curve Up Down", ["arcUp"], [AnimationPreset.CurveUpDown], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/arcup", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Scale) { FromScale = (100, 100), ToScale = (250, 250), Accelerate = 50, Duration = TemplateValue.OfDuration(), Delay = TemplateValue.OfNumber(0) },
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfText("M 0.0000 0.0000 C 0.03802 0.0 0.1441 0.02341 0.1826 0.0915 C 0.22118 0.15964 0.24705 0.31256 0.2318 0.4083 C 0.21649 0.50394 0.20747 0.57948 0.0908 0.6661 C -0.02552 0.75279 -0.37517 0.88508 -0.4674 0.9289"), Accelerate = 50, Duration = TemplateValue.OfDuration(), Delay = TemplateValue.OfNumber(0) },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Exit, 53, "fadeAndZoom", "Faded Zoom", [], [AnimationPreset.FadeAndZoom], 32, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(32, AnimationVariant.Out, "exit-fadedzoom-out", true),
-                    new(544, AnimationVariant.OutCenter, "exit-fadedzoom-outcenter", true),
+                    new(32, AnimationVariant.Out, "animations-exit/fadedzoom-out", true),
+                    new(544, AnimationVariant.OutCenter, "animations-exit/fadedzoom-outcenter", true),
                 ],
                 Template = new()
                 {
@@ -1012,33 +1973,85 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.Exit, 54, "glide", "Glide", [], [AnimationPreset.Glide], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 54, "glide", "Glide", [], [AnimationPreset.Glide], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/glide", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Decelerate = 100,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("ppt_w"), To = TemplateValue.OfText("ppt_w*0.05"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("ppt_h"), To = TemplateValue.OfText("ppt_h"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfText("ppt_x-.2"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_y"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 55, "expand", "Expand", [], [AnimationPreset.Expand], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 55, "expand", "Expand", [], [AnimationPreset.Expand], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/expand", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("ppt_w"), To = TemplateValue.OfText("ppt_w*0.70"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("ppt_h"), To = TemplateValue.OfText("ppt_h"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 56, "flip", "Flip", [], [AnimationPreset.Flip], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 56, "flip", "Flip", [], [AnimationPreset.Flip], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/flip", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Iteration = new(IterationUnit.Letter, false, Ratio.FromPercent(10)),
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], FromText = "(ppt_w)", ToText = "(-ppt_w*2)", Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0), AutoReverse = true, RuntimeContext = "PPT" },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], ByText = "(ppt_w*0.50)", Decelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0), AutoReverse = true },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], FromText = "(ppt_y)", ToText = "(1+ppt_h/2)", Duration = TemplateValue.OfDuration(), Delay = TemplateValue.OfNumber(0) },
+                        new(TemplateBehaviorKind.Rotation) { Attributes = ["r"], By = TemplateValue.OfNumber(360), Duration = TemplateValue.OfDuration(), Delay = TemplateValue.OfNumber(0) },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.Exit, 58, "fold", "Fold", [], [AnimationPreset.Fold], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Exit, 58, "fold", "Fold", [], [AnimationPreset.Fold], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-exit/fold", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Decelerate = 100,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_w"], From = TemplateValue.OfText("ppt_w"), To = TemplateValue.OfText("ppt_w*2.5"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_h"], From = TemplateValue.OfText("ppt_h"), To = TemplateValue.OfText("ppt_h*0.01"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], From = TemplateValue.OfText("ppt_x"), To = TemplateValue.OfText("ppt_x"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], From = TemplateValue.OfText("ppt_y"), To = TemplateValue.OfText("ppt_h+1"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Effect) { Transition = FilterTransition.Out, Filter = TemplateValue.OfText("fade"), Duration = TemplateValue.OfDuration() },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.visibility"], To = TemplateValue.OfText("hidden"), Duration = TemplateValue.OfNumber(1), Delay = TemplateValue.OfDuration(1, -1), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
         ];
     }
@@ -1062,7 +2075,7 @@ public static partial class EffectPresets
                 Subtypes =
                 [
                     new(1, AnimationVariant.Instant, "[MS-PPT] TimeEffectID", false),
-                    new(2, AnimationVariant.Gradual, "emph-changefillcolor", true),
+                    new(2, AnimationVariant.Gradual, "animations-emphasis/changefillcolor", true),
                     new(6, AnimationVariant.GradualAndCycleClockwise, "[MS-PPT] TimeEffectID", false),
                     new(10, AnimationVariant.GradualAndCycleCounterClockwise, "[MS-PPT] TimeEffectID", false),
                 ],
@@ -1079,11 +2092,11 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.Emphasis, 2, "changeFont", "Change Font", [], [AnimationPreset.ChangeFont], 0, TimeValue.Indefinite, new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 2, "changeFont", "Change Font", [], [AnimationPreset.ChangeFont], 0, TimeValue.Indefinite, new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/changefont", false),
                 ],
             },
             new(EffectClass.Emphasis, 3, "changeFontColor", "Change Font Color", [], [AnimationPreset.ChangeFontColor], 2, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
@@ -1091,7 +2104,7 @@ public static partial class EffectPresets
                 Subtypes =
                 [
                     new(1, AnimationVariant.Instant, "animations-effects", false),
-                    new(2, AnimationVariant.Gradual, "animations-effects", false),
+                    new(2, AnimationVariant.Gradual, "animations-emphasis/changefontcolor", false),
                     new(6, AnimationVariant.GradualAndCycleClockwise, "animations-effects", false),
                     new(10, AnimationVariant.GradualAndCycleCounterClockwise, "animations-effects", false),
                 ],
@@ -1101,14 +2114,14 @@ public static partial class EffectPresets
                 Subtypes =
                 [
                     new(1, AnimationVariant.Instant, "animations-effects", false),
-                    new(2, AnimationVariant.Gradual, "animations-effects", false),
+                    new(2, AnimationVariant.Gradual, "animations-emphasis/changefontsize", false),
                 ],
             },
             new(EffectClass.Emphasis, 5, "changeFontStyle", "Change Font Style", [], [AnimationPreset.ChangeFontStyle], 1, TimeValue.Indefinite, new("animations-effects", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(1, AnimationVariant.FontBold, "animations-effects", false),
+                    new(1, AnimationVariant.FontBold, "animations-emphasis/changefontstyle", false),
                     new(2, AnimationVariant.FontItalic, "animations-effects", false),
                     new(4, AnimationVariant.FontUnderline, "animations-effects", false),
                 ],
@@ -1117,7 +2130,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "emph-growshrink", true),
+                    new(0, AnimationVariant.None, "animations-emphasis/growshrink", true),
                 ],
                 Template = new()
                 {
@@ -1134,7 +2147,7 @@ public static partial class EffectPresets
                 Subtypes =
                 [
                     new(1, AnimationVariant.Instant, "animations-effects", false),
-                    new(2, AnimationVariant.Gradual, "animations-effects", false),
+                    new(2, AnimationVariant.Gradual, "animations-emphasis/changelinecolor", false),
                     new(6, AnimationVariant.GradualAndCycleClockwise, "animations-effects", false),
                     new(10, AnimationVariant.GradualAndCycleCounterClockwise, "animations-effects", false),
                 ],
@@ -1143,7 +2156,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "emph-spin", true),
+                    new(0, AnimationVariant.None, "animations-emphasis/spin", true),
                 ],
                 Template = new()
                 {
@@ -1159,7 +2172,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "emph-transparency", true),
+                    new(0, AnimationVariant.None, "animations-emphasis/transparency", true),
                 ],
                 Template = new()
                 {
@@ -1172,95 +2185,95 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.Emphasis, 10, "boldFlash", "Bold Flash", [], [AnimationPreset.BoldFlash], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 10, "boldFlash", "Bold Flash", [], [AnimationPreset.BoldFlash], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/boldflash", false),
                 ],
             },
-            new(EffectClass.Emphasis, 14, "blast", "Blast", [], [AnimationPreset.Blast], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 14, "blast", "Blast", [], [AnimationPreset.Blast], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/blast", false),
                 ],
             },
-            new(EffectClass.Emphasis, 15, "boldReveal", "Bold Reveal", [], [AnimationPreset.BoldReveal], 0, TimeValue.Indefinite, new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 15, "boldReveal", "Bold Reveal", [], [AnimationPreset.BoldReveal], 0, TimeValue.Indefinite, new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/boldreveal", false),
                 ],
             },
-            new(EffectClass.Emphasis, 16, "brushOnColor", "Brush On Color", [], [AnimationPreset.BrushOnColor], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 16, "brushOnColor", "Brush On Color", [], [AnimationPreset.BrushOnColor], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/brushoncolor", false),
                 ],
             },
-            new(EffectClass.Emphasis, 18, "brushOnUnderline", "Brush On Underline", [], [AnimationPreset.BrushOnUnderline], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 18, "brushOnUnderline", "Brush On Underline", [], [AnimationPreset.BrushOnUnderline], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/brushonunderline", false),
                 ],
             },
-            new(EffectClass.Emphasis, 19, "colorBlend", "Color Blend", [], [AnimationPreset.ColorBlend], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 19, "colorBlend", "Color Blend", [], [AnimationPreset.ColorBlend], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/colorblend", false),
                 ],
             },
-            new(EffectClass.Emphasis, 20, "colorWave", "Color Wave", [], [AnimationPreset.ColorWave], 0, TimeValue.FromMilliseconds(1000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 20, "colorWave", "Color Wave", [], [AnimationPreset.ColorWave], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/colorwave", false),
                 ],
             },
-            new(EffectClass.Emphasis, 21, "complementaryColor", "Complementary Color", [], [AnimationPreset.ComplementaryColor], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 21, "complementaryColor", "Complementary Color", [], [AnimationPreset.ComplementaryColor], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/complementarycolor", false),
                 ],
             },
-            new(EffectClass.Emphasis, 22, "complementaryColor2", "Complementary Color 2", [], [AnimationPreset.ComplementaryColor2], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 22, "complementaryColor2", "Complementary Color 2", [], [AnimationPreset.ComplementaryColor2], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/complementarycolor2", false),
                 ],
             },
-            new(EffectClass.Emphasis, 23, "contrastingColor", "Contrasting Color", [], [AnimationPreset.ContrastingColor], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 23, "contrastingColor", "Contrasting Color", [], [AnimationPreset.ContrastingColor], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/contrastingcolor", false),
                 ],
             },
-            new(EffectClass.Emphasis, 24, "darken", "Darken", [], [AnimationPreset.Darken], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 24, "darken", "Darken", [], [AnimationPreset.Darken], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/darken", false),
                 ],
             },
-            new(EffectClass.Emphasis, 25, "desaturate", "Desaturate", [], [AnimationPreset.Desaturate], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 25, "desaturate", "Desaturate", [], [AnimationPreset.Desaturate], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/desaturate", false),
                 ],
             },
             new(EffectClass.Emphasis, 26, "pulse", "Pulse", [], [AnimationPreset.Pulse], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "emph-flashbulb", true),
+                    new(0, AnimationVariant.None, "animations-emphasis/flashbulb", true),
                 ],
                 Template = new()
                 {
@@ -1276,7 +2289,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "emph-flicker", true),
+                    new(0, AnimationVariant.None, "animations-emphasis/flicker", true),
                 ],
                 Template = new()
                 {
@@ -1291,32 +2304,32 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.Emphasis, 28, "growWithColor", "Grow With Color", [], [AnimationPreset.GrowWithColor], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 28, "growWithColor", "Grow With Color", [], [AnimationPreset.GrowWithColor], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/growwithcolor", false),
                 ],
             },
-            new(EffectClass.Emphasis, 30, "lighten", "Lighten", [], [AnimationPreset.Lighten], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 30, "lighten", "Lighten", [], [AnimationPreset.Lighten], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/lighten", false),
                 ],
             },
-            new(EffectClass.Emphasis, 31, "styleEmphasis", "Style Emphasis", [], [AnimationPreset.StyleEmphasis], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 31, "styleEmphasis", "Style Emphasis", [], [AnimationPreset.StyleEmphasis], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/styleemphasis", false),
                 ],
             },
             new(EffectClass.Emphasis, 32, "teeter", "Teeter", [], [AnimationPreset.Teeter], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "emph-teeter", true),
+                    new(0, AnimationVariant.None, "animations-emphasis/teeter", true),
                 ],
                 Template = new()
                 {
@@ -1331,18 +2344,18 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.Emphasis, 33, "verticalGrow", "Vertical Grow", [], [AnimationPreset.VerticalGrow], 0, TimeValue.FromMilliseconds(3000), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 33, "verticalGrow", "Vertical Grow", [], [AnimationPreset.VerticalGrow], 0, TimeValue.FromMilliseconds(3000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/verticalgrow", false),
                 ],
             },
-            new(EffectClass.Emphasis, 34, "wave", "Wave", [], [AnimationPreset.Wave], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 34, "wave", "Wave", [], [AnimationPreset.Wave], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/wave", false),
                 ],
             },
             new(EffectClass.Emphasis, 35, "blink", "Blink", [], [AnimationPreset.Blink], 0, null, new("[MS-PPT] TimeEffectID", Application, date, Author))
@@ -1352,12 +2365,24 @@ public static partial class EffectPresets
                     new(0, AnimationVariant.None, "[MS-PPT] TimeEffectID", false),
                 ],
             },
-            new(EffectClass.Emphasis, 36, "shimmer", "Shimmer", [], [AnimationPreset.Shimmer], 0, TimeValue.FromMilliseconds(500), new("animations-effects", Application, date, Author))
+            new(EffectClass.Emphasis, 36, "shimmer", "Shimmer", [], [AnimationPreset.Shimmer], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-entrance/shimmer", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Iteration = new(IterationUnit.Letter, false, Ratio.FromPercent(10)),
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Scale) { ToScale = (80, 100), Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold, AutoReverse = true },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_x"], ByText = "(#ppt_w*0.10)", Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold, AutoReverse = true },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["ppt_y"], ByText = "(-#ppt_w*0.10)", Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold, AutoReverse = true },
+                        new(TemplateBehaviorKind.Rotation) { Attributes = ["r"], By = TemplateValue.OfNumber(-8), Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold, AutoReverse = true },
+                    ],
+                },
             },
         ];
     }
@@ -1373,7 +2398,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "path-custom", true),
+                    new(0, AnimationVariant.None, "animations-paths/custom", true),
                 ],
                 Template = new()
                 {
@@ -1391,7 +2416,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "path-circle", true),
+                    new(0, AnimationVariant.None, "animations-paths/circle", true),
                 ],
                 Template = new()
                 {
@@ -1640,7 +2665,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "path-left", true),
+                    new(0, AnimationVariant.None, "animations-paths/left", true),
                 ],
                 Template = new()
                 {
@@ -1658,7 +2683,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "path-turnright", true),
+                    new(0, AnimationVariant.None, "animations-paths/turnright", true),
                 ],
                 Template = new()
                 {
@@ -1676,7 +2701,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "path-arcdown", true),
+                    new(0, AnimationVariant.None, "animations-paths/arcdown", true),
                 ],
                 Template = new()
                 {
@@ -1722,7 +2747,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "path-down", true),
+                    new(0, AnimationVariant.None, "animations-paths/down", true),
                 ],
                 Template = new()
                 {
@@ -1740,7 +2765,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "path-turnup", true),
+                    new(0, AnimationVariant.None, "animations-paths/turnup", true),
                 ],
                 Template = new()
                 {
@@ -1758,7 +2783,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "path-arcup", true),
+                    new(0, AnimationVariant.None, "animations-paths/arcup", true),
                 ],
                 Template = new()
                 {
@@ -1811,7 +2836,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "path-turndown", true),
+                    new(0, AnimationVariant.None, "animations-paths/turndown", true),
                 ],
                 Template = new()
                 {
@@ -1829,7 +2854,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "path-arcleft", true),
+                    new(0, AnimationVariant.None, "animations-paths/arcleft", true),
                 ],
                 Template = new()
                 {
@@ -1882,7 +2907,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "path-turnupright", true),
+                    new(0, AnimationVariant.None, "animations-paths/turnupright", true),
                 ],
                 Template = new()
                 {
@@ -1900,7 +2925,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "path-arcright", true),
+                    new(0, AnimationVariant.None, "animations-paths/arcright", true),
                 ],
                 Template = new()
                 {
@@ -1946,7 +2971,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "path-right", true),
+                    new(0, AnimationVariant.None, "animations-paths/right", true),
                 ],
                 Template = new()
                 {
@@ -1964,7 +2989,7 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "path-up", true),
+                    new(0, AnimationVariant.None, "animations-paths/up", true),
                 ],
                 Template = new()
                 {
