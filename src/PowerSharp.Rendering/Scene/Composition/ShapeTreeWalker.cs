@@ -76,6 +76,7 @@ internal sealed class ShapeTreeWalker
 
     private bool WalkGroup(ShapeGroup group, PageBuildState page, bool skipPlaceholders, int depth)
     {
+        page.Work.CountEmitterCall();
         var element = new ElementContext(page, group);
         try
         {
