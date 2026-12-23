@@ -155,7 +155,7 @@ public sealed partial class ShapeList : ModelList<Shape>
         IAllocatorJournal? journal = ModelJournal.FindAllocators(tree, item);
         foreach (Shape shape in created)
         {
-            shape.IssueCreationId(presentation.Ids.Seed, journal);
+            shape.IssueCreationId(presentation.Ids.Seed, tree.Parent as SlideBase, journal);
         }
     }
 
