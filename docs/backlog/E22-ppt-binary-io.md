@@ -948,7 +948,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.16.01 — Comments
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.05.01
 - Spec: FR-PPT-252
@@ -958,7 +958,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.16.02 — Custom shows and slide-show settings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.03.01
 - Spec: FR-PPT-253, FR-PPT-254
@@ -968,7 +968,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.16.03 — Programmable tags and smart tags
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.03.04
 - Spec: FR-PPT-255, FR-PPT-256
@@ -978,7 +978,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.16.04 — View, print and privacy settings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.03.04
 - Spec: FR-PPT-262, FR-PPT-263
