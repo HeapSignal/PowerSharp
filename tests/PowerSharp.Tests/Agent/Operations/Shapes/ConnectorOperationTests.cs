@@ -112,8 +112,8 @@ public sealed class ConnectorOperationTests
 
     [TestMethod]
     [DataRow(RerouteMode.Powerpoint, 0)]
-    [DataRow(RerouteMode.Smart, 1)]
-    public void Reroute_TakesTheNearestSites_AndSmartWarns(RerouteMode mode, int warnings)
+    [DataRow(RerouteMode.Smart, 0)]
+    public void Reroute_TakesTheNearestSites_AndSmartNeedsNoFallbackWithoutObstacles(RerouteMode mode, int warnings)
     {
         (ShapeDeck deck, VectorShape a, VectorShape b) = Two();
         _ = Kit.Apply(deck.Presentation, Connect(a, b, start: 0, end: 0)).Applied();

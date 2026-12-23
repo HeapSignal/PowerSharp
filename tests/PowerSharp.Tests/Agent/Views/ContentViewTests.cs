@@ -472,7 +472,7 @@ public sealed class ContentViewTests
         Type[] types = [.. DeckViewContributors.Default.Contributors.Select(static contributor => contributor.NodeType)];
 
         CollectionAssert.AreEqual(
-            new[] { typeof(Presentation), typeof(Section), typeof(Slide), typeof(Slide), typeof(Shape), typeof(TextBody), typeof(Paragraph), typeof(Comment), typeof(Shape), typeof(SlideBase), typeof(Paragraph), typeof(Presentation), typeof(PowerSharp.SmartArt.DiagramShape), typeof(PowerSharp.SmartArt.SmartArtItem), typeof(PowerSharp.Tables.Table), typeof(PowerSharp.Charts.ChartShape), typeof(Shape), typeof(Shape), typeof(TextBody), typeof(Shape), typeof(Slide), typeof(Paragraph), typeof(Presentation), typeof(ModelNode), typeof(TextBody), typeof(Paragraph), typeof(Presentation) },
+            new[] { typeof(Presentation), typeof(Section), typeof(Slide), typeof(Slide), typeof(Shape), typeof(TextBody), typeof(Paragraph), typeof(Comment), typeof(Shape), typeof(SlideBase), typeof(Paragraph), typeof(Presentation), typeof(PowerSharp.SmartArt.DiagramShape), typeof(PowerSharp.SmartArt.SmartArtItem), typeof(PowerSharp.Tables.Table), typeof(PowerSharp.Charts.ChartShape), typeof(Shape), typeof(Shape), typeof(TextBody), typeof(Shape), typeof(Slide), typeof(Paragraph), typeof(Presentation), typeof(ModelNode), typeof(TextBody), typeof(Paragraph), typeof(Presentation), typeof(Slide), typeof(Shape) },
             types[..^5]);
         CollectionAssert.AreEqual(new[] { typeof(Presentation), typeof(Slide), typeof(SlideMaster), typeof(SlideLayout), typeof(ModelNode) }, types[^5..], "The document model comes last.");
     }
