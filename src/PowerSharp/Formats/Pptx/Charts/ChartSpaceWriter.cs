@@ -78,6 +78,6 @@ internal static class ChartSpaceWriter
         ChartElementWriters.Legend(children, chart.Legend);
         children.Boolean("plotVisOnly", chart.PlotVisibleOnly);
         children.Token("dispBlanksAs", chart.EmptyCellsAs, ChartSimpleTypes.BlankDisplays);
-        children.DeclaredBoolean("showDLblsOverMax", chart.ShowLabelsAboveMaximum, absent: false);
+        children.Boolean("showDLblsOverMax", chart.ShowLabelsAboveMaximum);
     }
 }
