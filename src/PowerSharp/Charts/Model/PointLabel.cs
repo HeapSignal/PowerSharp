@@ -62,6 +62,11 @@ public sealed class PointLabel : DataLabelProperties, ISparseChartElement
     /// <returns>The text; empty when the label is not on the chart.</returns>
     public string GetText()
     {
+        if (Parent is HierarchyLevelFormat { Parent: DataSeries owner } level)
+        {
+            return !IsDeleted && owner.Categories.Content.Nodes.GetStart(level.PointIndex, level.Level) is { } start ? owner.Categories.Content.GetText(start, level.Level) ?? string.Empty : string.Empty;
+        }
+
         return Parent?.Parent is DataSeries series ? DataLabelResolver.Of(series, Index).GetText() : string.Empty;
     }
 

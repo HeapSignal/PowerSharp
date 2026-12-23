@@ -19,10 +19,10 @@ public sealed partial class DataSeries
     /// <summary>Gets or sets the axes that the file names, or a default array for a new series, which has those of the group.</summary>
     internal ImmutableArray<uint>? ExtendedAxisIds { get; set; }
 
-    /// <summary>Gets the formats of the branches of a treemap or sunburst, by indices whose numbering no standard tells.</summary>
+    /// <summary>Gets the formats of points of a treemap or sunburst, by indices that no node of the categories has.</summary>
     internal ChartElementList<DataPointFormat> BranchPoints => _branchPoints ??= new ChartElementList<DataPointFormat>(this);
 
-    /// <summary>Gets the labels of the branches of a treemap or sunburst.</summary>
+    /// <summary>Gets the labels with such indices.</summary>
     internal ChartElementList<PointLabel> BranchLabels => _branchLabels ??= new ChartElementList<PointLabel>(this);
 
     /// <summary>Takes the settings that were read.</summary>
