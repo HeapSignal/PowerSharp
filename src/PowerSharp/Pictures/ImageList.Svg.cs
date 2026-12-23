@@ -100,6 +100,19 @@ public sealed partial class ImageList
             : new Blip(image.Reference, useLocalDpi: false);
     }
 
+    // Renders the fallback of an SVG image of this collection again, or gives null when the service cannot (refreshSvgFallbacks).
+    internal PresentationImage? RefreshSvgFallback(PresentationImage svg, double scale, IImageProcessingService service, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (Render(service, svg, SvgPicture.FromBytes(svg.ReadAllBytes()), scale) is not { } rendered)
+        {
+            return null;
+        }
+
+        _ = Pair(svg, rendered, isPlaceholder: false);
+        return rendered;
+    }
+
     private (PresentationImage Fallback, bool IsPlaceholder)? GetFallback(PresentationImage image)
     {
         lock (_gate)
