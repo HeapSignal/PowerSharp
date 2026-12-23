@@ -13,7 +13,7 @@ namespace PowerSharp.Animation;
 
 public static partial class EffectPresets
 {
-    private const int Version = 2;
+    private const int Version = 3;
 
     private static EffectPreset[] CreateEntrance()
     {
@@ -2096,35 +2096,72 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/changefont", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/changefont", true),
                 ],
+                Template = new()
+                {
+                    Fill = null,
+                    FontName = "Times New Roman",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.fontFamily"], To = TemplateValue.OfParameter(TemplateValueKind.Font), Duration = TemplateValue.OfDuration(), OverridesChildStyle = true },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 3, "changeFontColor", "Change Font Color", [], [AnimationPreset.ChangeFontColor], 2, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
             {
                 Subtypes =
                 [
                     new(1, AnimationVariant.Instant, "animations-effects", false),
-                    new(2, AnimationVariant.Gradual, "animations-emphasis/changefontcolor", false),
+                    new(2, AnimationVariant.Gradual, "animations-emphasis/changefontcolor", true),
                     new(6, AnimationVariant.GradualAndCycleClockwise, "animations-effects", false),
                     new(10, AnimationVariant.GradualAndCycleCounterClockwise, "animations-effects", false),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Color = ThemeColorName.Accent2,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Color) { Attributes = ["style.color"], To = TemplateValue.OfParameter(TemplateValueKind.Color), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 4, "changeFontSize", "Change Font Size", [], [AnimationPreset.ChangeFontSize], 2, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
             {
                 Subtypes =
                 [
                     new(1, AnimationVariant.Instant, "animations-effects", false),
-                    new(2, AnimationVariant.Gradual, "animations-emphasis/changefontsize", false),
+                    new(2, AnimationVariant.Gradual, "animations-emphasis/changefontsize", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Amount = 150,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.fontSize"], To = TemplateValue.OfParameter(TemplateValueKind.Amount), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 5, "changeFontStyle", "Change Font Style", [], [AnimationPreset.ChangeFontStyle], 1, TimeValue.Indefinite, new("animations-effects", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(1, AnimationVariant.FontBold, "animations-emphasis/changefontstyle", false),
+                    new(1, AnimationVariant.FontBold, "animations-emphasis/changefontstyle", true),
                     new(2, AnimationVariant.FontItalic, "animations-effects", false),
                     new(4, AnimationVariant.FontUnderline, "animations-effects", false),
                 ],
+                Template = new()
+                {
+                    Fill = null,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.fontStyle"], To = TemplateValue.OfText("normal"), Duration = TemplateValue.OfDuration(), OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.fontWeight"], To = TemplateValue.OfText("bold"), Duration = TemplateValue.OfDuration(), OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.textDecorationUnderline"], To = TemplateValue.OfText("false"), Duration = TemplateValue.OfDuration(), OverridesChildStyle = true },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 6, "growShrink", "Grow Shrink", ["growAndShrink"], [AnimationPreset.GrowShrink], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
@@ -2147,10 +2184,21 @@ public static partial class EffectPresets
                 Subtypes =
                 [
                     new(1, AnimationVariant.Instant, "animations-effects", false),
-                    new(2, AnimationVariant.Gradual, "animations-emphasis/changelinecolor", false),
+                    new(2, AnimationVariant.Gradual, "animations-emphasis/changelinecolor", true),
                     new(6, AnimationVariant.GradualAndCycleClockwise, "animations-effects", false),
                     new(10, AnimationVariant.GradualAndCycleCounterClockwise, "animations-effects", false),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    HasGroup = false,
+                    Color = ThemeColorName.Accent2,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Color) { Attributes = ["stroke.color"], To = TemplateValue.OfParameter(TemplateValueKind.Color), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["stroke.on"], To = TemplateValue.OfText("true"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 8, "spin", "Spin", [], [AnimationPreset.Spin], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
@@ -2189,85 +2237,217 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/boldflash", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/boldflash", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.fontWeight"], Frames = [new(0, TemplateValue.OfText("normal")), new(50000, TemplateValue.OfText("bold")), new(60000, TemplateValue.OfText("normal")), new(100000, TemplateValue.OfText("normal"))], CalcMode = AnimateCalcMode.Discrete, ValueType = AnimateValueType.String, Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 14, "blast", "Blast", [], [AnimationPreset.Blast], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/blast", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/blast", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Color = ThemeColorName.Accent2,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Color) { Attributes = ["style.color"], To = TemplateValue.OfParameter(TemplateValueKind.Color), Duration = TemplateValue.OfDuration(0.95), Delay = TemplateValue.OfDuration(0.05), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Color) { Attributes = ["fillColor"], To = TemplateValue.OfParameter(TemplateValueKind.Color), Duration = TemplateValue.OfDuration(0.95), Delay = TemplateValue.OfDuration(0.05), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.type"], To = TemplateValue.OfText("solid"), Duration = TemplateValue.OfDuration(0.95), Delay = TemplateValue.OfDuration(0.05), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.on"], To = TemplateValue.OfText("true"), Duration = TemplateValue.OfDuration(0.95), Delay = TemplateValue.OfDuration(0.05), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Scale) { FromScale = (100, 100), ToScale = (100, 5), Duration = TemplateValue.OfDuration(0.1), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Scale) { FromScale = (100, 5), ToScale = (120, 150), Duration = TemplateValue.OfDuration(0.1), Delay = TemplateValue.OfDuration(0.1), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Scale) { ToScale = (120, 150), Duration = TemplateValue.OfDuration(0.3), Delay = TemplateValue.OfDuration(0.7), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 15, "boldReveal", "Bold Reveal", [], [AnimationPreset.BoldReveal], 0, TimeValue.Indefinite, new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/boldreveal", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/boldreveal", true),
                 ],
+                Template = new()
+                {
+                    Fill = null,
+                    Iteration = new(IterationUnit.Letter, false, TimeValue.FromMilliseconds(25)),
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.fontWeight"], To = TemplateValue.OfText("bold"), Duration = TemplateValue.OfDuration(), OverridesChildStyle = true },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 16, "brushOnColor", "Brush On Color", [], [AnimationPreset.BrushOnColor], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/brushoncolor", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/brushoncolor", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Iteration = new(IterationUnit.Letter, false, Ratio.FromPercent(4)),
+                    Color = ThemeColorName.Accent2,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.color"], To = TemplateValue.OfParameter(TemplateValueKind.Color), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fillcolor"], To = TemplateValue.OfParameter(TemplateValueKind.Color), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.type"], To = TemplateValue.OfText("solid"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 18, "brushOnUnderline", "Brush On Underline", [], [AnimationPreset.BrushOnUnderline], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/brushonunderline", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/brushonunderline", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Iteration = new(IterationUnit.Letter, false, Ratio.FromPercent(4)),
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.textDecorationUnderline"], To = TemplateValue.OfText("true"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 19, "colorBlend", "Color Blend", [], [AnimationPreset.ColorBlend], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/colorblend", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/colorblend", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Color = ThemeColorName.Accent2,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Color) { Attributes = ["style.color"], To = TemplateValue.OfParameter(TemplateValueKind.Color), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Color) { Attributes = ["fillcolor"], To = TemplateValue.OfParameter(TemplateValueKind.Color), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.type"], To = TemplateValue.OfText("solid"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.on"], To = TemplateValue.OfText("true"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 20, "colorWave", "Color Wave", [], [AnimationPreset.ColorWave], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/colorwave", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/colorwave", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Iteration = new(IterationUnit.Letter, false, Ratio.FromPercent(10)),
+                    Color = ThemeColorName.Accent2,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.color"], To = TemplateValue.OfParameter(TemplateValueKind.Color), Duration = TemplateValue.OfDuration(0.5), Fill = TimeNodeFill.Hold, AutoReverse = true, OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fillcolor"], To = TemplateValue.OfParameter(TemplateValueKind.Color), Duration = TemplateValue.OfDuration(0.5), Fill = TimeNodeFill.Hold, AutoReverse = true },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.type"], To = TemplateValue.OfText("solid"), Duration = TemplateValue.OfDuration(0.5), Fill = TimeNodeFill.Hold, AutoReverse = true },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 21, "complementaryColor", "Complementary Color", [], [AnimationPreset.ComplementaryColor], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/complementarycolor", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/complementarycolor", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Color) { Attributes = ["style.color"], ByColor = new(Angle.FromDegrees(120), Ratio.FromPercent(0), Ratio.FromPercent(0)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Color) { Attributes = ["fillcolor"], ByColor = new(Angle.FromDegrees(120), Ratio.FromPercent(0), Ratio.FromPercent(0)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Color) { Attributes = ["stroke.color"], ByColor = new(Angle.FromDegrees(120), Ratio.FromPercent(0), Ratio.FromPercent(0)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.type"], To = TemplateValue.OfText("solid"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 22, "complementaryColor2", "Complementary Color 2", [], [AnimationPreset.ComplementaryColor2], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/complementarycolor2", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/complementarycolor2", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Color) { Attributes = ["style.color"], ByColor = new(Angle.FromDegrees(-120), Ratio.FromPercent(0), Ratio.FromPercent(0)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Color) { Attributes = ["fillcolor"], ByColor = new(Angle.FromDegrees(-120), Ratio.FromPercent(0), Ratio.FromPercent(0)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Color) { Attributes = ["stroke.color"], ByColor = new(Angle.FromDegrees(-120), Ratio.FromPercent(0), Ratio.FromPercent(0)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.type"], To = TemplateValue.OfText("solid"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 23, "contrastingColor", "Contrasting Color", [], [AnimationPreset.ContrastingColor], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/contrastingcolor", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/contrastingcolor", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Color) { Attributes = ["style.color"], ByColor = new(Angle.FromDegrees(180.705883), Ratio.FromPercent(0), Ratio.FromPercent(0)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Color) { Attributes = ["fillcolor"], ByColor = new(Angle.FromDegrees(180.705883), Ratio.FromPercent(0), Ratio.FromPercent(0)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Color) { Attributes = ["stroke.color"], ByColor = new(Angle.FromDegrees(180.705883), Ratio.FromPercent(0), Ratio.FromPercent(0)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.type"], To = TemplateValue.OfText("solid"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 24, "darken", "Darken", [], [AnimationPreset.Darken], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/darken", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/darken", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Color) { Attributes = ["style.color"], ByColor = new(Angle.FromDegrees(0), Ratio.FromPercent(-12.549), Ratio.FromPercent(-25.098)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Color) { Attributes = ["fillcolor"], ByColor = new(Angle.FromDegrees(0), Ratio.FromPercent(-12.549), Ratio.FromPercent(-25.098)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Color) { Attributes = ["stroke.color"], ByColor = new(Angle.FromDegrees(0), Ratio.FromPercent(-12.549), Ratio.FromPercent(-25.098)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.type"], To = TemplateValue.OfText("solid"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 25, "desaturate", "Desaturate", [], [AnimationPreset.Desaturate], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/desaturate", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/desaturate", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Color) { Attributes = ["style.color"], ByColor = new(Angle.FromDegrees(0), Ratio.FromPercent(-70.588), Ratio.FromPercent(0)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Color) { Attributes = ["fillcolor"], ByColor = new(Angle.FromDegrees(0), Ratio.FromPercent(-70.588), Ratio.FromPercent(0)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Color) { Attributes = ["stroke.color"], ByColor = new(Angle.FromDegrees(0), Ratio.FromPercent(-70.588), Ratio.FromPercent(0)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.type"], To = TemplateValue.OfText("solid"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 26, "pulse", "Pulse", [], [AnimationPreset.Pulse], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
@@ -2308,22 +2488,59 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/growwithcolor", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/growwithcolor", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Iteration = new(IterationUnit.Letter, false, Ratio.FromPercent(10)),
+                    Color = ThemeColorName.Accent2,
+                    Amount = 150,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Color) { Attributes = ["style.color"], To = TemplateValue.OfParameter(TemplateValueKind.Color), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Color) { Attributes = ["fillcolor"], To = TemplateValue.OfParameter(TemplateValueKind.Color), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.type"], To = TemplateValue.OfText("solid"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Animate) { Attributes = ["style.fontSize"], To = TemplateValue.OfParameter(TemplateValueKind.Amount), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 30, "lighten", "Lighten", [], [AnimationPreset.Lighten], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/lighten", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/lighten", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Color) { Attributes = ["style.color"], ByColor = new(Angle.FromDegrees(0), Ratio.FromPercent(12.549), Ratio.FromPercent(25.098)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Color) { Attributes = ["fillcolor"], ByColor = new(Angle.FromDegrees(0), Ratio.FromPercent(12.549), Ratio.FromPercent(25.098)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Color) { Attributes = ["stroke.color"], ByColor = new(Angle.FromDegrees(0), Ratio.FromPercent(12.549), Ratio.FromPercent(25.098)), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.type"], To = TemplateValue.OfText("solid"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 31, "styleEmphasis", "Style Emphasis", [], [AnimationPreset.StyleEmphasis], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/styleemphasis", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/styleemphasis", true),
                 ],
+                Template = new()
+                {
+                    Fill = null,
+                    Color = ThemeColorName.Accent2,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.color"], To = TemplateValue.OfParameter(TemplateValueKind.Color), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.fontStyle"], To = TemplateValue.OfText("italic"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold, OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.fontWeight"], To = TemplateValue.OfText("bold"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["style.textDecorationUnderline"], To = TemplateValue.OfText("true"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 32, "teeter", "Teeter", [], [AnimationPreset.Teeter], 0, TimeValue.FromMilliseconds(1000), new("", Application, date, Author))
             {
@@ -2348,15 +2565,41 @@ public static partial class EffectPresets
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/verticalgrow", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/verticalgrow", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Remove,
+                    Color = ThemeColorName.Accent2,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Color) { Attributes = ["style.color"], To = TemplateValue.OfParameter(TemplateValueKind.Color), Accelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold, AutoReverse = true, TimeFilter = "0, 0; .33333, 1; 1, 1", OverridesChildStyle = true },
+                        new(TemplateBehaviorKind.Color) { Attributes = ["fillcolor"], To = TemplateValue.OfParameter(TemplateValueKind.Color), Accelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold, AutoReverse = true, TimeFilter = "0, 0; .33333, 1; 1, 1" },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.type"], To = TemplateValue.OfText("solid"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Set) { Attributes = ["fill.on"], To = TemplateValue.OfText("true"), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Scale) { FromScale = (100, 100), ToScale = (100, 140), Accelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold, AutoReverse = true, TimeFilter = "0, 0; .33333, 1; 1, 1" },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 34, "wave", "Wave", [], [AnimationPreset.Wave], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-emphasis/wave", false),
+                    new(0, AnimationVariant.None, "animations-emphasis/wave", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Iteration = new(IterationUnit.Letter, false, Ratio.FromPercent(10)),
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfText("M 0.0 0.0 L 0.0 -0.07213"), Accelerate = 50, Decelerate = 50, Duration = TemplateValue.OfDuration(0.5), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold, AutoReverse = true },
+                        new(TemplateBehaviorKind.Rotation) { Attributes = ["r"], By = TemplateValue.OfNumber(25), Duration = TemplateValue.OfDuration(0.25), Delay = TemplateValue.OfNumber(0), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Rotation) { Attributes = ["r"], By = TemplateValue.OfNumber(-25), Duration = TemplateValue.OfDuration(0.25), Delay = TemplateValue.OfDuration(0.25), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Rotation) { Attributes = ["r"], By = TemplateValue.OfNumber(-25), Duration = TemplateValue.OfDuration(0.25), Delay = TemplateValue.OfDuration(0.5), Fill = TimeNodeFill.Hold },
+                        new(TemplateBehaviorKind.Rotation) { Attributes = ["r"], By = TemplateValue.OfNumber(25), Duration = TemplateValue.OfDuration(0.25), Delay = TemplateValue.OfDuration(0.75), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.Emphasis, 35, "blink", "Blink", [], [AnimationPreset.Blink], 0, null, new("[MS-PPT] TimeEffectID", Application, date, Author))
             {
@@ -2430,236 +2673,599 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.MotionRoute, 2, "motionRightTriangle", "Right Triangle", [], [AnimationPreset.MotionRightTriangle], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 2, "motionRightTriangle", "Right Triangle", [], [AnimationPreset.MotionRightTriangle], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionRightTriangle", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0 -0.147 L 0.25 0 L 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 3, "motionDiamond", "Diamond", [], [AnimationPreset.MotionDiamond], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 3, "motionDiamond", "Diamond", [], [AnimationPreset.MotionDiamond], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionDiamond", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0.125 -0.084 L 0.25 0 L 0.125 0.084 L 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 4, "motionHexagon", "Hexagon", [], [AnimationPreset.MotionHexagon], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 4, "motionHexagon", "Hexagon", [], [AnimationPreset.MotionHexagon], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionHexagon", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0.125 0 L 0.188 0.109 L 0.125 0.217 L 0 0.217 L -0.063 0.109 L 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 5, "motion5PointStar", "5 Point Star", [], [AnimationPreset.Motion5PointStar], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 5, "motion5PointStar", "5 Point Star", [], [AnimationPreset.Motion5PointStar], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motion5PointStar", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0.029 0.091 L 0.125 0.091 L 0.048 0.147 L 0.077 0.238 L 0 0.182 L -0.077 0.238 L -0.048 0.147 L -0.125 0.091 L -0.029 0.091 L 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 6, "motionCrescentMoon", "Crescent Moon", [], [AnimationPreset.MotionCrescentMoon], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 6, "motionCrescentMoon", "Crescent Moon", [], [AnimationPreset.MotionCrescentMoon], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionCrescentMoon", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C -0.014 -0.005 -0.029 -0.009 -0.044 -0.009 C -0.114 -0.009 -0.169 0.048 -0.169 0.117 C -0.169 0.185 -0.114 0.241 -0.044 0.241 C -0.029 0.241 -0.014 0.238 0 0.233 C -0.047 0.215 -0.08 0.17 -0.08 0.117 C -0.08 0.063 -0.047 0.018 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 7, "motionSquare", "Square", [], [AnimationPreset.MotionSquare], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 7, "motionSquare", "Square", [], [AnimationPreset.MotionSquare], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionSquare", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0.25 0 L 0.25 0.25 L 0 0.25 L 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 8, "motionTrapezoid", "Trapezoid", [], [AnimationPreset.MotionTrapezoid], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 8, "motionTrapezoid", "Trapezoid", [], [AnimationPreset.MotionTrapezoid], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionTrapezoid", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0.167 0 L 0.21 0.167 L -0.04 0.167 L 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 9, "motionHeart", "Heart", [], [AnimationPreset.MotionHeart], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 9, "motionHeart", "Heart", [], [AnimationPreset.MotionHeart], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionHeart", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.012 -0.018 0.033 -0.044 0.058 -0.044 C 0.095 -0.044 0.125 -0.017 0.125 0.017 C 0.125 0.028 0.122 0.038 0.116 0.047 C 0.117 0.047 0 0.182 0 0.183 C 0 0.182 -0.117 0.047 -0.116 0.047 C -0.122 0.038 -0.125 0.028 -0.125 0.017 C -0.125 -0.017 -0.095 -0.044 -0.057 -0.044 C -0.033 -0.044 -0.012 -0.018 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 10, "motionOctagon", "Octagon", [], [AnimationPreset.MotionOctagon], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 10, "motionOctagon", "Octagon", [], [AnimationPreset.MotionOctagon], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionOctagon", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0.073 -0.073 L 0.177 -0.073 L 0.25 0 L 0.25 0.104 L 0.177 0.177 L 0.073 0.177 L 0 0.104 L 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 11, "motion6PointStar", "6 Point Star", [], [AnimationPreset.Motion6PointStar], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 11, "motion6PointStar", "6 Point Star", [], [AnimationPreset.Motion6PointStar], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motion6PointStar", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0.036 0.062 L 0.108 0.062 L 0.072 0.125 L 0.108 0.187 L 0.036 0.187 L 0 0.25 L -0.036 0.187 L -0.108 0.187 L -0.072 0.125 L -0.108 0.062 L -0.036 0.062 L 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 12, "motionFootball", "Football", [], [AnimationPreset.MotionFootball], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 12, "motionFootball", "Football", [], [AnimationPreset.MotionFootball], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionFootball", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.03 -0.038 0.075 -0.062 0.125 -0.062 C 0.175 -0.062 0.22 -0.038 0.25 0 C 0.22 0.038 0.175 0.062 0.125 0.062 C 0.075 0.062 0.03 0.038 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 13, "motionEqualTriangle", "Equal Triangle", [], [AnimationPreset.MotionEqualTriangle], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 13, "motionEqualTriangle", "Equal Triangle", [], [AnimationPreset.MotionEqualTriangle], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionEqualTriangle", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0.125 0.216 L -0.125 0.216 L 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 14, "motionParallelogram", "Parallelogram", [], [AnimationPreset.MotionParallelogram], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 14, "motionParallelogram", "Parallelogram", [], [AnimationPreset.MotionParallelogram], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionParallelogram", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0.178 0 L 0.25 0.121 L 0.072 0.121 L 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 15, "motionPentagon", "Pentagon", [], [AnimationPreset.MotionPentagon], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 15, "motionPentagon", "Pentagon", [], [AnimationPreset.MotionPentagon], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionPentagon", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0.125 0.091 L 0.077 0.238 L -0.077 0.238 L -0.125 0.091 L 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 16, "motion4PointStar", "4 Point Star", [], [AnimationPreset.Motion4PointStar], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 16, "motion4PointStar", "4 Point Star", [], [AnimationPreset.Motion4PointStar], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motion4PointStar", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0.091 -0.034 L 0.125 -0.125 L 0.158 -0.034 L 0.249 0 L 0.158 0.034 L 0.125 0.125 L 0.091 0.034 L 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 17, "motion8PointStar", "8 Point Star", [], [AnimationPreset.Motion8PointStar], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 17, "motion8PointStar", "8 Point Star", [], [AnimationPreset.Motion8PointStar], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motion8PointStar", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0.052 0 L 0.089 -0.037 L 0.125 0 L 0.177 0 L 0.177 0.052 L 0.213 0.089 L 0.177 0.125 L 0.177 0.177 L 0.125 0.177 L 0.089 0.213 L 0.052 0.177 L 0 0.177 L 0 0.125 L -0.037 0.089 L 0 0.052 L 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 18, "motionTeardrop", "Teardrop", [], [AnimationPreset.MotionTeardrop], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 18, "motionTeardrop", "Teardrop", [], [AnimationPreset.MotionTeardrop], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionTeardrop", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.001 0.034 0.011 0.065 0.028 0.085 C 0.028 0.086 0.055 0.113 0.055 0.112 C 0.07 0.127 0.079 0.148 0.079 0.17 C 0.079 0.214 0.044 0.249 0 0.25 C -0.044 0.249 -0.079 0.214 -0.079 0.17 C -0.079 0.148 -0.07 0.127 -0.055 0.112 C -0.055 0.113 -0.028 0.086 -0.028 0.085 C -0.011 0.065 -0.001 0.034 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 19, "motionPointyStar", "Pointy Star", [], [AnimationPreset.MotionPointyStar], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 19, "motionPointyStar", "Pointy Star", [], [AnimationPreset.MotionPointyStar], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionPointyStar", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.069 0 0.124 -0.056 0.124 -0.125 C 0.124 -0.056 0.179 -0.001 0.248 -0.001 C 0.179 -0.001 0.125 0.056 0.125 0.125 C 0.125 0.056 0.069 0 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 20, "motionCurvedSquare", "Curved Square", [], [AnimationPreset.MotionCurvedSquare], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 20, "motionCurvedSquare", "Curved Square", [], [AnimationPreset.MotionCurvedSquare], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionCurvedSquare", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0 -0.032 0.026 -0.058 0.058 -0.058 L 0.192 -0.058 C 0.224 -0.058 0.25 -0.032 0.25 0 L 0.25 0.132 C 0.25 0.164 0.224 0.191 0.192 0.191 L 0.058 0.191 C 0.026 0.191 0 0.164 0 0.132 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 21, "motionCurvedX", "Curved X", [], [AnimationPreset.MotionCurvedX], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 21, "motionCurvedX", "Curved X", [], [AnimationPreset.MotionCurvedX], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionCurvedX", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.006 0.006 0.011 0.011 0.015 0.017 C 0.02 0.011 0.024 0.006 0.03 0 C 0.065 -0.035 0.107 -0.05 0.124 -0.034 C 0.14 -0.017 0.125 0.025 0.09 0.06 C 0.084 0.065 0.079 0.07 0.073 0.075 C 0.079 0.079 0.084 0.084 0.09 0.09 C 0.125 0.125 0.14 0.167 0.124 0.183 C 0.107 0.2 0.065 0.185 0.03 0.15 C 0.024 0.144 0.02 0.139 0.015 0.133 C 0.011 0.139 0.006 0.144 0 0.15 C -0.035 0.185 -0.077 0.2 -0.094 0.183 C -0.11 0.167 -0.095 0.125 -0.06 0.09 C -0.054 0.084 -0.049 0.079 -0.043 0.075 C -0.049 0.07 -0.054 0.065 -0.06 0.06 C -0.095 0.025 -0.11 -0.017 -0.094 -0.034 C -0.077 -0.05 -0.035 -0.035 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 22, "motionVerticalFigure8", "Vertical Figure 8", [], [AnimationPreset.MotionVerticalFigure8], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 22, "motionVerticalFigure8", "Vertical Figure 8", [], [AnimationPreset.MotionVerticalFigure8], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionVerticalFigure8", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.033 0 0.06 0.027 0.06 0.06 C 0.06 0.099 0.03 0.113 0.012 0.119 L -0.012 0.125 C -0.03 0.131 -0.06 0.146 -0.06 0.19 C -0.06 0.218 -0.033 0.25 0 0.25 C 0.033 0.25 0.06 0.218 0.06 0.19 C 0.06 0.146 0.03 0.131 0.012 0.125 L -0.012 0.119 C -0.03 0.113 -0.06 0.099 -0.06 0.06 C -0.06 0.027 -0.033 0 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 23, "motionCurvyStar", "Curvy Star", [], [AnimationPreset.MotionCurvyStar], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 23, "motionCurvyStar", "Curvy Star", [], [AnimationPreset.MotionCurvyStar], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionCurvyStar", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.072 0.058 0.1 0.152 0.077 0.238 C -0.015 0.233 -0.093 0.173 -0.125 0.091 C -0.047 0.04 0.051 0.043 0.125 0.091 C 0.092 0.178 0.011 0.233 -0.077 0.238 C -0.101 0.148 -0.068 0.056 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 24, "motionLoopdeLoop", "Loopde Loop", [], [AnimationPreset.MotionLoopdeLoop], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 24, "motionLoopdeLoop", "Loopde Loop", [], [AnimationPreset.MotionLoopdeLoop], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionLoopdeLoop", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.023 0.001 0.042 0.009 0.052 0.021 L 0.075 0.049 C 0.08 0.055 0.088 0.058 0.098 0.058 C 0.112 0.058 0.124 0.05 0.125 0.038 C 0.124 0.028 0.112 0.019 0.098 0.019 C 0.088 0.019 0.08 0.023 0.075 0.028 L 0.052 0.056 C 0.042 0.068 0.023 0.076 0 0.077 C -0.023 0.076 -0.042 0.068 -0.052 0.056 L -0.075 0.028 C -0.08 0.023 -0.088 0.019 -0.098 0.019 C -0.112 0.019 -0.124 0.028 -0.125 0.038 C -0.124 0.05 -0.112 0.058 -0.098 0.058 C -0.088 0.058 -0.08 0.055 -0.075 0.049 L -0.052 0.021 C -0.042 0.009 -0.023 0.001 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 25, "motionBuzzsaw", "Buzzsaw", [], [AnimationPreset.MotionBuzzsaw], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 25, "motionBuzzsaw", "Buzzsaw", [], [AnimationPreset.MotionBuzzsaw], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionBuzzsaw", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C -0.022 -0.017 -0.033 -0.046 -0.027 -0.075 C -0.024 -0.085 -0.02 -0.095 -0.014 -0.103 C -0.01 -0.08 0.004 -0.059 0.025 -0.046 C 0.025 -0.074 0.041 -0.101 0.068 -0.113 C 0.077 -0.118 0.087 -0.12 0.097 -0.121 C 0.082 -0.104 0.074 -0.08 0.077 -0.055 C 0.099 -0.073 0.13 -0.077 0.157 -0.064 C 0.166 -0.06 0.175 -0.053 0.181 -0.046 C 0.158 -0.048 0.134 -0.039 0.117 -0.021 C 0.144 -0.015 0.167 0.006 0.174 0.035 C 0.176 0.045 0.176 0.055 0.174 0.065 C 0.161 0.046 0.139 0.033 0.115 0.031 C 0.127 0.056 0.124 0.087 0.106 0.11 C 0.099 0.118 0.091 0.125 0.082 0.129 C 0.089 0.107 0.085 0.082 0.072 0.062 C 0.06 0.087 0.034 0.104 0.004 0.104 C -0.007 0.104 -0.017 0.102 -0.026 0.098 C -0.004 0.09 0.013 0.071 0.021 0.048 C -0.007 0.054 -0.036 0.045 -0.055 0.022 C -0.062 0.013 -0.066 0.004 -0.069 -0.006 C -0.049 0.007 -0.023 0.009 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 26, "motionHorizontalFigure8", "Horizontal Figure 8", [], [AnimationPreset.MotionHorizontalFigure8], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 26, "motionHorizontalFigure8", "Horizontal Figure 8", [], [AnimationPreset.MotionHorizontalFigure8], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionHorizontalFigure8", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0 0.033 0.027 0.06 0.06 0.06 C 0.099 0.06 0.113 0.03 0.119 0.012 L 0.125 -0.012 C 0.131 -0.03 0.146 -0.06 0.19 -0.06 C 0.218 -0.06 0.25 -0.033 0.25 0 C 0.25 0.033 0.218 0.06 0.19 0.06 C 0.146 0.06 0.131 0.03 0.125 0.012 L 0.119 -0.012 C 0.113 -0.03 0.099 -0.06 0.06 -0.06 C 0.027 -0.06 0 -0.033 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 27, "motionPeanut", "Peanut", [], [AnimationPreset.MotionPeanut], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 27, "motionPeanut", "Peanut", [], [AnimationPreset.MotionPeanut], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionPeanut", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.038 0 0.069 0.031 0.069 0.069 C 0.069 0.094 0.056 0.116 0.037 0.129 C 0.037 0.129 0.036 0.129 0.036 0.129 C 0.029 0.134 0.025 0.142 0.025 0.151 C 0.025 0.159 0.029 0.166 0.034 0.171 C 0.042 0.179 0.047 0.191 0.047 0.203 C 0.047 0.229 0.026 0.25 0 0.25 C -0.026 0.25 -0.047 0.229 -0.047 0.203 C -0.047 0.191 -0.042 0.179 -0.034 0.171 C -0.029 0.166 -0.026 0.159 -0.026 0.151 C -0.026 0.142 -0.03 0.134 -0.036 0.129 C -0.036 0.129 -0.037 0.129 -0.037 0.129 C -0.057 0.116 -0.07 0.094 -0.07 0.069 C -0.07 0.031 -0.039 0 0 0 C 0 0 0 0 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 28, "motionFigure8Four", "Figure 8 Four", [], [AnimationPreset.MotionFigure8Four], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 28, "motionFigure8Four", "Figure 8 Four", [], [AnimationPreset.MotionFigure8Four], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionFigure8Four", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.017 0 0.031 0.014 0.031 0.031 C 0.031 0.049 0.017 0.063 0 0.063 C -0.017 0.063 -0.031 0.077 -0.031 0.094 C -0.031 0.111 -0.017 0.125 0 0.125 C 0.017 0.125 0.031 0.139 0.031 0.156 C 0.031 0.173 0.017 0.187 0 0.187 C -0.017 0.187 -0.031 0.201 -0.031 0.219 C -0.031 0.236 -0.017 0.25 0 0.25 C 0.017 0.25 0.031 0.236 0.031 0.219 C 0.031 0.201 0.017 0.187 0 0.187 C -0.017 0.187 -0.031 0.173 -0.031 0.156 C -0.031 0.139 -0.017 0.125 0 0.125 C 0.017 0.125 0.031 0.111 0.031 0.094 C 0.031 0.077 0.017 0.063 0 0.063 C -0.017 0.063 -0.031 0.049 -0.031 0.031 C -0.031 0.014 -0.017 0 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 29, "motionNeutron", "Neutron", [], [AnimationPreset.MotionNeutron], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 29, "motionNeutron", "Neutron", [], [AnimationPreset.MotionNeutron], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionNeutron", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.007 -0.01 0.014 -0.021 0.021 -0.035 C 0.04 -0.075 0.045 -0.114 0.031 -0.12 C 0.017 -0.127 -0.01 -0.099 -0.029 -0.059 C -0.039 -0.038 -0.045 -0.018 -0.047 -0.003 C -0.05 0.009 -0.051 0.021 -0.051 0.035 C -0.051 0.08 -0.038 0.117 -0.023 0.117 C -0.008 0.117 0.005 0.08 0.005 0.035 C 0.005 0.014 0.002 -0.006 -0.003 -0.02 C -0.005 -0.032 -0.01 -0.045 -0.016 -0.058 C -0.036 -0.099 -0.063 -0.127 -0.077 -0.12 C -0.091 -0.113 -0.086 -0.075 -0.066 -0.034 C -0.058 -0.015 -0.047 0.001 -0.036 0.012 C -0.028 0.022 -0.019 0.031 -0.007 0.04 C 0.029 0.069 0.065 0.082 0.075 0.07 C 0.084 0.058 0.064 0.025 0.028 -0.003 C 0.013 -0.015 -0.003 -0.024 -0.016 -0.03 C -0.028 -0.036 -0.043 -0.041 -0.059 -0.044 C -0.103 -0.054 -0.141 -0.051 -0.144 -0.035 C -0.148 -0.02 -0.115 0 -0.071 0.01 C -0.051 0.014 -0.032 0.016 -0.017 0.015 C -0.004 0.015 0.01 0.013 0.025 0.01 C 0.069 0 0.102 -0.021 0.098 -0.036 C 0.095 -0.051 0.057 -0.055 0.013 -0.045 C -0.008 -0.04 -0.027 -0.033 -0.04 -0.025 C -0.051 -0.019 -0.062 -0.012 -0.074 -0.003 C -0.109 0.026 -0.13 0.058 -0.12 0.07 C -0.111 0.082 -0.074 0.069 -0.039 0.041 C -0.022 0.027 -0.008 0.013 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 30, "motionSwoosh", "Swoosh", [], [AnimationPreset.MotionSwoosh], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 30, "motionSwoosh", "Swoosh", [], [AnimationPreset.MotionSwoosh], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionSwoosh", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0 0 0.017 -0.065 0.017 -0.065 C 0.034 -0.118 0.061 -0.139 0.1 -0.139 C 0.12 -0.139 0.138 -0.131 0.152 -0.118 C 0.162 -0.109 0.174 -0.104 0.187 -0.104 C 0.212 -0.104 0.233 -0.122 0.241 -0.148 C 0.241 -0.148 0.25 -0.179 0.25 -0.179 C 0.25 -0.179 0.232 -0.113 0.232 -0.113 C 0.215 -0.061 0.188 -0.04 0.15 -0.04 C 0.13 -0.04 0.111 -0.048 0.096 -0.062 C 0.087 -0.07 0.075 -0.075 0.063 -0.075 C 0.038 -0.075 0.017 -0.057 0.009 -0.031 C 0.009 -0.031 0 0 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 31, "motionBean", "Bean", [], [AnimationPreset.MotionBean], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 31, "motionBean", "Bean", [], [AnimationPreset.MotionBean], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionBean", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.002 -0.003 0.012 -0.034 0.037 -0.032 C 0.075 -0.029 0.09 -0.007 0.125 -0.029 C 0.147 -0.042 0.173 -0.075 0.192 -0.074 C 0.235 -0.073 0.244 -0.039 0.244 -0.008 C 0.245 0.036 0.189 0.073 0.121 0.077 C 0.052 0.08 -0.005 0.033 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 32, "motionPlus", "Plus", [], [AnimationPreset.MotionPlus], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 32, "motionPlus", "Plus", [], [AnimationPreset.MotionPlus], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionPlus", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C -0.118 -0.118 0.132 -0.118 0.011 0 C 0.132 -0.118 0.132 0.132 0.011 0.011 C 0.132 0.132 -0.118 0.132 0 0.011 C -0.118 0.132 -0.118 -0.118 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 33, "motionInvertedTriangle", "Inverted Triangle", [], [AnimationPreset.MotionInvertedTriangle], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 33, "motionInvertedTriangle", "Inverted Triangle", [], [AnimationPreset.MotionInvertedTriangle], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionInvertedTriangle", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.015 0.024 0.037 0.049 0.055 0.059 C 0.082 0.075 0.108 0.081 0.113 0.073 C 0.117 0.065 0.099 0.045 0.072 0.029 C 0.054 0.019 0.021 0.012 -0.008 0.011 C -0.036 0.012 -0.07 0.019 -0.088 0.029 C -0.115 0.045 -0.133 0.065 -0.128 0.073 C -0.123 0.081 -0.097 0.075 -0.071 0.059 C -0.053 0.049 -0.03 0.024 -0.016 0 C -0.001 -0.025 0.009 -0.058 0.009 -0.079 C 0.009 -0.111 0.002 -0.136 -0.008 -0.136 C -0.017 -0.136 -0.025 -0.111 -0.025 -0.079 C -0.025 -0.058 -0.014 -0.025 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 34, "motionInvertedSquare", "Inverted Square", [], [AnimationPreset.MotionInvertedSquare], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 34, "motionInvertedSquare", "Inverted Square", [], [AnimationPreset.MotionInvertedSquare], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionInvertedSquare", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.004 -0.004 0.01 -0.006 0.015 -0.006 C 0.022 -0.006 0.029 -0.003 0.033 0.002 C 0.05 0.022 0.063 0.066 0.063 0.118 C 0.063 0.118 0.063 0.119 0.063 0.119 C 0.063 0.119 0.063 0.12 0.063 0.12 C 0.063 0.172 0.05 0.217 0.033 0.237 C 0.029 0.241 0.022 0.244 0.015 0.244 C 0.01 0.244 0.004 0.242 0 0.238 C -0.004 0.234 -0.006 0.229 -0.006 0.223 C -0.006 0.216 -0.003 0.21 0.002 0.206 C 0.022 0.188 0.066 0.175 0.118 0.175 C 0.118 0.175 0.119 0.175 0.119 0.175 C 0.119 0.175 0.12 0.175 0.12 0.175 C 0.172 0.175 0.217 0.188 0.237 0.206 C 0.241 0.21 0.244 0.216 0.244 0.223 C 0.244 0.229 0.242 0.234 0.238 0.238 C 0.234 0.242 0.229 0.244 0.223 0.244 C 0.216 0.244 0.21 0.241 0.206 0.237 C 0.188 0.217 0.175 0.172 0.175 0.12 C 0.175 0.12 0.175 0.119 0.175 0.119 C 0.175 0.119 0.175 0.118 0.175 0.118 C 0.175 0.066 0.188 0.022 0.206 0.001 C 0.21 -0.003 0.216 -0.006 0.223 -0.006 C 0.229 -0.006 0.234 -0.004 0.238 0 C 0.242 0.004 0.244 0.01 0.244 0.015 C 0.244 0.022 0.241 0.028 0.237 0.033 C 0.217 0.05 0.172 0.063 0.12 0.063 C 0.12 0.063 0.12 0.063 0.119 0.063 C 0.119 0.063 0.118 0.063 0.118 0.063 C 0.066 0.063 0.022 0.05 0.002 0.033 C -0.003 0.028 -0.006 0.022 -0.006 0.015 C -0.006 0.01 -0.004 0.004 0 0 Z",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.MotionRoute, 35, "motionLeft", "Left", [], [AnimationPreset.MotionLeft], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
@@ -2715,33 +3321,77 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.MotionRoute, 38, "motionZigzag", "Zigzag", [], [AnimationPreset.MotionZigzag], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 38, "motionZigzag", "Zigzag", [], [AnimationPreset.MotionZigzag], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionZigzag", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0.016 0.099 L 0.031 0 L 0.047 0.099 L 0.063 0 L 0.078 0.099 L 0.094 0 L 0.109 0.099 L 0.125 0 L 0.141 0.099 L 0.156 0 L 0.172 0.099 L 0.187 0 L 0.203 0.099 L 0.219 0 L 0.234 0.099 L 0.25 0 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 39, "motionSCurve2", "SCurve 2", [], [AnimationPreset.MotionSCurve2], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 39, "motionSCurve2", "SCurve 2", [], [AnimationPreset.MotionSCurve2], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionSCurve2", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0 0.035 0.028 0.062 0.062 0.062 C 0.097 0.062 0.125 0.035 0.125 0 C 0.125 -0.035 0.153 -0.062 0.188 -0.062 C 0.222 -0.062 0.25 -0.035 0.25 0 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 40, "motionSineWave", "Sine Wave", [], [AnimationPreset.MotionSineWave], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 40, "motionSineWave", "Sine Wave", [], [AnimationPreset.MotionSineWave], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionSineWave", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.003 -0.019 0.007 -0.037 0.015 -0.037 C 0.024 -0.037 0.027 -0.019 0.03 0 C 0.034 0.021 0.037 0.042 0.047 0.042 C 0.056 0.042 0.059 0.021 0.063 0 C 0.065 -0.019 0.069 -0.037 0.078 -0.037 C 0.086 -0.037 0.09 -0.019 0.093 0 C 0.096 0.021 0.1 0.042 0.109 0.042 C 0.118 0.042 0.125 0 0.125 0 C 0.128 -0.019 0.131 -0.037 0.14 -0.037 C 0.149 -0.037 0.152 -0.019 0.155 0 C 0.159 0.021 0.162 0.042 0.172 0.042 C 0.181 0.042 0.184 0.021 0.187 0 C 0.191 -0.019 0.194 -0.037 0.203 -0.037 C 0.211 -0.037 0.215 -0.019 0.218 0 C 0.221 0.021 0.225 0.042 0.234 0.042 C 0.243 0.042 0.246 0.021 0.25 0 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 41, "motionBounceLeft", "Bounce Left", [], [AnimationPreset.MotionBounceLeft], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 41, "motionBounceLeft", "Bounce Left", [], [AnimationPreset.MotionBounceLeft], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionBounceLeft", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 c -0.004 -0.008 -0.018 -0.016 -0.023 -0.016 c -0.031 0 -0.063 0.125 -0.063 0.25 c 0 -0.063 -0.016 -0.125 -0.031 -0.125 c -0.016 0 -0.031 0.063 -0.031 0.125 c 0 -0.031 -0.008 -0.063 -0.016 -0.063 c -0.008 0 -0.016 0.031 -0.016 0.063 c 0 -0.016 -0.004 -0.031 -0.008 -0.031 c -0.004 0 -0.008 0.016 -0.008 0.031 c 0 -0.008 -0.002 -0.016 -0.004 -0.016 c -0.001 0 -0.004 0.008 -0.004 0.016 c 0 -0.004 -0.001 -0.008 -0.002 -0.008 c 0 -0.001 -0.002 0.004 -0.002 0.008 c 0 -0.002 0 -0.004 -0.001 -0.004 c 0 0.001 -0.001 0.002 -0.001 0.004 c 0 -0.001 0 -0.002 0 -0.003 c -0.001 0 -0.001 0.001 -0.001 0.002 c -0.001 0 -0.001 -0.001 -0.001 -0.002 c -0.001 0 -0.001 0.001 -0.001 0.002 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.MotionRoute, 42, "motionDown", "Down", [], [AnimationPreset.MotionDown], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
@@ -2797,40 +3447,95 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.MotionRoute, 45, "motionHeartbeat", "Heartbeat", [], [AnimationPreset.MotionHeartbeat], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 45, "motionHeartbeat", "Heartbeat", [], [AnimationPreset.MotionHeartbeat], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionHeartbeat", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0.017 0 C 0.025 0 0.034 -0.014 0.042 -0.016 C 0.048 -0.016 0.059 -0.003 0.064 -0.003 C 0.071 -0.003 0.078 -0.007 0.091 -0.007 L 0.1 -0.162 L 0.11 0.025 L 0.122 0 L 0.132 -0.007 L 0.156 -0.001 C 0.167 -0.004 0.176 -0.017 0.187 -0.022 C 0.191 -0.023 0.2 -0.024 0.206 -0.022 C 0.212 -0.02 0.217 -0.006 0.219 -0.005 C 0.222 -0.001 0.229 -0.005 0.233 -0.003 L 0.239 0 L 0.25 0 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 46, "motionSpiralRight", "Spiral Right", [], [AnimationPreset.MotionSpiralRight], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 46, "motionSpiralRight", "Spiral Right", [], [AnimationPreset.MotionSpiralRight], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionSpiralRight", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C -0.004 -0.067 0.046 -0.125 0.113 -0.129 C 0.177 -0.134 0.237 -0.089 0.241 -0.024 C 0.246 0.036 0.204 0.092 0.144 0.096 C 0.089 0.099 0.037 0.062 0.033 0.006 C 0.029 -0.045 0.064 -0.093 0.115 -0.097 C 0.162 -0.1 0.206 -0.069 0.209 -0.022 C 0.212 0.02 0.184 0.061 0.142 0.063 C 0.104 0.066 0.068 0.042 0.065 0.004 C 0.063 -0.03 0.084 -0.063 0.117 -0.065 C 0.146 -0.067 0.175 -0.049 0.177 -0.02 C 0.179 0.005 0.164 0.029 0.14 0.031 C 0.12 0.033 0.099 0.022 0.098 0.002 C 0.096 -0.014 0.104 -0.031 0.119 -0.033 C 0.131 -0.033 0.143 -0.029 0.145 -0.018 C 0.146 -0.011 0.144 -0.004 0.138 -0.001 C 0.135 0 0.133 0 0.13 -0.001 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 47, "motionWave", "Wave", [], [AnimationPreset.MotionWave], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 47, "motionWave", "Wave", [], [AnimationPreset.MotionWave], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionWave", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.002 0.063 0.009 0.108 0.016 0.108 C 0.023 0.108 0.029 0.063 0.031 0 C 0.034 0.063 0.04 0.108 0.047 0.108 C 0.054 0.108 0.06 0.063 0.062 0 C 0.065 0.063 0.071 0.108 0.078 0.108 C 0.085 0.108 0.092 0.063 0.094 0 C 0.096 0.063 0.102 0.108 0.11 0.108 C 0.116 0.108 0.123 0.063 0.125 0 C 0.127 0.063 0.134 0.108 0.141 0.108 C 0.148 0.108 0.154 0.063 0.156 0 C 0.159 0.063 0.165 0.108 0.172 0.108 C 0.179 0.108 0.185 0.063 0.188 0 C 0.19 0.063 0.196 0.108 0.203 0.108 C 0.21 0.108 0.217 0.063 0.219 0 C 0.221 0.063 0.227 0.108 0.235 0.108 C 0.242 0.108 0.248 0.063 0.25 0 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 48, "motionCurvyLeft", "Curvy Left", [], [AnimationPreset.MotionCurvyLeft], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 48, "motionCurvyLeft", "Curvy Left", [], [AnimationPreset.MotionCurvyLeft], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionCurvyLeft", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.008 0.008 0.017 0.016 0.021 0.026 C 0.025 0.037 0.027 0.05 0.029 0.063 C 0.031 0.076 0.029 0.087 0.027 0.099 C 0.025 0.11 0.022 0.122 0.015 0.132 C 0.009 0.142 -0.001 0.15 -0.012 0.156 C -0.022 0.162 -0.034 0.166 -0.046 0.168 C -0.058 0.17 -0.07 0.17 -0.081 0.168 C -0.093 0.166 -0.104 0.161 -0.113 0.153 C -0.122 0.146 -0.13 0.137 -0.134 0.126 C -0.139 0.116 -0.141 0.102 -0.141 0.091 C -0.142 0.08 -0.141 0.067 -0.136 0.056 C -0.131 0.046 -0.122 0.038 -0.11 0.034 C -0.098 0.031 -0.086 0.035 -0.078 0.042 C -0.071 0.049 -0.066 0.06 -0.065 0.073 C -0.065 0.086 -0.066 0.098 -0.071 0.108 C -0.076 0.118 -0.075 0.12 -0.095 0.133 C -0.113 0.147 -0.131 0.143 -0.142 0.144 C -0.153 0.144 -0.162 0.14 -0.173 0.136 C -0.185 0.131 -0.195 0.122 -0.202 0.114 C -0.209 0.106 -0.212 0.096 -0.216 0.08 C -0.219 0.064 -0.219 0.056 -0.219 0.044 C -0.219 0.032 -0.219 0.02 -0.219 0.008 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 49, "motionDiagonalDownRight", "Diagonal Down Right", [], [AnimationPreset.MotionDiagonalDownRight], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 49, "motionDiagonalDownRight", "Diagonal Down Right", [], [AnimationPreset.MotionDiagonalDownRight], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionDiagonalDownRight", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0.25 0.25 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.MotionRoute, 50, "motionTurnDown", "Turn Down", [], [AnimationPreset.MotionTurnDown], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
@@ -2868,40 +3573,95 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.MotionRoute, 52, "motionFunnel", "Funnel", [], [AnimationPreset.MotionFunnel], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 52, "motionFunnel", "Funnel", [], [AnimationPreset.MotionFunnel], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionFunnel", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C -0.001 0.025 0.06 0.047 0.137 0.048 C 0.198 0.05 0.248 0.038 0.249 0.023 C 0.249 0.008 0.2 -0.006 0.138 -0.007 C 0.107 -0.007 0.079 -0.005 0.059 0 C 0.03 0.007 0.013 0.018 0.013 0.031 C 0.013 0.038 0.018 0.045 0.027 0.051 C 0.048 0.064 0.089 0.073 0.136 0.074 C 0.191 0.076 0.236 0.065 0.236 0.052 C 0.237 0.038 0.192 0.026 0.137 0.024 C 0.109 0.024 0.084 0.026 0.065 0.03 C 0.04 0.037 0.024 0.048 0.024 0.059 C 0.024 0.065 0.029 0.071 0.037 0.077 C 0.056 0.088 0.092 0.097 0.135 0.098 C 0.185 0.099 0.225 0.089 0.225 0.077 C 0.226 0.065 0.186 0.054 0.136 0.053 C 0.111 0.052 0.088 0.054 0.071 0.058 C 0.048 0.064 0.035 0.073 0.035 0.084 C 0.035 0.089 0.039 0.095 0.046 0.1 C 0.063 0.11 0.096 0.118 0.134 0.119 C 0.179 0.119 0.215 0.111 0.215 0.1 C 0.215 0.089 0.18 0.079 0.135 0.078 C 0.113 0.078 0.092 0.08 0.077 0.083 C 0.056 0.088 0.044 0.097 0.043 0.106 C 0.043 0.111 0.048 0.116 0.054 0.12 C 0.069 0.13 0.099 0.137 0.133 0.137 C 0.173 0.138 0.206 0.131 0.206 0.121 C 0.207 0.111 0.174 0.102 0.134 0.101 C 0.114 0.101 0.095 0.102 0.082 0.106 C 0.063 0.11 0.052 0.118 0.052 0.126 C 0.052 0.131 0.055 0.135 0.061 0.139 C 0.075 0.148 0.101 0.154 0.132 0.155 C 0.169 0.155 0.198 0.149 0.198 0.14 C 0.199 0.131 0.17 0.123 0.133 0.122 C 0.115 0.122 0.099 0.123 0.087 0.126 C 0.07 0.13 0.06 0.137 0.06 0.145 C 0.06 0.149 0.063 0.152 0.068 0.156 C 0.08 0.164 0.104 0.169 0.132 0.17 C 0.165 0.171 0.191 0.165 0.191 0.156 C 0.191 0.149 0.166 0.141 0.133 0.141 C 0.116 0.14 0.101 0.142 0.09 0.144 C 0.075 0.148 0.066 0.154 0.066 0.161 C 0.066 0.165 0.069 0.168 0.074 0.171 C 0.085 0.178 0.107 0.183 0.131 0.184 C 0.161 0.185 0.185 0.179 0.185 0.172 C 0.185 0.164 0.161 0.158 0.132 0.157 C 0.118 0.157 0.104 0.158 0.094 0.161 C 0.08 0.164 0.072 0.169 0.072 0.176 C 0.072 0.179 0.075 0.182 0.079 0.185 C 0.089 0.191 0.108 0.196 0.131 0.196 C 0.157 0.197 0.179 0.192 0.179 0.185 C 0.179 0.179 0.158 0.173 0.131 0.173 C 0.119 0.172 0.106 0.173 0.097 0.175 C 0.085 0.179 0.078 0.184 0.078 0.189 C 0.078 0.192 0.08 0.195 0.084 0.197 C 0.093 0.203 0.11 0.207 0.131 0.208 C 0.155 0.208 0.174 0.203 0.174 0.198 C 0.174 0.192 0.155 0.186 0.131 0.186 C 0.119 0.186 0.108 0.187 0.101 0.189 C 0.089 0.191 0.083 0.196 0.083 0.201 C 0.083 0.203 0.085 0.206 0.088 0.208 C 0.096 0.214 0.112 0.217 0.13 0.218 C 0.152 0.218 0.169 0.214 0.169 0.209 C 0.169 0.203 0.152 0.199 0.131 0.198 C 0.12 0.198 0.11 0.199 0.103 0.201 C 0.093 0.203 0.087 0.207 0.087 0.212 C 0.087 0.214 0.089 0.216 0.092 0.218 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 53, "motionSpring", "Spring", [], [AnimationPreset.MotionSpring], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 53, "motionSpring", "Spring", [], [AnimationPreset.MotionSpring], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionSpring", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C -0.066 0.006 -0.115 0.021 -0.115 0.033 C -0.115 0.044 -0.067 0.052 -0.003 0.052 C 0.061 0.052 0.115 0.044 0.115 0.033 C 0.115 0.021 0.059 0.018 -0.005 0.026 C -0.068 0.035 -0.115 0.05 -0.115 0.061 C -0.115 0.072 -0.066 0.081 -0.003 0.081 C 0.061 0.081 0.115 0.072 0.115 0.061 C 0.115 0.05 0.059 0.047 -0.004 0.055 C -0.068 0.063 -0.115 0.078 -0.115 0.089 C -0.115 0.101 -0.066 0.11 -0.002 0.11 C 0.061 0.11 0.115 0.101 0.115 0.089 C 0.115 0.079 0.059 0.076 -0.004 0.083 C -0.067 0.091 -0.115 0.107 -0.115 0.118 C -0.115 0.129 -0.065 0.138 -0.002 0.138 C 0.063 0.138 0.115 0.129 0.115 0.118 C 0.115 0.107 0.06 0.104 -0.003 0.112 C -0.066 0.12 -0.115 0.135 -0.115 0.146 C -0.115 0.158 -0.065 0.166 -0.001 0.166 C 0.063 0.166 0.115 0.157 0.115 0.146 C 0.115 0.135 0.06 0.132 -0.003 0.14 C -0.066 0.148 -0.115 0.164 -0.115 0.174 C -0.115 0.185 -0.064 0.194 -0.001 0.194 C 0.063 0.194 0.115 0.185 0.115 0.174 C 0.115 0.164 0.061 0.161 -0.003 0.168 C -0.066 0.176 -0.115 0.192 -0.115 0.203 C -0.115 0.213 -0.064 0.223 0 0.223 C 0.064 0.223 0.115 0.214 0.115 0.203 C 0.115 0.192 0.061 0.189 -0.002 0.197 C -0.065 0.205 -0.116 0.22 -0.115 0.231 C -0.114 0.242 -0.064 0.25 0 0.25 C 0.064 0.25 0.115 0.241 0.115 0.23 C 0.115 0.22 0.063 0.217 0 0.226 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 54, "motionBounceRight", "Bounce Right", [], [AnimationPreset.MotionBounceRight], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 54, "motionBounceRight", "Bounce Right", [], [AnimationPreset.MotionBounceRight], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionBounceRight", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 c 0.004 -0.008 0.018 -0.016 0.023 -0.016 c 0.031 0 0.063 0.125 0.063 0.25 c 0 -0.063 0.016 -0.125 0.031 -0.125 c 0.016 0 0.031 0.063 0.031 0.125 c 0 -0.031 0.008 -0.063 0.016 -0.063 c 0.008 0 0.016 0.031 0.016 0.063 c 0 -0.016 0.004 -0.031 0.008 -0.031 c 0.004 0 0.008 0.016 0.008 0.031 c 0 -0.008 0.002 -0.016 0.004 -0.016 c 0.001 0 0.004 0.008 0.004 0.016 c 0 -0.004 0.001 -0.008 0.002 -0.008 c 0 0.001 0.002 0.004 0.002 0.008 c 0 -0.002 0 -0.004 0.001 -0.004 c 0 0.001 0.001 0.002 0.001 0.004 c 0 -0.001 0 -0.002 0 -0.003 c 0.001 0 0.001 0.001 0.001 0.002 c 0.001 0 0.001 -0.001 0.001 -0.002 c 0.001 0 0.001 0.001 0.001 0.002 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 55, "motionSpiralLeft", "Spiral Left", [], [AnimationPreset.MotionSpiralLeft], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 55, "motionSpiralLeft", "Spiral Left", [], [AnimationPreset.MotionSpiralLeft], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionSpiralLeft", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.004 -0.067 -0.046 -0.125 -0.113 -0.129 C -0.177 -0.134 -0.237 -0.089 -0.241 -0.024 C -0.246 0.036 -0.204 0.092 -0.144 0.096 C -0.089 0.099 -0.037 0.062 -0.033 0.006 C -0.029 -0.045 -0.064 -0.093 -0.115 -0.097 C -0.162 -0.1 -0.206 -0.069 -0.209 -0.022 C -0.212 0.02 -0.184 0.061 -0.142 0.063 C -0.104 0.066 -0.068 0.042 -0.065 0.004 C -0.063 -0.03 -0.084 -0.063 -0.117 -0.065 C -0.146 -0.067 -0.175 -0.049 -0.177 -0.02 C -0.179 0.005 -0.164 0.029 -0.14 0.031 C -0.12 0.033 -0.099 0.022 -0.098 0.002 C -0.096 -0.014 -0.104 -0.031 -0.119 -0.033 C -0.131 -0.033 -0.143 -0.029 -0.145 -0.018 C -0.146 -0.011 -0.144 -0.004 -0.138 -0.001 C -0.135 0 -0.133 0 -0.13 -0.001 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 56, "motionDiagonalUpRight", "Diagonal Up Right", [], [AnimationPreset.MotionDiagonalUpRight], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 56, "motionDiagonalUpRight", "Diagonal Up Right", [], [AnimationPreset.MotionDiagonalUpRight], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionDiagonalUpRight", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 L 0.25 -0.25 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.MotionRoute, 57, "motionTurnUpRight", "Turn Up Right", [], [AnimationPreset.MotionTurnUpRight], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
@@ -2939,33 +3699,77 @@ public static partial class EffectPresets
                     ],
                 },
             },
-            new(EffectClass.MotionRoute, 59, "motionSCurve1", "SCurve 1", [], [AnimationPreset.MotionSCurve1], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 59, "motionSCurve1", "SCurve 1", [], [AnimationPreset.MotionSCurve1], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionSCurve1", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0 -0.035 0.028 -0.062 0.062 -0.062 C 0.097 -0.062 0.125 -0.035 0.125 0 C 0.125 0.035 0.153 0.062 0.188 0.062 C 0.222 0.062 0.25 0.035 0.25 0 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 60, "motionDecayingWave", "Decaying Wave", [], [AnimationPreset.MotionDecayingWave], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 60, "motionDecayingWave", "Decaying Wave", [], [AnimationPreset.MotionDecayingWave], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionDecayingWave", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C 0.002 0.053 0.007 0.127 0.025 0.126 C 0.051 0.126 0.053 -0.122 0.084 -0.123 C 0.112 -0.123 0.097 0.094 0.124 0.093 C 0.152 0.093 0.137 -0.064 0.167 -0.064 C 0.194 -0.064 0.179 0.042 0.203 0.042 C 0.226 0.042 0.214 -0.039 0.235 -0.039 C 0.247 -0.039 0.248 -0.017 0.249 0 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 61, "motionCurvyRight", "Curvy Right", [], [AnimationPreset.MotionCurvyRight], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 61, "motionCurvyRight", "Curvy Right", [], [AnimationPreset.MotionCurvyRight], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionCurvyRight", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 C -0.008 0.008 -0.017 0.016 -0.021 0.026 C -0.025 0.037 -0.027 0.05 -0.029 0.063 C -0.031 0.076 -0.029 0.087 -0.027 0.099 C -0.025 0.11 -0.022 0.122 -0.015 0.132 C -0.009 0.142 0.001 0.15 0.012 0.156 C 0.022 0.162 0.034 0.166 0.046 0.168 C 0.058 0.17 0.07 0.17 0.081 0.168 C 0.093 0.166 0.104 0.161 0.113 0.153 C 0.122 0.146 0.13 0.137 0.134 0.126 C 0.139 0.116 0.141 0.102 0.141 0.091 C 0.142 0.08 0.141 0.067 0.136 0.056 C 0.131 0.046 0.122 0.038 0.11 0.034 C 0.098 0.031 0.086 0.035 0.078 0.042 C 0.071 0.049 0.066 0.06 0.065 0.073 C 0.065 0.086 0.066 0.098 0.071 0.108 C 0.076 0.118 0.075 0.12 0.095 0.133 C 0.113 0.147 0.131 0.143 0.142 0.144 C 0.153 0.144 0.162 0.14 0.173 0.136 C 0.185 0.131 0.195 0.122 0.202 0.114 C 0.209 0.106 0.212 0.096 0.216 0.08 C 0.219 0.064 0.219 0.056 0.219 0.044 C 0.219 0.032 0.219 0.02 0.219 0.008 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MotionRoute, 62, "motionStairsDown", "Stairs Down", [], [AnimationPreset.MotionStairsDown], 0, TimeValue.FromMilliseconds(2000), new("animations-effects", Application, date, Author))
+            new(EffectClass.MotionRoute, 62, "motionStairsDown", "Stairs Down", [], [AnimationPreset.MotionStairsDown], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "animations-effects", false),
+                    new(0, AnimationVariant.None, "animations-paths-all/motionStairsDown", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Accelerate = 50,
+                    Decelerate = 50,
+                    Path = "M 0 0 l 0.036 0 l 0 0.036 l 0.036 0 l 0 0.036 l 0.036 0 l 0 0.036 l 0.036 0 l 0 0.036 l 0.036 0 l 0 0.036 l 0.036 0 l 0 0.036 l 0.036 0 l 0 0.036 E",
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Motion) { Attributes = ["ppt_x", "ppt_y"], Path = TemplateValue.OfParameter(TemplateValueKind.Path), Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
             new(EffectClass.MotionRoute, 63, "motionRight", "Right", [], [AnimationPreset.MotionRight], 0, TimeValue.FromMilliseconds(2000), new("", Application, date, Author))
             {
@@ -3020,26 +3824,53 @@ public static partial class EffectPresets
                     new(0, AnimationVariant.None, "[MS-PPT] TimeEffectID", false),
                 ],
             },
-            new(EffectClass.MediaCall, 1, "mediaPlay", "Media Play", [], [AnimationPreset.MediaPlay], 0, null, new("[MS-PPT] TimeEffectID", Application, date, Author))
+            new(EffectClass.MediaCall, 1, "mediaPlay", "Media Play", [], [AnimationPreset.MediaPlay], 0, TimeValue.FromMilliseconds(500), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "[MS-PPT] TimeEffectID", false),
+                    new(0, AnimationVariant.None, "animations-media-verbs/mediaPlay", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    HasGroup = false,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Command) { Command = CommandKind.Call, CommandText = "playFrom(0.0)", Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MediaCall, 2, "mediaPause", "Media Pause", [], [AnimationPreset.MediaPause], 0, null, new("[MS-PPT] TimeEffectID", Application, date, Author))
+            new(EffectClass.MediaCall, 2, "mediaPause", "Media Pause", [], [AnimationPreset.MediaPause], 0, TimeValue.FromMilliseconds(1), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "[MS-PPT] TimeEffectID", false),
+                    new(0, AnimationVariant.None, "animations-media-verbs/mediaPause", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    HasGroup = false,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Command) { Command = CommandKind.Call, CommandText = "togglePause", Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
-            new(EffectClass.MediaCall, 3, "mediaStop", "Media Stop", [], [AnimationPreset.MediaStop], 0, null, new("[MS-PPT] TimeEffectID", Application, date, Author))
+            new(EffectClass.MediaCall, 3, "mediaStop", "Media Stop", [], [AnimationPreset.MediaStop], 0, TimeValue.FromMilliseconds(1), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "[MS-PPT] TimeEffectID", false),
+                    new(0, AnimationVariant.None, "animations-media-verbs/mediaStop", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    HasGroup = false,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Command) { Command = CommandKind.Call, CommandText = "stop", Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
         ];
     }
@@ -3051,12 +3882,35 @@ public static partial class EffectPresets
         var date = new System.DateOnly(2026, 12, 22);
         return
         [
-            new(EffectClass.OleVerb, 0, "custom", "Custom", [], [AnimationPreset.Custom, AnimationPreset.ObjectShow, AnimationPreset.ObjectEdit, AnimationPreset.ObjectOpen], 0, null, new("[MS-PPT] TimeEffectID", Application, date, Author))
+            new(EffectClass.OleVerb, 0, "custom", "Edit Object", ["oleEdit", "oleShow"], [AnimationPreset.Custom, AnimationPreset.ObjectShow, AnimationPreset.ObjectEdit], 0, TimeValue.FromMilliseconds(1), new("", Application, date, Author))
             {
                 Subtypes =
                 [
-                    new(0, AnimationVariant.None, "[MS-PPT] TimeEffectID", false),
+                    new(0, AnimationVariant.None, "animations-media-verbs/verb-0", true),
                 ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Command) { Command = CommandKind.Verb, CommandText = "0", Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
+            },
+            new(EffectClass.OleVerb, 1, "oleObjectOpen", "Open Object", [], [AnimationPreset.ObjectOpen], 0, TimeValue.FromMilliseconds(1), new("", Application, date, Author))
+            {
+                Subtypes =
+                [
+                    new(0, AnimationVariant.None, "animations-media-verbs/verb-1", true),
+                ],
+                Template = new()
+                {
+                    Fill = TimeNodeFill.Hold,
+                    Behaviors =
+                    [
+                        new(TemplateBehaviorKind.Command) { Command = CommandKind.Verb, CommandText = "1", Duration = TemplateValue.OfDuration(), Fill = TimeNodeFill.Hold },
+                    ],
+                },
             },
         ];
     }
