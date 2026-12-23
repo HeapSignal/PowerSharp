@@ -369,3 +369,37 @@ static PowerSharp.Import.Pdf.PdfReadOptions.operator !=(PowerSharp.Import.Pdf.Pd
 static PowerSharp.Import.Pdf.PdfReadOptions.operator ==(PowerSharp.Import.Pdf.PdfReadOptions? left, PowerSharp.Import.Pdf.PdfReadOptions? right) -> bool
 static PowerSharp.Import.Pdf.PdfImportResult.operator !=(PowerSharp.Import.Pdf.PdfImportResult? left, PowerSharp.Import.Pdf.PdfImportResult? right) -> bool
 static PowerSharp.Import.Pdf.PdfImportResult.operator ==(PowerSharp.Import.Pdf.PdfImportResult? left, PowerSharp.Import.Pdf.PdfImportResult? right) -> bool
+PowerSharp.Import.Pdf.InvisibleTextPolicy
+PowerSharp.Import.Pdf.InvisibleTextPolicy.Drop = 0 -> PowerSharp.Import.Pdf.InvisibleTextPolicy
+PowerSharp.Import.Pdf.InvisibleTextPolicy.KeepTransparent = 1 -> PowerSharp.Import.Pdf.InvisibleTextPolicy
+PowerSharp.Import.Pdf.InvisibleTextPolicy.MakeVisible = 2 -> PowerSharp.Import.Pdf.InvisibleTextPolicy
+PowerSharp.Import.Pdf.PdfTextMode
+PowerSharp.Import.Pdf.PdfTextMode.Editable = 0 -> PowerSharp.Import.Pdf.PdfTextMode
+PowerSharp.Import.Pdf.PdfTextMode.Outlines = 1 -> PowerSharp.Import.Pdf.PdfTextMode
+PowerSharp.Import.Pdf.PdfTextMode.Hybrid = 2 -> PowerSharp.Import.Pdf.PdfTextMode
+PowerSharp.Import.Pdf.TextGrouping
+PowerSharp.Import.Pdf.TextGrouping.Lines = 0 -> PowerSharp.Import.Pdf.TextGrouping
+PowerSharp.Import.Pdf.TextGrouping.Paragraphs = 1 -> PowerSharp.Import.Pdf.TextGrouping
+PowerSharp.Import.Pdf.TextGrouping.Blocks = 2 -> PowerSharp.Import.Pdf.TextGrouping
+PowerSharp.Import.Pdf.PdfReadOptions.DetectBullets.get -> bool
+PowerSharp.Import.Pdf.PdfReadOptions.DetectBullets.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.DetectTables.get -> bool
+PowerSharp.Import.Pdf.PdfReadOptions.DetectTables.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.InvisibleText.get -> PowerSharp.Import.Pdf.InvisibleTextPolicy
+PowerSharp.Import.Pdf.PdfReadOptions.InvisibleText.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.TextGrouping.get -> PowerSharp.Import.Pdf.TextGrouping
+PowerSharp.Import.Pdf.PdfReadOptions.TextGrouping.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.TextMode.get -> PowerSharp.Import.Pdf.PdfTextMode
+PowerSharp.Import.Pdf.PdfReadOptions.TextMode.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.DetectUnruledTables.get -> bool
+PowerSharp.Import.Pdf.PdfReadOptions.DetectUnruledTables.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.GroupFormXObjects.get -> bool
+PowerSharp.Import.Pdf.PdfReadOptions.GroupFormXObjects.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.NotesToComments.get -> bool
+PowerSharp.Import.Pdf.PdfReadOptions.NotesToComments.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.OutlinesToSections.get -> bool
+PowerSharp.Import.Pdf.PdfReadOptions.OutlinesToSections.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.SemanticPlaceholders.get -> bool
+PowerSharp.Import.Pdf.PdfReadOptions.SemanticPlaceholders.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.UseStructureTree.get -> bool
+PowerSharp.Import.Pdf.PdfReadOptions.UseStructureTree.init -> void
