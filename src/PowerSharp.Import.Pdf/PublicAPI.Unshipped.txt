@@ -239,3 +239,133 @@ static PowerSharp.Import.Pdf.PdfPageInfo.operator !=(PowerSharp.Import.Pdf.PdfPa
 static PowerSharp.Import.Pdf.PdfPageInfo.operator ==(PowerSharp.Import.Pdf.PdfPageInfo? left, PowerSharp.Import.Pdf.PdfPageInfo? right) -> bool
 static PowerSharp.Import.Pdf.PdfSourceInfo.operator !=(PowerSharp.Import.Pdf.PdfSourceInfo? left, PowerSharp.Import.Pdf.PdfSourceInfo? right) -> bool
 static PowerSharp.Import.Pdf.PdfSourceInfo.operator ==(PowerSharp.Import.Pdf.PdfSourceInfo? left, PowerSharp.Import.Pdf.PdfSourceInfo? right) -> bool
+PowerSharp.Import.Pdf.PdfImportLimits.MaxPathStepsPerPage.get -> long
+PowerSharp.Import.Pdf.PdfImportLimits.MaxPathStepsPerPage.init -> void
+PowerSharp.Import.Pdf.PdfLimitKind.MaxPathStepsPerPage = 25 -> PowerSharp.Import.Pdf.PdfLimitKind
+override PowerSharp.Import.Pdf.PagePictureOptions.Equals(object? obj) -> bool
+override PowerSharp.Import.Pdf.PagePictureOptions.GetHashCode() -> int
+override PowerSharp.Import.Pdf.PagePictureOptions.ToString() -> string!
+override PowerSharp.Import.Pdf.PageSelection.Equals(object? obj) -> bool
+override PowerSharp.Import.Pdf.PageSelection.GetHashCode() -> int
+override PowerSharp.Import.Pdf.PageSelection.ToString() -> string!
+override PowerSharp.Import.Pdf.PdfReadOptions.Equals(object? obj) -> bool
+override PowerSharp.Import.Pdf.PdfReadOptions.GetHashCode() -> int
+override PowerSharp.Import.Pdf.PdfReadOptions.ToString() -> string!
+override PowerSharp.Import.Pdf.PdfImportResult.Equals(object? obj) -> bool
+override PowerSharp.Import.Pdf.PdfImportResult.GetHashCode() -> int
+override PowerSharp.Import.Pdf.PdfImportResult.ToString() -> string!
+PowerSharp.Import.Pdf.PageFit
+PowerSharp.Import.Pdf.PageFit.Contain = 0 -> PowerSharp.Import.Pdf.PageFit
+PowerSharp.Import.Pdf.PageFit.Cover = 1 -> PowerSharp.Import.Pdf.PageFit
+PowerSharp.Import.Pdf.PageFit.None = 3 -> PowerSharp.Import.Pdf.PageFit
+PowerSharp.Import.Pdf.PageFit.Stretch = 2 -> PowerSharp.Import.Pdf.PageFit
+PowerSharp.Import.Pdf.PagePictureFormat
+PowerSharp.Import.Pdf.PagePictureFormat.Jpeg = 1 -> PowerSharp.Import.Pdf.PagePictureFormat
+PowerSharp.Import.Pdf.PagePictureFormat.Png = 0 -> PowerSharp.Import.Pdf.PagePictureFormat
+PowerSharp.Import.Pdf.PagePictureOptions
+PowerSharp.Import.Pdf.PagePictureOptions.<Clone>$() -> PowerSharp.Import.Pdf.PagePictureOptions!
+PowerSharp.Import.Pdf.PagePictureOptions.Deconstruct(out int Dpi, out PowerSharp.Import.Pdf.PagePictureFormat Format, out int JpegQuality, out long MaxPixels) -> void
+PowerSharp.Import.Pdf.PagePictureOptions.Dpi.get -> int
+PowerSharp.Import.Pdf.PagePictureOptions.Dpi.init -> void
+PowerSharp.Import.Pdf.PagePictureOptions.Equals(PowerSharp.Import.Pdf.PagePictureOptions? other) -> bool
+PowerSharp.Import.Pdf.PagePictureOptions.Format.get -> PowerSharp.Import.Pdf.PagePictureFormat
+PowerSharp.Import.Pdf.PagePictureOptions.Format.init -> void
+PowerSharp.Import.Pdf.PagePictureOptions.JpegQuality.get -> int
+PowerSharp.Import.Pdf.PagePictureOptions.JpegQuality.init -> void
+PowerSharp.Import.Pdf.PagePictureOptions.MaxPixels.get -> long
+PowerSharp.Import.Pdf.PagePictureOptions.MaxPixels.init -> void
+PowerSharp.Import.Pdf.PagePictureOptions.PagePictureOptions(int Dpi = 150, PowerSharp.Import.Pdf.PagePictureFormat Format = PowerSharp.Import.Pdf.PagePictureFormat.Png, int JpegQuality = 85, long MaxPixels = 16000000) -> void
+PowerSharp.Import.Pdf.PagePictureOptions.Validate() -> void
+PowerSharp.Import.Pdf.PageSelection
+PowerSharp.Import.Pdf.PageSelection.Equals(PowerSharp.Import.Pdf.PageSelection? other) -> bool
+PowerSharp.Import.Pdf.PdfAnnotationPolicy
+PowerSharp.Import.Pdf.PdfAnnotationPolicy.AllAppearances = 3 -> PowerSharp.Import.Pdf.PdfAnnotationPolicy
+PowerSharp.Import.Pdf.PdfAnnotationPolicy.LinksAndPrintableAppearances = 2 -> PowerSharp.Import.Pdf.PdfAnnotationPolicy
+PowerSharp.Import.Pdf.PdfAnnotationPolicy.LinksOnly = 1 -> PowerSharp.Import.Pdf.PdfAnnotationPolicy
+PowerSharp.Import.Pdf.PdfAnnotationPolicy.None = 0 -> PowerSharp.Import.Pdf.PdfAnnotationPolicy
+PowerSharp.Import.Pdf.PdfImportMode
+PowerSharp.Import.Pdf.PdfImportMode.Auto = 3 -> PowerSharp.Import.Pdf.PdfImportMode
+PowerSharp.Import.Pdf.PdfImportMode.Editable = 0 -> PowerSharp.Import.Pdf.PdfImportMode
+PowerSharp.Import.Pdf.PdfImportMode.Picture = 1 -> PowerSharp.Import.Pdf.PdfImportMode
+PowerSharp.Import.Pdf.PdfImportMode.PictureWithText = 2 -> PowerSharp.Import.Pdf.PdfImportMode
+PowerSharp.Import.Pdf.PdfReadOptions
+PowerSharp.Import.Pdf.PdfReadOptions.<Clone>$() -> PowerSharp.Import.Pdf.PdfReadOptions!
+PowerSharp.Import.Pdf.PdfReadOptions.Annotations.get -> PowerSharp.Import.Pdf.PdfAnnotationPolicy
+PowerSharp.Import.Pdf.PdfReadOptions.Annotations.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.DetectBackground.get -> bool
+PowerSharp.Import.Pdf.PdfReadOptions.DetectBackground.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.Import.Pdf.PdfReadOptions.Diagnostics.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.Equals(PowerSharp.Import.Pdf.PdfReadOptions? other) -> bool
+PowerSharp.Import.Pdf.PdfReadOptions.Fit.get -> PowerSharp.Import.Pdf.PageFit
+PowerSharp.Import.Pdf.PdfReadOptions.Fit.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.Fonts.get -> PowerSharp.Primitives.Fonts.FontOptions!
+PowerSharp.Import.Pdf.PdfReadOptions.Fonts.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.ImportDocumentInfo.get -> bool
+PowerSharp.Import.Pdf.PdfReadOptions.ImportDocumentInfo.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.InsertAt.get -> int?
+PowerSharp.Import.Pdf.PdfReadOptions.InsertAt.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.Layout.get -> PowerSharp.SlideLayout?
+PowerSharp.Import.Pdf.PdfReadOptions.Layout.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.Limits.get -> PowerSharp.Import.Pdf.PdfImportLimits!
+PowerSharp.Import.Pdf.PdfReadOptions.Limits.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.MaxShapesPerSlide.get -> int
+PowerSharp.Import.Pdf.PdfReadOptions.MaxShapesPerSlide.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.MergePaths.get -> bool
+PowerSharp.Import.Pdf.PdfReadOptions.MergePaths.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.Mode.get -> PowerSharp.Import.Pdf.PdfImportMode
+PowerSharp.Import.Pdf.PdfReadOptions.Mode.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.PageBox.get -> PowerSharp.Import.Pdf.PdfPageBox
+PowerSharp.Import.Pdf.PdfReadOptions.PageBox.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.Pages.get -> PowerSharp.Import.Pdf.PageSelection!
+PowerSharp.Import.Pdf.PdfReadOptions.Pages.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.Password.get -> PowerSharp.Security.SecretValue?
+PowerSharp.Import.Pdf.PdfReadOptions.Password.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.PdfReadOptions() -> void
+PowerSharp.Import.Pdf.PdfReadOptions.Permissions.get -> PowerSharp.Import.Pdf.PdfPermissionPolicy
+PowerSharp.Import.Pdf.PdfReadOptions.Permissions.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.Picture.get -> PowerSharp.Import.Pdf.PagePictureOptions!
+PowerSharp.Import.Pdf.PdfReadOptions.Picture.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.Progress.get -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>?
+PowerSharp.Import.Pdf.PdfReadOptions.Progress.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.Rasterizer.get -> System.Func<PowerSharp.Primitives.Blobs.BlobStore!, PowerSharp.Graphics.Backends.IRasterIslandRenderer!>?
+PowerSharp.Import.Pdf.PdfReadOptions.Rasterizer.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.RecordProvenance.get -> bool
+PowerSharp.Import.Pdf.PdfReadOptions.RecordProvenance.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.ResizeSlides.get -> bool?
+PowerSharp.Import.Pdf.PdfReadOptions.ResizeSlides.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.Validate() -> void
+PowerSharp.Import.Pdf.PdfImportResult
+PowerSharp.Import.Pdf.PdfImportResult.<Clone>$() -> PowerSharp.Import.Pdf.PdfImportResult!
+PowerSharp.Import.Pdf.PdfImportResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>! Slides, out PowerSharp.Formats.ImportReport! Report) -> void
+PowerSharp.Import.Pdf.PdfImportResult.Equals(PowerSharp.Import.Pdf.PdfImportResult? other) -> bool
+PowerSharp.Import.Pdf.PdfImportResult.PdfImportResult(System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>! Slides, PowerSharp.Formats.ImportReport! Report) -> void
+PowerSharp.Import.Pdf.PdfImportResult.Report.get -> PowerSharp.Formats.ImportReport!
+PowerSharp.Import.Pdf.PdfImportResult.Report.init -> void
+PowerSharp.Import.Pdf.PdfImportResult.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>!
+PowerSharp.Import.Pdf.PdfImportResult.Slides.init -> void
+PowerSharp.Import.Pdf.PdfPageBox
+PowerSharp.Import.Pdf.PdfPageBox.ArtBox = 4 -> PowerSharp.Import.Pdf.PdfPageBox
+PowerSharp.Import.Pdf.PdfPageBox.BleedBox = 2 -> PowerSharp.Import.Pdf.PdfPageBox
+PowerSharp.Import.Pdf.PdfPageBox.CropBox = 1 -> PowerSharp.Import.Pdf.PdfPageBox
+PowerSharp.Import.Pdf.PdfPageBox.MediaBox = 0 -> PowerSharp.Import.Pdf.PdfPageBox
+PowerSharp.Import.Pdf.PdfPageBox.TrimBox = 3 -> PowerSharp.Import.Pdf.PdfPageBox
+PowerSharp.Import.Pdf.PdfPermissionPolicy
+PowerSharp.Import.Pdf.PdfPermissionPolicy.Honor = 0 -> PowerSharp.Import.Pdf.PdfPermissionPolicy
+PowerSharp.Import.Pdf.PdfPermissionPolicy.Ignore = 1 -> PowerSharp.Import.Pdf.PdfPermissionPolicy
+static PowerSharp.Import.Pdf.PagePictureOptions.operator !=(PowerSharp.Import.Pdf.PagePictureOptions? left, PowerSharp.Import.Pdf.PagePictureOptions? right) -> bool
+static PowerSharp.Import.Pdf.PagePictureOptions.operator ==(PowerSharp.Import.Pdf.PagePictureOptions? left, PowerSharp.Import.Pdf.PagePictureOptions? right) -> bool
+static PowerSharp.Import.Pdf.PageSelection.All.get -> PowerSharp.Import.Pdf.PageSelection!
+static PowerSharp.Import.Pdf.PageSelection.operator !=(PowerSharp.Import.Pdf.PageSelection? left, PowerSharp.Import.Pdf.PageSelection? right) -> bool
+static PowerSharp.Import.Pdf.PageSelection.operator ==(PowerSharp.Import.Pdf.PageSelection? left, PowerSharp.Import.Pdf.PageSelection? right) -> bool
+static PowerSharp.Import.Pdf.PageSelection.Parse(string! text) -> PowerSharp.Import.Pdf.PageSelection!
+static PowerSharp.Import.Pdf.PdfImporter.CreatePresentation(System.IO.Stream! pdf, PowerSharp.Import.Pdf.PdfReadOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Presentation!
+static PowerSharp.Import.Pdf.PdfImporter.ImportPages(PowerSharp.Presentation! target, string! path, PowerSharp.Import.Pdf.PdfReadOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Import.Pdf.PdfImportResult!
+static PowerSharp.Import.Pdf.PdfImporter.ImportPages(PowerSharp.Presentation! target, System.IO.Stream! pdf, PowerSharp.Import.Pdf.PdfReadOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Import.Pdf.PdfImportResult!
+static PowerSharp.Import.Pdf.PdfImporter.ImportPages(PowerSharp.Presentation! target, System.ReadOnlyMemory<byte> pdf, PowerSharp.Import.Pdf.PdfReadOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Import.Pdf.PdfImportResult!
+static PowerSharp.Import.Pdf.PdfImporter.ImportPagesAsync(PowerSharp.Presentation! target, System.IO.Stream! pdf, PowerSharp.Import.Pdf.PdfReadOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Import.Pdf.PdfImportResult!>
+static PowerSharp.Import.Pdf.PdfReadOptions.Default.get -> PowerSharp.Import.Pdf.PdfReadOptions!
+static PowerSharp.Import.Pdf.PdfReadOptions.operator !=(PowerSharp.Import.Pdf.PdfReadOptions? left, PowerSharp.Import.Pdf.PdfReadOptions? right) -> bool
+static PowerSharp.Import.Pdf.PdfReadOptions.operator ==(PowerSharp.Import.Pdf.PdfReadOptions? left, PowerSharp.Import.Pdf.PdfReadOptions? right) -> bool
+static PowerSharp.Import.Pdf.PdfImportResult.operator !=(PowerSharp.Import.Pdf.PdfImportResult? left, PowerSharp.Import.Pdf.PdfImportResult? right) -> bool
+static PowerSharp.Import.Pdf.PdfImportResult.operator ==(PowerSharp.Import.Pdf.PdfImportResult? left, PowerSharp.Import.Pdf.PdfImportResult? right) -> bool
