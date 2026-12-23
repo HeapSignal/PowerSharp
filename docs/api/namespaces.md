@@ -10,7 +10,7 @@ This table maps every planned public type family of chapters 04–41 (chapters 0
 |---|---|
 | NS1 | **One namespace, one assembly.** No namespace is defined by two assemblies (no split namespaces). A namespace belongs to the assembly named in the index of section 3. |
 | NS2 | **Assembly-owned prefixes.** Every assembly other than the document core owns its own name as a prefix: `PowerSharp.Graphics.*` lives only in `PowerSharp.Graphics`, `PowerSharp.Rendering.*` only in `PowerSharp.Rendering`, and so on. The owner may add sub-namespaces below its prefix without changing this table's rules, but should add them to section 3 in the same change. |
-| NS3 | **Carve-outs below an owned prefix.** A sub-namespace belongs to another assembly only when that assembly is named after it: `PowerSharp.Rendering.Native` (assembly `PowerSharp.Rendering.Native`, not Rendering), `PowerSharp.Ai.Tokenizers`, `PowerSharp.Ai.TestKit`, `PowerSharp.Agents.AgUi`, `PowerSharp.Agents.A2A`, `PowerSharp.Mcp.Tool`, `PowerSharp.Graphics.Testing`, `PowerSharp.Text.Dictionaries` (optional, D-032), `PowerSharp.Extensions.Logging`. The parent assembly MUST NOT define types in a carved-out namespace. |
+| NS3 | **Carve-outs below an owned prefix.** A sub-namespace belongs to another assembly only when that assembly is named after it: `PowerSharp.Rendering.Native` (assembly `PowerSharp.Rendering.Native`, not Rendering), `PowerSharp.Ai.Tokenizers`, `PowerSharp.Ai.TestKit`, `PowerSharp.Agents.AgUi`, `PowerSharp.Agents.A2A`, `PowerSharp.Agents.TestKit`, `PowerSharp.Mcp.Tool`, `PowerSharp.Graphics.Testing`, `PowerSharp.Text.Dictionaries` (optional, D-032), `PowerSharp.Extensions.Logging`. The parent assembly MUST NOT define types in a carved-out namespace. |
 | NS4 | **The document core owns the root and a closed list.** Assembly `PowerSharp` owns the namespace `PowerSharp` and exactly the sub-namespaces listed for it in section 3, not a `PowerSharp.*` wildcard. A new core namespace needs a row in this table and API review. |
 | NS5 | **Reserved first segments.** No document-core namespace may start with a first segment owned by another assembly: `Primitives`, `Graphics`, `Packaging`, `Text`, `Imaging`, `Rendering`, `Export`, `Import`, `Provenance`, `Ai`, `Conversion`, `Mcp`, `Cli`, `Agents`, `Agent`, `AgentServer`, `Generators`, `Migration`, `Compat`, `Extensions`, `Testing`. The document-core text namespace is therefore `PowerSharp.RichText`, not `PowerSharp.Text`. |
 | NS6 | **A namespace segment never equals a type name** in the same parent namespace (for example no type `Shapes` in `PowerSharp`, no namespace `PowerSharp.Presentation`). |
@@ -106,7 +106,7 @@ Assembly names are the module-map names of [01 §3](../spec/01-architecture.md#3
 | Benchmarks and performance tooling (`BenchmarkResult`, `EnvironmentInfo`, corpus generator) | 35 | — | `tools/` projects (`PowerSharp.Bench`, `PowerSharp.CorpusGen`) | No public library types (NS9). |
 | Shared test utilities: `TestClock`, `TestTempDirectory`, `RecordingDiagnosticsSink`, `TestFonts`, `Snapshot`, `Corpus` | 36 | `PowerSharp.Testing` | `PowerSharp.TestUtilities` (test, never packed) | Stated. |
 | Test harnesses: `XmlSemanticDiff`, `ImageComparer`, `IFuzzTarget`, `AgentScenario`, `AgentTaskSuite` | 36 | `PowerSharp.Testing.Harness` | `PowerSharp.TestUtilities` (test) | Stated. |
-| Agent and AI test kits | 36, 38, 39 | `PowerSharp.Agent.TestKit`, `PowerSharp.Ai.TestKit` | `PowerSharp.Agent.TestKit`, `PowerSharp.Ai.TestKit` (test) | NS3 carve-outs; `PowerSharp.Agent` is a reserved first segment (NS5). |
+| Agent, AI and agent host test kits | 36, 38, 39, 41 | `PowerSharp.Agent.TestKit`, `PowerSharp.Ai.TestKit`, `PowerSharp.Agents.TestKit` | `PowerSharp.Agent.TestKit`, `PowerSharp.Ai.TestKit`, `PowerSharp.Agents.TestKit` (test) | NS3 carve-outs; `PowerSharp.Agent` is a reserved first segment (NS5). |
 | Element addressing and shared agent types: `ElementRef`, `Presentation.Describe`, `Presentation.Apply`, `ApplyOptions`, `ApplyResult`, `OpError`, `Bounds` | 38 | `PowerSharp.AgentInterface` | core | Chosen (C12): chapter gives no namespace. `PowerSharp.Agent*` is reserved for the Agents assemblies, hence `AgentInterface`. |
 | Representations: `DeckView`, `TemplateView`, `DescribeOptions`, `DetailLevel`, `ITokenEstimator`, `ILayoutProvider` | 38 | `PowerSharp.AgentInterface.Views` | core | Chosen. |
 | Operations: `DeckOperation` hierarchy, shared value types, validators and appliers | 38 | `PowerSharp.AgentInterface.Operations` | core | Chosen. Area chapters add their operation records here (one namespace for the closed hierarchy). |
@@ -184,6 +184,7 @@ Every namespace appears once, with its single owning assembly. This index is the
 | `PowerSharp.Graphics.Testing` | `PowerSharp.Graphics.Testing` (test) |
 | `PowerSharp.Agent.TestKit` | `PowerSharp.Agent.TestKit` (test) |
 | `PowerSharp.Ai.TestKit` | `PowerSharp.Ai.TestKit` (test) |
+| `PowerSharp.Agents.TestKit` | `PowerSharp.Agents.TestKit` (test) |
 
 ### 3.2 Collision checklist
 
@@ -195,7 +196,7 @@ Each line is a check a reviewer (or the layering test of T01.02.01 and a namespa
 4. **`PowerSharp.Rendering.*` versus `PowerSharp.Rendering.Native`.** `Rendering.Native` is the only Rendering sub-namespace owned elsewhere (NS3). `PowerSharp.Rendering.Export` (shared export pipeline, Rendering assembly) is a different prefix from `PowerSharp.Export.*` (exporter assemblies). The root `PowerSharp.Export` has no types. Checked.
 5. **`PowerSharp.Graphics` versus `PowerSharp.Primitives.Geometry` and `PowerSharp.Shapes.Geometry`.** Three different prefixes, three owners; `DeterministicMath` is only in `PowerSharp.Primitives.Geometry` (C3). Checked.
 6. **`PowerSharp.Spreadsheet` versus `PowerSharp.Spreadsheets`.** One namespace, `PowerSharp.Spreadsheet`, with `.Import` below it; the plural name is dropped (C6). Both in core. Checked.
-7. **Prefix carve-outs.** `Ai.Tokenizers`, `Ai.TestKit`, `Agents.AgUi`, `Agents.A2A`, `Mcp.Tool`, `Graphics.Testing`, `Text.Dictionaries` and `Rendering.Native` each have an assembly of that exact name, and the parent assembly has no types in them. Checked.
+7. **Prefix carve-outs.** `Ai.Tokenizers`, `Ai.TestKit`, `Agents.AgUi`, `Agents.A2A`, `Agents.TestKit`, `Mcp.Tool`, `Graphics.Testing`, `Text.Dictionaries` and `Rendering.Native` each have an assembly of that exact name, and the parent assembly has no types in them. Checked.
 8. **Core versus reserved first segments (NS5).** First segments used by core namespaces: `Formats`, `Themes`, `Shapes`, `Formatting`, `RichText`, `Tables`, `Pictures`, `Media`, `Objects`, `Charts`, `Spreadsheet`, `SmartArt`, `Equations`, `Animation`, `Transitions`, `Security`, `Vba`, `AgentInterface`, `Diffing`, `DeckAsCode`, `Binding`, `Inspection`, `Branding`, `Localization`, `Reporting`, `Accessibility`, `Rehearsal`. None is reserved. `AgentInterface` differs from the reserved `Agent` and `Agents` as a whole segment. Checked.
 9. **Segment versus type name (NS6).** No type in `PowerSharp` is named like a core sub-namespace (`Formats`, `Themes`, `Shapes`, `Formatting`, `Tables`, `Pictures`, `Media`, `Objects`, `Charts`, `Security` …). `Presentation`, `Slide` and the other root types have no namespace of the same name. Checked.
 11. **Non-library projects (NS9).** Apps, tools, tests and analyzers expose no public namespace that library consumers can import, apart from the test kits of 3.1.
@@ -247,7 +248,7 @@ Status 2026-12-11: after the owner approved this table (D-006), every location b
 
 ## 6. Chapters without public library types
 
-Chapters 02 (build, packaging), 35 (performance; benchmark and corpus tools only) and 36 (testing; test projects only) define no public library types in an application-visible namespace. Chapter 36's `PowerSharp.Testing*`, `PowerSharp.Graphics.Testing`, `PowerSharp.Agent.TestKit` and `PowerSharp.Ai.TestKit` are test assemblies that are never packed.
+Chapters 02 (build, packaging), 35 (performance; benchmark and corpus tools only) and 36 (testing; test projects only) define no public library types in an application-visible namespace. Chapter 36's `PowerSharp.Testing*`, `PowerSharp.Graphics.Testing`, `PowerSharp.Agent.TestKit`, `PowerSharp.Ai.TestKit` and `PowerSharp.Agents.TestKit` are test assemblies that are never packed.
 
 ## 7. Review
 
