@@ -18,6 +18,11 @@ internal static class FieldEvaluator
     internal static string Evaluate(TextField field, FieldContext context)
     {
         TextFieldKind type = field.Type;
+        if (context.UseCachedText)
+        {
+            return field.CachedText;
+        }
+
         switch (type.Kind)
         {
             case FieldKind.SlideNumber:

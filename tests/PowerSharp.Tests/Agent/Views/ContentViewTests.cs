@@ -404,7 +404,7 @@ public sealed class ContentViewTests
         DeckView view = presentation.Describe();
 
         Assert.AreEqual(
-            "{\"ref\":\"slide:256\",\"index\":0,\"number\":1,\"hidden\":false,\"commentCount\":0,\"shapes\":[]}",
+            "{\"ref\":\"slide:256\",\"index\":0,\"number\":1,\"hidden\":false,\"commentCount\":0,\"hasNotes\":false,\"shapes\":[]}",
             SlideNode(view, 0).ToString());
     }
 
@@ -472,8 +472,9 @@ public sealed class ContentViewTests
         Type[] types = [.. DeckViewContributors.Default.Contributors.Select(static contributor => contributor.NodeType)];
 
         CollectionAssert.AreEqual(
-            new[] { typeof(Presentation), typeof(Section), typeof(Slide), typeof(Slide), typeof(Shape), typeof(TextBody), typeof(Paragraph), typeof(Comment), typeof(Shape), typeof(SlideBase), typeof(Paragraph), typeof(Presentation), typeof(PowerSharp.SmartArt.DiagramShape), typeof(PowerSharp.SmartArt.SmartArtItem), typeof(PowerSharp.Tables.Table), typeof(Shape), typeof(TextBody), typeof(Shape), typeof(Paragraph), typeof(Presentation), typeof(ModelNode), typeof(TextBody), typeof(Paragraph) },
-            types);
+            new[] { typeof(Presentation), typeof(Section), typeof(Slide), typeof(Slide), typeof(Shape), typeof(TextBody), typeof(Paragraph), typeof(Comment), typeof(Shape), typeof(SlideBase), typeof(Paragraph), typeof(Presentation), typeof(PowerSharp.SmartArt.DiagramShape), typeof(PowerSharp.SmartArt.SmartArtItem), typeof(PowerSharp.Tables.Table), typeof(PowerSharp.Charts.ChartShape), typeof(Shape), typeof(Shape), typeof(TextBody), typeof(Shape), typeof(Slide), typeof(Paragraph), typeof(Presentation), typeof(ModelNode), typeof(TextBody), typeof(Paragraph), typeof(Presentation) },
+            types[..^5]);
+        CollectionAssert.AreEqual(new[] { typeof(Presentation), typeof(Slide), typeof(SlideMaster), typeof(SlideLayout), typeof(ModelNode) }, types[^5..], "The document model comes last.");
     }
 
     // ---- Fakes ----
