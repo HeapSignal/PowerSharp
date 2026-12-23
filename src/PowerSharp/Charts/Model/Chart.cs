@@ -285,7 +285,8 @@ public sealed partial class Chart : ChartElement
             return _title.GetEffectiveText();
         }
 
-        IReadOnlyList<DataSeries> series = _autoTitleDeleted ? [] : Series;
+        // An extended chart has a title only when the file has the element.
+        IReadOnlyList<DataSeries> series = _autoTitleDeleted || Kind == ChartKind.Extended ? [] : Series;
         return series.Count == 1 ? series[0].GetEffectiveName() : null;
     }
 
