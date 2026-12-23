@@ -19,6 +19,10 @@ internal sealed class MediaFrameRenderer : IElementPart
             case AudioShape audio when audio.Fill.Blip is { Image: null, Link: null }:
                 AudioIcon.Emit(element);
                 break;
+            case VideoShape when MediaFrameSelector.Select(element) is { } frame:
+                element.Picture = frame;
+                element.Page.Components.Picture?.Emit(element);
+                break;
             case VideoShape video when video.Fill.Blip is { Image: null, Link: null }:
                 ObjectPlaceholders.Video(element);
                 break;
