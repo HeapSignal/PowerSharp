@@ -357,7 +357,7 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
             if (node is EquationRun run)
             {
                 string typeface = EquationRun.DefaultMathFont;
-                if (run.DrawingProperties?.Latin is { } latin)
+                if (run.DeclaredDrawingProperties?.Latin is { } latin)
                 {
                     typeface = latin.ThemeReference is { } themed ? theme.ResolveTypeface(themed, script: null) ?? typeface : latin.Typeface;
                 }

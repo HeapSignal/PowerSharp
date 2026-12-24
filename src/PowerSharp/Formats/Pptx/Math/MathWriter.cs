@@ -189,8 +189,8 @@ internal static class MathWriter
             VisitProperties(node.ControlPropertiesOrNull, visit);
             if (node is EquationRun run)
             {
-                visit(run.Properties);
-                VisitProperties(run.DrawingProperties, visit);
+                visit(run.DeclaredProperties);
+                VisitProperties(run.DeclaredDrawingProperties, visit);
                 continue;
             }
 

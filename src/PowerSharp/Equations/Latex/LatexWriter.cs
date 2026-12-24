@@ -113,7 +113,7 @@ internal sealed class LatexWriter
         switch (node)
         {
             case EquationRun run:
-                if (run.Properties.IsAlignmentPoint == true)
+                if (run.DeclaredProperties.IsAlignmentPoint == true)
                 {
                     _losses.Add("alignment point", "an alignment point outside an equation array was dropped");
                 }
@@ -232,8 +232,8 @@ internal sealed class LatexWriter
 
     private bool IsToken(EquationRun run)
     {
-        if (run.Text.Length != 1 || run.Properties.NormalText == true || run.Properties.Style is not null || run.Properties.Script is not null
-            || run.Properties.IsAlignmentPoint == true || HasColor(run))
+        if (run.Text.Length != 1 || run.DeclaredProperties.NormalText == true || run.DeclaredProperties.Style is not null || run.DeclaredProperties.Script is not null
+            || run.DeclaredProperties.IsAlignmentPoint == true || HasColor(run))
         {
             return false;
         }
@@ -517,8 +517,8 @@ internal sealed class LatexWriter
 
     private bool IsFunctionRun(EquationArgument argument, out string name)
     {
-        if (argument.Nodes is [EquationRun run] && run.Properties.NormalText is null && run.Properties.Style is null && run.Properties.Script is null
-            && !HasColor(run) && run.Properties.IsAlignmentPoint != true && LatexStructureMapper.IsFunctionName(run.Text))
+        if (argument.Nodes is [EquationRun run] && run.DeclaredProperties.NormalText is null && run.DeclaredProperties.Style is null && run.DeclaredProperties.Script is null
+            && !HasColor(run) && run.DeclaredProperties.IsAlignmentPoint != true && LatexStructureMapper.IsFunctionName(run.Text))
         {
             name = run.Text;
             return true;

@@ -188,7 +188,7 @@ internal sealed class MathShapeWrapperWriter
     {
         ArgumentNullException.ThrowIfNull(content);
         RunProperties? found = null;
-        MathWriter.Visit(content, node => found ??= (node as EquationRun)?.DrawingProperties);
+        MathWriter.Visit(content, node => found ??= (node as EquationRun)?.DeclaredDrawingProperties);
         return found;
     }
 
