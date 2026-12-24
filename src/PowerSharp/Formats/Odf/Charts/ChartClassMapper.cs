@@ -73,7 +73,7 @@ internal static class ChartClassMapper
                 isApproximated = isDeep && traits.IsVertical;
                 return first + (isDeep && !traits.IsVertical ? 3 : stacking);
             case "line":
-                isApproximated = IsStep(traits.Interpolation) || (traits.Is3D && stacking > 0);
+                isApproximated = IsStep(traits.Interpolation);
                 return traits.Is3D ? ChartVariant.Line3D : (traits.HasSymbols == true ? ChartVariant.LineWithMarkers : ChartVariant.Line) + stacking;
             case "area":
                 return (traits.Is3D ? ChartVariant.Area3D : ChartVariant.Area) + stacking;
