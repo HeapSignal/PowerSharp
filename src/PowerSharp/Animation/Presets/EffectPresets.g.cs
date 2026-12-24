@@ -3914,4 +3914,24 @@ public static partial class EffectPresets
             },
         ];
     }
+
+    private static (AnimationVariant First, AnimationVariant Second)[] CreateHorizontalSubtypes()
+    {
+        return [(AnimationVariant.Left, AnimationVariant.Right), (AnimationVariant.TopLeft, AnimationVariant.TopRight), (AnimationVariant.BottomLeft, AnimationVariant.BottomRight), (AnimationVariant.UpLeft, AnimationVariant.UpRight), (AnimationVariant.DownLeft, AnimationVariant.DownRight)];
+    }
+
+    private static (EffectClass Class, int First, int Second)[] CreateHorizontalPresets()
+    {
+        return [(EffectClass.MotionRoute, 35, 63), (EffectClass.MotionRoute, 41, 54), (EffectClass.MotionRoute, 46, 55), (EffectClass.MotionRoute, 48, 61), (EffectClass.MotionRoute, 51, 58)];
+    }
+
+    private static (AnimationVariant First, AnimationVariant Second)[] CreateVerticalSubtypes()
+    {
+        return [(AnimationVariant.Top, AnimationVariant.Bottom), (AnimationVariant.TopLeft, AnimationVariant.BottomLeft), (AnimationVariant.TopRight, AnimationVariant.BottomRight), (AnimationVariant.UpLeft, AnimationVariant.DownLeft), (AnimationVariant.UpRight, AnimationVariant.DownRight)];
+    }
+
+    private static (EffectClass Class, int First, int Second)[] CreateVerticalPresets()
+    {
+        return [(EffectClass.MotionRoute, 36, 57), (EffectClass.MotionRoute, 37, 44), (EffectClass.MotionRoute, 39, 59), (EffectClass.MotionRoute, 42, 64), (EffectClass.MotionRoute, 43, 50), (EffectClass.MotionRoute, 49, 56)];
+    }
 }
