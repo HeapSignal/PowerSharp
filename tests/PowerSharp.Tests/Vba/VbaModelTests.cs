@@ -519,8 +519,9 @@ public sealed class VbaModelTests
         string[] expected =
         [
             "VbaClassModule", "VbaControlReference", "VbaDesignerModule", "VbaDocumentModule", "MacroModule",
-            "MacroModuleList", "VbaModuleKind", "MacroProject", "VbaProjectConstant", "VbaProjectReference",
-            "VbaProjectVersion", "MacroReference", "MacroReferenceList", "VbaRegisteredReference", "VbaStandardModule",
+            "MacroModuleList", "VbaModuleKind", "MacroProject", "VbaProjectConstant", "VbaProjectReference", "VbaProjectSignature",
+            "VbaProjectVersion", "MacroReference", "MacroReferenceList", "VbaRegisteredReference", "VbaSignatureScheme", "VbaSignatureSet",
+            "VbaStandardModule",
         ];
 
         string[] actual = PublicVbaTypes().Select(t => t.Name).Order(StringComparer.Ordinal).ToArray();
