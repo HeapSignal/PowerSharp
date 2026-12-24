@@ -77,4 +77,41 @@ public sealed class PowerSharpPartsTests
         Assert.AreEqual(2, report.Losses.Where(static loss => loss.Code == "PS2356").Sum(static loss => loss.Occurrences));
         Assert.AreEqual(3, report.Losses.Where(static loss => loss.Code == "PS2357").Sum(static loss => loss.Occurrences));
     }
+
+    [TestMethod]
+    [Requirement("FR-ODP-412")]
+    public void TagsOfLayoutsMastersAndNotes_WithMarkers_ComeBack()
+    {
+        using Presentation presentation = Deck();
+        Slide first = presentation.Slides[0];
+        Slide second = presentation.Slides.Add(first.Layout!);
+        first.Layout!.AppData.Tags.Add("LAYOUT", "l");
+        first.Layout.Master!.AppData.Tags.Add("MASTER", "m");
+        second.EnsureNotes().AppData.Tags.Add("NOTES", "n");
+        byte[] bytes = Save(presentation, DocumentFormat.Odp, OdfExtensions.PowerSharpRoundTrip, out ConversionReport report);
+
+        using var loaded = Presentation.Load(new MemoryStream(bytes));
+
+        Assert.IsFalse(report.Losses.Any(static loss => loss.Code == "PS2357"), report.ToJson());
+        Assert.AreEqual("l", loaded.Slides[1].Layout!.AppData.Tags["LAYOUT"]);
+        Assert.AreEqual("m", loaded.Slides[1].Layout!.Master!.AppData.Tags["MASTER"]);
+        Assert.AreEqual("n", loaded.Slides[1].Notes!.AppData.Tags["NOTES"]);
+        Assert.HasCount(1, loaded.Slides[0].Layout!.AppData.Tags);
+
+        // Without a place for them each is told.
+        _ = Save(presentation, DocumentFormat.Odp, OdfExtensions.None, out ConversionReport standard);
+        Assert.AreEqual(6, standard.Losses.Where(static loss => loss.Code == "PS2357").Sum(static loss => loss.Occurrences));
+    }
+
+    [TestMethod]
+    [Requirement("FR-ODP-412")]
+    public void TagsOfAShapeOfALayout_AreReported()
+    {
+        using Presentation presentation = Deck();
+        presentation.Slides[0].Layout!.Shapes.Shapes[0].AppData.Tags.Add("SHAPE", "x");
+
+        _ = Save(presentation, DocumentFormat.Odp, OdfExtensions.PowerSharpRoundTrip, out ConversionReport report);
+
+        Assert.AreEqual(1, report.Losses.Single(static loss => loss.Code == "PS2357").Occurrences);
+    }
 }
