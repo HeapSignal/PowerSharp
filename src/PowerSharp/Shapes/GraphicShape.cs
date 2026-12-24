@@ -40,6 +40,7 @@ public abstract class GraphicShape : Shape
 /// properties, locks and frame stay editable; its graphic data is kept verbatim in <see cref="GraphicData"/> and written
 /// back byte-identical (SR-SHP-009).
 /// </summary>
+/// <remarks>A <c>p:graphicFrame</c> whose <c>a:graphicData</c> the model does not read (ECMA-376 Part 1); it is kept and written back.</remarks>
 public sealed class UnknownGraphicShape : GraphicShape
 {
     /// <summary>Initializes a detached frame that keeps <paramref name="graphicData"/>.</summary>
