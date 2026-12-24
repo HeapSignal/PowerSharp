@@ -86,6 +86,34 @@ public sealed class ReadingOrderRuleTests
         Assert.IsEmpty(finding.SuggestedOps);
     }
 
+    // The layout Picture with Caption: the picture is left of the title, and the caption is below the title.
+    [TestMethod]
+    [Requirement("FR-ENH-221")]
+    [DataRow(PlaceholderRole.Title, "title picture caption", false)]
+    [DataRow(PlaceholderRole.CenteredTitle, "title picture caption", false)]
+    [DataRow(PlaceholderRole.Title, "picture title caption", true)]
+    [DataRow(PlaceholderRole.Title, "title caption picture", true)]
+    [DataRow(PlaceholderRole.Body, "title picture caption", true)]
+    public void TitlePlaceholder_ComesFirstWhereverItIs(PlaceholderRole type, string tree, bool isReported)
+    {
+        using Presentation presentation = NewDeck(out Slide slide);
+        foreach (string name in tree.Split(' '))
+        {
+            RefFixtures.TextShape shape = name switch
+            {
+                "picture" => AddText(slide.Shapes.Shapes, name, 0, 0, 500, 400),
+                "title" => AddText(slide.Shapes.Shapes, name, 600, 0, 200, 100),
+                _ => AddText(slide.Shapes.Shapes, name, 600, 200, 200, 200),
+            };
+            if (name == "title")
+            {
+                shape.Placeholder = new Placeholder(type);
+            }
+        }
+
+        Assert.HasCount(isReported ? 1 : 0, Run(presentation));
+    }
+
     [TestMethod]
     public void Threshold_IsReportedOnlyAboveTheMaximum()
     {
