@@ -1325,7 +1325,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.21.06 — Saving as PPT
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.21.01, T22.21.03, T22.22.05, T22.19.07
 - Spec: FR-PPT-340
@@ -1387,7 +1387,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.22.05 — Graphic-frame losses
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.22.02, S24.01, T18.01.01, T18.01.04, S16.01
 - Spec: FR-PPT-358, FR-PPT-359, FR-PPT-360, FR-PPT-366
@@ -1533,7 +1533,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.25.02 — previewConversion operation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.22.02
 - Spec: FR-PPT-501
