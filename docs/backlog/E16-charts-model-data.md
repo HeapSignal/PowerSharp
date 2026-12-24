@@ -1155,7 +1155,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.15.05 — First user shape of a chart
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T16.15.02
 - Spec: SR-CHM-111
@@ -2363,7 +2363,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.29.01 — Chart limits
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: S05.02
 - Spec: FR-CHM-900
