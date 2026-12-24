@@ -2188,7 +2188,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.32.01 — Skill folder
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-300
@@ -2198,7 +2198,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.32.02 — Copilot instructions and llms.txt links
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.32.01
 - Spec: FR-ENH-300
@@ -2208,7 +2208,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.32.03 — Task recipes validated in CI
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.32.01
 - Spec: FR-ENH-302
