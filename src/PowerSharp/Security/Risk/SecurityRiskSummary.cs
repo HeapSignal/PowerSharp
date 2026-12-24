@@ -60,7 +60,7 @@ public sealed class SecurityRiskSummary
                 }
                 else if (shape is EmbeddedObjectShape frame)
                 {
-                    OleRiskFlags flags = frame.RiskFlags;
+                    OleRiskFlags flags = frame.RiskFlagsForReading;
                     all |= flags;
                     objects.Add(new OleObjectRisk(frame, flags));
                 }
