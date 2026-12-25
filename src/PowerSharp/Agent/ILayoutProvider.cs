@@ -45,4 +45,5 @@ public interface ILayoutProvider
     PowerSharp.SmartArt.SmartArtLayoutResult? LayoutSmartArt(PowerSharp.SmartArt.DiagramShape frame, PowerSharp.SmartArt.SmartArtLayoutRequest request, CancellationToken cancellationToken)
     {
         return null;
-    }}
+    }
+}
