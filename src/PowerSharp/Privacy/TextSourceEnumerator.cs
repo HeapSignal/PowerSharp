@@ -169,7 +169,13 @@ internal sealed partial class TextSourceEnumerator
                 AddDiagram(frame.Diagram, reference);
                 break;
             case ChartShape frame:
+                int first = Sources.Count;
                 AddChart(frame.Chart, reference);
+                for (int i = first; i < Sources.Count; i++)
+                {
+                    Sources[i].Chart = frame;
+                }
+
                 break;
             case EmbeddedObjectShape frame:
                 AddObject(frame, reference);
