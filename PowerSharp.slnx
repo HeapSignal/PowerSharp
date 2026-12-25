@@ -97,6 +97,7 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Agents/AgentLoop/AgentLoop.csproj" />
+    <Project Path="samples/Agents/DeckAgent/DeckAgent.csproj" />
     <Project Path="samples/Ai/AiFeatures/AiFeatures.csproj" />
     <Project Path="samples/Ai/FunctionCalling/FunctionCalling.csproj" />
     <Project Path="samples/Animation/BuildBullets/BuildBullets.csproj" />
@@ -109,6 +110,8 @@
     <Project Path="samples/Charts/CreateCharts/CreateCharts.csproj" />
     <Project Path="samples/Charts/EditChartData/EditChartData.csproj" />
     <Project Path="samples/Charts/RenderChart/RenderChart.csproj" />
+    <Project Path="samples/Compliance/ArchivalPdf/ArchivalPdf.csproj" />
+    <Project Path="samples/Compliance/PasswordProtection/PasswordProtection.csproj" />
     <Project Path="samples/Diagnostics/AspNetCoreLogging/AspNetCoreLogging.csproj" />
     <Project Path="samples/Fonts/DeterministicRendering/DeterministicRendering.csproj" />
     <Project Path="samples/Fonts/EmbedFonts/EmbedFonts.csproj" />
@@ -153,6 +156,7 @@
     <Project Path="samples/Text/BulletsAndNumbering/BulletsAndNumbering.csproj" />
     <Project Path="samples/Text/FieldsAndFooters/FieldsAndFooters.csproj" />
     <Project Path="samples/Text/FormattingPreservingReplace/FormattingPreservingReplace.csproj" />
+    <Project Path="samples/VbaMacros/VbaMacros.csproj" />
     <Project Path="samples/XpsExport/XpsExport.csproj" />
   </Folder>
   <Folder Name="/tools/">

@@ -1513,7 +1513,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Status: todo
 - Milestone: M5
 - Priority: P1
-- Depends on: S22.22, S38.02, S38.03, S38.04
+- Depends on: S22.22, T38.02.05, T38.02.08, S38.03, S38.04
 - Spec: FR-PPT-500..505
 - Story: As an AI agent, I want to know that a deck came from PPT and what saving as PPT would lose, so that I can choose formats and explain trade-offs before writing files.
 - Acceptance criteria:
@@ -1625,7 +1625,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.26.05 — PPTX → PPT → PPTX loss accounting
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.22.02
 - Spec: TR-PPT-005
@@ -1648,7 +1648,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Status: todo
 - Milestone: M5
 - Priority: P1
-- Depends on: S22.26, S36.04, S36.06
+- Depends on: S36.04, S36.06
 - Spec: RR-PPT-001..004, TR-PPT-007, TR-PPT-008, FR-PPT-436, NFR-PPT-001..006
 - Story: As the project owner, I want PPT rendering fidelity, robustness and speed measured continuously, so that regressions are caught before release.
 - Acceptance criteria:
@@ -1700,7 +1700,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Status: todo
 - Milestone: M7
 - Priority: P3
-- Depends on: S22.24
+- Depends on: T22.24.01, T22.24.02, T22.24.03
 - Spec: FR-PPT-382, FR-PPT-157
 - Story: As a user with archives of very old decks, I want PowerPoint 95 text and pictures recovered, so that old content can be migrated even without full fidelity.
 - Acceptance criteria:
@@ -1742,7 +1742,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 - Status: todo
 - Milestone: M5
 - Priority: P1
-- Depends on: S22.25
+- Depends on: none
 - Spec: FR-PPT-350, FR-PPT-505, IR-PPT-003, TR-PPT-010
 - Acceptance criteria:
   1. The docs list supported features, the loss table with codes and the options.

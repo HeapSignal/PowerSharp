@@ -1051,7 +1051,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 - Status: todo
 - Estimate: S
-- Depends on: T18.14.01, T18.14.02, T18.14.03
+- Depends on: T18.14.01, T18.14.02, T18.14.03, S18.12, S18.13
 - Spec: FR-SMA-094, FR-SMA-095
 - Files: tests/PowerSharp.Tests/SmartArt/Library/SubsetCompletionTests.cs, src/PowerSharp/SmartArt/Library/layouts.json
 - Done when: A test asserts that the 10 P0 and 22 P1 layouts of spec section 3.8 have a definition resource and identity-table status `verified`, and that `IsAvailable` is true for exactly the authored layouts.
@@ -1062,7 +1062,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M7
 - Priority: P2
-- Depends on: S18.12, S18.13, S18.14
+- Depends on: T18.12.01, T18.12.04
 - Spec: FR-SMA-096, FR-SMA-097, FR-SMA-080, FR-SMA-102
 - Acceptance criteria:
   1. Every layout named in the tasks below is authored from scratch, verified against team-created oracle files and marked `verified`.
@@ -1153,7 +1153,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M7
 - Priority: P2
-- Depends on: S18.12, S18.13, S18.14
+- Depends on: T18.12.01, T18.12.04
 - Spec: FR-SMA-090, FR-SMA-096, FR-SMA-097
 - Acceptance criteria:
   1. Every layout named in the tasks below is authored from scratch, verified and marked `verified`.
@@ -1233,7 +1233,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 - Status: todo
 - Estimate: M
-- Depends on: T18.16.01, T18.16.02, T18.16.03, T18.16.04, T18.16.05, T18.16.06, T18.16.07, T18.15.01, T18.15.02, T18.15.03, T18.15.04, T18.15.05, T18.15.06
+- Depends on: T18.16.01, T18.16.02, T18.16.03, T18.16.04, T18.16.05, T18.16.06, T18.16.07, T18.15.01, T18.15.02, T18.15.03, T18.15.04, T18.15.05, T18.15.06, T18.14.04
 - Spec: FR-SMA-090, FR-SMA-096
 - Files: src/PowerSharp/SmartArt/Library/Layouts/TitlePictureLineup.xml, TitledPictureAccentList.xml, TitledPictureBlocks.xml, VerticalPictureAccentList.xml, VerticalPictureList.xml (same folder), src/PowerSharp/SmartArt/Library/layouts.json, tests/PowerSharp.Tests/SmartArt/Library/CatalogCompletionTests.cs
 - Done when: The five definitions are authored and verified, and every one of the 135 identity-table entries has status `verified` and `IsAvailable` true.
@@ -1761,7 +1761,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S18.09, S18.10, S38.01, S38.02
+- Depends on: S18.09, S18.10, S38.01, T38.02.05, T38.02.08
 - Spec: FR-SMA-300..306, FR-SMA-240, FR-SMA-242, FR-AIX-001, FR-AIX-010
 - Story: As an AI agent, I want diagrams described as node trees with stable refs, so that I can read and target SmartArt content precisely.
 - Acceptance criteria:
@@ -1907,7 +1907,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S18.10, S18.21, S18.24, S38.04
+- Depends on: S18.10, S18.21, T18.24.03, T18.24.05, S38.04
 - Spec: FR-SMA-330..334, TR-AIX-004, TR-SMA-014
 - Story: As an AI agent, I want SmartArt-specific findings with ready fixes, so that I can repair crowded, hidden or unreadable diagrams.
 - Acceptance criteria:
@@ -1969,7 +1969,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S18.01, S18.09, S36.03, S36.06
+- Depends on: T18.01.03, T18.01.06, S18.09, S36.03, S36.06
 - Spec: TR-SMA-001..004, TR-SMA-007, TR-SMA-012, TR-SMA-016, TR-SMA-017, FR-SMA-243
 - Story: As the project owner, I want SmartArt covered by corpus, scenario and fuzz tests, so that round-trip fidelity and robustness are measured, not assumed.
 - Acceptance criteria:
@@ -2042,7 +2042,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S18.12, S18.13, S18.14, S18.23, S36.04
+- Depends on: T18.12.01, T18.12.04, S18.23, S36.04
 - Spec: TR-SMA-005, TR-SMA-006, TR-SMA-018, FR-SMA-186
 - Story: As the project owner, I want SmartArt rendering measured against PowerPoint, so that fidelity regressions are caught nightly.
 - Acceptance criteria:
@@ -2053,7 +2053,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 - Status: todo
 - Estimate: M
-- Depends on: none
+- Depends on: T18.14.04
 - Spec: TR-SMA-006
 - Files: tests/PowerSharp.Rendering.Tests/Visual/SmartArt/SmartArtVisualTests.cs, corpus/smartart/visual/
 - Done when: The visual set (fresh-drawing and engine paths for every 1.0 layout) has PowerPoint reference renders from the S36.04 pipeline and is compared nightly at median SSIM ≥ 0.97, p05 ≥ 0.93 and fill ΔE2000 ≤ 2.
@@ -2073,7 +2073,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 - Status: todo
 - Estimate: S
-- Depends on: none
+- Depends on: T18.14.04
 - Spec: TR-SMA-018
 - Files: tests/PowerSharp.Rendering.Tests/Visual/SmartArt/ConvertToShapesVisualTests.cs
 - Done when: Each 1.0 layout converted to shapes renders with SSIM ≥ 0.99 against its SmartArt render.
@@ -2094,7 +2094,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M7
 - Priority: P1
-- Depends on: S18.22, S18.23, T35.02.03, T35.02.05, T35.02.06, T35.02.07, S35.09
+- Depends on: S18.22, S18.23, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-SMA-001..008, TR-SMA-019
 - Story: As a server developer, I want SmartArt loading, layout and rendering within fixed budgets, so that decks with many diagrams convert quickly.
 - Acceptance criteria:
@@ -2321,7 +2321,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M6
 - Priority: P1
-- Depends on: S18.10, S18.21, S18.23, S18.24, S18.26
+- Depends on: S18.10, S18.21, S18.23, T18.24.03, T18.24.05, T18.26.05
 - Spec: FR-SMA-270..273, FR-SMA-280..283, TR-SMA-022
 - Story: As an accessibility-minded author or an AI agent, I want diagrams summarized for assistive technology and the layout engine's decisions explained, so that SmartArt is accessible by default and agents can see why nodes are hidden or text shrinks.
 - Acceptance criteria:
