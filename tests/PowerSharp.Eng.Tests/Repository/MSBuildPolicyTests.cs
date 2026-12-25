@@ -98,6 +98,7 @@ public sealed class MSBuildPolicyTests
     [TestMethod]
     [DataRow("PowerSharp.Text.Tests")]
     [DataRow("PowerSharp.Smoke.Tests")]
+    [DataRow("PowerSharp.Mcp.Smoke")]
     [DataRow("PowerSharp.Eng.Tests")]
     public void TestProject_GetsInvariantGlobalizationAndImplicitUsingsOnly(string name)
     {
@@ -115,7 +116,6 @@ public sealed class MSBuildPolicyTests
 
     [TestMethod]
     [DataRow("PowerSharp.Aot.Smoke")]
-    [DataRow("PowerSharp.Mcp.Smoke")]
     [DataRow("PowerSharp.AgentServer.Smoke")]
     [DataRow("PowerSharp.Smoke.Android")]
     [DataRow("PowerSharp.Smoke.Wasm")]
