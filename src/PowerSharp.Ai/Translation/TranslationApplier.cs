@@ -14,7 +14,6 @@ using PowerSharp.Charts;
 using PowerSharp.Localization;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
-using PowerSharp.SmartArt;
 
 namespace PowerSharp.Ai.Translation;
 
@@ -52,7 +51,7 @@ internal sealed class TranslationApplier
         var left = new List<ElementRef>();
         foreach (Shape shape in presentation.Slides.SelectMany(static slide => slide.Shapes.Descendants()))
         {
-            if (shape is ChartShape or DiagramShape && ElementRef.TryOf(shape, out ElementRef? reference))
+            if (shape is ChartShape chart && XliffSegmenter.HasTextOutOfReach(chart.Chart) && ElementRef.TryOf(shape, out ElementRef? reference))
             {
                 left.Add(reference);
             }
