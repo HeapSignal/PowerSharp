@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using PowerSharp.Charts;
 using PowerSharp.Formatting;
 using PowerSharp.Objects;
 using PowerSharp.RichText;
@@ -422,6 +423,11 @@ internal sealed class ImageUsageTracker
                     ImageHandles.Collect(preview.PreviewImage, shape, ImageUsageKind.Picture, uses);
                 }
 
+                if (shape is ChartShape chart)
+                {
+                    CollectChart(chart);
+                }
+
                 if (shape is SummaryZoomShape summary)
                 {
                     foreach (SummaryZoomItem item in summary.Items)
@@ -459,6 +465,24 @@ internal sealed class ImageUsageTracker
                 {
                     ImageHandles.Collect(control.Fallback, control, ImageUsageKind.Picture, uses);
                     AddPreserved(control);
+                }
+            }
+        }
+
+        // The images that a chart part of a file showed when it was read are preserved uses of the frame, which keeps the part; they are not counted twice.
+        void CollectChart(ChartShape frame)
+        {
+            int first = uses.Count;
+            ChartImages.Collect(frame, uses);
+            if (any && uses.Count > first && preserved.ByOwner.TryGetValue(frame, out PreservedUsage[]? kept))
+            {
+                for (int i = uses.Count - 1; i >= first; i--)
+                {
+                    ImageReference image = uses[i].Reference;
+                    if (Array.Exists(kept, usage => usage.Image == image))
+                    {
+                        uses.RemoveAt(i);
+                    }
                 }
             }
         }

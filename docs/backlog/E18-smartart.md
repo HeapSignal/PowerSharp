@@ -1801,7 +1801,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.24.04 — Budgeting and untrusted content
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T18.24.02
 - Spec: FR-SMA-301, FR-SMA-303
@@ -1989,7 +1989,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.27.02 — Invariant property tests
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: TR-SMA-001
@@ -2009,7 +2009,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.27.04 — Clone and import across presentations
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-SMA-243
@@ -2019,7 +2019,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.27.05 — Fuzz harnesses
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: TR-SMA-012
@@ -2103,7 +2103,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.29.01 — Load, build and layout benchmarks
 
-- Status: todo
+- Status: in-progress (over budget: the layout of BasicProcess with 50 nodes takes 38 ms, the budget is 25)
 - Estimate: M
 - Depends on: none
 - Spec: NFR-SMA-001, NFR-SMA-002, NFR-SMA-003, TR-SMA-019
@@ -2113,7 +2113,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.29.02 — Rendering overhead of fresh drawings
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T18.29.01
 - Spec: NFR-SMA-004
@@ -2123,7 +2123,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.29.03 — Library memory and resource size
 
-- Status: todo
+- Status: in-progress (over budget: the first use of the definition of OrganizationChart takes 1.02 to 1.58 ms, the budget is 1)
 - Estimate: S
 - Depends on: none
 - Spec: NFR-SMA-005
@@ -2371,7 +2371,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.32.05 — Engine layout trace
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-280, FR-SMA-283

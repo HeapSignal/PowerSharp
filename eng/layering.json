@@ -398,6 +398,10 @@
   },
   "forbidden": [
     {
+      "rule": "meta-package-without-the-analyzers",
+      "from": ["PowerSharp.All"],
+    },
+    {
       "rule": "core-without-rendering-stack",
       "from": ["PowerSharp"],
       "to": [
