@@ -106,6 +106,16 @@ internal sealed class MathInlineObjectProvider : IInlineObjectMeasurer
             : Build(item, fontSizePt, availableWidthPt);
     }
 
+    /// <summary>Chooses the font that an equation is laid out with.</summary>
+    /// <param name="item">The equation.</param>
+    /// <returns>The typeface that the equation asks for, and the choice.</returns>
+    internal (string Family, MathFontSelection Selection) SelectFont(EquationItem item)
+    {
+        EquationZone? first = item.Content as EquationZone ?? (item.Content is EquationParagraph { Zones.Count: > 0 } display ? display.Zones[0] : null);
+        string family = first is null ? EquationRun.DefaultMathFont : FamilyOf(first.Nodes) ?? EquationRun.DefaultMathFont;
+        return (family, _select(new FontRequest(family)));
+    }
+
     private MathLayoutBox Build(EquationItem item, float fontSizePt, float availableWidthPt)
     {
         MathLayoutContext context = NewContext(item, fontSizePt);
@@ -126,9 +136,7 @@ internal sealed class MathInlineObjectProvider : IInlineObjectMeasurer
 
     private MathLayoutContext NewContext(EquationItem item, float fontSizePt)
     {
-        EquationZone? first = item.Content as EquationZone ?? (item.Content is EquationParagraph { Zones.Count: > 0 } display ? display.Zones[0] : null);
-        string family = first is null ? EquationRun.DefaultMathFont : FamilyOf(first.Nodes) ?? EquationRun.DefaultMathFont;
-        return new MathLayoutContext(_select(new FontRequest(family)), fontSizePt, item.IsDisplay, _calibration, _notice);
+        return new MathLayoutContext(SelectFont(item).Selection, fontSizePt, item.IsDisplay, _calibration, _notice);
     }
 
     // The typeface of the first math run that names one; a theme reference counts as none.
