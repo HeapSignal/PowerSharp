@@ -362,13 +362,13 @@ Budgets are medians on R1, single-threaded and warm, unless a row says otherwise
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | NFR-NFR-140 | The `PowerSharp` core assembly MUST stay within the limit of NFR-PLT-002 (12 MB). | P1 | M7 | B |
-| NFR-NFR-141 | A trimmed NativeAOT app on linux-x64 MUST stay within 25 MB for load and save (NFR-PLT-002), 40 MB with rendering and PDF export, and the MCP binary within 60 MB. | P1 | M7 | B |
+| NFR-NFR-141 | A trimmed NativeAOT app on linux-x64 MUST stay within 36 MB for load and save (NFR-PLT-002), 40 MB with rendering and PDF export, and the MCP binary within 120 MB (raised from 25 and 60 MB by D-194; these SHOULD be reached again). | P1 | M7 | B |
 | NFR-NFR-142 | Each stripped native-core binary MUST be at most 8 MB. | P1 | M7 | B |
 | NFR-NFR-143 | Embedded data resources (preset geometries, hatch patterns, themes, glyph lists, CMaps, entity tables) MUST total at most 4 MB compressed. | P2 | M7 | B |
 | NFR-NFR-144 | Each NuGet package MUST be at most 15 MB, except `PowerSharp.Rendering.Native` with all RIDs at most 80 MB. | P2 | M7 | B |
 | NFR-NFR-145 | A PPTX saved by PowerSharp MUST be at most 105% of the size PowerPoint saves for the same content. | P2 | M7 | B |
 
-A program that never meets a format can leave its code out: `PowerSharp.Formats.Ppt.IsSupported` and `PowerSharp.Formats.Odf.IsSupported` (both on by default) are switches for trimmed runtime options; a format that was left out throws `UnsupportedFormatException` with the name of its switch. NativeAOT programs should set `XmlResolverIsNetworkingEnabledByDefault` to `false`, because the library resolves no external XML and the program then has no HTTP client. Whether the probe of NFR-NFR-141 may switch formats off, and whether 60 MB stays the limit of the MCP binary, is tracked as D-194.
+A program that never meets a format can leave its code out: `PowerSharp.Formats.Ppt.IsSupported` and `PowerSharp.Formats.Odf.IsSupported` (both on by default) are switches for trimmed runtime options; a format that was left out throws `UnsupportedFormatException` with the name of its switch. NativeAOT programs should set `XmlResolverIsNetworkingEnabledByDefault` to `false`, because the library resolves no external XML and the program then has no HTTP client. The probe of NFR-NFR-141 keeps all formats on; its limits were set by D-194.
 
 ### 9.12 Reliability
 

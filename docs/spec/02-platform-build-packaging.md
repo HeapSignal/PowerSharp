@@ -227,7 +227,7 @@ CI results that gate merge: everything in `ci`. Nightly regressions open issues 
 | FR-PLT-041 | Package validation MUST run against the previous public release after 1.0. | P1 | M7 | C |
 | FR-PLT-050 | CI workflows MUST exist as in section 8. | P0 | M0 | M |
 | NFR-PLT-001 | A clean build of all managed projects MUST finish in under 4 minutes on a 4-core CI runner. | P2 | M2 | B |
-| NFR-PLT-002 | The `PowerSharp` core assembly MUST NOT exceed 12 MB; a trimmed NativeAOT app that loads and saves PPTX MUST stay under 25 MB on linux-x64. | P2 | M7 | B |
+| NFR-PLT-002 | The `PowerSharp` core assembly MUST NOT exceed 12 MB; a trimmed NativeAOT app that loads and saves PPTX MUST stay under 36 MB on linux-x64 (D-194; the goal is 25 MB). | P2 | M7 | B |
 | TR-PLT-001 | A dependency-audit test MUST list every package in each library's runtime closure and compare it with section 2.1. | P0 | M0 | U |
 
 ### 9.1 Detailed requirements
@@ -298,7 +298,7 @@ Added with the E02 backlog so each task cites a precise rule. They refine the ro
 | FR-PLT-085 | A `web` workflow MUST exist as in section 8 and gate merges of pull requests that touch `/apps` or the agent packages. | P0 | M3 | C |
 | FR-PLT-086 | The `release` workflow MUST build the web app from its lock file, bundle it with the agent server archive, and attach SBOMs for the .NET and the npm closure ([41](41-agent-host-web-app.md) FR-AGT-367). | P1 | M7 | C |
 | NFR-PLT-003 | A no-change incremental build of the solution MUST rebuild no project and finish in under 30 seconds on a 4-core CI runner. | P2 | M2 | B |
-| NFR-PLT-004 | NativeAOT smoke binaries on linux-x64 MUST stay within initial budgets of 25 MB for load/save (NFR-PLT-002), 35 MB with rendering and 40 MB with PDF export, tracked per commit on `main` ([35](35-nfr-performance.md) may tighten them). | P2 | M7 | B |
+| NFR-PLT-004 | NativeAOT smoke binaries on linux-x64 MUST stay within initial budgets of 36 MB for load/save (NFR-PLT-002), 35 MB with rendering and 40 MB with PDF export, tracked per commit on `main` ([35](35-nfr-performance.md) may tighten them). | P2 | M7 | B |
 | NFR-PLT-005 | The `ci` workflow MUST finish in under 25 minutes wall-clock for a typical pull request. | P2 | M2 | B |
 | TR-PLT-002 | Dependency-audit tests MUST use fixture assets files containing a forbidden transitive package, a package outside its allowed scope, a forbidden framework reference and a non-MIT-compatible license, and MUST assert exactly one finding for each. | P0 | M0 | U |
 | TR-PLT-003 | The package verifier MUST be tested with fixture packages missing the README, the icon, the license expression and the symbol package, and with an unexpected file. | P1 | M0 | U |

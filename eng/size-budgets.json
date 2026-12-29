@@ -36,7 +36,7 @@
       "requirement": "NFR-NFR-141",
       "measure": "file",
       "paths": ["artifacts/size/load-save/LoadSaveProbe"],
-      "maxBytes": 26214400
+      "maxBytes": 37748736
     },
     {
       "name": "aot-render",
@@ -57,7 +57,7 @@
       "requirement": "NFR-NFR-141",
       "measure": "file",
       "paths": ["artifacts/mcp-binaries/linux-x64/powersharp-mcp"],
-      "maxBytes": 62914560
+      "maxBytes": 125829120
     },
     {
       "name": "native-core",

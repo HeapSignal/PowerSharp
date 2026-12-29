@@ -493,7 +493,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.08.05 — Size budget checks
 
-- Status: in-progress (osx-arm64: load and save 30.1 MB of 25, the MCP binary 107.2 MB of 60, see D-194)
+- Status: in-progress (limits raised by D-194: load and save 30.1 MB of 36 and the MCP binary 107.2 MB of 120 on osx-arm64; linux-x64 needs a green run of ci, and the core assembly has 19.9 MB of 12, D-182)
 - Estimate: S
 - Depends on: T02.06.06
 - Spec: NFR-NFR-140, NFR-NFR-141, NFR-NFR-142, NFR-NFR-143, NFR-NFR-144, NFR-NFR-145
