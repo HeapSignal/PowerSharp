@@ -82,7 +82,7 @@ jobs:
       - name: Fetch the test fonts
         run: |
           mkdir -p corpus/.cache
-          bash eng/fonts/install-test-fonts.sh --store "$PWD/corpus/.cache" --font-dir "$RUNNER_TEMP/fonts"
+          bash eng/ci/annotate.sh bash eng/fonts/install-test-fonts.sh --store-only --store "$PWD/corpus/.cache"
       - name: Run the harness on the performance cores
         run: |
           bash eng/ci/annotate.sh taskset -c "$R1_CORES" dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- run --out artifacts/benchmarks/r1

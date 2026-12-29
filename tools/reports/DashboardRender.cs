@@ -32,6 +32,13 @@ internal static class DashboardJson
             WriteTests(json, dashboard);
             WriteHarnesses(json, dashboard);
             WriteCoverage(json, dashboard.Coverage);
+            if (dashboard.VisualTrend is { } trend)
+            {
+                json.WriteStartObject("visualTrend");
+                json.WriteNumber("compared", trend.Compared);
+                json.WriteNumber("drops", trend.Drops.Count);
+                json.WriteEndObject();
+            }
 
             json.WriteStartArray("regressions");
             foreach (Regression regression in dashboard.Regressions)
@@ -56,6 +63,7 @@ internal static class DashboardJson
         json.WriteNumber("executions", dashboard.Executions);
         json.WriteNumber("flakyTests", dashboard.FlakyTests);
         json.WriteNumber("flakyRate", Math.Round(dashboard.FlakyRate, 8, MidpointRounding.AwayFromZero));
+        dashboard.Week?.Write(json);
 
         json.WriteStartArray("legs");
         foreach (TestLeg leg in dashboard.Tests.Legs)
@@ -356,8 +364,26 @@ internal static class DashboardRender
 
         md.Append("\nFlaky rate: ").Append((dashboard.FlakyRate * 100).ToString("0.000", CultureInfo.InvariantCulture)).Append("% (")
             .Append(Count(dashboard.FlakyTests)).Append(" flaky tests in ").Append(Count(dashboard.Executions)).Append(" test executions; limit 0.1%).\n\n");
+        if (dashboard.Week is { } week)
+        {
+            md.Append(TrxSummary.Markdown(week.Describe())).Append("\n\n");
+        }
 
         AppendProblemsMarkdown(md, dashboard);
+        if (dashboard.VisualTrend is { } trend)
+        {
+            md.Append("### Visual trend\n\n").Append(TrxSummary.Markdown(trend.Describe())).Append("\n\n");
+            if (trend.Drops.Count > 0)
+            {
+                md.Append("| Page | Baseline | SSIM | Median | Days |\n|---|---|---:|---:|---:|\n");
+                foreach (VisualDrop drop in trend.Drops.Take(dashboard.Options.MaxListed))
+                {
+                    md.Append("| ").AppendJoin(" | ", VisualTrend.Cells(drop).Select(TrxSummary.Markdown)).Append(" |\n");
+                }
+
+                md.Append('\n');
+            }
+        }
 
         List<HarnessRun> corpus = [.. dashboard.Harnesses.Where(h => h.Kind == HarnessKind.Corpus)];
         if (corpus.Count > 0)
@@ -609,6 +635,11 @@ internal static class DashboardRender
         html.Append("</table>\n");
         html.Append("<p>Flaky rate: ").Append((dashboard.FlakyRate * 100).ToString("0.000", CultureInfo.InvariantCulture)).Append("% (")
             .Append(Count(dashboard.FlakyTests)).Append(" flaky tests in ").Append(Count(dashboard.Executions)).Append(" test executions; the limit is 0.1%).</p>\n");
+        if (dashboard.Week is { } week)
+        {
+            html.Append(week.IsAboveLimit ? "<p class=\"bad\">" : "<p>").Append(TrxSummary.Html(week.Describe())).Append("</p>\n");
+        }
+
         if (dashboard.Tests.Legs.Any(l => l.PassedOmitted))
         {
             html.Append("<p>At least one outcomes file omits the passed tests, so its suite counts below list failed, flaky and skipped tests only.</p>\n");
@@ -695,6 +726,21 @@ internal static class DashboardRender
             }
 
             html.Append("</table>\n<p>The metrics are those of the failing pages: a harness writes a result only for a page that failed.</p>\n");
+        }
+
+        if (dashboard.VisualTrend is { } trend)
+        {
+            html.Append("<h3>Visual trend</h3>\n<p>").Append(TrxSummary.Html(trend.Describe())).Append("</p>\n");
+            if (trend.Drops.Count > 0)
+            {
+                html.Append("<table>\n<tr><th>Page</th><th>Baseline</th><th>SSIM</th><th>Median</th><th>Days</th></tr>\n");
+                foreach (VisualDrop drop in trend.Drops.Take(dashboard.Options.MaxListed))
+                {
+                    html.Append("<tr><td>").AppendJoin("</td><td>", VisualTrend.Cells(drop).Select(TrxSummary.Html)).Append("</td></tr>\n");
+                }
+
+                html.Append("</table>\n");
+            }
         }
 
         List<HarnessRun> fuzz = [.. dashboard.Harnesses.Where(h => h.Kind == HarnessKind.Fuzz)];

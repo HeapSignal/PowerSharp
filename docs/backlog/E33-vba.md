@@ -464,7 +464,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.10.05 — Fuzzers and benchmarks
 
-- Status: review (first nightly run on GitHub)
+- Status: review (needs a green night of fuzz-nightly)
 - Estimate: M
 - Depends on: T33.10.01
 - Spec: FR-VBA-184, TR-VBA-007, NFR-VBA-001, NFR-VBA-002, NFR-VBA-003, NFR-VBA-004

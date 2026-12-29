@@ -1,0 +1,122 @@
+# The `scorecard` workflow (T35.12.03, T36.22.03; NFR-NFR-202, NFR-TST-010, FR-PLT-057): OpenSSF Scorecard judges the repository once a week. The result is in the summary of the run and in its
+# artifact `scorecard`; it is not sent to the public service of Scorecard (`publish_results: false`). tools/supply-chain applies the rules of this project:
+#
+#   - Each applicable check that scores below 5, the checks with score 0 among them, has one open issue with the label scorecard. It is closed when the check is better.
+#   - A lower score than in the run before has an issue too, which a person closes.
+#   - The aggregate score is at least 7.0; otherwise the job `gate` fails, after the issues are written.
+#
+# Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): least privilege, every action pinned to a full commit SHA with the release in a comment, no secrets. The action comes
+# from another project, so its job can read and nothing else.
+name: scorecard
+
+on:
+  schedule:
+    # Mondays 05:40 UTC.
+    - cron: "40 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: scorecard
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  analysis:
+    name: scorecard
+    # Scorecard judges the default branch only.
+    if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      # The checks read the workflow runs.
+      actions: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run Scorecard
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: scorecard.json
+          results_format: json
+          publish_results: false
+      - name: Upload the result
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorecard
+          path: scorecard.json
+          if-no-files-found: error
+          retention-days: 90
+
+  gate:
+    name: scorecard gate
+    needs: analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # gh run list and gh run download read the results of this run and of an earlier one.
+      actions: read
+      # `gh issue` in the step "Open, update or close the issues".
+      issues: write
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Download the results of this run and of the one before
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts/scorecard artifacts/scorecard-before
+          gh run download "$GITHUB_RUN_ID" --name scorecard --dir artifacts/scorecard
+          for id in $(gh run list --workflow scorecard.yml --branch "$GITHUB_REF_NAME" --limit 20 --json databaseId --jq '.[].databaseId'); do
+            if [ "$id" = "$GITHUB_RUN_ID" ]; then continue; fi
+            if gh run download "$id" --name scorecard --dir artifacts/scorecard-before 2>/dev/null; then
+              echo "The run before: $id."
+              break
+            fi
+          done
+      # Exit code 1 is a score below 7.0, which the last step reports; every higher code is an error.
+      - name: Judge the result
+        id: judge
+        run: |
+          code=0
+          dotnet run tools/supply-chain/Scorecard.cs -- --results artifacts/scorecard/scorecard.json --previous artifacts/scorecard-before/scorecard.json --out artifacts/scorecard-gate || code=$?
+          if [ -f artifacts/scorecard-gate/summary.md ]; then cat artifacts/scorecard-gate/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ "$code" -gt 1 ]; then exit "$code"; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Open, update or close the issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash eng/ci/sync-issues.sh artifacts/scorecard-gate
+      - name: Check the aggregate score
+        env:
+          CODE: ${{ steps.judge.outputs.code }}
+        run: |
+          if [ "$CODE" != "0" ]; then
+            echo "::error title=Scorecard::The aggregate score is below 7.0 (NFR-NFR-202). The issues with the label scorecard say what to do."
+            exit 1
+          fi

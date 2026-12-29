@@ -54,6 +54,47 @@ public sealed class NightlyTrendJobTests
         Assert.Contains(static budget => budget.Id == "build.clean", BuildBudgets.Parse(File.ReadAllText(RepoPaths.Combine("eng", "build-budgets.json"))));
     }
 
+    /// <summary>T02.09.03: the second build has a time and a log of its own, and the trend store takes the time.</summary>
+    [TestMethod]
+    public void SecondBuild_IsMeasuredAndChecked_AndItsTimeIsKept()
+    {
+        string job = Job("clean-build");
+
+        Assert.IsGreaterThan(job.IndexOf("measure build.clean ", StringComparison.Ordinal), job.IndexOf("measure build.no-op ", StringComparison.Ordinal));
+        Assert.Contains("steps.build.outcome == 'success'", job);
+        Assert.Contains("check-incremental artifacts/clean-build/no-op.binlog", job);
+        Assert.Contains("--out artifacts/clean-build/no-op/results.json", job);
+        Assert.Contains(" artifacts/trend-results/*/no-op/results.json;", Job("trend-store"));
+        Assert.Contains(static budget => budget.Id == "build.no-op", BuildBudgets.Parse(File.ReadAllText(RepoPaths.Combine("eng", "build-budgets.json"))));
+    }
+
+    /// <summary>T36.26.02: the next night continues the scores of this one, and the dashboard shows their trend.</summary>
+    [TestMethod]
+    public void VisualJob_KeepsTheScores_AndTheDashboardTakesThem()
+    {
+        string visual = Job("visual");
+        string dashboard = Job("dashboard");
+
+        Assert.Contains("--filter \"TestCategory=Visual\"", visual);
+        Assert.Contains("--name visual-history ", visual);
+        Assert.Contains("\n          name: visual-history\n", visual);
+        Assert.Contains("\n    needs: [test, test-musl, visual]\n", dashboard);
+        Assert.Contains("--name visual-history ", dashboard);
+        Assert.Contains("--visual-trend artifacts/visual-trend/visual-trend.json", dashboard);
+        Assert.Contains("--today \"$(date -u +%F)\"", dashboard);
+    }
+
+    /// <summary>Everybody can download the pictures and the differences, so these jobs fetch only files that may be passed on (T02.10.01, T02.10.02, FR-TST-483).</summary>
+    [TestMethod]
+    [DataRow("visual")]
+    [DataRow("conformance")]
+    public void JobWithTheCorpus_FetchesOnlyWhatMayBePassedOn(string name)
+    {
+        Assert.Contains("\n        run: bash eng/ci/fetch-public-corpus.sh\n", Job(name));
+        Assert.DoesNotContain("-- fetch", Job(name));
+        Assert.Contains(" fetch --redistributable-only\n", File.ReadAllText(RepoPaths.Combine("eng", "ci", "fetch-public-corpus.sh")).Replace("\r\n", "\n", StringComparison.Ordinal));
+    }
+
     [TestMethod]
     public void PerformanceWorkflow_IsCalledByTheNight_AndHasNoScheduleOfItsOwn()
     {

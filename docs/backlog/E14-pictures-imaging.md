@@ -1926,7 +1926,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.27.04 — Nightly job and triage
 
-- Status: todo
+- Status: review (finding fixed, needs a green night)
 - Estimate: S
 - Depends on: T14.27.01, T14.27.02, T14.27.03
 - Spec: TR-IMG-017, FR-IMG-704
@@ -1969,11 +1969,11 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.28.03 — Cross-RID determinism job
 
-- Status: todo
+- Status: review (EncoderHashTests and the weekly step are there, needs a weekly run)
 - Estimate: S
 - Depends on: none
 - Spec: NFR-IMG-010, TR-IMG-021
-- Files: tests/PowerSharp.Imaging.Tests/Determinism/EncoderHashTests.cs, .github/workflows/ci.yml
+- Files: tests/PowerSharp.Imaging.Tests/Determinism/EncoderHashTests.cs, .github/workflows/weekly.yml
 - Done when: CI encodes a fixed image set with every encoder on each Tier 1 RID and compares hashes, allowing Deflate differences only across runtime versions.
 - Tests: tests/PowerSharp.Imaging.Tests/Determinism/EncoderHashTests.cs and the CI comparison step.
 

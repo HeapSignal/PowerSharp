@@ -10,9 +10,13 @@
 #   - verification checks every bundled font (hash and fontconfig registration) and lists unrelated fonts found
 #     in the directory; --strict makes those fail the run.
 #   - running it again downloads nothing and changes nothing.
+#   - --store-only fills the store and installs nothing. The tests and benchmarks read the fonts from the store (corpus/.cache),
+#     so a job that needs them there does not need them in the system.
 #
-# Usage: install-test-fonts.sh [--verify-only] [--strict] [--store DIR] [--font-dir DIR]
-# Needs: bash 4.4+, jq, curl, sha256sum, stat (GNU coreutils), install, and fontconfig (fc-cache, fc-list) to register fonts.
+# The font directory has to be one that fontconfig searches, such as the default or ~/.local/share/fonts, or the verification fails.
+#
+# Usage: install-test-fonts.sh [--verify-only | --store-only] [--strict] [--store DIR] [--font-dir DIR]
+# Needs: jq, curl and sha256sum; to install also bash 4.4+, install, and fontconfig (fc-cache, fc-list) to register fonts.
 # Run as root when the default font directory is used (image build steps).
 
 set -euo pipefail
@@ -23,6 +27,7 @@ SET_FILE="$ROOT/corpus/fonts/test-font-set.json"
 MANIFEST_FILE="$ROOT/corpus/manifest/public-web.json"
 
 VERIFY_ONLY=0
+STORE_ONLY=0
 STRICT=0
 STORE="${POWERSHARP_CORPUS_STORE:-}"
 FONT_DIR="/usr/local/share/fonts/powersharp-test"
@@ -35,6 +40,7 @@ die() {
 while [ $# -gt 0 ]; do
     case "$1" in
         --verify-only) VERIFY_ONLY=1 ;;
+        --store-only) STORE_ONLY=1 ;;
         --strict) STRICT=1 ;;
         --store)
             [ $# -ge 2 ] || die "PSFONT001 --store needs a directory"
@@ -47,7 +53,7 @@ while [ $# -gt 0 ]; do
             shift
             ;;
         -h | --help)
-            sed -n '3,20p' "$0"
+            sed -n '3,24p' "$0"
             exit 0
             ;;
         *) die "PSFONT001 unknown argument: $1" ;;
@@ -55,6 +61,10 @@ while [ $# -gt 0 ]; do
     shift
 done
 
+if [ "$STORE_ONLY" -eq 1 ]; then
+    [ "$VERIFY_ONLY" -eq 0 ] || die "PSFONT001 --store-only and --verify-only exclude each other"
+    [ -n "$STORE" ] && [ -d "$STORE" ] || die "PSFONT001 --store-only needs the directory of the store (--store or POWERSHARP_CORPUS_STORE)"
+fi
 command -v jq > /dev/null || die "PSFONT001 jq is required to read corpus/fonts/test-font-set.json"
 command -v sha256sum > /dev/null || die "PSFONT001 sha256sum is required"
 command -v curl > /dev/null || die "PSFONT001 curl is required"
@@ -95,7 +105,7 @@ done <<< "$BUNDLE"
 verify_file() {
     # verify_file PATH SHA256 SIZE: true when PATH is a regular file with that size and hash.
     [ -f "$1" ] || return 1
-    [ "$(stat -c %s "$1")" = "$3" ] || return 1
+    [ "$(wc -c < "$1" | tr -d ' ')" = "$3" ] || return 1
     [ "$(sha256sum "$1" | cut -d' ' -f1)" = "$2" ]
 }
 
@@ -126,7 +136,9 @@ obtain_file() {
 
     local download="$TMP_DIR/$sha"
     echo "  download  $id from $source" >&2
-    curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 --output "$download" "$source"
+    # The sources limit how often one address may ask, and the runners of GitHub share theirs: an answer like 429 passes after a while.
+    curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 --retry 6 --retry-all-errors --retry-max-time 300 --output "$download" "$source" \
+        || die "PSFONT004 $id: the download from $source failed"
     if ! verify_file "$download" "$sha" "$size"; then
         rm -f "$download"
         die "PSFONT004 $id: the download from $source does not match the SHA-256 or size in corpus/fonts/test-font-set.json; nothing was installed from it"
@@ -144,6 +156,14 @@ obtain_file() {
 if [ "$VERIFY_ONLY" -eq 0 ]; then
     TMP_DIR="$(mktemp -d)"
     echo "Obtaining ${#FONT_LINES[@]} fonts and ${#LICENSE_LINES[@]} license texts"
+    if [ "$STORE_ONLY" -eq 1 ]; then
+        for line in "${FONT_LINES[@]}" "${LICENSE_LINES[@]}"; do
+            IFS=$'\t' read -r _ id sha size source _ _ _ <<< "$line"
+            obtain_file "$id" "$sha" "$size" "$source" > /dev/null
+        done
+        echo "The store has all of them: $STORE"
+        exit 0
+    fi
     declare -A SOURCE_OF=()
     for line in "${FONT_LINES[@]}" "${LICENSE_LINES[@]}"; do
         IFS=$'\t' read -r _ id sha size source _ _ _ <<< "$line"
@@ -172,6 +192,8 @@ fi
 
 echo "Verifying the installed set"
 problems=0
+known_fonts=""
+if command -v fc-list > /dev/null; then known_fonts="$(fc-list : file)"; fi
 bundled_names=" "
 for line in "${FONT_LINES[@]}"; do
     IFS=$'\t' read -r _ id sha size _ family style outlines <<< "$line"
@@ -182,7 +204,8 @@ for line in "${FONT_LINES[@]}"; do
         echo "missing or changed: $target" >&2
         problems=$((problems + 1))
     fi
-    if command -v fc-list > /dev/null && ! fc-list : file | grep -q -F "$target"; then
+    # The list is read once and whole: `grep -q` ends at the first match, fc-list then dies of the closed pipe, and pipefail calls that a failure.
+    if command -v fc-list > /dev/null && ! grep -q -F "$target" <<< "$known_fonts"; then
         echo "not known to fontconfig: $target" >&2
         problems=$((problems + 1))
     fi

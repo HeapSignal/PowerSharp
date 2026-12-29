@@ -1,0 +1,48 @@
+# The `unicode-check` workflow (T12.27.05, FR-LYT-115, ADR-0008): once a week, is there a newer release of Unicode than the one that eng/unicode/versions.json pins? If so, one issue
+# "Adopt Unicode <version>" with the label unicode-update stays open until the pinned version is the newest. Nothing is changed in the repository: a person adopts the version
+# (eng/unicode/README.md, "Adopting a new Unicode version").
+#
+# Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): least privilege, every action pinned to a full commit SHA with the release in a comment, no secrets.
+name: unicode-check
+
+on:
+  schedule:
+    # Mondays 05:20 UTC.
+    - cron: "20 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: unicode-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  unicode:
+    name: unicode version
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # `gh issue` in the last step. The job builds and runs nothing from outside the repository; what it downloads is read as text.
+      issues: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare the pinned version with the newest release
+        run: bash eng/ci/check-unicode.sh "$RUNNER_TEMP/unicode"
+      # A run on another branch only reports.
+      - name: Open, update or close the issue
+        if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash eng/ci/sync-issues.sh "$RUNNER_TEMP/unicode"

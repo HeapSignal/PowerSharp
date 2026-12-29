@@ -48,6 +48,7 @@ public sealed record BuildOptions(string Rid, string Configuration, bool Ci, boo
 /// <param name="Environment">Environment variables to set for the process.</param>
 /// <param name="PathAdditions">Directories to append to <c>PATH</c> when they exist and are not on it yet.</param>
 /// <param name="RequiredOutputLine">A line that the standard output must contain verbatim, or <see langword="null"/>.</param>
+/// <param name="MayFail">True for a step that only helps the next one: when it fails, the plan goes on.</param>
 public sealed record BuildStep(
     string Id,
     string Title,
@@ -55,7 +56,8 @@ public sealed record BuildStep(
     IReadOnlyList<string> Arguments,
     IReadOnlyDictionary<string, string> Environment,
     IReadOnlyList<string> PathAdditions,
-    string? RequiredOutputLine)
+    string? RequiredOutputLine,
+    bool MayFail = false)
 {
     /// <summary>The command as one line, with arguments that need it in double quotes.</summary>
     public string CommandLine
@@ -111,6 +113,8 @@ public sealed class BuildPlan
 
     /// <summary>Directory whose <c>vswhere.exe</c> the NativeAOT linker of a Windows host needs on <c>PATH</c>.</summary>
     public const string VswhereDirectory = @"C:\Program Files (x86)\Microsoft Visual Studio\Installer";
+
+    private const string StopServers = "stop-servers";
 
     private static readonly string[] s_testParts = ["conformance", "core", "export", "fuzz", "rendering", "tools"];
 
@@ -195,6 +199,12 @@ public sealed class BuildPlan
         List<BuildStep> steps = [];
         foreach (string id in info.StepIds)
         {
+            // Only on CI: on a developer computer the servers are those of every other build too.
+            if (options.Ci && id == "test")
+            {
+                steps.Add(catalogue[StopServers]);
+            }
+
             steps.Add(catalogue[id]);
         }
 
@@ -225,6 +235,11 @@ public sealed class BuildPlan
             if (step.RequiredOutputLine is not null)
             {
                 builder.Append("      expect line: ").Append(step.RequiredOutputLine).Append('\n');
+            }
+
+            if (step.MayFail)
+            {
+                builder.Append("      may fail\n");
             }
         }
 
@@ -316,6 +331,8 @@ public sealed class BuildPlan
             Step(options, "spec-validate", "validate the specification (powersharp-spec spec validate)", "dotnet", SpecRun(configuration, "spec", "validate")),
             Step(options, "backlog-validate", "validate the backlog (powersharp-spec backlog validate)", "dotnet", SpecRun(configuration, "backlog", "validate")),
             Step(options, "build", buildTitle, "dotnet", ["build", testSolution, "-c", configuration, "--no-restore", "-bl:artifacts/logs/build.binlog"]),
+            // They live for ten minutes and more after the last build, the one of the compiler with gigabytes of what it compiled. A Mac runner has 7 GB, and one that has none left is lost with its results.
+            Step(options, StopServers, "stop the build servers, whose memory the tests need", "dotnet", ["build-server", "shutdown"]) with { MayFail = true },
             Step(options, "test", testTitle, "dotnet", test),
             Step(options, "layering", "run the architecture tests", "dotnet", ["test", "--project", "tests/PowerSharp.Architecture.Tests", "-c", configuration, "--no-build"]),
             Step(options, "audit-deps", "audit the runtime dependency closure (powersharp-eng audit-deps)", "dotnet", EngineRun(configuration, "audit-deps")),

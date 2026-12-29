@@ -57,7 +57,7 @@ internal sealed class EmfPlusPaints
 
         if (brush is { Kind: EmfPlusBrushKind.PathGradient, Boundary: { } boundary })
         {
-            using BuilderScope scope = builder.Clip(builder.AddPath(PathTransform.Transform(boundary, transform)));
+            using BuilderScope scope = builder.Clip(builder.AddPath(MetafilePaths.Transform(boundary, transform)));
             _canvas.Fill(path, rule, CreatePaint(brush, toDevice, origin)!);
         }
         else if (brush is { Kind: EmfPlusBrushKind.Texture, Wrap: Clamp, Image: { IsMetafile: false } texture })
@@ -217,7 +217,7 @@ internal sealed class EmfPlusPaints
         float bottom = MathF.Max(first.Y, last.Y);
         var area = new PathBuilder().MoveTo(new Vector2(left, top)).LineTo(new Vector2(right, top)).LineTo(new Vector2(right, bottom)).LineTo(new Vector2(left, bottom)).Close().ToPath();
         using BuilderScope scope = _canvas.Builder.Clip(_canvas.Builder.AddPath(path), rule);
-        _canvas.Fill(PathTransform.Transform(area, transform), FillRule.NonZero, new ImagePaint(image.Id, mode, ImageAlignment.TopLeft, Scale, Scale, transform));
+        _canvas.Fill(MetafilePaths.Transform(area, transform), FillRule.NonZero, new ImagePaint(image.Id, mode, ImageAlignment.TopLeft, Scale, Scale, transform));
         return true;
     }
 

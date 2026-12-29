@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Equations;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Equations;
 using PowerSharp.Rendering.Equations.Layout;
@@ -106,7 +107,8 @@ public sealed class MathPlacementTests
         slide.Shapes.Shapes.Add(shape);
         TextBody body = shape.EnsureTextBody();
         _ = body.Paragraphs.Count == 0 ? body.InsertParagraph(0) : body.Paragraphs[0];
-        body.Paragraphs[0].InsertMath(0, EquationItem.FromContent(Zone("a")));
+        EquationZone zone = Zone("a");
+        body.Paragraphs[0].InsertMath(0, EquationItem.FromContent(zone));
         var builder = new TextLayoutInputBuilder(measurer: Provider());
 
         TextLayoutInput input = builder.Build(body, new SizeF(200, 100));
@@ -118,6 +120,12 @@ public sealed class MathPlacementTests
         // The equation is 0.52 em high and 0.04 deep, but like a line of text it is at least as high as the math font: 0.8 and 0.2 em.
         Assert.AreEqual(0.8f * size, placed.Metrics.AscentPt, Tolerance);
         Assert.AreEqual(0.2f * size, placed.Metrics.DescentPt, Tolerance);
+
+        // An equation with a size of its own has a line of that size (T19.21.01: PowerPoint 16.118 for macOS, 24 pt letters in a paragraph of 18 pt).
+        ((EquationRun)zone.Nodes[0]).DrawingProperties!.Size = Length.FromPoints(30);
+        placed = (LayoutInline.Object)builder.Build(body, new SizeF(200, 100)).Paragraphs[0].Inlines[0];
+        Assert.AreEqual(24f, placed.Metrics.AscentPt, Tolerance);
+        Assert.AreEqual(6f, placed.Metrics.DescentPt, Tolerance);
     }
 
     /// <summary>A character that neither the math font nor the font of the run has comes from the font that any text would fall back to.</summary>

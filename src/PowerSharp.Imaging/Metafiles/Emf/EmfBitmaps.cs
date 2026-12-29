@@ -350,7 +350,7 @@ internal static class EmfBitmaps
             var stops = GradientStops.Create(
                 [new GradientStop(0f, ToColor(vertices[indexes[i]].Color)), new GradientStop(1f, ToColor(vertices[indexes[i + 1]].Color))]);
             player.Canvas.Fill(
-                PathTransform.Transform(GdiArcs.Rectangle(new GdiBox(a.X, a.Y, b.X, b.Y)), toDevice), FillRule.NonZero,
+                MetafilePaths.Transform(GdiArcs.Rectangle(new GdiBox(a.X, a.Y, b.X, b.Y)), toDevice), FillRule.NonZero,
                 new LinearGradientPaint(new PointF(a.X, a.Y), end, stops, transform: toDevice));
         }
 

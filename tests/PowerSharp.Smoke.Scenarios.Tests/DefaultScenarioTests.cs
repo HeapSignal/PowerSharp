@@ -34,6 +34,7 @@ public sealed class DefaultScenarioTests
         Assert.IsTrue(s_passed, string.Join('\n', host.Lines));
         Assert.IsTrue(host.Lines.Exists(static line => line.StartsWith("SMOKE render PASS ", StringComparison.Ordinal)));
         Assert.IsTrue(host.Lines.Exists(static line => line.StartsWith("SMOKE pdf PASS ", StringComparison.Ordinal)));
+        Assert.IsTrue(host.Lines.Exists(static line => line.StartsWith("SMOKE scene PASS ", StringComparison.Ordinal)));
     }
 
     [TestMethod]

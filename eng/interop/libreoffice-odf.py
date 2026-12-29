@@ -175,7 +175,7 @@ def main():
             env={'MOZILLA_CERTIFICATE_FOLDER': 'sql:' + str(certificates), **os.environ, JOB: str(folder)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=TIMEOUT, check=False)
         result = folder / 'result.json'
         if not result.exists():
-            print('LibreOffice did not run the script.')
+            print('FAILED: LibreOffice did not run the script. On Debian and Ubuntu it needs the package libreoffice-script-provider-python.')
             return 2
         answer = json.loads(result.read_text('utf-8'))
         print('\n'.join(answer['lines']))

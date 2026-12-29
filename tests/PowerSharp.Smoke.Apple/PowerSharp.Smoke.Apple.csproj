@@ -25,6 +25,13 @@
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
     <!-- The builds for devices are only built: nobody has a certificate for them. A simulator and Mac Catalyst take the ad-hoc signature. -->
     <EnableCodeSigning Condition="'$(SmokeRid)' == 'ios-arm64' or '$(SmokeRid)' == 'tvos-arm64'">false</EnableCodeSigning>
+    <!--
+      Every library is a root, so the compiler takes all of their code, and with LLVM the four builds did not end in two hours. LLVM makes faster code, which nobody measures here. The two that run
+      in the job interpret their code; dynamic code stays off for them as on a device, so they still show what fails there.
+    -->
+    <MtouchUseLlvm>false</MtouchUseLlvm>
+    <UseInterpreter Condition="'$(SmokeRid)' == 'iossimulator-arm64' or '$(SmokeRid)' == 'maccatalyst-arm64'">true</UseInterpreter>
+    <DynamicCodeSupport>false</DynamicCodeSupport>
     <!-- The target framework depends on SmokeRid, so the lock file is kept up to date by the restore and not enforced. -->
     <RestoreLockedMode>false</RestoreLockedMode>
   </PropertyGroup>

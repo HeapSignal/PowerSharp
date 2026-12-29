@@ -154,7 +154,7 @@ internal static class RasterOperations
             return;
         }
 
-        Path path = PathTransform.Transform(GdiArcs.Rectangle(new GdiBox(0, 0, 1, 1)), toDevice);
+        Path path = MetafilePaths.Transform(GdiArcs.Rectangle(new GdiBox(0, 0, 1, 1)), toDevice);
         bool inverts = operation is DestinationInvert or PatternInvert;
         if (inverts)
         {

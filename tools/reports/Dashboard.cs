@@ -32,6 +32,8 @@ internal sealed record Regression(string Key, string Title, IReadOnlyList<string
 /// <param name="Harnesses">The harness runs.</param>
 /// <param name="Coverage">The coverage, or <see langword="null"/> when none was given.</param>
 /// <param name="Regressions">The regressions, ordered by key.</param>
+/// <param name="Week">The flaky rate of the week, or <see langword="null"/> when the night has no day.</param>
+/// <param name="VisualTrend">The trend of the visual scores, or <see langword="null"/> when none was given.</param>
 internal sealed record Dashboard(
     DashboardOptions Options,
     TestResults Tests,
@@ -39,7 +41,9 @@ internal sealed record Dashboard(
     int Executions,
     IReadOnlyList<HarnessRun> Harnesses,
     CoverageSummary? Coverage,
-    IReadOnlyList<Regression> Regressions)
+    IReadOnlyList<Regression> Regressions,
+    FlakyRate? Week = null,
+    VisualTrend? VisualTrend = null)
 {
     /// <summary>The flaky rate above which the night has a regression: 0.1% of the test executions (NFR-TST-003).</summary>
     public const double FlakyRateLimit = 0.001;
@@ -62,12 +66,16 @@ internal sealed record Dashboard(
     /// <param name="harnesses">The harness runs.</param>
     /// <param name="coverage">The coverage, or <see langword="null"/>.</param>
     /// <param name="previous">The previous night, or <see cref="PreviousDashboard.Empty"/>.</param>
+    /// <param name="today">The day of the night, for the flaky rate of the week, or <see langword="null"/>.</param>
+    /// <param name="visualTrend">The trend of the visual scores, or <see langword="null"/>.</param>
     /// <returns>The dashboard.</returns>
-    public static Dashboard Create(DashboardOptions options, TestResults tests, IReadOnlyList<HarnessRun> harnesses, CoverageSummary? coverage, PreviousDashboard previous)
+    public static Dashboard Create(
+        DashboardOptions options, TestResults tests, IReadOnlyList<HarnessRun> harnesses, CoverageSummary? coverage, PreviousDashboard previous, DateOnly? today = null, VisualTrend? visualTrend = null)
     {
         int flaky = tests.Legs.Sum(l => l.Flaky);
         int executions = tests.Legs.Sum(l => l.Executions);
-        Dashboard dashboard = new(options, tests, flaky, executions, harnesses, coverage, []);
+        FlakyRate? week = today is { } day ? Reports.FlakyRate.Add(previous.FlakyNights, new FlakyNight(day, flaky, executions)) : null;
+        Dashboard dashboard = new(options, tests, flaky, executions, harnesses, coverage, [], week, visualTrend);
         return dashboard with { Regressions = DetectRegressions(dashboard, previous) };
     }
 
@@ -113,6 +121,7 @@ internal sealed record Dashboard(
         DetectFlakyRate(dashboard, regressions);
         DetectCoverage(dashboard, previous, regressions);
         DetectHarnesses(dashboard, previous, regressions);
+        DetectVisualTrend(dashboard, regressions);
         return [.. regressions.OrderBy(r => r.Key, StringComparer.Ordinal)];
     }
 
@@ -145,15 +154,17 @@ internal sealed record Dashboard(
 
     private static void DetectFlakyRate(Dashboard dashboard, List<Regression> regressions)
     {
-        if (dashboard.FlakyRate <= FlakyRateLimit)
+        // The limit is one of the week (NFR-TST-003). Without the day of the night there is only the night.
+        if (dashboard.Week is { } week ? !week.IsAboveLimit : dashboard.FlakyRate <= FlakyRateLimit)
         {
             return;
         }
 
         List<string> lines =
         [
+            .. dashboard.Week is { } rate ? [rate.Describe(), string.Empty, "This night:", string.Empty] : (string[])[],
             $"{dashboard.FlakyTests.ToString(CultureInfo.InvariantCulture)} flaky test{(dashboard.FlakyTests == 1 ? string.Empty : "s")} in {dashboard.Executions.ToString(CultureInfo.InvariantCulture)} test executions: "
-                + $"a flaky rate of {(dashboard.FlakyRate * 100).ToString("0.000", CultureInfo.InvariantCulture)}%, above the limit of {(FlakyRateLimit * 100).ToString("0.0", CultureInfo.InvariantCulture)}% (NFR-TST-003).",
+                + $"a flaky rate of {(dashboard.FlakyRate * 100).ToString("0.000", CultureInfo.InvariantCulture)}%{(dashboard.FlakyRate > FlakyRateLimit ? $", above the limit of {(FlakyRateLimit * 100).ToString("0.0", CultureInfo.InvariantCulture)}% (NFR-TST-003)" : string.Empty)}.",
             string.Empty,
             "| Test | Legs |",
             "|---|---|",
@@ -240,6 +251,23 @@ internal sealed record Dashboard(
                 regressions.Add(new Regression("harness:" + run.Key, $"Nightly regression: {run.Harness} pass rate on {run.Subset}", lines));
             }
         }
+    }
+
+    private static void DetectVisualTrend(Dashboard dashboard, List<Regression> regressions)
+    {
+        if (dashboard.VisualTrend is not { Drops.Count: > 0 } trend)
+        {
+            return;
+        }
+
+        List<string> lines = [trend.Describe(), string.Empty, "| Page | Baseline | SSIM | Median | Days |", "|---|---|---:|---:|---:|"];
+        lines.AddRange(trend.Drops.Take(dashboard.Options.MaxListed).Select(static drop => "| " + string.Join(" | ", VisualTrend.Cells(drop).Select(TrxSummary.Markdown)) + " |"));
+        if (trend.Drops.Count > dashboard.Options.MaxListed)
+        {
+            lines.Add($"| and {(trend.Drops.Count - dashboard.Options.MaxListed).ToString(CultureInfo.InvariantCulture)} more | | | | |");
+        }
+
+        regressions.Add(new Regression("visual-trend", "Nightly regression: pages are less like their baseline than in the week before", lines));
     }
 
     private static string CodeSpan(string text)

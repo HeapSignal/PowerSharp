@@ -250,17 +250,32 @@ internal sealed class TestHistory
         });
     }
 
-    /// <summary>Adds the runs that are not in the history yet.</summary>
+    /// <summary>
+    /// Adds the runs that are not in the history yet. A test that failed for good on a system of a run and passed at once on none is broken in that run: where its retry happened to pass, it
+    /// counts as failed and not as flaky, because the quarantine would hide the failure (FR-TST-463).
+    /// </summary>
     /// <param name="files">The outcomes files, the oldest first.</param>
     /// <param name="quarantined">The tests that are quarantined; a run from before the quarantine says nothing about them.</param>
     public void Add(IEnumerable<OutcomeFile> files, IReadOnlySet<TestKey> quarantined)
     {
         HashSet<string> known = [.. Runs];
-        foreach (OutcomeFile file in files.Where(file => !known.Contains(file.RunId)))
+        List<OutcomeFile> added = [.. files.Where(file => !known.Contains(file.RunId))];
+        HashSet<(string Run, TestKey Key)> broken = [.. added.Where(static file => file.RunId.Length > 0)
+            .SelectMany(static file => file.Methods, static (file, method) => (file.RunId, method.Key, method.Outcome))
+            .GroupBy(static outcome => (outcome.RunId, outcome.Key), static outcome => outcome.Outcome)
+            .Where(static run => run.Contains(TestOutcome.Failed) && !run.Contains(TestOutcome.Passed))
+            .Select(static run => run.Key)];
+        foreach (OutcomeFile file in added)
         {
             foreach (MethodOutcome method in file.Methods)
             {
-                char letter = method.Outcome switch { TestOutcome.Passed => 'P', TestOutcome.Failed => 'F', TestOutcome.Flaky => 'K', _ => '\0' };
+                char letter = method.Outcome switch
+                {
+                    TestOutcome.Passed => 'P',
+                    TestOutcome.Failed => 'F',
+                    TestOutcome.Flaky => broken.Contains((file.RunId, method.Key)) ? 'F' : 'K',
+                    _ => '\0',
+                };
                 bool listed = Tests.TryGetValue(method.Key, out RecentOutcomes? recent);
                 if (letter == '\0' || quarantined.Contains(method.Key) || (!listed && letter != 'K'))
                 {

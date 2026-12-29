@@ -116,21 +116,21 @@ internal sealed class MetafileCanvas
             return;
         }
 
-        if (paint is SolidPaint && Matrix3x2.Invert(linear, out Matrix3x2 inverse) && MappingTransform.IsFinite(inverse))
+        Path local = Matrix3x2.Invert(linear, out Matrix3x2 inverse) ? MetafilePaths.Transform(path, inverse) : Path.Empty;
+        if (local.IsEmpty)
+        {
+            Stroke(path, StrokeStyle.Hairline, paint);
+        }
+        else if (paint is SolidPaint)
         {
             using (Builder.Transform(linear))
             {
-                Stroke(PathTransform.Transform(path, inverse), style, paint);
+                Stroke(local, style, paint);
             }
-        }
-        else if (Matrix3x2.Invert(linear, out inverse) && MappingTransform.IsFinite(inverse))
-        {
-            Path outline = Stroker.Stroke(PathTransform.Transform(path, inverse), style, linear, PathBracket.FlatteningTolerance);
-            Fill(outline, FillRule.NonZero, paint);
         }
         else
         {
-            Stroke(path, StrokeStyle.Hairline, paint);
+            Fill(MetafilePaths.Outline(local, style, linear), FillRule.NonZero, paint);
         }
     }
 

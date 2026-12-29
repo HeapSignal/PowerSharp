@@ -2,6 +2,7 @@
 
 using System.Security.Cryptography;
 using PowerSharp.Export.Pdf;
+using PowerSharp.Imaging;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering;
@@ -13,26 +14,34 @@ namespace PowerSharp.Smoke.Scenarios.Steps;
 
 /// <summary>
 /// Step <c>parallel</c> (T35.08.02, NFR-NFR-124): what runs on several threads elsewhere gives the bytes of every other runtime where there is only one thread, as in a browser. The deck has no
-/// text, because a browser has no fonts, and nothing is compressed.
+/// text, because a browser has no fonts, and nothing is compressed. The TIFF file itself is not compared: it names the version of the library, which is another one in each build on GitHub.
 /// </summary>
 internal static class ParallelStep
 {
     private const int Degree = 4;
     private const int Slides = 6;
-    private const string Expected = "0CEBA2F3639AB41501C7490FAB659DB7AC235EC5F6A368A79B86A40186C2BDBA";
+    private const string ExpectedPixels = "8743A8225726C6B80019B645CC10958AC58A28A26645DFC905E182F24949AD4A";
+    private const string ExpectedPdf = "23C722767496F9C432AFA716235C5A2D32F028C4AC51B71A35C4C48C8AF12C83";
 
     internal static SmokeStep Create()
     {
         return new SmokeStep("parallel", static _ =>
         {
-            string actual = Hash();
-            SmokeFailureException.ThrowUnless(actual == Expected, $"The hash of the pages is {actual}, expected {Expected}.");
+            using Presentation deck = CreateDeck();
+            var render = new RenderOptions { MaxDegreeOfParallelism = Degree };
+            Check("pages", HashOfPixels(deck, render), ExpectedPixels);
+            Check("PDF file", HashOfPdf(deck, render), ExpectedPdf);
         });
     }
 
-    private static string Hash()
+    private static void Check(string what, string actual, string expected)
     {
-        using var deck = Presentation.Create();
+        SmokeFailureException.ThrowUnless(actual == expected, $"The hash of the {what} is {actual}, expected {expected}.");
+    }
+
+    private static Presentation CreateDeck()
+    {
+        var deck = Presentation.Create();
         for (int i = 0; i < Slides; i++)
         {
             Slide slide = deck.Slides.Add(deck.Layouts[^1]);
@@ -44,23 +53,34 @@ internal static class ParallelStep
             }
         }
 
-        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        var render = new RenderOptions { MaxDegreeOfParallelism = Degree };
-        using (var pages = new MemoryStream())
-        {
-            deck.SaveAsTiff(pages, new TiffExportOptions { Compression = TiffOutputCompression.None, Raster = new RasterOptions { Format = RasterFormat.Tiff, Dpi = 48f }, Render = render });
-            hash.AppendData(pages.ToArray());
-        }
+        return deck;
+    }
 
-        using (var pdf = new MemoryStream())
+    private static string HashOfPixels(Presentation deck, RenderOptions render)
+    {
+        using var file = new MemoryStream();
+        deck.SaveAsTiff(file, new TiffExportOptions { Compression = TiffOutputCompression.None, Raster = new RasterOptions { Format = RasterFormat.Tiff, Dpi = 48f }, Render = render });
+        byte[] data = file.ToArray();
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        for (int i = 0; i < Slides; i++)
         {
-            // Without the version of the library and the date of the presentation, which are not the same tomorrow.
-            var date = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
-            var metadata = new PdfMetadataOptions { Creator = "smoke", Producer = "smoke", Created = date, Modified = date, DocumentId = Guid.Empty };
-            _ = deck.SaveAsPdf(pdf, new PdfExportOptions { Rendering = render, Metadata = metadata, Compression = new PdfCompressionOptions { ContentStreams = PdfStreamCompression.None, ObjectStreams = false } });
-            hash.AppendData(pdf.ToArray());
+            using var page = RasterImage.Decode(data, new DecodeOptions { FrameIndex = i, PreferredFormat = PixelFormat.Rgba32 });
+            for (int y = 0; y < page.Height; y++)
+            {
+                hash.AppendData(page.GetRowSpan(y)[..(4 * page.Width)]);
+            }
         }
 
         return Convert.ToHexString(hash.GetHashAndReset());
+    }
+
+    private static string HashOfPdf(Presentation deck, RenderOptions render)
+    {
+        // Without the version of the library and the date of the presentation, which are not the same tomorrow.
+        var date = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        var metadata = new PdfMetadataOptions { Creator = "smoke", Producer = "smoke", Created = date, Modified = date, DocumentId = Guid.Empty };
+        using var pdf = new MemoryStream();
+        _ = deck.SaveAsPdf(pdf, new PdfExportOptions { Rendering = render, Metadata = metadata, Compression = new PdfCompressionOptions { ContentStreams = PdfStreamCompression.None, ObjectStreams = false } });
+        return Convert.ToHexString(SHA256.HashData(pdf.ToArray()));
     }
 }

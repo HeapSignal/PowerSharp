@@ -13,10 +13,12 @@ Every job calls `tools/Build/Build.cs` ([building.md](building.md)), so each job
 | `web` | Pull requests, pushes to `main`, nightly | The web app: checks, unit tests, end-to-end tests in three browsers, protocol clients | The `npm` scripts of `apps/web` |
 | `docs` | Pull requests, pushes to `main` | The XML documentation gate with the guides of each feature area, one page per code, and the C# blocks of the guides compiled | `dotnet run --project tools/DocChecks -c Release -- xml-docs`, `code-pages` and `snippets`, then `dotnet build artifacts/docs/snippets` |
 | `native` | Changes under `native/`, nightly | The Rust core: lints, tests, the library of each system and the package, reproducible builds, parity with the managed renderer, [sanitizers and Miri](../../native/docs/sanitizers.md), licenses. At night the fuzz targets, every week the tests on Android and iOS | `cargo xtask test`, `build` and `fuzz` in `native/` ([native.md](native.md)), `powersharp-eng native-double-build` |
-| `nightly` | Nightly | Tier 2 systems, [linux-arm under QEMU](#platform-hosts-of-the-smoke-scenario), short fuzzing runs, veraPDF, benchmarks, the time of a clean build ([budgets](../../eng/build-budgets.json)), the [trend store](../perf/methodology.md#trend-store), dashboard | `Build.cs test` and `aot` on the system |
+| `nightly` | Nightly | Tier 2 systems, [linux-arm in a 32-bit container](#platform-hosts-of-the-smoke-scenario), short fuzzing runs, what made the NativeAOT programs of `ci` larger since the day before (`eng/ci/compare-aot-size.sh`), the pictures of the renderer and [their trend](../testing/visual.md#the-trend-of-the-scores), the round trip of the corpus files that may be passed on, veraPDF, benchmarks, the time of a clean build and of one without a change ([budgets](../../eng/build-budgets.json)), the [trend store](../perf/methodology.md#trend-store), dashboard | `Build.cs test` and `aot` on the system |
 | `perf-nightly` | Called by `nightly`, once the reference computer R1 exists | The benchmarks of the harness on R1 | [r1-runbook.md](../perf/r1-runbook.md) |
 | `fuzz-nightly` | Nightly | The fuzzing campaign | [fuzzing.md](../testing/fuzzing.md) |
 | `culture-matrix`, `weekly` | Schedule | Cultures; [Tier 3 platforms](#platform-hosts-of-the-smoke-scenario), time zone and determinism runs | The commands in the files |
+| `unicode-check` | Mondays | Opens an issue when Unicode has a newer release than the pinned one ([steps](../../eng/unicode/README.md#adopting-a-new-unicode-version)) | `bash eng/ci/check-unicode.sh <folder>` |
+| `scorecard` | Mondays | OpenSSF Scorecard: at least 7.0 in all, and an issue for each check below 5 ([scorecard.md](../security/scorecard.md)) | `dotnet run tools/supply-chain/Scorecard.cs -- --results <file> --out <folder>` |
 
 A merge needs the aggregate checks `ci-success` and `web-success`.
 
@@ -33,6 +35,10 @@ A leg builds only its part and what that refers to; the jobs `build` and `layeri
 No part should need more than about 20 minutes on Windows, the slowest system. The artifact `test-summary-<rid>-<part>` lists the slowest tests. Split a part that has grown: add the filter, its name in `BuildPlan.TestParts` and in the `part` list of `ci.yml` and `nightly.yml`; tests compare all of them.
 
 GitHub has few arm64 Macs, and it cancels a job that gets none within about 50 minutes. So a push starts only three jobs on them: two of `test`, which run three parts one after the other, and one of `aot-smoke`, which does all its parts. They run everything that the legs of the other systems run. Give a new part to one of them in the `include` list of `ci.yml`.
+
+Such a Mac has 3 processors and 7 GB of memory. A job that uses all of it ends with "The hosted runner lost communication with the server", without results or annotations. So `Build.cs test --ci` stops the build servers before the tests, and on a Mac `DOTNET_GCHighMemPercent` makes the garbage collector give memory back earlier. When the job is lost again, look for the test project that takes the most memory first.
+
+The job `determinism` compares the RIDs that left hashes and fails for one that left none. Its first line tells the two apart: `not compared, because the test job of the RID left no hashes: osx-arm64; the outputs of linux-arm64, linux-x64, win-x64 are the same` means that only the job `test` of that RID needs a look.
 
 ## Why a run failed
 
@@ -59,6 +65,20 @@ The steps of the fuzzing jobs do not do this, because a finding is private until
 | `servers` | The agent server and `powersharp-mcp`, each started and asked by a client | The commands below, for `powersharp-mcp` |
 | `pdf-size` | What the PDF export adds to the size of an app | `dotnet run tools/aot/PdfSize.cs` |
 
+The libraries inside the two tool packages are linked: [eng/ToolPackage.props](../../eng/ToolPackage.props) takes out what the tool cannot reach, to keep a package below 15 MB. The `pack` job therefore runs `powersharp` from its package and from the build over the same generated decks and compares every file, message and exit code, and runs the smoke client against the packed `powersharp-mcp`:
+
+```bash
+bash eng/ci/check-tool-packages.sh artifacts/packages artifacts/tool-packages
+```
+
+On `linux-x64` the leg `pdf-size` also compares the sizes of three programs and of `powersharp-mcp` with [eng/size-budgets.json](../../eng/size-budgets.json): one that loads and saves (`tools/aot/LoadSaveProbe.cs`), one that renders too, and one that exports to PDF too (`tools/aot/PdfSizeProbe.cs`). The artifact `aot-mstat-linux-x64` has the size statistics of the compiler for them. What grew between two runs:
+
+```bash
+dotnet run --project tools/PowerSharp.Eng -c Release -- size-diff before/render.mstat now/render.mstat
+```
+
+A publish with `-r` gives the RID to the restore of every library, whose lock files do not have it. So list the RIDs in the program, restore it without `-r` and publish with `--no-restore`; never switch the locked restore off.
+
 ```bash
 dotnet msbuild src/PowerSharp.Mcp.Tool -t:PublishMcpBinary -p:Configuration=Release
 dotnet run --project tests/PowerSharp.Mcp.Smoke -c Release -- --binary artifacts/mcp-binaries/<rid>/powersharp-mcp
@@ -72,7 +92,7 @@ Every platform runs the steps of `tests/PowerSharp.Smoke.Scenarios` and prints o
 
 | Platform | Workflow, job | How |
 |---|---|---|
-| `linux-arm` | `nightly`, `test-arm` | The runner builds `tests/PowerSharp.Aot.Smoke` and the test projects with `PowerSharpPortableTests`; a container for 32-bit ARM runs them under QEMU |
+| `linux-arm` | `nightly`, `test-arm` | The runner builds `tests/PowerSharp.Aot.Smoke` and the test projects with `PowerSharpPortableTests`; a container for 32-bit ARM runs them on the arm64 runner, whose processor also runs 32-bit programs; there is no emulator |
 | `linux-riscv64`, `linux-loongarch64` | `weekly`, `emulated` | Best effort: published with the runtime, run by `qemu-riscv64` and `qemu-loongarch64` |
 | Android | `weekly`, `android` | `tests/PowerSharp.Smoke.Android`: an APK for each of the four ABIs, `eng/ci/android-smoke.sh` runs the one for x64 on an emulator |
 | iOS, tvOS, Mac Catalyst | `weekly`, `apple` | `tests/PowerSharp.Smoke.Apple`: runs in a simulator of iOS and as an app of Mac Catalyst; the builds for devices are only built |

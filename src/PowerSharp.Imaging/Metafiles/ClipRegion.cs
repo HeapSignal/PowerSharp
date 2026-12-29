@@ -199,7 +199,7 @@ internal sealed class ClipRegion
         }
 
         return _path is not null
-            ? new ClipRegion(PathTransform.Transform(_path, Matrix3x2.CreateTranslation(offset)), _rule)
+            ? new ClipRegion(MetafilePaths.Transform(_path, Matrix3x2.CreateTranslation(offset)), _rule)
             : new ClipRegion(_operation, _left!.Offset(offset), _right!.Offset(offset));
     }
 

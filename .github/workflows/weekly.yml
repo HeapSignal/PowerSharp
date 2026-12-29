@@ -97,16 +97,16 @@ jobs:
           "$dir/unpacked/$pin_exe" --version
       # CI=true: locked restore and warnings as errors, like every other job. Every IL2xxx and IL3xxx trim warning is an error (see the project).
       - name: Publish the browser-wasm smoke app
-        run: dotnet publish tests/PowerSharp.Smoke.Browser/PowerSharp.Smoke.Browser.csproj -c Release
+        run: bash eng/ci/annotate.sh dotnet publish tests/PowerSharp.Smoke.Browser/PowerSharp.Smoke.Browser.csproj -c Release
       - name: Run the smoke scenario in headless Chromium
         run: |
           mkdir -p artifacts/browser-smoke
-          node tests/PowerSharp.Smoke.Browser/run-headless.mjs --app "$APP" --require --log artifacts/browser-smoke/console.log 2>&1 | tee artifacts/browser-smoke/run.log
+          bash eng/ci/annotate.sh node tests/PowerSharp.Smoke.Browser/run-headless.mjs --app "$APP" --require --log artifacts/browser-smoke/console.log 2>&1 | tee artifacts/browser-smoke/run.log
       # The negative control runs even when the scenario failed, so one run shows both results.
       - name: Check that starting a Thread in the page fails the run
         if: ${{ !cancelled() }}
         run: |
-          node tests/PowerSharp.Smoke.Browser/run-headless.mjs --app "$APP" --require --fixture --log artifacts/browser-smoke/fixture-console.log 2>&1 | tee artifacts/browser-smoke/fixture.log
+          bash eng/ci/annotate.sh node tests/PowerSharp.Smoke.Browser/run-headless.mjs --app "$APP" --require --fixture --log artifacts/browser-smoke/fixture-console.log 2>&1 | tee artifacts/browser-smoke/fixture.log
       - name: Report the SMOKE lines
         if: always()
         run: |
@@ -173,9 +173,12 @@ jobs:
         env:
           SETTINGS: ${{ matrix.settings }}
         run: |
-          bash eng/ci/annotate.sh env $SETTINGS dotnet test --project tests/PowerSharp.Imaging.Tests -c Release --no-build
-          bash eng/ci/annotate.sh env $SETTINGS dotnet test --project tests/PowerSharp.Rendering.Tests -c Release --no-build --filter "FullyQualifiedName~Raster"
-          bash eng/ci/annotate.sh env $SETTINGS dotnet test --project tests/PowerSharp.Text.Tests -c Release --no-build --filter "FullyQualifiedName~Layout"
+          # Each project runs, also after one that failed.
+          status=0
+          bash eng/ci/annotate.sh env $SETTINGS dotnet test --project tests/PowerSharp.Imaging.Tests -c Release --no-build || status=$?
+          bash eng/ci/annotate.sh env $SETTINGS dotnet test --project tests/PowerSharp.Rendering.Tests -c Release --no-build --filter "FullyQualifiedName~Raster" || status=$?
+          bash eng/ci/annotate.sh env $SETTINGS dotnet test --project tests/PowerSharp.Text.Tests -c Release --no-build --filter "FullyQualifiedName~Layout" || status=$?
+          exit "$status"
 
   # T36.16.03 (FR-TST-280): every Tier 1 leg writes the SHA-256 of each determinism output and uploads it; determinism-compare fails when two
   # RIDs differ, naming the subject and the pair. The Windows leg also moves the zone of the throwaway runner, the platform setting of
@@ -222,11 +225,17 @@ jobs:
           mkdir -p artifacts/determinism
           export POWERSHARP_DETERMINISM_HASHES="$PWD/artifacts/determinism/$RID.tsv"
           if [ "$RUNNER_OS" = "Windows" ]; then POWERSHARP_DETERMINISM_HASHES=$(cygpath -w "$POWERSHARP_DETERMINISM_HASHES"); fi
-          dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~Determinism"
+          status=0
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~Determinism" || status=$?
           # The runners have no corpus: the exports take the font that the tests build (DeterminismFonts), and the list says so.
           # A scripted run of the agent host: its events, state, threads and deck (T41.03.09, TR-AGT-018). It adds its hashes to the file that the tests above have written.
-          dotnet test --project tests/PowerSharp.Agents.Tests -c Release --filter "FullyQualifiedName~RunDeterminismTests"
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Agents.Tests -c Release --filter "FullyQualifiedName~RunDeterminismTests" || status=$?
+          # A fixed set of pictures through every image encoder (T14.28.03, TR-IMG-021), added in the same way.
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Imaging.Tests -c Release --filter "FullyQualifiedName~EncoderHashTests" || status=$?
+          exit "$status"
+      # Also after a failed test: the comparison then says which hash is different.
       - name: Upload the hashes
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: determinism-${{ matrix.rid }}
@@ -303,11 +312,26 @@ jobs:
           restore-keys: |
             nuget-weekly-emulated-
       # "-r" gives the RID to the restore of every library, and no committed lock file has it: PowerSharpSampleAot takes lock files of its own under obj/ (Directory.Build.props).
+      # Without a runtime there is nothing to run: that is a fact about nuget.org and not a failure, so the job says it and ends there. Every other error fails the step.
       - name: Publish the smoke app with its runtime
+        id: publish
         run: |
-          bash eng/ci/annotate.sh dotnet publish tests/PowerSharp.Aot.Smoke -c Release -r "$RID" --self-contained \
-            -p:PublishAot=false -p:PublishTrimmed=false -p:PowerSharpSampleAot=true -o "artifacts/emulated/$RID"
+          status=0
+          log="$RUNNER_TEMP/publish.log"
+          dotnet publish tests/PowerSharp.Aot.Smoke -c Release -r "$RID" --self-contained \
+            -p:PublishAot=false -p:PublishTrimmed=false -p:PowerSharpSampleAot=true -o "artifacts/emulated/$RID" 2>&1 | tee "$log" || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo "runtime=true" >> "$GITHUB_OUTPUT"
+          elif grep -q -E "error NU1101: .*Microsoft\.(NETCore|AspNetCore)\.App\.Runtime\.$RID" "$log"; then
+            echo "runtime=false" >> "$GITHUB_OUTPUT"
+            message="nuget.org has no runtime of .NET 10 for $RID, so the smoke scenario did not run."
+            echo "::notice title=$RID::$message"
+            printf '### Smoke %s (emulated, best effort)\n\n%s\n' "$RID" "$message" >> "$GITHUB_STEP_SUMMARY"
+          else
+            bash eng/ci/annotate.sh bash -c 'cat "$1"; exit "$2"' _ "$log" "$status"
+          fi
       - name: Install QEMU and unpack the libraries of the system
+        if: ${{ steps.publish.outputs.runtime == 'true' }}
         env:
           ARCHITECTURE: ${{ matrix.debian }}
           SUITE: ${{ matrix.suite }}
@@ -322,6 +346,7 @@ jobs:
             if [ ! -e "$root/$folder" ] && [ -d "$root/usr/$folder" ]; then ln -s "usr/$folder" "$root/$folder"; fi
           done
       - name: Run the smoke scenario
+        if: ${{ steps.publish.outputs.runtime == 'true' }}
         timeout-minutes: 30
         env:
           QEMU: ${{ matrix.qemu }}
@@ -329,7 +354,7 @@ jobs:
         run: |
           "$QEMU" -L "$RUNNER_TEMP/sysroot" "artifacts/emulated/$RID/PowerSharp.Aot.Smoke" 2>&1 | tee "artifacts/emulated/$RID.log"
       - name: Report the SMOKE lines
-        if: always()
+        if: ${{ !cancelled() && steps.publish.outputs.runtime == 'true' }}
         run: bash eng/ci/smoke-report.sh "Smoke $RID (emulated, best effort)" "artifacts/emulated/$RID.log"
 
   # T02.05.04, FR-PLT-015: the APKs of the four ABIs, and the scenario on an emulator with the virtual machine of the runner.
@@ -404,7 +429,7 @@ jobs:
   apple:
     name: apple
     runs-on: macos-26
-    timeout-minutes: 120
+    timeout-minutes: 240
     env:
       PROJECT: tests/PowerSharp.Smoke.Apple
     steps:
@@ -432,15 +457,11 @@ jobs:
           sudo xcode-select --switch "$xcode"
           xcodebuild -version | tee -a "$GITHUB_STEP_SUMMARY"
           dotnet workload install ios tvos maccatalyst --skip-manifest-update
-      # Every platform is built, also after one that failed.
-      - name: Build
-        run: |
-          failed=0
-          for rid in iossimulator-arm64 maccatalyst-arm64 ios-arm64 tvos-arm64; do
-            if bash eng/ci/annotate.sh dotnet build "$PROJECT" -c Release -p:SmokeRid="$rid" -p:ValidateXcodeVersion=false; then result=built; else result=FAILED; failed=1; fi
-            echo "- $rid: $result" >> "$GITHUB_STEP_SUMMARY"
-          done
-          exit "$failed"
+      # A step for each platform, so that one that is slow or fails does not take the others with it. The two that run come first.
+      - name: Build for the simulator of iOS
+        if: ${{ !cancelled() }}
+        timeout-minutes: 40
+        run: bash eng/ci/annotate.sh dotnet build "$PROJECT" -c Release -p:SmokeRid=iossimulator-arm64 -p:ValidateXcodeVersion=false
       # `--console` waits for the app and shows its standard output; the app ends itself when the scenario is done.
       - name: Run in the simulator of iOS
         if: ${{ !cancelled() }}
@@ -458,6 +479,10 @@ jobs:
       - name: Report the SMOKE lines of the simulator
         if: ${{ !cancelled() }}
         run: bash eng/ci/smoke-report.sh "Smoke iossimulator-arm64" artifacts/apple/iossimulator.log
+      - name: Build for Mac Catalyst
+        if: ${{ !cancelled() }}
+        timeout-minutes: 40
+        run: bash eng/ci/annotate.sh dotnet build "$PROJECT" -c Release -p:SmokeRid=maccatalyst-arm64 -p:ValidateXcodeVersion=false
       - name: Run as an app of Mac Catalyst
         if: ${{ !cancelled() }}
         timeout-minutes: 10
@@ -469,6 +494,14 @@ jobs:
       - name: Report the SMOKE lines of Mac Catalyst
         if: ${{ !cancelled() }}
         run: bash eng/ci/smoke-report.sh "Smoke maccatalyst-arm64" artifacts/apple/maccatalyst.log
+      - name: Build for devices with iOS
+        if: ${{ !cancelled() }}
+        timeout-minutes: 60
+        run: bash eng/ci/annotate.sh dotnet build "$PROJECT" -c Release -p:SmokeRid=ios-arm64 -p:ValidateXcodeVersion=false
+      - name: Build for devices with tvOS
+        if: ${{ !cancelled() }}
+        timeout-minutes: 60
+        run: bash eng/ci/annotate.sh dotnet build "$PROJECT" -c Release -p:SmokeRid=tvos-arm64 -p:ValidateXcodeVersion=false
       - name: Upload the logs and the lock file
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

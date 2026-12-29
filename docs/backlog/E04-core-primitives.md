@@ -639,7 +639,7 @@
 
 #### T04.09.02 — Swatch sampling and comparison
 
-- Status: todo
+- Status: review (finished; waits for T04.09.01, the generator of the deck)
 - Estimate: S
 - Depends on: T04.09.01, T36.15.01
 - Spec: TR-CORE-005

@@ -12,6 +12,11 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>PowerSharp.Smoke.Wasi</RootNamespace>
     <RuntimeIdentifier>wasi-wasm</RuntimeIdentifier>
+    <!--
+      SDK 11 turns the workload on by itself only for net9.0 and for its own net11.0 (WorkloadManifest.Wasi.targets). Without it nothing
+      makes the folder AppBundle with dotnet.wasm, and the publish does not say so.
+    -->
+    <UsingWasiRuntimeWorkload>true</UsingWasiRuntimeWorkload>
     <PublishTrimmed>true</PublishTrimmed>
     <TrimMode>full</TrimMode>
     <TrimmerSingleWarn>false</TrimmerSingleWarn>

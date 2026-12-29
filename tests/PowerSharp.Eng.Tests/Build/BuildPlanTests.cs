@@ -283,6 +283,18 @@ public sealed class BuildPlanTests
     }
 
     [TestMethod]
+    public void Test_OnCi_StopsTheBuildServersFirst()
+    {
+        var plan = BuildPlan.Create("test", Options(ci: true));
+
+        Assert.AreEqual("restore build stop-servers test", string.Join(' ', Ids(plan)));
+        Assert.AreEqual("dotnet build-server shutdown", plan.Steps[2].CommandLine);
+        Assert.AreEqual("stop-servers", Assert.ContainsSingle(static step => step.MayFail, plan.Steps).Id);
+        CollectionAssert.DoesNotContain(Ids(BuildPlan.Create("test", Options())), "stop-servers");
+        CollectionAssert.DoesNotContain(Ids(BuildPlan.Create("build", Options(ci: true))), "stop-servers");
+    }
+
+    [TestMethod]
     public void Test_OfAPart_BuildsAndRunsItsSolutionFilter()
     {
         var line = BuildCommandLine.Parse(["test", "--part", "core"], "linux-x64", BuildHostOs.Linux, ciFromEnvironment: false);

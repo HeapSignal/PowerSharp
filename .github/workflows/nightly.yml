@@ -89,6 +89,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # As in ci.yml: from 60 % (hexadecimal 3C) of the memory on, the garbage collector of every .NET program of the job gives memory back, so that the runner itself keeps enough to answer.
+      - name: Leave memory to the runner (macOS)
+        if: runner.os == 'macOS'
+        run: echo "DOTNET_GCHighMemPercent=3C" >> "$GITHUB_ENV"
       - name: Install the .NET SDK
         # global.json pins the SDK (11, D-112); every project still targets net10.0, so the 10 runtime is needed to run the tests and tools.
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -249,7 +253,7 @@ jobs:
             -v "$GITHUB_WORKSPACE:/work" \
             -v "$HOME/.nuget:/root/.nuget" \
             -w /work \
-            -e CI -e DOTNET_NOLOGO -e DOTNET_CLI_TELEMETRY_OPTOUT -e DOTNET_SKIP_FIRST_TIME_EXPERIENCE -e DOTNET_GENERATE_ASPNET_CERTIFICATE -e POWERSHARP_NIGHTLY \
+            -e CI -e DOTNET_NOLOGO -e DOTNET_CLI_TELEMETRY_OPTOUT -e DOTNET_SKIP_FIRST_TIME_EXPERIENCE -e DOTNET_GENERATE_ASPNET_CERTIFICATE -e GITHUB_RUN_NUMBER -e POWERSHARP_NIGHTLY \
             "$ALPINE_SDK_IMAGE" tail -f /dev/null
           docker exec "$CONTAINER" uname -m
           docker exec "$CONTAINER" cat /etc/alpine-release
@@ -355,14 +359,14 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  # T02.05.02, FR-PLT-016: linux-arm. GitHub has no 32-bit ARM runner, so QEMU translates each instruction of the .NET runtime in the arm32v7 container.
-  # The compiler would take hours there; the runner builds, and the container runs the same portable assemblies: the smoke scenario and the
-  # tests of the category Portable (tests/Directory.Build.props). The packages of the distribution register QEMU for docker, so no third-party action is needed.
+  # T02.05.02, FR-PLT-016: linux-arm. GitHub has no runner with a 32-bit system, but the processor of its 64-bit ARM runners also runs 32-bit programs, so the
+  # arm32v7 container needs no emulator there. QEMU, which this job used on x64, stops in its Thumb translator while the .NET runtime runs
+  # ("thumb_tr_translate_insn: Assertion `(dc->base.pc_next & 1) == 0' failed"). The .NET SDK 11 has no 32-bit build that the container could take, so the runner builds,
+  # and the container runs the same portable assemblies: the smoke scenario and the tests of the category Portable (tests/Directory.Build.props).
   test-arm:
-    name: test-arm (linux-arm, emulated)
-    # Not ubuntu-latest: the packages below are named differently in later releases.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    name: test-arm (linux-arm)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
     env:
       # The .NET 10 SDK, which has the runtimes of .NET and ASP.NET Core that the assemblies target.
       ARM_IMAGE: mcr.microsoft.com/dotnet/sdk:10.0-noble-arm32v7
@@ -383,23 +387,23 @@ jobs:
           key: nuget-nightly-linux-arm-${{ hashFiles('**/packages.lock.json') }}
           restore-keys: |
             nuget-nightly-linux-arm-
-      - name: Install QEMU
+      - name: Check that the processor runs 32-bit programs
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends qemu-user-static binfmt-support
-          test -e /proc/sys/fs/binfmt_misc/qemu-arm
+          if ! docker run --rm --platform linux/arm/v7 "$ARM_IMAGE" uname -m; then
+            echo "::error::The processor of this runner does not run 32-bit ARM programs ($(lscpu | sed -n 's/^Model name: *//p'), $(lscpu | sed -n 's/^CPU op-mode(s): *//p'))."
+            exit 1
+          fi
       - name: Build the smoke app and the portable tests
         run: |
           bash eng/ci/annotate.sh dotnet build tests/PowerSharp.Aot.Smoke -c Release
           for project in $(grep -l '<PowerSharpPortableTests>true' tests/*/*.csproj); do
             bash eng/ci/annotate.sh dotnet build "$project" -c Release
           done
-      # The container has the workspace at the same path, because tests look for files of the repository. Write-xor-execute maps the code of the
-      # runtime twice, which QEMU makes very slow; the workstation collector is enough for an address space of 32 bits.
+      # The container has the workspace at the same path, because tests look for files of the repository. The workstation collector is enough for an address space of 32 bits.
       - name: Start the container
         run: |
           docker run -d --name arm-leg --platform linux/arm/v7 -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE" \
-            -e DOTNET_NOLOGO -e DOTNET_CLI_TELEMETRY_OPTOUT -e DOTNET_EnableWriteXorExecute=0 -e DOTNET_gcServer=0 \
+            -e DOTNET_NOLOGO -e DOTNET_CLI_TELEMETRY_OPTOUT -e CI -e DOTNET_gcServer=0 \
             "$ARM_IMAGE" tail -f /dev/null
           docker exec arm-leg uname -m
           docker exec arm-leg dotnet --list-runtimes
@@ -410,7 +414,7 @@ jobs:
           docker exec arm-leg dotnet tests/PowerSharp.Aot.Smoke/bin/Release/net10.0/PowerSharp.Aot.Smoke.dll 2>&1 | tee artifacts/arm/smoke.log
       - name: Report the SMOKE lines
         if: ${{ !cancelled() }}
-        run: bash eng/ci/smoke-report.sh "Smoke linux-arm (emulated)" artifacts/arm/smoke.log
+        run: bash eng/ci/smoke-report.sh "Smoke linux-arm" artifacts/arm/smoke.log
       # Every project runs, also after one that failed.
       - name: Run the portable tests
         if: ${{ !cancelled() }}
@@ -420,7 +424,7 @@ jobs:
           for project in $(grep -l '<PowerSharpPortableTests>true' tests/*/*.csproj); do
             name="$(basename "$project" .csproj)"
             bash eng/ci/annotate.sh docker exec -w "$GITHUB_WORKSPACE/tests/$name/bin/Release/net10.0" arm-leg dotnet "$name.dll" \
-              --filter "TestCategory=Portable&TestCategory!=Slow" --config-file "$GITHUB_WORKSPACE/tests/testconfig.emulated.json" \
+              --filter "TestCategory=Portable&TestCategory!=Slow" \
               --report-trx --report-trx-filename "$name.trx" --results-directory "$GITHUB_WORKSPACE/artifacts/test-results/attempt1/$name" --progress off || failed=1
           done
           exit "$failed"
@@ -432,7 +436,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: emulated-linux-arm
+          name: portable-linux-arm
           path: |
             artifacts/arm/
             artifacts/test-results/
@@ -793,6 +797,154 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+  # T02.10.01 (FR-PLT-056): the visual regression harness and every other picture test of the managed raster backend against its approved pictures, as a job of its own that keeps the reports: a table of
+  # the scores and, for each page that fails, the expected and the drawn picture and their difference. The decks that the tests make are in the repository. Those of the visual corpus come from
+  # the corpus store when the repository has one (D-093); without it the summary says that they were not compared.
+  # T36.26.02 (FR-TST-150): the scores of each page are compared with the median of the seven days before, and the dashboard shows the pages that dropped.
+  visual:
+    name: visual
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      # gh run list and gh run download read the scores of the nights before.
+      actions: read
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-visual-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-visual-
+      # The fonts of the test set, checked against their hashes, in the cache where the tests look for them.
+      - name: Fetch the test fonts
+        run: |
+          mkdir -p corpus/.cache
+          bash eng/ci/annotate.sh bash eng/fonts/install-test-fonts.sh --store-only --store "$PWD/corpus/.cache"
+      - name: Fetch the corpus files that may be passed on
+        env:
+          POWERSHARP_CORPUS_STORE: ${{ vars.CORPUS_STORE }}
+          POWERSHARP_CORPUS_STORE_QUERY: ${{ secrets.CORPUS_STORE_QUERY }}
+        run: bash eng/ci/fetch-public-corpus.sh
+      - name: Compare the pictures
+        env:
+          POWERSHARP_HARNESS_LOGS: ${{ github.workspace }}/artifacts/visual/logs
+        run: |
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Rendering.Tests -c Release --filter "TestCategory=Visual" \
+            --results-directory artifacts/visual --report-trx --report-trx-filename visual.trx
+      - name: Summarize the scores
+        if: ${{ !cancelled() }}
+        run: |
+          find artifacts/visual -name ssim.md -print0 | sort -z | xargs -0 -r cat >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p artifacts/harness-visual
+          find artifacts/visual -name '*.sarif' -exec cp {} artifacts/harness-visual/ \;
+      # Only the runs of the schedule are nights of the history.
+      - name: Download the scores of the nights before
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts/visual-before
+          for id in $(gh run list --workflow nightly.yml --event schedule --limit 10 --json databaseId --jq '.[].databaseId'); do
+            if [ "$id" = "$GITHUB_RUN_ID" ]; then continue; fi
+            if gh run download "$id" --name visual-history --dir artifacts/visual-before 2>/dev/null; then
+              echo "The scores of run $id."
+              break
+            fi
+          done
+      - name: Compare the scores with the week before
+        if: ${{ !cancelled() }}
+        run: |
+          dotnet run --project tools/visual -c Release -- trend --results artifacts/visual --history artifacts/visual-before/visual-history.json --out artifacts/visual-trend > artifacts/visual-trend.txt
+          { echo '### Visual trend'; echo; echo '```text'; cat artifacts/visual-trend.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload the report and the pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-report
+          path: artifacts/visual
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload the harness logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: harness-visual
+          path: artifacts/harness-visual
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Upload the scores
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-history
+          path: artifacts/visual-trend
+          if-no-files-found: warn
+          retention-days: 30
+
+  # T02.10.02 (FR-PLT-056): the round trip of the corpus, file by file, with the known differences of corpus/known-issues.json as the baseline: a difference that is not in it fails the job. The
+  # manifests and the licenses are checked first. Everybody can download the reports, and a difference quotes the file, so only files that may be passed on are fetched (D-093, FR-TST-483); the
+  # others are compared on the computers of the maintainers. Without a corpus store the job checks the manifests and the round trips of the files that the tests build.
+  conformance:
+    name: conformance
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-conformance-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-conformance-
+      - name: Check the manifests and the licenses
+        run: |
+          bash eng/ci/annotate.sh dotnet build tools/corpus -c Release
+          for command in validate check-licenses; do bash eng/ci/annotate.sh dotnet run --project tools/corpus -c Release --no-build -- "$command"; done
+      - name: Fetch the corpus files that may be passed on
+        env:
+          POWERSHARP_CORPUS_STORE: ${{ vars.CORPUS_STORE }}
+          POWERSHARP_CORPUS_STORE_QUERY: ${{ secrets.CORPUS_STORE_QUERY }}
+        run: bash eng/ci/fetch-public-corpus.sh
+      - name: Load, save and compare
+        env:
+          POWERSHARP_HARNESS_LOGS: ${{ github.workspace }}/artifacts/conformance/differences
+        run: |
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.RoundTrip|FullyQualifiedName~RoundTripTests" \
+            --results-directory artifacts/conformance/results --report-trx --report-trx-filename conformance.trx
+      - name: Summarize the test results
+        if: ${{ !cancelled() }}
+        run: dotnet run --project tools/PowerSharp.Eng -c Release -- summarize-trx --input artifacts/conformance/results --html artifacts/conformance/summary --title "Round trip of the corpus" --annotate
+      - name: Upload the results and the differences
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: conformance-results
+          path: artifacts/conformance
+          if-no-files-found: warn
+          retention-days: 14
+
   # veraPDF over the PDF/A-1 to PDF/A-4, PDF/UA-1, PDF/UA-2 and WTPDF exports and the signed files of the built checkpoint decks and, where its files are present, the corpus (T27.15.06, T27.16.07,
   # spec 27 TR-PDF-020). The validator is the container image of the veraPDF project, pinned by digest and run without network;
   # the reports of failed files are attached.
@@ -874,7 +1026,8 @@ jobs:
       - name: Install LibreOffice
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libreoffice-impress python3-uno
+          # The script of the interoperability checks runs inside LibreOffice, which takes the provider for Python scripts; Debian has it in a package of its own.
+          sudo apt-get install -y --no-install-recommends libreoffice-impress libreoffice-script-provider-python python3-uno
       - name: Open the round-tripped corpus
         run: |
           code=0
@@ -886,7 +1039,7 @@ jobs:
       # T23.25.05, TR-ODP-009: PowerSharp encrypts and LibreOffice opens, and the other way round.
       - name: Exchange encrypted OpenDocument files
         if: ${{ !cancelled() }}
-        run: bash eng/interop/odf-encryption-both-ways.sh "$RUNNER_TEMP/odf-encryption" bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Tests -c Release
+        run: bash eng/ci/annotate.sh bash eng/interop/odf-encryption-both-ways.sh "$RUNNER_TEMP/odf-encryption" dotnet test --project tests/PowerSharp.Tests -c Release
       - name: Upload the report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -928,7 +1081,7 @@ jobs:
       - name: Fetch the test fonts
         run: |
           mkdir -p corpus/.cache
-          bash eng/fonts/install-test-fonts.sh --store "$PWD/corpus/.cache" --font-dir "$RUNNER_TEMP/fonts"
+          bash eng/ci/annotate.sh bash eng/fonts/install-test-fonts.sh --store-only --store "$PWD/corpus/.cache"
       - name: Install Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -944,18 +1097,24 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
         run: npx --no-install playwright install --with-deps "$BROWSER"
+      # Ubuntu lets only the programs with an AppArmor profile make the user namespaces that the sandbox of Chromium needs, and the browsers of Playwright have none: they end at once. This allows it on
+      # this runner, so that the pages are tested with the sandbox on.
+      - name: Allow the sandbox of the browser
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Compare the exports and check them with axe-core
         env:
           BROWSER: ${{ matrix.browser }}
         run: |
-          dotnet test --project tests/PowerSharp.Export.Svg.Tests -c Release --results-directory artifacts/visual-svg \
-            --filter "FullyQualifiedName~PowerSharp.Export.Svg.Tests.Visual.SvgVisualTests|FullyQualifiedName~PowerSharp.Export.Svg.Tests.Visual.SvgAccessibilityTests"
+          status=0
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Export.Svg.Tests -c Release --results-directory artifacts/visual-svg \
+            --filter "FullyQualifiedName~PowerSharp.Export.Svg.Tests.Visual.SvgVisualTests|FullyQualifiedName~PowerSharp.Export.Svg.Tests.Visual.SvgAccessibilityTests" || status=$?
           report="$(find artifacts/visual-svg -path "*Fixture_LooksLikeTheManagedRasterizer-*" -name ssim.md -ipath "*-$BROWSER/*" | head -n 1)"
           if [ -z "$report" ]; then
-            echo "No slide was compared in $BROWSER." >&2
+            echo "::error::No slide was compared in $BROWSER."
             exit 1
           fi
           cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
       - name: Upload the reports and pictures
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1007,6 +1166,10 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
         run: npx --no-install playwright install --with-deps "$BROWSER"
+      # Ubuntu lets only the programs with an AppArmor profile make the user namespaces that the sandbox of Chromium needs, and the browsers of Playwright have none: they end at once. This allows it on
+      # this runner, so that the pages are tested with the sandbox on.
+      - name: Allow the sandbox of the browser
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Compare, attack and check the pages
         env:
           BROWSER: ${{ matrix.browser }}
@@ -1016,7 +1179,7 @@ jobs:
             --filter "FullyQualifiedName~Visual.WebVisualTests|FullyQualifiedName~Visual.Html5TimingTests|FullyQualifiedName~Visual.WebSecurityTests|FullyQualifiedName~Visual.AccessibilityTests" || status=$?
           report="$(find artifacts/visual-web -path "*Slides_LookLikeTheManagedRasterizer-*" -name ssim.md -ipath "*-$BROWSER/*" | head -n 1)"
           if [ -z "$report" ]; then
-            echo "No page was compared in $BROWSER." >&2
+            echo "::error::No page was compared in $BROWSER."
             exit 1
           fi
           cat "$report" >> "$GITHUB_STEP_SUMMARY"
@@ -1065,6 +1228,10 @@ jobs:
       - name: Install the browser
         working-directory: apps/web
         run: npx --no-install playwright install --with-deps chromium
+      # Ubuntu lets only the programs with an AppArmor profile make the user namespaces that the sandbox of Chromium needs, and the browsers of Playwright have none: they end at once. This allows it on
+      # this runner, so that the pages are tested with the sandbox on.
+      - name: Allow the sandbox of the browser
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Measure the player
         env:
           POWERSHARP_PLAYER_PERFORMANCE: "1"
@@ -1075,7 +1242,7 @@ jobs:
           bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Export.Web.Tests -c Release --results-directory artifacts/player --filter "FullyQualifiedName~PlayerPerformanceTests" || status=$?
           report="$(find artifacts/player -name player-performance.md | head -n 1)"
           if [ -z "$report" ]; then
-            echo "Nothing was measured." >&2
+            echo "::error::Nothing was measured."
             exit 1
           fi
           cat "$report" >> "$GITHUB_STEP_SUMMARY"
@@ -1115,18 +1282,18 @@ jobs:
       - name: Fetch the test fonts
         run: |
           mkdir -p corpus/.cache
-          bash eng/fonts/install-test-fonts.sh --store "$PWD/corpus/.cache" --font-dir "$RUNNER_TEMP/fonts"
+          bash eng/ci/annotate.sh bash eng/fonts/install-test-fonts.sh --store-only --store "$PWD/corpus/.cache"
       - name: Compare the exports
         run: |
           status=0
-          dotnet test --project tests/PowerSharp.Export.Pdf.Tests -c Release --results-directory artifacts/viewers/pdf --filter "FullyQualifiedName~PowerSharp.Export.Pdf.Tests.Visual.PdfVisualTests" || status=1
-          dotnet test --project tests/PowerSharp.Export.Xps.Tests -c Release --results-directory artifacts/viewers/xps --filter "FullyQualifiedName~PowerSharp.Export.Xps.Tests.Visual.XpsVisualTests" || status=1
-          dotnet test --project tests/PowerSharp.Conformance -c Release --results-directory artifacts/viewers/text --filter "FullyQualifiedName~PowerSharp.Conformance.Xps.XpsTextExtractionTests" || status=1
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Export.Pdf.Tests -c Release --results-directory artifacts/viewers/pdf --filter "FullyQualifiedName~PowerSharp.Export.Pdf.Tests.Visual.PdfVisualTests" || status=1
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Export.Xps.Tests -c Release --results-directory artifacts/viewers/xps --filter "FullyQualifiedName~PowerSharp.Export.Xps.Tests.Visual.XpsVisualTests" || status=1
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --results-directory artifacts/viewers/text --filter "FullyQualifiedName~PowerSharp.Conformance.Xps.XpsTextExtractionTests" || status=1
           # A viewer that did not install makes its tests inconclusive, so a report has to be there for each of them.
           for report in Scenes_LookLikeTheManagedRasterizer-Poppler Scenes_LookLikeTheManagedRasterizer-MuPdf Scenes_LookLikeTheManagedRasterizer-MsXps Scenes_LookLikeTheManagedRasterizer-OpenXps; do
             file="$(find artifacts/viewers -path "*/$report/ssim.md" | head -n 1)"
             if [ -z "$file" ]; then
-              echo "No page was compared: $report." >&2
+              echo "::error::No page was compared: $report."
               status=1
             else
               head -n 12 "$file" >> "$GITHUB_STEP_SUMMARY"
@@ -1266,7 +1433,7 @@ jobs:
       - name: Fetch the test fonts
         run: |
           mkdir -p corpus/.cache
-          bash eng/fonts/install-test-fonts.sh --store "$PWD/corpus/.cache" --font-dir "$RUNNER_TEMP/fonts"
+          bash eng/ci/annotate.sh bash eng/fonts/install-test-fonts.sh --store-only --store "$PWD/corpus/.cache"
       - name: Run the benchmarks
         run: |
           mkdir -p artifacts/benchmarks
@@ -1358,7 +1525,7 @@ jobs:
       - name: Fetch the test fonts
         run: |
           mkdir -p corpus/.cache
-          bash eng/fonts/install-test-fonts.sh --store "$PWD/corpus/.cache" --font-dir "$RUNNER_TEMP/fonts"
+          bash eng/ci/annotate.sh bash eng/fonts/install-test-fonts.sh --store-only --store "$PWD/corpus/.cache"
       - name: Run the harness
         run: |
           bash eng/ci/annotate.sh dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- run --out artifacts/benchmarks/harness
@@ -1468,6 +1635,7 @@ jobs:
           dotnet build-server shutdown
           git clean -xdfq
       - name: Build with a clock
+        id: build
         run: |
           mkdir -p artifacts/clean-build
           start=$(date +%s.%N)
@@ -1481,6 +1649,25 @@ jobs:
             --commit "$GITHUB_SHA" --out artifacts/clean-build/results.json > artifacts/clean-build/verdict.txt || result=$?
           cat artifacts/clean-build/verdict.txt
           cat artifacts/clean-build/verdict.txt >> "$GITHUB_STEP_SUMMARY"
+          # The seconds and the budget, where everybody can read them.
+          if [ "$result" -ne 0 ]; then echo "::error title=Clean build::$(tr '\n' ' ' < artifacts/clean-build/verdict.txt)"; fi
+          exit $result
+      # T02.09.03, NFR-PLT-003: a build right after the first one compiles nothing. It runs too when the first one was too slow, but not when it failed.
+      - name: Build again without a change
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          eng="dotnet tools/PowerSharp.Eng/bin/Release/net10.0/powersharp-eng.dll"
+          mkdir -p artifacts/clean-build/no-op
+          start=$(date +%s.%N)
+          bash eng/ci/annotate.sh dotnet build PowerSharp.slnx -c Release -bl:artifacts/clean-build/no-op.binlog
+          end=$(date +%s.%N)
+          result=0
+          $eng measure build.no-op --seconds "$(awk -v a="$start" -v b="$end" 'BEGIN { printf "%.1f", b - a }')" \
+            --commit "$GITHUB_SHA" --out artifacts/clean-build/no-op/results.json > artifacts/clean-build/no-op/verdict.txt || result=1
+          cat artifacts/clean-build/no-op/verdict.txt
+          cat artifacts/clean-build/no-op/verdict.txt >> "$GITHUB_STEP_SUMMARY"
+          if [ "$result" -ne 0 ]; then echo "::error title=Build without a change::$(tr '\n' ' ' < artifacts/clean-build/no-op/verdict.txt)"; fi
+          bash eng/ci/annotate.sh $eng check-incremental artifacts/clean-build/no-op.binlog || result=1
           exit $result
       - name: Upload the time and the build log
         if: ${{ !cancelled() }}
@@ -1489,6 +1676,41 @@ jobs:
           name: clean-build
           path: artifacts/clean-build
           if-no-files-found: warn
+          retention-days: 30
+
+  # T02.09.06 (NFR-PLT-002, NFR-PLT-004): what made the NativeAOT programs of `ci` larger since the day before. It reports; the budgets are checked in `ci`.
+  aot-size:
+    name: NativeAOT size
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      # gh run list and gh run download read the artifact aot-mstat-linux-x64 of two runs of ci.
+      actions: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Build the tool
+        run: bash eng/ci/annotate.sh dotnet build tools/PowerSharp.Eng -c Release
+      - name: Compare with the day before
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash eng/ci/annotate.sh bash eng/ci/compare-aot-size.sh artifacts/aot-size-change
+      - name: Upload the reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aot-size-change
+          path: artifacts/aot-size-change/*.md
+          if-no-files-found: ignore
           retention-days: 30
 
   # T02.10.04 (FR-PLT-056): the benchmarks on the reference computer are a part of the night. The job is skipped as long as there is no such computer (docs/perf/r1-runbook.md).
@@ -1555,7 +1777,7 @@ jobs:
       - name: Compare with the baseline and add the results
         run: |
           bash eng/ci/annotate.sh dotnet build benchmarks/PowerSharp.Benchmarks -c Release
-          for results in artifacts/trend-results/*/results.json; do
+          for results in artifacts/trend-results/*/results.json artifacts/trend-results/*/no-op/results.json; do
             if [ ! -f "$results" ]; then continue; fi
             code=0
             dotnet benchmarks/PowerSharp.Benchmarks/bin/Release/net10.0/PowerSharp.Benchmarks.dll trend "$results" --store artifacts/trend-store --branch "$GITHUB_REF_NAME" > artifacts/trend.md || code=$?
@@ -1582,7 +1804,7 @@ jobs:
   # counted, never listed, and never reach an issue (FR-TST-503).
   dashboard:
     name: dashboard
-    needs: [test, test-musl]
+    needs: [test, test-musl, visual]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -1626,6 +1848,7 @@ jobs:
           gh run download "$GITHUB_RUN_ID" --dir artifacts/nightly --pattern 'test-results-*' || echo "No test results to download."
           gh run download "$GITHUB_RUN_ID" --dir artifacts/coverage-nightly --pattern 'coverage-*' || echo "No coverage reports to download."
           gh run download "$GITHUB_RUN_ID" --dir artifacts/harness --pattern 'harness-*' || echo "No harness logs in this run."
+          gh run download "$GITHUB_RUN_ID" --dir artifacts/visual-trend --name visual-history || echo "No visual trend in this run."
       # T36.23.03 (FR-TST-242, FR-TST-482): the fuzzing section of the dashboard. The campaign runs in its own workflow, so the log of
       # its newest run that has the report artifact (the campaign of the evening before; a run that is still going has none yet) is
       # taken from there. The artifact holds counts, rates and rule IDs only (FR-TST-503); the dashboard reads its powersharp-fuzz.sarif.
@@ -1671,10 +1894,11 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           args=(--outcomes artifacts/nightly --manifest corpus/manifest --out artifacts/dashboard --markdown artifacts/dashboard.md
-                --run-id "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" --run-url "$RUN_URL")
+                --run-id "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" --run-url "$RUN_URL" --today "$(date -u +%F)")
           if [ -n "$(find artifacts/harness -type f \( -name '*.sarif' -o -name '*.sarif.json' \) 2>/dev/null | head -n 1)" ]; then args+=(--sarif artifacts/harness); fi
           if [ -f artifacts/gate/gate.json ]; then args+=(--coverage-gate artifacts/gate/gate.json); fi
           if [ -f artifacts/previous/dashboard.json ]; then args+=(--previous artifacts/previous/dashboard.json); fi
+          if [ -f artifacts/visual-trend/visual-trend.json ]; then args+=(--visual-trend artifacts/visual-trend/visual-trend.json); fi
           dotnet run --project tools/reports -c Release --no-build -- dashboard "${args[@]}"
           cat artifacts/dashboard.md >> "$GITHUB_STEP_SUMMARY"
       # FR-TST-443: which requirements have tests; the P0 requirements due by M0 without a test are listed. Informational: the
@@ -1906,7 +2130,7 @@ jobs:
   # (ScheduledFailureWorkflowTests).
   report-failures:
     name: report failures
-    needs: [test, test-musl, test-arm, fuzz-pptx-reader, fuzz-imaging, verapdf, libreoffice, svg-browsers, web-browsers, player-performance, export-viewers, powerpoint, reliability, benchmarks, harness-benchmarks, startup-benchmarks, clean-build, performance, trend-store, dashboard, quarantined-tests, quarantine, quarantine-proposal]
+    needs: [test, test-musl, test-arm, fuzz-pptx-reader, fuzz-imaging, visual, conformance, verapdf, libreoffice, svg-browsers, web-browsers, player-performance, export-viewers, powerpoint, reliability, benchmarks, harness-benchmarks, startup-benchmarks, clean-build, aot-size, performance, trend-store, dashboard, quarantined-tests, quarantine, quarantine-proposal]
     if: ${{ !cancelled() && github.event_name == 'schedule' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

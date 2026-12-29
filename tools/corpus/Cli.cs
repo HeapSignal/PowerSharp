@@ -66,6 +66,8 @@ internal static class Cli
                          POWERSHARP_CORPUS_STORE_WRITE_QUERY the one of writes.
           --jobs <n>     fetch, verify: files processed at the same time, 1 to 64. Default:
                          POWERSHARP_CORPUS_JOBS, else 8.
+          --redistributable-only fetch: only the files that the manifests mark as redistributable, for a job whose
+                         reports and pictures everybody can read.
           --present-only verify: accept files that are not in the cache (a partial cache).
           --store <dir|url>  add also uploads to it (same default as fetch).
           add: --group <g> --license <spdx> --source <team|url> (required); --name <name>,
@@ -129,7 +131,7 @@ internal static class Cli
 
                     root = args[++i];
                     break;
-                case "--store" or "--jobs" or "--present-only":
+                case "--store" or "--jobs" or "--present-only" or "--redistributable-only":
                     string? problem = storeOptions.Take(args, ref i);
                     if (problem is not null)
                     {

@@ -233,7 +233,7 @@ internal sealed class GdiPlayer
     /// <summary>Draws or records a line that starts at the current position and moves it to its end.</summary>
     internal void ContinueWith(Path logical, Vector2 end)
     {
-        Path device = PathTransform.Transform(logical, LogicalToDevice);
+        Path device = MetafilePaths.Transform(logical, LogicalToDevice);
         Dc.Position = end;
         if (Bracket.IsOpen)
         {
@@ -248,7 +248,7 @@ internal sealed class GdiPlayer
     /// <summary>Draws or records figures.</summary>
     internal void Draw(Path logical, bool fill, bool stroke = true)
     {
-        Path device = PathTransform.Transform(logical, LogicalToDevice);
+        Path device = MetafilePaths.Transform(logical, LogicalToDevice);
         if (Bracket.IsOpen)
         {
             Bracket.Add(device);
@@ -269,7 +269,7 @@ internal sealed class GdiPlayer
         }
         else
         {
-            Paint(PathTransform.Transform(path, LogicalToDevice), true, true, FillRule, hasMiters: true);
+            Paint(MetafilePaths.Transform(path, LogicalToDevice), true, true, FillRule, hasMiters: true);
         }
     }
 
@@ -356,8 +356,8 @@ internal sealed class GdiPlayer
         Matrix3x2 toDevice = LogicalToDevice;
         var linear = new Matrix3x2(toDevice.M11, toDevice.M12, toDevice.M21, toDevice.M22, 0, 0);
         Bracket.Replace(path => !isGeometric || isUniform || !Matrix3x2.Invert(linear, out Matrix3x2 inverse)
-            ? Stroker.Stroke(path, style, Matrix3x2.Identity, PathBracket.FlatteningTolerance)
-            : Stroker.Stroke(PathTransform.Transform(path, inverse), style, linear, PathBracket.FlatteningTolerance));
+            ? MetafilePaths.Outline(path, style, Matrix3x2.Identity)
+            : MetafilePaths.Outline(MetafilePaths.Transform(path, inverse), style, linear));
     }
 
     /// <summary>Combines the clip with the inside of the path of the device context.</summary>
@@ -474,7 +474,7 @@ internal sealed class GdiPlayer
         if (!Bracket.IsOpen && call.Rectangle is { } box && (call.Options & TextCall.Opaque) != 0)
         {
             Canvas.SetClip(EffectiveClip);
-            Canvas.Fill(PathTransform.Transform(GdiArcs.Rectangle(box), LogicalToDevice), FillRule.NonZero, MetafileCanvas.Solid(Dc.Palette.Resolve(Dc.BackgroundColor)));
+            Canvas.Fill(MetafilePaths.Transform(GdiArcs.Rectangle(box), LogicalToDevice), FillRule.NonZero, MetafileCanvas.Solid(Dc.Palette.Resolve(Dc.BackgroundColor)));
         }
 
         if (call.Text.Length == 0 && call.Glyphs is not { Length: > 0 })

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -42,7 +43,8 @@ internal sealed class WorkbookStyles
     private readonly NumberFormatCulture _culture;
     private readonly DiagnosticsReporter _diagnostics;
     private readonly string? _partName;
-    private readonly Dictionary<int, ResolvedNumberFormat> _resolved = [];
+    // Several threads may read the cells of one presentation at once.
+    private readonly ConcurrentDictionary<int, ResolvedNumberFormat> _resolved = new();
 
     internal WorkbookStyles(
         int[] cellFormatIds,
@@ -105,9 +107,7 @@ internal sealed class WorkbookStyles
             return known;
         }
 
-        ResolvedNumberFormat result = ResolveId(_cellFormatIds[styleIndex]);
-        _resolved.Add(styleIndex, result);
-        return result;
+        return _resolved.GetOrAdd(styleIndex, ResolveId(_cellFormatIds[styleIndex]));
     }
 
     private ResolvedNumberFormat ResolveId(int id)

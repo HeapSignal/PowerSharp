@@ -1752,7 +1752,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.25.02 — Line metric and spacing constants
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T12.25.01
 - Spec: FR-LYT-200, FR-LYT-201, TR-LYT-006
@@ -1762,7 +1762,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.25.03 — Script, caps and synthetic style constants
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T12.25.01
 - Spec: TR-LYT-006
@@ -1782,7 +1782,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.25.05 — Box, tab and bullet constants
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T12.25.01
 - Spec: TR-LYT-006
@@ -1792,7 +1792,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.25.06 — Warp and decoration constants
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T12.25.01, T12.11.04
 - Spec: FR-LYT-291, TR-LYT-006
@@ -1896,11 +1896,11 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.27.05 — Unicode version adoption
 
-- Status: todo
+- Status: review (unicode-check.yml, needs its first run)
 - Estimate: S
 - Depends on: none
 - Spec: FR-LYT-115
-- Files: eng/unicode/README.md, .github/workflows/unicode-check.yml
+- Files: eng/unicode/README.md, .github/workflows/unicode-check.yml, eng/ci/check-unicode.sh, eng/ci/sync-issues.sh
 - Done when: A scheduled check compares the pinned UCD version with the latest release and opens an issue; the adoption steps (regenerate, rerun conformance, update the standards index) are documented.
 - Tests: Manual run of the workflow recorded in the PR.
 

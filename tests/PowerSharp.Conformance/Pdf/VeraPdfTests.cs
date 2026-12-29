@@ -2,8 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Conversion;
 using PowerSharp.Export.Pdf;
@@ -19,9 +21,12 @@ namespace PowerSharp.Conformance.Pdf;
 [TestCategory(TestCategories.RoundTrip)]
 public sealed class VeraPdfTests
 {
-    private static readonly string[] s_levels = ["pdfa-1a", "pdfa-1b", "pdfa-2a", "pdfa-2b", "pdfa-2u", "pdfa-3a", "pdfa-3b", "pdfa-3u", "pdfa-4", "pdfa-4f", "pdfa-4e", "pdfua-2+wtpdf-accessibility"];
+    // The deck and the veraPDF profiles of each level, from pdf-profiles.json (T02.10.03).
+    private static readonly Dictionary<string, (string Deck, string[] Profiles)> s_exports = ReadProfiles();
 
-    public static IEnumerable<string> Levels => s_levels;
+    private static readonly string[] s_levels = [.. s_exports.Where(static export => export.Value.Profiles.Length > 0 && export.Key != "pdfua-1").Select(static export => export.Key)];
+
+    public static IEnumerable<string> Levels => s_exports.Keys;
 
     public static IEnumerable<string> Files()
     {
@@ -35,9 +40,10 @@ public sealed class VeraPdfTests
     [Timeout(300_000, CooperativeCancellation = true)]
     public void BuiltDeck_Conforms(string level)
     {
-        using Presentation deck = PdfUaTests.RichDeck();
+        string name = s_exports[level].Deck;
+        using Presentation deck = PdfUaTests.Build(name);
 
-        AssertConforms(deck, level, "built deck");
+        AssertConforms(deck, level, "built deck", hasFiles: name == "attachment");
     }
 
     [TestMethod]
@@ -77,6 +83,17 @@ public sealed class VeraPdfTests
         }
     }
 
+    // ISO 19005-4 wants an embedded file in PDF/A-4f, so without one the export says PDF/A-4 (FR-PDF-297), and that is what the file has to be.
+    [TestMethod]
+    [Timeout(300_000, CooperativeCancellation = true)]
+    [Requirement("FR-PDF-297")]
+    public void DeckWithoutFiles_ExportedAsPdfA4f_ConformsToPdfA4()
+    {
+        using Presentation deck = PdfUaTests.RichDeck();
+
+        AssertConforms(deck, "pdfa-4f", "deck without files", hasFiles: false);
+    }
+
     [TestMethod]
     [DataRow("pdfa-3b")]
     [DataRow("pdfa-4f")]
@@ -105,25 +122,47 @@ public sealed class VeraPdfTests
         Assert.AreNotEqual(0, VeraPdf.Validate(output.ToArray(), "2b", "control").Count);
     }
 
-    private static void AssertConforms(Presentation deck, string level, string name)
+    private static Dictionary<string, (string Deck, string[] Profiles)> ReadProfiles()
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "pdf-profiles.json")));
+        return document.RootElement.GetProperty("exports").EnumerateArray().ToDictionary(
+            static export => export.GetProperty("compliance").GetString()!,
+            static export => (export.GetProperty("deck").GetString()!, export.GetProperty("profiles").EnumerateArray().Select(static profile => profile.GetString()!).ToArray()),
+            StringComparer.Ordinal);
+    }
+
+    private static void AssertConforms(Presentation deck, string level, string name, bool? hasFiles = null)
     {
         var options = new PdfExportOptions
         {
             Compliance = PdfStandard.Parse(level),
             Metadata = new PdfMetadataOptions { Title = "Conformance", Language = "en-US" },
+            Attachments = new PdfAttachmentOptions { EmbedOleData = level.StartsWith("pdfa-3", StringComparison.Ordinal) || level == "pdfa-4f" },
         };
         using var output = new MemoryStream();
+        int files;
         try
         {
-            _ = deck.SaveAsPdf(output, options);
+            files = deck.SaveAsPdf(output, options).Statistics.EmbeddedFiles;
         }
         catch (PdfExportException exception) when (level.EndsWith('a') || level.StartsWith("pdfua", StringComparison.Ordinal))
         {
             // Level a refuses a deck whose figures have no descriptions, which is not a fault of the writer.
             Assert.Inconclusive(name + " cannot be exported as " + level + ": " + exception.Message);
+            return;
         }
 
-        string[] flavours = level.StartsWith("pdfua-2", StringComparison.Ordinal) ? ["ua2", "wt1a"] : [level["pdfa-".Length..]];
+        if (hasFiles is { } expected)
+        {
+            Assert.AreEqual(expected, files > 0, "embedded files: " + files.ToString(CultureInfo.InvariantCulture));
+        }
+
+        string[] flavours = s_exports[level == "pdfa-4f" && files == 0 ? "pdfa-4" : level].Profiles;
+        if (flavours.Length == 0)
+        {
+            Assert.Inconclusive("pdf-profiles.json has no veraPDF profile for " + level + ".");
+        }
+
         foreach (string flavour in flavours)
         {
             IReadOnlyList<string> failed = VeraPdf.Validate(output.ToArray(), flavour, name);

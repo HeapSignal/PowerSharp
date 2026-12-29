@@ -88,7 +88,7 @@ They live flat next to the generator inputs. A conformance file that a new Unico
 
 ## Adopting a new Unicode version
 
-Unicode publishes a new version every September. Steps (FR-LYT-115, ADR-0008):
+Unicode publishes a new version every September. The workflow `unicode-check` looks for it every Monday and opens an issue with the label `unicode-update` (`eng/ci/check-unicode.sh`). Steps (FR-LYT-115, ADR-0008):
 
 1. Read the release notes and the UAX #44 changes. Look for renamed or new data files, new properties or property values and changes to the `@missing` format. If the file set changed, adjust `UcdCatalog` in `tools/UnicodeGen/UcdManifest.cs` and the table above.
 2. Fetch and pin the new version: `dotnet run tools/UnicodeGen/UnicodeGen.cs -- fetch --version <new> --pin --current`. This writes `eng/unicode/<new>/` and adds the URLs and SHA-256 values to `versions.json`. Review the diff of `versions.json`: only the new version appears, the old version's hashes do not change.

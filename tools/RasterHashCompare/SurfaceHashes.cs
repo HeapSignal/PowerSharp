@@ -70,7 +70,7 @@ internal static class SurfaceHashes
     /// <returns>One message for each surface that is not the same everywhere, with the RIDs of each hash, for each surface that a RID lacks and for each RID that is missing.</returns>
     public static List<string> Compare(IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> hashes, IReadOnlyList<string> expected)
     {
-        List<string> failures = [.. expected.Where(rid => !hashes.ContainsKey(rid)).Select(static rid => $"{rid}: there are no hashes")];
+        List<string> failures = [.. expected.Where(rid => !hashes.ContainsKey(rid)).Select(static rid => $"{rid}: not compared, because its test job left no hashes")];
         failures.AddRange(hashes.Where(static pair => pair.Value.Count == 0).Select(static pair => $"{pair.Key}: the file has no surface"));
         string[] rids = [.. hashes.Keys.Order(StringComparer.Ordinal)];
         foreach (string surface in hashes.Values.SelectMany(static surfaces => surfaces.Keys).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
@@ -89,6 +89,16 @@ internal static class SurfaceHashes
         }
 
         return failures;
+    }
+
+    /// <summary>Gives the last line of the report: a RID without hashes is no difference, and the others may be the same.</summary>
+    /// <param name="failures">The messages of <see cref="CompareFolder"/>.</param>
+    /// <param name="missing">The expected RIDs that have no file.</param>
+    public static string Summarize(IReadOnlyList<string> failures, IReadOnlyCollection<string> missing)
+    {
+        int others = failures.Count - missing.Count;
+        string result = others == 0 ? "The surfaces of the other RIDs are the same." : $"{others} difference(s).";
+        return missing.Count == 0 ? result : $"Not compared: {string.Join(", ", missing)}. {result}";
     }
 
     // <dpi>/<scene> in words.

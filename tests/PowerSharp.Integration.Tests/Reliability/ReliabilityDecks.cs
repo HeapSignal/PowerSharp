@@ -77,7 +77,7 @@ internal static class ReliabilityDecks
         }
         else
         {
-            _ = deck.SaveAsHtml5(new DirectoryExportOutput(folder.Path), new Html5ExportOptions { Rendering = options.Rendering! }, cancellationToken);
+            _ = deck.SaveAsHtml5(new DirectoryExportOutput(folder.Path), new Html5ExportOptions { Rendering = options.Rendering!, Resources = HtmlResourceMode.Link }, cancellationToken);
         }
 
         foreach (string file in Directory.EnumerateFiles(folder.Path, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal))

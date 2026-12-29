@@ -74,6 +74,36 @@ public sealed class QuarantineTests
         Assert.HasCount(1, decision.Added);
     }
 
+    /// <summary>The quarantine would hide a test that is broken on every system and whose retry passed on some of them by luck.</summary>
+    [TestMethod]
+    [Requirement("FR-TST-463")]
+    [DataRow("KKF", false, DisplayName = "no system passed at once and one failed for good")]
+    [DataRow("KKFP", true, DisplayName = "one system passed at once")]
+    [DataRow("KKS", true, DisplayName = "no system failed for good")]
+    public void Rules_ABrokenTestIsNotFlaky(string systems, bool quarantined)
+    {
+        OutcomeFile[] legs = [.. Runs(systems).Select(static file => file with { RunId = "7" })];
+
+        QuarantineDecision decision = QuarantineRules.Apply([], new TestHistory(), legs, [], s_today);
+
+        Assert.HasCount(quarantined ? 1 : 0, decision.Added);
+    }
+
+    /// <summary>A file of tests that two projects compile gives two entries with one name.</summary>
+    [TestMethod]
+    [Requirement("FR-TST-461")]
+    public void Issues_AreOneForATestOfTwoAssemblies()
+    {
+        QuarantineEntry[] entries = [new(new TestKey("A.Tests", "Linked.Test"), s_today, "flaky in 2 of the last 20 runs"), new(new TestKey("B.Tests", "Linked.Test"), s_today.AddDays(-2), "flaky in 3 of the last 20 runs")];
+
+        QuarantineIssue issue = QuarantineReport.Issues(new QuarantineDecision(entries, []), null).Single();
+
+        Assert.AreEqual("Flaky test: Linked.Test", issue.Title);
+        Assert.Contains("`Linked.Test` (A.Tests)", issue.Body);
+        Assert.Contains("`Linked.Test` (B.Tests)", issue.Body);
+        Assert.Contains("since " + QuarantineList.Date(s_today.AddDays(-2)), issue.Body);
+    }
+
     /// <summary>Until the pull request is merged the same proposal is made each night, and the 14 days run from the first.</summary>
     [TestMethod]
     [Requirement("FR-TST-462")]

@@ -105,6 +105,12 @@ internal static class BuildScript
                 continue;
             }
 
+            if (step.MayFail)
+            {
+                output.WriteLine($"<== {step.Id} failed in {seconds}s ({result.Problem}); it may, so the next step runs");
+                continue;
+            }
+
             output.WriteLine($"<== {step.Id} FAILED in {seconds}s: {result.Problem}");
             WriteSummary(results, total.Elapsed, output);
             error.WriteLine($"Build.cs {plan.Command}: step '{step.Id}' failed ({result.Problem})");

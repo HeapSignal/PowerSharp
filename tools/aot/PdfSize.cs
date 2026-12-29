@@ -7,8 +7,7 @@
 // same app that also exports the deck to PDF. The difference of the two executables is the size that the export adds. It is printed, written as JSON to
 // --out, and the run fails when it is above the limit.
 //
-// The publish for a RID restores for it, which the committed lock files do not list, so this restore is not locked (the CI job has checked them in its
-// locked restore before). On a developer computer it rewrites those lock files; do not commit that.
+// The restore is one of its own without the RID and locked, because "-r" would give the RID to the referenced projects, whose lock files do not have it.
 //
 // Exit codes: 0 within the limit, 1 above it or a publish failed, 2 usage error.
 //
@@ -56,6 +55,12 @@ if (rid is null || !File.Exists(Path.Combine(root, "tools", "aot", "PdfSizeProbe
     return Usage();
 }
 
+string probe = Path.Combine(root, "tools", "aot", "PdfSizeProbe.cs");
+if (Run("restore", probe, "--locked-mode") != 0)
+{
+    return 1;
+}
+
 long? without = Publish("without", define: string.Empty);
 long? with = Publish("with", define: "WITH_PDF");
 if (without is null || with is null)
@@ -77,18 +82,17 @@ return added <= limit ? 0 : 1;
 long? Publish(string name, string define)
 {
     string folder = Path.Combine(root, "artifacts", "pdf-size", rid, name);
-    var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } host ? host : "dotnet") { UseShellExecute = false };
-    foreach (string argument in (string[])["publish", Path.Combine(root, "tools", "aot", "PdfSizeProbe.cs"), "-c", "Release", "-r", rid, "-o", folder, "-p:ProbeDefine=" + define,
-        "-p:RestoreLockedMode=false",
-        "-p:IntermediateOutputPath=" + Path.Combine(root, "artifacts", "pdf-size", rid, "obj-" + name) + Path.DirectorySeparatorChar])
-    {
-        start.ArgumentList.Add(argument);
-    }
-
-    using Process publish = Process.Start(start)!;
-    publish.WaitForExit();
+    int exitCode = Run("publish", probe, "-c", "Release", "-r", rid, "--no-restore", "-o", folder, "-p:ProbeDefine=" + define);
     var executable = new FileInfo(Path.Combine(folder, rid.StartsWith("win", StringComparison.Ordinal) ? "PdfSizeProbe.exe" : "PdfSizeProbe"));
-    return publish.ExitCode == 0 && executable.Exists ? executable.Length : null;
+    return exitCode == 0 && executable.Exists ? executable.Length : null;
+}
+
+static int Run(params string[] arguments)
+{
+    var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } host ? host : "dotnet", arguments) { UseShellExecute = false };
+    using Process process = Process.Start(start)!;
+    process.WaitForExit();
+    return process.ExitCode;
 }
 
 static int Usage()

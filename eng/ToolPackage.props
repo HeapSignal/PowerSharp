@@ -18,10 +18,62 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <PackAsTool>true</PackAsTool>
-    <!-- A tool is run and not referenced: the XML documentation of the libraries (17 MB of PowerSharp alone) stays out, and so do their symbols, which their own symbol packages have. -->
+    <!-- A tool is run and not referenced: the XML documentation of the libraries (17 MB of PowerSharp alone) stays out, and so do their symbols. -->
     <AllowedReferenceRelatedFileExtensions>.none</AllowedReferenceRelatedFileExtensions>
     <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
     <PublishDocumentationFile>false</PublishDocumentationFile>
     <RollForward>Major</RollForward>
   </PropertyGroup>
+
+  <!--
+    The libraries in the package have only what the tool uses (T35.08.05, NFR-NFR-144: 15 MB for a package): the linker of the .NET SDK, whose package every project here has already, takes
+    the rest of their public API out. The SDK links only programs that bring their runtime along, so the task is called here. The assemblies of the framework and of other packages have the
+    action "copyused", never "skip": the linker then keeps every member of the libraries that they can call, also one of a later framework, and with "skip" it drops the static members of
+    interfaces such as IEqualityOperators and the tool ends with a TypeLoadException. The framework is given as its reference assemblies. The trimming analyzers and the NativeAOT publish of the
+    same libraries hold for this too; a trimming warning is an error. IL2121 only says that a suppression of the source was not needed here.
+    eng/ci/check-tool-packages.sh compares what the packed tools do with what the built ones do.
+
+    It works on the publish folder of a pack, after the publish and before the package gets its files. "dotnet run" and the tests have the whole libraries. The linked files get an old
+    time, so that the next publish or pack replaces them by the whole ones; linking a linked library again would give other bytes.
+  -->
+  <!-- The package gives its place, so there is none before the restore. -->
+  <UsingTask TaskName="ILLink" AssemblyFile="$(ILLinkTasksAssembly)" Condition="'$(ILLinkTasksAssembly)' != ''" />
+  <Target Name="PowerSharpLinkTool" AfterTargets="PackToPublishDependencyIndirection" Condition="'$(PackAsTool)' == 'true'">
+    <PropertyGroup>
+      <_PowerSharpLinkedFolder>$(IntermediateOutputPath)tool-linked/</_PowerSharpLinkedFolder>
+      <_PowerSharpLinkHost>$([MSBuild]::ValueOrDefault('$(DOTNET_HOST_PATH)', '$(NetCoreRoot)dotnet'))</_PowerSharpLinkHost>
+    </PropertyGroup>
+    <ItemGroup>
+      <_PowerSharpToolLibrary Include="$(PublishDir)PowerSharp*.dll" Exclude="$(PublishDir)$(AssemblyName).dll" />
+      <_PowerSharpToolOther Include="$(PublishDir)*.dll" Exclude="@(_PowerSharpToolLibrary);$(PublishDir)$(AssemblyName).dll" />
+      <!-- A newer assembly of a package replaces that of the framework. -->
+      <_PowerSharpToolFramework Include="@(ReferencePath)" Condition="'%(ReferencePath.FrameworkReferenceName)' != ''" />
+      <_PowerSharpToolReplaced Include="@(_PowerSharpToolFramework)" Condition="Exists('$(PublishDir)%(Filename)%(Extension)')" />
+      <_PowerSharpToolFramework Remove="@(_PowerSharpToolReplaced)" />
+      <_PowerSharpLinkInput Include="$(PublishDir)$(AssemblyName).dll" TrimMode="copy" />
+      <_PowerSharpLinkInput Include="@(_PowerSharpToolLibrary)" TrimMode="link" />
+      <_PowerSharpLinkInput Include="@(_PowerSharpToolOther);@(_PowerSharpToolFramework)" TrimMode="copyused" />
+    </ItemGroup>
+    <RemoveDir Directories="$(_PowerSharpLinkedFolder)" />
+    <ILLink Condition="'@(_PowerSharpToolLibrary)' != ''"
+            AssemblyPaths="@(_PowerSharpLinkInput)"
+            RootAssemblyNames="$(AssemblyName)"
+            OutputDirectory="$(_PowerSharpLinkedFolder)"
+            RemoveSymbols="true"
+            SingleWarn="false"
+            NoWarn="IL2121"
+            TreatWarningsAsErrors="true"
+            ExtraArgs="--deterministic"
+            ToolPath="$([System.IO.Path]::GetDirectoryName('$(_PowerSharpLinkHost)'))"
+            ToolExe="$([System.IO.Path]::GetFileName('$(_PowerSharpLinkHost)'))" />
+    <Error Condition="!Exists('$(_PowerSharpLinkedFolder)PowerSharp.dll') and Exists('$(PublishDir)PowerSharp.dll')" Code="PSPACK006" Text="$(MSBuildProjectName): the linker wrote no libraries for the tool package." />
+    <!-- A library that is not used at all is not written by the linker. The list of the assemblies of the tool names it, so it stays as it is. -->
+    <ItemGroup>
+      <_PowerSharpLinked Include="@(_PowerSharpToolLibrary->'$(_PowerSharpLinkedFolder)%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PowerSharpLinked)" DestinationFolder="$(PublishDir)" Condition="Exists('%(FullPath)')">
+      <Output TaskParameter="DestinationFiles" ItemName="_PowerSharpLinkedCopy" />
+    </Copy>
+    <Touch Files="@(_PowerSharpLinkedCopy)" Time="2000-01-01T00:00:00" />
+  </Target>
 </Project>

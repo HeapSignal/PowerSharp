@@ -207,6 +207,11 @@ jobs:
           $bin = Join-Path $directory "qpdf-$env:QPDF_VERSION-msvc64/bin"
           Add-Content -Path $env:GITHUB_PATH -Value $bin
           & (Join-Path $bin "qpdf.exe") --version
+      # A Mac runner has 3 processors and 7 GB. When a program takes all of it, the runner stops answering and the job is lost with its results. The number is hexadecimal: from 60 % of the memory
+      # on the garbage collector of every .NET program of the job gives memory back instead of from 90 %. Build.cs stops the build servers before the tests for the same reason.
+      - name: Leave memory to the runner (macOS)
+        if: runner.os == 'macOS'
+        run: echo "DOTNET_GCHighMemPercent=3C" >> "$GITHUB_ENV"
       # T27.24.03: the leg of the conformance tests writes the hash of every deterministic output for the determinism job.
       - name: Ask the conformance tests for the hashes of the outputs
         if: contains(matrix.part, 'conformance')
@@ -570,6 +575,12 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends clang zlib1g-dev
           fi
+      # As in the job `test`. The compilers of C# and of NativeAOT ask for the garbage collector of servers, which trades memory for speed; here they get the other one.
+      - name: Leave memory to the runner (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          echo "DOTNET_GCHighMemPercent=3C" >> "$GITHUB_ENV"
+          echo "DOTNET_gcServer=0" >> "$GITHUB_ENV"
       - name: Publish and run the AOT smoke app
         if: contains(matrix.part, 'library')
         env:
@@ -622,17 +633,32 @@ jobs:
           RID: ${{ matrix.rid }}
         run: |
           bash eng/ci/annotate.sh dotnet run tools/aot/PdfSize.cs -- --rid "$RID" --out "artifacts/aot-size/pdf-$RID.json"
-      # T35.08.05, NFR-NFR-141: an app that loads and saves, the app above with rendering and the PDF export, and the MCP server, against eng/size-budgets.json.
+      # T35.08.05, NFR-NFR-141: an app that loads and saves, the two apps above, with rendering and also with the PDF export (NFR-PLT-004), and the MCP server, against eng/size-budgets.json.
+      # The probe names its RIDs, so that a locked restore without "-r" fits the lock files of the libraries (tools/aot/LoadSaveProbe.cs).
       - name: Gate the sizes of NativeAOT apps
-        if: matrix.rid == 'linux-x64'
+        if: ${{ !cancelled() && matrix.rid == 'linux-x64' && matrix.part == 'pdf-size' }}
         env:
           RID: ${{ matrix.rid }}
         run: |
-          bash eng/ci/annotate.sh dotnet publish tools/aot/LoadSaveProbe.cs -c Release -r "$RID" -p:RestoreLockedMode=false -o artifacts/size/load-save
+          bash eng/ci/annotate.sh dotnet restore tools/aot/LoadSaveProbe.cs --locked-mode
+          bash eng/ci/annotate.sh dotnet publish tools/aot/LoadSaveProbe.cs -c Release -r "$RID" --no-restore -o artifacts/size/load-save
           artifacts/size/load-save/LoadSaveProbe
           bash eng/ci/annotate.sh dotnet msbuild src/PowerSharp.Mcp.Tool -t:PublishMcpBinary -p:Configuration=Release -p:McpRuntimeIdentifier="$RID"
-          dotnet run tools/SizeCheck/SizeCheck.cs -- --check aot-load-save,aot-render-pdf,mcp-binary --out artifacts/aot-size/budgets.md
+          mkdir -p artifacts/aot-size
+          cp artifacts/size/native/LoadSaveProbe.mstat artifacts/aot-size/load-save.mstat
+          cp artifacts/pdf-size/native/PdfSizeProbe.mstat artifacts/aot-size/render.mstat
+          cp artifacts/pdf-size/nativeWITH_PDF/PdfSizeProbe.mstat artifacts/aot-size/render-pdf.mstat
+          dotnet run tools/SizeCheck/SizeCheck.cs -- --check aot-load-save,aot-render,aot-render-pdf,mcp-binary --out artifacts/aot-size/budgets.md
           cat artifacts/aot-size/budgets.md >> "$GITHUB_STEP_SUMMARY"
+      # T02.09.06: what the size is made of. `powersharp-eng size-diff <before.mstat> <now.mstat>` shows what grew between two of these artifacts.
+      - name: Upload the size statistics of the compiler
+        if: ${{ !cancelled() && matrix.rid == 'linux-x64' && matrix.part == 'pdf-size' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aot-mstat-${{ matrix.rid }}
+          path: artifacts/aot-size/*.mstat
+          if-no-files-found: error
+          retention-days: 30
       - name: Report the SMOKE lines
         if: always() && matrix.part != 'pdf-size'
         env:
@@ -850,8 +876,13 @@ jobs:
             nuget-${{ runner.os }}-${{ runner.arch }}-
       - name: Pack, compare, verify and install the tools
         run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- package --ci
+      # The libraries in a tool package went through the linker (eng/ToolPackage.props), so the packed tools have to do what the built ones do.
+      - name: Compare the packed tools with the built ones
+        if: ${{ !cancelled() }}
+        run: bash eng/ci/annotate.sh bash eng/ci/check-tool-packages.sh artifacts/packages artifacts/tool-packages
       # T35.08.05, NFR-NFR-143, NFR-NFR-144: the embedded data of all libraries and the packages against eng/size-budgets.json.
       - name: Gate the sizes of the assemblies and packages
+        if: ${{ !cancelled() }}
         run: |
           bash eng/ci/annotate.sh dotnet run tools/SizeCheck/SizeCheck.cs -- --check embedded-data,package,native-package --out artifacts/size-budgets.md
           cat artifacts/size-budgets.md >> "$GITHUB_STEP_SUMMARY"
@@ -892,8 +923,48 @@ jobs:
       - dependency-audit
       - pack
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Read only: when this run began.
+      actions: read
     steps:
+      # T02.09.05, NFR-PLT-005: the workflow takes less than 25 minutes. The time counts from the start of the run, so waiting for a runner is in it. It is a warning and
+      # never the reason for a red check: none of these steps can fail the job.
+      - name: Check out the repository
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        continue-on-error: true
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Record how long the workflow took
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          started=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
+          seconds=$(( $(date +%s) - $(date -d "$started" +%s) ))
+          mkdir -p artifacts/duration
+          verdict=$(dotnet run --project tools/PowerSharp.Eng -c Release -- measure ci.duration --seconds "$seconds" --commit "$GITHUB_SHA" --out artifacts/duration/results.json) || true
+          echo "$verdict"
+          echo "$verdict" >> "$GITHUB_STEP_SUMMARY"
+          case "$verdict" in
+            pass:*) ;;
+            *) echo "::warning::$verdict" ;;
+          esac
+      - name: Upload the duration
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-duration
+          path: artifacts/duration/
+          if-no-files-found: warn
+          retention-days: 30
       - name: Fail when a required job failed or was cancelled
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: |

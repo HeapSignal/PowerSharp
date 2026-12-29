@@ -15,6 +15,7 @@ namespace PowerSharp.Tools.Determinism;
 /// </summary>
 internal static class HashComparison
 {
+    private const string Missing = "no hashes of ";
     private const string Part = " > ";
     private const int ShownHash = 12;
 
@@ -26,7 +27,7 @@ internal static class HashComparison
         var failures = new List<string>();
         foreach (string rid in expected.Where(rid => !hashes.ContainsKey(rid)))
         {
-            failures.Add($"no hashes of {rid}");
+            failures.Add(Missing + rid);
         }
 
         var outputs = new SortedDictionary<(string Subject, string Input), SortedDictionary<string, string>>();
@@ -79,12 +80,19 @@ internal static class HashComparison
         return failures;
     }
 
-    /// <summary>Gives one line with the number of failures and every subject that has one, for a report that has room for only some of the messages.</summary>
+    /// <summary>
+    /// Gives one line for a report that has room for only some of the messages: the RIDs that left no hashes, which says nothing about their outputs, and what the comparison of the others came to.
+    /// </summary>
     /// <param name="failures">The messages of <see cref="Compare"/>.</param>
-    public static string Summarize(IReadOnlyList<string> failures)
+    /// <param name="compared">The RIDs that have a file.</param>
+    public static string Summarize(IReadOnlyList<string> failures, IEnumerable<string> compared)
     {
-        IEnumerable<string> subjects = failures.Where(static failure => failure.StartsWith("subject '", StringComparison.Ordinal)).Select(static failure => failure.Split('\'')[1]).Distinct();
-        return $"{failures.Count} difference(s) in: {string.Join(", ", subjects.DefaultIfEmpty("no subject"))}";
+        string[] missing = [.. failures.Where(static failure => failure.StartsWith(Missing, StringComparison.Ordinal)).Select(static failure => failure[Missing.Length..])];
+        string[] subjects = [.. failures.Where(static failure => failure.StartsWith("subject '", StringComparison.Ordinal)).Select(static failure => failure.Split('\'')[1]).Distinct()];
+        string rids = string.Join(", ", compared.Order(StringComparer.Ordinal).DefaultIfEmpty("no RID"));
+        int others = failures.Count - missing.Length;
+        string result = subjects.Length > 0 ? $"{others} difference(s) in: {string.Join(", ", subjects)}" : others > 0 ? $"{others} faulty file(s)" : $"the outputs of {rids} are the same";
+        return missing.Length == 0 ? result : $"not compared, because the test job of the RID left no hashes: {string.Join(", ", missing)}; {result}";
     }
 
     /// <summary>Reads every <c>*.tsv</c> below a folder; the file name is the RID.</summary>

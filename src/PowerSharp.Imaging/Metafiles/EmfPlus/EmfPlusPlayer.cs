@@ -208,7 +208,7 @@ internal sealed class EmfPlusPlayer
 
         BeginDrawing();
         Matrix3x2 toDevice = ToDevice;
-        _paints.Fill(PathTransform.Transform(path, toDevice), rule, brush, toDevice, _state.RenderingOrigin);
+        _paints.Fill(MetafilePaths.Transform(path, toDevice), rule, brush, toDevice, _state.RenderingOrigin);
         return true;
     }
 
@@ -399,7 +399,7 @@ internal sealed class EmfPlusPlayer
         int depth = builder.ScopeDepth;
         if ((format.Flags & EmfPlusStringFormat.NoClip) == 0 && box.Width > 0 && box.Height > 0)
         {
-            builder.PushClip(builder.AddPath(PathTransform.Transform(ClipRegion.BuildPath([box]), toDevice)), FillRule.NonZero);
+            builder.PushClip(builder.AddPath(MetafilePaths.Transform(ClipRegion.BuildPath([box]), toDevice)), FillRule.NonZero);
         }
 
         (float height, float ascent) = EmfPlusStringLayout.LineMetrics(face.Face, em);
@@ -747,7 +747,7 @@ internal sealed class EmfPlusPlayer
             case EmfPlusRegionKind.Infinite:
                 return ClipRegion.Unbounded;
             case EmfPlusRegionKind.Path:
-                return ClipRegion.FromPath(PathTransform.Transform(region.Path!, toDevice), FillRule.EvenOdd);
+                return ClipRegion.FromPath(MetafilePaths.Transform(region.Path!, toDevice), FillRule.EvenOdd);
             default:
                 ClipRegion left = ToClip(region.Left!, toDevice);
                 ClipRegion right = ToClip(region.Right!, toDevice);

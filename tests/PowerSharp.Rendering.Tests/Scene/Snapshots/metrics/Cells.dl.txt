@@ -30,9 +30,9 @@ BeginElement "slide:256/shape:4"
       em 20
       origin (0 18.837)
       lang "en-US"
-      bold 0.0417
+      bold 0.025
       text "a"
-      glyph 68 12.0532 (0 0) 0 1
+      glyph 68 11.72 (0 0) 0 1
     }
     paint3 = Solid rgba(0 0 0 1)
     DrawGlyphRun run1 fill paint3
@@ -44,5 +44,5 @@ EndElement
 
 metrics
 0 slide:256/shape:4 Table geometry (100 50 150 40) visual (98.5 48.5 153 43) off 0
-1 slide:256/shape:4/cell:r0c0 Part geometry (100 50 100 40) visual (100 50 100 40) off 0 content (107.199951171875 53.60009765625 12.05322265625 24) available (107.199951171875 53.60009765625 85.60009765625 32.800048828125) overflow 0 0/1 size 20 scale 1
-2 slide:256/shape:4/cell:r0c1 Part geometry (200 50 50 40) visual (200 50 50 40) off 0 content (207.199951171875 53.60009765625 12.05322265625 24) available (207.199951171875 53.60009765625 35.60009765625 32.800048828125) overflow 0 0/1 size 20 scale 1
+1 slide:256/shape:4/cell:r0c0 Part geometry (100 50 100 40) visual (100 50 100 40) off 0 content (107.199951171875 53.60009765625 11.719970703125 24) available (107.199951171875 53.60009765625 85.60009765625 32.800048828125) overflow 0 0/1 size 20 scale 1
+2 slide:256/shape:4/cell:r0c1 Part geometry (200 50 50 40) visual (200 50 50 40) off 0 content (207.199951171875 53.60009765625 11.719970703125 24) available (207.199951171875 53.60009765625 35.60009765625 32.800048828125) overflow 0 0/1 size 20 scale 1

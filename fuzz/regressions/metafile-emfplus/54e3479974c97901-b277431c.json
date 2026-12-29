@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "metafile-emfplus",
+  "kind": "UnexpectedException",
+  "signature": "54e3479974c97901",
+  "exception": "System.ArgumentException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 11,
+  "firstSeen": "2026-12-29T02:00:54.9358790Z",
+  "lastSeen": "2026-12-29T02:00:54.9358790Z",
+  "message": "Unexpected System.ArgumentException: The matrix maps the point (24.999998, 5E-44) outside the range of float; path coordinates must be finite (FR-DLS-013). (Parameter \u0027matrix\u0027)"
+}

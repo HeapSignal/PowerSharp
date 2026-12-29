@@ -586,6 +586,27 @@ public sealed class EmfPlusTests
         Assert.AreEqual("FF0000 FFFFFF", $"{image.At(40, 40)} {image.At(10, 10)}");
     }
 
+    // Found by the fuzzer: a path holds finite points only, and the transform of a file can map a figure outside the range of float.
+    [TestMethod]
+    [Requirement("FR-DLS-013")]
+    [DataRow(1e-38f, 1e38f, 25f, DisplayName = "the pen space is out of range")]
+    [DataRow(1e38f, 1e38f, 0f, DisplayName = "the device space is out of range")]
+    [DataRow(1e38f, 1e-38f, 3e38f, DisplayName = "the offset is out of range")]
+    public void FigureOutsideTheRangeOfFloat_IsLeftOut_AndTheNextOneIsDrawn(float scaleX, float scaleY, float offset)
+    {
+        foreach (float size in (float[])[0f, 1f, 1000f])
+        {
+            Builder builder = Start().Object(PenType | 1, Pen(0, 4f)).Record(0x402A, 0, scaleX, 0f, 0f, scaleY, offset, offset)
+                .Record(0x400D, 1, 2, 0f, 0f, 50f, size)
+                .Record(0x400B, 1, 0f, 0f, 1f, 50f, size)
+                .Fill(Blue, 0, 0, 50, size)
+                .Record(0x4032, 0, 0f, 0f, 50f, size)
+                .Record(0x4031, 0).Record(0x402B, 0).Fill(Red, 0, 0, 100, 100);
+            using MetafileSampler image = Play(builder);
+            Assert.AreEqual("FF0000", image.At(50, 50));
+        }
+    }
+
     [TestMethod]
     public void EveryTruncation_EndsWithoutAnException()
     {

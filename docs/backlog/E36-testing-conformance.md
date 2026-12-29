@@ -744,7 +744,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.12.02 — Quarantine automation
 
-- Status: todo
+- Status: review (script repaired: one issue for each test, none for tests that fail everywhere; needs a night)
 - Estimate: M
 - Depends on: T36.01.04
 - Spec: FR-TST-461, FR-TST-462
@@ -754,13 +754,13 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.12.03 — Flaky rate tracking
 
-- Status: todo
+- Status: review (dashboard and rate are there with tests, needs a run)
 - Estimate: S
 - Depends on: T36.12.02
 - Spec: FR-TST-464, NFR-TST-003
-- Files: tools/flaky/FlakyRate.cs
+- Files: tools/reports/FlakyRate.cs, tools/reports/Dashboard.cs
 - Done when: The weekly flaky rate is computed and shown on the dashboard, alerting above 0.1%.
-- Tests: tests/PowerSharp.Tools.Tests/FlakyRateTests.cs.
+- Tests: tests/PowerSharp.Tools.Tests/Reports/FlakyRateTests.cs.
 
 ### S36.13 — LibreOffice headless cross-checks
 
@@ -1258,11 +1258,11 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.22.03 — Scorecard threshold tracking
 
-- Status: todo
+- Status: review (scorecard.yml and the gate are there, needs its first run)
 - Estimate: S
 - Depends on: T35.12.03
 - Spec: NFR-TST-010
-- Files: tools/supply-chain/ScorecardGate.cs
+- Files: tools/supply-chain/ScorecardGate.cs, tools/supply-chain/Scorecard.cs, .github/workflows/scorecard.yml, eng/ci/sync-issues.sh
 - Done when: The weekly Scorecard result (from E35's workflow) is checked against the 7.0 aggregate threshold, and checks below 5 get tracking issues.
 - Tests: tests/PowerSharp.Tools.Tests/ScorecardGateTests.cs with fixture results.
 
@@ -1425,13 +1425,13 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.26.02 — Metric trends and alerts
 
-- Status: todo
+- Status: review (history and alerts are there with tests, needs its first nights)
 - Estimate: S
 - Depends on: T36.04.05, T36.18.03
 - Spec: FR-TST-150
-- Files: tools/visual/Trends.cs
+- Files: tools/visual/Trends.cs, tools/reports/VisualTrend.cs, tools/reports/Dashboard.cs, .github/workflows/nightly.yml
 - Done when: Per-page SSIM history is stored and pages dropping more than 0.01 below their 7-day median raise alerts on the dashboard.
-- Tests: tests/PowerSharp.Tools.Tests/VisualTrendTests.cs.
+- Tests: tests/PowerSharp.Tools.Tests/Visual/VisualTrendTests.cs.
 
 #### T36.26.03 — Failure clustering
 

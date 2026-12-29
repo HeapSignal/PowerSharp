@@ -42,7 +42,7 @@ internal sealed class EmfPlusStrokes
     /// <param name="origin">The rendering origin.</param>
     internal void Stroke(Path world, EmfPlusPen pen, in Matrix3x2 toDevice, float unitScale, Vector2 origin)
     {
-        Path device = PathTransform.Transform(world, toDevice);
+        Path device = MetafilePaths.Transform(world, toDevice);
         if (device.IsEmpty || _paints.CreatePaint(pen.Brush, toDevice, origin) is not { } paint)
         {
             return;
@@ -52,14 +52,15 @@ internal sealed class EmfPlusStrokes
         linear = pen.Transform with { M31 = 0, M32 = 0 } * linear;
         float scale = GdiPen.MeanScale(linear);
         float width = pen.Width * scale;
-        if (!(width >= SmallestWidth) || !Matrix3x2.Invert(linear, out Matrix3x2 inverse) || !MappingTransform.IsFinite(inverse))
+
+        // In the space of the pen it is a circle, so ends and dashes have their sizes there. A path that does not fit into that space has a line without them.
+        Path local = width >= SmallestWidth && Matrix3x2.Invert(linear, out Matrix3x2 inverse) ? MetafilePaths.Transform(device, inverse) : Path.Empty;
+        if (local.IsEmpty)
         {
             _canvas.Stroke(device, new StrokeStyle(0f, StrokeCap.Flat, StrokeJoin.Miter, 10f, DashArray(pen, _canvas.PixelLength, 0f), Finite(pen.DashOffset * _canvas.PixelLength)), paint);
             return;
         }
 
-        // In the space of the pen it is a circle, so ends and dashes have their sizes there.
-        Path local = PathTransform.Transform(device, inverse);
         int start = pen.CustomStart is not null ? -1 : pen.StartCap;
         int end = pen.CustomEnd is not null ? -1 : pen.EndCap;
         var ends = new PathBuilder();
@@ -80,7 +81,7 @@ internal sealed class EmfPlusStrokes
         {
             // The part of a line of twice the width that is inside the figure.
             builder.PushClip(builder.AddPath(device), FillRule.NonZero);
-            style = new StrokeStyle(pen.Width * 2f, cap, style.Join, style.MiterLimit, style.DashArray, style.DashOffset);
+            style = new StrokeStyle(Math.Min(pen.Width * 2f, float.MaxValue), cap, style.Join, style.MiterLimit, style.DashArray, style.DashOffset);
         }
 
         if (pen.Compound.Length > 0)
@@ -89,12 +90,12 @@ internal sealed class EmfPlusStrokes
         }
         else
         {
-            _canvas.Stroke(PathTransform.Transform(local, linear), style, paint, linear);
+            _canvas.Stroke(MetafilePaths.Transform(local, linear), style, paint, linear);
         }
 
         builder.CloseScopesTo(depth);
-        _canvas.Fill(PathTransform.Transform(ends.ToPath(), linear), FillRule.NonZero, paint);
-        _canvas.Stroke(PathTransform.Transform(lines.ToPath(), linear), new StrokeStyle(pen.Width), paint, linear);
+        _canvas.Fill(MetafilePaths.Transform(ends.ToPath(), linear), FillRule.NonZero, paint);
+        _canvas.Stroke(MetafilePaths.Transform(lines.ToPath(), linear), new StrokeStyle(pen.Width), paint, linear);
     }
 
     private static float Finite(float value)
@@ -155,7 +156,7 @@ internal sealed class EmfPlusStrokes
             else if (width > 0f)
             {
                 var part = new StrokeStyle(width, style.Cap, style.Join, style.MiterLimit, style.DashArray, style.DashOffset);
-                var line = ClipRegion.FromPath(Stroker.Stroke(local, part, linear, PathBracket.FlatteningTolerance), FillRule.NonZero);
+                var line = ClipRegion.FromPath(MetafilePaths.Outline(local, part, linear), FillRule.NonZero);
                 region = ClipRegion.Combine(region, line, i % 2 == 0 ? RegionOperation.Or : RegionOperation.Exclude);
             }
         }
@@ -163,7 +164,7 @@ internal sealed class EmfPlusStrokes
         if (region is null)
         {
             _canvas.Session.Approximated("compound line that is not symmetrical");
-            _canvas.Stroke(PathTransform.Transform(local, linear), style, paint, linear);
+            _canvas.Stroke(MetafilePaths.Transform(local, linear), style, paint, linear);
             return;
         }
 
@@ -192,8 +193,8 @@ internal sealed class EmfPlusStrokes
                 Span<Vector2> figure = points.AsSpan(first, at - first);
                 float startInset = AddEnd(figure[0], figure[0] - Next(figure, false), pen.StartCap, pen.CustomStart, pen.Width, drawn, ends, lines, out Vector2 startDirection);
                 float endInset = AddEnd(figure[^1], figure[^1] - Next(figure, true), pen.EndCap, pen.CustomEnd, pen.Width, drawn, ends, lines, out Vector2 endDirection);
-                figure[0] -= startDirection * startInset;
-                figure[^1] -= endDirection * endInset;
+                figure[0] = Shorten(figure[0], startDirection * startInset);
+                figure[^1] = Shorten(figure[^1], endDirection * endInset);
             }
 
             if (i == verbs.Length)
@@ -221,6 +222,12 @@ internal sealed class EmfPlusStrokes
         }
 
         return builder.ToPath();
+    }
+
+    private static Vector2 Shorten(Vector2 end, Vector2 inset)
+    {
+        Vector2 result = end - inset;
+        return float.IsFinite(result.X) && float.IsFinite(result.Y) ? result : end;
     }
 
     // The nearest point that differs from the end, which gives the direction there.
@@ -255,12 +262,12 @@ internal sealed class EmfPlusStrokes
             Matrix3x2 scaled = Matrix3x2.CreateScale(custom.LineWidth > 0 ? custom.LineWidth : 1f) * place;
             if (custom.Fill is { IsEmpty: false } fill)
             {
-                PathBracket.Append(ends, PathTransform.Transform(fill, scaled));
+                PathBracket.Append(ends, MetafilePaths.Transform(fill, scaled));
             }
 
             if (custom.Line is { IsEmpty: false } line)
             {
-                PathBracket.Append(lines, PathTransform.Transform(line, scaled));
+                PathBracket.Append(lines, MetafilePaths.Transform(line, scaled));
             }
 
             return Math.Clamp(custom.Inset, 0f, 100f) * width;
@@ -299,13 +306,13 @@ internal sealed class EmfPlusStrokes
             case 0x14:
                 const float Height = 1.7320508f;
                 AddPolygon(figure, [new(-1, -Height), Vector2.Zero, new(1, -Height)]);
-                PathBracket.Append(ends, PathTransform.Transform(figure.ToPath(), place));
+                PathBracket.Append(ends, MetafilePaths.Transform(figure.ToPath(), place));
                 return Height / 2f * width;
             default:
                 return 0f;
         }
 
-        PathBracket.Append(ends, PathTransform.Transform(figure.ToPath(), place));
+        PathBracket.Append(ends, MetafilePaths.Transform(figure.ToPath(), place));
         return 0f;
     }
 

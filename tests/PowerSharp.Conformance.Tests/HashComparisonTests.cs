@@ -50,7 +50,7 @@ public sealed class HashComparisonTests
         List<string> failures = HashComparison.Compare(hashes, s_rids);
 
         CollectionAssert.AreEqual(new[] { s_difference[0] + "; the first part that differs is 'z.xml' (2 of 4 parts)" }, failures);
-        Assert.AreEqual("1 difference(s) in: save", HashComparison.Summarize(failures));
+        Assert.AreEqual("1 difference(s) in: save", HashComparison.Summarize(failures, hashes.Keys));
     }
 
     [TestMethod]
@@ -71,5 +71,17 @@ public sealed class HashComparisonTests
         List<string> failures = HashComparison.Compare(hashes, s_threeRids);
 
         CollectionAssert.AreEqual(s_missing, failures);
+        Assert.AreEqual("not compared, because the test job of the RID left no hashes: osx-arm64; 2 difference(s) in: save", HashComparison.Summarize(failures, hashes.Keys));
+    }
+
+    [TestMethod]
+    public void Summarize_OnlyAMissingRid_SaysThatTheOthersAreTheSame()
+    {
+        var hashes = new Dictionary<string, IReadOnlyList<string>> { ["win-x64"] = ["save\tdeck\tAA"], ["linux-x64"] = ["save\tdeck\tAA"] };
+
+        List<string> failures = HashComparison.Compare(hashes, s_threeRids);
+
+        Assert.AreEqual(
+            "not compared, because the test job of the RID left no hashes: osx-arm64; the outputs of linux-x64, win-x64 are the same", HashComparison.Summarize(failures, hashes.Keys));
     }
 }

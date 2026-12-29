@@ -318,8 +318,8 @@ public sealed class LineBreakerTests
         using FontProvider provider = Provider(s_font);
         ItemizedParagraph paragraph = Itemizer(provider).Itemize(Paragraph(null, ("aaa", Style("Latin") with { Bold = true })));
 
-        // Each letter grows by 1/24 of the size.
-        Assert.AreEqual(15f + (30f / 24f), Break(provider, new LineBreaker(new ParagraphShaper(provider)), paragraph, 100).Lines[0].WidthPt, 1e-4f);
+        // Each letter grows by 1/40 of the size.
+        Assert.AreEqual(15f + (30f / 40f), Break(provider, new LineBreaker(new ParagraphShaper(provider)), paragraph, 100).Lines[0].WidthPt, 1e-4f);
     }
 
     // ------------------------------------------------------------------ soft hyphen, tabs, objects

@@ -41,6 +41,8 @@ internal sealed class CommandDispatcher
             new ReleaseNotesCommand(),
             new VerifyToolsCommand(),
             new MeasureCommand(),
+            new CheckIncrementalCommand(),
+            new SizeDiffCommand(),
         ]);
     }
 

@@ -11,7 +11,8 @@ namespace PowerSharp.Import.Pdf.Tests.Fixtures;
 
 /// <summary>
 /// Writes small TrueType fonts (OpenType specification 1.9.1) for tests: an em of 1000 units, glyph g a square from (0, 0) to (100 g, 100 g) with the advance
-/// 100 g + 100, and only the optional tables that the test asks for. Glyph 0 is empty.
+/// 100 g + 100, and only the optional tables that the test asks for. Glyph 0 is empty. <see cref="Metrics"/> and <see cref="Advances"/> give the font the
+/// lines and the widths of another one, without its outlines.
 /// </summary>
 internal sealed class TrueTypeFontWriter
 {
@@ -31,6 +32,11 @@ internal sealed class TrueTypeFontWriter
 
     public ushort Advance { get; init; }
 
+    /// <summary>Gets the advance of each glyph, in place of <see cref="Advance"/>.</summary>
+    public int[]? Advances { get; init; }
+
+    public TrueTypeFontMetrics Metrics { get; init; } = new();
+
     public TrueTypeFontWriter Map(int platform, int encoding, params (int Code, int Glyph)[] map)
     {
         _maps.Add((platform, encoding, map));
@@ -46,18 +52,18 @@ internal sealed class TrueTypeFontWriter
     {
         var tables = new SortedDictionary<string, byte[]>(StringComparer.Ordinal)
         {
-            ["head"] = Bytes(0x00010000, 0x00010000, 0, 0x5F0F3CF5, S(0, 1000), 0, 0, 0, 0, S(0, 0), S(1000, 1000), S(0, 8), S(2, 1), S(0)),
+            ["head"] = Bytes(0x00010000, 0x00010000, 0, 0x5F0F3CF5, S(0, Metrics.UnitsPerEm), 0, 0, 0, 0, S(0, 0), S(1000, 1000), S(0, 8), S(2, 1), S(0)),
             ["maxp"] = Bytes(0x00010000, S(GlyphCount, 4), S(1, 0), S(0, 1), S(0, 0), S(0, 0), S(0, 0), S(0, 0)),
             ["hmtx"] = Bytes([.. Enumerable.Range(0, GlyphCount).Select(g => (object)S(GetAdvance(g), 0))]),
         };
         if (HasHhea)
         {
-            tables["hhea"] = Bytes(0x00010000, S(750, -250), S(0, 1100), S(0, 0), S(1000, 1), S(0, 0), S(0, 0), S(0, 0), S(0, GlyphCount));
+            tables["hhea"] = Bytes(0x00010000, S(Metrics.HheaAscender, Metrics.HheaDescender), S(Metrics.HheaLineGap, 1100), S(0, 0), S(1000, 1), S(0, 0), S(0, 0), S(0, 0), S(0, GlyphCount));
         }
 
         if (HasOs2)
         {
-            tables["OS/2"] = Bytes(S(4, 500), S(400, 5), S(0, 650), S(700, 0), S(140, 650), S(700, 0), S(480, 50), S(300, 0), Panose ?? new byte[10], 0, 0, 0, 0, "TEST"u8.ToArray(), S(64, 32), S(255, 750), S(-250, 0), S(750, 250), 1, 0, S(500, 700), S(0, 32), S(1));
+            tables["OS/2"] = Bytes(S(4, 500), S(400, 5), S(0, 650), S(700, 0), S(140, 650), S(700, 0), S(480, Metrics.StrikeoutSize), S(Metrics.StrikeoutPosition, 0), Panose ?? new byte[10], 0, 0, 0, 0, "TEST"u8.ToArray(), S(Metrics.UseTypoMetrics ? 0xC0 : 0x40, 32), S(255, Metrics.TypoAscender), S(Metrics.TypoDescender, Metrics.TypoLineGap), S(Metrics.WinAscent, Metrics.WinDescent), 1, 0, S(500, 700), S(0, 32), S(1));
         }
 
         List<byte> glyf = [];
@@ -96,11 +102,21 @@ internal sealed class TrueTypeFontWriter
                 GlyphNames.SelectMany(n => Encoding.ASCII.GetBytes(n).Prepend((byte)n.Length)).ToArray());
         }
 
+        if (Metrics.UnderlineThickness != 0 && !tables.ContainsKey("post"))
+        {
+            tables["post"] = Bytes(0x00030000, 0, S(Metrics.UnderlinePosition, Metrics.UnderlineThickness), 0, 0, 0, 0, 0);
+        }
+
         return Assemble(tables);
     }
 
     private int GetAdvance(int glyph)
     {
+        if (Advances is not null)
+        {
+            return Advances[glyph];
+        }
+
         return Advance > 0 ? Advance : (glyph * 100) + 100;
     }
 
@@ -202,4 +218,36 @@ internal sealed class ListFontProvider(params FontFace[] faces) : IFontProvider
     {
         return [.. faces.Select(f => new FontFamilyInfo(f.FamilyName, 1, [f.SubfamilyName])).OrderBy(f => f.Name, StringComparer.Ordinal)];
     }
+}
+
+/// <summary>The numbers of a font that place lines and decorations, in font units.</summary>
+internal sealed record TrueTypeFontMetrics
+{
+    public int UnitsPerEm { get; init; } = 1000;
+
+    public int HheaAscender { get; init; } = 750;
+
+    public int HheaDescender { get; init; } = -250;
+
+    public int HheaLineGap { get; init; }
+
+    public int TypoAscender { get; init; } = 750;
+
+    public int TypoDescender { get; init; } = -250;
+
+    public int TypoLineGap { get; init; }
+
+    public int WinAscent { get; init; } = 750;
+
+    public int WinDescent { get; init; } = 250;
+
+    public bool UseTypoMetrics { get; init; }
+
+    public int UnderlinePosition { get; init; }
+
+    public int UnderlineThickness { get; init; }
+
+    public int StrikeoutPosition { get; init; } = 300;
+
+    public int StrikeoutSize { get; init; } = 50;
 }

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using PowerSharp.Spreadsheet.Package;
@@ -14,7 +15,7 @@ namespace PowerSharp.Spreadsheet.Formulas;
 /// <param name="workbook">The workbook with the formulas.</param>
 internal sealed class ExternalLinkResolver(ChartWorkbook workbook) : IExternalReferenceResolver
 {
-    private readonly Dictionary<int, (ExternalLink? Link, ChartWorkbook? Values)> _links = [];
+    private readonly ConcurrentDictionary<int, (ExternalLink? Link, ChartWorkbook? Values)> _links = new();
 
     /// <inheritdoc/>
     public ReferenceValue Resolve(ExternalReference reference)

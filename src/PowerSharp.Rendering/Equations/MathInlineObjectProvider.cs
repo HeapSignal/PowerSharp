@@ -86,6 +86,8 @@ internal sealed class MathInlineObjectProvider : IInlineObjectMeasurer
             return new InlineObjectMetrics(box.Width, box.Ascent, box.Descent);
         }
 
+        // The line is that of the equation: its letters often have a size that the paragraph around it does not know (measured in PowerPoint for macOS, T19.21.01).
+        size = SizeOf(NodesOf(math)) ?? size;
         MathLayoutContext context = NewContext(math, size);
         (float ascent, float descent) = MathTableRows.GetLineExtent(context, size);
         float leading = context.Get(MathConstant.MathLeading, size);
@@ -111,8 +113,7 @@ internal sealed class MathInlineObjectProvider : IInlineObjectMeasurer
     /// <returns>The typeface that the equation asks for, and the choice.</returns>
     internal (string Family, MathFontSelection Selection) SelectFont(EquationItem item)
     {
-        EquationZone? first = item.Content as EquationZone ?? (item.Content is EquationParagraph { Zones.Count: > 0 } display ? display.Zones[0] : null);
-        string family = first is null ? EquationRun.DefaultMathFont : FamilyOf(first.Nodes) ?? EquationRun.DefaultMathFont;
+        string family = FamilyOf(NodesOf(item)) ?? EquationRun.DefaultMathFont;
         return (family, _select(new FontRequest(family)));
     }
 
@@ -139,17 +140,35 @@ internal sealed class MathInlineObjectProvider : IInlineObjectMeasurer
         return new MathLayoutContext(SelectFont(item).Selection, fontSizePt, item.IsDisplay, _calibration, _notice);
     }
 
+    // The nodes of the first zone.
+    private static IReadOnlyList<EquationNode> NodesOf(EquationItem item)
+    {
+        EquationZone? first = item.Content as EquationZone ?? (item.Content is EquationParagraph { Zones.Count: > 0 } display ? display.Zones[0] : null);
+        return first is null ? [] : first.Nodes;
+    }
+
     // The typeface of the first math run that names one; a theme reference counts as none.
     private static string? FamilyOf(IReadOnlyList<EquationNode> nodes)
+    {
+        return FirstOf(nodes, static run => run.DeclaredDrawingProperties?.Latin?.Typeface is { Length: > 0 } typeface && typeface[0] != '+' ? typeface : null);
+    }
+
+    // The size of the first math run that has one.
+    private static float? SizeOf(IReadOnlyList<EquationNode> nodes)
+    {
+        return (float?)FirstOf(nodes, static run => run.DeclaredDrawingProperties?.Size)?.ToPoints();
+    }
+
+    private static T? FirstOf<T>(IReadOnlyList<EquationNode> nodes, Func<EquationRun, T?> select)
     {
         var arguments = new List<EquationArgument>();
         foreach (EquationNode node in nodes)
         {
             if (node is EquationRun run)
             {
-                if (run.DeclaredDrawingProperties?.Latin?.Typeface is { Length: > 0 } typeface && typeface[0] != '+')
+                if (select(run) is { } found)
                 {
-                    return typeface;
+                    return found;
                 }
 
                 continue;
@@ -159,13 +178,13 @@ internal sealed class MathInlineObjectProvider : IInlineObjectMeasurer
             node.CollectArguments(arguments);
             foreach (EquationArgument argument in arguments)
             {
-                if (FamilyOf(argument.Nodes) is { } inner)
+                if (FirstOf(argument.Nodes, select) is { } inner)
                 {
                     return inner;
                 }
             }
         }
 
-        return null;
+        return default;
     }
 }

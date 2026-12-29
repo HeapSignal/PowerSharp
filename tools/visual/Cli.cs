@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using System.Text.Json;
 using PowerSharp.Testing.Visual;
 
@@ -30,6 +31,10 @@ internal static class Cli
               Make the rendered image of each page its regression baseline: store the image and the display list and
               write the entry with the approval into corpus/baselines/<group>.json (FR-TST-147). Masks of the old
               baseline stay. Truth baselines cannot be approved; only the reference tool changes them (FR-TST-173).
+          trend --results <dir> --history <file> --out <dir> [--today <yyyy-MM-dd>]
+              Compare the SSIM of each page in the visual-results.json files below --results with the median of the seven
+              days before (FR-TST-150). Write visual-history.json for the next night and visual-trend.json for the
+              dashboard into --out. A missing history begins a new one. The exit code does not tell about drops.
           validate
               Check every manifest in corpus/baselines: complete entries, masks with reasons, an approval with a
               justification for every regression baseline and none for a truth baseline. CI runs this.
@@ -57,6 +62,7 @@ internal static class Cli
         {
             "triage" => ["--root", "--results"],
             "approve" => ["--root", "--results", "--store", "--page", "--approver", "--reason", "--justification"],
+            "trend" => ["--results", "--history", "--out", "--today"],
             "validate" => ["--root"],
             _ => [],
         };
@@ -83,6 +89,11 @@ internal static class Cli
         string? Option(string name)
         {
             return options.TryGetValue(name, out List<string>? values) ? values[0] : null;
+        }
+
+        if (args[0] == "trend")
+        {
+            return RunTrend(Option, output, error, currentDirectory, time);
         }
 
         string? root = Option("--root") is { } given ? Path.GetFullPath(given, currentDirectory) : FindRoot(currentDirectory);
@@ -133,6 +144,29 @@ internal static class Cli
     {
         error.WriteLine("powersharp-visual: " + message);
         return UsageError;
+    }
+
+    private static int RunTrend(Func<string, string?> option, TextWriter output, TextWriter error, string currentDirectory, TimeProvider time)
+    {
+        if (option("--results") is not { } results || option("--history") is not { } history || option("--out") is not { } folder)
+        {
+            return Fail(error, "trend needs --results, --history and --out");
+        }
+
+        var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+        if (option("--today") is { } text && !DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out today))
+        {
+            return Fail(error, "--today needs a day of the form yyyy-MM-dd");
+        }
+
+        try
+        {
+            return Trends.Run(Path.GetFullPath(results, currentDirectory), Path.GetFullPath(history, currentDirectory), Path.GetFullPath(folder, currentDirectory), today, output);
+        }
+        catch (Exception exception) when (exception is IOException or JsonException or InvalidDataException or UnauthorizedAccessException)
+        {
+            return Fail(error, exception.Message);
+        }
     }
 
     private static int Validate(BaselineStore store, TextWriter output)

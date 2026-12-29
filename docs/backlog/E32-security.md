@@ -995,7 +995,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.15.04 — Benchmarks
 
-- Status: review (first nightly run on GitHub)
+- Status: review (font step repaired, needs a night)
 - Estimate: S
 - Depends on: T32.01.07
 - Spec: NFR-SEC-001, NFR-SEC-002, NFR-SEC-003, NFR-SEC-004

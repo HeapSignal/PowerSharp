@@ -473,13 +473,13 @@ internal sealed class MetafileText
         float x = left / stretch;
         foreach (TextPiece piece in pieces)
         {
-            bracket.Add(PathTransform.Transform(GlyphRunGeometry.GetOutline(piece.CreateRun(em, new Vector2(x, baseline)), piece.Style), glyphs));
+            bracket.Add(MetafilePaths.Transform(GlyphRunGeometry.GetOutline(piece.CreateRun(em, new Vector2(x, baseline)), piece.Style), glyphs));
             x += piece.Width;
         }
 
         if (lines.Count > 0)
         {
-            bracket.Add(PathTransform.Transform(ClipRegion.BuildPath([.. lines]), matrix));
+            bracket.Add(MetafilePaths.Transform(ClipRegion.BuildPath([.. lines]), matrix));
         }
     }
 }

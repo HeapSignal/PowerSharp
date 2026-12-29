@@ -386,7 +386,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.01 — Nightly Tier 2 test matrix
 
-- Status: review (nightly run 2 got to the tests on all legs of the matrix, most failed; needs a green run and a planted musl failure)
+- Status: review (needs a green night; the planted musl failure is still to be done)
 - Estimate: M
 - Depends on: none
 - Spec: FR-PLT-011, FR-PLT-010
@@ -396,12 +396,12 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.02 — QEMU-emulated RIDs
 
-- Status: in-progress (written and checked on a Mac as far as that goes; must be seen in a run on GitHub)
+- Status: in-progress (native 32-bit container written, needs a run)
 - Estimate: M
 - Depends on: T02.04.01, T36.01.01
 - Spec: FR-PLT-016
-- Files: .github/workflows/nightly.yml, .github/workflows/weekly.yml, tests/Directory.Build.props, tests/testconfig.emulated.json, eng/ci/smoke-report.sh, docs/testing/conventions.md
-- Done when: Test projects that need no native assets or large corpora set `PowerSharpPortableTests`, which gives the assembly the category `Portable` (docs/testing/conventions.md): Primitives, Graphics and Packaging; nightly runs the portable subset and the smoke scenario for linux-arm in an arm32v7 SDK container under QEMU user-mode emulation; weekly cross-publishes the smoke scenario self-contained for linux-riscv64 and linux-loongarch64 and runs it under `qemu-riscv64`/`qemu-loongarch64`, with `continue-on-error: true` and results written to the job summary.
+- Files: .github/workflows/nightly.yml, .github/workflows/weekly.yml, tests/Directory.Build.props, eng/ci/smoke-report.sh, docs/testing/conventions.md
+- Done when: Test projects that need no native assets or large corpora set `PowerSharpPortableTests`, which gives the assembly the category `Portable` (docs/testing/conventions.md): Primitives, Graphics and Packaging; nightly runs the portable subset and the smoke scenario for linux-arm in an arm32v7 SDK container on an arm64 runner that runs 32-bit programs; weekly cross-publishes the smoke scenario self-contained for linux-riscv64 and linux-loongarch64 and runs it under `qemu-riscv64`/`qemu-loongarch64`, as soon as nuget.org has their runtime packages, with `continue-on-error: true` and results written to the job summary.
 - Tests: Dispatched nightly and weekly runs show the emulated legs with `SMOKE DONE PASS` (links recorded).
 
 #### T02.05.03 — Parallelism policy and no-thread fallback
@@ -416,7 +416,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.04 — Android build and emulator smoke
 
-- Status: in-progress (written and checked on a Mac as far as that goes; must be seen in a run on GitHub)
+- Status: in-progress (repaired, needs a weekly run)
 - Estimate: M
 - Depends on: T02.04.01
 - Spec: FR-PLT-015
@@ -426,7 +426,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.05 — Apple platform builds and simulator smoke
 
-- Status: in-progress (written and checked on a Mac as far as that goes; must be seen in a run on GitHub)
+- Status: in-progress (repaired, needs a weekly run)
 - Estimate: M
 - Depends on: T02.04.01
 - Spec: FR-PLT-015
@@ -436,7 +436,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.06 — Browser WebAssembly smoke without threads
 
-- Status: review (first weekly run, Sunday 2026-12-27 at 04:00 UTC; passes locally in headless Chromium)
+- Status: review (repaired, not run in a browser here; needs a weekly run)
 - Estimate: M
 - Depends on: T02.05.03
 - Spec: FR-PLT-015, FR-PLT-012, FR-PLT-014
@@ -446,7 +446,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.07 — WASI smoke (best effort)
 
-- Status: in-progress (written and checked on a Mac as far as that goes; must be seen in a run on GitHub)
+- Status: in-progress (repaired, needs a weekly run)
 - Estimate: S
 - Depends on: T02.04.01
 - Spec: FR-PLT-015, FR-PLT-016
@@ -456,7 +456,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.08 — Scheduled-failure issue automation
 
-- Status: in-progress (written and checked on a Mac as far as that goes; must be seen in a run on GitHub)
+- Status: in-progress (closing an issue after a green run not seen)
 - Estimate: S
 - Depends on: none
 - Spec: FR-PLT-055
@@ -766,7 +766,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.09.02 — Clean-build timing job
 
-- Status: review (first night of the job clean-build)
+- Status: review (job works; NFR-PLT-001 is missed, owner decision)
 - Estimate: S
 - Depends on: T02.09.01, T35.09.06
 - Spec: NFR-PLT-001
@@ -776,7 +776,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.09.03 — No-op incremental build check
 
-- Status: todo
+- Status: review (step "Build again without a change" in the job `clean build`; the 30 s and the check of the log fail the job; needs a night)
 - Estimate: S
 - Depends on: T02.09.02
 - Spec: NFR-PLT-003
@@ -807,12 +807,12 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.09.06 — Size regression report
 
-- Status: todo
+- Status: review (job `NativeAOT size`, eng/ci/compare-aot-size.sh; needs two runs of ci on main a day apart with the artifact aot-mstat-linux-x64)
 - Milestone: M3
 - Estimate: M
 - Depends on: T02.09.04
 - Spec: NFR-PLT-002, NFR-PLT-004
-- Files: tools/PowerSharp.Eng/Budgets/MstatReader.cs, tools/PowerSharp.Eng/Budgets/SizeDiff.cs, tests/PowerSharp.Eng.Tests/Budgets/SizeDiffTests.cs
+- Files: .github/workflows/nightly.yml, eng/ci/compare-aot-size.sh, tests/PowerSharp.Eng.Tests/Workflows/AotSizeScriptTests.cs, tools/PowerSharp.Eng/Budgets/MstatReader.cs, tools/PowerSharp.Eng/Budgets/SizeDiff.cs, tests/PowerSharp.Eng.Tests/Budgets/SizeDiffTests.cs
 - Done when: `powersharp-eng size-diff <base.mstat> <head.mstat>` reads mstat files with `System.Reflection.Metadata`, aggregates code and data size by assembly, namespace and type, and prints the 20 largest increases; nightly runs it against the previous night when any size grew by more than 2% and attaches the report to the job summary and failure issue.
 - Tests: tests/PowerSharp.Eng.Tests/Budgets/SizeDiffTests.cs with two fixture mstat files and the expected top entries.
 
@@ -831,7 +831,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.10.01 — Visual regression job
 
-- Status: todo
+- Status: review (job `visual` in nightly.yml, needs its first night)
 - Estimate: S
 - Depends on: S36.04
 - Spec: FR-PLT-056
@@ -841,17 +841,17 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.10.02 — Conformance corpus job
 
-- Status: todo
+- Status: review (job `conformance` in nightly.yml, needs its first night)
 - Estimate: S
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09, S36.03
 - Spec: FR-PLT-056
 - Files: .github/workflows/nightly.yml
-- Done when: A `conformance` job restores the corpus through the pipeline of S36.02 (license manifest checked first), runs the round-trip harness of S36.03 over the full corpus, uploads per-file results and XML diffs, and fails on failures that are not in the stored baseline.
+- Done when: A `conformance` job restores the corpus through the pipeline of S36.02 (license manifest checked first), runs the round-trip harness of S36.03 over the files of the corpus that may be passed on (FR-TST-483; the others are compared on the computers of the maintainers, because everybody can download the reports of a public repository), uploads per-file results and XML diffs, and fails on failures that are not in the stored baseline.
 - Tests: A dispatched run produces the results artifact (link recorded).
 
 #### T02.10.03 — veraPDF validation job
 
-- Status: todo
+- Status: review (pdf-profiles.json and the fixture are there, needs a night)
 - Milestone: M3
 - Estimate: S
 - Depends on: S27.01, S36.05
@@ -862,7 +862,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.10.04 — Performance suite in the nightly status
 
-- Status: review (first night that calls perf-nightly.yml)
+- Status: review (needs a green night)
 - Estimate: XS
 - Depends on: T35.09.06
 - Spec: FR-PLT-056
@@ -872,11 +872,11 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.10.05 — Time-boxed fuzzing job
 
-- Status: todo
+- Status: review (needs a run of fuzz-nightly with its reports)
 - Estimate: S
 - Depends on: S36.06
 - Spec: FR-PLT-056
-- Files: .github/workflows/nightly.yml
+- Files: .github/workflows/fuzz-nightly.yml
 - Done when: A `fuzz` job runs every harness of S36.06 for a fixed time each (default 10 minutes, total under 60 minutes), uploads crashing and timeout inputs minimized by the harness, and opens one issue per new unique crash signature.
 - Tests: A dispatched run produces the corpus and crash artifacts (link recorded).
 

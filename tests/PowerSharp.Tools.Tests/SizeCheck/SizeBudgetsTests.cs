@@ -10,7 +10,7 @@ namespace PowerSharp.Tools.Tests.SizeCheck;
 [TestCategory(TestCategories.Unit)]
 public sealed class SizeBudgetsTests
 {
-    private static readonly string[] s_requirements = ["NFR-NFR-140", "NFR-NFR-141", "NFR-NFR-142", "NFR-NFR-143", "NFR-NFR-144"];
+    private static readonly string[] s_requirements = ["NFR-NFR-140", "NFR-NFR-141", "NFR-NFR-142", "NFR-NFR-143", "NFR-NFR-144", "NFR-PLT-004"];
 
     private const string Budgets = """
         { "artifacts": [

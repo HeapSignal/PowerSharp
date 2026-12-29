@@ -1058,7 +1058,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.16.04 — Verbatim copy and determinism
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T21.16.02
 - Spec: TR-PPTX-006, TR-PPTX-007

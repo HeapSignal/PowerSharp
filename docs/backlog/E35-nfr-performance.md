@@ -463,7 +463,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.08.02 — Sequential fallback without threads
 
-- Status: in-progress (the simulated switch passes; the browser leg must be seen on GitHub)
+- Status: in-progress (needs a weekly run)
 - Estimate: S
 - Depends on: T02.03.02, T02.03.03
 - Spec: NFR-NFR-124
@@ -473,7 +473,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.08.03 — Start-up benchmarks
 
-- Status: in-progress (written and checked on a Mac as far as that goes; must be seen in a run on GitHub)
+- Status: done
 - Estimate: M
 - Depends on: T35.02.03, S39.02
 - Spec: NFR-NFR-130, NFR-NFR-131, NFR-NFR-132, NFR-NFR-133
@@ -607,7 +607,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.10.03 — Cancellation latency tests
 
-- Status: in-progress (30 of 32 long forms pass; Html and Html5 were corrected and not run again)
+- Status: done
 - Estimate: S
 - Depends on: T35.03.02
 - Spec: NFR-NFR-152, TR-NFR-014
@@ -637,7 +637,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.10.06 — Native fallback test
 
-- Status: in-progress (passes on macOS; must be seen on the other platforms on GitHub)
+- Status: in-progress (TruncatedLibrary_FallsBack fails on linux-x64 and linux-arm64)
 - Estimate: S
 - Depends on: S26.01
 - Spec: NFR-NFR-156
@@ -781,12 +781,12 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.12.03 — OpenSSF Scorecard
 
-- Status: todo
+- Status: review (scorecard.yml and the gate are there, needs its first run)
 - Estimate: S
 - Depends on: T02.03.02, T02.03.03
 - Spec: NFR-NFR-202
-- Files: .github/workflows/scorecard.yml
-- Done when: Scorecard runs weekly on the default branch, publishes results, and opens issues for applicable checks scoring 0.
+- Files: .github/workflows/scorecard.yml, eng/ci/sync-issues.sh, docs/security/scorecard.md
+- Done when: Scorecard runs weekly on the default branch, keeps its result as an artifact and in the summary (not sent to the public service), and opens issues for applicable checks scoring 0.
 - Tests: The first run's report recorded in docs/security/scorecard.md.
 
 #### T35.12.04 — Reproducible build verification
@@ -1059,7 +1059,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.16.02 — Samples job
 
-- Status: review (first run of the samples step on GitHub with the new samples)
+- Status: done
 - Estimate: S
 - Depends on: T02.03.02, T02.03.03
 - Spec: NFR-NFR-261
@@ -1069,7 +1069,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.16.03 — Snippet compilation
 
-- Status: review (first run of the docs workflow with the snippets step)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: NFR-NFR-262

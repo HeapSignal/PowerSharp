@@ -41,7 +41,7 @@ internal static class RegionData
     {
         if (toDevice.M12 != 0 || toDevice.M21 != 0)
         {
-            return ClipRegion.FromPath(PathTransform.Transform(ClipRegion.BuildPath(rectangles), toDevice), FillRule.NonZero);
+            return ClipRegion.FromPath(MetafilePaths.Transform(ClipRegion.BuildPath(rectangles), toDevice), FillRule.NonZero);
         }
 
         var mapped = new RectangleF[rectangles.Length];

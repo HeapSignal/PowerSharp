@@ -58,6 +58,10 @@ internal static class ReportsCli
           --manifest <file|dir>    Corpus manifests (corpus/manifest). Only files marked redistributable show their part and message; every other
                                    corpus file is referenced by ID only (FR-TST-483). Without it every file is referenced by ID only.
           --previous <file>        dashboard.json of the previous night, for the comparison of pass rates and coverage. A missing file is skipped.
+          --today <yyyy-MM-dd>     The day of the night. With it the page has the flaky rate of the last seven days, and the limit of 0.1% is judged by that rate;
+                                   the nights before come from --previous.
+          --visual-trend <file>    visual-trend.json of `powersharp-visual trend`: the pages that are less like their baseline than in the week before.
+                                   A missing file is skipped.
           --out <dir>              Write index.html, dashboard.json, dashboard.md, issues.json and issues/*.md into the directory (required).
           --markdown <file>        Write the Markdown summary here instead of <out>/dashboard.md.
           --title <text>           Heading of the page. Default: Nightly dashboard.
@@ -118,6 +122,8 @@ internal static class ReportsCli
         string? previousPath = null;
         string? outDirectory = null;
         string? markdown = null;
+        DateOnly? today = null;
+        string? visualTrendPath = null;
         string title = "Nightly dashboard";
         string? runId = null;
         string? commit = null;
@@ -126,7 +132,7 @@ internal static class ReportsCli
         for (int i = 1; i < args.Count; i++)
         {
             string option = args[i];
-            if (option is not ("--outcomes" or "--sarif" or "--coverage-gate" or "--manifest" or "--previous" or "--out" or "--markdown" or "--title" or "--run-id" or "--commit" or "--run-url" or "--max-listed"))
+            if (option is not ("--outcomes" or "--sarif" or "--coverage-gate" or "--manifest" or "--previous" or "--today" or "--visual-trend" or "--out" or "--markdown" or "--title" or "--run-id" or "--commit" or "--run-url" or "--max-listed"))
             {
                 return Fail(error, $"unknown option '{option}'");
             }
@@ -153,6 +159,17 @@ internal static class ReportsCli
                     break;
                 case "--previous":
                     previousPath = value;
+                    break;
+                case "--today":
+                    if (!FlakyRate.TryParseDay(value, out DateOnly day))
+                    {
+                        return Fail(error, "--today needs a day of the form yyyy-MM-dd");
+                    }
+
+                    today = day;
+                    break;
+                case "--visual-trend":
+                    visualTrendPath = value;
                     break;
                 case "--out":
                     outDirectory = value;
@@ -199,7 +216,8 @@ internal static class ReportsCli
             IReadOnlyList<HarnessRun> harnesses = HarnessReader.ReadAll(sarif, index, maxListed);
             CoverageSummary? coverage = coverageGate is null ? null : CoverageReader.Read(coverageGate);
             PreviousDashboard previous = previousPath is not null && File.Exists(previousPath) ? PreviousDashboard.Read(previousPath) : PreviousDashboard.Empty;
-            var dashboard = Dashboard.Create(new DashboardOptions(title, runId, commit, runUrl, maxListed), tests, harnesses, coverage, previous);
+            var dashboard = Dashboard.Create(new DashboardOptions(title, runId, commit, runUrl, maxListed), tests, harnesses, coverage, previous, today,
+                visualTrendPath is not null && File.Exists(visualTrendPath) ? VisualTrend.Read(visualTrendPath) : null);
             IReadOnlyList<string> written = DashboardRender.Write(dashboard, outDirectory, markdown);
             output.Write($"dashboard: wrote {written.Count.ToString(CultureInfo.InvariantCulture)} files to {outDirectory}\n");
             output.Write($"dashboard: {tests.Legs.Count.ToString(CultureInfo.InvariantCulture)} test legs, {harnesses.Count.ToString(CultureInfo.InvariantCulture)} harness runs, "

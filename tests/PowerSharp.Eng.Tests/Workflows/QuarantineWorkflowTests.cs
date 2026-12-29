@@ -28,6 +28,9 @@ public sealed class QuarantineWorkflowTests
           shift
         done
         printf '%s\n' "$call" >> "$FAKE/calls.txt"
+        case "$call" in
+          "gh pr create "*) if [ -s "$FAKE/refusal.txt" ]; then cat "$FAKE/refusal.txt" >&2; exit 1; fi ;;
+        esac
         """;
 
     private const string Proposed = "{\n  \"schema\": \"powersharp-quarantine/1\",\n  \"tests\": [ \"new\" ]\n}\n";
@@ -65,7 +68,7 @@ public sealed class QuarantineWorkflowTests
     {
         using TempFolder folder = new();
 
-        string[] calls = Run(folder, """[{"number":7,"title":"Flaky test: A.B.Old"}]""", request: "", pullRequest: "text $(id) `x`");
+        string[] calls = Run(folder, """[{"number":3,"title":"Flaky test: A.B.Old","state":"CLOSED"},{"number":7,"title":"Flaky test: A.B.Old","state":"OPEN"}]""", request: "", pullRequest: "text $(id) `x`");
 
         Assert.HasCount(4, calls);
         Assert.StartsWith("gh label create flaky-test ", calls[0]);
@@ -75,6 +78,46 @@ public sealed class QuarantineWorkflowTests
         Assert.AreEqual(Proposed, Git(folder, "origin.git", "show", "quarantine/update:tests/quarantine.json"));
         Assert.AreEqual("tests/quarantine.json\n", Git(folder, "origin.git", "diff", "--name-only", "main", "quarantine/update"));
         Assert.AreEqual("1\n", Git(folder, "origin.git", "rev-list", "--count", "main..quarantine/update"));
+    }
+
+    /// <summary>A person closed the issue, but the test is still flaky: it stays one issue, whatever night it is.</summary>
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public void Script_OpensAClosedIssueAgain()
+    {
+        using TempFolder folder = new();
+
+        string[] calls = Run(folder, """[{"number":7,"title":"Flaky test: A.B.Old","state":"CLOSED"}]""", request: "12", pullRequest: "text");
+
+        Assert.AreEqual("gh issue reopen 7", calls[1]);
+        Assert.AreEqual("gh issue edit 7 {old}", calls[2]);
+        Assert.IsFalse(calls.Any(static call => call.StartsWith("gh issue create --title Flaky test: A.B.Old ", StringComparison.Ordinal)));
+    }
+
+    /// <summary>The owner of a repository can forbid workflows to open pull requests. The night then says what is left to do and passes.</summary>
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public void Script_SaysWhereToOpenThePullRequest_WhenTheRepositoryForbidsIt()
+    {
+        using TempFolder folder = new();
+
+        _ = Run(folder, "[]", request: "", pullRequest: "the text", refusal: "pull request create failed: GraphQL: GitHub Actions is not permitted to create or approve pull requests (createPullRequest)");
+
+        string summary = File.ReadAllText(folder.Combine("summary.md"));
+        Assert.Contains("(https://github.com/o/r/compare/main...quarantine/update?expand=1)", summary);
+        Assert.Contains("the text", summary);
+        Assert.AreEqual(Proposed, Git(folder, "origin.git", "show", "quarantine/update:tests/quarantine.json"));
+    }
+
+    [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public void Script_Fails_WhenThePullRequestFailsForAnotherReason()
+    {
+        using TempFolder folder = new();
+
+        _ = Run(folder, "[]", request: "", pullRequest: "the text", refusal: "HTTP 502", exitCode: 1);
+
+        Assert.IsFalse(File.Exists(folder.Combine("summary.md")));
     }
 
     /// <summary>The next night replaces the commit of the branch, so the request always holds one commit on the newest main.</summary>
@@ -113,7 +156,7 @@ public sealed class QuarantineWorkflowTests
         Assert.IsEmpty(Run(folder, "[]", request: "", pullRequest: "", issues: false));
     }
 
-    private static string[] Run(TempFolder folder, string openIssues, string request, string pullRequest, bool issues = true)
+    private static string[] Run(TempFolder folder, string openIssues, string request, string pullRequest, bool issues = true, string refusal = "", int exitCode = 0)
     {
         string gh = folder.Write("bin/gh", Gh.Replace("\r\n", "\n", StringComparison.Ordinal));
         if (!OperatingSystem.IsWindows())
@@ -124,6 +167,7 @@ public sealed class QuarantineWorkflowTests
         string script = folder.Write("propose.sh", File.ReadAllText(RepoPaths.Combine("eng", "ci", "propose-quarantine.sh")).Replace("\r\n", "\n", StringComparison.Ordinal));
         _ = folder.Write("issues.json", openIssues);
         _ = folder.Write("request.txt", request);
+        _ = folder.Write("refusal.txt", refusal);
         string calls = folder.Write("calls.txt", string.Empty);
         _ = folder.Write("out/issues/1.md", "old");
         _ = folder.Write("out/issues/2.md", "new $(id)");
@@ -149,10 +193,13 @@ public sealed class QuarantineWorkflowTests
             ["PATH"] = folder.Combine("bin") + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH"),
             ["FAKE"] = folder.Path,
             ["BASE_BRANCH"] = "main",
+            ["GH_REPO"] = "o/r",
+            ["GITHUB_SERVER_URL"] = "https://github.com",
+            ["GITHUB_STEP_SUMMARY"] = folder.Combine("summary.md"),
             ["GIT_CONFIG_GLOBAL"] = folder.Combine("no-config"),
         };
         ProcessResult result = ProcessRunner.Run("bash", [script, folder.Combine("out")], folder.Combine(checkout), environment, timeoutSeconds: 60);
-        Assert.AreEqual(0, result.ExitCode, result.AllOutput);
+        Assert.AreEqual(exitCode, result.ExitCode, result.AllOutput);
         return File.ReadAllText(calls).Split('\n', StringSplitOptions.RemoveEmptyEntries);
     }
 

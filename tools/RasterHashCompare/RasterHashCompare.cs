@@ -14,6 +14,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using PowerSharp.Tools.RasterHashCompare;
 
 if (args.Length < 2 || !Directory.Exists(args[0]))
@@ -28,5 +29,6 @@ foreach (string failure in failures)
     Console.WriteLine(failure);
 }
 
-Console.WriteLine(failures.Count == 0 ? "The surfaces of the RIDs are the same." : $"{failures.Count} difference(s).");
+string[] missing = [.. args[1..].Where(rid => !Directory.EnumerateFiles(args[0], rid + ".json", SearchOption.AllDirectories).Any())];
+Console.WriteLine(failures.Count == 0 ? "The surfaces of the RIDs are the same." : SurfaceHashes.Summarize(failures, missing));
 return failures.Count == 0 ? 0 : 1;

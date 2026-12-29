@@ -86,7 +86,7 @@ internal static class PathGradientRasterizer
 
         DisplayListBuilder builder = canvas.Builder;
         int depth = builder.ScopeDepth;
-        builder.PushClip(builder.AddPath(PathTransform.Transform(boundary, toDevice)), FillRule.NonZero);
+        builder.PushClip(builder.AddPath(MetafilePaths.Transform(boundary, toDevice)), FillRule.NonZero);
         builder.PushClip(builder.AddPath(path), rule);
         var place = new Matrix3x2(bounds.Width, 0, 0, bounds.Height, bounds.X, bounds.Y);
         canvas.DrawImage(resource, new RectangleF(0, 0, 1, 1), place * toDevice, ImageInterpolation.Bilinear);

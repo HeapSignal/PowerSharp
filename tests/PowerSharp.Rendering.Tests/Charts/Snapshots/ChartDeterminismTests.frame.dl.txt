@@ -825,21 +825,21 @@ BeginElement "slide:256/shape:5"
       run49 = GlyphRun {
         face face1
         em 18
-        origin (186.575 18)
+        origin (188.225 18)
         lang "en-US"
-        bold 0.0417
+        bold 0.025
         text "wwwwwwwwwww"
-        glyph 88 9.75 (0 0) 0 1
-        glyph 88 9.75 (0 0) 1 1
-        glyph 88 9.75 (0 0) 2 1
-        glyph 88 9.75 (0 0) 3 1
-        glyph 88 9.75 (0 0) 4 1
-        glyph 88 9.75 (0 0) 5 1
-        glyph 88 9.75 (0 0) 6 1
-        glyph 88 9.75 (0 0) 7 1
-        glyph 88 9.75 (0 0) 8 1
-        glyph 88 9.75 (0 0) 9 1
-        glyph 88 9.75 (0 0) 10 1
+        glyph 88 9.45 (0 0) 0 1
+        glyph 88 9.45 (0 0) 1 1
+        glyph 88 9.45 (0 0) 2 1
+        glyph 88 9.45 (0 0) 3 1
+        glyph 88 9.45 (0 0) 4 1
+        glyph 88 9.45 (0 0) 5 1
+        glyph 88 9.45 (0 0) 6 1
+        glyph 88 9.45 (0 0) 7 1
+        glyph 88 9.45 (0 0) 8 1
+        glyph 88 9.45 (0 0) 9 1
+        glyph 88 9.45 (0 0) 10 1
       }
       DrawGlyphRun run49 fill paint7
     PopTransform

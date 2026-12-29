@@ -306,7 +306,14 @@ internal sealed class BrowserPage : IAsyncDisposable
 
             var browser = new Browser(Process.Start(start)!, profile);
             AppDomain.CurrentDomain.ProcessExit += (_, _) => browser.Dispose();
-            browser._process.ErrorDataReceived += static (_, _) => { };
+            var output = new ConcurrentQueue<string>();
+            browser._process.ErrorDataReceived += (_, line) =>
+            {
+                if (line.Data is { Length: > 0 } text && output.Count < 20)
+                {
+                    output.Enqueue(text);
+                }
+            };
             browser._process.OutputDataReceived += static (_, _) => { };
             browser._process.BeginErrorReadLine();
             browser._process.BeginOutputReadLine();
@@ -315,6 +322,13 @@ internal sealed class BrowserPage : IAsyncDisposable
             while (lines.Length < 2)
             {
                 await Task.Delay(50, ct);
+                if (browser._process.HasExited)
+                {
+                    int code = browser._process.ExitCode;
+                    browser.Dispose();
+                    Assert.Fail(program + " ended with exit code " + code.ToString(CultureInfo.InvariantCulture) + " before it opened a page:\n" + string.Join('\n', output));
+                }
+
                 try
                 {
                     lines = File.Exists(portFile) ? await File.ReadAllLinesAsync(portFile, ct) : [];

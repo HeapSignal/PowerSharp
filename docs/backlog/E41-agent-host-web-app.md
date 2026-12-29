@@ -1654,7 +1654,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.16.05 — Fuzzing workflow for the door targets
 
-- Status: review (fuzz-nightly run 2 ran before the list could be read: it ended red with findings, and "Open the reports" needs the secret FUZZ_SECURITY_TOKEN)
+- Status: review (needs a green night of fuzz-nightly)
 - Priority: P1
 - Estimate: XS
 - Depends on: T41.16.04, T36.23.01
@@ -1699,7 +1699,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.17.02 — Streaming overhead benchmark
 
-- Status: review (first nightly run of the job harness benchmarks; here less than 0.01 ms for each delta)
+- Status: review (budget kept here; cause on GitHub not known)
 - Priority: P2
 - Estimate: S
 - Depends on: T35.02.06

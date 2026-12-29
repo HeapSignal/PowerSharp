@@ -17,9 +17,9 @@ namespace PowerSharp.Text.Tests.Layout;
 [Requirement("FR-LYT-296")]
 public sealed class SyntheticStyleTests
 {
-    // 12 degrees in radians and 1/24 em, from spec 12 section 6.21.
-    private const float Oblique = 0.20943951f;
-    private const float Bold = 0.041666668f;
+    // 18.77 degrees in radians and 1/40 em, from spec 12 section 6.21.
+    private const float Oblique = 0.32759830f;
+    private const float Bold = 0.025f;
 
     private static FontFace Static()
     {
@@ -50,9 +50,9 @@ public sealed class SyntheticStyleTests
     {
         SyntheticSelection selection = SyntheticStyles.Select(Static(), bold: true, italic: false, "F", FontSlot.Latin, reporter: null);
 
-        // 1/24 of 24 pt is 1 pt.
-        Assert.AreEqual(11f, selection.Widen(10f, 24f), 1e-5f);
-        Assert.AreEqual(-11f, selection.Widen(-10f, 24f), 1e-5f);
+        // 1/40 of 24 pt is 0.6 pt.
+        Assert.AreEqual(10.6f, selection.Widen(10f, 24f), 1e-5f);
+        Assert.AreEqual(-10.6f, selection.Widen(-10f, 24f), 1e-5f);
         Assert.AreEqual(0f, selection.Widen(0f, 24f));
         Assert.AreEqual(0f, selection.Style.ObliqueAngle);
     }

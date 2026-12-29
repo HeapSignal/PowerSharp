@@ -39,6 +39,13 @@
       "maxBytes": 26214400
     },
     {
+      "name": "aot-render",
+      "requirement": "NFR-PLT-004",
+      "measure": "file",
+      "paths": ["artifacts/pdf-size/linux-x64/without/PdfSizeProbe"],
+      "maxBytes": 36700160
+    },
+    {
       "name": "aot-render-pdf",
       "requirement": "NFR-NFR-141",
       "measure": "file",

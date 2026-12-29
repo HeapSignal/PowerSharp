@@ -35,6 +35,17 @@ public sealed class ToolPackageTests
     }
 
     [TestMethod]
+    public void TheLinkerOfTheLibraries_SkipsNoAssembly_AndCiComparesThePackedToolsWithTheBuiltOnes()
+    {
+        // With the action "skip" the linker takes out the static members of interfaces such as IEqualityOperators: "--version" works and everything else ends with a TypeLoadException.
+        var document = XDocument.Parse(File.ReadAllText(RepoPaths.Combine("eng", "ToolPackage.props")));
+        string modes = string.Join(' ', document.Descendants().Where(static e => e.Name.LocalName == "_PowerSharpLinkInput").Select(static e => e.Attribute("TrimMode")!.Value));
+
+        Assert.AreEqual("copy link copyused", modes);
+        Assert.Contains("eng/ci/check-tool-packages.sh artifacts/packages ", File.ReadAllText(RepoPaths.Combine(".github", "workflows", "ci.yml")));
+    }
+
+    [TestMethod]
     [DataRow("PowerSharp.Cli", "powersharp")]
     [DataRow("PowerSharp.Mcp.Tool", "powersharp-mcp")]
     public void TheRealToolProjects_ImportTheSharedPropsAndNameTheirCommand(string project, string command)

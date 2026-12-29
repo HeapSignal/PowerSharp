@@ -130,9 +130,24 @@
     <Compile Include="..\PowerSharp.Tests\Formats\Pptx\Objects\CompoundFileBytes.cs" Link="Corpora\Fixtures\CompoundFileBytes.cs" />
   </ItemGroup>
 
+  <!-- T02.10.03: the veraPDF profiles of each compliance level. -->
+  <ItemGroup>
+    <None Update="pdf-profiles.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- T11.23.03: the expected values of the inheritance-matrix deck. -->
   <ItemGroup>
     <None Include="Text\InheritanceMatrix.expected.json" Link="Fixtures\InheritanceMatrix.expected.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- T12.25.02 to T12.25.06: what PowerPoint for macOS did with the calibration decks. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Text\Calibration\powerpoint-macos.json" LogicalName="Calibration/powerpoint-macos.json" />
+  </ItemGroup>
+
+  <!-- T04.09.02: the sampling and the candidates of tools/calibration/SampleSwatches.cs (a file-based app). -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\calibration\SwatchSampling.cs" Link="Calibration\SwatchSampling.cs" />
   </ItemGroup>
 
   <!-- T08.12.03: what PowerPoint did with the theme font decks. -->

@@ -98,6 +98,26 @@ public sealed class StoreTests
         Assert.IsTrue(File.Exists(repo.CachePath(blobs[0])), "the other file is fetched");
     }
 
+    // For the jobs of a public repository that upload what they drew and compared.
+    [TestMethod]
+    [Requirement("FR-TST-483")]
+    public void Fetch_RedistributableOnly_LeavesTheOtherFilesOut()
+    {
+        using var repo = new Repo();
+        Blob[] blobs = CreateBlobs(3, 500);
+        repo.WriteManifest(blobs, redistributable: [blobs[1].Id]);
+        foreach (Blob blob in blobs)
+        {
+            _ = repo.PutInLocalStore(blob);
+        }
+
+        RunResult result = repo.Run("--store", repo.StoreDirectory, "--redistributable-only", "fetch");
+
+        Assert.AreEqual(Cli.Success, result.ExitCode, result.Output);
+        Assert.StartsWith("corpus fetch: 1 files, 1 downloaded", result.Output);
+        Assert.AreEqual("False True False", string.Join(' ', blobs.Select(blob => File.Exists(repo.CachePath(blob)))));
+    }
+
     [TestMethod]
     [Requirement("FR-TST-041")]
     public void Fetch_CachedFileWithWrongContent_IsReplaced()
@@ -547,7 +567,7 @@ public sealed class StoreTests
             _directory.WriteAllText(relativePath, content);
         }
 
-        public void WriteManifest(IEnumerable<Blob> blobs, string[]? retired = null, long? sizeOverride = null, bool omitSize = false)
+        public void WriteManifest(IEnumerable<Blob> blobs, string[]? retired = null, long? sizeOverride = null, bool omitSize = false, string[]? redistributable = null)
         {
             StringBuilder json = new();
             json.Append("{\n  \"group\": \"team-authored\",\n  \"entries\": [\n");
@@ -558,7 +578,7 @@ public sealed class StoreTests
                 first = false;
                 string status = retired is not null && retired.Contains(blob.Id) ? "retired" : "active";
                 string size = omitSize ? string.Empty : FormattableString.Invariant($"\"size\": {sizeOverride ?? blob.Bytes.Length}, ");
-                json.Append(FormattableString.Invariant($"    {{ \"id\": \"{blob.Id}\", \"sha256\": \"{blob.Sha256}\", {size}\"status\": \"{status}\" }}"));
+                json.Append(FormattableString.Invariant($"    {{ \"id\": \"{blob.Id}\", \"sha256\": \"{blob.Sha256}\", {size}\"redistributable\": {(redistributable?.Contains(blob.Id) == true ? "true" : "false")}, \"status\": \"{status}\" }}"));
             }
 
             json.Append("\n  ]\n}\n");

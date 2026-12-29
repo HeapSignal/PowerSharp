@@ -41,6 +41,12 @@ public sealed class PptxRoundTripTests
             Assert.Inconclusive("A known issue. " + report);
         }
 
+        // The nightly job `conformance` uploads the differences. They have text of the file, so it fetches only files that may be passed on (docs/testing/round-trip.md).
+        if (report.Results[0].Failures.Count > 0 && Environment.GetEnvironmentVariable("POWERSHARP_HARNESS_LOGS") is { Length: > 0 } folder)
+        {
+            DiffReportWriter.Write(Path.Combine(folder, "roundtrip-pptx", string.Concat(id.Select(static c => char.IsAsciiLetterOrDigit(c) || c is '-' or '.' ? c : '_'))), "pptx", report.Results);
+        }
+
         report.AssertSucceeded();
     }
 }

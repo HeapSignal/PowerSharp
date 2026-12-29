@@ -1480,7 +1480,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.25.05 — Encryption interoperability
 
-- Status: review (first nightly run on GitHub)
+- Status: review (script repaired: saves, opens and refuses a wrong password with LibreOffice on a Mac; needs a night)
 - Estimate: S
 - Depends on: T23.14.04
 - Spec: TR-ODP-009

@@ -50,7 +50,7 @@ CI selects suites by category (FR-TST-003). `TestCategories.All` lists the value
 
 ### Portable tests
 
-The nightly workflow runs some projects on `linux-arm` under QEMU as well (FR-PLT-016). Such a project sets `<PowerSharpPortableTests>true</PowerSharpPortableTests>`, and `tests/Directory.Build.props` gives the whole assembly the second category `Portable`. Set it when the tests need no native asset and no corpus and do not start `dotnet`: the container has the built assemblies, but emulation takes 10 to 20 times as long, so each test has 4 minutes there (`tests/testconfig.emulated.json`). Tests with the category `Slow` are left out.
+The nightly workflow runs some projects on `linux-arm` as well (FR-PLT-016). Such a project sets `<PowerSharpPortableTests>true</PowerSharpPortableTests>`, and `tests/Directory.Build.props` gives the whole assembly the second category `Portable`. Set it when the tests need no native asset and no corpus and do not start `dotnet`: the 32-bit container has the built assemblies and no .NET SDK 11. Tests with the category `Slow` are left out.
 
 ```bash
 dotnet test --project tests/PowerSharp.Packaging.Tests -c Release -- --filter "TestCategory=Portable&TestCategory!=Slow"

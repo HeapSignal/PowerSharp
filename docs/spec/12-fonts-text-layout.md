@@ -1172,8 +1172,8 @@ Each constant is measured in S12.25 on team-authored reference decks rendered by
 | `TateChuYokoCell` | `TypographicLineHeight` (measured with one font) | `kumimoji` runs |
 | `SuperSubScale` | 2/3 | Superscript and subscript at ±30 % and ±50 % |
 | `SmallCapsScale` | 0.8 | Small caps in fonts without `smcp` |
-| `SyntheticBoldStrength` | 1/24 em | Bold of a family without a bold face |
-| `SyntheticObliqueAngle` | 12° | Italic of a family without an italic face |
+| `SyntheticBoldStrength` | 0.025 em (measured in PowerPoint for macOS: 0.02 em + 0.12 pt; not measured on Windows) | Bold of a family without a bold face |
+| `SyntheticObliqueAngle` | 18.77°, a slope of 0.34 (measured in PowerPoint for macOS; not measured on Windows) | Italic of a family without an italic face |
 | `AutofitSteps` | Section 6.13.1 (proposed, not measured) | Stored `normAutofit` values of corpus files and team decks |
 | `AutofitSizeRounding` | Whole points, half up, at least 1 pt (measured; a rule, not a key of the file) | Rendered sizes of shrunk text |
 | `AutofitScalesSpacing` | Nothing given in points scales (measured; a rule) | Shrunk bodies with point spacing |
@@ -1183,10 +1183,10 @@ Each constant is measured in S12.25 on team-authored reference decks rendered by
 | `ColumnAnchoring` | Tallest column (measured; a rule) | Two- and three-column bodies with each anchor |
 | `StackedCellHeight` | 7/6 of ascent plus descent (measured) | `wordArtVert` bodies |
 | `SimpleScriptLigatures` | Off (measured) | "ti", "fi" and "office" in several fonts |
-| `TabBeyondLine` | Break before the tab's text | Tabs past the right margin |
+| `TabBeyondLine` | Break before the tab's text (measured on macOS, T12.25.05) | Tabs past the right margin |
 | `BulletOverlapRule` | Text starts at the end of the bullet (measured, T12.05.05) | Bullets wider than the hanging indent |
-| `PictureBulletAlignment` | Bottom on the baseline | Picture bullets at several sizes |
-| `WarpParameterization` | Normalized arc length | All 41 warp presets |
+| `PictureBulletAlignment` | Bottom on the baseline (measured on macOS, T12.25.05) | Picture bullets at several sizes |
+| `WarpParameterization` | Normalized arc length (agrees with PowerPoint for macOS in most presets, T12.25.06; the differences are in `docs/research/layout-calibration/warps-decorations.md`) | All 41 warp presets |
 | Underline and strike geometry | Section 6.15 | All 18 underline styles and both strike styles |
 
 ## 7. Rendering rules
@@ -1382,7 +1382,7 @@ Operation error codes:
 2. Bundled metric-compatible and fallback fonts (Carlito, Caladea, Liberation, Selawik, Noto, STIX Two Math) as an optional package. Proposed default: separate optional package. Decides: owner (D-009).
 3. Values of the calibration constants of section 6.21. Proposed defaults: the table. Decides: E12 (S12.25) with PowerPoint reference renders (D-010).
 4. Does PowerPoint apply `liga` and `clig` by default? Resolved (T24.02.08, 2026-12-22): not in scripts without a shaper of their own, with every font measured; it applies `calt` there, and Arabic and Devanagari keep their ligatures. `LayoutCompatibility.Typographic` applies them everywhere.
-5. Kerning when no level declares `kern` ([11] register row 1). Proposed default: no kerning. Decides: E11/E12 with reference renders.
+5. Kerning when no level declares `kern` ([11] register row 1). Default: no kerning. Resolved for macOS (T12.25.03, 2026-12-28): PowerPoint does not kern when no level declares `kern`.
 6. Japanese line breaking without `p:kinsoku`: CJ as ID ("normal") or NS ("strict")? Resolved (T12.05.03, 2026-12-21): NS, as PowerPoint 16.0 breaks lines; `LayoutCompatibility.Typographic` keeps ID.
 7. May callers override `fsType` restrictions? Proposed default: no override API. Decides: owner with counsel (D-011).
 8. Sweep gradients and Porter-Duff composite modes needed by `COLR` v1. Resolved (lead, 2026-11-07): chapter 03 defines `SweepGradientPaint` (FR-DLS-038) and `LayerParams.Composite` with the `COLR` v1 mode mapping (FR-DLS-047, FR-DLS-048); backends without them use raster islands (FR-DLS-079). Backlog: S03.14.
@@ -1392,5 +1392,5 @@ Operation error codes:
 12. TrueType hinting, AAT `morx`/`kerx`, Graphite and Type 1 support stay out of 1.0 (P3). Decides: owner. Tracked as D-033.
 13. `SubstitutedFont` (section 3.3, `PowerSharp.Text.Fonts`) carries `IReadOnlyList<ElementRef> Where`, and `ElementRef` lives in the document core (`PowerSharp.AgentInterface`), which `PowerSharp.Text` must not reference (IR-LYT-001). Proposed: move `SubstitutedFont` to `PowerSharp.Rendering.Text`, the namespace of `GetSubstitutions` that returns it, and update docs/api/namespaces.md. Decides: E12.
 14. Fonts of a presentation, found by T12.18.01. TextSettings.Kinsoku forwards to Presentation.Kinsoku and is one value, since p:kinsoku occurs once. EmbeddedFont has the data of its four styles as properties, because FontFaceStyle is in an assembly the core does not reference. The list stays empty for loaded decks until T12.18.02.
-15. Not measured in PowerPoint: the steps of the normal autofit, which PowerPoint computes only with a window, the rounding of percentage bullets, the ellipsis style of an empty hidden paragraph, character spacing in stacked text, and that a shape changes its width before its height. The calibration deck covers neither autofit, columns, bullets, East Asian nor right-to-left text.
+15. Not measured in PowerPoint: the steps of the normal autofit, which PowerPoint computes only with a window (PowerPoint for macOS does not compute them when it opens a file either), the rounding of percentage bullets, the ellipsis style of an empty hidden paragraph, character spacing in stacked text, and that a shape changes its width before its height. Columns, tabs and picture bullets were measured on macOS (T12.25.05). The calibration deck covers neither autofit, East Asian nor right-to-left text.
 

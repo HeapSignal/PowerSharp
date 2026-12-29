@@ -1074,7 +1074,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.15.06 — veraPDF CI job for PDF/A-1 to PDF/A-3
 
-- Status: todo
+- Status: review (needs a green night of the job veraPDF)
 - Estimate: M
 - Depends on: T27.15.03, T27.15.05
 - Spec: TR-PDF-020, TR-PDF-030
@@ -1228,7 +1228,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.17.06 — veraPDF job for PDF 2.0 profiles
 
-- Status: todo
+- Status: review (needs a green night of the job veraPDF)
 - Estimate: S
 - Depends on: T27.17.03, T27.17.04, T27.17.05
 - Spec: TR-PDF-020
@@ -1663,7 +1663,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.24.01 — Conformance viewer harness
 
-- Status: review (Poppler passes the corpus and the scenes (D-176); missing are PDFium and MuPDF, first run of the nightly job export-viewers)
+- Status: review (font step repaired, needs a night)
 - Estimate: M
 - Depends on: none
 - Spec: TR-PDF-010, RR-PDF-001
@@ -1725,7 +1725,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.25.01 — Export benchmarks
 
-- Status: review (first night of the benchmarks with the new method)
+- Status: review (font step repaired, needs a night)
 - Estimate: M
 - Depends on: none
 - Spec: TR-PDF-028, NFR-PDF-001, NFR-PDF-004..007

@@ -58,11 +58,21 @@ The output folder has `visual-results.json`, and a folder for each page:
 | `truth-heatmap.png`, `regression-heatmap.png` | How far each pixel is off |
 | `truth-side-by-side.png`, `regression-side-by-side.png` | Baseline, page and heatmap |
 
-`RasterVisualSuite` also writes `ssim.md`, a table of the scores with the reasons for the slides that were not compared, and `visual-raster.sarif`. In the nightly run they are in the artifact with the test results.
+`RasterVisualSuite` also writes `ssim.md`, a table of the scores with the reasons for the slides that were not compared, and `visual-raster.sarif`. The nightly job `visual` keeps them, with the pictures of each page that fails, in the artifact `visual-report`.
 
 Read the display-list diff first. No diff and other pixels means that the backend changed; a diff names the command that the scene builder changed.
 
 `tools/visual triage` puts pages with one probable cause together: pages of one file with the same element under their differences, pages that differ in the same places, and pages with the same error.
+
+## The trend of the scores
+
+A page can get worse for weeks and still be above its threshold. So the nightly job `visual` compares the score of each page with the median of the seven days before:
+
+```bash
+dotnet run --project tools/visual -c Release -- trend --results <results> --history visual-history.json --out <folder>
+```
+
+It writes the new `visual-history.json`, which the next night continues, and `visual-trend.json`. A page that lost more than 0.01 is in the dashboard of the night under "Visual trend" (FR-TST-150).
 
 ## Thresholds
 

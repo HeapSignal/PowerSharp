@@ -1,0 +1,21 @@
+{
+  "$comment": "Which veraPDF profiles the export in each compliance level has to pass (T02.10.03, FR-PLT-056, spec 27 TR-PDF-020). VeraPdfTests reads this list. `deck` is a deck of PdfUaTests.Build; the levels that allow embedded files get one. A level without a profile is exported, counted and skipped: veraPDF has none for a plain PDF version.",
+  "exports": [
+    { "compliance": "pdfa-1a", "deck": "rich", "profiles": ["1a"] },
+    { "compliance": "pdfa-1b", "deck": "rich", "profiles": ["1b"] },
+    { "compliance": "pdfa-2a", "deck": "rich", "profiles": ["2a"] },
+    { "compliance": "pdfa-2b", "deck": "rich", "profiles": ["2b"] },
+    { "compliance": "pdfa-2u", "deck": "rich", "profiles": ["2u"] },
+    { "compliance": "pdfa-3a", "deck": "attachment", "profiles": ["3a"] },
+    { "compliance": "pdfa-3b", "deck": "attachment", "profiles": ["3b"] },
+    { "compliance": "pdfa-3u", "deck": "attachment", "profiles": ["3u"] },
+    { "compliance": "pdfa-4", "deck": "rich", "profiles": ["4"] },
+    { "compliance": "pdfa-4f", "deck": "attachment", "profiles": ["4f"] },
+    { "compliance": "pdfa-4e", "deck": "rich", "profiles": ["4e"] },
+    { "compliance": "pdfua-1", "deck": "rich", "profiles": ["ua1"] },
+    { "compliance": "pdfua-2+wtpdf-accessibility", "deck": "rich", "profiles": ["ua2", "wt1a"] },
+    { "compliance": "pdf-1.4", "deck": "rich", "profiles": [] },
+    { "compliance": "pdf-1.7", "deck": "rich", "profiles": [] },
+    { "compliance": "pdf-2.0", "deck": "rich", "profiles": [] }
+  ]
+}

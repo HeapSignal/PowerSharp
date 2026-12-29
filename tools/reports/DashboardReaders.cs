@@ -816,11 +816,22 @@ internal static class CoverageReader
 /// <param name="FailedTests">The failed tests, as <c>suite|test</c>.</param>
 /// <param name="PassRates">The pass rate of each harness run, by <see cref="HarnessRun.Key"/>.</param>
 /// <param name="LinePercents">The line coverage of each assembly.</param>
+/// <param name="FlakyNights">The nights of the week that ended with it, for the flaky rate.</param>
 internal sealed record PreviousDashboard(
     IReadOnlySet<string> FailedTests,
     IReadOnlyDictionary<string, double> PassRates,
-    IReadOnlyDictionary<string, double> LinePercents)
+    IReadOnlyDictionary<string, double> LinePercents,
+    IReadOnlyList<FlakyNight> FlakyNights)
 {
+    /// <summary>Initializes a new instance of the <see cref="PreviousDashboard"/> class without nights.</summary>
+    /// <param name="failedTests">The failed tests.</param>
+    /// <param name="passRates">The pass rates.</param>
+    /// <param name="linePercents">The line coverage.</param>
+    public PreviousDashboard(IReadOnlySet<string> failedTests, IReadOnlyDictionary<string, double> passRates, IReadOnlyDictionary<string, double> linePercents)
+        : this(failedTests, passRates, linePercents, [])
+    {
+    }
+
     /// <summary>Gets a previous dashboard that knows nothing.</summary>
     public static PreviousDashboard Empty { get; } = new(
         new HashSet<string>(StringComparer.Ordinal),
@@ -888,7 +899,7 @@ internal sealed record PreviousDashboard(
                 }
             }
 
-            return new PreviousDashboard(failed, rates, coverage);
+            return new PreviousDashboard(failed, rates, coverage, FlakyRate.Read(root));
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
         {

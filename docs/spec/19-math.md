@@ -753,7 +753,7 @@ The rows come from the [MS-OI29500] entries of §22.1, which mostly describe Wor
 | RR-MTH-004 | Math runs MUST render with their effective text fill, outline and effects as text runs do ([11] section 7). | P1 | M4 | V |
 | RR-MTH-005 | Empty arguments MUST render nothing (placeholder boxes are an editor feature), whatever `m:plcHide` says. | P1 | M4 | V |
 | RR-MTH-006 | Phantoms with `show` off MUST draw nothing while keeping their space. | P1 | M4 | V |
-| RR-MTH-007 | Inline math MUST sit on the text baseline and its ascent and descent MUST enlarge the line as an inline object does ([12]). | P1 | M4 | V |
+| RR-MTH-007 | Inline math MUST sit on the text baseline and its ascent and descent MUST enlarge the line as an inline object does ([12]). The line of an equation has the size of the first math run that declares one, not the size of the paragraph around it (measured in PowerPoint for macOS, T19.21.01). | P1 | M4 | V |
 | RR-MTH-008 | Display math MUST be positioned by its justification within the paragraph's available width. | P1 | M4 | V |
 | RR-MTH-009 | The degraded layout MUST draw synthesized delimiters and radicals as filled paths in the run's fill. | P1 | M4 | V |
 | RR-MTH-010 | Each math item MUST be enclosed in a `Formula` structure tag with its accessible text (FR-MTH-211). | P1 | M4 | U |

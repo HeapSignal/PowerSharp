@@ -9,7 +9,8 @@ namespace PowerSharp.CorpusTool;
 /// <param name="Size">The size in bytes, when the manifest gives one.</param>
 /// <param name="ManifestFile">The repository-relative manifest file.</param>
 /// <param name="Line">The line of the hash in the manifest.</param>
-internal sealed record CorpusFile(string Id, string Sha256, long? Size, string ManifestFile, int Line);
+/// <param name="Redistributable">Whether the file may be passed on.</param>
+internal sealed record CorpusFile(string Id, string Sha256, long? Size, string ManifestFile, int Line, bool Redistributable = false);
 
 /// <summary>The cache <c>corpus/.cache/</c> (ignored by git): <c>&lt;first two digits&gt;/&lt;key&gt;</c>, the layout of the store.</summary>
 /// <param name="Root">The cache directory.</param>
@@ -138,7 +139,8 @@ internal static class CorpusFiles
                 long? size = entry.TryGetProperty("size", out JsonElement sizeElement) && sizeElement.ValueKind == JsonValueKind.Number && sizeElement.TryGetInt64(out long value) && value >= 0
                     ? value
                     : null;
-                files.Add(new CorpusFile(id, sha256, size, relative, line));
+                bool redistributable = entry.TryGetProperty("redistributable", out JsonElement flag) && flag.ValueKind == JsonValueKind.True;
+                files.Add(new CorpusFile(id, sha256, size, relative, line, redistributable));
             }
         }
     }
@@ -153,7 +155,8 @@ internal static class CorpusFiles
 /// <param name="Jobs">The number of files downloaded at the same time.</param>
 /// <param name="Retries">How often a download that is interrupted is continued within one run; the files stay for the next run.</param>
 /// <param name="RetryDelay">The pause before the first retry; it doubles for each further one.</param>
-internal sealed record FetchOptions(int Jobs, int Retries, TimeSpan RetryDelay)
+/// <param name="RedistributableOnly">Whether only the files are fetched that may be passed on. A job whose pictures and reports everybody can read uses it.</param>
+internal sealed record FetchOptions(int Jobs, int Retries, TimeSpan RetryDelay, bool RedistributableOnly = false)
 {
     /// <summary>The default number of parallel downloads.</summary>
     public const int DefaultJobs = 8;
@@ -205,6 +208,11 @@ internal static class Fetcher
     {
         FindingBag findings = new();
         IReadOnlyList<CorpusFile> files = CorpusFiles.Read(layout, findings);
+        if (options.RedistributableOnly)
+        {
+            files = [.. files.Where(static file => file.Redistributable)];
+        }
+
         var cache = CorpusCache.Of(layout);
         var results = new Result[files.Count];
         var failures = new Finding?[files.Count];
@@ -477,6 +485,9 @@ internal sealed class StoreOptions
     /// <summary>Gets a value that tells whether <c>--present-only</c> was given.</summary>
     public bool PresentOnly { get; private set; }
 
+    /// <summary>Gets a value that tells whether <c>--redistributable-only</c> was given.</summary>
+    public bool RedistributableOnly { get; private set; }
+
     /// <summary>Takes an option of <c>fetch</c> and <c>verify</c> from the arguments.</summary>
     /// <param name="args">The arguments.</param>
     /// <param name="index">The index of the option; it is moved to the last argument that was used.</param>
@@ -487,6 +498,12 @@ internal sealed class StoreOptions
         if (option == "--present-only")
         {
             PresentOnly = true;
+            return null;
+        }
+
+        if (option == "--redistributable-only")
+        {
+            RedistributableOnly = true;
             return null;
         }
 
@@ -553,7 +570,7 @@ internal static class StoreCommands
     private static int Fetch(CorpusLayout layout, StoreOptions options, TextWriter output, int jobs, Func<string, string?> environment)
     {
         using ICorpusStore store = StoreFactory.Create(options.Store, environment);
-        FetchOptions fetchOptions = FetchOptions.Default with { Jobs = jobs };
+        FetchOptions fetchOptions = FetchOptions.Default with { Jobs = jobs, RedistributableOnly = options.RedistributableOnly };
         FetchReport report = Fetcher.RunAsync(layout, store, fetchOptions, CancellationToken.None).GetAwaiter().GetResult();
         WriteFindings(output, report.Findings);
         output.WriteLine(FormattableString.Invariant($"corpus fetch: {report.Total} files, {report.Downloaded} downloaded ({report.Resumed} resumed), {report.Cached} already in the cache, {report.Findings.Count} errors."));

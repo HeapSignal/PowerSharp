@@ -52,12 +52,27 @@ public sealed class HashCompareTests
         string[] expected =
         [
             "osx-arm64: the file is not one of powersharp-raster-hashes version 1",
-            "osx-arm64: there are no hashes",
+            "osx-arm64: not compared, because its test job left no hashes",
             "linux-arm64: the file has no surface",
             "b at 300 dpi: no hash of linux-arm64, linux-x64",
             "a at 72 dpi: no hash of linux-arm64",
         ];
         CollectionAssert.AreEqual(expected, SurfaceHashes.CompareFolder(folder.Path, s_rids));
+    }
+
+    [TestMethod]
+    public void OnlyAMissingRid_SaysThatTheOthersAreTheSame()
+    {
+        using var folder = new TestTempDirectory();
+        foreach (string rid in s_rids[..3])
+        {
+            SurfaceHashes.Write(Path.Combine(folder.Path, rid + ".json"), [new("72/a", "1")]);
+        }
+
+        List<string> failures = SurfaceHashes.CompareFolder(folder.Path, s_rids);
+
+        Assert.AreEqual("osx-arm64: not compared, because its test job left no hashes", Assert.ContainsSingle(failures));
+        Assert.AreEqual("Not compared: osx-arm64. The surfaces of the other RIDs are the same.", SurfaceHashes.Summarize(failures, ["osx-arm64"]));
     }
 
     [TestMethod]

@@ -33,11 +33,17 @@ internal readonly record struct SyntheticSelection(VariationCoordinates Coordina
 /// <summary>Synthetic bold and oblique of layout (spec 12 sections 4.11 and 6.21, T12.12.04).</summary>
 internal static class SyntheticStyles
 {
-    /// <summary>The calibration constant <c>SyntheticBoldStrength</c> in em units (spec 12 section 6.21).</summary>
-    internal const float BoldStrength = 1f / 24f;
+    /// <summary>
+    /// The calibration constant <c>SyntheticBoldStrength</c> in em units (spec 12 section 6.21). PowerPoint 16.118 for macOS strokes 0.02 em + 0.12 pt (T12.25.03): this is
+    /// its value at 24 pt, and within 0.1 pt of it from 12 to 40 pt. Not measured on Windows.
+    /// </summary>
+    internal const float BoldStrength = 0.025f;
 
-    /// <summary>The calibration constant <c>SyntheticObliqueAngle</c> in degrees (spec 12 section 6.21).</summary>
-    internal const float ObliqueAngleDegrees = 12f;
+    /// <summary>
+    /// The calibration constant <c>SyntheticObliqueAngle</c> in degrees (spec 12 section 6.21): a slope of 0.34, measured in PowerPoint 16.118 for macOS (T12.25.03).
+    /// Not measured on Windows.
+    /// </summary>
+    internal const float ObliqueAngleDegrees = 18.77f;
 
     /// <summary>
     /// Decides how a face that lacks a style is given it: a variable face uses its <c>wght</c>, <c>ital</c> or <c>slnt</c> axis, anything

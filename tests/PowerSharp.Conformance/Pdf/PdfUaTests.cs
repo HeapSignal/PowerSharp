@@ -200,7 +200,7 @@ public sealed class PdfUaTests
         };
     }
 
-    private static Presentation Build(string name)
+    internal static Presentation Build(string name)
     {
         Presentation deck = RichDeck();
         Slide slide = deck.Slides[0];

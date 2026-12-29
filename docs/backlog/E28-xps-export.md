@@ -577,7 +577,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.12.01 — Consumer rendering harness
 
-- Status: review (first run of the nightly job export-viewers, which has MuPDF)
+- Status: review (font step repaired, needs a night)
 - Estimate: M
 - Depends on: none
 - Spec: TR-XPS-010, RR-XPS-001
@@ -607,7 +607,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.12.04 — Fuzzing
 
-- Status: review (first night of the campaign with the target xps-export)
+- Status: review (needs a green night of fuzz-nightly)
 - Estimate: S
 - Depends on: T28.03.03
 - Spec: TR-XPS-011
@@ -629,7 +629,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.13.01 — XPS benchmarks
 
-- Status: review (first night of the benchmarks; 0.3 to 0.5 s here, 1.5 s are allowed)
+- Status: review (font step repaired, needs a night)
 - Estimate: S
 - Depends on: none
 - Spec: NFR-XPS-001, NFR-XPS-003
