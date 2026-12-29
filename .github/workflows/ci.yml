@@ -650,7 +650,7 @@ jobs:
           cp artifacts/size/native/LoadSaveProbe.mstat artifacts/aot-size/load-save.mstat
           cp artifacts/pdf-size/native/PdfSizeProbe.mstat artifacts/aot-size/render.mstat
           cp artifacts/pdf-size/nativeWITH_PDF/PdfSizeProbe.mstat artifacts/aot-size/render-pdf.mstat
-          dotnet run tools/SizeCheck/SizeCheck.cs -- --check aot-load-save,aot-render,aot-render-pdf,mcp-binary --out artifacts/aot-size/budgets.md
+          bash eng/ci/annotate.sh dotnet run tools/SizeCheck/SizeCheck.cs -- --check aot-load-save,aot-render,aot-render-pdf,mcp-binary --out artifacts/aot-size/budgets.md
           cat artifacts/aot-size/budgets.md >> "$GITHUB_STEP_SUMMARY"
       # T02.09.06: what the size is made of. `powersharp-eng size-diff <before.mstat> <now.mstat>` shows what grew between two of these artifacts.
       - name: Upload the size statistics of the compiler
