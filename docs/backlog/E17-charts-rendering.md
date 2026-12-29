@@ -561,7 +561,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.09.04 — Legend and draw-order corpus checks
 
-- Status: done
+- Status: review (order confirmed with PowerPoint for macOS; the reference pictures of PowerPoint for Windows are missing, D-195)
 - Estimate: S
 - Depends on: T17.09.03, S36.04
 - Spec: TR-CHR-024

@@ -949,7 +949,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.12.03 — Recolor visual comparison
 
-- Status: done
+- Status: review (54 of 54 at SSIM 0.97 or more against PowerPoint for macOS; the reference pictures of PowerPoint for Windows are missing, D-195)
 - Estimate: S
 - Depends on: T10.12.01, S36.04
 - Spec: FR-FMT-171
