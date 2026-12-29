@@ -9,6 +9,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PowerSharp.Collections;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
 using PowerSharp.Serialization;
@@ -112,7 +113,7 @@ public sealed record ParagraphFormatJson
     /// <summary>Gets the names of the members whose declared value is removed, so that the inherited value shows.</summary>
     public IReadOnlyList<string>? Clear { get; init; }
 
-    internal static readonly ImmutableSortedDictionary<string, ParagraphProperty> Clearable = new Dictionary<string, ParagraphProperty>
+    internal static readonly NameTable<ParagraphProperty> Clearable = new(StringComparer.Ordinal)
     {
         ["alignment"] = ParagraphProperty.Alignment,
         ["marginLeft"] = ParagraphProperty.MarginLeft,
@@ -132,7 +133,7 @@ public sealed record ParagraphFormatJson
         ["bulletColor"] = ParagraphProperty.BulletColor,
         ["bulletSize"] = ParagraphProperty.BulletSize,
         ["bulletFont"] = ParagraphProperty.BulletFont,
-    }.ToImmutableSortedDictionary(StringComparer.Ordinal);
+    };
 
     internal void Validate(ValidationContext context, string pointer)
     {
@@ -172,7 +173,7 @@ public sealed record ParagraphFormatJson
             }
         }
 
-        TextFormatChecks.Names(context, Clear, Clearable.Keys, pointer + "/clear");
+        TextFormatChecks.Names(context, Clear, Clearable.Names, pointer + "/clear");
     }
 
     internal ParagraphFormatPatch ToPatch()

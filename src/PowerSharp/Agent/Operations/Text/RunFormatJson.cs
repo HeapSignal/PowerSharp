@@ -8,6 +8,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PowerSharp.Collections;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
@@ -79,7 +80,7 @@ public sealed record RunFormatJson
     /// <summary>Gets the names of the members whose declared value is removed, so that the inherited value shows.</summary>
     public IReadOnlyList<string>? Clear { get; init; }
 
-    internal static readonly ImmutableSortedDictionary<string, RunProperty> Clearable = new Dictionary<string, RunProperty>
+    internal static readonly NameTable<RunProperty> Clearable = new(StringComparer.Ordinal)
     {
         ["size"] = RunProperty.Size,
         ["bold"] = RunProperty.Bold,
@@ -100,7 +101,7 @@ public sealed record RunFormatJson
         ["outline"] = RunProperty.Outline,
         ["effects"] = RunProperty.Effects,
         ["link"] = RunProperty.ClickHyperlink,
-    }.ToImmutableSortedDictionary(StringComparer.Ordinal);
+    };
 
     internal bool IsEmpty => this == new RunFormatJson { Clear = Clear } && Clear is null or { Count: 0 };
 
@@ -130,7 +131,7 @@ public sealed record RunFormatJson
         TextFormatChecks.Typeface(context, ComplexScriptFont, pointer + "/complexScriptFont");
         TextFormatChecks.Typeface(context, SymbolFont, pointer + "/symbolFont");
         _ = TextOperationErrors.CheckLanguage(context, Language, pointer + "/language");
-        TextFormatChecks.Names(context, Clear, Clearable.Keys, pointer + "/clear");
+        TextFormatChecks.Names(context, Clear, Clearable.Names, pointer + "/clear");
 
         void Check(double? value, double minimum, double maximum, string member)
         {
@@ -225,7 +226,7 @@ internal static class TextFormatChecks
         {
             if (!valid.Contains(names![i], StringComparer.Ordinal))
             {
-                context.Report(PsaCodes.ValueOutOfRange, TextOperationErrors.Say($"{pointer}/{i}"), "clear names a member that does not exist.", null, [.. valid], MessageText.Sanitize(names[i]), "Use the names that expected lists.");
+                context.Report(PsaCodes.ValueOutOfRange, TextOperationErrors.Say($"{pointer}/{i}"), "clear names a member that does not exist.", null, [.. valid.Order(StringComparer.Ordinal)], MessageText.Sanitize(names[i]), "Use the names that expected lists.");
             }
         }
     }
