@@ -67,6 +67,24 @@ public sealed class XmlFrameworkFaultTests
         Assert.IsNotNull(exception.InnerException);
     }
 
+    // The framework reads the first bytes when it creates a reader, and fails there for these (found by the flat-opc fuzz target).
+    [TestMethod]
+    [DataRow("FFFE00000000003C003F")]
+    [DataRow("FFFE0000003C003F")]
+    public void CreateReader_ForBytesThatTheFrameworkRefusesAtOnce_GivesAReaderThatFailsAtItsFirstNode(string hex)
+    {
+        using OperationScope scope = NewScope();
+        using var stream = new MemoryStream(Convert.FromHexString(hex), writable: false);
+        using XmlReader reader = SafeXml.CreateReader(stream, SafeXmlReaderOptions.Default, scope, PartName);
+
+        Assert.AreEqual(ReadState.Initial, reader.ReadState);
+        Assert.AreEqual(XmlNodeType.None, reader.NodeType);
+        _ = Assert.ThrowsExactly<XmlException>(() => reader.Read());
+        _ = Assert.ThrowsExactly<XmlException>(() => reader.MoveToContent());
+        reader.Dispose();
+        Assert.IsFalse(reader.Read());
+    }
+
     // The framework reader accepts the prefix xmlns, and the framework writer that ReadOuterXml copies with does not (found by the inkml fuzz target).
     [TestMethod]
     [DataRow("<xmlns:x/>")]

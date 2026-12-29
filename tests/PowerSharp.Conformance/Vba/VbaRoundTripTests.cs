@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.IO.Compression;
+using PowerSharp.Conformance.PowerPoint;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Corpus;
@@ -48,7 +49,13 @@ public sealed class VbaRoundTripTests
 
         foreach (DocumentFormat format in new[] { DocumentFormat.Pptm, DocumentFormat.Ppsm, DocumentFormat.Potm, DocumentFormat.Ppt })
         {
-            using var again = Presentation.Load(Save(source, format));
+            byte[] written = Save(source, format);
+            if (format == DocumentFormat.Ppt)
+            {
+                PowerPointDecks.Write("ppt/macros", id + ".ppt", written);
+            }
+
+            using var again = Presentation.Load(written);
             CollectionAssert.AreEqual(project, again.MacroProject!.ToBinary(), format + " changed the project.");
             CollectionAssert.AreEqual(project, Presentation.Load(Save(again, DocumentFormat.Pptm)).MacroProject!.ToBinary(), format + " to PPTM changed the project.");
         }

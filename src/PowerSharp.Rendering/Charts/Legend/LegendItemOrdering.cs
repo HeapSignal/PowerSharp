@@ -24,16 +24,20 @@ internal static class LegendItemOrdering
         ArgumentNullException.ThrowIfNull(items);
         ILookup<int?, LegendItem> series = items.Where(static item => item.Source == LegendItemSource.Series).ToLookup(static item => item.SeriesIndex);
         List<LegendItem> ordered = [];
+        List<int?> places = [];
         foreach (ChartGroup group in chart.PlotArea.Groups)
         {
-            IEnumerable<LegendItem> own = group.Series.OrderBy(static item => item.Order).SelectMany(item => series[item.Index]);
+            DataSeries[] members = [.. group.Series.OrderBy(static item => item.Order)];
+            places.AddRange(members.Select(static item => (int?)item.Index));
+            IEnumerable<LegendItem> own = members.SelectMany(item => series[item.Index]);
             ordered.AddRange(IsReversed(group, isVertical) ? own.Reverse() : own);
         }
 
-        // Trendlines, points and the entries of other kinds stay where they are.
+        // Points and the entries of other kinds stay where they are. Trendlines follow the groups and their series, but are never reversed (corpus/charts/legend-order).
         IEnumerable<LegendItem> bands = items.Where(static item => item.Source == LegendItemSource.SurfaceBand);
         ordered.AddRange(isVertical ? bands.Reverse() : bands);
-        ordered.AddRange(items.Where(static item => item.Source is not (LegendItemSource.Series or LegendItemSource.SurfaceBand)));
+        ordered.AddRange(items.Where(static item => item.Source is not (LegendItemSource.Series or LegendItemSource.SurfaceBand or LegendItemSource.Trendline)));
+        ordered.AddRange(items.Where(static item => item.Source == LegendItemSource.Trendline).OrderBy(item => places.IndexOf(item.SeriesIndex)));
 
         // Two series with one index are in the lookup of both.
         return [.. ordered.DistinctBy(static item => item.EntryIndex).Where(static item => !item.IsDeleted)];

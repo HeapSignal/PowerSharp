@@ -2,8 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Security;
 
 namespace PowerSharp.Formats;
@@ -15,8 +13,7 @@ namespace PowerSharp.Formats;
 /// <remarks>
 /// <para>
 /// The built-in table, <see cref="BuiltIn"/>, names every implementation of the core assembly directly; nothing is discovered by reflection, so it
-/// is NativeAOT and trimming safe. The PPTX family and the binary formats have their inspectors; the OpenDocument
-/// formats have a pending entry in <c>s_builtInInspectors</c> until E23 replaces it. A pending inspector throws <see cref="FeatureNotSupportedException"/> naming the epic. The security half, <c>s_builtInSecurity</c>, is
+/// is NativeAOT and trimming safe. The PPTX family, the binary formats and the OpenDocument formats have an inspector each. The security half, <c>s_builtInSecurity</c>, is
 /// <see cref="BuiltInInspectionSecurity"/> over the <see cref="SecurityInspector"/> of task T32.03.04.
 /// </para>
 /// <para>
@@ -31,7 +28,7 @@ internal sealed class InspectorTable
     [
         Pptx.PptxInspector.Instance,
         Ppt.PptInspector.Instance,
-        new PendingInspector([DocumentFormat.Odp, DocumentFormat.Otp, DocumentFormat.Fodp], "E23 (spec 23)"),
+        Odf.OdfInspector.Instance,
     ];
 
     private static readonly IInspectionSecurity s_builtInSecurity = BuiltInInspectionSecurity.Instance;
@@ -87,52 +84,5 @@ internal sealed class InspectorTable
         }
 
         return null;
-    }
-
-    /// <summary>
-    /// The inspector of a format family whose implementation has not landed yet: both calls throw <see cref="FeatureNotSupportedException"/>
-    /// naming the epic that brings it.
-    /// </summary>
-    private sealed class PendingInspector : IPresentationInspector
-    {
-        private readonly DocumentFormat[] _formats;
-        private readonly string _owner;
-
-        internal PendingInspector(DocumentFormat[] formats, string owner)
-        {
-            _formats = formats;
-            _owner = owner;
-        }
-
-        public IReadOnlyList<DocumentFormat> Formats => _formats;
-
-        public PresentationFacts Inspect(InspectionContext context)
-        {
-            throw NotYet(context, "Inspecting");
-        }
-
-        public PresentationMetadata ReadProperties(InspectionContext context)
-        {
-            throw NotYet(context, "Reading the properties of");
-        }
-
-        private FeatureNotSupportedException NotYet(InspectionContext context, string operation)
-        {
-            ArgumentNullException.ThrowIfNull(context);
-            string message = string.Create(
-                CultureInfo.InvariantCulture,
-                $"{operation} the format {context.Format} is not implemented yet; its inspector is registered by {_owner}.");
-            var exception = new FeatureNotSupportedException(FormatErrorCodes.Read, message);
-            context.Scope.Diagnostics.ReportAndThrow(
-                new Diagnostic
-                {
-                    Code = FormatErrorCodes.Read,
-                    Severity = DiagnosticSeverity.Error,
-                    Category = DiagnosticCategory.NotImplemented,
-                    Message = message,
-                },
-                exception);
-            return exception;
-        }
     }
 }

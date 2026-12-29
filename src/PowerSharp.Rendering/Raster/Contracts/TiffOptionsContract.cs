@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text.Json.Serialization;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Rendering.Raster.Contracts;
 
@@ -14,11 +15,11 @@ internal sealed class TiffOptionsContract
 
     public RenderOptionsContract? Render { get; set; }
 
-    public TiffOutputCompression? Compression { get; set; }
+    public EnumText<TiffOutputCompression>? Compression { get; set; }
 
     public RasterPixelFormat? PixelFormat { get; set; }
 
-    public BlackWhiteConversion? BlackWhite { get; set; }
+    public EnumText<BlackWhiteConversion>? BlackWhite { get; set; }
 
     public bool? WritePageNames { get; set; }
 

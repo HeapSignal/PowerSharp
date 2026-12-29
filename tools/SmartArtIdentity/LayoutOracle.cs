@@ -12,6 +12,7 @@
 //   2. Save-Decks.ps1 lets PowerPoint lay "cases" out. PowerPoint for macOS writes the same positions; there a script saves the deck as cases-out.pptx.
 //   3. vary makes variants.pptx from the saved deck: it writes the direction and the branch style of the cases that have one into the presentation points that
 //      PowerPoint made, and leaves the drawing out. Save-Decks.ps1 saves "variants".
+//      For a reversed case it also removes the other presentation points: PowerPoint would keep the texts of the first drawing in shapes that now show other nodes.
 //   4. read takes the shapes from the two drawings and writes them into the oracle files. --check compares instead: positions and sizes within 2 EMU
 //      (or --tolerance, for layouts that docs/smartart/engine-notes.md lists with a difference), everything else exactly, and prints the largest difference. It proves with the decks of --library that ours give the same result.
 //
@@ -91,7 +92,12 @@ void Vary(string directory)
         if (reversed)
         {
             // A layout without the variable, such as the vertical list, has no direction.
-            properties.Elements(DrawnDeck.Dgm + "presLayoutVars").Elements(DrawnDeck.Dgm + "dir").FirstOrDefault()?.SetAttributeValue("val", "rev");
+            XElement? direction = properties.Elements(DrawnDeck.Dgm + "presLayoutVars").Elements(DrawnDeck.Dgm + "dir").FirstOrDefault();
+            direction?.SetAttributeValue("val", "rev");
+            if (direction is not null && branch is null)
+            {
+                Forget(model, direction);
+            }
         }
 
         if (branch is not null)
@@ -107,6 +113,16 @@ void Vary(string directory)
     // write left the base there.
     ProbeDeck.Write(Path.Combine(directory, "base.pptx"), Path.Combine(directory, "variants.pptx"), slides);
     Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{slides.Count} variants"));
+}
+
+// PowerPoint keeps the texts of the earlier drawing in shapes that now show other nodes, so only the point with the direction stays.
+static void Forget(XElement model, XElement direction)
+{
+    XElement keeper = direction.Ancestors(DrawnDeck.Dgm + "pt").First();
+    XElement[] drawn = [.. model.Descendants(DrawnDeck.Dgm + "pt").Where(point => (string?)point.Attribute("type") == "pres" && point != keeper)];
+    var gone = drawn.Select(static point => (string)point.Attribute("modelId")!).ToHashSet(StringComparer.Ordinal);
+    drawn.Remove();
+    model.Descendants(DrawnDeck.Dgm + "cxn").Where(link => gone.Contains((string?)link.Attribute("srcId") ?? string.Empty) || gone.Contains((string?)link.Attribute("destId") ?? string.Empty)).Remove();
 }
 
 int Read(string directory, bool check)

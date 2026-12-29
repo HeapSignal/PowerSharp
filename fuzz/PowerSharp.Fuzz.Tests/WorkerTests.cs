@@ -71,6 +71,33 @@ public sealed class WorkerTests
         Assert.AreNotEqual(Environment.ProcessId, host.WorkerProcessId);
     }
 
+    /// <summary>The end of a workflow run signals every process of the tool; a worker that ended by it was stored as a crash of its input.</summary>
+    [TestMethod]
+    [Requirement("FR-TST-217")]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    [DataRow("-TERM")]
+    [DataRow("-INT")]
+    public void ASignalForTheWholeTool_DoesNotEndTheWorker(string signal)
+    {
+        using WorkerHost host = Host(PlantedFault.None);
+        _ = host.Run("first"u8);
+        int worker = host.WorkerProcessId!.Value;
+
+        using (var kill = Process.Start("/bin/kill", [signal, worker.ToString(System.Globalization.CultureInfo.InvariantCulture)]))
+        {
+            kill.WaitForExit();
+            Assert.AreEqual(0, kill.ExitCode);
+        }
+
+        for (int i = 0; i < 20; i++)
+        {
+            Assert.IsNull(host.Run("next"u8).Verdict.Primary);
+            Thread.Sleep(10);
+        }
+
+        Assert.AreEqual(worker, host.WorkerProcessId);
+    }
+
     [TestMethod]
     [Requirement("FR-TST-213")]
     public void UnexpectedException_IsJudgedInTheWorkerWithTheSignatureOfARunInProcess()

@@ -298,7 +298,20 @@ internal static class OdfXmlWalk
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(part);
-        DiagnosticLocation? location = part.Locate(reader);
+        return ReadText(reader, part.Scope, part.Locate(reader));
+    }
+
+    /// <summary>Reads the text of the element the reader is on, without the markup in it.</summary>
+    /// <param name="reader">The reader, on the start tag. It ends on the node after the element.</param>
+    /// <param name="scope">The operation.</param>
+    /// <param name="location">Where the element is, or <see langword="null"/>.</param>
+    /// <returns>The text, empty for an element without any.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="reader"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ResourceLimitExceededException">The text is longer than <see cref="ResourceLimits.MaxTextLength"/> (PS0511).</exception>
+    public static string ReadText(XmlReader reader, OperationScope scope, DiagnosticLocation? location)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        ArgumentNullException.ThrowIfNull(scope);
         bool empty = reader.IsEmptyElement;
         int depth = reader.Depth;
         _ = reader.Read();
@@ -307,7 +320,7 @@ internal static class OdfXmlWalk
             return string.Empty;
         }
 
-        long limit = part.Scope.Limits.MaxTextLength;
+        long limit = scope.Limits.MaxTextLength;
         var text = new StringBuilder();
         while (!reader.EOF && !(reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth))
         {
@@ -316,7 +329,7 @@ internal static class OdfXmlWalk
                 string value = reader.Value;
                 if (text.Length + (long)value.Length > limit)
                 {
-                    part.Scope.Diagnostics.ThrowLimitExceeded(LimitIds.MaxTextLength, limit, text.Length + (long)value.Length, location);
+                    scope.Diagnostics.ThrowLimitExceeded(LimitIds.MaxTextLength, limit, text.Length + (long)value.Length, location);
                 }
 
                 _ = text.Append(value);

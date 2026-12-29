@@ -5,6 +5,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using PowerSharp.Formats.Odf;
 using PowerSharp.Formats.Odf.Signatures;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
@@ -320,10 +321,39 @@ public sealed class OdfSignatureReaderTests
     {
         IReadOnlyList<DocumentSignature> found = Verify(Package(Signatures(new Signer())));
         using var presentation = PowerSharp.Presentation.Create();
-        presentation.Security.Signatures.FileSignatures = _ => found;
+        presentation.Security.Signatures.SignedFile = new SignedFile(IsOdf: true, presentation.Blobs, default, new LoadOptions());
+        presentation.Security.Signatures.FileSignatures = new KnownSignatures(found);
 
         Assert.AreSame(found[0], Assert.ContainsSingle(presentation.Security.Signatures));
         presentation.Security.Signatures.Clear();
         Assert.IsEmpty(presentation.Security.Signatures);
+    }
+
+    private sealed class KnownSignatures(IReadOnlyList<DocumentSignature> found) : IFileSignatures
+    {
+        public IReadOnlyList<DocumentSignature> Verify(SignedFile file, VerificationOptions? options)
+        {
+            return found;
+        }
+
+        public void RequireSignableOdf(IReadOnlyList<SignatureRequest> requests, DocumentFormat format, bool isEncrypted, DiagnosticsReporter reporter)
+        {
+            throw new NotSupportedException();
+        }
+
+        public void SignOdf(Action<Stream> writePackage, IReadOnlyList<SignatureRequest> requests, BlobStore blobs, Stream output, OperationScope scope)
+        {
+            throw new NotSupportedException();
+        }
+
+        public void RequireSignableBinary(IReadOnlyList<SignatureRequest> requests)
+        {
+            throw new NotSupportedException();
+        }
+
+        public void SignBinary(Action<Stream> writeFile, IReadOnlyList<SignatureRequest> requests, SignatureSavePolicy policy, BlobStore blobs, Stream output, OperationScope scope)
+        {
+            throw new NotSupportedException();
+        }
     }
 }

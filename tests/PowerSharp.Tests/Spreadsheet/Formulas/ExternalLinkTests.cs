@@ -23,7 +23,7 @@ public sealed class ExternalLinkTests
         + "<definedNames><definedName name=\"Total\" refersTo=\"=Far!$A$1:$A$2\"/></definedNames>"
         + "<sheetDataSet><sheetData sheetId=\"0\"><row r=\"1\"><cell r=\"A1\"><v>4</v></cell><cell r=\"B1\" t=\"str\"><v>four</v></cell></row><row r=\"2\"><cell r=\"A2\"><v>6</v></cell></row></sheetData></sheetDataSet></externalBook>";
 
-    private static ChartWorkbook Open(string link, CollectingDiagnosticsSink? sink = null)
+    private static ChartWorkbook Open(string link, CollectingDiagnosticsSink? sink = null, string declaration = "")
     {
         var builder = new OpcBuilder();
         var workbook = new BuilderPart(
@@ -37,7 +37,7 @@ public sealed class ExternalLinkTests
         _ = builder.AddPart(
             "/xl/externalLinks/externalLink1.xml",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.externalLink+xml",
-            "<externalLink xmlns=\"" + Sheets + "\" xmlns:r=\"" + R + "\">" + link + "</externalLink>");
+            System.Text.Encoding.Latin1.GetBytes(declaration + "<externalLink xmlns=\"" + Sheets + "\" xmlns:r=\"" + R + "\">" + link + "</externalLink>"));
         _ = builder.AddPackageRelationship(R + "/officeDocument", "xl/workbook.xml");
         Chart chart = DataCharts.Small(sink: sink);
         chart.Data.ReplaceWorkbook(new MemoryStream(builder.Build()), refreshCaches: false);
@@ -56,6 +56,18 @@ public sealed class ExternalLinkTests
         _ = workbook.Recalculate();
 
         Assert.AreEqual(expected, workbook.Worksheets[0][0, 0].Value.Number);
+    }
+
+    // The framework fails with an ArgumentException for this declaration, and not with an XmlException.
+    [TestMethod]
+    public void ALinkWithADamagedDeclarationIsAReferenceError()
+    {
+        ChartWorkbook workbook = Open(Book, declaration: "<?xml version=\"1.0\u0080\" encoding=\"ISO8859-1\"?>");
+
+        workbook.Worksheets[0][0, 0].SetFormula("[1]Far!A1");
+        _ = workbook.Recalculate();
+
+        Assert.AreEqual(CellError.Ref, workbook.Worksheets[0][0, 0].Value.Error);
     }
 
     [TestMethod]

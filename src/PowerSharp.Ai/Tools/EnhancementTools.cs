@@ -287,7 +287,7 @@ internal sealed class DiffDecksToolFunction(ToolsetOptions options) : Tool<DiffA
         using Presentation? before = await CopyAsync(arguments.Before, cancellationToken).ConfigureAwait(false);
         using Presentation? after = await CopyAsync(arguments.After, cancellationToken).ConfigureAwait(false);
         DiffDecksResult result = DiffDecksTool.RunByHandles(
-            arguments.Before, arguments.After, handle => handle == arguments.Before ? before : after, Reports.NameOf(arguments.Format));
+            arguments.Before, arguments.After, handle => handle == arguments.Before ? before : after, Reports.NameOf(arguments.Format.Value));
         _ = DeckHandle.TryParse(arguments.After, out DeckHandle shown);
         ToolOutcome outcome = Reports.Finish(
             Options, shown, result.Report, (result.ErrorCode, result.JsonPointer, result.ErrorMessage), arguments.Format, TrimmableList.Of("changes", "afterRef"), TrimmableList.Plain("slides"));

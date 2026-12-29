@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Media;
 using PowerSharp.Primitives;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Media;
 
@@ -81,7 +82,7 @@ public sealed record SetMediaPlaybackOperation() : DeckOperation("setMediaPlayba
     }
 }
 
-internal sealed class MediaStartJsonConverter() : JsonStringEnumConverter<MediaStartJson>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class MediaStartJsonConverter() : EnumNameConverter<MediaStartJson>(JsonNamingPolicy.CamelCase);
 
 internal static class SetMediaPlaybackOperations
 {

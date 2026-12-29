@@ -1,0 +1,1492 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout Balance. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/relationship/Balance.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/balance1">
+  <dgm:title val="Balance"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="relationship" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="scale">
+    <dgm:varLst>
+      <dgm:chMax val="2"/>
+      <dgm:chPref val="2"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="composite">
+      <dgm:param type="ar" val="1"/>
+    </dgm:alg>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="tally1Of4">
+      <dgm:if name="tally1Left4" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="4">
+        <dgm:choose name="tally1Both4">
+          <dgm:if name="tally1Even4" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="4">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="air"/>
+              <dgm:constr type="t" for="ch" forName="air"/>
+              <dgm:constr type="w" for="ch" forName="air" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="air" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="leftPan" refType="w" fact="0.06"/>
+              <dgm:constr type="t" for="ch" forName="leftPan"/>
+              <dgm:constr type="w" for="ch" forName="leftPan" refType="w" fact="0.36"/>
+              <dgm:constr type="h" for="ch" forName="leftPan" refType="h" fact="0.2"/>
+              <dgm:constr type="l" for="ch" forName="rightPan" refType="w" fact="0.58"/>
+              <dgm:constr type="t" for="ch" forName="rightPan"/>
+              <dgm:constr type="w" for="ch" forName="rightPan" refType="w" fact="0.36"/>
+              <dgm:constr type="h" for="ch" forName="rightPan" refType="h" fact="0.2"/>
+              <dgm:constr type="l" for="ch" forName="pivot" refType="w" fact="0.425"/>
+              <dgm:constr type="t" for="ch" forName="pivot" refType="h" fact="0.85"/>
+              <dgm:constr type="w" for="ch" forName="pivot" refType="w" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="pivot" refType="h" fact="0.15"/>
+              <dgm:constr type="l" for="ch" forName="evenBar" refType="w" fact="0.05"/>
+              <dgm:constr type="t" for="ch" forName="evenBar" refType="h" fact="0.7872"/>
+              <dgm:constr type="w" for="ch" forName="evenBar" refType="w" fact="0.9"/>
+              <dgm:constr type="h" for="ch" forName="evenBar" refType="h" fact="0.0608"/>
+              <dgm:constr type="l" for="ch" forName="evenLeft1" refType="w" fact="0.06"/>
+              <dgm:constr type="t" for="ch" forName="evenLeft1" refType="h" fact="0.6568"/>
+              <dgm:constr type="w" for="ch" forName="evenLeft1" refType="w" fact="0.36"/>
+              <dgm:constr type="h" for="ch" forName="evenLeft1" refType="h" fact="0.1232"/>
+              <dgm:constr type="l" for="ch" forName="evenLeft2" refType="w" fact="0.06"/>
+              <dgm:constr type="t" for="ch" forName="evenLeft2" refType="h" fact="0.524"/>
+              <dgm:constr type="w" for="ch" forName="evenLeft2" refType="w" fact="0.36"/>
+              <dgm:constr type="h" for="ch" forName="evenLeft2" refType="h" fact="0.1232"/>
+              <dgm:constr type="l" for="ch" forName="evenLeft3" refType="w" fact="0.06"/>
+              <dgm:constr type="t" for="ch" forName="evenLeft3" refType="h" fact="0.3912"/>
+              <dgm:constr type="w" for="ch" forName="evenLeft3" refType="w" fact="0.36"/>
+              <dgm:constr type="h" for="ch" forName="evenLeft3" refType="h" fact="0.1232"/>
+              <dgm:constr type="l" for="ch" forName="evenLeft4" refType="w" fact="0.06"/>
+              <dgm:constr type="t" for="ch" forName="evenLeft4" refType="h" fact="0.256"/>
+              <dgm:constr type="w" for="ch" forName="evenLeft4" refType="w" fact="0.36"/>
+              <dgm:constr type="h" for="ch" forName="evenLeft4" refType="h" fact="0.1232"/>
+              <dgm:constr type="l" for="ch" forName="evenRight1" refType="w" fact="0.58"/>
+              <dgm:constr type="t" for="ch" forName="evenRight1" refType="h" fact="0.6568"/>
+              <dgm:constr type="w" for="ch" forName="evenRight1" refType="w" fact="0.36"/>
+              <dgm:constr type="h" for="ch" forName="evenRight1" refType="h" fact="0.1232"/>
+              <dgm:constr type="l" for="ch" forName="evenRight2" refType="w" fact="0.58"/>
+              <dgm:constr type="t" for="ch" forName="evenRight2" refType="h" fact="0.524"/>
+              <dgm:constr type="w" for="ch" forName="evenRight2" refType="w" fact="0.36"/>
+              <dgm:constr type="h" for="ch" forName="evenRight2" refType="h" fact="0.1232"/>
+              <dgm:constr type="l" for="ch" forName="evenRight3" refType="w" fact="0.58"/>
+              <dgm:constr type="t" for="ch" forName="evenRight3" refType="h" fact="0.3912"/>
+              <dgm:constr type="w" for="ch" forName="evenRight3" refType="w" fact="0.36"/>
+              <dgm:constr type="h" for="ch" forName="evenRight3" refType="h" fact="0.1232"/>
+              <dgm:constr type="l" for="ch" forName="evenRight4" refType="w" fact="0.58"/>
+              <dgm:constr type="t" for="ch" forName="evenRight4" refType="h" fact="0.256"/>
+              <dgm:constr type="w" for="ch" forName="evenRight4" refType="w" fact="0.36"/>
+              <dgm:constr type="h" for="ch" forName="evenRight4" refType="h" fact="0.1232"/>
+              <dgm:constr type="primFontSz" for="ch" forName="leftPan" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="rightPan" refType="primFontSz" refFor="ch" refForName="leftPan" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="evenLeft1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="evenLeft2" refType="primFontSz" refFor="ch" refForName="evenLeft1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="evenLeft3" refType="primFontSz" refFor="ch" refForName="evenLeft1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="evenLeft4" refType="primFontSz" refFor="ch" refForName="evenLeft1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="evenRight1" refType="primFontSz" refFor="ch" refForName="evenLeft1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="evenRight2" refType="primFontSz" refFor="ch" refForName="evenLeft1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="evenRight3" refType="primFontSz" refFor="ch" refForName="evenLeft1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="evenRight4" refType="primFontSz" refFor="ch" refForName="evenLeft1" op="equ"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="tally1Both4Other">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="air"/>
+              <dgm:constr type="t" for="ch" forName="air"/>
+              <dgm:constr type="w" for="ch" forName="air" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="air" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="leftPan" refType="w" fact="0.06"/>
+              <dgm:constr type="t" for="ch" forName="leftPan"/>
+              <dgm:constr type="w" for="ch" forName="leftPan" refType="w" fact="0.36"/>
+              <dgm:constr type="h" for="ch" forName="leftPan" refType="h" fact="0.2"/>
+              <dgm:constr type="l" for="ch" forName="rightPan" refType="w" fact="0.58"/>
+              <dgm:constr type="t" for="ch" forName="rightPan"/>
+              <dgm:constr type="w" for="ch" forName="rightPan" refType="w" fact="0.36"/>
+              <dgm:constr type="h" for="ch" forName="rightPan" refType="h" fact="0.2"/>
+              <dgm:constr type="l" for="ch" forName="pivot" refType="w" fact="0.425"/>
+              <dgm:constr type="t" for="ch" forName="pivot" refType="h" fact="0.85"/>
+              <dgm:constr type="w" for="ch" forName="pivot" refType="w" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="pivot" refType="h" fact="0.15"/>
+              <dgm:constr type="l" for="ch" forName="lowBar" refType="w" fact="0.048763"/>
+              <dgm:constr type="t" for="ch" forName="lowBar" refType="h" fact="0.7544"/>
+              <dgm:constr type="w" for="ch" forName="lowBar" refType="w" fact="0.902473"/>
+              <dgm:constr type="h" for="ch" forName="lowBar" refType="h" fact="0.1256"/>
+              <dgm:constr type="l" for="ch" forName="lowLeft1" refType="w" fact="0.0475"/>
+              <dgm:constr type="t" for="ch" forName="lowLeft1" refType="h" fact="0.66"/>
+              <dgm:constr type="w" for="ch" forName="lowLeft1" refType="w" fact="0.365"/>
+              <dgm:constr type="h" for="ch" forName="lowLeft1" refType="h" fact="0.148"/>
+              <dgm:constr type="l" for="ch" forName="lowLeft2" refType="w" fact="0.0375"/>
+              <dgm:constr type="t" for="ch" forName="lowLeft2" refType="h" fact="0.528"/>
+              <dgm:constr type="w" for="ch" forName="lowLeft2" refType="w" fact="0.365"/>
+              <dgm:constr type="h" for="ch" forName="lowLeft2" refType="h" fact="0.148"/>
+              <dgm:constr type="l" for="ch" forName="lowLeft3" refType="w" fact="0.0275"/>
+              <dgm:constr type="t" for="ch" forName="lowLeft3" refType="h" fact="0.396"/>
+              <dgm:constr type="w" for="ch" forName="lowLeft3" refType="w" fact="0.365"/>
+              <dgm:constr type="h" for="ch" forName="lowLeft3" refType="h" fact="0.148"/>
+              <dgm:constr type="l" for="ch" forName="lowLeft4" refType="w" fact="0.0175"/>
+              <dgm:constr type="t" for="ch" forName="lowLeft4" refType="h" fact="0.264"/>
+              <dgm:constr type="w" for="ch" forName="lowLeft4" refType="w" fact="0.365"/>
+              <dgm:constr type="h" for="ch" forName="lowLeft4" refType="h" fact="0.148"/>
+              <dgm:constr type="l" for="ch" forName="lowRight1" refType="w" fact="0.5675"/>
+              <dgm:constr type="t" for="ch" forName="lowRight1" refType="h" fact="0.624"/>
+              <dgm:constr type="w" for="ch" forName="lowRight1" refType="w" fact="0.365"/>
+              <dgm:constr type="h" for="ch" forName="lowRight1" refType="h" fact="0.148"/>
+              <dgm:constr type="l" for="ch" forName="lowRight2" refType="w" fact="0.5575"/>
+              <dgm:constr type="t" for="ch" forName="lowRight2" refType="h" fact="0.492"/>
+              <dgm:constr type="w" for="ch" forName="lowRight2" refType="w" fact="0.365"/>
+              <dgm:constr type="h" for="ch" forName="lowRight2" refType="h" fact="0.148"/>
+              <dgm:constr type="l" for="ch" forName="lowRight3" refType="w" fact="0.5475"/>
+              <dgm:constr type="t" for="ch" forName="lowRight3" refType="h" fact="0.36"/>
+              <dgm:constr type="w" for="ch" forName="lowRight3" refType="w" fact="0.365"/>
+              <dgm:constr type="h" for="ch" forName="lowRight3" refType="h" fact="0.148"/>
+              <dgm:constr type="primFontSz" for="ch" forName="leftPan" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="rightPan" refType="primFontSz" refFor="ch" refForName="leftPan" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="lowLeft1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="lowLeft2" refType="primFontSz" refFor="ch" refForName="lowLeft1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="lowLeft3" refType="primFontSz" refFor="ch" refForName="lowLeft1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="lowLeft4" refType="primFontSz" refFor="ch" refForName="lowLeft1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="lowRight1" refType="primFontSz" refFor="ch" refForName="lowLeft1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="lowRight2" refType="primFontSz" refFor="ch" refForName="lowLeft1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="lowRight3" refType="primFontSz" refFor="ch" refForName="lowLeft1" op="equ"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:if name="tally1Right4" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="4">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="air"/>
+          <dgm:constr type="t" for="ch" forName="air"/>
+          <dgm:constr type="w" for="ch" forName="air" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="air" refType="h"/>
+          <dgm:constr type="l" for="ch" forName="leftPan" refType="w" fact="0.06"/>
+          <dgm:constr type="t" for="ch" forName="leftPan"/>
+          <dgm:constr type="w" for="ch" forName="leftPan" refType="w" fact="0.36"/>
+          <dgm:constr type="h" for="ch" forName="leftPan" refType="h" fact="0.2"/>
+          <dgm:constr type="l" for="ch" forName="rightPan" refType="w" fact="0.58"/>
+          <dgm:constr type="t" for="ch" forName="rightPan"/>
+          <dgm:constr type="w" for="ch" forName="rightPan" refType="w" fact="0.36"/>
+          <dgm:constr type="h" for="ch" forName="rightPan" refType="h" fact="0.2"/>
+          <dgm:constr type="l" for="ch" forName="pivot" refType="w" fact="0.425"/>
+          <dgm:constr type="t" for="ch" forName="pivot" refType="h" fact="0.85"/>
+          <dgm:constr type="w" for="ch" forName="pivot" refType="w" fact="0.15"/>
+          <dgm:constr type="h" for="ch" forName="pivot" refType="h" fact="0.15"/>
+          <dgm:constr type="l" for="ch" forName="highBar" refType="w" fact="0.048763"/>
+          <dgm:constr type="t" for="ch" forName="highBar" refType="h" fact="0.7544"/>
+          <dgm:constr type="w" for="ch" forName="highBar" refType="w" fact="0.902473"/>
+          <dgm:constr type="h" for="ch" forName="highBar" refType="h" fact="0.1256"/>
+          <dgm:constr type="l" for="ch" forName="highLeft1" refType="w" fact="0.0675"/>
+          <dgm:constr type="t" for="ch" forName="highLeft1" refType="h" fact="0.624"/>
+          <dgm:constr type="w" for="ch" forName="highLeft1" refType="w" fact="0.365"/>
+          <dgm:constr type="h" for="ch" forName="highLeft1" refType="h" fact="0.148"/>
+          <dgm:constr type="l" for="ch" forName="highLeft2" refType="w" fact="0.0775"/>
+          <dgm:constr type="t" for="ch" forName="highLeft2" refType="h" fact="0.492"/>
+          <dgm:constr type="w" for="ch" forName="highLeft2" refType="w" fact="0.365"/>
+          <dgm:constr type="h" for="ch" forName="highLeft2" refType="h" fact="0.148"/>
+          <dgm:constr type="l" for="ch" forName="highLeft3" refType="w" fact="0.0875"/>
+          <dgm:constr type="t" for="ch" forName="highLeft3" refType="h" fact="0.36"/>
+          <dgm:constr type="w" for="ch" forName="highLeft3" refType="w" fact="0.365"/>
+          <dgm:constr type="h" for="ch" forName="highLeft3" refType="h" fact="0.148"/>
+          <dgm:constr type="l" for="ch" forName="highRight1" refType="w" fact="0.5875"/>
+          <dgm:constr type="t" for="ch" forName="highRight1" refType="h" fact="0.66"/>
+          <dgm:constr type="w" for="ch" forName="highRight1" refType="w" fact="0.365"/>
+          <dgm:constr type="h" for="ch" forName="highRight1" refType="h" fact="0.148"/>
+          <dgm:constr type="l" for="ch" forName="highRight2" refType="w" fact="0.5975"/>
+          <dgm:constr type="t" for="ch" forName="highRight2" refType="h" fact="0.528"/>
+          <dgm:constr type="w" for="ch" forName="highRight2" refType="w" fact="0.365"/>
+          <dgm:constr type="h" for="ch" forName="highRight2" refType="h" fact="0.148"/>
+          <dgm:constr type="l" for="ch" forName="highRight3" refType="w" fact="0.6075"/>
+          <dgm:constr type="t" for="ch" forName="highRight3" refType="h" fact="0.396"/>
+          <dgm:constr type="w" for="ch" forName="highRight3" refType="w" fact="0.365"/>
+          <dgm:constr type="h" for="ch" forName="highRight3" refType="h" fact="0.148"/>
+          <dgm:constr type="l" for="ch" forName="highRight4" refType="w" fact="0.6175"/>
+          <dgm:constr type="t" for="ch" forName="highRight4" refType="h" fact="0.264"/>
+          <dgm:constr type="w" for="ch" forName="highRight4" refType="w" fact="0.365"/>
+          <dgm:constr type="h" for="ch" forName="highRight4" refType="h" fact="0.148"/>
+          <dgm:constr type="primFontSz" for="ch" forName="leftPan" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="rightPan" refType="primFontSz" refFor="ch" refForName="leftPan" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="highRight4" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="highRight3" refType="primFontSz" refFor="ch" refForName="highRight4" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="highRight2" refType="primFontSz" refFor="ch" refForName="highRight4" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="highRight1" refType="primFontSz" refFor="ch" refForName="highRight4" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="highLeft3" refType="primFontSz" refFor="ch" refForName="highRight4" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="highLeft2" refType="primFontSz" refFor="ch" refForName="highRight4" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="highLeft1" refType="primFontSz" refFor="ch" refForName="highRight4" op="equ"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="tally1Of4Other">
+        <dgm:choose name="tally1Of3">
+          <dgm:if name="tally1Left3" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="3">
+            <dgm:choose name="tally1Both3">
+              <dgm:if name="tally1Even3" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="3">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="air"/>
+                  <dgm:constr type="t" for="ch" forName="air"/>
+                  <dgm:constr type="w" for="ch" forName="air" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="air" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="leftPan" refType="w" fact="0.06"/>
+                  <dgm:constr type="t" for="ch" forName="leftPan"/>
+                  <dgm:constr type="w" for="ch" forName="leftPan" refType="w" fact="0.36"/>
+                  <dgm:constr type="h" for="ch" forName="leftPan" refType="h" fact="0.2"/>
+                  <dgm:constr type="l" for="ch" forName="rightPan" refType="w" fact="0.58"/>
+                  <dgm:constr type="t" for="ch" forName="rightPan"/>
+                  <dgm:constr type="w" for="ch" forName="rightPan" refType="w" fact="0.36"/>
+                  <dgm:constr type="h" for="ch" forName="rightPan" refType="h" fact="0.2"/>
+                  <dgm:constr type="l" for="ch" forName="pivot" refType="w" fact="0.425"/>
+                  <dgm:constr type="t" for="ch" forName="pivot" refType="h" fact="0.85"/>
+                  <dgm:constr type="w" for="ch" forName="pivot" refType="w" fact="0.15"/>
+                  <dgm:constr type="h" for="ch" forName="pivot" refType="h" fact="0.15"/>
+                  <dgm:constr type="l" for="ch" forName="evenBar" refType="w" fact="0.05"/>
+                  <dgm:constr type="t" for="ch" forName="evenBar" refType="h" fact="0.7872"/>
+                  <dgm:constr type="w" for="ch" forName="evenBar" refType="w" fact="0.9"/>
+                  <dgm:constr type="h" for="ch" forName="evenBar" refType="h" fact="0.0608"/>
+                  <dgm:constr type="l" for="ch" forName="evenLeft1" refType="w" fact="0.06"/>
+                  <dgm:constr type="t" for="ch" forName="evenLeft1" refType="h" fact="0.612"/>
+                  <dgm:constr type="w" for="ch" forName="evenLeft1" refType="w" fact="0.36"/>
+                  <dgm:constr type="h" for="ch" forName="evenLeft1" refType="h" fact="0.168"/>
+                  <dgm:constr type="l" for="ch" forName="evenLeft2" refType="w" fact="0.06"/>
+                  <dgm:constr type="t" for="ch" forName="evenLeft2" refType="h" fact="0.432"/>
+                  <dgm:constr type="w" for="ch" forName="evenLeft2" refType="w" fact="0.36"/>
+                  <dgm:constr type="h" for="ch" forName="evenLeft2" refType="h" fact="0.168"/>
+                  <dgm:constr type="l" for="ch" forName="evenLeft3" refType="w" fact="0.06"/>
+                  <dgm:constr type="t" for="ch" forName="evenLeft3" refType="h" fact="0.252"/>
+                  <dgm:constr type="w" for="ch" forName="evenLeft3" refType="w" fact="0.36"/>
+                  <dgm:constr type="h" for="ch" forName="evenLeft3" refType="h" fact="0.168"/>
+                  <dgm:constr type="l" for="ch" forName="evenRight1" refType="w" fact="0.58"/>
+                  <dgm:constr type="t" for="ch" forName="evenRight1" refType="h" fact="0.612"/>
+                  <dgm:constr type="w" for="ch" forName="evenRight1" refType="w" fact="0.36"/>
+                  <dgm:constr type="h" for="ch" forName="evenRight1" refType="h" fact="0.168"/>
+                  <dgm:constr type="l" for="ch" forName="evenRight2" refType="w" fact="0.58"/>
+                  <dgm:constr type="t" for="ch" forName="evenRight2" refType="h" fact="0.432"/>
+                  <dgm:constr type="w" for="ch" forName="evenRight2" refType="w" fact="0.36"/>
+                  <dgm:constr type="h" for="ch" forName="evenRight2" refType="h" fact="0.168"/>
+                  <dgm:constr type="l" for="ch" forName="evenRight3" refType="w" fact="0.58"/>
+                  <dgm:constr type="t" for="ch" forName="evenRight3" refType="h" fact="0.252"/>
+                  <dgm:constr type="w" for="ch" forName="evenRight3" refType="w" fact="0.36"/>
+                  <dgm:constr type="h" for="ch" forName="evenRight3" refType="h" fact="0.168"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="leftPan" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="rightPan" refType="primFontSz" refFor="ch" refForName="leftPan" op="equ"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="evenLeft1" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="evenLeft2" refType="primFontSz" refFor="ch" refForName="evenLeft1" op="equ"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="evenLeft3" refType="primFontSz" refFor="ch" refForName="evenLeft1" op="equ"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="evenRight1" refType="primFontSz" refFor="ch" refForName="evenLeft1" op="equ"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="evenRight2" refType="primFontSz" refFor="ch" refForName="evenLeft1" op="equ"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="evenRight3" refType="primFontSz" refFor="ch" refForName="evenLeft1" op="equ"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="tally1Both3Other">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="air"/>
+                  <dgm:constr type="t" for="ch" forName="air"/>
+                  <dgm:constr type="w" for="ch" forName="air" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="air" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="leftPan" refType="w" fact="0.06"/>
+                  <dgm:constr type="t" for="ch" forName="leftPan"/>
+                  <dgm:constr type="w" for="ch" forName="leftPan" refType="w" fact="0.36"/>
+                  <dgm:constr type="h" for="ch" forName="leftPan" refType="h" fact="0.2"/>
+                  <dgm:constr type="l" for="ch" forName="rightPan" refType="w" fact="0.58"/>
+                  <dgm:constr type="t" for="ch" forName="rightPan"/>
+                  <dgm:constr type="w" for="ch" forName="rightPan" refType="w" fact="0.36"/>
+                  <dgm:constr type="h" for="ch" forName="rightPan" refType="h" fact="0.2"/>
+                  <dgm:constr type="l" for="ch" forName="pivot" refType="w" fact="0.425"/>
+                  <dgm:constr type="t" for="ch" forName="pivot" refType="h" fact="0.85"/>
+                  <dgm:constr type="w" for="ch" forName="pivot" refType="w" fact="0.15"/>
+                  <dgm:constr type="h" for="ch" forName="pivot" refType="h" fact="0.15"/>
+                  <dgm:constr type="l" for="ch" forName="lowBar" refType="w" fact="0.048763"/>
+                  <dgm:constr type="t" for="ch" forName="lowBar" refType="h" fact="0.7544"/>
+                  <dgm:constr type="w" for="ch" forName="lowBar" refType="w" fact="0.902473"/>
+                  <dgm:constr type="h" for="ch" forName="lowBar" refType="h" fact="0.1256"/>
+                  <dgm:constr type="l" for="ch" forName="lowLeft1" refType="w" fact="0.045"/>
+                  <dgm:constr type="t" for="ch" forName="lowLeft1" refType="h" fact="0.616"/>
+                  <dgm:constr type="w" for="ch" forName="lowLeft1" refType="w" fact="0.37"/>
+                  <dgm:constr type="h" for="ch" forName="lowLeft1" refType="h" fact="0.192"/>
+                  <dgm:constr type="l" for="ch" forName="lowLeft2" refType="w" fact="0.032"/>
+                  <dgm:constr type="t" for="ch" forName="lowLeft2" refType="h" fact="0.436"/>
+                  <dgm:constr type="w" for="ch" forName="lowLeft2" refType="w" fact="0.37"/>
+                  <dgm:constr type="h" for="ch" forName="lowLeft2" refType="h" fact="0.192"/>
+                  <dgm:constr type="l" for="ch" forName="lowLeft3" refType="w" fact="0.019"/>
+                  <dgm:constr type="t" for="ch" forName="lowLeft3" refType="h" fact="0.26"/>
+                  <dgm:constr type="w" for="ch" forName="lowLeft3" refType="w" fact="0.37"/>
+                  <dgm:constr type="h" for="ch" forName="lowLeft3" refType="h" fact="0.192"/>
+                  <dgm:constr type="l" for="ch" forName="lowRight1" refType="w" fact="0.56"/>
+                  <dgm:constr type="t" for="ch" forName="lowRight1" refType="h" fact="0.58"/>
+                  <dgm:constr type="w" for="ch" forName="lowRight1" refType="w" fact="0.37"/>
+                  <dgm:constr type="h" for="ch" forName="lowRight1" refType="h" fact="0.192"/>
+                  <dgm:constr type="l" for="ch" forName="lowRight2" refType="w" fact="0.547"/>
+                  <dgm:constr type="t" for="ch" forName="lowRight2" refType="h" fact="0.4"/>
+                  <dgm:constr type="w" for="ch" forName="lowRight2" refType="w" fact="0.37"/>
+                  <dgm:constr type="h" for="ch" forName="lowRight2" refType="h" fact="0.192"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="leftPan" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="rightPan" refType="primFontSz" refFor="ch" refForName="leftPan" op="equ"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="lowLeft1" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="lowLeft2" refType="primFontSz" refFor="ch" refForName="lowLeft1" op="equ"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="lowLeft3" refType="primFontSz" refFor="ch" refForName="lowLeft1" op="equ"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="lowRight1" refType="primFontSz" refFor="ch" refForName="lowLeft1" op="equ"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="lowRight2" refType="primFontSz" refFor="ch" refForName="lowLeft1" op="equ"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:if name="tally1Right3" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="3">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="air"/>
+              <dgm:constr type="t" for="ch" forName="air"/>
+              <dgm:constr type="w" for="ch" forName="air" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="air" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="leftPan" refType="w" fact="0.06"/>
+              <dgm:constr type="t" for="ch" forName="leftPan"/>
+              <dgm:constr type="w" for="ch" forName="leftPan" refType="w" fact="0.36"/>
+              <dgm:constr type="h" for="ch" forName="leftPan" refType="h" fact="0.2"/>
+              <dgm:constr type="l" for="ch" forName="rightPan" refType="w" fact="0.58"/>
+              <dgm:constr type="t" for="ch" forName="rightPan"/>
+              <dgm:constr type="w" for="ch" forName="rightPan" refType="w" fact="0.36"/>
+              <dgm:constr type="h" for="ch" forName="rightPan" refType="h" fact="0.2"/>
+              <dgm:constr type="l" for="ch" forName="pivot" refType="w" fact="0.425"/>
+              <dgm:constr type="t" for="ch" forName="pivot" refType="h" fact="0.85"/>
+              <dgm:constr type="w" for="ch" forName="pivot" refType="w" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="pivot" refType="h" fact="0.15"/>
+              <dgm:constr type="l" for="ch" forName="highBar" refType="w" fact="0.048763"/>
+              <dgm:constr type="t" for="ch" forName="highBar" refType="h" fact="0.7544"/>
+              <dgm:constr type="w" for="ch" forName="highBar" refType="w" fact="0.902473"/>
+              <dgm:constr type="h" for="ch" forName="highBar" refType="h" fact="0.1256"/>
+              <dgm:constr type="l" for="ch" forName="highLeft1" refType="w" fact="0.07"/>
+              <dgm:constr type="t" for="ch" forName="highLeft1" refType="h" fact="0.58"/>
+              <dgm:constr type="w" for="ch" forName="highLeft1" refType="w" fact="0.37"/>
+              <dgm:constr type="h" for="ch" forName="highLeft1" refType="h" fact="0.192"/>
+              <dgm:constr type="l" for="ch" forName="highLeft2" refType="w" fact="0.083"/>
+              <dgm:constr type="t" for="ch" forName="highLeft2" refType="h" fact="0.4"/>
+              <dgm:constr type="w" for="ch" forName="highLeft2" refType="w" fact="0.37"/>
+              <dgm:constr type="h" for="ch" forName="highLeft2" refType="h" fact="0.192"/>
+              <dgm:constr type="l" for="ch" forName="highRight1" refType="w" fact="0.585"/>
+              <dgm:constr type="t" for="ch" forName="highRight1" refType="h" fact="0.616"/>
+              <dgm:constr type="w" for="ch" forName="highRight1" refType="w" fact="0.37"/>
+              <dgm:constr type="h" for="ch" forName="highRight1" refType="h" fact="0.192"/>
+              <dgm:constr type="l" for="ch" forName="highRight2" refType="w" fact="0.598"/>
+              <dgm:constr type="t" for="ch" forName="highRight2" refType="h" fact="0.436"/>
+              <dgm:constr type="w" for="ch" forName="highRight2" refType="w" fact="0.37"/>
+              <dgm:constr type="h" for="ch" forName="highRight2" refType="h" fact="0.192"/>
+              <dgm:constr type="l" for="ch" forName="highRight3" refType="w" fact="0.611"/>
+              <dgm:constr type="t" for="ch" forName="highRight3" refType="h" fact="0.26"/>
+              <dgm:constr type="w" for="ch" forName="highRight3" refType="w" fact="0.37"/>
+              <dgm:constr type="h" for="ch" forName="highRight3" refType="h" fact="0.192"/>
+              <dgm:constr type="primFontSz" for="ch" forName="leftPan" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="rightPan" refType="primFontSz" refFor="ch" refForName="leftPan" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="highRight3" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="highRight2" refType="primFontSz" refFor="ch" refForName="highRight3" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="highRight1" refType="primFontSz" refFor="ch" refForName="highRight3" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="highLeft2" refType="primFontSz" refFor="ch" refForName="highRight3" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="highLeft1" refType="primFontSz" refFor="ch" refForName="highRight3" op="equ"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="tally1Of3Other">
+            <dgm:choose name="tally1Of2">
+              <dgm:if name="tally1Left2" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="2">
+                <dgm:choose name="tally1Both2">
+                  <dgm:if name="tally1Even2" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="2">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="air"/>
+                      <dgm:constr type="t" for="ch" forName="air"/>
+                      <dgm:constr type="w" for="ch" forName="air" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="air" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="leftPan" refType="w" fact="0.06"/>
+                      <dgm:constr type="t" for="ch" forName="leftPan"/>
+                      <dgm:constr type="w" for="ch" forName="leftPan" refType="w" fact="0.36"/>
+                      <dgm:constr type="h" for="ch" forName="leftPan" refType="h" fact="0.2"/>
+                      <dgm:constr type="l" for="ch" forName="rightPan" refType="w" fact="0.58"/>
+                      <dgm:constr type="t" for="ch" forName="rightPan"/>
+                      <dgm:constr type="w" for="ch" forName="rightPan" refType="w" fact="0.36"/>
+                      <dgm:constr type="h" for="ch" forName="rightPan" refType="h" fact="0.2"/>
+                      <dgm:constr type="l" for="ch" forName="pivot" refType="w" fact="0.425"/>
+                      <dgm:constr type="t" for="ch" forName="pivot" refType="h" fact="0.85"/>
+                      <dgm:constr type="w" for="ch" forName="pivot" refType="w" fact="0.15"/>
+                      <dgm:constr type="h" for="ch" forName="pivot" refType="h" fact="0.15"/>
+                      <dgm:constr type="l" for="ch" forName="evenBar" refType="w" fact="0.05"/>
+                      <dgm:constr type="t" for="ch" forName="evenBar" refType="h" fact="0.7872"/>
+                      <dgm:constr type="w" for="ch" forName="evenBar" refType="w" fact="0.9"/>
+                      <dgm:constr type="h" for="ch" forName="evenBar" refType="h" fact="0.0608"/>
+                      <dgm:constr type="l" for="ch" forName="evenLeft1" refType="w" fact="0.06"/>
+                      <dgm:constr type="t" for="ch" forName="evenLeft1" refType="h" fact="0.524"/>
+                      <dgm:constr type="w" for="ch" forName="evenLeft1" refType="w" fact="0.36"/>
+                      <dgm:constr type="h" for="ch" forName="evenLeft1" refType="h" fact="0.256"/>
+                      <dgm:constr type="l" for="ch" forName="evenLeft2" refType="w" fact="0.06"/>
+                      <dgm:constr type="t" for="ch" forName="evenLeft2" refType="h" fact="0.256"/>
+                      <dgm:constr type="w" for="ch" forName="evenLeft2" refType="w" fact="0.36"/>
+                      <dgm:constr type="h" for="ch" forName="evenLeft2" refType="h" fact="0.256"/>
+                      <dgm:constr type="l" for="ch" forName="evenRight1" refType="w" fact="0.58"/>
+                      <dgm:constr type="t" for="ch" forName="evenRight1" refType="h" fact="0.524"/>
+                      <dgm:constr type="w" for="ch" forName="evenRight1" refType="w" fact="0.36"/>
+                      <dgm:constr type="h" for="ch" forName="evenRight1" refType="h" fact="0.256"/>
+                      <dgm:constr type="l" for="ch" forName="evenRight2" refType="w" fact="0.58"/>
+                      <dgm:constr type="t" for="ch" forName="evenRight2" refType="h" fact="0.256"/>
+                      <dgm:constr type="w" for="ch" forName="evenRight2" refType="w" fact="0.36"/>
+                      <dgm:constr type="h" for="ch" forName="evenRight2" refType="h" fact="0.256"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="leftPan" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="rightPan" refType="primFontSz" refFor="ch" refForName="leftPan" op="equ"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="evenLeft1" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="evenLeft2" refType="primFontSz" refFor="ch" refForName="evenLeft1" op="equ"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="evenRight1" refType="primFontSz" refFor="ch" refForName="evenLeft1" op="equ"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="evenRight2" refType="primFontSz" refFor="ch" refForName="evenLeft1" op="equ"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="tally1Both2Other">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="air"/>
+                      <dgm:constr type="t" for="ch" forName="air"/>
+                      <dgm:constr type="w" for="ch" forName="air" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="air" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="leftPan" refType="w" fact="0.06"/>
+                      <dgm:constr type="t" for="ch" forName="leftPan"/>
+                      <dgm:constr type="w" for="ch" forName="leftPan" refType="w" fact="0.36"/>
+                      <dgm:constr type="h" for="ch" forName="leftPan" refType="h" fact="0.2"/>
+                      <dgm:constr type="l" for="ch" forName="rightPan" refType="w" fact="0.58"/>
+                      <dgm:constr type="t" for="ch" forName="rightPan"/>
+                      <dgm:constr type="w" for="ch" forName="rightPan" refType="w" fact="0.36"/>
+                      <dgm:constr type="h" for="ch" forName="rightPan" refType="h" fact="0.2"/>
+                      <dgm:constr type="l" for="ch" forName="pivot" refType="w" fact="0.425"/>
+                      <dgm:constr type="t" for="ch" forName="pivot" refType="h" fact="0.85"/>
+                      <dgm:constr type="w" for="ch" forName="pivot" refType="w" fact="0.15"/>
+                      <dgm:constr type="h" for="ch" forName="pivot" refType="h" fact="0.15"/>
+                      <dgm:constr type="l" for="ch" forName="lowBar" refType="w" fact="0.048763"/>
+                      <dgm:constr type="t" for="ch" forName="lowBar" refType="h" fact="0.7544"/>
+                      <dgm:constr type="w" for="ch" forName="lowBar" refType="w" fact="0.902473"/>
+                      <dgm:constr type="h" for="ch" forName="lowBar" refType="h" fact="0.1256"/>
+                      <dgm:constr type="l" for="ch" forName="lowLeft1" refType="w" fact="0.036"/>
+                      <dgm:constr type="t" for="ch" forName="lowLeft1" refType="h" fact="0.52"/>
+                      <dgm:constr type="w" for="ch" forName="lowLeft1" refType="w" fact="0.388"/>
+                      <dgm:constr type="h" for="ch" forName="lowLeft1" refType="h" fact="0.288"/>
+                      <dgm:constr type="l" for="ch" forName="lowLeft2" refType="w" fact="0.016"/>
+                      <dgm:constr type="t" for="ch" forName="lowLeft2" refType="h" fact="0.248"/>
+                      <dgm:constr type="w" for="ch" forName="lowLeft2" refType="w" fact="0.388"/>
+                      <dgm:constr type="h" for="ch" forName="lowLeft2" refType="h" fact="0.288"/>
+                      <dgm:constr type="l" for="ch" forName="lowRight1" refType="w" fact="0.551"/>
+                      <dgm:constr type="t" for="ch" forName="lowRight1" refType="h" fact="0.484"/>
+                      <dgm:constr type="w" for="ch" forName="lowRight1" refType="w" fact="0.388"/>
+                      <dgm:constr type="h" for="ch" forName="lowRight1" refType="h" fact="0.288"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="leftPan" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="rightPan" refType="primFontSz" refFor="ch" refForName="leftPan" op="equ"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="lowLeft1" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="lowLeft2" refType="primFontSz" refFor="ch" refForName="lowLeft1" op="equ"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="lowRight1" refType="primFontSz" refFor="ch" refForName="lowLeft1" op="equ"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:if name="tally1Right2" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="2">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="air"/>
+                  <dgm:constr type="t" for="ch" forName="air"/>
+                  <dgm:constr type="w" for="ch" forName="air" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="air" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="leftPan" refType="w" fact="0.06"/>
+                  <dgm:constr type="t" for="ch" forName="leftPan"/>
+                  <dgm:constr type="w" for="ch" forName="leftPan" refType="w" fact="0.36"/>
+                  <dgm:constr type="h" for="ch" forName="leftPan" refType="h" fact="0.2"/>
+                  <dgm:constr type="l" for="ch" forName="rightPan" refType="w" fact="0.58"/>
+                  <dgm:constr type="t" for="ch" forName="rightPan"/>
+                  <dgm:constr type="w" for="ch" forName="rightPan" refType="w" fact="0.36"/>
+                  <dgm:constr type="h" for="ch" forName="rightPan" refType="h" fact="0.2"/>
+                  <dgm:constr type="l" for="ch" forName="pivot" refType="w" fact="0.425"/>
+                  <dgm:constr type="t" for="ch" forName="pivot" refType="h" fact="0.85"/>
+                  <dgm:constr type="w" for="ch" forName="pivot" refType="w" fact="0.15"/>
+                  <dgm:constr type="h" for="ch" forName="pivot" refType="h" fact="0.15"/>
+                  <dgm:constr type="l" for="ch" forName="highBar" refType="w" fact="0.048763"/>
+                  <dgm:constr type="t" for="ch" forName="highBar" refType="h" fact="0.7544"/>
+                  <dgm:constr type="w" for="ch" forName="highBar" refType="w" fact="0.902473"/>
+                  <dgm:constr type="h" for="ch" forName="highBar" refType="h" fact="0.1256"/>
+                  <dgm:constr type="l" for="ch" forName="highLeft1" refType="w" fact="0.061"/>
+                  <dgm:constr type="t" for="ch" forName="highLeft1" refType="h" fact="0.484"/>
+                  <dgm:constr type="w" for="ch" forName="highLeft1" refType="w" fact="0.388"/>
+                  <dgm:constr type="h" for="ch" forName="highLeft1" refType="h" fact="0.288"/>
+                  <dgm:constr type="l" for="ch" forName="highRight1" refType="w" fact="0.576"/>
+                  <dgm:constr type="t" for="ch" forName="highRight1" refType="h" fact="0.52"/>
+                  <dgm:constr type="w" for="ch" forName="highRight1" refType="w" fact="0.388"/>
+                  <dgm:constr type="h" for="ch" forName="highRight1" refType="h" fact="0.288"/>
+                  <dgm:constr type="l" for="ch" forName="highRight2" refType="w" fact="0.596"/>
+                  <dgm:constr type="t" for="ch" forName="highRight2" refType="h" fact="0.248"/>
+                  <dgm:constr type="w" for="ch" forName="highRight2" refType="w" fact="0.388"/>
+                  <dgm:constr type="h" for="ch" forName="highRight2" refType="h" fact="0.288"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="leftPan" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="rightPan" refType="primFontSz" refFor="ch" refForName="leftPan" op="equ"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="highRight2" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="highRight1" refType="primFontSz" refFor="ch" refForName="highRight2" op="equ"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="highLeft1" refType="primFontSz" refFor="ch" refForName="highRight2" op="equ"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="tally1Of2Other">
+                <dgm:choose name="tally1Of1">
+                  <dgm:if name="tally1Left1" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="1">
+                    <dgm:choose name="tally1Both1">
+                      <dgm:if name="tally1Even1" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="l" for="ch" forName="air"/>
+                          <dgm:constr type="t" for="ch" forName="air"/>
+                          <dgm:constr type="w" for="ch" forName="air" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="air" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="leftPan" refType="w" fact="0.06"/>
+                          <dgm:constr type="t" for="ch" forName="leftPan"/>
+                          <dgm:constr type="w" for="ch" forName="leftPan" refType="w" fact="0.36"/>
+                          <dgm:constr type="h" for="ch" forName="leftPan" refType="h" fact="0.2"/>
+                          <dgm:constr type="l" for="ch" forName="rightPan" refType="w" fact="0.58"/>
+                          <dgm:constr type="t" for="ch" forName="rightPan"/>
+                          <dgm:constr type="w" for="ch" forName="rightPan" refType="w" fact="0.36"/>
+                          <dgm:constr type="h" for="ch" forName="rightPan" refType="h" fact="0.2"/>
+                          <dgm:constr type="l" for="ch" forName="pivot" refType="w" fact="0.425"/>
+                          <dgm:constr type="t" for="ch" forName="pivot" refType="h" fact="0.85"/>
+                          <dgm:constr type="w" for="ch" forName="pivot" refType="w" fact="0.15"/>
+                          <dgm:constr type="h" for="ch" forName="pivot" refType="h" fact="0.15"/>
+                          <dgm:constr type="l" for="ch" forName="singleBar" refType="w" fact="0.05"/>
+                          <dgm:constr type="t" for="ch" forName="singleBar" refType="h" fact="0.7872"/>
+                          <dgm:constr type="w" for="ch" forName="singleBar" refType="w" fact="0.9"/>
+                          <dgm:constr type="h" for="ch" forName="singleBar" refType="h" fact="0.0608"/>
+                          <dgm:constr type="l" for="ch" forName="singleLeft1" refType="w" fact="0.06"/>
+                          <dgm:constr type="t" for="ch" forName="singleLeft1" refType="h" fact="0.244"/>
+                          <dgm:constr type="w" for="ch" forName="singleLeft1" refType="w" fact="0.36"/>
+                          <dgm:constr type="h" for="ch" forName="singleLeft1" refType="h" fact="0.536"/>
+                          <dgm:constr type="l" for="ch" forName="singleRight1" refType="w" fact="0.58"/>
+                          <dgm:constr type="t" for="ch" forName="singleRight1" refType="h" fact="0.244"/>
+                          <dgm:constr type="w" for="ch" forName="singleRight1" refType="w" fact="0.36"/>
+                          <dgm:constr type="h" for="ch" forName="singleRight1" refType="h" fact="0.536"/>
+                          <dgm:constr type="primFontSz" for="ch" forName="leftPan" op="equ" val="65"/>
+                          <dgm:constr type="primFontSz" for="ch" forName="rightPan" refType="primFontSz" refFor="ch" refForName="leftPan" op="equ"/>
+                          <dgm:constr type="primFontSz" for="ch" forName="singleLeft1" op="equ" val="65"/>
+                          <dgm:constr type="primFontSz" for="ch" forName="singleRight1" refType="primFontSz" refFor="ch" refForName="singleLeft1" op="equ"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="tally1Both1Other">
+                        <dgm:constrLst>
+                          <dgm:constr type="l" for="ch" forName="air"/>
+                          <dgm:constr type="t" for="ch" forName="air"/>
+                          <dgm:constr type="w" for="ch" forName="air" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="air" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="leftPan" refType="w" fact="0.06"/>
+                          <dgm:constr type="t" for="ch" forName="leftPan"/>
+                          <dgm:constr type="w" for="ch" forName="leftPan" refType="w" fact="0.36"/>
+                          <dgm:constr type="h" for="ch" forName="leftPan" refType="h" fact="0.2"/>
+                          <dgm:constr type="l" for="ch" forName="rightPan" refType="w" fact="0.58"/>
+                          <dgm:constr type="t" for="ch" forName="rightPan"/>
+                          <dgm:constr type="w" for="ch" forName="rightPan" refType="w" fact="0.36"/>
+                          <dgm:constr type="h" for="ch" forName="rightPan" refType="h" fact="0.2"/>
+                          <dgm:constr type="l" for="ch" forName="pivot" refType="w" fact="0.425"/>
+                          <dgm:constr type="t" for="ch" forName="pivot" refType="h" fact="0.85"/>
+                          <dgm:constr type="w" for="ch" forName="pivot" refType="w" fact="0.15"/>
+                          <dgm:constr type="h" for="ch" forName="pivot" refType="h" fact="0.15"/>
+                          <dgm:constr type="l" for="ch" forName="lowBar" refType="w" fact="0.048763"/>
+                          <dgm:constr type="t" for="ch" forName="lowBar" refType="h" fact="0.7544"/>
+                          <dgm:constr type="w" for="ch" forName="lowBar" refType="w" fact="0.902473"/>
+                          <dgm:constr type="h" for="ch" forName="lowBar" refType="h" fact="0.1256"/>
+                          <dgm:constr type="l" for="ch" forName="lowLeft1" refType="w" fact="0.02"/>
+                          <dgm:constr type="t" for="ch" forName="lowLeft1" refType="h" fact="0.248"/>
+                          <dgm:constr type="w" for="ch" forName="lowLeft1" refType="w" fact="0.4"/>
+                          <dgm:constr type="h" for="ch" forName="lowLeft1" refType="h" fact="0.56"/>
+                          <dgm:constr type="primFontSz" for="ch" forName="leftPan" op="equ" val="65"/>
+                          <dgm:constr type="primFontSz" for="ch" forName="rightPan" refType="primFontSz" refFor="ch" refForName="leftPan" op="equ"/>
+                          <dgm:constr type="primFontSz" for="ch" forName="lowLeft1" op="equ" val="65"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="tally1Right1" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="air"/>
+                      <dgm:constr type="t" for="ch" forName="air"/>
+                      <dgm:constr type="w" for="ch" forName="air" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="air" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="leftPan" refType="w" fact="0.06"/>
+                      <dgm:constr type="t" for="ch" forName="leftPan"/>
+                      <dgm:constr type="w" for="ch" forName="leftPan" refType="w" fact="0.36"/>
+                      <dgm:constr type="h" for="ch" forName="leftPan" refType="h" fact="0.2"/>
+                      <dgm:constr type="l" for="ch" forName="rightPan" refType="w" fact="0.58"/>
+                      <dgm:constr type="t" for="ch" forName="rightPan"/>
+                      <dgm:constr type="w" for="ch" forName="rightPan" refType="w" fact="0.36"/>
+                      <dgm:constr type="h" for="ch" forName="rightPan" refType="h" fact="0.2"/>
+                      <dgm:constr type="l" for="ch" forName="pivot" refType="w" fact="0.425"/>
+                      <dgm:constr type="t" for="ch" forName="pivot" refType="h" fact="0.85"/>
+                      <dgm:constr type="w" for="ch" forName="pivot" refType="w" fact="0.15"/>
+                      <dgm:constr type="h" for="ch" forName="pivot" refType="h" fact="0.15"/>
+                      <dgm:constr type="l" for="ch" forName="highBar" refType="w" fact="0.048763"/>
+                      <dgm:constr type="t" for="ch" forName="highBar" refType="h" fact="0.7544"/>
+                      <dgm:constr type="w" for="ch" forName="highBar" refType="w" fact="0.902473"/>
+                      <dgm:constr type="h" for="ch" forName="highBar" refType="h" fact="0.1256"/>
+                      <dgm:constr type="l" for="ch" forName="highRight1" refType="w" fact="0.58"/>
+                      <dgm:constr type="t" for="ch" forName="highRight1" refType="h" fact="0.248"/>
+                      <dgm:constr type="w" for="ch" forName="highRight1" refType="w" fact="0.4"/>
+                      <dgm:constr type="h" for="ch" forName="highRight1" refType="h" fact="0.56"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="leftPan" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="rightPan" refType="primFontSz" refFor="ch" refForName="leftPan" op="equ"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="highRight1" op="equ" val="65"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="tally1Of1Other">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="air"/>
+                      <dgm:constr type="t" for="ch" forName="air"/>
+                      <dgm:constr type="w" for="ch" forName="air" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="air" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="leftPan" refType="w" fact="0.06"/>
+                      <dgm:constr type="t" for="ch" forName="leftPan"/>
+                      <dgm:constr type="w" for="ch" forName="leftPan" refType="w" fact="0.36"/>
+                      <dgm:constr type="h" for="ch" forName="leftPan" refType="h" fact="0.2"/>
+                      <dgm:constr type="l" for="ch" forName="rightPan" refType="w" fact="0.58"/>
+                      <dgm:constr type="t" for="ch" forName="rightPan"/>
+                      <dgm:constr type="w" for="ch" forName="rightPan" refType="w" fact="0.36"/>
+                      <dgm:constr type="h" for="ch" forName="rightPan" refType="h" fact="0.2"/>
+                      <dgm:constr type="l" for="ch" forName="pivot" refType="w" fact="0.425"/>
+                      <dgm:constr type="t" for="ch" forName="pivot" refType="h" fact="0.85"/>
+                      <dgm:constr type="w" for="ch" forName="pivot" refType="w" fact="0.15"/>
+                      <dgm:constr type="h" for="ch" forName="pivot" refType="h" fact="0.15"/>
+                      <dgm:constr type="l" for="ch" forName="emptyBar" refType="w" fact="0.05"/>
+                      <dgm:constr type="t" for="ch" forName="emptyBar" refType="h" fact="0.7872"/>
+                      <dgm:constr type="w" for="ch" forName="emptyBar" refType="w" fact="0.9"/>
+                      <dgm:constr type="h" for="ch" forName="emptyBar" refType="h" fact="0.0608"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="leftPan" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="rightPan" refType="primFontSz" refFor="ch" refForName="leftPan" op="equ"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:choose name="filled">
+      <dgm:if name="filledYes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+        <dgm:layoutNode name="air">
+          <dgm:alg type="sp"/>
+          <dgm:shape>
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="leftPan" styleLbl="alignAccFollowNode1">
+          <dgm:varLst>
+            <dgm:chMax val="4"/>
+            <dgm:chPref val="4"/>
+          </dgm:varLst>
+          <dgm:alg type="tx"/>
+          <dgm:shape type="roundRect">
+            <dgm:adjLst>
+              <dgm:adj idx="1" val="0.1"/>
+            </dgm:adjLst>
+          </dgm:shape>
+          <dgm:presOf axis="ch" ptType="node" st="1" cnt="1"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="rightPan" styleLbl="alignAccFollowNode1">
+          <dgm:varLst>
+            <dgm:chMax val="4"/>
+            <dgm:chPref val="4"/>
+          </dgm:varLst>
+          <dgm:alg type="tx"/>
+          <dgm:shape type="roundRect">
+            <dgm:adjLst>
+              <dgm:adj idx="1" val="0.1"/>
+            </dgm:adjLst>
+          </dgm:shape>
+          <dgm:presOf axis="ch" ptType="node" st="2" cnt="1"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="pivot" styleLbl="alignAccFollowNode1">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="triangle">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:choose name="tally2Of4">
+          <dgm:if name="tally2Left4" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="4">
+            <dgm:choose name="tally2Both4">
+              <dgm:if name="tally2Even4" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="4">
+                <dgm:forEach name="loadE" axis="self">
+                  <dgm:layoutNode name="evenBar" styleLbl="alignAccFollowNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="rect">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                  <dgm:choose name="evenRight1Any">
+                    <dgm:if name="evenRight1Yes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="1">
+                      <dgm:layoutNode name="evenRight1" styleLbl="node1">
+                        <dgm:varLst>
+                          <dgm:chMax val="0"/>
+                          <dgm:chPref val="0"/>
+                          <dgm:bulletEnabled val="1"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="2 1 1" cnt="1 1 0"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                  </dgm:choose>
+                  <dgm:choose name="evenRight2Any">
+                    <dgm:if name="evenRight2Yes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="2">
+                      <dgm:layoutNode name="evenRight2" styleLbl="node1">
+                        <dgm:varLst>
+                          <dgm:chMax val="0"/>
+                          <dgm:chPref val="0"/>
+                          <dgm:bulletEnabled val="1"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="2 2 1" cnt="1 1 0"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                  </dgm:choose>
+                  <dgm:choose name="evenRight3Any">
+                    <dgm:if name="evenRight3Yes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="3">
+                      <dgm:layoutNode name="evenRight3" styleLbl="node1">
+                        <dgm:varLst>
+                          <dgm:chMax val="0"/>
+                          <dgm:chPref val="0"/>
+                          <dgm:bulletEnabled val="1"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="2 3 1" cnt="1 1 0"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                  </dgm:choose>
+                  <dgm:choose name="evenRight4Any">
+                    <dgm:if name="evenRight4Yes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="4">
+                      <dgm:layoutNode name="evenRight4" styleLbl="node1">
+                        <dgm:varLst>
+                          <dgm:chMax val="0"/>
+                          <dgm:chPref val="0"/>
+                          <dgm:bulletEnabled val="1"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="2 4 1" cnt="1 1 0"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                  </dgm:choose>
+                  <dgm:choose name="evenLeft1Any">
+                    <dgm:if name="evenLeft1Yes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="1">
+                      <dgm:layoutNode name="evenLeft1" styleLbl="node1">
+                        <dgm:varLst>
+                          <dgm:chMax val="0"/>
+                          <dgm:chPref val="0"/>
+                          <dgm:bulletEnabled val="1"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="1 1 1" cnt="1 1 0"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                  </dgm:choose>
+                  <dgm:choose name="evenLeft2Any">
+                    <dgm:if name="evenLeft2Yes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="2">
+                      <dgm:layoutNode name="evenLeft2" styleLbl="node1">
+                        <dgm:varLst>
+                          <dgm:chMax val="0"/>
+                          <dgm:chPref val="0"/>
+                          <dgm:bulletEnabled val="1"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="1 2 1" cnt="1 1 0"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                  </dgm:choose>
+                  <dgm:choose name="evenLeft3Any">
+                    <dgm:if name="evenLeft3Yes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="3">
+                      <dgm:layoutNode name="evenLeft3" styleLbl="node1">
+                        <dgm:varLst>
+                          <dgm:chMax val="0"/>
+                          <dgm:chPref val="0"/>
+                          <dgm:bulletEnabled val="1"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="1 3 1" cnt="1 1 0"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                  </dgm:choose>
+                  <dgm:choose name="evenLeft4Any">
+                    <dgm:if name="evenLeft4Yes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="4">
+                      <dgm:layoutNode name="evenLeft4" styleLbl="node1">
+                        <dgm:varLst>
+                          <dgm:chMax val="0"/>
+                          <dgm:chPref val="0"/>
+                          <dgm:bulletEnabled val="1"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="1 4 1" cnt="1 1 0"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                  </dgm:choose>
+                </dgm:forEach>
+              </dgm:if>
+              <dgm:else name="tally2Both4Other">
+                <dgm:forEach name="loadL" axis="self">
+                  <dgm:layoutNode name="lowBar" styleLbl="alignAccFollowNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="rect" rot="-4">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                  <dgm:choose name="lowLeft1Any">
+                    <dgm:if name="lowLeft1Yes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="1">
+                      <dgm:layoutNode name="lowLeft1" styleLbl="node1">
+                        <dgm:varLst>
+                          <dgm:chMax val="0"/>
+                          <dgm:chPref val="0"/>
+                          <dgm:bulletEnabled val="1"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect" rot="-4">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="1 1 1" cnt="1 1 0"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                  </dgm:choose>
+                  <dgm:choose name="lowLeft2Any">
+                    <dgm:if name="lowLeft2Yes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="2">
+                      <dgm:layoutNode name="lowLeft2" styleLbl="node1">
+                        <dgm:varLst>
+                          <dgm:chMax val="0"/>
+                          <dgm:chPref val="0"/>
+                          <dgm:bulletEnabled val="1"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect" rot="-4">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="1 2 1" cnt="1 1 0"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                  </dgm:choose>
+                  <dgm:choose name="lowLeft3Any">
+                    <dgm:if name="lowLeft3Yes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="3">
+                      <dgm:layoutNode name="lowLeft3" styleLbl="node1">
+                        <dgm:varLst>
+                          <dgm:chMax val="0"/>
+                          <dgm:chPref val="0"/>
+                          <dgm:bulletEnabled val="1"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect" rot="-4">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="1 3 1" cnt="1 1 0"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                  </dgm:choose>
+                  <dgm:choose name="lowLeft4Any">
+                    <dgm:if name="lowLeft4Yes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="4">
+                      <dgm:layoutNode name="lowLeft4" styleLbl="node1">
+                        <dgm:varLst>
+                          <dgm:chMax val="0"/>
+                          <dgm:chPref val="0"/>
+                          <dgm:bulletEnabled val="1"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect" rot="-4">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="1 4 1" cnt="1 1 0"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                  </dgm:choose>
+                  <dgm:choose name="lowRight1Any">
+                    <dgm:if name="lowRight1Yes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="1">
+                      <dgm:layoutNode name="lowRight1" styleLbl="node1">
+                        <dgm:varLst>
+                          <dgm:chMax val="0"/>
+                          <dgm:chPref val="0"/>
+                          <dgm:bulletEnabled val="1"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect" rot="-4">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="2 1 1" cnt="1 1 0"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                  </dgm:choose>
+                  <dgm:choose name="lowRight2Any">
+                    <dgm:if name="lowRight2Yes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="2">
+                      <dgm:layoutNode name="lowRight2" styleLbl="node1">
+                        <dgm:varLst>
+                          <dgm:chMax val="0"/>
+                          <dgm:chPref val="0"/>
+                          <dgm:bulletEnabled val="1"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect" rot="-4">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="2 2 1" cnt="1 1 0"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                  </dgm:choose>
+                  <dgm:choose name="lowRight3Any">
+                    <dgm:if name="lowRight3Yes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="3">
+                      <dgm:layoutNode name="lowRight3" styleLbl="node1">
+                        <dgm:varLst>
+                          <dgm:chMax val="0"/>
+                          <dgm:chPref val="0"/>
+                          <dgm:bulletEnabled val="1"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect" rot="-4">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="2 3 1" cnt="1 1 0"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                  </dgm:choose>
+                  <dgm:choose name="lowRight4Any">
+                    <dgm:if name="lowRight4Yes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="4">
+                      <dgm:layoutNode name="lowRight4" styleLbl="node1">
+                        <dgm:varLst>
+                          <dgm:chMax val="0"/>
+                          <dgm:chPref val="0"/>
+                          <dgm:bulletEnabled val="1"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect" rot="-4">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="2 4 1" cnt="1 1 0"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                  </dgm:choose>
+                </dgm:forEach>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:if name="tally2Right4" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="4">
+            <dgm:forEach name="loadR" axis="self">
+              <dgm:layoutNode name="highBar" styleLbl="alignAccFollowNode1">
+                <dgm:alg type="sp"/>
+                <dgm:shape type="rect" rot="4">
+                  <dgm:adjLst/>
+                </dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+              <dgm:choose name="highRight1Any">
+                <dgm:if name="highRight1Yes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="1">
+                  <dgm:layoutNode name="highRight1" styleLbl="node1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="roundRect" rot="4">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="2 1 1" cnt="1 1 0"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:if>
+              </dgm:choose>
+              <dgm:choose name="highRight2Any">
+                <dgm:if name="highRight2Yes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="2">
+                  <dgm:layoutNode name="highRight2" styleLbl="node1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="roundRect" rot="4">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="2 2 1" cnt="1 1 0"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:if>
+              </dgm:choose>
+              <dgm:choose name="highRight3Any">
+                <dgm:if name="highRight3Yes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="3">
+                  <dgm:layoutNode name="highRight3" styleLbl="node1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="roundRect" rot="4">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="2 3 1" cnt="1 1 0"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:if>
+              </dgm:choose>
+              <dgm:choose name="highRight4Any">
+                <dgm:if name="highRight4Yes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="4">
+                  <dgm:layoutNode name="highRight4" styleLbl="node1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="roundRect" rot="4">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="2 4 1" cnt="1 1 0"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:if>
+              </dgm:choose>
+              <dgm:choose name="highLeft1Any">
+                <dgm:if name="highLeft1Yes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="1">
+                  <dgm:layoutNode name="highLeft1" styleLbl="node1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="roundRect" rot="4">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="1 1 1" cnt="1 1 0"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:if>
+              </dgm:choose>
+              <dgm:choose name="highLeft2Any">
+                <dgm:if name="highLeft2Yes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="2">
+                  <dgm:layoutNode name="highLeft2" styleLbl="node1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="roundRect" rot="4">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="1 2 1" cnt="1 1 0"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:if>
+              </dgm:choose>
+              <dgm:choose name="highLeft3Any">
+                <dgm:if name="highLeft3Yes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="3">
+                  <dgm:layoutNode name="highLeft3" styleLbl="node1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="roundRect" rot="4">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="1 3 1" cnt="1 1 0"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:if>
+              </dgm:choose>
+              <dgm:choose name="highLeft4Any">
+                <dgm:if name="highLeft4Yes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="4">
+                  <dgm:layoutNode name="highLeft4" styleLbl="node1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="roundRect" rot="4">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="1 4 1" cnt="1 1 0"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:if>
+              </dgm:choose>
+            </dgm:forEach>
+          </dgm:if>
+          <dgm:else name="tally2Of4Other">
+            <dgm:choose name="tally2Of3">
+              <dgm:if name="tally2Left3" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="3">
+                <dgm:choose name="tally2Both3">
+                  <dgm:if name="tally2Even3" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="3">
+                    <dgm:forEach name="againE3" ref="loadE"/>
+                  </dgm:if>
+                  <dgm:else name="tally2Both3Other">
+                    <dgm:forEach name="againL3" ref="loadL"/>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:if name="tally2Right3" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="3">
+                <dgm:forEach name="againR3" ref="loadR"/>
+              </dgm:if>
+              <dgm:else name="tally2Of3Other">
+                <dgm:choose name="tally2Of2">
+                  <dgm:if name="tally2Left2" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="2">
+                    <dgm:choose name="tally2Both2">
+                      <dgm:if name="tally2Even2" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="2">
+                        <dgm:forEach name="againE2" ref="loadE"/>
+                      </dgm:if>
+                      <dgm:else name="tally2Both2Other">
+                        <dgm:forEach name="againL2" ref="loadL"/>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="tally2Right2" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="2">
+                    <dgm:forEach name="againR2" ref="loadR"/>
+                  </dgm:if>
+                  <dgm:else name="tally2Of2Other">
+                    <dgm:choose name="tally2Of1">
+                      <dgm:if name="tally2Left1" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="1">
+                        <dgm:choose name="tally2Both1">
+                          <dgm:if name="tally2Even1" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="1">
+                            <dgm:forEach name="loadO" axis="self">
+                              <dgm:layoutNode name="singleBar" styleLbl="alignAccFollowNode1">
+                                <dgm:alg type="sp"/>
+                                <dgm:shape type="rect">
+                                  <dgm:adjLst/>
+                                </dgm:shape>
+                                <dgm:presOf/>
+                                <dgm:constrLst/>
+                                <dgm:ruleLst/>
+                              </dgm:layoutNode>
+                              <dgm:choose name="singleLeft1Any">
+                                <dgm:if name="singleLeft1Yes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="1">
+                                  <dgm:layoutNode name="singleLeft1" styleLbl="node1">
+                                    <dgm:varLst>
+                                      <dgm:chMax val="0"/>
+                                      <dgm:chPref val="0"/>
+                                      <dgm:bulletEnabled val="1"/>
+                                    </dgm:varLst>
+                                    <dgm:alg type="tx"/>
+                                    <dgm:shape type="roundRect">
+                                      <dgm:adjLst/>
+                                    </dgm:shape>
+                                    <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="1 1 1" cnt="1 1 0"/>
+                                    <dgm:constrLst>
+                                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                                    </dgm:constrLst>
+                                    <dgm:ruleLst>
+                                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                                    </dgm:ruleLst>
+                                  </dgm:layoutNode>
+                                </dgm:if>
+                              </dgm:choose>
+                              <dgm:choose name="singleRight1Any">
+                                <dgm:if name="singleRight1Yes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="1">
+                                  <dgm:layoutNode name="singleRight1" styleLbl="node1">
+                                    <dgm:varLst>
+                                      <dgm:chMax val="0"/>
+                                      <dgm:chPref val="0"/>
+                                      <dgm:bulletEnabled val="1"/>
+                                    </dgm:varLst>
+                                    <dgm:alg type="tx"/>
+                                    <dgm:shape type="roundRect">
+                                      <dgm:adjLst/>
+                                    </dgm:shape>
+                                    <dgm:presOf axis="ch ch desOrSelf" ptType="node node node" st="2 1 1" cnt="1 1 0"/>
+                                    <dgm:constrLst>
+                                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                                    </dgm:constrLst>
+                                    <dgm:ruleLst>
+                                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                                    </dgm:ruleLst>
+                                  </dgm:layoutNode>
+                                </dgm:if>
+                              </dgm:choose>
+                            </dgm:forEach>
+                          </dgm:if>
+                          <dgm:else name="tally2Both1Other">
+                            <dgm:forEach name="againL1" ref="loadL"/>
+                          </dgm:else>
+                        </dgm:choose>
+                      </dgm:if>
+                      <dgm:if name="tally2Right1" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="1">
+                        <dgm:forEach name="againR1" ref="loadR"/>
+                      </dgm:if>
+                      <dgm:else name="tally2Of1Other">
+                        <dgm:layoutNode name="emptyBar" styleLbl="alignAccFollowNode1">
+                          <dgm:alg type="sp"/>
+                          <dgm:shape type="rect">
+                            <dgm:adjLst/>
+                          </dgm:shape>
+                          <dgm:presOf/>
+                          <dgm:constrLst/>
+                          <dgm:ruleLst/>
+                        </dgm:layoutNode>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+    </dgm:choose>
+  </dgm:layoutNode>
+</dgm:layoutDef>

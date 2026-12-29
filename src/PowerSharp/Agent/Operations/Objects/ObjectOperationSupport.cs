@@ -26,6 +26,7 @@ internal static class ObjectOperationSupport
     internal const string ActiveXNotEditable = "PSA1511";
     internal const string InvalidModel = "PSA1513";
     internal const string WrongKind = "PSA1514";
+    internal const string WrongDiagram = "PSA1515";
     internal const string NoPreview = "PSA1516";
 
     internal static string Number(long value)

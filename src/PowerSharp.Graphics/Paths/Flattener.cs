@@ -232,6 +232,50 @@ public static class Flattener
         }
     }
 
+    /// <summary>Counts the points that a path has when it is flattened in its own space, without flattening it, for callers that bound their work.</summary>
+    /// <param name="path">The path.</param>
+    /// <param name="tolerance">The tolerance; it must be positive and finite.</param>
+    /// <returns>The number of points that <see cref="Flatten(Path, float, IBufferWriter{Vector2}, IBufferWriter{FlatSubpath})"/> writes.</returns>
+    internal static long CountPoints(Path path, float tolerance)
+    {
+        ValidateTolerance(tolerance);
+        ReadOnlySpan<Vector2> points = path.Points;
+        long count = 0;
+        int next = 0;
+        int start = 0;
+        Vector2 current = default;
+        foreach (PathVerb verb in path.Verbs)
+        {
+            switch (verb)
+            {
+                case PathVerb.MoveTo:
+                    start = next;
+                    current = points[next++];
+                    count++;
+                    break;
+                case PathVerb.LineTo:
+                    current = points[next++];
+                    count++;
+                    break;
+                case PathVerb.QuadTo:
+                    count += QuadraticCount(current, points[next], points[next + 1], tolerance);
+                    next += 2;
+                    current = points[next - 1];
+                    break;
+                case PathVerb.CubicTo:
+                    count += CubicCount(current, points[next], points[next + 1], points[next + 2], tolerance);
+                    next += 3;
+                    current = points[next - 1];
+                    break;
+                default:
+                    current = points[start];
+                    break;
+            }
+        }
+
+        return count;
+    }
+
     private static void ValidateTolerance(float tolerance)
     {
         if (!(tolerance > 0f) || !float.IsFinite(tolerance))

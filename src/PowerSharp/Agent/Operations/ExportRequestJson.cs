@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -75,12 +76,6 @@ internal static class ExportRequestJson
         }
 
         return json.ValueKind == JsonValueKind.Null;
-    }
-
-    /// <summary>Gets the camel-case names of an enumeration.</summary>
-    public static IReadOnlyList<string> NamesOf(Type type)
-    {
-        return [.. Enum.GetNames(type).Select(JsonNamingPolicy.CamelCase.ConvertName)];
     }
 
     private static OpError? FindUnknown(JsonElement json, JsonTypeInfo contract, string prefix)
@@ -150,9 +145,9 @@ internal static class ExportRequestJson
             return Error(PsaCodes.SchemaViolation, pointer, missing.Length == 0 ? "The object is not valid." : "A member is missing: " + string.Join(", ", missing) + ".", missing);
         }
 
-        if (type is { IsEnum: true })
+        if (type is not null && contract.Options.GetTypeInfo(type).Converter is IEnumNameConverter { Names: { } names })
         {
-            return Error(PsaCodes.SchemaViolation, pointer, "The value is not one of the names.", NamesOf(type), FoundText(at));
+            return Error(PsaCodes.SchemaViolation, pointer, "The value is not one of the names.", names, FoundText(at));
         }
 
         return type is not null && contract.Options.GetTypeInfo(type).Kind == JsonTypeInfoKind.Object
@@ -186,6 +181,10 @@ internal static class ExportRequestJson
     }
 
     /// <summary>Writes the camel-case names of an enumeration, and refuses numbers and other texts.</summary>
-    internal sealed class Names<T>() : JsonStringEnumConverter<T>(JsonNamingPolicy.CamelCase, allowIntegerValues: false)
+    internal sealed class Names<T>() : EnumNameConverter<T>(JsonNamingPolicy.CamelCase)
+        where T : struct, Enum;
+
+    /// <summary>The same for the members of a contract that is not public.</summary>
+    internal sealed class Texts<T>() : EnumTextConverter<T>(JsonNamingPolicy.CamelCase)
         where T : struct, Enum;
 }

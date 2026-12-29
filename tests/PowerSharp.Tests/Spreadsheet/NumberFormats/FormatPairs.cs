@@ -262,7 +262,7 @@ internal static class FormatPairs
 
     private static string ParseMode(string field, string fileName, int line)
     {
-        return field is "Chart" or "Cell" ? field : throw Error(fileName, line, "mode must be Chart or Cell, not '" + field + "'");
+        return field is "Chart" or "Cell" or "Axis" ? field : throw Error(fileName, line, "mode must be Chart, Cell or Axis, not '" + field + "'");
     }
 
     private static string RequireNotEmpty(string field, string name, string fileName, int line)

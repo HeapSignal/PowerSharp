@@ -232,6 +232,10 @@ def grp(kind, p):
 for kind in 'bar bar-stacked bar-3d line pie pie-3d of-pie doughnut area radar scatter bubble'.split():
     for p in P: add(f'position-{kind}-{p}', space(grp(kind, p)), f'pos-{kind}-{p}')
 
+# the date system, measured with PowerPoint for macOS
+def dated(head): return space(bar([ser(0, cats=False, before=num('cat', 'Sheet1!$A$2:$A$5', (43009, 43010, 43011, 43012), 'yyyy\\-mm\\-dd'))], axes=catax(name='dateAx', tail='<c:auto val="1"/>')+valax()), head=head)
+for i, h in (('absent', ''), ('no-val', '<c:date1904/>'), ('false', '<c:date1904 val="0"/>'), ('true', '<c:date1904 val="1"/>')): add(f'date-system-{i}', dated(h), 'dates')
+
 if __name__ == '__main__':
     out = sys.argv[1]; decks = {}
     for f in F:

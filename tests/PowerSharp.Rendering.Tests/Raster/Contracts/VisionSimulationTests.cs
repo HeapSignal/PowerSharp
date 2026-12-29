@@ -2,7 +2,6 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.Json.Schema;
 using PowerSharp.AgentInterface;
 using PowerSharp.Imaging;
 using PowerSharp.Imaging.Processing;
@@ -126,7 +125,7 @@ public sealed class VisionSimulationTests
     [TestMethod]
     public void TheSchema_ListsTheKinds()
     {
-        JsonNode schema = RasterJsonContext.Default.VisionOptionsContract.GetJsonSchemaAsNode();
+        JsonNode schema = ContractSchemas.Export(RasterJsonContext.Default.VisionOptionsContract);
 
         string[] listed = [.. schema["properties"]!["simulation"]!["enum"]!.AsArray().Where(static value => value is not null).Select(static value => value!.GetValue<string>())];
         CollectionAssert.AreEquivalent(Enum.GetNames<VisionSimulation>().Select(JsonNamingPolicy.CamelCase.ConvertName).ToArray(), listed);

@@ -45,9 +45,9 @@ public sealed partial class VectorShape : Shape
     }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the shape is filled with the background of the slide behind it instead of its
-    /// own fill (<c>p:sp@useBgFill</c>, SR-SHP-003); the default is <see langword="false"/>. How the background fill is
-    /// rendered is chapter 10.
+    /// Gets or sets a value indicating whether the shape is filled with the background of the slide behind it instead of a
+    /// fill that it inherits (<c>p:sp@useBgFill</c>, SR-SHP-003); the default is <see langword="false"/>. A fill of the shape
+    /// itself wins over it. How the background fill is rendered is chapter 10.
     /// </summary>
     public bool FillsLikeBackground
     {

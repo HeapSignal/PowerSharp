@@ -1297,7 +1297,7 @@ Times are single-threaded on the reference Tier 1 x64 CI runner (AVX2) after war
 | TR-IMG-019 | Slides exercising every image effect MUST be compared with PowerPoint reference renders (SSIM ≥ 0.97 per picture region). | P1 | M2 | V |
 | TR-IMG-020 | Benchmarks MUST cover NFR-IMG-001..009 and NFR-IMG-013..014 and run in the nightly performance suite. | P1 | M2 | B |
 | TR-IMG-021 | Encoded outputs MUST be hashed on every Tier 1 RID in CI and compared. | P0 | M2 | U |
-| TR-IMG-022 | Decks with pictures inserted by the API (raster, SVG with generated fallback, linked, placeholder) MUST open in PowerPoint without repair on the Windows reference runner. | P0 | M2 | M |
+| TR-IMG-022 | Decks with pictures inserted by the API (raster, SVG with generated fallback, linked, placeholder) MUST open in PowerPoint without repair (Windows or macOS, FR-TST-170). | P0 | M2 | M |
 | TR-IMG-023 | Every picture operation and lint rule of section 12 MUST have the tests chapter 38 requires (valid apply, each error, dry run, rollback; positive and negative lint fixtures; suggested fixes resolve findings). | P0 | M2 | U |
 | TR-IMG-024 | The [MS-OI29500] deviations relevant to pictures MUST be listed in `docs/conformance/pictures.md` with a fixture each. | P1 | M1 | R |
 | TR-IMG-025 | Raw CCITT tests MUST decode every combination of K (−1, 0, 1, 4), `EncodedByteAlign`, `EndOfLine`, `EndOfBlock`, `BlackIs1` and `Rows` = 0 on fixture streams extracted from team-made PDF and TIFF files, compare with golden bitmaps, and round-trip `Encode` → `Decode`. | P0 | M2 | U |

@@ -1,4 +1,14 @@
 #nullable enable
+PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation
+PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation.ConvertLegacyDiagramOperation() -> void
+PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation.Equals(PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation.To.get -> PowerSharp.AgentInterface.Operations.Objects.LegacyDiagramForm
+PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation.To.init -> void
+PowerSharp.AgentInterface.Operations.Objects.LegacyDiagramForm
+PowerSharp.AgentInterface.Operations.Objects.LegacyDiagramForm.Group = 0 -> PowerSharp.AgentInterface.Operations.Objects.LegacyDiagramForm
+PowerSharp.AgentInterface.Operations.Objects.LegacyDiagramForm.SmartArt = 1 -> PowerSharp.AgentInterface.Operations.Objects.LegacyDiagramForm
 PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.Categories.get -> System.Collections.Generic.IReadOnlyList<string!>!
 PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.Categories.init -> void
 PowerSharp.AgentInterface.Operations.Package.SanitizeDocumentOperation.Mask.get -> string?
@@ -9,6 +19,13 @@ PowerSharp.AgentInterface.Tools.ScanSecurityResult.ErrorCode.get -> string?
 PowerSharp.AgentInterface.Tools.ScanSecurityResult.ErrorMessage.get -> string?
 PowerSharp.AgentInterface.Tools.ScanSecurityResult.JsonPointer.get -> string?
 PowerSharp.AgentInterface.Tools.ScanSecurityResult.Report.get -> string?
+override PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation!
+override PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation.operator !=(PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation? left, PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation.operator ==(PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation? left, PowerSharp.AgentInterface.Operations.Objects.ConvertLegacyDiagramOperation? right) -> bool
 PowerSharp.AgentInterface.Operations.PreviewConversionOperation
 PowerSharp.AgentInterface.Operations.PreviewConversionOperation.Equals(PowerSharp.AgentInterface.Operations.PreviewConversionOperation? other) -> bool
 PowerSharp.AgentInterface.Operations.PreviewConversionOperation.Format.get -> string!
@@ -2013,6 +2030,7 @@ PowerSharp.Spreadsheet.FormattedValue.Overflow.init -> void
 PowerSharp.Spreadsheet.FormattedValue.Text.get -> string!
 PowerSharp.Spreadsheet.FormattedValue.Text.init -> void
 PowerSharp.Spreadsheet.GeneralFormatMode
+PowerSharp.Spreadsheet.GeneralFormatMode.Axis = 2 -> PowerSharp.Spreadsheet.GeneralFormatMode
 PowerSharp.Spreadsheet.GeneralFormatMode.Cell = 1 -> PowerSharp.Spreadsheet.GeneralFormatMode
 PowerSharp.Spreadsheet.GeneralFormatMode.Chart = 0 -> PowerSharp.Spreadsheet.GeneralFormatMode
 PowerSharp.Spreadsheet.NumberFormatCode
@@ -16241,6 +16259,7 @@ PowerSharp.Objects.ActiveXControlList.AddWindowsMediaPlayer(PowerSharp.Primitive
 PowerSharp.Objects.ActiveXControlList.Remove(PowerSharp.Objects.ActiveXControl! control) -> bool
 PowerSharp.Objects.LegacyDiagramShape
 PowerSharp.Objects.LegacyDiagramShape.ConvertToGroup() -> PowerSharp.Shapes.ShapeGroup!
+PowerSharp.Objects.LegacyDiagramShape.ConvertToSmartArt() -> PowerSharp.SmartArt.DiagramShape!
 PowerSharp.Objects.LegacyDiagramShape.DiagramKind.get -> PowerSharp.Objects.LegacyDiagramKind
 PowerSharp.Objects.LegacyDiagramKind
 PowerSharp.Objects.LegacyDiagramKind.Cycle = 2 -> PowerSharp.Objects.LegacyDiagramKind

@@ -11,6 +11,7 @@ using PowerSharp.Formats.Pptx;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Contracts;
 
@@ -338,7 +339,7 @@ internal static class PptxSaveRequestJson
 
     /// <summary>The names of an enumeration in camel case, never its numbers.</summary>
     /// <typeparam name="T">The enumeration.</typeparam>
-    internal sealed class Names<T>() : JsonStringEnumConverter<T>(JsonNamingPolicy.CamelCase, allowIntegerValues: false)
+    internal sealed class Names<T>() : EnumNameConverter<T>(JsonNamingPolicy.CamelCase)
         where T : struct, Enum;
 }
 

@@ -26,7 +26,7 @@ public sealed class DataLabelTextTests
     {
         bool hasAxes = group != "pieChart";
         string content = "<c:" + group + ">" + Series.Replace("{0}", labels, StringComparison.Ordinal) + (hasAxes ? ChartDeck.AxisIds : string.Empty) + "</c:" + group + ">" + (hasAxes ? ChartDeck.Axes : string.Empty);
-        return ChartStyleDeck.Load(string.Empty, content).Series[0];
+        return ChartStyleDeck.Load("<c:date1904 val=\"0\"/>", content).Series[0];
     }
 
     private static string Texts(DataSeries series)

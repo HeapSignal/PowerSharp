@@ -109,7 +109,7 @@ public sealed class ChartRoundTripTests
     [TestCategory(TestCategories.Unit)]
     [DataRow("UnexpectedElement", null, "<c:showDLblsOverMax val=\"1\"/>", true)]
     [DataRow("UnexpectedElement", null, "<c:showDLblsOverMax val=\"0\"/>", false, DisplayName = "Another value than that of an absent element")]
-    [DataRow("UnexpectedElement", null, "<c:date1904 val=\"0\"/>", true)]
+    [DataRow("UnexpectedElement", null, "<c:date1904 val=\"1\"/>", true)]
     [DataRow("UnexpectedElement", null, "<c:gapWidth val=\"150\"/>", false, DisplayName = "Not written always")]
     [DataRow("MissingElement", "<c:showDLblsOverMax val=\"1\"/>", null, false)]
     [DataRow("Text", "2.2000000000000002", "2.2", true)]

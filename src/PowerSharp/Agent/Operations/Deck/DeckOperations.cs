@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Primitives;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Deck;
 
@@ -26,13 +27,13 @@ public enum SlideScaling
 }
 
 /// <summary>Writes <see cref="SlideScaling"/> as its camel-case name.</summary>
-internal sealed class SlideScalingConverter() : JsonStringEnumConverter<SlideScaling>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class SlideScalingConverter() : EnumNameConverter<SlideScaling>(JsonNamingPolicy.CamelCase);
 
 /// <summary>Writes <see cref="SlideSizePreset"/> as the token of a DeckView.</summary>
-internal sealed class SlideSizePresetConverter() : JsonStringEnumConverter<SlideSizePreset>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class SlideSizePresetConverter() : EnumNameConverter<SlideSizePreset>(JsonNamingPolicy.CamelCase);
 
 /// <summary>Writes <see cref="PageOrientation"/> as its camel-case name.</summary>
-internal sealed class SlideOrientationConverter() : JsonStringEnumConverter<PageOrientation>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class SlideOrientationConverter() : EnumNameConverter<PageOrientation>(JsonNamingPolicy.CamelCase);
 
 /// <summary>Sets the slide size (<c>setSlideSize</c>, FR-DOM-402); the same as <see cref="Presentation.SetSlideSize"/>. Exactly one of preset, and width with height, is given.</summary>
 public sealed record SetSlideSizeOperation() : DeckOperation("setSlideSize")

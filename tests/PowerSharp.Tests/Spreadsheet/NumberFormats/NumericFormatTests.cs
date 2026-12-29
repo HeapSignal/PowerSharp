@@ -62,7 +62,8 @@ public sealed class NumericFormatTests
         Assert.AreEqual(16, run["colors.tsv"]);   // the [White]yyyy pair belongs to T16.24.06
         Assert.AreEqual(12, run["text.tsv"]);
         Assert.AreEqual(24, run["rounding.tsv"]);
-        Assert.AreEqual(30, run["general-chart.tsv"]);
+        Assert.AreEqual(86, run["general-chart.tsv"]);
+        Assert.AreEqual(170, run["general-axis.tsv"]);
         Assert.AreEqual(19, run["general-cell.tsv"]);
         Assert.AreEqual(9, run["invalid.tsv"]);
         Assert.AreEqual(4, run["locale.tsv"]);   // the currency tags; the locale names of the date pairs belong to T16.24.06 and T16.24.08
@@ -391,7 +392,7 @@ public sealed class NumericFormatTests
         Assert.AreEqual("-1.5", Format("@", -1.5).Text);
         Assert.AreEqual("x=0.1", Format("\"x=\"@", 0.1).Text);
         Assert.AreEqual("0.333333333", NumberFormatter.Format(1.0 / 3, NumberFormatCode.Parse("@"), new NumberFormatContext(NumberFormatCulture.Invariant, DateSystem.Excel1900, GeneralFormatMode.Cell)).Text);
-        Assert.AreEqual("0.3333333333", Format("@", 1.0 / 3).Text);
+        Assert.AreEqual("0.333333333", Format("@", 1.0 / 3).Text);
     }
 
     [TestMethod]
@@ -749,7 +750,7 @@ public sealed class NumericFormatTests
         var context = new NumberFormatContext(
             NumberFormatCulture.Invariant,
             pair.DateSystem,
-            pair.Mode == "Cell" ? GeneralFormatMode.Cell : GeneralFormatMode.Chart);
+            Enum.Parse<GeneralFormatMode>(pair.Mode));
         return pair.Value.Kind switch
         {
             FormatPairValueKind.Number => NumberFormatter.Format(pair.Value.Number, code, context),

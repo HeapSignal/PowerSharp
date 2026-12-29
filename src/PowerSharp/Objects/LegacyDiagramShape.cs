@@ -43,7 +43,7 @@ public enum LegacyDiagramKind
 
 /// <summary>
 /// A diagram of Office 2003 and earlier: a graphic frame that refers to a VML group (spec 15 section 4.10, FR-MED-150). The frame, the VML shapes and the diagram text part are kept byte for byte
-/// (FR-MED-151); <see cref="ConvertToGroup"/> turns the diagram into shapes.
+/// (FR-MED-151); <see cref="ConvertToGroup"/> turns the diagram into shapes and <see cref="ConvertToSmartArt"/> into a SmartArt diagram.
 /// </summary>
 /// <remarks>Maps to <c>com:legacyDrawing</c> (ECMA-376 Part 1, DrawingML compatibility).</remarks>
 public sealed partial class LegacyDiagramShape : GraphicShape, IDetachedCopy

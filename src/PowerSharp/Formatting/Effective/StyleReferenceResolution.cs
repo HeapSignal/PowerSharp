@@ -4,7 +4,6 @@ using System;
 using System.Globalization;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Colors;
-using PowerSharp.Shapes;
 using PowerSharp.Themes;
 
 namespace PowerSharp.Formatting
@@ -17,19 +16,6 @@ namespace PowerSharp.Formatting
     internal static class StyleReferenceResolution
     {
         private static readonly ColorSpec s_noColor = ColorSpec.FromSrgb(0, 0, 0);
-
-        /// <summary>Gets the style of the shape, else the nearest one in its placeholder chain.</summary>
-        /// <remarks>Part of the mapping of the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1).</remarks>
-        internal static ShapeStyleReference? Find(Shape shape, PlaceholderChainLinks links)
-        {
-            var style = ShapeStyleReference.Of(shape);
-            for (int i = 0; style is null && i < links.Links.Count; i++)
-            {
-                style = ShapeStyleReference.Of(links.Links[i]);
-            }
-
-            return style;
-        }
 
         internal static Fill? Fill(EffectiveTheme theme, StyleMatrixReference reference)
         {

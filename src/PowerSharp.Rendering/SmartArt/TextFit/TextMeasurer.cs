@@ -68,7 +68,7 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
         (width, height) = ShapeTurn.Fit(width, height, rotation);
         RectangleF rectangle = GetRectangle(OutputGeometry.Get(item, adjustments), LayoutUnits.ToLength(width), LayoutUnits.ToLength(height));
         TextMargins margins = GetMargins(item);
-        (float across, float down) = Math.Abs(TextAlgorithm.GetTurn(item, rotation)) == 90 ? (rectangle.Height, rectangle.Width) : (rectangle.Width, rectangle.Height);
+        (float across, float down) = Math.Abs(TextAlgorithm.GetTurn(item, rotation + GetPathTurn(item))) == 90 ? (rectangle.Height, rectangle.Width) : (rectangle.Width, rectangle.Height);
         across -= margins.Left + margins.Right;
         down -= margins.Top + margins.Bottom;
         (float available, float room) = TextAlgorithm.IsVertical(item) ? (down, across) : (across, down);
@@ -81,6 +81,18 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
             item, available, (float)solver.Get(item, ConstraintType.PrimaryFontSize), (float)solver.Get(item, ConstraintType.SecondaryFontSize));
         float excess = needed - room;
         return broken ? double.PositiveInfinity : excess > TolerancePt ? excess : Math.Min(excess, 0);
+    }
+
+    // The box of the text turns with the shape, and a circle may turn the shape or a container of it.
+    private static double GetPathTurn(LayoutItem item)
+    {
+        double turn = 0;
+        for (LayoutItem? part = item; part is not null; part = part.Parent)
+        {
+            turn += part.PathTurn;
+        }
+
+        return turn;
     }
 
     /// <summary>Gets the text rectangle of a geometry in points.</summary>

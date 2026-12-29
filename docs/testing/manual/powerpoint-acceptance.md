@@ -58,10 +58,13 @@ text, animations, transitions, charts, comments and the number of parts of each 
 
 | Decks | Number | Result |
 |---|---|---|
-| Corpus decks with every part written from the model | 120 | All opened without a question; nothing lost but embedded fonts |
+| Corpus decks with every part written from the model | 120 | All opened without a question; nothing lost but embedded fonts. A result for each file: [PowerPointOpenCheck.md](../../../tests/PowerSharp.Conformance/Shapes/PowerPointOpenCheck.md) |
 | ODP and PPT decks of the corpus, saved as PPTX | 17 | All opened without a question; nothing lost |
 | Decks that the library builds, one for each feature (`FeatureDecks`) | 46 of 47 | All opened without a question after the repairs below; nothing lost. The deck with the region map was left out, and the two signed decks were saved as PDF only |
 | Merges | 18 | [merge.md](merge.md) |
+| Bound templates (`BindingFixtureTests`, T40.09.05) | 7 | All opened without a question; nothing lost: slides, text, shapes, the chart with its workbook and the picture |
+| Animated charts and SmartArt that were edited (`GraphicEditInvariantTests`, T20.13.06) | 1 | Opened without a question; the saved copy has the same effects, targets and build entries on all 9 slides |
+| Formatting along the inheritance chain (`corpus/formatting/inheritance`, T10.22.04) | 2 | Both opened without a question; 44 slides |
 | Strict output | 123 | [strict-output.md](strict-output.md) |
 
 Defects that the run found, all repaired before the last calls:
@@ -82,3 +85,39 @@ C2PA manifests: PowerPoint opens a deck with a manifest in the part `/powersharp
 
 Not covered: PowerPoint for Windows with these builds; decks with web links, linked files, passwords, macros or ActiveX controls, which bring up a notice of their own; decks with more than 40 slides; the region map chart; the slide show, sounds, videos and
 objects, which need a person.
+
+### 2026-12-29, PPT files and inserted pictures, PowerPoint for macOS 16.118.1 (build 16.118.26121929) and LibreOffice 26.8.4.1
+
+**PPT (T22.26.03, TR-PPT-003).** With `POWERSHARP_POWERPOINT_DECKS=<folder>` the conformance suites write each PPT file into `<folder>/ppt`. `eng/interop/open-in-libreoffice.sh <folder>/ppt` opens all of them in LibreOffice; a step of the nightly job `libreoffice`
+does the same and has not run yet. The files were made at commit 067452e34.
+
+| Files | Written | Opened by LibreOffice | Given to PowerPoint, all opened without a question |
+|---|---|---|---|
+| Corpus decks, `PptxDowngradeTests` | 174 | 174 | 124 |
+| The same without the round-trip records | 174 | 174 | 124 |
+| The same with the tag of PowerSharp, `LosslessPptRoundTripTests` | 174 | 174 | 124 |
+| PPT files of the corpus, `PptRoundTripTests` | 20 | 20 | 9 |
+| Feature decks, `PptOpenTests` | 47 | 47 | 45 |
+| `ConversionMatrixTests`: PPT, PPS and POT | 117 | 117 | 12 |
+| `CrossFormatRoundTripTests` | 1 | 1 | 1 |
+| `VbaRoundTripTests` | 1 | 1 | 0 |
+| Together | 708 | 708 | 439 |
+
+LibreOffice refused a file that was cut off and one of random bytes, so the check can fail. The other 269 files were not given to PowerPoint: files with web or file links, macros, ActiveX controls, CD sounds or linked media, the region map, more than 40 slides, two
+decks that PowerPoint refuses as PPTX already, and slide shows and templates (`.pps`, `.pot`), which may start a show or a new presentation. Both programs count the same slides in all 439. A run on 2026-12-28 with 137 files of the corpus gave the same answer.
+
+One defect was found, not in opening: PowerPoint opens `sections-shows.ppt` and saves it as PPT and PDF, but writes no file when it is told to save it as PPTX. Of ten decks with one setting each, only the one with print settings does the same. For handouts with 6 slides
+and frames the library writes `08 04 00 00 00` into `PrintOptionsAtom`, and PowerPoint `04 02 00 00 01`. The reader of the library assumes the same wrong layout. Not repaired yet.
+
+Not opened anywhere: the PPT files that the robustness and determinism tests make in memory and never hand out.
+
+**Inserted pictures (T14.25.04, TR-IMG-022).** `PowerPointOpenTests` of PowerSharp.Integration.Tests writes one deck for each way into `<folder>/pictures`.
+
+| Deck | Pictures | PowerPoint |
+|---|---|---|
+| `raster` | PNG three times (stretched, cropped to an ellipse, contained), JPEG, GIF, BMP, TIFF | Opened without a question; saved again with all pictures |
+| `svg` | SVG with a fallback that the library drew | Opened without a question. PowerPoint keeps the SVG image when it saves and leaves the fallback out, as in its own files |
+| `placeholder` | PNG in a picture placeholder and in a content placeholder | Opened without a question; saved again with both pictures |
+| `linked` | PNG with a link to a file that does not exist | Opened without a question (2026-12-29) |
+
+**SmartArt without a drawing (T18.27.06).** The ten decks of `NoServiceSaveTests` (`<folder>/smartart-no-service`) opened again without a question, and each file that PowerPoint saved has a drawing with the changed text and the new child.

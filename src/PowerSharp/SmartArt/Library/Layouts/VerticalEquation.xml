@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout VerticalEquation. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/relationship/VerticalEquation.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/equation2">
+  <dgm:title val="Vertical Equation"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="relationship" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="columnSum">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="columnSumDirection">
+      <dgm:if name="columnSumDirectionNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="lin">
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="columnSumDirectionReversed">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromR"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="columnSumSizes">
+      <dgm:if name="sumOfOne" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="total" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="total" refType="w"/>
+          <dgm:constr type="primFontSz" for="des" forName="total" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="sumOfPair" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="addends" refType="w"/>
+          <dgm:constr type="w" for="ch" forName="total" refType="w" refFor="ch" refForName="addends" fact="1"/>
+          <dgm:constr type="h" for="ch" forName="total" refType="w" refFor="ch" refForName="addends" fact="1"/>
+          <dgm:constr type="w" for="ch" forName="resultArrow" refType="w" refFor="ch" refForName="addends" fact="0.6"/>
+          <dgm:constr type="primFontSz" for="des" forName="addend" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="total" refType="primFontSz" refFor="des" refForName="addend" op="equ"/>
+          <dgm:constr type="primFontSz" for="des" forName="plusSign" op="equ" val="55"/>
+          <dgm:constr type="primFontSz" for="des" forName="plusSign" refType="primFontSz" refFor="des" refForName="addend" op="lte" fact="0.8"/>
+          <dgm:constr type="primFontSz" for="des" forName="resultArrowText" op="equ" val="55"/>
+          <dgm:constr type="primFontSz" for="des" forName="resultArrowText" refType="primFontSz" refFor="des" refForName="addend" op="lte" fact="0.8"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="sumOfMany">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="addends" refType="w"/>
+          <dgm:constr type="w" for="ch" forName="total" refType="w" refFor="ch" refForName="addends" fact="2"/>
+          <dgm:constr type="h" for="ch" forName="total" refType="w" refFor="ch" refForName="addends" fact="2"/>
+          <dgm:constr type="w" for="ch" forName="resultArrow" refType="w" refFor="ch" refForName="addends" fact="0.6"/>
+          <dgm:constr type="primFontSz" for="des" forName="addend" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="des" forName="total" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="des" forName="plusSign" op="equ" val="55"/>
+          <dgm:constr type="primFontSz" for="des" forName="plusSign" refType="primFontSz" refFor="des" refForName="addend" op="lte" fact="0.8"/>
+          <dgm:constr type="primFontSz" for="des" forName="resultArrowText" op="equ" val="55"/>
+          <dgm:constr type="primFontSz" for="des" forName="resultArrowText" refType="primFontSz" refFor="des" refForName="addend" op="lte" fact="0.8"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:choose name="addendsExist">
+      <dgm:if name="addendsBefore" axis="ch" ptType="node" func="cnt" op="gte" val="2">
+        <dgm:layoutNode name="addends">
+          <dgm:alg type="lin">
+            <dgm:param type="linDir" val="fromT"/>
+            <dgm:param type="fallback" val="2D"/>
+          </dgm:alg>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst>
+            <dgm:constr type="w" for="ch" forName="addend" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="addend" refType="w"/>
+            <dgm:constr type="w" for="ch" forName="plusSign" refType="w" fact="0.58"/>
+            <dgm:constr type="h" for="ch" forName="plusSign" refType="w" fact="0.58"/>
+            <dgm:constr type="h" for="ch" forName="abovePlus" refType="w" fact="0.0812"/>
+            <dgm:constr type="h" for="ch" forName="belowPlus" refType="w" fact="0.0812"/>
+          </dgm:constrLst>
+          <dgm:ruleLst/>
+          <dgm:forEach name="eachAddend" axis="ch" ptType="node">
+            <dgm:choose name="addendOrTotal">
+              <dgm:if name="isAddend" axis="followSib" ptType="node" func="cnt" op="gte" val="1">
+                <dgm:layoutNode name="addend" styleLbl="node1">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx">
+                    <dgm:param type="txAnchorVertCh" val="mid"/>
+                  </dgm:alg>
+                  <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="desOrSelf" ptType="node"/>
+                  <dgm:constrLst>
+                    <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+                    <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+                    <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+                    <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                  </dgm:constrLst>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+                <dgm:choose name="signFollows">
+                  <dgm:if name="plusFollows" axis="followSib" ptType="node" func="cnt" op="gte" val="2">
+                    <dgm:forEach name="eachPlus" axis="followSib" ptType="sibTrans" cnt="1">
+                      <dgm:layoutNode name="abovePlus">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                      <dgm:layoutNode name="plusSign" styleLbl="sibTrans2D1">
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="mathPlus"><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf axis="self"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg"/>
+                          <dgm:constr type="tMarg"/>
+                          <dgm:constr type="rMarg"/>
+                          <dgm:constr type="bMarg"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                      <dgm:layoutNode name="belowPlus">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:forEach>
+                  </dgm:if>
+                  <dgm:else name="noPlusFollows"/>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:else name="isTotal"/>
+            </dgm:choose>
+          </dgm:forEach>
+        </dgm:layoutNode>
+      </dgm:if>
+      <dgm:else name="noAddends"/>
+    </dgm:choose>
+    <dgm:forEach name="lastTerm" axis="ch" ptType="node" st="-1" cnt="1">
+      <dgm:forEach name="arrowOfResult" axis="precedSib" ptType="sibTrans" st="-1" cnt="1">
+        <dgm:layoutNode name="resultArrow" styleLbl="sibTrans2D1">
+          <dgm:alg type="conn">
+            <dgm:param type="begPts" val="auto"/>
+            <dgm:param type="endPts" val="auto"/>
+            <dgm:param type="srcNode" val="addends"/>
+            <dgm:param type="dstNode" val="total"/>
+          </dgm:alg>
+          <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="self"/>
+          <dgm:constrLst>
+            <dgm:constr type="h" refType="w" fact="0.62"/>
+            <dgm:constr type="connDist"/>
+            <dgm:constr type="begPad" refType="connDist" fact="0.25"/>
+            <dgm:constr type="endPad" refType="connDist" fact="0.22"/>
+          </dgm:constrLst>
+          <dgm:ruleLst/>
+          <dgm:layoutNode name="resultArrowText" styleLbl="sibTrans2D1">
+            <dgm:alg type="tx">
+              <dgm:param type="autoTxRot" val="grav"/>
+            </dgm:alg>
+            <dgm:shape type="conn" hideGeom="1"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf axis="self"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg"/>
+              <dgm:constr type="tMarg"/>
+              <dgm:constr type="rMarg"/>
+              <dgm:constr type="bMarg"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:layoutNode>
+      </dgm:forEach>
+      <dgm:layoutNode name="total" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx">
+          <dgm:param type="txAnchorVertCh" val="mid"/>
+        </dgm:alg>
+        <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+          <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+          <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+          <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

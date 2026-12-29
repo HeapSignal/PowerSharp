@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Rendering.Raster.Contracts;
 
@@ -31,25 +32,25 @@ internal sealed class RasterOptionsContract
 
     public RasterPixelFormat? PixelFormat { get; set; }
 
-    public RasterBackground? Background { get; set; }
+    public EnumText<RasterBackground>? Background { get; set; }
 
     public RasterColorContract? BackgroundColor { get; set; }
 
     public bool? Antialias { get; set; }
 
-    public ImageInterpolation? InterpolationOverride { get; set; }
+    public EnumText<ImageInterpolation>? InterpolationOverride { get; set; }
 
-    public BlackWhiteConversion? BlackWhite { get; set; }
+    public EnumText<BlackWhiteConversion>? BlackWhite { get; set; }
 
-    public DitherKind? IndexedDither { get; set; }
+    public EnumText<DitherKind>? IndexedDither { get; set; }
 
-    public VisionSimulation? Simulation { get; set; }
+    public EnumText<VisionSimulation>? Simulation { get; set; }
 
     public int? JpegQuality { get; set; }
 
-    public CompressionLevel? PngCompression { get; set; }
+    public EnumText<CompressionLevel>? PngCompression { get; set; }
 
-    public TiffOutputCompression? TiffCompression { get; set; }
+    public EnumText<TiffOutputCompression>? TiffCompression { get; set; }
 
     public RasterBackendKind? Backend { get; set; }
 

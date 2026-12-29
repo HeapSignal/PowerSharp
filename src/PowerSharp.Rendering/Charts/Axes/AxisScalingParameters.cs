@@ -37,16 +37,13 @@ internal sealed record AxisScalingParameters
     /// <summary>Gets how many label heights of a vertical axis are not available for major intervals of one label height each.</summary>
     internal int ReservedLabelHeights { get; init; } = 2;
 
-    /// <summary>Gets the least distance of two major ticks of a horizontal axis in em.</summary>
-    internal double MinHorizontalSpacingEm { get; init; } = 4.2;
+    /// <summary>Gets the least distance of two major ticks of a horizontal axis in em: that of six digits.</summary>
+    internal double MinHorizontalSpacingEm { get; init; } = 4.17;
 
-    /// <summary>Gets what every digit before the decimal separator adds to the distance that long numbers need on a horizontal axis, in em.</summary>
-    internal double HorizontalSpacingPerDigitEm { get; init; } = 0.7;
+    /// <summary>Gets the distance that a horizontal axis needs for every digit before the decimal separator of its largest value, in em: 1.25 times the width of a digit.</summary>
+    internal double HorizontalSpacingPerDigitEm { get; init; } = 0.695;
 
-    /// <summary>Gets the constant part of the distance that long numbers need on a horizontal axis, in em.</summary>
-    internal double HorizontalSpacingOffsetEm { get; init; } = -0.1;
-
-    /// <summary>Gets the part of the length of a horizontal axis that its labels leave unused, in em.</summary>
+    /// <summary>Gets the part of the length of a horizontal axis that its labels leave unused while the length of its line is not known, in em.</summary>
     internal double HorizontalMarginEm { get; init; } = 1.5;
 
     /// <summary>Gets the widest fraction of a number that counts when labels are tested for collisions, in em: a separator and two digits.</summary>

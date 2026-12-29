@@ -30,7 +30,7 @@
     { "name": "lines", "task": "T10.23.01", "test": "Formatting/FormattingReferenceTests", "pages": 3, "minimumSsim": 0.98, "reference": null },
     { "name": "effects", "task": "T10.23.01", "test": "Formatting/FormattingReferenceTests", "pages": 4, "minimumSsim": 0.95, "reference": "effects-macos" },
     { "name": "effect-combinations", "task": "T10.10.06", "test": "Formatting/EffectCompositionStudy", "pages": 3, "minimumSsim": 0.95, "reference": "effect-combinations-macos" },
-    { "name": "recolor", "task": "T10.12.03", "test": "Formatting/RecolorVisualTests", "pages": 3, "minimumSsim": 0.97, "reference": null },
+    { "name": "recolor", "task": "T10.12.03", "test": "Formatting/RecolorVisualTests", "pages": 3, "minimumSsim": 0.97, "reference": "recolor-macos" },
     { "name": "warps", "task": "T24.26.03", "test": "Scene/FeatureFixtureVisualTests", "pages": 4, "minimumSsim": 0.90, "reference": null },
     { "name": "scene-effects", "task": "T24.26.03", "test": "Scene/FeatureFixtureVisualTests", "pages": 2, "minimumSsim": 0.95, "reference": "scene-effects-macos" },
     { "name": "preset-shadows", "task": "T24.26.03", "test": "Scene/FeatureFixtureVisualTests", "pages": 2, "minimumSsim": 0.95, "reference": "preset-shadows-macos" },

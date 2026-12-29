@@ -49,66 +49,115 @@ internal static class MissingImagePlaceholder
         int height = Math.Max(1, (int)(size.Height * shrink));
         int stride = width * 4;
         RentedBuffer<byte> buffer = budget.Buffers.Rent<byte>(checked(stride * height));
-        double side = Math.Min(width, height) / 4.0;
-        double left = (width - side) / 2;
-        double top = (height - side) / 2;
+        Span<byte> pixels = buffer.Span[..(stride * height)];
+        pixels.Fill(Background);
         for (int y = 0; y < height; y++)
         {
-            Span<byte> row = buffer.Span.Slice(y * stride, stride);
-            for (int x = 0; x < width; x++)
+            bool isBorder = y == 0 || y == height - 1;
+            SetGray(pixels, stride, 0, y, Line);
+            SetGray(pixels, stride, width - 1, y, Line);
+            for (int x = 1; isBorder && x < width - 1; x++)
             {
-                bool border = x == 0 || y == 0 || x == width - 1 || y == height - 1;
-                double coverage = border ? 1 : Coverage(x, y, left, top, side);
-                byte gray = (byte)Math.Round(Background + ((Line - Background) * coverage), MidpointRounding.ToEven);
-                row[x * 4] = gray;
-                row[(x * 4) + 1] = gray;
-                row[(x * 4) + 2] = gray;
-                row[(x * 4) + 3] = 255;
+                SetGray(pixels, stride, x, y, Line);
             }
+        }
+
+        DrawIcon(pixels, stride, width, height);
+        for (int i = 3; i < pixels.Length; i += 4)
+        {
+            pixels[i] = 255;
         }
 
         return new MaterializedImage(buffer, new Size2I(width, height), stride);
     }
 
-    // The share of a pixel that the icon covers, from a grid of samples.
-    private static double Coverage(int x, int y, double left, double top, double side)
+    // The icon in the centre, inside the border: the gray of a pixel is the share of its samples that lie in the icon.
+    private static void DrawIcon(Span<byte> pixels, int stride, int width, int height)
     {
-        if (x + 1 <= left || y + 1 <= top || x >= left + side || y >= top + side)
+        double side = Math.Min(width, height) / 4.0;
+        double left = (width - side) / 2;
+        double top = (height - side) / 2;
+        int firstX = Math.Max(1, (int)Math.Floor(left));
+        int endX = Math.Min(width - 1, (int)Math.Ceiling(left + side));
+        int firstY = Math.Max(1, (int)Math.Floor(top));
+        int endY = Math.Min(height - 1, (int)Math.Ceiling(top + side));
+        if (firstX >= endX)
         {
-            return 0;
+            return;
         }
 
-        int inside = 0;
-        for (int i = 0; i < Samples * Samples; i++)
+        // At most a quarter of the longest side, and a pixel at each end.
+        Span<byte> counts = stackalloc byte[(MaxSide / 4) + 2];
+        Span<double> crossings = stackalloc double[s_icon.Length];
+        counts = counts[..(endX - firstX)];
+        for (int y = firstY; y < endY; y++)
         {
-            double u = (x + (((i % Samples) + 0.5) / Samples) - left) / side;
-            double v = (y + (((i / Samples) + 0.5) / Samples) - top) / side;
-            foreach ((int first, int count) in Pieces)
+            counts.Clear();
+            for (int row = 0; row < Samples; row++)
             {
-                if (Contains(s_icon.AsSpan(first, count), u, v))
+                double v = (y + ((row + 0.5) / Samples) - top) / side;
+                foreach ((int first, int count) in Pieces)
                 {
-                    inside++;
-                    break;
+                    int found = Cross(s_icon.AsSpan(first, count), v, crossings);
+                    if (found > 0)
+                    {
+                        Count(counts, crossings[..found], firstX, left, side);
+                    }
                 }
             }
-        }
 
-        return inside / (double)(Samples * Samples);
+            for (int i = 0; i < counts.Length; i++)
+            {
+                double coverage = counts[i] / (double)(Samples * Samples);
+                SetGray(pixels, stride, firstX + i, y, (byte)Math.Round(Background + ((Line - Background) * coverage), MidpointRounding.ToEven));
+            }
+        }
     }
 
-    private static bool Contains(ReadOnlySpan<Vector2> polygon, double x, double y)
+    // The places where the edges of a piece cross a row of samples, in ascending order.
+    private static int Cross(ReadOnlySpan<Vector2> polygon, double y, Span<double> crossings)
     {
-        bool isInside = false;
+        int count = 0;
         for (int i = 0, j = polygon.Length - 1; i < polygon.Length; j = i++)
         {
             Vector2 a = polygon[i];
             Vector2 b = polygon[j];
-            if (a.Y > y != b.Y > y && x < ((b.X - a.X) * (y - a.Y) / (b.Y - a.Y)) + a.X)
+            if (a.Y > y != b.Y > y)
             {
-                isInside = !isInside;
+                crossings[count++] = ((b.X - a.X) * (y - a.Y) / (b.Y - a.Y)) + a.X;
             }
         }
 
-        return isInside;
+        crossings[..count].Sort();
+        return count;
+    }
+
+    // Counts the samples of a row that lie in a piece: those with an odd number of crossings to their right.
+    private static void Count(Span<byte> counts, ReadOnlySpan<double> crossings, int firstX, double left, double side)
+    {
+        int passed = 0;
+        for (int i = 0; i < counts.Length; i++)
+        {
+            for (int column = 0; column < Samples; column++)
+            {
+                double u = (firstX + i + ((column + 0.5) / Samples) - left) / side;
+                while (passed < crossings.Length && u >= crossings[passed])
+                {
+                    passed++;
+                }
+
+                if (passed == crossings.Length)
+                {
+                    return;
+                }
+
+                counts[i] += (byte)(passed & 1);
+            }
+        }
+    }
+
+    private static void SetGray(Span<byte> pixels, int stride, int x, int y, byte gray)
+    {
+        pixels.Slice((y * stride) + (x * 4), 3).Fill(gray);
     }
 }

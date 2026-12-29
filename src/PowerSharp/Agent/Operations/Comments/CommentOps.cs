@@ -7,6 +7,7 @@ using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Comments;
@@ -36,9 +37,9 @@ public enum CommentState
     Closed,
 }
 
-internal sealed class CommentFormatConverter() : JsonStringEnumConverter<CommentFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class CommentFormatConverter() : EnumNameConverter<CommentFormat>(JsonNamingPolicy.CamelCase);
 
-internal sealed class CommentStateConverter() : JsonStringEnumConverter<CommentState>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class CommentStateConverter() : EnumNameConverter<CommentState>(JsonNamingPolicy.CamelCase);
 
 /// <summary>Who writes a comment: a name with initials, or the ref of a comment whose author writes again. Give one of the two.</summary>
 public sealed record CommentAuthorJson

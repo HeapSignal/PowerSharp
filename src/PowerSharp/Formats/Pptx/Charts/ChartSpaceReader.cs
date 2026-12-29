@@ -22,7 +22,7 @@ internal static class ChartSpaceReader
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(chart);
         content.Chart = chart;
-        chart.Date1904 = ChartDefaults.Date1904;
+        chart.Date1904 = content.AbsentBoolean;
         var style = new ChartStyleBlockReader(content);
         bool hasChart = false;
         chart.IsOffice2007 = !content.AbsentBoolean;

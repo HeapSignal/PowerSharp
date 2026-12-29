@@ -10,6 +10,7 @@ using System.Text.Json.Serialization;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Tables;
 
@@ -96,15 +97,15 @@ public sealed record SetTextBodyFormatOperation() : DeckOperation("setTextBodyFo
     public bool OverrideLocks { get; init; }
 }
 
-internal sealed class TextAnchorConverter() : JsonStringEnumConverter<TextAnchor>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class TextAnchorConverter() : EnumNameConverter<TextAnchor>(JsonNamingPolicy.CamelCase);
 
-internal sealed class TextWrappingConverter() : JsonStringEnumConverter<TextWrapping>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class TextWrappingConverter() : EnumNameConverter<TextWrapping>(JsonNamingPolicy.CamelCase);
 
-internal sealed class VerticalTextKindConverter() : JsonStringEnumConverter<VerticalTextKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class VerticalTextKindConverter() : EnumNameConverter<VerticalTextKind>(JsonNamingPolicy.CamelCase);
 
-internal sealed class TextVerticalOverflowConverter() : JsonStringEnumConverter<TextVerticalOverflow>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class TextVerticalOverflowConverter() : EnumNameConverter<TextVerticalOverflow>(JsonNamingPolicy.CamelCase);
 
-internal sealed class TextHorizontalOverflowConverter() : JsonStringEnumConverter<TextHorizontalOverflow>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class TextHorizontalOverflowConverter() : EnumNameConverter<TextHorizontalOverflow>(JsonNamingPolicy.CamelCase);
 
 // null is a value here: it removes the warp.
 internal sealed class TextWarpJsonConverter : JsonConverter<TextWarpJson>

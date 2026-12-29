@@ -17,13 +17,13 @@ internal enum ChartDrawStep
     PlotArea = 2,
     Gridlines = 3,
 
-    /// <summary>The series, clipped to the inner plot area.</summary>
+    /// <summary>The series with their error bars, clipped to the inner plot area.</summary>
     Series = 4,
 
     /// <summary>Drop lines, high-low lines, up and down bars and series lines, clipped to the inner plot area.</summary>
     SeriesLines = 5,
 
-    /// <summary>Error bars and trendlines, clipped to the inner plot area.</summary>
+    /// <summary>Trendlines, clipped to the inner plot area.</summary>
     Analysis = 6,
 
     /// <summary>Axis lines, tick marks, tick labels and axis titles; also the symbols of points, which the plot area does not clip.</summary>
@@ -39,7 +39,7 @@ internal enum ChartDrawStep
 /// <summary>The order of a chart (T17.01.03).</summary>
 internal static class ChartDrawOrder
 {
-    // Section 6.12 item 5: areas lie under columns, columns under lines.
+    // Section 6.12 item 5: areas lie under columns, columns under lines. PowerPoint for macOS lets the kind decide before the axis (corpus/charts/legend-order); Windows was not measured.
     private static readonly ChartGroupKind[] s_kinds =
     [
         ChartGroupKind.Area, ChartGroupKind.Area3D, ChartGroupKind.Surface, ChartGroupKind.Surface3D, ChartGroupKind.Bar, ChartGroupKind.Bar3D, ChartGroupKind.Stock,

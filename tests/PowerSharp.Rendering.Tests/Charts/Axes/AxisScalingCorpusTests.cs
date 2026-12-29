@@ -4,11 +4,18 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
+using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Charts;
+using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Charts.Axes;
+using PowerSharp.Rendering.Tests.Visual;
+using PowerSharp.Shapes;
+using PowerSharp.Testing;
 using PowerSharp.Tests.Diagnostics;
+using AxisScale = PowerSharp.Rendering.Charts.Axes.AxisScale;
 
 namespace PowerSharp.Rendering.Tests.Charts.Axes;
 
@@ -17,6 +24,7 @@ namespace PowerSharp.Rendering.Tests.Charts.Axes;
 public sealed class AxisScalingCorpusTests
 {
     private const string Table = "tests/PowerSharp.Rendering.Tests/Charts/Axes/axis-scaling-powerpoint.tsv";
+    private const string Cases = "corpus/charts/axis-scaling/cases.json";
 
     public TestContext TestContext { get; set; } = null!;
 
@@ -51,6 +59,73 @@ public sealed class AxisScalingCorpusTests
         misses.ForEach(TestContext.WriteLine);
         Assert.IsGreaterThan(500, all);
         Assert.IsGreaterThanOrEqualTo(0.95, (double)matched / all, string.Join('\n', misses));
+    }
+
+    // Axes of 138 pt with labels of 10 pt: twelve lines of 11.499 pt, the height of the font, fit into them, and twelve of 11.5 pt, which PowerPoint for macOS counts with, do not (README.md there).
+    private static readonly string[] s_hairlines = ["column-0", "column-30", "column-90", "percent-252", "percent-261", "percent-270"];
+
+    // The charts of corpus/charts/axis-scaling, laid out whole and compared with the axes in the PDF files of PowerPoint for macOS (corpus/charts/axis-scaling/README.md).
+    [TestMethod]
+    [Requirement("TR-CHR-020")]
+    [Timeout(120_000, CooperativeCancellation = true)]
+    public void The_scales_of_the_decks_are_those_of_PowerPoint_for_macOS()
+    {
+        using var cases = JsonDocument.Parse(File.ReadAllBytes(RepositoryFiles.Path(Cases)));
+        using var archive = new ZipArchive(new MemoryStream(PowerPointRenders.File("axis-scaling").ReadAllBytes()), ZipArchiveMode.Read);
+        int count = 0;
+        List<string> misses = [];
+        foreach (IGrouping<string, JsonElement> deck in cases.RootElement.GetProperty("cases").EnumerateArray().GroupBy(static item => item.GetProperty("deck").GetString()!))
+        {
+            using var content = new MemoryStream();
+            using (Stream entry = archive.GetEntry(deck.Key + ".pptx")!.Open())
+            {
+                entry.CopyTo(content);
+            }
+
+            using var presentation = Presentation.Load(content.ToArray());
+            foreach (JsonElement item in deck)
+            {
+                ChartLayout layout = presentation.Slides[item.GetProperty("slide").GetInt32() - 1].Shapes.Shapes.OfType<ChartShape>().Single().GetActualLayout();
+                foreach (JsonProperty axis in item.GetProperty("axes").EnumerateObject())
+                {
+                    count++;
+                    AxisRole role = axis.Name == "x" || item.GetProperty("kind").GetString() == "date" ? AxisRole.PrimaryCategory : AxisRole.PrimaryValue;
+                    string expected = Text(Read(axis.Value));
+                    string actual = Text(Read(layout.Axes.Single(own => own.Role == role).Scale));
+                    if (actual != expected)
+                    {
+                        misses.Add($"{item.GetProperty("id").GetString()} {axis.Name}: {actual}, not {expected}");
+                    }
+                }
+            }
+        }
+
+        TestContext.WriteLine($"{count - misses.Count} of {count}\n{string.Join('\n', misses)}");
+        Assert.IsGreaterThanOrEqualTo(300, count);
+        CollectionAssert.AreEquivalent(s_hairlines, misses.ConvertAll(static miss => miss[..miss.IndexOf(' ', StringComparison.Ordinal)]), string.Join('\n', misses));
+    }
+
+    private static (double Minimum, double Maximum, double Unit, bool IsMonths) Read(JsonElement axis)
+    {
+        return (axis.GetProperty("minimum").GetDouble(), axis.GetProperty("maximum").GetDouble(), axis.GetProperty("majorUnit").GetDouble(), axis.TryGetProperty("majorTimeUnit", out JsonElement unit) && unit.GetString() == "months");
+    }
+
+    // The labels of the file do not tell a year from twelve months.
+    private static (double Minimum, double Maximum, double Unit, bool IsMonths) Read(PowerSharp.Rendering.Charts.AxisScale scale)
+    {
+        return (scale.Minimum, scale.Maximum, scale.MajorUnit * (scale.MajorTimeUnit == TimeUnit.Years ? 12 : 1), scale.MajorTimeUnit is TimeUnit.Months or TimeUnit.Years);
+    }
+
+    // 12 significant digits, of the largest number: 1E-16 beside 0.1 is zero.
+    private static string Text((double Minimum, double Maximum, double Unit, bool IsMonths) scale)
+    {
+        double grid = scale.Unit * 1e-9;
+        return string.Create(CultureInfo.InvariantCulture, $"{Round(scale.Minimum)} to {Round(scale.Maximum)} by {Round(scale.Unit)}{(scale.IsMonths ? " months" : string.Empty)}");
+
+        string Round(double value)
+        {
+            return Math.Abs(value) < grid ? "0" : value.ToString("G12", CultureInfo.InvariantCulture);
+        }
     }
 
     private static string ValueScale(string[] cells)

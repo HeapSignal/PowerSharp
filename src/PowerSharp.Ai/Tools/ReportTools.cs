@@ -98,7 +98,7 @@ internal sealed class InspectTool(ToolsetOptions options) : Tool<ScanArguments>(
             ResolveDeck(arguments.Deck),
             deck =>
             {
-                InspectDocumentResult result = InspectDocumentTool.Run(deck.Presentation, arguments.Categories, Reports.NameOf(arguments.Format));
+                InspectDocumentResult result = InspectDocumentTool.Run(deck.Presentation, arguments.Categories, Reports.NameOf(arguments.Format.Value));
                 return Reports.Finish(Options, deck.Handle, result.Report, (result.ErrorCode, result.JsonPointer, result.ErrorMessage), arguments.Format, TrimmableList.OfMany("findings", "refs"));
             },
             cancellationToken).ConfigureAwait(false);
@@ -126,7 +126,7 @@ internal sealed class ScanTool(ToolsetOptions options) : Tool<ScanArguments>(s_d
             ResolveDeck(arguments.Deck),
             deck =>
             {
-                ScanSecurityResult result = ScanSecurityTool.Run(deck.Presentation, arguments.Categories, Reports.NameOf(arguments.Format), cancellationToken);
+                ScanSecurityResult result = ScanSecurityTool.Run(deck.Presentation, arguments.Categories, Reports.NameOf(arguments.Format.Value), cancellationToken);
                 return Reports.Finish(
                     Options, deck.Handle, result.Report, (result.ErrorCode, result.JsonPointer, result.ErrorMessage), arguments.Format, TrimmableList.OfMany("findings", "refs"), TrimmableList.OfMany("gaps", "refs"));
             },
@@ -156,7 +156,7 @@ internal sealed class CheckAccessibilityReportTool(ToolsetOptions options) : Too
             deck =>
             {
                 CheckAccessibilityResult result = CheckAccessibilityTool.Run(
-                    deck.Presentation, arguments.Standard, Reports.NameOf(arguments.Format), deck.Linter.Registry, cancellationToken);
+                    deck.Presentation, arguments.Standard, Reports.NameOf(arguments.Format.Value), deck.Linter.Registry, cancellationToken);
                 return Reports.Finish(Options, deck.Handle, result.Report, (result.ErrorCode, result.JsonPointer, result.ErrorMessage), arguments.Format, TrimmableList.Plain("criteria"));
             },
             cancellationToken).ConfigureAwait(false);

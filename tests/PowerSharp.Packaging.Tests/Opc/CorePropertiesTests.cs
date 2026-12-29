@@ -606,6 +606,18 @@ public sealed class CorePropertiesTests
     }
 
     [TestMethod]
+    public void Read_ADeclarationThatTheFrameworkFailsOn_IsAnXmlError()
+    {
+        // A byte that is not of UTF-8 before the name of another encoding gives an ArgumentOutOfRangeException in the framework.
+        byte[] part = Encoding.Latin1.GetBytes("<?xml version=\"1.0\u0080\" encoding=\"ISO8859-1\"?><cp:coreProperties xmlns:cp=\"" + Cp + "\"/>");
+
+        using OperationScope scope = NewScope(new CollectingDiagnosticsSink());
+        using var input = new MemoryStream(part);
+
+        _ = Assert.ThrowsExactly<XmlException>(() => CorePropertiesCodec.Read(input, scope, s_core));
+    }
+
+    [TestMethod]
     public void Read_InternalEntityDeclaration_IsNotExpanded()
     {
         var sink = new CollectingDiagnosticsSink();

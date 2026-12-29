@@ -341,7 +341,14 @@ internal sealed class GdiPlayer
 
     internal void FlattenBracket()
     {
-        Bracket.Replace(PathBracket.Flatten);
+        // Each record reads the whole path, so a long path and many records are charged too.
+        if (Session.ComputedPointsLeft == 0)
+        {
+            Session.PointLimitReached();
+            return;
+        }
+
+        Bracket.Replace(path => PathBracket.Flatten(Session, path));
     }
 
     /// <summary>Replaces the path by the outline of its stroke with the pen that was selected when the path was begun (measured with GDI).</summary>
@@ -356,8 +363,8 @@ internal sealed class GdiPlayer
         Matrix3x2 toDevice = LogicalToDevice;
         var linear = new Matrix3x2(toDevice.M11, toDevice.M12, toDevice.M21, toDevice.M22, 0, 0);
         Bracket.Replace(path => !isGeometric || isUniform || !Matrix3x2.Invert(linear, out Matrix3x2 inverse)
-            ? MetafilePaths.Outline(path, style, Matrix3x2.Identity)
-            : MetafilePaths.Outline(MetafilePaths.Transform(path, inverse), style, linear));
+            ? MetafilePaths.Outline(Session, path, style, Matrix3x2.Identity)
+            : MetafilePaths.Outline(Session, MetafilePaths.Transform(path, inverse), style, linear));
     }
 
     /// <summary>Combines the clip with the inside of the path of the device context.</summary>

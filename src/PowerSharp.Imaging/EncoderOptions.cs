@@ -11,7 +11,9 @@ namespace PowerSharp.Imaging;
 /// The subtypes live in this assembly, and a caller cannot derive from the base type. Each subtype names the format it encodes, which
 /// is how <see cref="RasterImage.Encode(System.IO.Stream, EncoderOptions, System.Threading.CancellationToken)"/> finds the encoder.
 /// </remarks>
+#pragma warning disable CS0436 // every library compiles the attribute, and this one also sees the internals of PowerSharp.Graphics and PowerSharp.Text
 [ModelHierarchy]
+#pragma warning restore CS0436
 public abstract record EncoderOptions
 {
     internal EncoderOptions()

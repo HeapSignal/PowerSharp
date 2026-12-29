@@ -210,6 +210,11 @@ public static class CorePropertiesCodec
         {
             return true;
         }
+        catch (ArgumentException)
+        {
+            // The framework fails so for some damaged declarations. The real read reports them.
+            return false;
+        }
         finally
         {
             source.Position = start;

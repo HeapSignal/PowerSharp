@@ -541,12 +541,12 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.07.05 — PowerPoint verification of repaired files
 
-- Status: review (PowerPoint for macOS opened the repaired decks; the Windows runner is missing)
+- Status: done
 - Estimate: S
 - Depends on: T09.07.03, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: SR-SHP-082
-- Files: corpus/shapes/duplicate-ids/README.md, tests/PowerSharp.Conformance/Shapes/DuplicateIdConformanceTests.cs
-- Done when: Repaired corpus files open in PowerPoint (Windows runner) without the repair prompt, recorded in the corpus manifest.
+- Files: corpus/shapes/README.md, tests/PowerSharp.Conformance/Shapes/DuplicateIdConformanceTests.cs
+- Done when: Repaired corpus files open in PowerPoint (Windows or macOS, D-195) without the repair prompt, recorded in `corpus/shapes/README.md`.
 - Tests: tests/PowerSharp.Conformance/Shapes/DuplicateIdConformanceTests.cs runs the repair over the corpus and checks uniqueness; the PowerPoint check is recorded as a manual step in the corpus README.
 
 #### T09.07.06 — IDs inside unmodelled shapes
@@ -1294,13 +1294,13 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.18.04 — PowerPoint open check
 
-- Status: in-progress (PowerPoint for macOS opened 120 rewritten corpus decks; the Windows runner and a result for each file are missing)
+- Status: done
 - Estimate: S
 - Depends on: T09.18.02
 - Spec: SR-SHP-082
 - Files: tests/PowerSharp.Conformance/Shapes/PowerPointOpenCheck.md
-- Done when: Saved corpus files are opened in PowerPoint on the Windows reference runner with no repair prompt; results are recorded per file.
-- Tests: Manual run on the reference runner, results committed to the corpus manifest.
+- Done when: Saved corpus files are opened in PowerPoint (Windows or macOS, D-195) with no repair prompt; results are recorded per file.
+- Tests: Manual run, results in `tests/PowerSharp.Conformance/Shapes/PowerPointOpenCheck.md`.
 
 ### S09.19 — Rendering contribution
 

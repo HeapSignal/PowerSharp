@@ -30,7 +30,7 @@ public sealed class LegendEntryTextTests
     private static string Entries(string group, string content, string axes = ChartDeck.Axes)
     {
         bool hasAxes = !group.Contains("ie", StringComparison.Ordinal) && !group.StartsWith("dough", StringComparison.Ordinal);
-        Chart chart = ChartStyleDeck.Load(string.Empty, "<c:" + group + ">" + content + (hasAxes ? ChartDeck.AxisIds : string.Empty) + "</c:" + group + ">" + (hasAxes ? axes : string.Empty));
+        Chart chart = ChartStyleDeck.Load("<c:date1904 val=\"0\"/>", "<c:" + group + ">" + content + (hasAxes ? ChartDeck.AxisIds : string.Empty) + "</c:" + group + ">" + (hasAxes ? axes : string.Empty));
         return string.Join('|', chart.ShowLegend().GetEntries().Select(static entry => entry.Text));
     }
 

@@ -8,6 +8,7 @@ using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Inspection;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Sanitization;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Contracts;
 
@@ -17,7 +18,7 @@ internal sealed class InspectionReportContract
     /// <summary>The name of the schema document.</summary>
     internal const string SchemaName = "inspection-report";
 
-    public required IReadOnlyList<InspectionCategory> Inspected { get; init; }
+    public required IReadOnlyList<EnumText<InspectionCategory>> Inspected { get; init; }
 
     public required IReadOnlyList<InspectionFindingContract> Findings { get; init; }
 
@@ -25,7 +26,7 @@ internal sealed class InspectionReportContract
     {
         return new InspectionReportContract
         {
-            Inspected = report.InspectedCategories,
+            Inspected = [.. report.InspectedCategories],
             Findings = [.. report.Findings.Select(static finding => new InspectionFindingContract
             {
                 Category = finding.Category,
@@ -69,7 +70,7 @@ internal sealed class InspectionReportContract
 /// <summary>The JSON of an <see cref="InspectionFinding"/>.</summary>
 internal sealed class InspectionFindingContract
 {
-    public required InspectionCategory Category { get; init; }
+    public required EnumText<InspectionCategory> Category { get; init; }
 
     public required long Count { get; init; }
 
@@ -81,12 +82,12 @@ internal sealed class InspectionFindingContract
 
     public IReadOnlyList<string>? PartNames { get; init; }
 
-    public required SanitizeCategory Sanitize { get; init; }
+    public required EnumText<SanitizeCategory> Sanitize { get; init; }
 }
 
-internal sealed class InspectionCategoryConverter() : JsonStringEnumConverter<InspectionCategory>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class InspectionCategoryConverter() : RequiredEnumTextConverter<InspectionCategory>(JsonNamingPolicy.CamelCase);
 
-internal sealed class SanitizeCategoryConverter() : JsonStringEnumConverter<SanitizeCategory>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class SanitizeCategoryConverter() : EnumTextConverter<SanitizeCategory>(JsonNamingPolicy.CamelCase);
 
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,

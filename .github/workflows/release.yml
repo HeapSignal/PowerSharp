@@ -7,6 +7,7 @@
 #   sign-native-*, packages, sign-packages, binaries, agent-server, containers   the files
 #   assemble         checksums, SBOMs, notes and `powersharp-eng release-validate`
 #   attest, provenance   SLSA provenance, and its verification
+#   docs             the documentation site; its version is deployed only in a run that publishes
 #   publish-nuget, github-release, verify, baseline   only in a run that publishes, in the environment `release` with a reviewer
 #
 # A run by hand is a dry run unless it says otherwise: it makes every file, needs no secret, enters no environment and publishes nothing. A stage without a
@@ -491,8 +492,7 @@ jobs:
           retention-days: 90
 
   # ---------- publication ----------
-  # A job whose `needs` failed or were skipped does not run, and `publish` is false in a dry run. The documentation site is not published: its generator waits
-  # for decision D-020 (T02.08.07).
+  # A job whose `needs` failed or were skipped does not run, and `publish` is false in a dry run.
 
   # What would be pushed, for a dry run and for the reviewer of a real one.
   nuget-plan:
@@ -507,7 +507,7 @@ jobs:
       id-token: write
 
   publish-nuget:
-    needs: [plan, version, ci, native, native-sources, native-default, fuzz, performance, packed-signatures, containers, provenance, nuget-plan]
+    needs: [plan, version, ci, native, native-sources, native-default, fuzz, performance, packed-signatures, containers, provenance, nuget-plan, docs]
     if: ${{ needs.plan.outputs.publish == 'true' }}
     uses: ./.github/workflows/_publish-nuget.yml
     with:
@@ -554,6 +554,36 @@ jobs:
           # Notes that are too long for the text of a release: see eng/release/notes.sh.
           if [ -f artifacts/notes-full.md ]; then cp artifacts/notes-full.md artifacts/release/release-notes.md; fi
           gh release create "$TAG" "${options[@]}" artifacts/release/*
+
+  # T02.08.07, T35.16.04. A dry run keeps the site as an artifact.
+  docs:
+    needs: [plan, version, assemble]
+    uses: ./.github/workflows/_docs.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+    permissions:
+      # Of the jobs that publish, which do not run here.
+      contents: write
+      # See above.
+      pages: write
+      # See above.
+      id-token: write
+
+  publish-docs:
+    needs: [plan, version, docs, github-release]
+    if: ${{ needs.plan.outputs.publish == 'true' && vars.DOCS_PAGES == 'true' }}
+    uses: ./.github/workflows/_docs.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+      tag: ${{ needs.plan.outputs.tag }}
+      publish: true
+    permissions:
+      # Adds the site to the release.
+      contents: write
+      # Deploys to GitHub Pages.
+      pages: write
+      # Proves to GitHub Pages which workflow deploys.
+      id-token: write
 
   verify:
     needs: [plan, version, github-release]

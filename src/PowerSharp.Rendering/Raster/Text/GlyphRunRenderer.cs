@@ -468,7 +468,9 @@ internal sealed class GlyphRunRenderer : IDisposable
         Path outline;
         try
         {
-            outline = Stroker.Stroke(centreline, stroke, tolerance);
+            // As for a StrokePath, the dashes that cannot reach the pixels are left out: the dashes of a large text with a thin line take gigabytes.
+            DashClip? clip = stroke.IsDashed && !context.OutlinesEveryDash ? StrokeRasterizer.ClipFor(box, 0.0, in transform) : null;
+            _ = Stroker.TryStrokeWithin(centreline, stroke, tolerance, clip, int.MaxValue, out outline);
         }
         catch (ArgumentException)
         {

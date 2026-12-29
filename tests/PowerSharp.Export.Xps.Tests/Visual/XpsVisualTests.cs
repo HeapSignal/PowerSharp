@@ -77,7 +77,8 @@ public sealed class XpsVisualTests
             using var blobs = new BlobStore();
             DisplayList scene = VisualPages.Load(info, blobs, view.Enlarge);
             RgbaImage page = (await renderer.RenderAsync(Export(info, variant, view.Enlarge), variant, 1, ct, view.Dpi))[0];
-            _ = report.Compare(info.Name, VisualPages.Draw(scene, VisualPages.Pictures(blobs), view.Dpi), page);
+            RgbaImage expected = VisualPages.Draw(scene, VisualPages.Pictures(blobs), view.Dpi);
+            _ = report.Compare(info.Name, MuPdfXps.Cut(expected, scene.PageSize.Width, scene.PageSize.Height, view.Dpi), page);
         }
 
         TestContext.WriteLine(report.Write());
@@ -176,7 +177,7 @@ public sealed class XpsVisualTests
 
     private ViewerReport Report(string what, XpsVariant variant)
     {
-        string root = TestContext.TestRunResultsDirectory ?? Path.GetTempPath();
+        string root = TestOutput.Folder(TestContext);
         return new ViewerReport($"{what}: {variant} in MuPDF against the managed rasterizer", Path.Combine(root, "visual-xps", $"{TestContext.TestName}-{variant}"));
     }
 }

@@ -31,6 +31,17 @@ internal static class TextFitter
         double height = slot.Height;
         double greatestWidth = width;
         ConstraintType grown = ConstraintType.None;
+
+        // Smaller corners would leave more width, but text does not get larger when the containers around it shrink (macOS 16.118.1, Vertical Block List).
+        bool isWhole = item.ScaleX >= 1 && item.ScaleY >= 1;
+        if (!isWhole)
+        {
+            Limit(ConstraintType.PrimaryFontSize, GetGreatestPt(solver, item));
+            Limit(ConstraintType.SecondaryFontSize, item.WholeSecondaryPt);
+        }
+
+        // The trace tells the size of the constraint, not the limit, as the one that the first rule replaces.
+        double replaced = isWhole ? 0 : declared;
         double overflow = Overflow(width, height);
         foreach (Rule rule in item.Instance.Rules)
         {
@@ -63,7 +74,9 @@ internal static class TextFitter
                             solver.Store.Fit(item, rule.Type, size);
                             return Overflow(width, height) <= 0;
                         }));
-                        pass.Trace?.Rule(item, rule, current, solver.Get(item, rule.Type));
+                        bool isPrimary = rule.Type == ConstraintType.PrimaryFontSize;
+                        pass.Trace?.Rule(item, rule, isPrimary ? Math.Max(current, replaced) : current, solver.Get(item, rule.Type));
+                        replaced = isPrimary ? 0 : replaced;
                     }
 
                     break;
@@ -88,6 +101,11 @@ internal static class TextFitter
         }
 
         solver.Give(item, width, height);
+        if (isWhole)
+        {
+            (item.WholePt, item.WholeSecondaryPt) = (solver.Get(item, ConstraintType.PrimaryFontSize), solver.Get(item, ConstraintType.SecondaryFontSize));
+        }
+
         // A shape of a transition often has no text, and then no size to tell.
         if (pass.Trace is { } trace && pass.Text.HasText(item))
         {
@@ -95,6 +113,15 @@ internal static class TextFitter
         }
 
         return (width, height, Math.Max(0, overflow), greatestWidth);
+
+        void Limit(ConstraintType type, double greatest)
+        {
+            greatest = Math.Max(1, Math.Floor(greatest));
+            if (greatest < solver.Get(item, type) && item.Instance.Rules.Exists(rule => rule.Type == type && rule.For == ConstraintRelationship.Self))
+            {
+                solver.Store.Fit(item, type, greatest);
+            }
+        }
 
         double GrowHeight(double to)
         {
@@ -111,6 +138,14 @@ internal static class TextFitter
             solver.Give(item, width, height);
             return pass.Text.GetOverflow(item, width, height);
         }
+    }
+
+    // The height that text got from its own size shrinks with the containers around it, and then the text has to fit into that.
+    private static double GetGreatestPt(ConstraintSolver solver, LayoutItem item)
+    {
+        return solver.Store.FindAssignment(item, ConstraintType.Height) is { Constraint: { ReferenceType: ConstraintType.PrimaryFontSize, ReferenceFor: ConstraintRelationship.Self } } height && height.Declarer == item
+            ? item.WholePt * item.ScaleY
+            : item.WholePt;
     }
 
     /// <summary>Finds a length that fits with little to spare, or the greatest one when none does.</summary>

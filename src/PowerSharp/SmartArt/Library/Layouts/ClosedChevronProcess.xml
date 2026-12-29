@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout ClosedChevronProcess. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/process/ClosedChevronProcess.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/hChevron3">
+  <dgm:title val="Closed Chevron Process"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="process" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="chain">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="chainFlow">
+      <dgm:if name="chainFlowNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="lin"/>
+      </dgm:if>
+      <dgm:else name="chainFlowReversed">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromR"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="chainPlaces">
+      <dgm:if name="chainPlacesNotes" axis="ch ch" ptType="node node" func="cnt" op="gte" val="1">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="notedFirst" refType="w"/>
+          <dgm:constr type="w" for="ch" forName="notedLink" refType="w" refFor="ch" refForName="notedFirst"/>
+          <dgm:constr type="w" for="ch" forName="notedGap" refType="w" refFor="ch" refForName="notedFirst" fact="-0.2"/>
+          <dgm:constr type="primFontSz" for="ch" forName="notedFirst" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="notedLink" refType="primFontSz" refFor="ch" refForName="notedFirst" op="equ"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="chainPlacesPlain">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="plainFirst" refType="w"/>
+          <dgm:constr type="w" for="ch" forName="plainLink" refType="w" refFor="ch" refForName="plainFirst"/>
+          <dgm:constr type="w" for="ch" forName="plainGap" refType="w" refFor="ch" refForName="plainFirst" fact="-0.2"/>
+          <dgm:constr type="primFontSz" for="ch" forName="plainFirst" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="plainLink" refType="primFontSz" refFor="ch" refForName="plainFirst" op="equ"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:choose name="chainKind">
+      <dgm:if name="chainHasNotes" axis="ch ch" ptType="node node" func="cnt" op="gte" val="1">
+        <dgm:forEach name="notedEach" axis="ch" ptType="node">
+          <dgm:choose name="notedKind">
+            <dgm:if name="notedIsFirst" axis="self" ptType="node" func="pos" op="equ" val="1">
+              <dgm:layoutNode name="notedFirst" styleLbl="node1">
+                <dgm:varLst>
+                  <dgm:bulletEnabled val="1"/>
+                </dgm:varLst>
+                <dgm:alg type="tx"/>
+                <dgm:choose name="notedFirstTurn">
+                  <dgm:if name="notedFirstTurnNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:shape type="homePlate">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="0.25"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                  </dgm:if>
+                  <dgm:else name="notedFirstTurnReversed">
+                    <dgm:shape type="homePlate" rot="180">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="0.25"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:presOf axis="desOrSelf" ptType="node"/>
+                <dgm:choose name="notedFirstMargins">
+                  <dgm:if name="notedFirstMarginsNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.8"/>
+                      <dgm:constr type="lMarg" refType="w" fact="0.1"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.2"/>
+                      <dgm:constr type="rMarg" refType="w" fact="0.4"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.2"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="notedFirstMarginsReversed">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.8"/>
+                      <dgm:constr type="lMarg" refType="w" fact="0.4"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.2"/>
+                      <dgm:constr type="rMarg" refType="w" fact="0.1"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.2"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:ruleLst>
+                  <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                </dgm:ruleLst>
+              </dgm:layoutNode>
+            </dgm:if>
+            <dgm:else name="notedIsLater">
+              <dgm:layoutNode name="notedLink" styleLbl="node1">
+                <dgm:varLst>
+                  <dgm:bulletEnabled val="1"/>
+                </dgm:varLst>
+                <dgm:alg type="tx"/>
+                <dgm:choose name="notedLinkTurn">
+                  <dgm:if name="notedLinkTurnNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:shape type="chevron">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="0.25"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                  </dgm:if>
+                  <dgm:else name="notedLinkTurnReversed">
+                    <dgm:shape type="chevron" rot="180">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="0.25"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:presOf axis="desOrSelf" ptType="node"/>
+                <dgm:choose name="notedLinkMargins">
+                  <dgm:if name="notedLinkMarginsNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.8"/>
+                      <dgm:constr type="lMarg" refType="w" fact="0.1"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.2"/>
+                      <dgm:constr type="rMarg" refType="w" fact="0.1"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.2"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="notedLinkMarginsReversed">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.8"/>
+                      <dgm:constr type="lMarg" refType="w" fact="0.1"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.2"/>
+                      <dgm:constr type="rMarg" refType="w" fact="0.1"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.2"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:ruleLst>
+                  <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                </dgm:ruleLst>
+              </dgm:layoutNode>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:forEach name="notedEachGap" axis="followSib" ptType="sibTrans" cnt="1">
+            <dgm:layoutNode name="notedGap">
+              <dgm:alg type="sp"/>
+              <dgm:shape><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:forEach>
+      </dgm:if>
+      <dgm:else name="chainHasNone">
+        <dgm:forEach name="plainEach" axis="ch" ptType="node">
+          <dgm:choose name="plainKind">
+            <dgm:if name="plainIsFirst" axis="self" ptType="node" func="pos" op="equ" val="1">
+              <dgm:layoutNode name="plainFirst" styleLbl="node1">
+                <dgm:varLst>
+                  <dgm:bulletEnabled val="1"/>
+                </dgm:varLst>
+                <dgm:alg type="tx"/>
+                <dgm:choose name="plainFirstTurn">
+                  <dgm:if name="plainFirstTurnNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:shape type="homePlate"><dgm:adjLst/></dgm:shape>
+                  </dgm:if>
+                  <dgm:else name="plainFirstTurnReversed">
+                    <dgm:shape type="homePlate" rot="180"><dgm:adjLst/></dgm:shape>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:presOf axis="self"/>
+                <dgm:choose name="plainFirstMargins">
+                  <dgm:if name="plainFirstMarginsNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.4"/>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.42"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.21"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.105"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.21"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="plainFirstMarginsReversed">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.4"/>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.105"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.21"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.42"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.21"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:ruleLst>
+                  <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                </dgm:ruleLst>
+              </dgm:layoutNode>
+            </dgm:if>
+            <dgm:else name="plainIsLater">
+              <dgm:layoutNode name="plainLink" styleLbl="node1">
+                <dgm:varLst>
+                  <dgm:bulletEnabled val="1"/>
+                </dgm:varLst>
+                <dgm:alg type="tx"/>
+                <dgm:choose name="plainLinkTurn">
+                  <dgm:if name="plainLinkTurnNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:shape type="chevron"><dgm:adjLst/></dgm:shape>
+                  </dgm:if>
+                  <dgm:else name="plainLinkTurnReversed">
+                    <dgm:shape type="chevron" rot="180"><dgm:adjLst/></dgm:shape>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:presOf axis="self"/>
+                <dgm:choose name="plainLinkMargins">
+                  <dgm:if name="plainLinkMarginsNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.4"/>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.315"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.21"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.105"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.21"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="plainLinkMarginsReversed">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.4"/>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.105"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.21"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.315"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.21"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:ruleLst>
+                  <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                </dgm:ruleLst>
+              </dgm:layoutNode>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:forEach name="plainEachGap" axis="followSib" ptType="sibTrans" cnt="1">
+            <dgm:layoutNode name="plainGap">
+              <dgm:alg type="sp"/>
+              <dgm:shape><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:forEach>
+      </dgm:else>
+    </dgm:choose>
+  </dgm:layoutNode>
+</dgm:layoutDef>

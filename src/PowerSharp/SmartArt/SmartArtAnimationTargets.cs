@@ -59,6 +59,17 @@ internal static class SmartArtAnimationTargets
         RemoveBuilds(timing, entry => entry.ShapeId == shapeId && entry is ParagraphBuild);
     }
 
+    /// <summary>A diagram of Office 2003 was replaced by a SmartArt diagram with the same ID: its effects go on with the new frame, but not its build in steps, which is that of the old kinds.</summary>
+    /// <param name="shape">The frame, still on its page.</param>
+    internal static void OnLegacyDiagramReplaced(Shape shape)
+    {
+        if (FindTiming(shape) is { } timing)
+        {
+            uint shapeId = shape.Id;
+            RemoveBuilds(timing, entry => entry.ShapeId == shapeId && entry is LegacyDiagramBuild);
+        }
+    }
+
     private static SlideTiming? FindTiming(Shape frame)
     {
         return frame.HasId && frame.Tree?.Parent is SlideBase page && PageAnimationMapper.TimingOf(page) is { IsReadOnly: false } timing ? timing : null;

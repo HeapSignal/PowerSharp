@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Conformance.Pdf;
+using PowerSharp.Conformance.PowerPoint;
 using PowerSharp.Conformance.Pptx;
 using PowerSharp.Conformance.RoundTrip;
 using PowerSharp.Conversion;
@@ -178,6 +179,11 @@ public sealed class ConversionMatrixTests
         foreach (string output in outputs)
         {
             byte[] content = File.ReadAllBytes(output);
+            if (to is ExportFormat.Ppt or ExportFormat.Pps or ExportFormat.Pot)
+            {
+                PowerPointDecks.Write("ppt/conversion", input.Name + "-from-" + from.ToString().ToLowerInvariant() + extension, content);
+            }
+
             faults.AddRange((IsOoxml(to) ? Findings(to, content) : OutputValidators.Validate(to, content, pages)).Where(fault => !known.Contains(KeyOf(fault))).Select(fault => Path.GetFileName(output) + ": " + fault));
             if (kind == ExportFormatKind.Document)
             {

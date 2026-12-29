@@ -8,6 +8,7 @@ using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.Objects;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Objects;
 
@@ -19,7 +20,7 @@ public enum ActiveXControlKind
     WindowsMediaPlayer,
 }
 
-internal sealed class ActiveXControlKindConverter() : JsonStringEnumConverter<ActiveXControlKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ActiveXControlKindConverter() : EnumNameConverter<ActiveXControlKind>(JsonNamingPolicy.CamelCase);
 
 /// <summary><c>addActiveXControl</c>: adds a Windows Media Player control to a slide (spec 15 section 12.3). The file can carry active content, so <see cref="AllowActiveX"/> must be true. Nothing is run.</summary>
 public sealed record AddActiveXControlOperation() : DeckOperation("addActiveXControl")

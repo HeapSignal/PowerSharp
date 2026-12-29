@@ -15,6 +15,7 @@ mod support;
 use core::ffi::c_void;
 use core::mem::size_of;
 use core::ptr;
+use core::sync::atomic::{AtomicI32, Ordering};
 use std::thread::ThreadId;
 
 use powersharp_render::abi_types::{
@@ -29,9 +30,12 @@ use support::*;
 
 type Size = (u32, u32, u32);
 
-/// The caller's side of the callbacks: 4 x 4 pixels for every image.
+/// The 4 x 4 pixels of every image. They are not in `Host`, because each callback borrows all of it for writing, and that ends
+/// what the library may read through the pointers of the calls before.
+static PIXELS: [u8; 64] = [9; 64];
+
+/// The caller's side of the callbacks.
 struct Host {
-    pixels: [u8; 64],
     got: Vec<Size>,
     released: Vec<u32>,
     threads: Vec<ThreadId>,
@@ -40,13 +44,13 @@ struct Host {
     status: PsStatus,
     stride: usize,
     cancels_at: Option<usize>,
-    cancel: i32,
+    /// In a place of its own for the same reason as [`PIXELS`].
+    cancel: Box<AtomicI32>,
 }
 
 impl Host {
     fn new() -> Self {
         Self {
-            pixels: [9; 64],
             got: Vec::new(),
             released: Vec::new(),
             threads: Vec::new(),
@@ -54,18 +58,17 @@ impl Host {
             status: PS_OK,
             stride: 16,
             cancels_at: None,
-            cancel: 0,
+            cancel: Box::new(AtomicI32::new(0)),
         }
     }
 
     fn callbacks(&mut self) -> PsCallbacks {
-        let host: *mut Self = self;
+        let cancel_flag = self.cancel.as_ptr();
         PsCallbacks {
-            user: host.cast(),
+            user: ptr::from_mut(self).cast(),
             get_image: Some(get_image),
             release_image: Some(release_image),
-            // SAFETY: `host` is valid; only the address is taken.
-            cancel_flag: unsafe { &raw const (*host).cancel },
+            cancel_flag,
             ..calls::callbacks()
         }
     }
@@ -84,11 +87,11 @@ unsafe extern "C" fn get_image(
     host.got.push((image, width, height));
     host.threads.push(std::thread::current().id());
     if host.cancels_at == Some(call) {
-        host.cancel = 1;
+        host.cancel.store(1, Ordering::Relaxed);
     }
     let fails = host.fails_at == Some(call);
     let desc = PsImageDesc {
-        pixels: host.pixels.as_ptr(),
+        pixels: PIXELS.as_ptr(),
         width: 4,
         height: 4,
         stride: if fails { host.stride } else { 16 },
@@ -104,7 +107,7 @@ unsafe extern "C" fn release_image(user: *mut c_void, image: u32, desc: *const P
     let host = unsafe { &mut *user.cast::<Host>() };
     // SAFETY: the library passes a valid description.
     let desc = unsafe { *desc };
-    assert_eq!(desc.pixels, host.pixels.as_ptr());
+    assert_eq!(desc.pixels, PIXELS.as_ptr());
     assert_eq!((desc.width, desc.height), (4, 4));
     host.released.push(image);
     host.threads.push(std::thread::current().id());
@@ -286,7 +289,7 @@ fn cancellation_stops_the_prefetch_and_releases_what_it_has() {
     }
 
     let mut host = Host::new();
-    host.cancel = 1;
+    host.cancel.store(1, Ordering::Relaxed);
     let status = scene.page(&calls::PAGE_PARAMS, &host.callbacks());
     assert_eq!((status, host.got.len()), (PS_ERR_CANCELLED, 0));
 }

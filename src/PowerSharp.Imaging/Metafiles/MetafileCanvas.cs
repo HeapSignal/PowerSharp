@@ -130,7 +130,7 @@ internal sealed class MetafileCanvas
         }
         else
         {
-            Fill(MetafilePaths.Outline(local, style, linear), FillRule.NonZero, paint);
+            Fill(MetafilePaths.Outline(Session, local, style, linear), FillRule.NonZero, paint);
         }
     }
 

@@ -176,8 +176,8 @@ internal sealed class MasterPageReader
         DiagnosticLocation? location = _part.Locate(reader);
         string name = OdfNamespaces.GetAttribute(reader, OdfNamespace.Style, "name") ?? string.Empty;
         string? layoutName = OdfNamespaces.GetAttribute(reader, OdfNamespace.Style, "page-layout-name");
-        OdfStyleElement? layout = OdfPageLayouts.Find(_document, layoutName, location);
-        Size2D? size = OdfPageLayouts.ReadSize(_document, layout, location, DeckSize.IsSlideExtent);
+        OdfStyleElement? layout = OdfPageLayouts.Find(_document.Index, _document.Scope, layoutName, location);
+        Size2D? size = OdfPageLayouts.ReadSize(_document.Scope, layout, location, DeckSize.IsSlideExtent);
         bool first = _pages.Count == 0;
         if (first)
         {

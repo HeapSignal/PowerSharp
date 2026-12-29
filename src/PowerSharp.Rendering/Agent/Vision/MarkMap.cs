@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Views;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Rendering.Vision;
@@ -173,4 +174,4 @@ internal sealed record PixelBoundsContract
 [JsonSerializable(typeof(MarkMapContract))]
 internal sealed partial class MarkMapJsonContext : JsonSerializerContext;
 
-internal sealed class MarkScopeJsonConverter() : JsonStringEnumConverter<MarkScope>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class MarkScopeJsonConverter() : EnumNameConverter<MarkScope>(JsonNamingPolicy.CamelCase);

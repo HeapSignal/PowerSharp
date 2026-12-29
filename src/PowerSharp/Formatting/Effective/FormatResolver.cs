@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Linq;
 using PowerSharp.Objects;
 using PowerSharp.Pictures;
 using PowerSharp.Shapes;
@@ -33,13 +34,12 @@ internal sealed class FormatQuery : ModelNode
 
     internal ModelNode? Master { get; private init; }
 
-    internal ShapeStyleReference? Style { get; private init; }
+    // A style of a level comes after what the level itself declares and before the next level (corpus/formatting/inheritance).
+    internal StyleEntries? OwnStyle { get; private init; }
 
-    internal Fill? StyleFill { get; private init; }
+    internal StyleEntries? LayoutStyle { get; private init; }
 
-    internal LineProperties? StyleLine { get; private init; }
-
-    internal ThemeEffectStyle? StyleEffect { get; private init; }
+    internal StyleEntries? LastStyle { get; private init; }
 
     /// <summary>Makes the query of a shape as it is drawn on <paramref name="page"/>, or on its own page.</summary>
     /// <remarks>Part of the mapping of the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1).</remarks>
@@ -47,8 +47,6 @@ internal sealed class FormatQuery : ModelNode
     {
         page ??= shape.FindAncestor<SlideBase>();
         PlaceholderChainLinks links = shape.Placeholder is null ? PlaceholderChainLinks.Empty : PlaceholderChain.GetLinks(shape);
-        ShapeStyleReference? style = StyleReferenceResolution.Find(shape, links);
-        EffectiveTheme? theme = style is null ? null : page?.GetEffectiveTheme();
         return new FormatQuery
         {
             Shape = shape,
@@ -56,10 +54,9 @@ internal sealed class FormatQuery : ModelNode
             Own = FormatOf(shape),
             Layout = links.Layout is { } layout ? FormatOf(layout) : null,
             Master = links.Master is { } master ? FormatOf(master) : null,
-            Style = style,
-            StyleFill = theme is null ? null : StyleReferenceResolution.Fill(theme, style!.Fill),
-            StyleLine = theme is null ? null : StyleReferenceResolution.Line(theme, style!.Line),
-            StyleEffect = theme is null ? null : StyleReferenceResolution.Effect(theme, style!.Effect),
+            OwnStyle = StyleEntries.Of(shape, page, links.Layout is not null || links.Master is not null),
+            LayoutStyle = StyleEntries.Of(links.Layout, page, links.Master is not null),
+            LastStyle = StyleEntries.Of(links.Master, page, false),
         };
     }
 
@@ -69,7 +66,7 @@ internal sealed class FormatQuery : ModelNode
     internal static FormatQuery OfStyle(
         ModelNode? own, ModelNode? inherited, ShapeStyleReference? style, Fill? fill, LineProperties? line, ThemeEffectStyle? effect, ModelNode? inheritedNext = null)
     {
-        return new FormatQuery { Own = own, Layout = inherited, Master = inheritedNext, Style = style, StyleFill = fill, StyleLine = line, StyleEffect = effect };
+        return new FormatQuery { Own = own, Layout = inherited, Master = inheritedNext, LastStyle = new StyleEntries(style, fill, line, effect) };
     }
 
     internal static FormatQuery Of(ModelNode format)
@@ -93,16 +90,42 @@ internal sealed class FormatQuery : ModelNode
     }
 }
 
+/// <summary>The entries of the format scheme that a style reference names.</summary>
+internal sealed record StyleEntries(ShapeStyleReference? Reference, Fill? Fill, LineProperties? Line, ThemeEffectStyle? Effect)
+{
+    private static readonly LineProperties s_noLine = new(fill: PowerSharp.Formatting.Fill.None);
+
+    private static readonly ThemeEffectStyle s_noEffect = new(EffectList.Empty, null, null);
+
+    /// <summary>Gets the entries of the style of a shape as it is drawn on <paramref name="page"/>.</summary>
+    /// <param name="shape">The shape or placeholder.</param>
+    /// <param name="page">The page that is drawn.</param>
+    /// <param name="hasNext">Whether a level follows. Index 0 then says that there is no fill, no line and no effect, which the next levels do not change.</param>
+    internal static StyleEntries? Of(Shape? shape, SlideBase? page, bool hasNext)
+    {
+        if (shape is null || ShapeStyleReference.Of(shape) is not { } style || page?.GetEffectiveTheme() is not { } theme)
+        {
+            return null;
+        }
+
+        return new StyleEntries(
+            style,
+            StyleReferenceResolution.Fill(theme, style.Fill) ?? (hasNext ? PowerSharp.Formatting.Fill.None : null),
+            StyleReferenceResolution.Line(theme, style.Line) ?? (hasNext ? s_noLine : null),
+            StyleReferenceResolution.Effect(theme, style.Effect) ?? (hasNext ? s_noEffect : null));
+    }
+}
+
 /// <summary>
-/// The one resolver of effective fill, line, effects and 3D (FR-FMT-200, spec 10 section 6.1): declared, layout placeholder, master placeholder, style reference and
-/// built-in default. It needs nothing of rendering (IR-FMT-009).
+/// The one resolver of effective fill, line, effects and 3D (FR-FMT-200, spec 10 section 6.1): declared, layout placeholder, master placeholder, each followed by its
+/// style reference, and built-in default. It needs nothing of rendering (IR-FMT-009).
 /// </summary>
 /// <remarks>Maps to the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
 internal static class FormatResolver
 {
     /// <summary>Builds the chain of one property: what a level declares, and what the style reference gives.</summary>
     /// <remarks>Part of the mapping of the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1).</remarks>
-    internal static ResolutionChain<FormatQuery, T> ReferenceChain<T>(string property, Func<ModelNode, T?> declared, Func<FormatQuery, T?> style, T builtInDefault)
+    internal static ResolutionChain<FormatQuery, T> ReferenceChain<T>(string property, Func<ModelNode, T?> declared, Func<StyleEntries, T?> style, T builtInDefault)
         where T : class?
     {
         return Chain<T>(
@@ -112,19 +135,19 @@ internal static class FormatResolver
                 value = declared(node)!;
                 return value is not null;
             },
-            query => style(query) is { } value ? LevelResult<T>.Declared(value, query.Style) : LevelResult<T>.Absent,
+            entries => style(entries) is { } value ? LevelResult<T>.Declared(value, entries.Reference) : LevelResult<T>.Absent,
             builtInDefault);
     }
 
     /// <summary>Builds the chain of one property of a value type.</summary>
     /// <remarks>Part of the mapping of the DrawingML formatting whose resolved values it gives (<c>p:spPr</c>, <c>p:style</c> and the theme format scheme) (ECMA-376 Part 1).</remarks>
-    internal static ResolutionChain<FormatQuery, T> ValueChain<T>(string property, Func<ModelNode, T?> declared, Func<FormatQuery, T?> style, T builtInDefault)
+    internal static ResolutionChain<FormatQuery, T> ValueChain<T>(string property, Func<ModelNode, T?> declared, Func<StyleEntries, T?> style, T builtInDefault)
         where T : struct
     {
         return Chain(
             property,
             ResolutionChain.Nullable(declared),
-            query => style(query) is { } value ? LevelResult<T>.Declared(value, query.Style) : LevelResult<T>.Absent,
+            entries => style(entries) is { } value ? LevelResult<T>.Declared(value, entries.Reference) : LevelResult<T>.Absent,
             builtInDefault);
     }
 
@@ -152,14 +175,29 @@ internal static class FormatResolver
         };
     }
 
-    private static ResolutionChain<FormatQuery, T> Chain<T>(string property, DeclaredValueReader<ModelNode, T> declared, LevelLookup<FormatQuery, T> style, T builtInDefault)
+    /// <summary>Explains a chain. The styles of the shape and of its layout placeholder are listed only when they say something.</summary>
+    internal static EffectiveExplanation Explain<T>(ResolutionChain<FormatQuery, T> chain, FormatQuery query)
+    {
+        EffectiveExplanation all = chain.Explain(query);
+        EffectiveExplanationStep[] steps = [.. all.Steps.Where((step, index) => index is not (1 or 3) || step.State != EffectiveStepState.Absent)];
+        return steps.Length == all.Steps.Count ? all : new EffectiveExplanation(all.Property, steps, Array.FindIndex(steps, static step => step.IsEffective));
+    }
+
+    private static ResolutionChain<FormatQuery, T> Chain<T>(string property, DeclaredValueReader<ModelNode, T> declared, LevelLookup<StyleEntries, T> style, T builtInDefault)
     {
         return new ResolutionChain<FormatQuery, T>(
             property,
             builtInDefault,
             ResolutionStep<FormatQuery, T>.FromLevel(new LevelProvider<FormatQuery, ModelNode>(SourceLevel.Declared, static query => query.Own), declared),
+            Style(static query => query.OwnStyle),
             ResolutionStep<FormatQuery, T>.FromLevel(new LevelProvider<FormatQuery, ModelNode>(SourceLevel.Layout, static query => query.Layout), declared),
+            Style(static query => query.LayoutStyle),
             ResolutionStep<FormatQuery, T>.FromLevel(new LevelProvider<FormatQuery, ModelNode>(SourceLevel.Master, static query => query.Master), declared),
-            new ResolutionStep<FormatQuery, T>(SourceLevel.ShapeStyle, style));
+            Style(static query => query.LastStyle));
+
+        ResolutionStep<FormatQuery, T> Style(Func<FormatQuery, StyleEntries?> entries)
+        {
+            return new ResolutionStep<FormatQuery, T>(SourceLevel.ShapeStyle, query => entries(query) is { } found ? style(found) : LevelResult<T>.Absent);
+        }
     }
 }

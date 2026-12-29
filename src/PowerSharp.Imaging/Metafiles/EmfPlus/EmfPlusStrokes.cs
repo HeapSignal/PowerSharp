@@ -135,6 +135,11 @@ internal sealed class EmfPlusStrokes
         for (int i = 0; i < result.Length; i++)
         {
             result[i] = Math.Max((pen.Dashes[i % pen.Dashes.Length] * width) + ((i & 1) == 0 ? -caps : caps), total * width * ShortestDash);
+            if (!(result[i] > 0f))
+            {
+                // The smallest numbers of a float have no 256th part.
+                return [];
+            }
         }
 
         return result;
@@ -156,7 +161,7 @@ internal sealed class EmfPlusStrokes
             else if (width > 0f)
             {
                 var part = new StrokeStyle(width, style.Cap, style.Join, style.MiterLimit, style.DashArray, style.DashOffset);
-                var line = ClipRegion.FromPath(MetafilePaths.Outline(local, part, linear), FillRule.NonZero);
+                var line = ClipRegion.FromPath(MetafilePaths.Outline(_canvas.Session, local, part, linear), FillRule.NonZero);
                 region = ClipRegion.Combine(region, line, i % 2 == 0 ? RegionOperation.Or : RegionOperation.Exclude);
             }
         }

@@ -1801,14 +1801,14 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.25.04 — PowerPoint open test
 
-- Status: in-progress (PowerPoint for macOS opened decks with raster and SVG pictures; the Windows runner and linked pictures are missing)
+- Status: done
 - Estimate: S
 - Milestone: M2
 - Depends on: T14.25.02
 - Spec: TR-IMG-022
 - Files: tests/PowerSharp.Integration.Tests/Pictures/PowerPointOpenTests.cs
-- Done when: Decks with API-inserted raster, SVG (generated fallback), linked and placeholder pictures open in PowerPoint on the Windows reference runner without a repair prompt.
-- Tests: tests/PowerSharp.Integration.Tests/Pictures/PowerPointOpenTests.cs, run manually or by the Windows runner job, records the result.
+- Done when: Decks with API-inserted raster, SVG (generated fallback), linked and placeholder pictures open in PowerPoint (Windows or macOS, D-195) without a repair prompt.
+- Tests: tests/PowerSharp.Integration.Tests/Pictures/PowerPointOpenTests.cs, run manually, records the result.
 
 #### T14.25.05 — Undecodable images survive a round trip
 
@@ -1926,7 +1926,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.27.04 — Nightly job and triage
 
-- Status: review (finding fixed, needs a green night)
+- Status: review (the fuzz job for EMF was red on 29 December; reports need the secret FUZZ_SECURITY_TOKEN from the owner)
 - Estimate: S
 - Depends on: T14.27.01, T14.27.02, T14.27.03
 - Spec: TR-IMG-017, FR-IMG-704

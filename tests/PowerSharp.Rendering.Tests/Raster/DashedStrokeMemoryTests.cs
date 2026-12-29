@@ -13,6 +13,9 @@ using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Graphics.Resources;
+using PowerSharp.Graphics.Testing;
+using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
@@ -24,6 +27,7 @@ using PowerSharp.Rendering.Raster.Execution;
 using PowerSharp.Rendering.Raster.Geometry;
 using PowerSharp.Rendering.Raster.Strokes;
 using PowerSharp.Rendering.Raster.Surfaces;
+using PowerSharp.Rendering.Tests.Raster.Text;
 using PowerSharp.Testing;
 using Path = PowerSharp.Graphics.Paths.Path;
 
@@ -138,6 +142,26 @@ public sealed class DashedStrokeMemoryTests
         Assert.HasCount(Contours(line, style, null, out _).Count, part);
     }
 
+    /// <summary>The strokes of glyphs leave out the same dashes: here all but one glyph lie beside the picture.</summary>
+    [TestMethod]
+    [DataRow(2f)]
+    [DataRow(0.7f)]
+    public void DashesOfGlyphs_DrawThePixelsOfAllDashes(float width)
+    {
+        var style = new StrokeStyle(width, StrokeCap.Round, StrokeJoin.Round, 10f, [0.05f, 0.09f], 0f, capsOnDashes: true);
+        uint[] glyphs = [0xA5A5, 0x1234, 0x0F0F];
+        GlyphRun run = GlyphTestScenes.HorizontalRun(BoxGlyphFontFace.Default, 60f, 10f, 70f, 90f, glyphs);
+        var builder = new DisplayListBuilder(new SizeF(Size, Size));
+        PaintId paint = builder.AddPaint(new SolidPaint(new ColorF(1f, 0f, 0f, 1f)));
+        builder.DrawGlyphRun(builder.AddGlyphRun(run), null, builder.AddStroke(style), paint);
+        DisplayList page = builder.Build();
+
+        byte[] part = Render(page, everyDash: false);
+
+        Assert.IsTrue(part.AsSpan().SequenceEqual(Render(page, everyDash: true)));
+        Assert.IsGreaterThan(100, part.Count(static b => b != 0));
+    }
+
     // Eight rows across the page with sharp turns: about 9,600 points long, 3,700 dashes.
     private static Path Zigzag(bool closed)
     {
@@ -163,12 +187,16 @@ public sealed class DashedStrokeMemoryTests
         builder.PushTransform(transform);
         builder.StrokePath(builder.AddPath(path), builder.AddStroke(style), builder.AddPaint(new SolidPaint(new ColorF(1f, 0f, 0f, 1f))));
         builder.PopTransform();
+        return Render(builder.Build(), everyDash);
+    }
 
+    private static byte[] Render(DisplayList page, bool everyDash)
+    {
         using var budget = new ResourceBudget(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null), CancellationToken.None);
         using var pool = new SurfacePool(budget);
         using Surface target = pool.Rent(Size, Size);
         var context = new RenderContext(pool, target, budget, RasterLimits.Default, simd: RasterSimd.Select(0)) { OutlinesEveryDash = everyDash };
-        new CommandExecutor().RenderToSurface(builder.Build(), context);
+        new CommandExecutor().RenderToSurface(page, context);
         byte[] pixels = new byte[Size * Size * 4];
         for (int y = 0; y < Size; y++)
         {

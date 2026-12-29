@@ -13,7 +13,7 @@ namespace PowerSharp.Rendering.Charts;
 /// <param name="Labels">The labels of the points, or <see langword="null"/>.</param>
 /// <param name="Trendlines">The trendlines.</param>
 /// <param name="ErrorBars">The error bars.</param>
-/// <param name="AreBarsBehind">Whether the error bars are behind the series, as with symbols and bubbles.</param>
+/// <param name="AreBarsBehind">Whether the error bars are behind the series of their group, as with symbols and bubbles, or in front of them. The next groups are in front of both.</param>
 internal sealed record ChartGroupAnalysis(PlacedDataLabels? Labels, ImmutableArray<PlottedTrendline> Trendlines, ImmutableArray<PlottedErrorBars> ErrorBars, bool AreBarsBehind)
 {
     /// <summary>Gets the trendlines that cannot be computed from the data (PS1703), with the index of the series in the group.</summary>
@@ -67,14 +67,12 @@ internal sealed record ChartGroupAnalysis(PlacedDataLabels? Labels, ImmutableArr
         ArgumentNullException.ThrowIfNull(scene);
         switch (step)
         {
+            case ChartDrawStep.Series when !AreBarsBehind && ErrorBars.Length > 0:
+                LineSeriesLayout.ClipToPlot(scene, DrawErrorBars);
+                break;
             case ChartDrawStep.Analysis:
                 scene.DrawShapes(shapes =>
                 {
-                    if (!AreBarsBehind)
-                    {
-                        DrawErrorBars(shapes);
-                    }
-
                     foreach (PlottedTrendline line in Trendlines)
                     {
                         if (!line.Line.IsEmpty)

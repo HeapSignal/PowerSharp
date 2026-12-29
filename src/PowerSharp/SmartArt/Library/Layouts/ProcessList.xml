@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout ProcessList. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/process/ProcessList.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/lProcess1">
+  <dgm:title val="Process List"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="process" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="columns">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles/>
+    </dgm:varLst>
+    <dgm:choose name="columnsSide">
+      <dgm:if name="columnsSideNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="lin">
+          <dgm:param type="nodeVertAlign" val="t"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="columnsSideReversed">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromR"/>
+          <dgm:param type="nodeVertAlign" val="t"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="column" refType="w"/>
+      <dgm:constr type="w" for="ch" forName="columnGap" refType="w" refFor="ch" refForName="column" fact="0.14"/>
+      <dgm:constr type="primFontSz" for="des" forName="head" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="item" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="item" refType="primFontSz" refFor="des" refForName="head" op="lte"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachColumn" axis="ch" ptType="node">
+      <dgm:layoutNode name="column">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromT"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="head" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="head" refType="w" fact="0.25"/>
+          <dgm:constr type="w" for="ch" forName="item" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="item" refType="w" fact="0.25"/>
+          <dgm:constr type="w" for="ch" forName="arrow" refType="w" fact="0.04375"/>
+          <dgm:constr type="h" for="ch" forName="arrow" refType="w" fact="0.04375"/>
+          <dgm:constr type="h" for="ch" forName="arrowAbove" refType="w" fact="0.021875"/>
+          <dgm:constr type="h" for="ch" forName="arrowBelow" refType="w" fact="0.021875"/>
+        </dgm:constrLst>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="head" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx"/>
+          <dgm:shape type="roundRect">
+            <dgm:adjLst>
+              <dgm:adj idx="1" val="0.1"/>
+            </dgm:adjLst>
+          </dgm:shape>
+          <dgm:presOf axis="self"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:forEach name="eachItem" axis="ch" ptType="node">
+          <dgm:layoutNode name="arrowAbove">
+            <dgm:alg type="sp"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="arrow" styleLbl="sibTrans2D1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="rightArrow" rot="90">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.667"/>
+                <dgm:adj idx="2" val="0.5"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="arrowBelow">
+            <dgm:alg type="sp"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="item" styleLbl="alignAccFollowNode1">
+            <dgm:varLst>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="roundRect">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.1"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="desOrSelf" ptType="node"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:forEach>
+      </dgm:layoutNode>
+      <dgm:forEach name="eachColumnGap" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="columnGap">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

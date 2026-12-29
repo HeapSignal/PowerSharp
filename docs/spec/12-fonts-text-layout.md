@@ -1010,7 +1010,7 @@ Step tables (calibration `AutofitSteps`, proposed from values PowerPoint writes)
 2. Otherwise try, for each font scale in descending order, each reduction in ascending order, skipping (100 %, 0 %); the first pair at which the content height fits the area height (with a tolerance of 0.01 pt) is the result.
 3. If nothing fits, the result is the last pair (25 %, 20 %) and PS1214 is reported.
 
-Only height is fitted. Each trial reuses shaping results; only line breaking and metrics are recomputed. The steps and their order are proposed, not measured: PowerPoint computes them only for a presentation with a window.
+Only height is fitted. Each trial reuses shaping results; only line breaking and metrics are recomputed. The steps and their order are proposed, not measured: PowerPoint computes them only when somebody edits the text, not when it opens, draws or saves a deck (tried in PowerPoint 16.118.1 for macOS).
 
 #### 6.13.2 Applying a scale
 

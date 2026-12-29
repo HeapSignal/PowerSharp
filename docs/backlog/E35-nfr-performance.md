@@ -296,7 +296,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.05.04 — Text and font benchmarks
 
-- Status: review (written; needs the numbers of a quiet run)
+- Status: done
 - Estimate: M
 - Depends on: T35.02.06, S12.01, S12.04, S12.05, S12.06
 - Spec: NFR-NFR-050, NFR-NFR-051, NFR-NFR-052, NFR-NFR-053, NFR-NFR-054, NFR-NFR-055, NFR-NFR-056
@@ -401,7 +401,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.07.02 — Streaming export and render memory
 
-- Status: review (written; needs the numbers of a quiet run)
+- Status: review (written; not in the night of 29 December nor in the quiet run, needs a night)
 - Estimate: M
 - Depends on: T35.07.01, S27.01
 - Spec: NFR-NFR-102, NFR-NFR-103, NFR-NFR-104
@@ -411,7 +411,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.07.03 — Steady-state allocations and GC
 
-- Status: review (written; needs the numbers of a quiet run)
+- Status: review (written; not in the night of 29 December nor in the quiet run, needs a night)
 - Estimate: S
 - Depends on: T35.07.01, S25.01
 - Spec: NFR-NFR-105, NFR-NFR-106
@@ -493,7 +493,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.08.05 — Size budget checks
 
-- Status: in-progress (render 33.4 MB and render with PDF 35.5 MB are within their limits on osx-arm64; load and save has 30.9 MB of 25 and the MCP binary 110 MB of 60, see D-194)
+- Status: in-progress (osx-arm64: load and save 30.1 MB of 25, the MCP binary 107.2 MB of 60, see D-194)
 - Estimate: S
 - Depends on: T02.06.06
 - Spec: NFR-NFR-140, NFR-NFR-141, NFR-NFR-142, NFR-NFR-143, NFR-NFR-144, NFR-NFR-145
@@ -1017,7 +1017,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.15.05 — PDF viewer and browser checks
 
-- Status: todo
+- Status: review (needs the first night of the step in `svg-browsers` and the manual checks in Acrobat Reader and Preview)
 - Estimate: M
 - Depends on: T35.15.01, S27.01, S29.02, S30.17
 - Spec: NFR-NFR-244, NFR-NFR-245
@@ -1079,13 +1079,13 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.16.04 — Documentation site pipeline
 
-- Status: todo
+- Status: review (needs GitHub Pages switched on and the first release)
 - Estimate: M
 - Depends on: T35.16.01
 - Spec: NFR-NFR-263, NFR-NFR-265
-- Files: .github/workflows/docs.yml, docs/site/config.md, CHANGELOG.md
+- Files: .github/workflows/docs.yml, .github/workflows/_docs.yml, tools/DocsSite, docs/site/site.json, CHANGELOG.md
 - Done when: The site builds with link checking and version selection and is published per release with the changelog.
-- Tests: The docs job; a broken link fixture fails it.
+- Tests: The docs job; tools/DocsSite.Tests/DocsSiteTests.cs, where a broken link fixture is found.
 
 #### T35.16.05 — Code catalog pages
 

@@ -23,3 +23,11 @@ A temperature is that of the light in the picture, so a low one makes the pictur
 2. Save, and take the baked `image*.png` out of the package. These are exact pixels, without the scaling of an export.
 3. Fit the swatches first: they show whether the brightness formula is that of `a:lum`, and whether saturation and temperature work on linear or on encoded values. The edge gives the size of the blur.
 4. Then compare the photographs: SSIM of at least 0.97.
+
+## Pictures out of PowerPoint for macOS
+
+Learned while the recolor presets were compared (T10.12.03, 29 December 2026, PowerPoint for macOS 16.118.1); it holds for any effect on the pixels of a picture. Whether PowerPoint for macOS applies the corrections above when the file has only their values was not tried.
+
+- The PDF file of PowerPoint holds a picture with an `a:blip` effect as pixels at 300 dots an inch, and one without an effect in its own size. `pdfimages -png` takes them out unchanged, in the order of the shapes. Some are JPEG: a picture without an effect and with a grain of single pixels came back with an SSIM of 0.939, one of flat fields with 1.000.
+- Do not compare a drawing of the page. Poppler (26.08.0) makes each picture a pixel wider and higher. At 1280 pixels a slide the flat fields without an effect fall from 1.000 to 0.925 through that alone, and at 4,000 pixels it still shows.
+- Put a picture without an effect beside the others. Its score is what the reference can reach at best.

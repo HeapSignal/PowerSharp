@@ -12,6 +12,7 @@ using PowerSharp.Provenance.Embedding;
 using PowerSharp.Provenance.Jumbf;
 using PowerSharp.Provenance.Manifest;
 using PowerSharp.Provenance.Signing;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Provenance.Agent;
 
@@ -71,9 +72,9 @@ public sealed record ProvenanceStatement
     public bool? IsOrganization { get; init; }
 }
 
-internal sealed class ProvenanceStatementKindConverter() : JsonStringEnumConverter<ProvenanceStatementKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ProvenanceStatementKindConverter() : EnumNameConverter<ProvenanceStatementKind>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ProvenanceSourceTypeConverter() : JsonStringEnumConverter<ProvenanceSourceType>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ProvenanceSourceTypeConverter() : EnumNameConverter<ProvenanceSourceType>(JsonNamingPolicy.CamelCase);
 
 /// <summary>
 /// States where a deck comes from and signs it (<c>addProvenance</c>, spec 40 section 12, FR-ENH-160, T40.23.05). From then on every file that the deck is saved to in a format of the PPTX family

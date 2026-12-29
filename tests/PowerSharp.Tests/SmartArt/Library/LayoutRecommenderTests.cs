@@ -47,7 +47,9 @@ public sealed class LayoutRecommenderTests
         IReadOnlyList<LayoutRecommendation> found = SmartArtLibrary.BuiltIn.RecommendLayouts(
             [new("Boss", [new("Aide", IsAssistant: true), new("Staff")])], new LayoutRecommendationOptions(MaxResults: 10, AllowHiddenNodes: true));
 
-        Assert.AreSequenceEqual([SmartArtLayout.OrganizationChart, SmartArtLayout.NameAndTitleOrganizationChart], found.Select(static entry => entry.Layout).ToArray());
+        Assert.AreSequenceEqual(
+            [SmartArtLayout.OrganizationChart, SmartArtLayout.NameAndTitleOrganizationChart, SmartArtLayout.HalfCircleOrganizationChart, SmartArtLayout.HorizontalOrganizationChart],
+            found.Select(static entry => entry.Layout).ToArray());
     }
 
     [TestMethod]
@@ -55,9 +57,11 @@ public sealed class LayoutRecommenderTests
     {
         // No available layout of lists has a place for assistants.
         IReadOnlyList<LayoutRecommendation> found = SmartArtLibrary.BuiltIn.RecommendLayouts(
-            [new("A", [new("B", IsAssistant: true)])], new LayoutRecommendationOptions(SmartArtCategory.List, MaxResults: 10));
+            [new("A", [new("B", IsAssistant: true)])], new LayoutRecommendationOptions(SmartArtCategory.List, MaxResults: 200));
 
-        Assert.HasCount(7, found);
+        SmartArtLayoutInfo[] lists = [.. SmartArtLibrary.BuiltIn.Layouts.Where(static info => info is { IsAvailable: true, Category: SmartArtCategory.List, DisplayedDepth: not 1 })];
+        Assert.IsGreaterThanOrEqualTo(7, lists.Length);
+        Assert.HasCount(lists.Length, found);
         Assert.IsTrue(found.All(static entry => entry.Reasons.Contains("has no place for assistants")));
     }
 
@@ -88,6 +92,6 @@ public sealed class LayoutRecommenderTests
 
     private static LayoutRecommendation One(IReadOnlyList<SmartArtNodeSpec> nodes, SmartArtCategory category, Func<LayoutRecommendation, bool> which)
     {
-        return SmartArtLibrary.BuiltIn.RecommendLayouts(nodes, new LayoutRecommendationOptions(category, MaxResults: 10)).Single(which);
+        return SmartArtLibrary.BuiltIn.RecommendLayouts(nodes, new LayoutRecommendationOptions(category, MaxResults: 200)).Single(which);
     }
 }

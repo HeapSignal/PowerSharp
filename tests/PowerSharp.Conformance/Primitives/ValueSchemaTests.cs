@@ -125,11 +125,15 @@ public sealed class ValueSchemaTests
         }
     }
 
+    // A row for each kind of color, because all of them in one deck take too long on a slow computer.
+    private static IEnumerable<(OoxmlConformance Conformance, int Model)> ColorRows =>
+        from conformance in new[] { OoxmlConformance.Transitional, OoxmlConformance.Strict, OoxmlConformance.Ecma376First }
+        from model in Enumerable.Range(0, 6)
+        select (conformance, model);
+
     [TestMethod]
-    [DataRow(OoxmlConformance.Transitional)]
-    [DataRow(OoxmlConformance.Strict)]
-    [DataRow(OoxmlConformance.Ecma376First)]
-    public void EveryKindOfColor_WithEveryTransform_IsValid(OoxmlConformance conformance)
+    [DynamicData(nameof(ColorRows))]
+    public void EveryKindOfColor_WithEveryTransform_IsValid(OoxmlConformance conformance, int model)
     {
         SchemaSets sets = SchemaAssert.RequireSchemas();
         using var deck = Presentation.Create();
@@ -145,17 +149,15 @@ public sealed class ValueSchemaTests
         ];
         var bounds = new Rect2D(new Length(0), new Length(0), new Length(914_400), new Length(914_400));
         int count = 0;
-        foreach (ColorSpec model in models)
+        Assert.HasCount(6, models);
+        foreach (ColorTransformKind kind in Enum.GetValues<ColorTransformKind>())
         {
-            foreach (ColorTransformKind kind in Enum.GetValues<ColorTransformKind>())
+            // The schema requires hue in [0, 21600000) and alpha, tint and shade in 0 to 100 percent; the other transforms take every value.
+            foreach (int value in new[] { 0, 33_333, 100_000 })
             {
-                // The schema requires hue in [0, 21600000) and alpha, tint and shade in 0 to 100 percent; the other transforms take every value.
-                foreach (int value in new[] { 0, 33_333, 100_000 })
-                {
-                    VectorShape shape = slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, bounds);
-                    shape.Format.Fill = new SolidFill(model.AddTransform(new ColorTransform(kind, value)));
-                    count++;
-                }
+                VectorShape shape = slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, bounds);
+                shape.Format.Fill = new SolidFill(models[model].AddTransform(new ColorTransform(kind, value)));
+                count++;
             }
         }
 

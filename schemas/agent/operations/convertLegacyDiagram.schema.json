@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/convertLegacyDiagram/1.0/convertLegacyDiagram.schema.json",
+  "title": "convertLegacyDiagram",
+  "description": "The Objects operation convertLegacyDiagram: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "convertLegacyDiagram",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "to": {
+      "enum": [
+        "group",
+        "smartArt"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "to"
+  ]
+}

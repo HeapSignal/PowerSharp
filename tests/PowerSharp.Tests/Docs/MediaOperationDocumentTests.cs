@@ -19,7 +19,7 @@ public sealed partial class MediaOperationDocumentTests
         string page = File.ReadAllText(RepositoryFiles.Path("docs/agents/operations/media-and-objects.md"));
         string[] sections = [.. Section().Matches(page).Select(static match => match.Groups[1].Value)];
 
-        Assert.HasCount(23, sections);
+        Assert.HasCount(24, sections);
         foreach (string name in sections)
         {
             Match example = Regex.Match(page, "## " + name + "\r?\n[\\s\\S]*?```json\r?\n(.*?)\r?\n```", RegexOptions.None, TimeSpan.FromSeconds(1));
@@ -31,6 +31,6 @@ public sealed partial class MediaOperationDocumentTests
         }
     }
 
-    [GeneratedRegex("^## ((?:add|set|remove|replace|generate|delete)\\w+)\r?$", RegexOptions.Multiline)]
+    [GeneratedRegex("^## ((?:add|set|remove|replace|generate|delete|convert)\\w+)\r?$", RegexOptions.Multiline)]
     private static partial Regex Section();
 }

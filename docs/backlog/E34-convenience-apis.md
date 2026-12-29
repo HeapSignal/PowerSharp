@@ -736,7 +736,7 @@
 
 #### T34.12.02 — Conversion matrix
 
-- Status: review (the matrix passes without known issues; veraPDF needs a green night of the job `verapdf`)
+- Status: done
 - Estimate: M
 - Depends on: T34.01.04, S36.05
 - Spec: TR-LOW-002, RR-LOW-001, RR-LOW-002
@@ -808,7 +808,7 @@
 
 #### T34.13.01 — Benchmarks
 
-- Status: review (written; the first green nightly benchmark job has to show it)
+- Status: review (in the harness since after the night of 29 December; no job compares NFR-LOW-001, 003 and 004 with their limits)
 - Estimate: S
 - Depends on: T34.02.02, T34.07.06, T34.03.05
 - Spec: NFR-LOW-001, NFR-LOW-003, NFR-LOW-004, TR-LOW-009

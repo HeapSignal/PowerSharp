@@ -68,7 +68,7 @@ public sealed partial class ReleaseWorkflowTests
     [TestMethod]
     public void EveryPublishingJob_WaitsForEverythingAndForAReviewer()
     {
-        string[] publishing = ["publish-nuget", "github-release", "verify", "baseline"];
+        string[] publishing = ["publish-nuget", "github-release", "publish-docs", "verify", "baseline"];
         string[] before = [.. s_release.Keys.Except(publishing, StringComparer.Ordinal)];
 
         // Nothing but the publication itself may be left out of what it waits for.

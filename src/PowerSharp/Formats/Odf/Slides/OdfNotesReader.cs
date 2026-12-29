@@ -73,7 +73,7 @@ internal sealed class OdfNotesReader
         ArgumentNullException.ThrowIfNull(part);
         DiagnosticLocation? location = part.Locate(reader);
         string? layoutName = OdfNamespaces.GetAttribute(reader, OdfNamespace.Style, "page-layout-name");
-        Size2D? size = OdfPageLayouts.ReadSize(_document, OdfPageLayouts.Find(_document, layoutName, location), location, OdfPageLayouts.IsNotesExtent);
+        Size2D? size = OdfPageLayouts.ReadSize(_document.Scope, OdfPageLayouts.Find(_document.Index, _document.Scope, layoutName, location), location, OdfPageLayouts.IsNotesExtent);
         if (_owner is not null)
         {
             part.Capture.CaptureElement(reader, page.Extras, PreservedAnchor.PartLevel);

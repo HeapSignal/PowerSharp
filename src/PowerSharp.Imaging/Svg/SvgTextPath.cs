@@ -188,7 +188,11 @@ internal sealed class SvgTextPath
         var points = new ArrayBufferWriter<Vector2>();
         var subpaths = new ArrayBufferWriter<FlatSubpath>();
         RectangleF bounds = path.Bounds;
-        double extent = Math.Max(Math.Abs((double)bounds.Width), Math.Abs((double)bounds.Height));
+
+        // The size after the transform, in which the tolerance applies: with the size before it, a path that is scaled up would have thousands of segments per curve.
+        double extent = Math.Max(
+            (Math.Abs((double)transform.M11) * bounds.Width) + (Math.Abs((double)transform.M21) * bounds.Height),
+            (Math.Abs((double)transform.M12) * bounds.Width) + (Math.Abs((double)transform.M22) * bounds.Height));
         float tolerance = (float)Math.Max(extent / 2000.0, 1e-4);
         if (!float.IsFinite(tolerance))
         {

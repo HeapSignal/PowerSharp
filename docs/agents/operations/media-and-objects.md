@@ -193,6 +193,14 @@ Removes frames, and controls by their `control:` ref. Unused media and embedding
 { "op": "deleteElement", "targets": ["@video", "@slide/control:1"] }
 ```
 
+## convertLegacyDiagram
+
+Turns a diagram of Office 2003 (a shape with `diagram` in the view) into shapes or SmartArt. `to` is `group`, which keeps the look, or `smartArt`, which keeps the text and the levels of the nodes. A diagram without text, or of an unknown kind, becomes only a group.
+
+```json
+{ "op": "convertLegacyDiagram", "target": "@diagram", "to": "smartArt" }
+```
+
 ## Error codes
 
 | Code | Meaning |
@@ -211,6 +219,7 @@ Removes frames, and controls by their `control:` ref. Unused media and embedding
 | PSA1512 | No caption generator configured |
 | PSA1513 | Invalid glTF binary model |
 | PSA1514 | Target kind does not support the operation |
+| PSA1515 | Legacy diagram kind cannot be converted to SmartArt |
 | PSA1516 | No preview picture could be made |
 | PSA1517 | Captions were not generated |
 

@@ -35,16 +35,16 @@ public sealed class EffectChainTests
         var deck = new FormatDeck();
         deck.Slide.Style = FormatDeck.Style(0, 0, 2);
         var own = new Shape3D(null, new Length(7), null, null, null, null, null, null);
-        deck.Layout.Format.Shape3D = own;
+        deck.Slide.Format.Shape3D = own;
 
         EffectiveShapeFormat format = deck.Slide.GetEffectiveFormat();
 
         Assert.AreSame(own, format.Shape3D.Value);
-        Assert.AreEqual(SourceLevel.Layout, format.Shape3D.Source);
+        Assert.AreEqual(SourceLevel.Declared, format.Shape3D.Source);
         Assert.AreEqual(PresetCamera.PerspectiveFront, format.Scene3D.Value!.Camera.Preset);
         Assert.AreEqual(SourceLevel.ShapeStyle, format.Scene3D.Source);
 
-        deck.Layout.Format.Shape3D = null;
+        deck.Slide.Format.Shape3D = null;
         Assert.AreEqual(FormatDeck.Blue, deck.Slide.GetEffectiveFormat().Shape3D.Value!.ExtrusionColor);
         deck.Slide.Style = null;
         Assert.IsNull(deck.Slide.GetEffectiveFormat().Scene3D.Value);

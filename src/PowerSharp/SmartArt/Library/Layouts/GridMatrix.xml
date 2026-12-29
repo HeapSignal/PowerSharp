@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout GridMatrix. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/matrix/GridMatrix.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/matrix2">
+  <dgm:title val="Grid Matrix"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="matrix" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="field">
+    <dgm:varLst>
+      <dgm:chMax val="4"/>
+      <dgm:chPref val="4"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="composite">
+      <dgm:param type="ar" val="1"/>
+    </dgm:alg>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="turn">
+      <dgm:if name="turnNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="cross"/>
+          <dgm:constr type="t" for="ch" forName="cross"/>
+          <dgm:constr type="w" for="ch" forName="cross" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="cross" refType="h"/>
+          <dgm:constr type="l" for="ch" forName="nookNorth" refType="w" fact="0.065"/>
+          <dgm:constr type="t" for="ch" forName="nookNorth" refType="h" fact="0.065"/>
+          <dgm:constr type="w" for="ch" forName="nookNorth" refType="w" fact="0.4"/>
+          <dgm:constr type="h" for="ch" forName="nookNorth" refType="h" fact="0.4"/>
+          <dgm:constr type="l" for="ch" forName="nookEast" refType="w" fact="0.535"/>
+          <dgm:constr type="t" for="ch" forName="nookEast" refType="h" fact="0.065"/>
+          <dgm:constr type="w" for="ch" forName="nookEast" refType="w" fact="0.4"/>
+          <dgm:constr type="h" for="ch" forName="nookEast" refType="h" fact="0.4"/>
+          <dgm:constr type="l" for="ch" forName="nookSouth" refType="w" fact="0.065"/>
+          <dgm:constr type="t" for="ch" forName="nookSouth" refType="h" fact="0.535"/>
+          <dgm:constr type="w" for="ch" forName="nookSouth" refType="w" fact="0.4"/>
+          <dgm:constr type="h" for="ch" forName="nookSouth" refType="h" fact="0.4"/>
+          <dgm:constr type="l" for="ch" forName="nookWest" refType="w" fact="0.535"/>
+          <dgm:constr type="t" for="ch" forName="nookWest" refType="h" fact="0.535"/>
+          <dgm:constr type="w" for="ch" forName="nookWest" refType="w" fact="0.4"/>
+          <dgm:constr type="h" for="ch" forName="nookWest" refType="h" fact="0.4"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="turnOther">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="cross"/>
+          <dgm:constr type="t" for="ch" forName="cross"/>
+          <dgm:constr type="w" for="ch" forName="cross" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="cross" refType="h"/>
+          <dgm:constr type="l" for="ch" forName="nookNorth" refType="w" fact="0.535"/>
+          <dgm:constr type="t" for="ch" forName="nookNorth" refType="h" fact="0.065"/>
+          <dgm:constr type="w" for="ch" forName="nookNorth" refType="w" fact="0.4"/>
+          <dgm:constr type="h" for="ch" forName="nookNorth" refType="h" fact="0.4"/>
+          <dgm:constr type="l" for="ch" forName="nookEast" refType="w" fact="0.065"/>
+          <dgm:constr type="t" for="ch" forName="nookEast" refType="h" fact="0.065"/>
+          <dgm:constr type="w" for="ch" forName="nookEast" refType="w" fact="0.4"/>
+          <dgm:constr type="h" for="ch" forName="nookEast" refType="h" fact="0.4"/>
+          <dgm:constr type="l" for="ch" forName="nookSouth" refType="w" fact="0.535"/>
+          <dgm:constr type="t" for="ch" forName="nookSouth" refType="h" fact="0.535"/>
+          <dgm:constr type="w" for="ch" forName="nookSouth" refType="w" fact="0.4"/>
+          <dgm:constr type="h" for="ch" forName="nookSouth" refType="h" fact="0.4"/>
+          <dgm:constr type="l" for="ch" forName="nookWest" refType="w" fact="0.065"/>
+          <dgm:constr type="t" for="ch" forName="nookWest" refType="h" fact="0.535"/>
+          <dgm:constr type="w" for="ch" forName="nookWest" refType="w" fact="0.4"/>
+          <dgm:constr type="h" for="ch" forName="nookWest" refType="h" fact="0.4"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:choose name="filled">
+      <dgm:if name="filledYes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+        <dgm:layoutNode name="cross" styleLbl="bgShp">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="quadArrow">
+            <dgm:adjLst>
+              <dgm:adj idx="1" val="0.02"/>
+              <dgm:adj idx="2" val="0.04"/>
+              <dgm:adj idx="3" val="0.05"/>
+            </dgm:adjLst>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="nookNorth" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx"/>
+          <dgm:shape type="roundRect">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="nookEast" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx"/>
+          <dgm:shape type="roundRect">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="nookSouth" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx"/>
+          <dgm:shape type="roundRect">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf axis="ch desOrSelf" ptType="node node" st="3 1" cnt="1 0"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="nookWest" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx"/>
+          <dgm:shape type="roundRect">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf axis="ch desOrSelf" ptType="node node" st="4 1" cnt="1 0"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:if>
+    </dgm:choose>
+  </dgm:layoutNode>
+</dgm:layoutDef>

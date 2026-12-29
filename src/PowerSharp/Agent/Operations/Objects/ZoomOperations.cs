@@ -10,6 +10,7 @@ using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.Formatting;
 using PowerSharp.Objects;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Objects;
@@ -28,11 +29,11 @@ public enum ZoomKind
     Summary,
 }
 
-internal sealed class ZoomKindConverter() : JsonStringEnumConverter<ZoomKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ZoomKindConverter() : EnumNameConverter<ZoomKind>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ZoomImageKindJsonConverter() : JsonStringEnumConverter<ZoomImageKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ZoomImageKindJsonConverter() : EnumNameConverter<ZoomImageKind>(JsonNamingPolicy.CamelCase);
 
-internal sealed class SummaryLayoutJsonConverter() : JsonStringEnumConverter<SummaryZoomLayout>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class SummaryLayoutJsonConverter() : EnumNameConverter<SummaryZoomLayout>(JsonNamingPolicy.CamelCase);
 
 /// <summary><c>addZoom</c>: adds a slide, section or summary zoom (spec 15 section 12.3).</summary>
 public sealed record AddZoomOperation() : DeckOperation("addZoom")

@@ -185,7 +185,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.02.06 — Chart output determinism
 
-- Status: review (the hashes are written by nightly.yml; a run on a second platform has not been seen yet)
+- Status: review (the chart hashes came after the last weekly and ci runs; a run on a second platform is missing)
 - Estimate: S
 - Depends on: T16.02.01, T16.17.04, T16.18.04
 - Spec: TR-CHM-006, SR-CHM-137
@@ -1228,7 +1228,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.16.06 — Calibration against PowerPoint renders
 
-- Status: todo
+- Status: in-progress (measured on macOS; region maps and the reference runner are missing)
 - Estimate: M
 - Priority: P1
 - Depends on: T16.16.03, T16.16.04, S36.04
@@ -2423,7 +2423,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.29.06 — Chart model and mapping benchmarks
 
-- Status: review (loading reads nothing of the workbook; chart.load.10x1000 and chart.save.10x1000 have to be measured on a quiet computer)
+- Status: review (quiet: load 7.3 ms and 3.7 MB, save 6.3 ms, no workbook byte read; 1,000,000 points take 13.1 MB of 12, and no gate asserts the budgets of chapter 16)
 - Estimate: M
 - Priority: P1
 - Depends on: T16.26.02

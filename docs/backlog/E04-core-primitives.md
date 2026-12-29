@@ -891,7 +891,7 @@
 
 #### T04.14.02 — Color and deterministic-math benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T04.03.08, T04.02.02
 - Spec: NFR-CORE-003, NFR-CORE-004, NFR-CORE-007

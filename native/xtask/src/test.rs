@@ -186,8 +186,11 @@ fn policy_problems(metadata: &Metadata) -> Result<Vec<String>, Failure> {
 }
 
 /// What the build and the start of test programs for `rid` need on another system (FR-NAT-126). Windows and macOS run the programs of
-/// their other processors themselves.
-fn environment(rid: &Rid) -> Result<Vec<(String, OsString)>, Failure> {
+/// their other processors themselves. `is_set` tells whether the caller has a variable already.
+fn environment(
+    rid: &Rid,
+    is_set: impl Fn(&str) -> bool,
+) -> Result<Vec<(String, OsString)>, Failure> {
     let mut variables = Vec::new();
     let mut runner = None;
     match rid.system() {
@@ -205,7 +208,7 @@ fn environment(rid: &Rid) -> Result<Vec<(String, OsString)>, Failure> {
             // The package musl-tools has a compiler for C only. The one C++ file is compiled and never linked, and its headers hold
             // fixed sizes that do not depend on the C library, so the compiler of the system does it.
             let name = format!("CXX_{}", rid.triple.replace('-', "_"));
-            if std::env::var_os(&name).is_none() {
+            if !is_set(&name) {
                 variables.push((name, "g++".into()));
             }
         }
@@ -267,11 +270,15 @@ pub fn run(rid: Option<Rid>, bless: bool) -> Outcome {
     if let Some(triple) = target {
         cargo.args(["--target", triple]);
     }
-    if let (Some(row), Some(_)) = (rid, target) {
-        let environment = environment(&row)?;
-        println!("xtask: for {}: {environment:?}", row.rid);
-        cargo.envs(environment);
-    }
+    let environment = match (rid, target) {
+        (Some(row), Some(_)) => {
+            let environment = environment(&row, |name| std::env::var_os(name).is_some())?;
+            println!("xtask: for {}: {environment:?}", row.rid);
+            environment
+        }
+        _ => Vec::new(),
+    };
+    cargo.envs(environment.clone());
     if bless {
         cargo.env(BLESS_VARIABLE, "1");
     }
@@ -303,6 +310,8 @@ pub fn run(rid: Option<Rid>, bless: bool) -> Outcome {
     if let Some(triple) = target {
         cargo.args(["--target", triple]);
     }
+    // It needs the same linker as the tests.
+    cargo.envs(environment);
     tool::run(&mut cargo, "the release build")?;
     exports::check_library(&build::artifact_path(
         &metadata.target_directory,
@@ -317,14 +326,17 @@ mod tests {
 
     #[test]
     fn the_programs_of_linux_arm_run_under_qemu_and_those_of_windows_as_they_are() {
-        let variables = environment(&rids::find("linux-arm").unwrap()).unwrap();
+        let variables = environment(&rids::find("linux-arm").unwrap(), |_| false).unwrap();
         assert!(variables.contains(&(
             "CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_RUNNER".to_owned(),
             "qemu-arm -L /usr/arm-linux-gnueabihf".into()
         )));
         assert!(variables.contains(&("CARGO_PROFILE_DEV_OPT_LEVEL".to_owned(), "2".into())));
         for rid in ["win-x86", "osx-x64"] {
-            assert_eq!(environment(&rids::find(rid).unwrap()), Ok(Vec::new()));
+            assert_eq!(
+                environment(&rids::find(rid).unwrap(), |_| false),
+                Ok(Vec::new())
+            );
         }
     }
 
@@ -334,10 +346,13 @@ mod tests {
             ("linux-musl-x64", "CXX_x86_64_unknown_linux_musl"),
             ("linux-musl-arm64", "CXX_aarch64_unknown_linux_musl"),
         ] {
+            let row = rids::find(rid).unwrap();
             assert_eq!(
-                environment(&rids::find(rid).unwrap()),
+                environment(&row, |_| false),
                 Ok(vec![(name.to_owned(), "g++".into())])
             );
+            // These tests run with the variable themselves when they run for musl.
+            assert_eq!(environment(&row, |asked| asked == name), Ok(Vec::new()));
         }
     }
 

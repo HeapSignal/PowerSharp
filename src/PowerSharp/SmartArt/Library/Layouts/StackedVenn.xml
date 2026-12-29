@@ -1,0 +1,1012 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout StackedVenn. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/relationship/StackedVenn.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/venn2">
+  <dgm:title val="Stacked Venn"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="relationship" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="pile">
+    <dgm:varLst>
+      <dgm:chMax val="7"/>
+      <dgm:chPref val="7"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="composite">
+      <dgm:param type="ar" val="1"/>
+    </dgm:alg>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="room">
+      <dgm:if name="room1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="disc1of1"/>
+          <dgm:constr type="t" for="ch" forName="disc1of1"/>
+          <dgm:constr type="w" for="ch" forName="disc1of1" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="disc1of1" refType="h"/>
+          <dgm:constr type="l" for="ch" forName="words1of1" refType="w" fact="0.146447"/>
+          <dgm:constr type="t" for="ch" forName="words1of1" refType="h" fact="0.25"/>
+          <dgm:constr type="w" for="ch" forName="words1of1" refType="w" fact="0.707107"/>
+          <dgm:constr type="h" for="ch" forName="words1of1" refType="h" fact="0.5"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="disc1of2"/>
+          <dgm:constr type="t" for="ch" forName="disc1of2"/>
+          <dgm:constr type="w" for="ch" forName="disc1of2" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="disc1of2" refType="h"/>
+          <dgm:constr type="l" for="ch" forName="words1of2" refType="w" fact="0.2375"/>
+          <dgm:constr type="t" for="ch" forName="words1of2" refType="h" fact="0.075"/>
+          <dgm:constr type="w" for="ch" forName="words1of2" refType="w" fact="0.525"/>
+          <dgm:constr type="h" for="ch" forName="words1of2" refType="h" fact="0.17"/>
+          <dgm:constr type="l" for="ch" forName="disc2of2" refType="w" fact="0.125"/>
+          <dgm:constr type="t" for="ch" forName="disc2of2" refType="h" fact="0.25"/>
+          <dgm:constr type="w" for="ch" forName="disc2of2" refType="w" fact="0.75"/>
+          <dgm:constr type="h" for="ch" forName="disc2of2" refType="h" fact="0.75"/>
+          <dgm:constr type="l" for="ch" forName="words2of2" refType="w" fact="0.234835"/>
+          <dgm:constr type="t" for="ch" forName="words2of2" refType="h" fact="0.4375"/>
+          <dgm:constr type="w" for="ch" forName="words2of2" refType="w" fact="0.53033"/>
+          <dgm:constr type="h" for="ch" forName="words2of2" refType="h" fact="0.375"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="disc1of3"/>
+          <dgm:constr type="t" for="ch" forName="disc1of3"/>
+          <dgm:constr type="w" for="ch" forName="disc1of3" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="disc1of3" refType="h"/>
+          <dgm:constr type="l" for="ch" forName="words1of3" refType="w" fact="0.32525"/>
+          <dgm:constr type="t" for="ch" forName="words1of3" refType="h" fact="0.05"/>
+          <dgm:constr type="w" for="ch" forName="words1of3" refType="w" fact="0.3495"/>
+          <dgm:constr type="h" for="ch" forName="words1of3" refType="h" fact="0.15"/>
+          <dgm:constr type="l" for="ch" forName="disc2of3" refType="w" fact="0.125"/>
+          <dgm:constr type="t" for="ch" forName="disc2of3" refType="h" fact="0.25"/>
+          <dgm:constr type="w" for="ch" forName="disc2of3" refType="w" fact="0.75"/>
+          <dgm:constr type="h" for="ch" forName="disc2of3" refType="h" fact="0.75"/>
+          <dgm:constr type="l" for="ch" forName="words2of3" refType="w" fact="0.32525"/>
+          <dgm:constr type="t" for="ch" forName="words2of3" refType="h" fact="0.296875"/>
+          <dgm:constr type="w" for="ch" forName="words2of3" refType="w" fact="0.3495"/>
+          <dgm:constr type="h" for="ch" forName="words2of3" refType="h" fact="0.140625"/>
+          <dgm:constr type="l" for="ch" forName="disc3of3" refType="w" fact="0.25"/>
+          <dgm:constr type="t" for="ch" forName="disc3of3" refType="h" fact="0.5"/>
+          <dgm:constr type="w" for="ch" forName="disc3of3" refType="w" fact="0.5"/>
+          <dgm:constr type="h" for="ch" forName="disc3of3" refType="h" fact="0.5"/>
+          <dgm:constr type="l" for="ch" forName="words3of3" refType="w" fact="0.323223"/>
+          <dgm:constr type="t" for="ch" forName="words3of3" refType="h" fact="0.625"/>
+          <dgm:constr type="w" for="ch" forName="words3of3" refType="w" fact="0.353553"/>
+          <dgm:constr type="h" for="ch" forName="words3of3" refType="h" fact="0.25"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room4" axis="ch" ptType="node" func="cnt" op="equ" val="4">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="disc1of4"/>
+          <dgm:constr type="t" for="ch" forName="disc1of4"/>
+          <dgm:constr type="w" for="ch" forName="disc1of4" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="disc1of4" refType="h"/>
+          <dgm:constr type="l" for="ch" forName="words1of4" refType="w" fact="0.3602"/>
+          <dgm:constr type="t" for="ch" forName="words1of4" refType="h" fact="0.05"/>
+          <dgm:constr type="w" for="ch" forName="words1of4" refType="w" fact="0.2796"/>
+          <dgm:constr type="h" for="ch" forName="words1of4" refType="h" fact="0.15"/>
+          <dgm:constr type="l" for="ch" forName="disc2of4" refType="w" fact="0.1"/>
+          <dgm:constr type="t" for="ch" forName="disc2of4" refType="h" fact="0.2"/>
+          <dgm:constr type="w" for="ch" forName="disc2of4" refType="w" fact="0.8"/>
+          <dgm:constr type="h" for="ch" forName="disc2of4" refType="h" fact="0.8"/>
+          <dgm:constr type="l" for="ch" forName="words2of4" refType="w" fact="0.3602"/>
+          <dgm:constr type="t" for="ch" forName="words2of4" refType="h" fact="0.248"/>
+          <dgm:constr type="w" for="ch" forName="words2of4" refType="w" fact="0.2796"/>
+          <dgm:constr type="h" for="ch" forName="words2of4" refType="h" fact="0.144"/>
+          <dgm:constr type="l" for="ch" forName="disc3of4" refType="w" fact="0.2"/>
+          <dgm:constr type="t" for="ch" forName="disc3of4" refType="h" fact="0.4"/>
+          <dgm:constr type="w" for="ch" forName="disc3of4" refType="w" fact="0.6"/>
+          <dgm:constr type="h" for="ch" forName="disc3of4" refType="h" fact="0.6"/>
+          <dgm:constr type="l" for="ch" forName="words3of4" refType="w" fact="0.3602"/>
+          <dgm:constr type="t" for="ch" forName="words3of4" refType="h" fact="0.445"/>
+          <dgm:constr type="w" for="ch" forName="words3of4" refType="w" fact="0.2796"/>
+          <dgm:constr type="h" for="ch" forName="words3of4" refType="h" fact="0.135"/>
+          <dgm:constr type="l" for="ch" forName="disc4of4" refType="w" fact="0.3"/>
+          <dgm:constr type="t" for="ch" forName="disc4of4" refType="h" fact="0.6"/>
+          <dgm:constr type="w" for="ch" forName="disc4of4" refType="w" fact="0.4"/>
+          <dgm:constr type="h" for="ch" forName="disc4of4" refType="h" fact="0.4"/>
+          <dgm:constr type="l" for="ch" forName="words4of4" refType="w" fact="0.358578"/>
+          <dgm:constr type="t" for="ch" forName="words4of4" refType="h" fact="0.7"/>
+          <dgm:constr type="w" for="ch" forName="words4of4" refType="w" fact="0.282843"/>
+          <dgm:constr type="h" for="ch" forName="words4of4" refType="h" fact="0.2"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room5" axis="ch" ptType="node" func="cnt" op="equ" val="5">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="disc1of5"/>
+          <dgm:constr type="t" for="ch" forName="disc1of5"/>
+          <dgm:constr type="w" for="ch" forName="disc1of5" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="disc1of5" refType="h"/>
+          <dgm:constr type="l" for="ch" forName="words1of5" refType="w" fact="0.3125"/>
+          <dgm:constr type="t" for="ch" forName="words1of5" refType="h" fact="0.05"/>
+          <dgm:constr type="w" for="ch" forName="words1of5" refType="w" fact="0.375"/>
+          <dgm:constr type="h" for="ch" forName="words1of5" refType="h" fact="0.1"/>
+          <dgm:constr type="l" for="ch" forName="disc2of5" refType="w" fact="0.075"/>
+          <dgm:constr type="t" for="ch" forName="disc2of5" refType="h" fact="0.15"/>
+          <dgm:constr type="w" for="ch" forName="disc2of5" refType="w" fact="0.85"/>
+          <dgm:constr type="h" for="ch" forName="disc2of5" refType="h" fact="0.85"/>
+          <dgm:constr type="l" for="ch" forName="words2of5" refType="w" fact="0.316719"/>
+          <dgm:constr type="t" for="ch" forName="words2of5" refType="h" fact="0.198875"/>
+          <dgm:constr type="w" for="ch" forName="words2of5" refType="w" fact="0.366563"/>
+          <dgm:constr type="h" for="ch" forName="words2of5" refType="h" fact="0.09775"/>
+          <dgm:constr type="l" for="ch" forName="disc3of5" refType="w" fact="0.15"/>
+          <dgm:constr type="t" for="ch" forName="disc3of5" refType="h" fact="0.3"/>
+          <dgm:constr type="w" for="ch" forName="disc3of5" refType="w" fact="0.7"/>
+          <dgm:constr type="h" for="ch" forName="disc3of5" refType="h" fact="0.7"/>
+          <dgm:constr type="l" for="ch" forName="words3of5" refType="w" fact="0.318875"/>
+          <dgm:constr type="t" for="ch" forName="words3of5" refType="h" fact="0.3483"/>
+          <dgm:constr type="w" for="ch" forName="words3of5" refType="w" fact="0.36225"/>
+          <dgm:constr type="h" for="ch" forName="words3of5" refType="h" fact="0.0966"/>
+          <dgm:constr type="l" for="ch" forName="disc4of5" refType="w" fact="0.225"/>
+          <dgm:constr type="t" for="ch" forName="disc4of5" refType="h" fact="0.45"/>
+          <dgm:constr type="w" for="ch" forName="disc4of5" refType="w" fact="0.55"/>
+          <dgm:constr type="h" for="ch" forName="disc4of5" refType="h" fact="0.55"/>
+          <dgm:constr type="l" for="ch" forName="words4of5" refType="w" fact="0.3515"/>
+          <dgm:constr type="t" for="ch" forName="words4of5" refType="h" fact="0.4995"/>
+          <dgm:constr type="w" for="ch" forName="words4of5" refType="w" fact="0.297"/>
+          <dgm:constr type="h" for="ch" forName="words4of5" refType="h" fact="0.099"/>
+          <dgm:constr type="l" for="ch" forName="disc5of5" refType="w" fact="0.3"/>
+          <dgm:constr type="t" for="ch" forName="disc5of5" refType="h" fact="0.6"/>
+          <dgm:constr type="w" for="ch" forName="disc5of5" refType="w" fact="0.4"/>
+          <dgm:constr type="h" for="ch" forName="disc5of5" refType="h" fact="0.4"/>
+          <dgm:constr type="l" for="ch" forName="words5of5" refType="w" fact="0.358578"/>
+          <dgm:constr type="t" for="ch" forName="words5of5" refType="h" fact="0.7"/>
+          <dgm:constr type="w" for="ch" forName="words5of5" refType="w" fact="0.282843"/>
+          <dgm:constr type="h" for="ch" forName="words5of5" refType="h" fact="0.2"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room6" axis="ch" ptType="node" func="cnt" op="equ" val="6">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="disc1of6"/>
+          <dgm:constr type="t" for="ch" forName="disc1of6"/>
+          <dgm:constr type="w" for="ch" forName="disc1of6" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="disc1of6" refType="h"/>
+          <dgm:constr type="l" for="ch" forName="words1of6" refType="w" fact="0.3125"/>
+          <dgm:constr type="t" for="ch" forName="words1of6" refType="h" fact="0.05"/>
+          <dgm:constr type="w" for="ch" forName="words1of6" refType="w" fact="0.375"/>
+          <dgm:constr type="h" for="ch" forName="words1of6" refType="h" fact="0.1"/>
+          <dgm:constr type="l" for="ch" forName="disc2of6" refType="w" fact="0.075"/>
+          <dgm:constr type="t" for="ch" forName="disc2of6" refType="h" fact="0.15"/>
+          <dgm:constr type="w" for="ch" forName="disc2of6" refType="w" fact="0.85"/>
+          <dgm:constr type="h" for="ch" forName="disc2of6" refType="h" fact="0.85"/>
+          <dgm:constr type="l" for="ch" forName="words2of6" refType="w" fact="0.316719"/>
+          <dgm:constr type="t" for="ch" forName="words2of6" refType="h" fact="0.198875"/>
+          <dgm:constr type="w" for="ch" forName="words2of6" refType="w" fact="0.366563"/>
+          <dgm:constr type="h" for="ch" forName="words2of6" refType="h" fact="0.09775"/>
+          <dgm:constr type="l" for="ch" forName="disc3of6" refType="w" fact="0.15"/>
+          <dgm:constr type="t" for="ch" forName="disc3of6" refType="h" fact="0.3"/>
+          <dgm:constr type="w" for="ch" forName="disc3of6" refType="w" fact="0.7"/>
+          <dgm:constr type="h" for="ch" forName="disc3of6" refType="h" fact="0.7"/>
+          <dgm:constr type="l" for="ch" forName="words3of6" refType="w" fact="0.318875"/>
+          <dgm:constr type="t" for="ch" forName="words3of6" refType="h" fact="0.3483"/>
+          <dgm:constr type="w" for="ch" forName="words3of6" refType="w" fact="0.36225"/>
+          <dgm:constr type="h" for="ch" forName="words3of6" refType="h" fact="0.0966"/>
+          <dgm:constr type="l" for="ch" forName="disc4of6" refType="w" fact="0.225"/>
+          <dgm:constr type="t" for="ch" forName="disc4of6" refType="h" fact="0.45"/>
+          <dgm:constr type="w" for="ch" forName="disc4of6" refType="w" fact="0.55"/>
+          <dgm:constr type="h" for="ch" forName="disc4of6" refType="h" fact="0.55"/>
+          <dgm:constr type="l" for="ch" forName="words4of6" refType="w" fact="0.3515"/>
+          <dgm:constr type="t" for="ch" forName="words4of6" refType="h" fact="0.4995"/>
+          <dgm:constr type="w" for="ch" forName="words4of6" refType="w" fact="0.297"/>
+          <dgm:constr type="h" for="ch" forName="words4of6" refType="h" fact="0.099"/>
+          <dgm:constr type="l" for="ch" forName="disc5of6" refType="w" fact="0.3"/>
+          <dgm:constr type="t" for="ch" forName="disc5of6" refType="h" fact="0.6"/>
+          <dgm:constr type="w" for="ch" forName="disc5of6" refType="w" fact="0.4"/>
+          <dgm:constr type="h" for="ch" forName="disc5of6" refType="h" fact="0.4"/>
+          <dgm:constr type="l" for="ch" forName="words5of6" refType="w" fact="0.37"/>
+          <dgm:constr type="t" for="ch" forName="words5of6" refType="h" fact="0.65"/>
+          <dgm:constr type="w" for="ch" forName="words5of6" refType="w" fact="0.26"/>
+          <dgm:constr type="h" for="ch" forName="words5of6" refType="h" fact="0.1"/>
+          <dgm:constr type="l" for="ch" forName="disc6of6" refType="w" fact="0.375"/>
+          <dgm:constr type="t" for="ch" forName="disc6of6" refType="h" fact="0.75"/>
+          <dgm:constr type="w" for="ch" forName="disc6of6" refType="w" fact="0.25"/>
+          <dgm:constr type="h" for="ch" forName="disc6of6" refType="h" fact="0.25"/>
+          <dgm:constr type="l" for="ch" forName="words6of6" refType="w" fact="0.411611"/>
+          <dgm:constr type="t" for="ch" forName="words6of6" refType="h" fact="0.8125"/>
+          <dgm:constr type="w" for="ch" forName="words6of6" refType="w" fact="0.176777"/>
+          <dgm:constr type="h" for="ch" forName="words6of6" refType="h" fact="0.125"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="roomOther">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="disc1of7"/>
+          <dgm:constr type="t" for="ch" forName="disc1of7"/>
+          <dgm:constr type="w" for="ch" forName="disc1of7" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="disc1of7" refType="h"/>
+          <dgm:constr type="l" for="ch" forName="words1of7" refType="w" fact="0.3125"/>
+          <dgm:constr type="t" for="ch" forName="words1of7" refType="h" fact="0.05"/>
+          <dgm:constr type="w" for="ch" forName="words1of7" refType="w" fact="0.375"/>
+          <dgm:constr type="h" for="ch" forName="words1of7" refType="h" fact="0.1"/>
+          <dgm:constr type="l" for="ch" forName="disc2of7" refType="w" fact="0.075"/>
+          <dgm:constr type="t" for="ch" forName="disc2of7" refType="h" fact="0.15"/>
+          <dgm:constr type="w" for="ch" forName="disc2of7" refType="w" fact="0.85"/>
+          <dgm:constr type="h" for="ch" forName="disc2of7" refType="h" fact="0.85"/>
+          <dgm:constr type="l" for="ch" forName="words2of7" refType="w" fact="0.316719"/>
+          <dgm:constr type="t" for="ch" forName="words2of7" refType="h" fact="0.198875"/>
+          <dgm:constr type="w" for="ch" forName="words2of7" refType="w" fact="0.366563"/>
+          <dgm:constr type="h" for="ch" forName="words2of7" refType="h" fact="0.09775"/>
+          <dgm:constr type="l" for="ch" forName="disc3of7" refType="w" fact="0.15"/>
+          <dgm:constr type="t" for="ch" forName="disc3of7" refType="h" fact="0.3"/>
+          <dgm:constr type="w" for="ch" forName="disc3of7" refType="w" fact="0.7"/>
+          <dgm:constr type="h" for="ch" forName="disc3of7" refType="h" fact="0.7"/>
+          <dgm:constr type="l" for="ch" forName="words3of7" refType="w" fact="0.318875"/>
+          <dgm:constr type="t" for="ch" forName="words3of7" refType="h" fact="0.3483"/>
+          <dgm:constr type="w" for="ch" forName="words3of7" refType="w" fact="0.36225"/>
+          <dgm:constr type="h" for="ch" forName="words3of7" refType="h" fact="0.0966"/>
+          <dgm:constr type="l" for="ch" forName="disc4of7" refType="w" fact="0.225"/>
+          <dgm:constr type="t" for="ch" forName="disc4of7" refType="h" fact="0.45"/>
+          <dgm:constr type="w" for="ch" forName="disc4of7" refType="w" fact="0.55"/>
+          <dgm:constr type="h" for="ch" forName="disc4of7" refType="h" fact="0.55"/>
+          <dgm:constr type="l" for="ch" forName="words4of7" refType="w" fact="0.3515"/>
+          <dgm:constr type="t" for="ch" forName="words4of7" refType="h" fact="0.4995"/>
+          <dgm:constr type="w" for="ch" forName="words4of7" refType="w" fact="0.297"/>
+          <dgm:constr type="h" for="ch" forName="words4of7" refType="h" fact="0.099"/>
+          <dgm:constr type="l" for="ch" forName="disc5of7" refType="w" fact="0.3"/>
+          <dgm:constr type="t" for="ch" forName="disc5of7" refType="h" fact="0.6"/>
+          <dgm:constr type="w" for="ch" forName="disc5of7" refType="w" fact="0.4"/>
+          <dgm:constr type="h" for="ch" forName="disc5of7" refType="h" fact="0.4"/>
+          <dgm:constr type="l" for="ch" forName="words5of7" refType="w" fact="0.37"/>
+          <dgm:constr type="t" for="ch" forName="words5of7" refType="h" fact="0.65"/>
+          <dgm:constr type="w" for="ch" forName="words5of7" refType="w" fact="0.26"/>
+          <dgm:constr type="h" for="ch" forName="words5of7" refType="h" fact="0.1"/>
+          <dgm:constr type="l" for="ch" forName="disc6of7" refType="w" fact="0.375"/>
+          <dgm:constr type="t" for="ch" forName="disc6of7" refType="h" fact="0.75"/>
+          <dgm:constr type="w" for="ch" forName="disc6of7" refType="w" fact="0.25"/>
+          <dgm:constr type="h" for="ch" forName="disc6of7" refType="h" fact="0.25"/>
+          <dgm:constr type="l" for="ch" forName="words6of7" refType="w" fact="0.415"/>
+          <dgm:constr type="t" for="ch" forName="words6of7" refType="h" fact="0.787375"/>
+          <dgm:constr type="w" for="ch" forName="words6of7" refType="w" fact="0.17"/>
+          <dgm:constr type="h" for="ch" forName="words6of7" refType="h" fact="0.06025"/>
+          <dgm:constr type="l" for="ch" forName="disc7of7" refType="w" fact="0.425"/>
+          <dgm:constr type="t" for="ch" forName="disc7of7" refType="h" fact="0.85"/>
+          <dgm:constr type="w" for="ch" forName="disc7of7" refType="w" fact="0.15"/>
+          <dgm:constr type="h" for="ch" forName="disc7of7" refType="h" fact="0.15"/>
+          <dgm:constr type="l" for="ch" forName="words7of7" refType="w" fact="0.446967"/>
+          <dgm:constr type="t" for="ch" forName="words7of7" refType="h" fact="0.8875"/>
+          <dgm:constr type="w" for="ch" forName="words7of7" refType="w" fact="0.106066"/>
+          <dgm:constr type="h" for="ch" forName="words7of7" refType="h" fact="0.075"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:choose name="filled">
+      <dgm:if name="filledYes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+        <dgm:choose name="discs">
+          <dgm:if name="discs1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+            <dgm:layoutNode name="disc1of1" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words1of1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:if name="discs2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+            <dgm:layoutNode name="disc1of2" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words1of2">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc2of2" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words2of2">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:if name="discs3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+            <dgm:layoutNode name="disc1of3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words1of3">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc2of3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words2of3">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc3of3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="3 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words3of3">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="3 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:if name="discs4" axis="ch" ptType="node" func="cnt" op="equ" val="4">
+            <dgm:layoutNode name="disc1of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words1of4">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc2of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words2of4">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc3of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="3 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words3of4">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="3 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc4of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="4 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words4of4">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="4 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:if name="discs5" axis="ch" ptType="node" func="cnt" op="equ" val="5">
+            <dgm:layoutNode name="disc1of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words1of5">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc2of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words2of5">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc3of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="3 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words3of5">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="3 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc4of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="4 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words4of5">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="4 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc5of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="5 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words5of5">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="5 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:if name="discs6" axis="ch" ptType="node" func="cnt" op="equ" val="6">
+            <dgm:layoutNode name="disc1of6" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words1of6">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc2of6" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words2of6">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc3of6" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="3 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words3of6">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="3 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc4of6" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="4 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words4of6">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="4 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc5of6" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="5 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words5of6">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="5 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc6of6" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="6 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words6of6">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="6 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:else name="discsOther">
+            <dgm:layoutNode name="disc1of7" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words1of7">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc2of7" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words2of7">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc3of7" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="3 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words3of7">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="3 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc4of7" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="4 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words4of7">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="4 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc5of7" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="5 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words5of7">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="5 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc6of7" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="6 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words6of7">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="6 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="disc7of7" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="7 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="words7of7">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect" hideGeom="1">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="7 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+    </dgm:choose>
+  </dgm:layoutNode>
+</dgm:layoutDef>

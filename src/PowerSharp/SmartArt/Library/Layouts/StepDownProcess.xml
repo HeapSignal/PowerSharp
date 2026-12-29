@@ -1,0 +1,1510 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout StepDownProcess. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/process/StepDownProcess.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/StepDownProcess">
+  <dgm:title val="Step Down Process"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="process" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="stages">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="stagesDirection">
+      <dgm:if name="stagesDirectionNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromT"/>
+          <dgm:param type="nodeHorzAlign" val="l"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="stagesDirectionReversed">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromT"/>
+          <dgm:param type="nodeHorzAlign" val="r"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="h" for="ch" forName="stage" refType="h" fact="0.914685"/>
+      <dgm:constr type="h" for="ch" forName="stageLast" refType="h" fact="0.494921"/>
+      <dgm:constr type="h" for="ch" forName="stageGap" refType="h" fact="-0.358747"/>
+      <dgm:constr type="primFontSz" for="des" forName="stageBox" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="stageBoxLast" refType="primFontSz" refFor="des" refForName="stageBox" op="equ"/>
+      <dgm:constr type="primFontSz" for="des" forName="stageNotes" op="equ" val="36"/>
+      <dgm:constr type="primFontSz" for="des" forName="stageNotesLast" refType="primFontSz" refFor="des" refForName="stageNotes" op="equ"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachStage" axis="ch" ptType="node">
+      <dgm:choose name="stageKind">
+        <dgm:if name="stageAtEnd" axis="followSib" ptType="node" func="cnt" op="equ" val="0">
+          <dgm:layoutNode name="stageLast">
+            <dgm:alg type="composite"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:choose name="stageSideLast">
+              <dgm:if name="stageSideLastNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:choose name="stageLastAt0">
+                  <dgm:if name="stageLastAt0_1" axis="self" ptType="node" func="pos" op="equ" val="1">
+                    <dgm:choose name="lastRoom01">
+                      <dgm:if name="lastRoomNoted01" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="2.467571"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="2.467571"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain01">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="1.428571"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt0_2" axis="self" ptType="node" func="pos" op="equ" val="2">
+                    <dgm:choose name="lastRoom02">
+                      <dgm:if name="lastRoomNoted02" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="3.652"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="3.652"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="1.184429"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="2.613"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain02">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="2.613"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="2.613"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="1.184429"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="2.613"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt0_3" axis="self" ptType="node" func="pos" op="equ" val="3">
+                    <dgm:choose name="lastRoom03">
+                      <dgm:if name="lastRoomNoted03" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="4.836429"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="4.836429"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="2.368857"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="3.797429"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain03">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="3.797429"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="3.797429"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="2.368857"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="3.797429"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt0_4" axis="self" ptType="node" func="pos" op="equ" val="4">
+                    <dgm:choose name="lastRoom04">
+                      <dgm:if name="lastRoomNoted04" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="6.020857"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="6.020857"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="3.553286"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="4.981857"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain04">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="4.981857"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="4.981857"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="3.553286"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="4.981857"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt0_5" axis="self" ptType="node" func="pos" op="equ" val="5">
+                    <dgm:choose name="lastRoom05">
+                      <dgm:if name="lastRoomNoted05" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="7.205286"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="7.205286"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="4.737714"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="6.166286"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain05">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="6.166286"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="6.166286"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="4.737714"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="6.166286"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt0_6" axis="self" ptType="node" func="pos" op="equ" val="6">
+                    <dgm:choose name="lastRoom06">
+                      <dgm:if name="lastRoomNoted06" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="8.389714"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="8.389714"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="5.922143"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="7.350714"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain06">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="7.350714"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="7.350714"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="5.922143"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="7.350714"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt0_7" axis="self" ptType="node" func="pos" op="equ" val="7">
+                    <dgm:choose name="lastRoom07">
+                      <dgm:if name="lastRoomNoted07" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="9.574143"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="9.574143"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="7.106571"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="8.535143"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain07">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="8.535143"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="8.535143"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="7.106571"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="8.535143"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt0_8" axis="self" ptType="node" func="pos" op="equ" val="8">
+                    <dgm:choose name="lastRoom08">
+                      <dgm:if name="lastRoomNoted08" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="10.758571"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="10.758571"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="8.291"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="9.719571"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain08">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="9.719571"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="9.719571"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="8.291"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="9.719571"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt0_9" axis="self" ptType="node" func="pos" op="equ" val="9">
+                    <dgm:choose name="lastRoom09">
+                      <dgm:if name="lastRoomNoted09" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="11.943"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="11.943"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="9.475429"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="10.904"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain09">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="10.904"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="10.904"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="9.475429"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="10.904"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt0_10" axis="self" ptType="node" func="pos" op="equ" val="10">
+                    <dgm:choose name="lastRoom010">
+                      <dgm:if name="lastRoomNoted010" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="13.127429"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="13.127429"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="10.659857"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="12.088429"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain010">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="12.088429"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="12.088429"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="10.659857"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="12.088429"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt0_11" axis="self" ptType="node" func="pos" op="equ" val="11">
+                    <dgm:choose name="lastRoom011">
+                      <dgm:if name="lastRoomNoted011" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="14.311857"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="14.311857"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="11.844286"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="13.272857"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain011">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="13.272857"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="13.272857"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="11.844286"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="13.272857"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:else name="stageLastAt0_12">
+                    <dgm:choose name="lastRoom012">
+                      <dgm:if name="lastRoomNoted012" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="15.496286"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="15.496286"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="13.028714"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="14.457286"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain012">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="14.457286"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="14.457286"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="13.028714"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="14.457286"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:else name="stageSideLastReversed">
+                <dgm:choose name="stageLastAt1">
+                  <dgm:if name="stageLastAt1_1" axis="self" ptType="node" func="pos" op="equ" val="1">
+                    <dgm:choose name="lastRoom11">
+                      <dgm:if name="lastRoomNoted11" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="2.513286"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="2.513286"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="1.084714"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain11">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="1.428571"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="0"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt1_2" axis="self" ptType="node" func="pos" op="equ" val="2">
+                    <dgm:choose name="lastRoom12">
+                      <dgm:if name="lastRoomNoted12" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="3.690571"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="3.690571"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="1.084714"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain12">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="2.605857"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="2.605857"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="0"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt1_3" axis="self" ptType="node" func="pos" op="equ" val="3">
+                    <dgm:choose name="lastRoom13">
+                      <dgm:if name="lastRoomNoted13" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="4.867857"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="4.867857"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="1.084714"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain13">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="3.783143"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="3.783143"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="0"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt1_4" axis="self" ptType="node" func="pos" op="equ" val="4">
+                    <dgm:choose name="lastRoom14">
+                      <dgm:if name="lastRoomNoted14" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="6.045143"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="6.045143"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="1.084714"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain14">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="4.960429"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="4.960429"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="0"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt1_5" axis="self" ptType="node" func="pos" op="equ" val="5">
+                    <dgm:choose name="lastRoom15">
+                      <dgm:if name="lastRoomNoted15" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="7.222429"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="7.222429"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="1.084714"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain15">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="6.137714"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="6.137714"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="0"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt1_6" axis="self" ptType="node" func="pos" op="equ" val="6">
+                    <dgm:choose name="lastRoom16">
+                      <dgm:if name="lastRoomNoted16" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="8.399714"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="8.399714"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="1.084714"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain16">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="7.315"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="7.315"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="0"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt1_7" axis="self" ptType="node" func="pos" op="equ" val="7">
+                    <dgm:choose name="lastRoom17">
+                      <dgm:if name="lastRoomNoted17" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="9.577"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="9.577"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="1.084714"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain17">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="8.492286"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="8.492286"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="0"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt1_8" axis="self" ptType="node" func="pos" op="equ" val="8">
+                    <dgm:choose name="lastRoom18">
+                      <dgm:if name="lastRoomNoted18" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="10.754286"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="10.754286"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="1.084714"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain18">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="9.669571"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="9.669571"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="0"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt1_9" axis="self" ptType="node" func="pos" op="equ" val="9">
+                    <dgm:choose name="lastRoom19">
+                      <dgm:if name="lastRoomNoted19" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="11.931571"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="11.931571"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="1.084714"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain19">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="10.846857"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="10.846857"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="0"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt1_10" axis="self" ptType="node" func="pos" op="equ" val="10">
+                    <dgm:choose name="lastRoom110">
+                      <dgm:if name="lastRoomNoted110" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="13.108857"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="13.108857"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="1.084714"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain110">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="12.024143"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="12.024143"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="0"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="stageLastAt1_11" axis="self" ptType="node" func="pos" op="equ" val="11">
+                    <dgm:choose name="lastRoom111">
+                      <dgm:if name="lastRoomNoted111" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="14.286143"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="14.286143"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="1.084714"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain111">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="13.201429"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="13.201429"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="0"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:else name="stageLastAt1_12">
+                    <dgm:choose name="lastRoom112">
+                      <dgm:if name="lastRoomNoted112" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="15.463429"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="15.463429"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="1.084714"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="lastRoomPlain112">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" refType="h" fact="14.378714"/>
+                          <dgm:constr type="w" for="ch" forName="stageRoomLast" refType="h" fact="14.378714"/>
+                          <dgm:constr type="h" for="ch" forName="stageRoomLast" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="stageBoxLast" refType="h" fact="0"/>
+                          <dgm:constr type="t" for="ch" forName="stageBoxLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="stageBoxLast" refType="h" fact="1.428571"/>
+                          <dgm:constr type="h" for="ch" forName="stageBoxLast" refType="h" fact="1.0"/>
+                          <dgm:constr type="l" for="ch" forName="stageNotesLast" refType="h" fact="0.0"/>
+                          <dgm:constr type="t" for="ch" forName="stageNotesLast" refType="h" fact="0.101"/>
+                          <dgm:constr type="w" for="ch" forName="stageNotesLast" refType="h" fact="1.039"/>
+                          <dgm:constr type="h" for="ch" forName="stageNotesLast" refType="h" fact="0.808143"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:else>
+            </dgm:choose>
+            <dgm:ruleLst/>
+            <dgm:layoutNode name="stageRoomLast">
+              <dgm:alg type="sp"/>
+              <dgm:shape><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="stageBoxLast" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="roundRect">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1667"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="self" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:choose name="lastNotes">
+              <dgm:if name="lastNotesShown" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                <dgm:layoutNode name="stageNotesLast" styleLbl="revTx">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx">
+                    <dgm:param type="stBulletLvl" val="1"/>
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                    <dgm:param type="txAnchorVertCh" val="mid"/>
+                  </dgm:alg>
+                  <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="des" ptType="node"/>
+                  <dgm:constrLst>
+                    <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                  </dgm:constrLst>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="lastNotesNone"/>
+            </dgm:choose>
+          </dgm:layoutNode>
+        </dgm:if>
+        <dgm:else name="stageBefore">
+          <dgm:layoutNode name="stage">
+            <dgm:alg type="composite"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:choose name="stageSide">
+              <dgm:if name="stageSideNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:choose name="stageAt0">
+                  <dgm:if name="stageAt0_1" axis="self" ptType="node" func="pos" op="equ" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="1.335163"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="1.335163"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrow" refType="h" fact="0.089859"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrow" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrow" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrow" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="0.772977"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt0_2" axis="self" ptType="node" func="pos" op="equ" val="2">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="1.976038"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="1.976038"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrow" refType="h" fact="0.730734"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrow" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrow" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrow" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="0.640875"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="1.413852"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt0_3" axis="self" ptType="node" func="pos" op="equ" val="3">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="2.616913"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="2.616913"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrow" refType="h" fact="1.371609"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrow" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrow" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrow" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="1.28175"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="2.054727"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt0_4" axis="self" ptType="node" func="pos" op="equ" val="4">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="3.257788"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="3.257788"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrow" refType="h" fact="2.012484"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrow" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrow" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrow" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="1.922625"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="2.695602"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt0_5" axis="self" ptType="node" func="pos" op="equ" val="5">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="3.898663"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="3.898663"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrow" refType="h" fact="2.653359"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrow" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrow" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrow" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="2.5635"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="3.336477"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt0_6" axis="self" ptType="node" func="pos" op="equ" val="6">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="4.539538"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="4.539538"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrow" refType="h" fact="3.294234"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrow" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrow" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrow" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="3.204375"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="3.977352"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt0_7" axis="self" ptType="node" func="pos" op="equ" val="7">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="5.180413"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="5.180413"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrow" refType="h" fact="3.935109"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrow" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrow" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrow" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="3.84525"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="4.618227"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt0_8" axis="self" ptType="node" func="pos" op="equ" val="8">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="5.821288"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="5.821288"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrow" refType="h" fact="4.575984"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrow" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrow" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrow" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="4.486125"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="5.259102"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt0_9" axis="self" ptType="node" func="pos" op="equ" val="9">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="6.462163"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="6.462163"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrow" refType="h" fact="5.216859"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrow" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrow" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrow" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="5.127"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="5.899977"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt0_10" axis="self" ptType="node" func="pos" op="equ" val="10">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="7.103038"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="7.103038"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrow" refType="h" fact="5.857734"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrow" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrow" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrow" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="5.767875"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="6.540852"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt0_11" axis="self" ptType="node" func="pos" op="equ" val="11">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="7.743913"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="7.743913"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrow" refType="h" fact="6.498609"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrow" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrow" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrow" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="6.40875"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="7.181727"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="stageAt0_12">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="8.384788"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="8.384788"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrow" refType="h" fact="7.139484"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrow" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrow" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrow" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="7.049625"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="7.822602"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:else name="stageSideReversed">
+                <dgm:choose name="stageAt1">
+                  <dgm:if name="stageAt1_1" axis="self" ptType="node" func="pos" op="equ" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="1.327046"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="1.327046"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrowBack" refType="h" fact="0.722501"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrowBack" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrowBack" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrowBack" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="0.55407"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt1_2" axis="self" ptType="node" func="pos" op="equ" val="2">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="1.964057"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="1.964057"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrowBack" refType="h" fact="0.722501"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrowBack" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrowBack" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrowBack" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="0.55407"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt1_3" axis="self" ptType="node" func="pos" op="equ" val="3">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="2.601067"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="2.601067"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrowBack" refType="h" fact="0.722501"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrowBack" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrowBack" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrowBack" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="0.55407"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt1_4" axis="self" ptType="node" func="pos" op="equ" val="4">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="3.238077"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="3.238077"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrowBack" refType="h" fact="0.722501"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrowBack" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrowBack" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrowBack" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="0.55407"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt1_5" axis="self" ptType="node" func="pos" op="equ" val="5">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="3.875087"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="3.875087"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrowBack" refType="h" fact="0.722501"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrowBack" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrowBack" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrowBack" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="0.55407"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt1_6" axis="self" ptType="node" func="pos" op="equ" val="6">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="4.512097"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="4.512097"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrowBack" refType="h" fact="0.722501"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrowBack" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrowBack" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrowBack" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="0.55407"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt1_7" axis="self" ptType="node" func="pos" op="equ" val="7">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="5.149107"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="5.149107"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrowBack" refType="h" fact="0.722501"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrowBack" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrowBack" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrowBack" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="0.55407"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt1_8" axis="self" ptType="node" func="pos" op="equ" val="8">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="5.786117"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="5.786117"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrowBack" refType="h" fact="0.722501"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrowBack" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrowBack" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrowBack" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="0.55407"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt1_9" axis="self" ptType="node" func="pos" op="equ" val="9">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="6.423127"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="6.423127"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrowBack" refType="h" fact="0.722501"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrowBack" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrowBack" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrowBack" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="0.55407"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt1_10" axis="self" ptType="node" func="pos" op="equ" val="10">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="7.060138"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="7.060138"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrowBack" refType="h" fact="0.722501"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrowBack" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrowBack" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrowBack" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="0.55407"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stageAt1_11" axis="self" ptType="node" func="pos" op="equ" val="11">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="7.697148"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="7.697148"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrowBack" refType="h" fact="0.722501"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrowBack" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrowBack" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrowBack" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="0.55407"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="stageAt1_12">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" refType="h" fact="8.334158"/>
+                      <dgm:constr type="w" for="ch" forName="stageRoom" refType="h" fact="8.334158"/>
+                      <dgm:constr type="h" for="ch" forName="stageRoom" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="stageArrowBack" refType="h" fact="0.722501"/>
+                      <dgm:constr type="t" for="ch" forName="stageArrowBack" refType="h" fact="0.540813"/>
+                      <dgm:constr type="w" for="ch" forName="stageArrowBack" refType="h" fact="0.522764"/>
+                      <dgm:constr type="h" for="ch" forName="stageArrowBack" refType="h" fact="0.459148"/>
+                      <dgm:constr type="l" for="ch" forName="stageBox" refType="h" fact="0.55407"/>
+                      <dgm:constr type="t" for="ch" forName="stageBox" refType="h" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="stageBox" refType="h" fact="0.772977"/>
+                      <dgm:constr type="h" for="ch" forName="stageBox" refType="h" fact="0.541084"/>
+                      <dgm:constr type="l" for="ch" forName="stageNotes" refType="h" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stageNotes" refType="h" fact="0.051635"/>
+                      <dgm:constr type="w" for="ch" forName="stageNotes" refType="h" fact="0.562186"/>
+                      <dgm:constr type="h" for="ch" forName="stageNotes" refType="h" fact="0.437273"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:else>
+            </dgm:choose>
+            <dgm:ruleLst/>
+            <dgm:layoutNode name="stageRoom">
+              <dgm:alg type="sp"/>
+              <dgm:shape><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:choose name="stageArrowTurn">
+              <dgm:if name="stageArrowTurnNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:layoutNode name="stageArrow" styleLbl="alignImgPlace1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="bentUpArrow" rot="90">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.3284"/>
+                      <dgm:adj idx="2" val="0.25"/>
+                      <dgm:adj idx="3" val="0.3578"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="stageArrowTurnReversed">
+                <dgm:layoutNode name="stageArrowBack" styleLbl="alignImgPlace1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="bentArrow" rot="180">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.3284"/>
+                      <dgm:adj idx="2" val="0.25"/>
+                      <dgm:adj idx="3" val="0.3578"/>
+                      <dgm:adj idx="4" val="0"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:else>
+            </dgm:choose>
+            <dgm:layoutNode name="stageBox" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="roundRect">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1667"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="self" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="stageNotes" styleLbl="revTx">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="stBulletLvl" val="1"/>
+                <dgm:param type="parTxLTRAlign" val="l"/>
+                <dgm:param type="txAnchorVertCh" val="mid"/>
+              </dgm:alg>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="des" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:layoutNode>
+        </dgm:else>
+      </dgm:choose>
+      <dgm:forEach name="eachStageGap" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="stageGap">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

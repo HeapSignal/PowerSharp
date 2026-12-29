@@ -162,7 +162,10 @@ internal class BarFamilyRenderer : ChartFamilyRenderer
 
     internal static void Draw(ChartScene scene, PlottedBars item)
     {
+        // A rectangle has five verbs and four points.
         var path = new PathBuilder();
+        int most = Math.Min(item.Bars.Length, MaxBarsPerPath);
+        path.EnsureCapacity(5 * most, 4 * most);
         ChartElementStyle? style = null;
         int count = 0;
         foreach (PlottedBar bar in item.Bars)

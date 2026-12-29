@@ -134,11 +134,18 @@ public sealed class EffectivePictureTests
 
         EffectivePicture effective = picture.GetEffective();
 
-        // The layout is nearer than the master; what neither declares comes from the style matrix of the theme, in the color of the reference.
-        Assert.AreEqual((Length.FromPoints(3), SourceLevel.Layout), (effective.Outline.Width.Value, effective.Outline.Width.Source));
-        Assert.AreEqual(SourceLevel.Master, effective.Outline.Dash.Source);
+        // The style of the picture itself is nearer than the layout: it gives the entries of the theme, in the color of the reference.
+        LineProperties themed = slide.GetEffectiveTheme().GetLineStyle(2, accent)!;
+        Assert.AreEqual((themed.Width!.Value, SourceLevel.ShapeStyle), (effective.Outline.Width.Value, effective.Outline.Width.Source));
         Assert.AreEqual(SourceLevel.ShapeStyle, effective.Outline.Fill.Source);
         Assert.AreEqual(accent, ((SolidFill)effective.Outline.Fill.Value!).Color);
+        Assert.AreEqual(SourceLevel.ShapeStyle, effective.Effects.Source);
+
+        // Without it, the layout is nearer than the master.
+        picture.Style = null;
+        effective = picture.GetEffective();
+        Assert.AreEqual((Length.FromPoints(3), SourceLevel.Layout), (effective.Outline.Width.Value, effective.Outline.Width.Source));
+        Assert.AreEqual(SourceLevel.Master, effective.Outline.Dash.Source);
         AssertValue(glow, SourceLevel.Master, onMaster.Format, effective.Effects);
         AssertValue(Frame(10, 20, 300, 400), SourceLevel.Master, onMaster, effective.Transform);
         Assert.IsNull(picture.FormatOrNull, "Resolving creates no formatting object.");

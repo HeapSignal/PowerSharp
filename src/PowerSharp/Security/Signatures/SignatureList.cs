@@ -47,8 +47,11 @@ public sealed class SignatureList : IReadOnlyList<DocumentSignature>
     /// <summary>Gets what verifies the signatures of the loaded VBA project (FR-SEC-174, FR-VBA-127).</summary>
     internal Func<VerificationOptions?, IReadOnlyList<VbaSignatureResult>>? VbaSignatures { get; set; }
 
-    /// <summary>Gets what verifies the signatures of a loaded ODF package (FR-ODP-360) or binary file (FR-SEC-170, FR-SEC-171), or <see langword="null"/> for another format and a file without any.</summary>
-    internal Func<VerificationOptions?, IReadOnlyList<DocumentSignature>>? FileSignatures { get; set; }
+    /// <summary>Gets the loaded ODF package (FR-ODP-360) or binary file (FR-SEC-170, FR-SEC-171) with its signatures, or <see langword="null"/> for another format and a file without any.</summary>
+    internal SignedFile? SignedFile { get; set; }
+
+    /// <summary>Gets what verifies the signatures of <see cref="SignedFile"/> and signs files of these formats. The presentation sets it as <see cref="PackageSignatures"/>.</summary>
+    internal IFileSignatures? FileSignatures { get; set; }
 
     /// <summary>Gets what computes the queued signatures; a save with requests and no signer is refused. The presentation sets <see cref="PackageSigner"/>.</summary>
     internal ISignatureSigner? Signer { get; set; }
@@ -176,8 +179,7 @@ public sealed class SignatureList : IReadOnlyList<DocumentSignature>
         if (!IsCleared && Source?.Invoke() is { } source)
         {
             // Without the check a caller would take a signed document for an unsigned one.
-            Func<OpcPackage, VerificationOptions?, OperationScope, IReadOnlyList<DocumentSignature>> verifyPackage = PackageSignatures
-                ?? throw new InvalidOperationException("The settings of the presentation were not read through Presentation.Security, so nothing can verify its signatures.");
+            Func<OpcPackage, VerificationOptions?, OperationScope, IReadOnlyList<DocumentSignature>> verifyPackage = PackageSignatures ?? throw NotConnected();
             foreach (DocumentSignature signature in verifyPackage(source.Package, options, source.Scope))
             {
                 if (signature.Part is not { } part || !Removals.Parts.Contains(part))
@@ -187,10 +189,10 @@ public sealed class SignatureList : IReadOnlyList<DocumentSignature>
             }
         }
 
-        if (!IsCleared && FileSignatures is { } verifyFile)
+        if (!IsCleared && SignedFile is { } file)
         {
             int place = 0;
-            foreach (DocumentSignature signature in verifyFile(options))
+            foreach (DocumentSignature signature in (FileSignatures ?? throw NotConnected()).Verify(file, options))
             {
                 if (!Removals.Places.Contains(place))
                 {
@@ -210,6 +212,12 @@ public sealed class SignatureList : IReadOnlyList<DocumentSignature>
         return results;
     }
 
+    /// <summary>Gets what signs files that are no OOXML packages. Requests are queued through <c>Presentation.Security</c>, which connects it.</summary>
+    internal IFileSignatures RequireFileSigner()
+    {
+        return FileSignatures ?? throw NotConnected();
+    }
+
     /// <inheritdoc/>
     public IEnumerator<DocumentSignature> GetEnumerator()
     {
@@ -219,6 +227,11 @@ public sealed class SignatureList : IReadOnlyList<DocumentSignature>
     IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
+    }
+
+    private static InvalidOperationException NotConnected()
+    {
+        return new InvalidOperationException("The settings of the presentation were not read through Presentation.Security, so nothing can verify or make signatures.");
     }
 
     private static bool IsOfFile(DocumentSignature signature)

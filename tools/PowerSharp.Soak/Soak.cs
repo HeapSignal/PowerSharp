@@ -58,6 +58,9 @@ internal static class Soak
         long next = -1;
         using var stop = new CancellationTokenSource();
 
+        // A worker holds it for reading while it works on a deck, and a sample is taken while no deck is open: the decks that are open are hundreds of megabytes that differ from sample to sample.
+        using var idle = new ReaderWriterLockSlim();
+
         // Every deck once before the clock starts, so that what is loaded on first use is there.
         foreach (string deck in decks)
         {
@@ -71,7 +74,18 @@ internal static class Soak
         {
             TimeSpan rest = settings.Duration - elapsed;
             Thread.Sleep(rest < settings.Interval ? rest : settings.Interval);
-            SoakSample sample = measure(Stopwatch.GetElapsedTime(started), Interlocked.Read(ref rounds));
+            long atWork = Environment.WorkingSet;
+            idle.EnterWriteLock();
+            SoakSample sample;
+            try
+            {
+                sample = measure(Stopwatch.GetElapsedTime(started), Interlocked.Read(ref rounds)) with { AtWork = atWork };
+            }
+            finally
+            {
+                idle.ExitWriteLock();
+            }
+
             samples.Add(sample);
             sampled?.Invoke(sample);
         }
@@ -84,7 +98,15 @@ internal static class Soak
         {
             while (!stop.IsCancellationRequested && failures.Count < MaxFailures)
             {
-                WorkOn(decks[(int)(Interlocked.Increment(ref next) % decks.Count)]);
+                idle.EnterReadLock();
+                try
+                {
+                    WorkOn(decks[(int)(Interlocked.Increment(ref next) % decks.Count)]);
+                }
+                finally
+                {
+                    idle.ExitReadLock();
+                }
             }
         }
 
@@ -131,10 +153,17 @@ internal static class Soak
         return Convert.ToHexString(hash.GetHashAndReset());
     }
 
-    /// <summary>Measures this process.</summary>
+    /// <summary>
+    /// Measures this process. The working set is read after a full, compacting collection that returns free pages: between two collections it rises and falls by the hundred megabytes with what was drawn last,
+    /// and the collector keeps free pages for later, so that a line through the raw values rises or falls by chance. What is left after the collection is what the process holds on to.
+    /// </summary>
     public static SoakSample Measure(TimeSpan elapsed, long rounds)
     {
         using var process = System.Diagnostics.Process.GetCurrentProcess();
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        GC.WaitForPendingFinalizers();
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        process.Refresh();
         string descriptors = OperatingSystem.IsLinux() ? "/proc/self/fd" : "/dev/fd";
         int handles = OperatingSystem.IsWindows() ? process.HandleCount : Directory.EnumerateFileSystemEntries(descriptors).Count();
         return new SoakSample(elapsed, process.WorkingSet64, GC.GetTotalMemory(forceFullCollection: false), handles, process.Threads.Count, rounds);

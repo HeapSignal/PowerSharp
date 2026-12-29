@@ -6,6 +6,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Accessibility;
 
@@ -159,7 +160,7 @@ internal static class CriterionCatalog
     }
 }
 
-internal sealed class AccessibilitySubjectConverter() : JsonStringEnumConverter<AccessibilitySubject>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class AccessibilitySubjectConverter() : EnumNameConverter<AccessibilitySubject>(JsonNamingPolicy.CamelCase);
 
 [JsonSourceGenerationOptions(
     GenerationMode = JsonSourceGenerationMode.Metadata,

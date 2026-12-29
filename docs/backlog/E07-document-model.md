@@ -820,12 +820,12 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.12.05 — PowerPoint and LibreOffice acceptance
 
-- Status: review (PowerPoint for macOS opened the default template; the Windows runner and LibreOffice are missing)
+- Status: done
 - Estimate: S
 - Depends on: T07.12.02, S36.05
 - Spec: FR-DOM-320, FR-DOM-321, TR-DOM-010
 - Files: tests/PowerSharp.Conformance/DocumentModel/DefaultTemplateAcceptanceTests.cs, docs/testing/manual/default-template.md
-- Done when: A deck with one slide per default layout validates against the schemas and the manual check on the Windows runner records "opened without repair" in PowerPoint and LibreOffice (TR-DOM-010).
+- Done when: A deck with one slide per default layout validates against the schemas and the manual check (PowerPoint for Windows or macOS, D-195) records "opened without repair" in PowerPoint and LibreOffice (TR-DOM-010).
 - Tests: The acceptance test saves the deck and runs schema validation; the manual record lists the PowerPoint and LibreOffice versions used.
 
 ### S07.13 — Slide size changes and scaling

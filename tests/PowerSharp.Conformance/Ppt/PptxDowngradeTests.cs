@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using PowerSharp.Charts;
+using PowerSharp.Conformance.PowerPoint;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Media;
@@ -86,6 +87,7 @@ public sealed class PptxDowngradeTests
         source.Save(ppt, DocumentFormat.Ppt, new SaveOptions { Ppt = new PptSaveOptions { WriteRoundTripRecords = roundTripRecords, ReportCollector = collector } });
         Assert.AreEqual(planned.ToJson(), collector.Report!.ToJson(), "The save reports what the preview planned.");
 
+        PowerPointDecks.Write(roundTripRecords ? "ppt/from-pptx" : "ppt/from-pptx-without-records", id + ".ppt", ppt.ToArray());
         using var middle = Presentation.Load(ppt.ToArray(), new LoadOptions { Format = DocumentFormat.Ppt });
         using var output = new MemoryStream();
         middle.Save(output, DocumentFormat.Pptx);

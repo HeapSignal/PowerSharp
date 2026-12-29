@@ -396,7 +396,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.02 — QEMU-emulated RIDs
 
-- Status: in-progress (native 32-bit container written, needs a run)
+- Status: in-progress (runs in the 32-bit container; one test fails there on 29 December, RepeatedSniffs_AllocateTheSameEveryTime: 160,300 bytes of 160,000)
 - Estimate: M
 - Depends on: T02.04.01, T36.01.01
 - Spec: FR-PLT-016
@@ -456,7 +456,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.08 — Scheduled-failure issue automation
 
-- Status: in-progress (closing an issue after a green run not seen)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-PLT-055
@@ -723,12 +723,12 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.08.07 — Documentation site publishing
 
-- Status: todo
+- Status: review (needs GitHub Pages switched on and the first release)
 - Estimate: M
 - Depends on: none
 - Spec: FR-PLT-074, FR-AIX-092
-- Files: .github/workflows/_docs.yml, docs/site/README.md, docs/site/config/
-- Done when: A called workflow builds the site from `docs/` (user docs, ADRs, spec), an API reference generated from the XML documentation files with the generator chosen in spec 02 open question 6, `llms.txt`/`llms-full.txt` and the JSON schemas from the packages, into a versioned folder (`/v<major.minor>/` plus a `latest` alias), and deploys it to the project's pages site; a dry run uploads the built site as an artifact only.
+- Files: .github/workflows/_docs.yml, docs/site/README.md, docs/site/site.json, tools/DocsSite, eng/release/docs-sites.sh, eng/ci/docs-site-paths.sh
+- Done when: A called workflow builds the site from `docs/` (user docs; the spec and the ADRs are for the people who build PowerSharp and stay in the repository), an API reference generated from the XML documentation files with the generator chosen in spec 02 open question 6, `llms.txt`/`llms-full.txt` and the JSON schemas from the packages, into a versioned folder (`/v<major.minor>/` plus a `latest` alias), and deploys it to the project's pages site; a dry run uploads the built site as an artifact only.
 - Tests: A dry-run step lists required paths in the artifact (`index.html`, the API page for `PowerSharp.Presentation`, `llms.txt`, `schemas/deck-operation.schema.json`) and fails if one is missing.
 
 #### T02.08.08 — Release notes, dry run and post-release verification
@@ -766,7 +766,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.09.02 — Clean-build timing job
 
-- Status: review (job works; NFR-PLT-001 is missed, owner decision)
+- Status: review (the job works; the clean build took 386.7 s in the night of 29 December, NFR-PLT-001 allows 240: owner decision)
 - Estimate: S
 - Depends on: T02.09.01, T35.09.06
 - Spec: NFR-PLT-001
@@ -776,7 +776,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.09.03 — No-op incremental build check
 
-- Status: review (step "Build again without a change" in the job `clean build`; the 30 s and the check of the log fail the job; needs a night)
+- Status: done
 - Estimate: S
 - Depends on: T02.09.02
 - Spec: NFR-PLT-003
@@ -797,7 +797,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.09.05 — Build-time gates and CI duration warning
 
-- Status: review (the gates and the warning are in ci.yml; the first run is missing)
+- Status: review (the night of 29 December failed for a time over its budget, with name and values; the step for the duration in ci-success was not seen yet)
 - Estimate: S
 - Depends on: T02.09.03
 - Spec: NFR-PLT-001, NFR-PLT-003, NFR-PLT-005
@@ -807,7 +807,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.09.06 — Size regression report
 
-- Status: review (job `NativeAOT size`, eng/ci/compare-aot-size.sh; needs two runs of ci on main a day apart with the artifact aot-mstat-linux-x64)
+- Status: review (the job is green but compared nothing: no two runs of ci a day apart have the artifact aot-mstat-linux-x64)
 - Milestone: M3
 - Estimate: M
 - Depends on: T02.09.04
@@ -831,7 +831,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.10.01 — Visual regression job
 
-- Status: review (job `visual` in nightly.yml, needs its first night)
+- Status: review (green on 29 December without the corpus; another miter limit fails it now through line-joins.png; missing is the visual corpus on the runner, D-093)
 - Estimate: S
 - Depends on: S36.04
 - Spec: FR-PLT-056
@@ -841,7 +841,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.10.02 — Conformance corpus job
 
-- Status: review (job `conformance` in nightly.yml, needs its first night)
+- Status: review (green on 29 December, but without a corpus store it compares no file, D-093)
 - Estimate: S
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09, S36.03
 - Spec: FR-PLT-056
@@ -851,7 +851,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.10.03 — veraPDF validation job
 
-- Status: review (pdf-profiles.json and the fixture are there, needs a night)
+- Status: done
 - Milestone: M3
 - Estimate: S
 - Depends on: S27.01, S36.05
@@ -862,7 +862,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.10.04 — Performance suite in the nightly status
 
-- Status: review (needs a green night)
+- Status: review (the job performance was skipped: the computer R1 does not exist)
 - Estimate: XS
 - Depends on: T35.09.06
 - Spec: FR-PLT-056

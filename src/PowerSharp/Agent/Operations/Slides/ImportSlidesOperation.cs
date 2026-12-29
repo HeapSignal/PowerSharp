@@ -10,6 +10,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Slides;
 
@@ -96,7 +97,7 @@ public enum SlideLayoutPolicy
 }
 
 /// <summary>Writes <see cref="SlideLayoutPolicy"/> as its camel-case name.</summary>
-internal sealed class SlideLayoutPolicyConverter() : JsonStringEnumConverter<SlideLayoutPolicy>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class SlideLayoutPolicyConverter() : EnumNameConverter<SlideLayoutPolicy>(JsonNamingPolicy.CamelCase);
 
 /// <summary>Copies slides of another presentation into this one (<c>importSlides</c>, FR-DOM-404); the same as <see cref="Importer.ImportSlides"/>.</summary>
 public sealed record ImportSlidesOperation() : DeckOperation("importSlides")

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "metafile-emf",
+  "kind": "MemoryBudgetExceeded",
+  "signature": "db84f10bb23c6b2f",
+  "exception": null,
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 52486684044,
+  "firstSeen": "2026-12-29T12:19:43.0003570Z",
+  "lastSeen": "2026-12-29T12:19:43.0003570Z",
+  "message": "The worker\u0027s memory grew by 1116848128 bytes; the budget is 1073741824 bytes; the watchdog killed the worker."
+}

@@ -191,7 +191,8 @@ internal static class OutputShapeBuilder
     }
 
     // As PowerPoint 16.0 build 20625 orders them: every shape has two places, one for itself and one for its text. The shapes move one after the other, each with
-    // both of its places past zOrderOff places of the others, and the first place of a shape counts.
+    // both of its places past zOrderOff places of the others, and the first place of a shape counts. A shape that shows no node has no text and one place
+    // (macOS 16.118.1).
     private static List<OutputShape> Order(List<OutputShape> shapes)
     {
         if (shapes.TrueForAll(static shape => shape.Item.Instance.Shape!.ZOrderOffset == 0))
@@ -203,7 +204,10 @@ internal static class OutputShapeBuilder
         foreach (OutputShape shape in shapes)
         {
             places.Add(shape);
-            places.Add(shape);
+            if (ShowsPoints(shape))
+            {
+                places.Add(shape);
+            }
         }
 
         foreach (OutputShape shape in shapes)
@@ -212,14 +216,17 @@ internal static class OutputShapeBuilder
             if (offset != 0)
             {
                 int from = places.IndexOf(shape);
-                places.RemoveAt(from);
-                places.RemoveAt(places.IndexOf(shape, from));
+                int count = places.RemoveAll(place => ReferenceEquals(place, shape));
                 int to = (int)Math.Clamp((long)from + offset, 0, places.Count);
-                places.Insert(to, shape);
-                places.Insert(to, shape);
+                places.InsertRange(to, Enumerable.Repeat(shape, count));
             }
         }
 
         return [.. places.Distinct(ReferenceEqualityComparer.Instance).Cast<OutputShape>()];
+
+        static bool ShowsPoints(OutputShape shape)
+        {
+            return shape.Item.Instance.PresentationOf.Count > 0;
+        }
     }
 }

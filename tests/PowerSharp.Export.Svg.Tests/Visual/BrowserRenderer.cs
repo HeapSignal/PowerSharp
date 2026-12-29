@@ -36,7 +36,7 @@ public enum BrowserEngine
 /// Draws SVG files and pages in a real browser without a window (T29.16.01, T30.27.02). The tests of the web exports have this file too. It uses the browsers that Playwright installed, or installed ones, but not the package Microsoft.Playwright, which is not on the
 /// allow-list of spec 02 section 2 (D-073): the three protocols are small enough to speak with the shared framework. The browser has a profile of its own and is ended with the renderer.
 /// </summary>
-internal sealed class BrowserRenderer : IAsyncDisposable
+internal sealed partial class BrowserRenderer : IAsyncDisposable
 {
     // The document is ready when its embedded fonts are.
     private const string FontsReady = "document.fonts.ready.then(() => \"ready\")";

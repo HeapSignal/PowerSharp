@@ -417,16 +417,60 @@ internal sealed class VmlToDrawingMl
         return ColorSpec.FromHex(value.Length == 6 && value.All(char.IsAsciiHexDigit) ? value : fallback);
     }
 
-    // The text box holds HTML-like elements: div and p are paragraphs, br breaks one, b and i make runs.
+    /// <summary>Reads the text of a shape: its paragraphs, separated by line feeds, without the empty ones at the start and the end.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns>The text, empty for a shape without any.</returns>
+    public static string ReadText(VmlElement shape)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        return string.Join('\n', ReadParagraphs(shape, out _).Select(static paragraph => string.Concat(paragraph.Runs.Select(static run => run.Text)).Trim())).Trim('\n');
+    }
+
     private void AddText(VmlElement element, VectorShape shape)
     {
-        VmlElement? box = element.Children.FirstOrDefault(static child => child is { Name: "textbox", IsOffice: false });
-        if (box is null || shape.TextBody is not { } body)
+        if (shape.TextBody is not { } body)
         {
             return;
         }
 
+        List<(ParagraphAlignment? Alignment, List<(string Text, bool Bold, bool Italic)> Runs)> paragraphs = ReadParagraphs(element, out bool isCut);
+        IsIncomplete |= isCut;
+
+        for (int i = 0; i < paragraphs.Count; i++)
+        {
+            Paragraph paragraph = i == 0 && body.Paragraphs.Count > 0 ? body.Paragraphs[0] : body.AddParagraph();
+            if (paragraphs[i].Alignment is { } align)
+            {
+                paragraph.Properties.Alignment = align;
+            }
+
+            foreach ((string text, bool bold, bool italic) in paragraphs[i].Runs)
+            {
+                Run run = paragraph.AppendRun(text);
+                if (bold)
+                {
+                    run.Properties.Bold = true;
+                }
+
+                if (italic)
+                {
+                    run.Properties.Italic = true;
+                }
+            }
+        }
+    }
+
+    // The text box holds HTML-like elements: div and p are paragraphs, br breaks one, b and i make runs.
+    private static List<(ParagraphAlignment? Alignment, List<(string Text, bool Bold, bool Italic)> Runs)> ReadParagraphs(VmlElement element, out bool isCut)
+    {
         var paragraphs = new List<(ParagraphAlignment? Alignment, List<(string Text, bool Bold, bool Italic)> Runs)>();
+        bool isLimited = false;
+        isCut = false;
+        if (element.Children.FirstOrDefault(static child => child is { Name: "textbox", IsOffice: false }) is not { } box)
+        {
+            return paragraphs;
+        }
+
         var pending = new Stack<(VmlElement? Element, bool Bold, bool Italic, ParagraphAlignment? Alignment)>();
         Push(box, false, false, null);
         bool isOpen = false;
@@ -485,28 +529,8 @@ internal sealed class VmlToDrawingMl
             Push(node, next.Bold || node.Name is "b" or "strong", next.Italic || node.Name is "i" or "em", alignment);
         }
 
-        for (int i = 0; i < paragraphs.Count; i++)
-        {
-            Paragraph paragraph = i == 0 && body.Paragraphs.Count > 0 ? body.Paragraphs[0] : body.AddParagraph();
-            if (paragraphs[i].Alignment is { } align)
-            {
-                paragraph.Properties.Alignment = align;
-            }
-
-            foreach ((string text, bool bold, bool italic) in paragraphs[i].Runs)
-            {
-                Run run = paragraph.AppendRun(text);
-                if (bold)
-                {
-                    run.Properties.Bold = true;
-                }
-
-                if (italic)
-                {
-                    run.Properties.Italic = true;
-                }
-            }
-        }
+        isCut = isLimited;
+        return paragraphs;
 
         void Push(VmlElement parent, bool bold, bool italic, ParagraphAlignment? alignment)
         {
@@ -520,7 +544,7 @@ internal sealed class VmlToDrawingMl
         {
             if (paragraphs.Count >= MaxParagraphs)
             {
-                IsIncomplete = true;
+                isLimited = true;
                 return false;
             }
 

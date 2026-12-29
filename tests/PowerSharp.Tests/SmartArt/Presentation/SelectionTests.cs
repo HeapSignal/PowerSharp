@@ -52,6 +52,8 @@ public sealed class SelectionTests
     [DataRow("-1", null, null, "5")]
     [DataRow("-2", "5", null, "4 5")]
     [DataRow("6", null, null, "")]
+    [DataRow("-3", null, "2", "3 5")]
+    [DataRow("-4", "2", null, "2 3")]
     [DataRow("-6", null, null, "")]
     [DataRow(null, "2", null, "1 2")]
     [DataRow(null, null, "2", "1 3 5")]

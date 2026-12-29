@@ -799,6 +799,17 @@ public sealed class SvgLoaderTests
     }
 
     [TestMethod]
+    public void Load_ADeclarationThatTheFrameworkFailsOn_Fails()
+    {
+        // The framework gives an ArgumentOutOfRangeException for a byte that is not of UTF-8 before the name of another encoding.
+        byte[] data = System.Text.Encoding.Latin1.GetBytes("<?xml version=\"1.0\u0080\" encoding=\"ISO8859-1\"?><svg xmlns=\"" + Ns + "\"/>");
+
+        ImageDecodeException exception = Assert.ThrowsExactly<ImageDecodeException>(() => Load(data));
+
+        Assert.IsInstanceOfType<System.Xml.XmlException>(exception.InnerException);
+    }
+
+    [TestMethod]
     public void Load_NoRootElement_Fails()
     {
         Assert.ThrowsExactly<ImageDecodeException>(() => Load("<?xml version=\"1.0\"?><!-- nothing -->"));

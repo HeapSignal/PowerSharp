@@ -4,12 +4,13 @@ namespace PowerSharp.Soak;
 
 /// <summary>What the process holds at a time.</summary>
 /// <param name="Elapsed">The time since the start.</param>
-/// <param name="WorkingSet">The working set in bytes.</param>
+/// <param name="WorkingSet">The working set in bytes, after a full collection that gave the free pages back.</param>
 /// <param name="ManagedHeap">The bytes on the managed heap.</param>
 /// <param name="Handles">The open handles, or the open file descriptors on Linux and macOS.</param>
 /// <param name="Threads">The threads.</param>
 /// <param name="Rounds">The decks that were finished.</param>
-internal sealed record SoakSample(TimeSpan Elapsed, long WorkingSet, long ManagedHeap, int Handles, int Threads, long Rounds);
+/// <param name="AtWork">The working set in bytes while the workers worked, before that collection: what the process really took at the time.</param>
+internal sealed record SoakSample(TimeSpan Elapsed, long WorkingSet, long ManagedHeap, int Handles, int Threads, long Rounds, long AtWork = 0);
 
 /// <summary>A line through samples by least squares, over the time after the warm-up.</summary>
 /// <param name="Start">The value of the line at the first sample.</param>

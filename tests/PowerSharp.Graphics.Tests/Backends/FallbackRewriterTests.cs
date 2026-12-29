@@ -715,6 +715,22 @@ public sealed class FallbackRewriterTests
         Assert.AreEqual(FillRule.NonZero, rewritten.Commands[0].AsPushClip().FillRule);
     }
 
+    /// <summary>The clip of the tiles would have an outline of a million dashes, which takes hundreds of megabytes.</summary>
+    [TestMethod]
+    public void Rewrite_APatternStrokeWithTooManyDashesBecomesAnIsland()
+    {
+        DisplayListBuilder builder = NewBuilder();
+        PaintId pattern = Pattern(builder, new RectangleF(0f, 0f, 10f, 10f));
+        var line = new PathBuilder().MoveTo(new Vector2(0f, 5f)).LineTo(new Vector2(90f, 5f)).ToPath();
+        builder.StrokePath(builder.AddPath(line), builder.AddStroke(new StrokeStyle(2f, StrokeCap.Round, dashArray: [0.0001f, 0.0001f])), pattern);
+        DisplayList page = builder.Build();
+
+        DisplayList rewritten = Rewrite(page, Lacking(BackendCapabilities.PatternPaint));
+
+        AssertOpcodes(rewritten, Opcode.DrawImage);
+        Assert.AreEqual(BackendCapabilities.PatternPaint, IslandAt(rewritten, 0).Capabilities);
+    }
+
     [TestMethod]
     public void Rewrite_APatternFillInsideASubListIsExpandedThere()
     {

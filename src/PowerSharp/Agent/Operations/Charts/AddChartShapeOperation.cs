@@ -10,6 +10,7 @@ using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.Charts;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using static PowerSharp.AgentInterface.Operations.Charts.ChartOperationChecks;
@@ -68,7 +69,7 @@ public sealed record AddChartShapeOperation() : DeckOperation("addChartShape")
     public TextContentJson? Text { get; init; }
 }
 
-internal sealed class AddChartShapeKindConverter() : JsonStringEnumConverter<AddChartShapeKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class AddChartShapeKindConverter() : EnumNameConverter<AddChartShapeKind>(JsonNamingPolicy.CamelCase);
 
 internal static class AddChartShapeOperations
 {

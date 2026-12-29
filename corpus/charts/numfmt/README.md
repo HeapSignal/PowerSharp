@@ -13,7 +13,7 @@ One file per category, named `<category>.tsv`:
 | `sections.tsv` | section selection, text, boolean and error values | 6.13.3 |
 | `conditions.tsv` | conditional sections, `Overflow` to General | 6.13.3 |
 | `colors.tsv` | color tokens leave the text unchanged | 6.13.10 |
-| `general-chart.tsv`, `general-cell.tsv` | General in the two modes | 6.13.7 |
+| `general-chart.tsv`, `general-cell.tsv`, `general-axis.tsv` | General in the three modes | 6.13.7 |
 | `scientific.tsv` | scientific notation | 6.13.5 |
 | `fractions.tsv` | fractions | 6.13.6 |
 | `dates-1900.tsv`, `dates-1904.tsv` | dates and times in the two date systems | 6.13.9, 6.14 |
@@ -39,7 +39,7 @@ Every later line has these seven fields separated by tabs. A field writes tab as
 | `value` | `n:1234.5` (an invariant number, any form `double.Parse` accepts with an exponent; a bare number is accepted too), `t:text`, `b:TRUE` or `b:FALSE`, `e:#N/A` (an error literal). |
 | `date_system` | `1900` or `1904`: the date system of the context. |
 | `culture` | `Invariant`, or a language tag for pairs that need a culture table. |
-| `mode` | `Chart` or `Cell`: the General mode of the context. |
+| `mode` | `Chart`, `Cell` or `Axis`: the General mode of the context. |
 | `expected` | The text Excel shows. For a value that cannot be shown (a date outside the date system, no matching conditional section) it is the value formatted as General. |
 | `source` | Where the expected text comes from (see below). |
 
@@ -59,3 +59,12 @@ Rules for new pairs:
 ## Measured with Excel
 
 `excel/` holds pairs that were measured with Excel 16.0 build 20625 by automation (`Range.Text`), in the files of their categories; `differences/excel-16.tsv` holds the measured pairs that the formatter does not give. `NumberFormatConformanceTests` of `tests/PowerSharp.Conformance` reads both (T16.03.04); the tests of the formatter read the files of this directory only.
+
+## Measured with PowerPoint
+
+The numbers of `general-chart.tsv` and `general-axis.tsv` with the source `powerpoint-16.118.1-macos` are texts that PowerPoint 16.118.1 for macOS drew: data labels of a bar chart, and ticks of value axes with fixed bounds and units, both with the format `General`. PowerPoint saved the slides as PDF, and `pdftotext -bbox` read the texts. Two things came out that the chapter had assumed otherwise:
+
+- Data labels follow the rule of a cell of standard width, with at most 11 characters and no sign counted.
+- Ticks follow the same rule with 9 characters, and there the sign counts: 1,000,000,000 is `1000000000` as a label and `1E+09` on an axis, and -0.0000025 is `-2.5E-06` where 0.0000025 stays.
+
+The smallest number that a `double` holds, 4.9E-324, is drawn as 0; that is not in the files, and PowerSharp writes `4.9407E-324`. PowerPoint for Windows has not been measured.

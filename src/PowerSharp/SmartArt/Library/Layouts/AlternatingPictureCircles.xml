@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout AlternatingPictureCircles. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/picture/AlternatingPictureCircles.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2008/layout/AlternatingPictureCircles">
+  <dgm:title val="Alternating Picture Circles"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="picture" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="column">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="lin">
+      <dgm:param type="linDir" val="fromT"/>
+    </dgm:alg>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="beadSizes">
+      <dgm:if name="beadSizesOne" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="bead" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="bead" refType="w" fact="0.50634193"/>
+          <dgm:constr type="w" for="ch" forName="link" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="link" refType="h" refFor="ch" refForName="bead" fact="0.49705"/>
+          <dgm:constr type="primFontSz" for="des" forName="disc" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="beadSizesMany">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="bead" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="bead" refType="w" fact="0.33899454"/>
+          <dgm:constr type="w" for="ch" forName="link" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="link" refType="h" refFor="ch" refForName="bead" fact="0.49705"/>
+          <dgm:constr type="primFontSz" for="des" forName="disc" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachBead" axis="ch" ptType="node">
+      <dgm:layoutNode name="bead">
+        <dgm:choose name="beadBox">
+          <dgm:if name="beadBoxOne" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+            <dgm:alg type="composite">
+              <dgm:param type="ar" val="1.97495"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="beadBoxMany">
+            <dgm:alg type="composite">
+              <dgm:param type="ar" val="2.9499"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:choose name="beadPlaces">
+          <dgm:if name="beadPlacesOne" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+            <dgm:choose name="beadOne">
+              <dgm:if name="beadOneNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="ch" forName="room" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="ch" forName="room" refType="h" fact="1"/>
+                  <dgm:constr type="l" for="ch" forName="ring" refType="w" fact="0.49365807"/>
+                  <dgm:constr type="w" for="ch" forName="ring" refType="w" fact="0.50634193"/>
+                  <dgm:constr type="h" for="ch" forName="ring" refType="h" fact="1"/>
+                  <dgm:constr type="t" for="ch" forName="photo" refType="h" fact="0.035"/>
+                  <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.62269931"/>
+                  <dgm:constr type="h" for="ch" forName="photo" refType="h" fact="0.93"/>
+                  <dgm:constr type="l" for="ch" forName="disc" refType="w" fact="0.54935568"/>
+                  <dgm:constr type="t" for="ch" forName="disc" refType="h" fact="0.11"/>
+                  <dgm:constr type="w" for="ch" forName="disc" refType="w" fact="0.39494671"/>
+                  <dgm:constr type="h" for="ch" forName="disc" refType="h" fact="0.78"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="beadOneReversed">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="ch" forName="room" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="ch" forName="room" refType="h" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="ring" refType="w" fact="0.50634193"/>
+                  <dgm:constr type="h" for="ch" forName="ring" refType="h" fact="1"/>
+                  <dgm:constr type="l" for="ch" forName="photo" refType="w" fact="0.37730069"/>
+                  <dgm:constr type="t" for="ch" forName="photo" refType="h" fact="0.035"/>
+                  <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.62269931"/>
+                  <dgm:constr type="h" for="ch" forName="photo" refType="h" fact="0.93"/>
+                  <dgm:constr type="l" for="ch" forName="disc" refType="w" fact="0.05569761"/>
+                  <dgm:constr type="t" for="ch" forName="disc" refType="h" fact="0.11"/>
+                  <dgm:constr type="w" for="ch" forName="disc" refType="w" fact="0.39494671"/>
+                  <dgm:constr type="h" for="ch" forName="disc" refType="h" fact="0.78"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:else name="beadPlacesMany">
+            <dgm:choose name="beadMany">
+              <dgm:if name="beadManyNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:choose name="beadManyLeft">
+                  <dgm:if name="beadManyLeftOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w" fact="1"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h" fact="1"/>
+                      <dgm:constr type="l" for="ch" forName="ring" refType="w" fact="0.33050273"/>
+                      <dgm:constr type="w" for="ch" forName="ring" refType="w" fact="0.33899454"/>
+                      <dgm:constr type="h" for="ch" forName="ring" refType="h" fact="1"/>
+                      <dgm:constr type="t" for="ch" forName="photo" refType="h" fact="0.035"/>
+                      <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.41689549"/>
+                      <dgm:constr type="h" for="ch" forName="photo" refType="h" fact="0.93"/>
+                      <dgm:constr type="l" for="ch" forName="disc" refType="w" fact="0.36779213"/>
+                      <dgm:constr type="t" for="ch" forName="disc" refType="h" fact="0.11"/>
+                      <dgm:constr type="w" for="ch" forName="disc" refType="w" fact="0.26441574"/>
+                      <dgm:constr type="h" for="ch" forName="disc" refType="h" fact="0.78"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="beadManyLeftEven">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w" fact="1"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h" fact="1"/>
+                      <dgm:constr type="l" for="ch" forName="ring" refType="w" fact="0.33050273"/>
+                      <dgm:constr type="w" for="ch" forName="ring" refType="w" fact="0.33899454"/>
+                      <dgm:constr type="h" for="ch" forName="ring" refType="h" fact="1"/>
+                      <dgm:constr type="l" for="ch" forName="photo" refType="w" fact="0.58310451"/>
+                      <dgm:constr type="t" for="ch" forName="photo" refType="h" fact="0.035"/>
+                      <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.41689549"/>
+                      <dgm:constr type="h" for="ch" forName="photo" refType="h" fact="0.93"/>
+                      <dgm:constr type="l" for="ch" forName="disc" refType="w" fact="0.36779213"/>
+                      <dgm:constr type="t" for="ch" forName="disc" refType="h" fact="0.11"/>
+                      <dgm:constr type="w" for="ch" forName="disc" refType="w" fact="0.26441574"/>
+                      <dgm:constr type="h" for="ch" forName="disc" refType="h" fact="0.78"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:else name="beadManyReversed">
+                <dgm:choose name="beadManyRight">
+                  <dgm:if name="beadManyRightOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w" fact="1"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h" fact="1"/>
+                      <dgm:constr type="l" for="ch" forName="ring" refType="w" fact="0.33050273"/>
+                      <dgm:constr type="w" for="ch" forName="ring" refType="w" fact="0.33899454"/>
+                      <dgm:constr type="h" for="ch" forName="ring" refType="h" fact="1"/>
+                      <dgm:constr type="l" for="ch" forName="photo" refType="w" fact="0.58310451"/>
+                      <dgm:constr type="t" for="ch" forName="photo" refType="h" fact="0.035"/>
+                      <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.41689549"/>
+                      <dgm:constr type="h" for="ch" forName="photo" refType="h" fact="0.93"/>
+                      <dgm:constr type="l" for="ch" forName="disc" refType="w" fact="0.36779213"/>
+                      <dgm:constr type="t" for="ch" forName="disc" refType="h" fact="0.11"/>
+                      <dgm:constr type="w" for="ch" forName="disc" refType="w" fact="0.26441574"/>
+                      <dgm:constr type="h" for="ch" forName="disc" refType="h" fact="0.78"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="beadManyRightEven">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w" fact="1"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h" fact="1"/>
+                      <dgm:constr type="l" for="ch" forName="ring" refType="w" fact="0.33050273"/>
+                      <dgm:constr type="w" for="ch" forName="ring" refType="w" fact="0.33899454"/>
+                      <dgm:constr type="h" for="ch" forName="ring" refType="h" fact="1"/>
+                      <dgm:constr type="t" for="ch" forName="photo" refType="h" fact="0.035"/>
+                      <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.41689549"/>
+                      <dgm:constr type="h" for="ch" forName="photo" refType="h" fact="0.93"/>
+                      <dgm:constr type="l" for="ch" forName="disc" refType="w" fact="0.36779213"/>
+                      <dgm:constr type="t" for="ch" forName="disc" refType="h" fact="0.11"/>
+                      <dgm:constr type="w" for="ch" forName="disc" refType="w" fact="0.26441574"/>
+                      <dgm:constr type="h" for="ch" forName="disc" refType="h" fact="0.78"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="room">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="ring" styleLbl="alignNode1">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="donut"><dgm:adjLst><dgm:adj idx="1" val="0.1101"/></dgm:adjLst></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="photo" styleLbl="bgImgPlace1">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="rect" r:blip="" blipPhldr="1"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="disc" styleLbl="fgAccFollowNode1">
+          <dgm:varLst>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx"/>
+          <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="desOrSelf" ptType="node"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" val="0"/>
+            <dgm:constr type="tMarg" val="0"/>
+            <dgm:constr type="rMarg" val="0"/>
+            <dgm:constr type="bMarg" val="0"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:layoutNode>
+      <dgm:forEach name="eachLink" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="link">
+          <dgm:alg type="composite"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst>
+            <dgm:constr type="h" for="ch" forName="dot" refType="h" fact="0.4"/>
+            <dgm:constr type="w" for="ch" forName="dot" refType="h" fact="0.4"/>
+            <dgm:constr type="ctrX" for="ch" forName="dot" refType="w" fact="0.5"/>
+            <dgm:constr type="ctrY" for="ch" forName="dot" refType="h" fact="0.5"/>
+            <dgm:constr type="h" for="ch" forName="linkRoom" refType="h"/>
+          </dgm:constrLst>
+          <dgm:ruleLst/>
+          <dgm:layoutNode name="linkRoom">
+            <dgm:alg type="sp"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="dot" styleLbl="alignNode1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="flowChartConnector"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

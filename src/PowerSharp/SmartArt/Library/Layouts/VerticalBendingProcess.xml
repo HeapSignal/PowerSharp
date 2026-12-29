@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout VerticalBendingProcess. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/process/VerticalBendingProcess.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/bProcess4">
+  <dgm:title val="Vertical Bending Process"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="process" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="columnsPath">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="columnsTurn">
+      <dgm:if name="columnsTurnNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="snake">
+          <dgm:param type="grDir" val="tL"/>
+          <dgm:param type="flowDir" val="col"/>
+          <dgm:param type="contDir" val="revDir"/>
+          <dgm:param type="bkpt" val="bal"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="columnsTurnReversed">
+        <dgm:alg type="snake">
+          <dgm:param type="grDir" val="tR"/>
+          <dgm:param type="flowDir" val="col"/>
+          <dgm:param type="contDir" val="revDir"/>
+          <dgm:param type="bkpt" val="bal"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="postBox" refType="w"/>
+      <dgm:constr type="w" for="ch" forName="trail" refType="w" refFor="ch" refForName="postBox" fact="0.15"/>
+      <dgm:constr type="h" for="ch" forName="trail" refType="w" refFor="ch" refForName="postBox" fact="0.15"/>
+      <dgm:constr type="sp" refType="w" refFor="ch" refForName="postBox" fact="0.33"/>
+      <dgm:constr type="primFontSz" for="des" forName="post" op="equ" val="65"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachPost" axis="ch" ptType="node">
+      <dgm:layoutNode name="postBox">
+        <dgm:alg type="composite"/>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:choose name="postSide">
+          <dgm:if name="postSideNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="h" refType="w" fact="0.6"/>
+              <dgm:constr type="w" for="ch" forName="post" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="post" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="trailPoint" refType="w" fact="0.20005"/>
+              <dgm:constr type="t" for="ch" forName="trailPoint" refType="h" fact="0.24168"/>
+              <dgm:constr type="w" for="ch" forName="trailPoint" refType="w" fact="0.0059"/>
+              <dgm:constr type="h" for="ch" forName="trailPoint" refType="h" fact="0.00984"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="postSideReversed">
+            <dgm:constrLst>
+              <dgm:constr type="h" refType="w" fact="0.6"/>
+              <dgm:constr type="w" for="ch" forName="post" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="post" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="trailPoint" refType="w" fact="0.79405"/>
+              <dgm:constr type="t" for="ch" forName="trailPoint" refType="h" fact="0.24168"/>
+              <dgm:constr type="w" for="ch" forName="trailPoint" refType="w" fact="0.0059"/>
+              <dgm:constr type="h" for="ch" forName="trailPoint" refType="h" fact="0.00984"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="trailPoint">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="post" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx"/>
+          <dgm:shape type="roundRect">
+            <dgm:adjLst>
+              <dgm:adj idx="1" val="0.1"/>
+            </dgm:adjLst>
+          </dgm:shape>
+          <dgm:presOf axis="desOrSelf" ptType="node"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:layoutNode>
+      <dgm:forEach name="eachTrail" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="trail" styleLbl="bgSibTrans2D1">
+          <dgm:alg type="conn">
+            <dgm:param type="begSty" val="noArr"/>
+            <dgm:param type="endSty" val="noArr"/>
+            <dgm:param type="begPts" val="auto"/>
+            <dgm:param type="endPts" val="auto"/>
+            <dgm:param type="srcNode" val="trailPoint"/>
+            <dgm:param type="dstNode" val="trailPoint"/>
+          </dgm:alg>
+          <dgm:shape type="conn" zOrderOff="-2"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="self"/>
+          <dgm:constrLst>
+            <dgm:constr type="stemThick" refType="h" fact="0.6"/>
+            <dgm:constr type="begPad"/>
+            <dgm:constr type="endPad"/>
+          </dgm:constrLst>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

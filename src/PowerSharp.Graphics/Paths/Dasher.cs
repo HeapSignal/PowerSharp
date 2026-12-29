@@ -165,12 +165,15 @@ public static class Dasher
     /// <param name="clip">The rectangle, grown by the reach of the stroke; <see langword="null"/> to keep every dash.</param>
     /// <param name="points">Receives the points of the dashes.</param>
     /// <param name="dashes">Receives the dashes.</param>
-    /// <returns><see langword="true"/> when a dash was left out.</returns>
+    /// <param name="maxDashes">The number of dashes after which the polylines that are left are not dashed any more, for a caller that does not use the result then. More dashes than this were written in that case.</param>
+    /// <returns><see langword="true"/> when a dash was left out because of the rectangle.</returns>
     /// <exception cref="ArgumentException">The pattern, the offset or a range is invalid.</exception>
-    internal static bool Dash(ReadOnlySpan<Vector2> flatPoints, ReadOnlySpan<FlatSubpath> subpaths, ReadOnlySpan<float> dashArray, float offset, DashClip? clip, IBufferWriter<Vector2> points, IBufferWriter<DashRun> dashes)
+    internal static bool Dash(
+        ReadOnlySpan<Vector2> flatPoints, ReadOnlySpan<FlatSubpath> subpaths, ReadOnlySpan<float> dashArray, float offset, DashClip? clip, IBufferWriter<Vector2> points, IBufferWriter<DashRun> dashes,
+        int maxDashes = int.MaxValue)
     {
         double period = ValidatePattern(dashArray, offset);
-        return DashCore(flatPoints, subpaths, dashArray, period, offset, clip, points, dashes);
+        return DashCore(flatPoints, subpaths, dashArray, period, offset, clip, points, dashes, maxDashes);
     }
 
     private static double ValidatePattern(ReadOnlySpan<float> dashArray, float offset)
@@ -217,7 +220,8 @@ public static class Dasher
         float offset,
         DashClip? clip,
         IBufferWriter<Vector2> points,
-        IBufferWriter<DashRun> dashes)
+        IBufferWriter<DashRun> dashes,
+        int maxDashes = int.MaxValue)
     {
         foreach (FlatSubpath subpath in subpaths)
         {
@@ -236,6 +240,12 @@ public static class Dasher
             var walker = new Walker(pattern, period, Phase(offset, period), points, dashes, head, clip.GetValueOrDefault(), held);
             foreach (FlatSubpath subpath in subpaths)
             {
+                // The limit of one subpath does not bound a path of many.
+                if (walker.RunCount > maxDashes)
+                {
+                    break;
+                }
+
                 walker.DashSubpath(flatPoints.Slice(subpath.Start, subpath.Count), subpath.IsClosed);
             }
 
@@ -331,6 +341,7 @@ public static class Dasher
             _held = held;
             _clipping = false;
             HasLeftOut = false;
+            RunCount = 0;
             _written = 0;
             _index = 0;
             _remaining = 0.0;
@@ -348,6 +359,9 @@ public static class Dasher
             _headDone = false;
             _openAtEnd = false;
         }
+
+        // The number of dashes that were written.
+        internal int RunCount { get; private set; }
 
         // Whether a dash was left out because it lies outside the clip.
         internal bool HasLeftOut { get; private set; }
@@ -659,6 +673,7 @@ public static class Dasher
             {
                 _runs.GetSpan(1)[0] = run;
                 _runs.Advance(1);
+                RunCount++;
             }
         }
 

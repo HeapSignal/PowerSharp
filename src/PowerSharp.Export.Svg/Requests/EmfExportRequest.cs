@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Export.Svg.Requests;
 
@@ -17,10 +18,10 @@ internal sealed record EmfExportRequest
     internal const string SchemaName = "emf-export-request";
 
     /// <summary>Gets which records are written.</summary>
-    public EmfMode? Mode { get; init; }
+    public EnumText<EmfMode>? Mode { get; init; }
 
     /// <summary>Gets how text is written.</summary>
-    public EmfTextMode? Text { get; init; }
+    public EnumText<EmfTextMode>? Text { get; init; }
 
     /// <summary>Gets the resolution of the reference device, from 72 to 600 pixels per inch.</summary>
     public float? ReferenceDpi { get; init; }
@@ -29,7 +30,7 @@ internal sealed record EmfExportRequest
     public float? RasterIslandDpi { get; init; }
 
     /// <summary>Gets the compression of pictures.</summary>
-    public EmfImageCompression? Images { get; init; }
+    public EnumText<EmfImageCompression>? Images { get; init; }
 
     /// <summary>Gets the quality of JPEG images, from 1 to 100.</summary>
     public int? JpegQuality { get; init; }
@@ -55,7 +56,7 @@ internal sealed record EmfExportRequest
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     GenerationMode = JsonSourceGenerationMode.Metadata,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-    Converters = [typeof(ExportRequestJson.Names<EmfMode>), typeof(ExportRequestJson.Names<EmfTextMode>), typeof(ExportRequestJson.Names<EmfImageCompression>)])]
+    Converters = [typeof(ExportRequestJson.Texts<EmfMode>), typeof(ExportRequestJson.Texts<EmfTextMode>), typeof(ExportRequestJson.Texts<EmfImageCompression>)])]
 [JsonSerializable(typeof(SvgExportRequest))]
 [JsonSerializable(typeof(EmfExportRequest))]
 internal sealed partial class SvgExportRequestJsonContext : JsonSerializerContext;

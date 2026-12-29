@@ -1070,7 +1070,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.15.01 — Remaining list layouts, part 1
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1080,7 +1080,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.15.02 — Remaining list layouts, part 2
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1090,7 +1090,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.15.03 — Remaining process layouts, part 1
 
-- Status: todo
+- Status: in-progress (4 of 8 are done; AlternatingFlow, CircularBendingProcess, ContinuousArrowProcess and DescendingProcess are missing)
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1100,7 +1100,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.15.04 — Remaining process layouts, part 2
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1110,7 +1110,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.15.05 — Remaining process layouts, part 3
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1120,7 +1120,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.15.06 — Remaining cycle layouts
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1161,7 +1161,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.01 — Remaining relationship layouts, part 1
 
-- Status: todo
+- Status: in-progress (7 of 8 are done; DivergingRadial is missing)
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1171,7 +1171,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.02 — Remaining relationship layouts, part 2
 
-- Status: todo
+- Status: in-progress (4 of 6 are done; HexagonCluster and NestedTarget are missing)
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1181,7 +1181,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.03 — Remaining radial, Venn, matrix and pyramid layouts
 
-- Status: todo
+- Status: in-progress (6 of 8 are done; RadialCluster and RadialList are missing)
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1191,7 +1191,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.04 — Remaining hierarchy layouts
 
-- Status: todo
+- Status: in-progress (4 of 8 are done; TableHierarchy, LabeledHierarchy, HorizontalLabeledHierarchy and PictureOrganizationChart are missing, the last needs PowerPoint for Windows)
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1201,7 +1201,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.05 — Remaining picture layouts, part 1
 
-- Status: todo
+- Status: in-progress (6 of 8 are done; AccentedPicture and AscendingPictureAccentProcess are missing)
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1211,7 +1211,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.06 — Remaining picture layouts, part 2
 
-- Status: todo
+- Status: in-progress (5 of 8 are done; BubblePictureList, CircularPictureCallout and PictureAccentBlocks are missing)
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1221,7 +1221,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.07 — Remaining picture layouts, part 3
 
-- Status: todo
+- Status: in-progress (3 of 6 are done; PictureStrips, SnapshotPictureList and SpiralPicture are missing)
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -2029,12 +2029,12 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.27.06 — Saving without a layout service, checked in PowerPoint
 
-- Status: review (ten decks without a layout service opened in PowerPoint 16.118.1 for macOS; the nightly job for PowerPoint has not run yet)
+- Status: done
 - Estimate: S
 - Depends on: T18.01.05
 - Spec: TR-SMA-017
 - Files: tests/PowerSharp.Conformance/SmartArt/NoServiceSaveTests.cs
-- Done when: For each P0 layout, an edited diagram saved without the rendering package reports PS1806, omits the drawing, and opens in PowerPoint with the diagram laid out (nightly PowerPoint runner); failures feed spec open question 4.
+- Done when: For each P0 layout, an edited diagram saved without the rendering package reports PS1806, omits the drawing, and opens in PowerPoint with the diagram laid out (Windows or macOS, D-195); failures feed spec open question 4.
 - Tests: tests/PowerSharp.Conformance/SmartArt/NoServiceSaveTests.cs.
 
 ### S18.28 — Visual regression and layout oracle runs
@@ -2143,7 +2143,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.29.05 — AOT and trim verification
 
-- Status: todo
+- Status: review (needs a green nightly run on the other Tier 1 RIDs; osx-arm64 passed with 0 warnings)
 - Estimate: XS
 - Depends on: none
 - Spec: NFR-SMA-008
@@ -2351,7 +2351,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.32.03 — Structured-list tagging
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T18.32.01
 - Spec: FR-SMA-272, TR-SMA-022

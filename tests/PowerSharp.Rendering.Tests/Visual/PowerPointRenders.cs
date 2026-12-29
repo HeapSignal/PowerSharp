@@ -63,8 +63,14 @@ internal static class PowerPointRenders
     /// <summary>The PNG file of PowerPoint's picture of a slide.</summary>
     public static byte[] ReferencePng(string feature, int slide)
     {
+        return ReferenceEntry(feature, $"slide{slide}.png");
+    }
+
+    /// <summary>A file of the archive with PowerPoint's pictures.</summary>
+    public static byte[] ReferenceEntry(string feature, string name)
+    {
         using var zip = new ZipArchive(new MemoryStream(File(feature + "-reference").ReadAllBytes()), ZipArchiveMode.Read);
-        ZipArchiveEntry entry = zip.GetEntry($"slide{slide}.png") ?? throw new AssertFailedException($"The archive has no slide {slide}.");
+        ZipArchiveEntry entry = zip.GetEntry(name) ?? throw new AssertFailedException($"The archive has no {name}.");
         using var png = new MemoryStream();
         using (Stream content = entry.Open())
         {

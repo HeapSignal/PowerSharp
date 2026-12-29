@@ -165,7 +165,7 @@ After each warm-up iteration the harness computes the coefficient of variation o
 
 ### 6.3 Soak procedure
 
-A soak run loops over the soak corpus for 24 hours: load, render every slide to PNG, export to PDF, dispose. It samples working set, managed heap, handle count and thread count every minute. After the first hour, the trend line (least squares) of working set over the rest of the run must not grow by more than 5%, and handle and thread counts must stay flat.
+A soak run loops over the soak corpus for 24 hours: load, render every slide to PNG, export to PDF, dispose. It samples working set, managed heap, handle count and thread count every minute, the first two while no deck is open and after a full collection that returns free pages (without that the line shows which decks were open and when the collector ran last, not what the process holds: two runs of the same code gave 0% and 15%). The memory limit of the agent server is compared with the working set before that. After the first hour, the trend line (least squares) of working set over the rest of the run must not grow by more than 5%, and handle and thread counts must stay flat.
 
 ### 6.4 Native-core enablement gate
 

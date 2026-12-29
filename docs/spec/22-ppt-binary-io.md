@@ -859,7 +859,7 @@ The PPT reader produces an ordinary model; rendering is chapter [24](24-scene-co
 |---|---|---|---|---|
 | TR-PPT-001 | A licensed PPT corpus MUST cover files saved by PowerPoint 97, 2000, 2002, 2003, 2007, 2010, 2016 and 365, PowerPoint 2004 for Mac, and LibreOffice, including incremental saves, encryption, VBA, OLE, media, legacy and PP10 animation, WordArt, tables and every placeholder type ([36](36-testing-conformance.md), S36.02). | P0 | M5 | M |
 | TR-PPT-002 | A record-dump tool (`PptDump`) MUST print the record tree and persist directory of any PPT, and round-trip tests MUST compare PPT → PPT output with the source at record level, allowing only the documented normalizations (single user edit, persist ID order, recomputed counts and hashes). | P0 | M5 | R |
-| TR-PPT-003 | Every PPT written by the tests MUST open in PowerPoint (Windows CI runner) and LibreOffice without repair; failures MUST block the M5 exit. | P0 | M5 | C |
+| TR-PPT-003 | Every PPT written by the tests MUST open in PowerPoint (Windows or macOS, FR-TST-170) and LibreOffice without repair; failures MUST block the M5 exit. | P0 | M5 | C |
 | TR-PPT-004 | PPT → model → PPTX MUST be compared with PowerPoint's own PPT → PPTX conversion of the same file, with a semantic XML diff limited to documented differences. | P1 | M5 | R |
 | TR-PPT-005 | PPTX → PPT → PPTX MUST preserve every element not reported as lossy, and each reported loss MUST match the planned report. | P0 | M5 | R |
 | TR-PPT-006 | Mapping tables (sections 5.2–5.7, adjust values, pattern masks, contrast curve, gradient angles, transition downgrades) MUST each have table-driven unit tests and corpus pairs (a shape drawn in PowerPoint, saved as PPT and as PPTX) verifying every row marked "verify". | P0 | M5 | U |

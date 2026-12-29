@@ -11,6 +11,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Text;
 
@@ -198,6 +199,6 @@ public sealed record ParagraphFormatJson
     }
 }
 
-internal sealed class TabAlignmentConverter() : JsonStringEnumConverter<TabStopAlignment>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class TabAlignmentConverter() : EnumNameConverter<TabStopAlignment>(JsonNamingPolicy.CamelCase);
 
-internal sealed class FontAlignmentConverter() : JsonStringEnumConverter<TextLineAlignment>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class FontAlignmentConverter() : EnumNameConverter<TextLineAlignment>(JsonNamingPolicy.CamelCase);

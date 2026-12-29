@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Formats;
 using PowerSharp.Primitives;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Deck;
 
@@ -27,7 +28,7 @@ public sealed record ResizeSlidesOperation() : DeckOperation("resizeSlides")
 }
 
 /// <summary>Writes <see cref="SlideResizeMode"/> as its camel-case name.</summary>
-internal sealed class SlideResizeModeConverter() : JsonStringEnumConverter<SlideResizeMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class SlideResizeModeConverter() : EnumNameConverter<SlideResizeMode>(JsonNamingPolicy.CamelCase);
 
 /// <summary>A slide size in an operation. In JSON it is the name of a preset, such as <c>widescreen</c>, or an object with <c>width</c> and <c>height</c>.</summary>
 [JsonConverter(typeof(SlideSizeJsonConverter))]

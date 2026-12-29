@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found | PowerSharp</title>
+<style>body{font:18px/1.6 system-ui,sans-serif;max-width:34rem;margin:20vh auto;padding:0 1.5rem;color:#17161c;background:#fff}a{color:#2b3bff}@media(prefers-color-scheme:dark){body{color:#edecf2;background:#1b1a20}a{color:#a3abff}}</style></head>
+<body><h1>This slide is not in the deck</h1><p>The page has moved or never existed. The <a href="./latest/index.html" id="home">documentation of the latest version</a> has a search.</p>
+<script>
+// GitHub Pages shows this page at the address that does not exist, so the way home is worked out from the version in it.
+const at = location.pathname.search(/\/(latest|v\d+\.\d+)\//);
+if (at >= 0) document.getElementById("home").href = location.pathname.slice(0, at) + "/latest/index.html";
+</script></body></html>

@@ -2,6 +2,7 @@
 
 using System.IO.Compression;
 using PowerSharp.Conformance.DocumentModel;
+using PowerSharp.Conformance.PowerPoint;
 using PowerSharp.Conformance.RoundTrip;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Shapes;
@@ -14,7 +15,7 @@ namespace PowerSharp.Conformance.SmartArt;
 /// <summary>
 /// An edited diagram of each P0 layout that is saved without the rendering package: PS1806, no drawing, and a file that PowerPoint opens and lays out (T18.27.06, TR-SMA-017).
 /// </summary>
-/// <remarks>That PowerPoint lays the diagrams out was measured with PowerPoint for macOS 16.118.1; docs/smartart/engine-notes.md has the result.</remarks>
+/// <remarks>That PowerPoint lays the diagrams out was measured with PowerPoint for macOS 16.118.1; docs/smartart/engine-notes.md has the result, and <see cref="PowerPointDecks"/> hands the files out.</remarks>
 [TestClass]
 [Requirement("TR-SMA-017")]
 public sealed class NoServiceSaveTests
@@ -29,6 +30,7 @@ public sealed class NoServiceSaveTests
     public void EditedDiagram_IsSavedWithoutADrawing_AndTheSaveSaysSo(SmartArtLayout layout)
     {
         (byte[] package, IReadOnlyList<Diagnostic> found) = Save(layout);
+        PowerPointDecks.Write("smartart-no-service", layout + ".pptx", package);
 
         Assert.AreEqual("PS1806", string.Join(' ', found.Select(static one => one.Code.ToString()).Where(static code => code.StartsWith("PS18", StringComparison.Ordinal))));
         using var zip = new ZipArchive(new MemoryStream(package, writable: false));

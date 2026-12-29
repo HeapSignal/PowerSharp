@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout ConvergingRadial. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/relationship/ConvergingRadial.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/radial4">
+  <dgm:title val="Converging Radial"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="relationship" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="wheel">
+    <dgm:varLst>
+      <dgm:chMax val="1"/>
+      <dgm:chPref val="1"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="wheelTurn">
+      <dgm:if name="wheelTurnNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:choose name="spokes">
+          <dgm:if name="spokes1" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="1">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="0"/>
+              <dgm:param type="spanAng" val="360"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:if name="spokes2" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="2">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="-55"/>
+              <dgm:param type="spanAng" val="110"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:if name="spokes3" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="3">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="-55"/>
+              <dgm:param type="spanAng" val="110"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:if name="spokes4" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="4">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="-75"/>
+              <dgm:param type="spanAng" val="150"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="spokesOther">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="-90"/>
+              <dgm:param type="spanAng" val="180"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:else name="wheelTurnOther">
+        <dgm:choose name="spokesTurned">
+          <dgm:if name="spokesTurned1" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="1">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="0"/>
+              <dgm:param type="spanAng" val="-360"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:if name="spokesTurned2" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="2">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="55"/>
+              <dgm:param type="spanAng" val="-110"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:if name="spokesTurned3" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="3">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="55"/>
+              <dgm:param type="spanAng" val="-110"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:if name="spokesTurned4" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="4">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="75"/>
+              <dgm:param type="spanAng" val="-150"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="spokesTurnedOther">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="90"/>
+              <dgm:param type="spanAng" val="-180"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="room">
+      <dgm:if name="room1" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="1">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="hub" refType="w"/>
+          <dgm:constr type="w" for="ch" forName="rim" refType="w" refFor="ch" refForName="hub" fact="0.95"/>
+          <dgm:constr type="h" for="ch" forName="spoke" refType="w" refFor="ch" refForName="hub" fact="0.285"/>
+          <dgm:constr type="sp" refType="w" refFor="ch" refForName="hub" fact="0.346"/>
+          <dgm:constr type="primFontSz" for="ch" forName="hub" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="rim" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room2" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="2">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="hub" refType="w"/>
+          <dgm:constr type="w" for="ch" forName="rim" refType="w" refFor="ch" refForName="hub" fact="0.95"/>
+          <dgm:constr type="h" for="ch" forName="spoke" refType="w" refFor="ch" refForName="hub" fact="0.285"/>
+          <dgm:constr type="sp" refType="w" refFor="ch" refForName="hub" fact="0.27"/>
+          <dgm:constr type="primFontSz" for="ch" forName="hub" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="rim" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room3" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="3">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="hub" refType="w"/>
+          <dgm:constr type="w" for="ch" forName="rim" refType="w" refFor="ch" refForName="hub" fact="0.95"/>
+          <dgm:constr type="h" for="ch" forName="spoke" refType="w" refFor="ch" refForName="hub" fact="0.285"/>
+          <dgm:constr type="sp" refType="w" refFor="ch" refForName="hub" fact="0.275"/>
+          <dgm:constr type="primFontSz" for="ch" forName="hub" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="rim" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room4" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="4">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="hub" refType="w"/>
+          <dgm:constr type="w" for="ch" forName="rim" refType="w" refFor="ch" refForName="hub" fact="0.95"/>
+          <dgm:constr type="h" for="ch" forName="spoke" refType="w" refFor="ch" refForName="hub" fact="0.285"/>
+          <dgm:constr type="sp" refType="w" refFor="ch" refForName="hub" fact="0.432"/>
+          <dgm:constr type="primFontSz" for="ch" forName="hub" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="rim" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room5" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="5">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="hub" refType="w"/>
+          <dgm:constr type="w" for="ch" forName="rim" refType="w" refFor="ch" refForName="hub" fact="0.95"/>
+          <dgm:constr type="h" for="ch" forName="spoke" refType="w" refFor="ch" refForName="hub" fact="0.285"/>
+          <dgm:constr type="sp" refType="w" refFor="ch" refForName="hub" fact="0.43"/>
+          <dgm:constr type="primFontSz" for="ch" forName="hub" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="rim" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room6" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="6">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="hub" refType="w"/>
+          <dgm:constr type="w" for="ch" forName="rim" refType="w" refFor="ch" refForName="hub" fact="0.7"/>
+          <dgm:constr type="h" for="ch" forName="spoke" refType="w" refFor="ch" refForName="hub" fact="0.285"/>
+          <dgm:constr type="sp" refType="w" refFor="ch" refForName="hub" fact="0.583"/>
+          <dgm:constr type="primFontSz" for="ch" forName="hub" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="rim" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="roomOther">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="hub" refType="w"/>
+          <dgm:constr type="w" for="ch" forName="rim" refType="w" refFor="ch" refForName="hub" fact="0.7"/>
+          <dgm:constr type="h" for="ch" forName="spoke" refType="w" refFor="ch" refForName="hub" fact="0.285"/>
+          <dgm:constr type="sp" refType="w" refFor="ch" refForName="hub" fact="0.762"/>
+          <dgm:constr type="primFontSz" for="ch" forName="hub" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="rim" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:forEach name="oneHub" axis="ch" ptType="node" cnt="1">
+      <dgm:layoutNode name="hub" styleLbl="node0">
+        <dgm:varLst>
+          <dgm:chMax val="7"/>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="ellipse">
+          <dgm:adjLst/>
+        </dgm:shape>
+        <dgm:presOf axis="self"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+          <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+          <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+          <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+          <dgm:constr type="h" refType="w"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:forEach name="eachRim" axis="ch">
+        <dgm:choose name="rimKind">
+          <dgm:if name="rimIsLine" axis="self" ptType="parTrans" func="cnt" op="equ" val="1">
+            <dgm:layoutNode name="spoke" styleLbl="bgSibTrans2D1">
+              <dgm:alg type="conn">
+                <dgm:param type="begPts" val="auto"/>
+                <dgm:param type="endPts" val="ctr"/>
+                <dgm:param type="begSty" val="arr"/>
+                <dgm:param type="endSty" val="noArr"/>
+              </dgm:alg>
+              <dgm:shape type="conn">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="connDist"/>
+                <dgm:constr type="begPad" refType="connDist" fact="0.055"/>
+                <dgm:constr type="endPad"/>
+              </dgm:constrLst>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:if name="rimIsNode" axis="self" ptType="node" func="cnt" op="equ" val="1">
+            <dgm:layoutNode name="rim" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="roundRect">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="desOrSelf" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="h" refType="w" fact="0.8"/>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.15"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.15"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.15"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.15"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+        </dgm:choose>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

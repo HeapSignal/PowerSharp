@@ -577,7 +577,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.12.01 — Consumer rendering harness
 
-- Status: review (font step repaired, needs a night)
+- Status: review (the job export-viewers was red on 29 December)
 - Estimate: M
 - Depends on: none
 - Spec: TR-XPS-010, RR-XPS-001
@@ -597,7 +597,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.12.03 — Determinism and text extraction
 
-- Status: review (both XPS packages are equal on three platforms; missing are osx-arm64 on GitHub and the text extraction of the nightly job export-viewers)
+- Status: review (both XPS packages are equal on three platforms; missing are osx-arm64 and a green job export-viewers)
 - Estimate: S
 - Depends on: T28.06.02
 - Spec: TR-XPS-004, TR-XPS-005
@@ -629,7 +629,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.13.01 — XPS benchmarks
 
-- Status: review (font step repaired, needs a night)
+- Status: review (the budgets passed on 29 December; the comparison with the previous night was skipped after another budget failed, repaired, needs a night)
 - Estimate: S
 - Depends on: none
 - Spec: NFR-XPS-001, NFR-XPS-003

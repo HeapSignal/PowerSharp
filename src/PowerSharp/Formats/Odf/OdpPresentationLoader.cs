@@ -16,7 +16,6 @@ using PowerSharp.Formats.Odf.Meta;
 using PowerSharp.Formats.Odf.Scripts;
 using PowerSharp.Formats.Odf.Settings;
 using PowerSharp.Formats.Odf.Shapes;
-using PowerSharp.Formats.Odf.Signatures;
 using PowerSharp.Formats.Odf.Slides;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Xml;
@@ -28,6 +27,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Security;
+using PowerSharp.Security.Signatures;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Formats.Odf;
@@ -47,6 +47,9 @@ namespace PowerSharp.Formats.Odf;
 /// </remarks>
 internal sealed class OdpPresentationLoader
 {
+    /// <summary>The message for a document without slides.</summary>
+    internal const string NoPresentationMessage = "The document has no office:presentation element, so it has no slides.";
+
     private const string ContentName = "content.xml";
     private const string StylesName = "styles.xml";
     private const string MetaName = "meta.xml";
@@ -130,7 +133,7 @@ internal sealed class OdpPresentationLoader
             BlobId? signed = opened?.KeepSigned(blobs, scope.Cancellation);
             if (signed is { } archive)
             {
-                presentation.RecordedSecurity.Signatures.FileSignatures = OdfSignatureReader.CreateVerifier(blobs, archive, options);
+                presentation.RecordedSecurity.Signatures.SignedFile = new SignedFile(IsOdf: true, blobs, archive, options);
             }
 
             new OdpPresentationLoader(options, scope, presentation, actual, parts) { _signed = signed, _isEncrypted = opened?.Encryption is not null }.Run();
@@ -194,7 +197,7 @@ internal sealed class OdpPresentationLoader
         if (!read)
         {
             OdfErrors.ThrowCorrupt(
-                _scope.Diagnostics, _format, OdfErrors.StructureCode, "The document has no office:presentation element, so it has no slides.", new DiagnosticLocation(PartName: _parts.NameOf(ContentName)));
+                _scope.Diagnostics, _format, OdfErrors.StructureCode, NoPresentationMessage, new DiagnosticLocation(PartName: _parts.NameOf(ContentName)));
         }
 
         progress.Advance(1);

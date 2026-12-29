@@ -88,6 +88,21 @@ public sealed class OutputShapeTests
         Assert.AreEqual(expected, Order(string.Empty, first, last));
     }
 
+    /// <summary>A shape that shows no node counts one place, one with a node two (macOS 16.118.1, docs/smartart/engine-notes.md).</summary>
+    [TestMethod]
+    [DataRow("<presOf/>", "a c b")]
+    [DataRow("<presOf axis=\"self\"/>", "a b c")]
+    public void ZOrder_CountsThePlacesOfAShape(string shows, string expected)
+    {
+        using var diagram = new TestDiagram(
+            $"""
+            <layoutNode name="back"><alg type="lin"/><forEach axis="ch" ptType="node"><layoutNode name="a"><alg type="tx"/><shape type="rect"/></layoutNode>
+            <layoutNode name="b"><alg type="tx"/><shape type="rect"/>{shows}</layoutNode><layoutNode name="c"><alg type="tx"/><shape type="rect" zOrderOff="-1"/></layoutNode></forEach></layoutNode>
+            """,
+            TestDiagram.Nodes(1));
+        Assert.AreEqual(expected, string.Join(' ', diagram.Run().Select(static output => output.Item.Name)));
+    }
+
     [TestMethod]
     [DataRow("", "back a b c")]
     [DataRow("chOrder=\"t\"", "c b a back")]

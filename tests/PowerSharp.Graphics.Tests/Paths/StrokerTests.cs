@@ -746,6 +746,67 @@ public sealed class StrokerTests
         return new PathBuilder().MoveTo(start).LineTo(Vector2.Zero).LineTo(end).ToPath();
     }
 
+    // ---- Outlines with a limit ----------------------------------------------------------------------------------------
+
+    [TestMethod]
+    public void TryStroke_WithRoom_GivesTheOutlineOfStroke()
+    {
+        var path = new PathBuilder().MoveTo(Vector2.Zero).CubicTo(new Vector2(50, 0), new Vector2(0, 90), new Vector2(80, 80)).LineTo(new Vector2(10, 5)).Close().ToPath();
+        foreach (float[] dashes in (float[][])[[], [3f, 1f]])
+        {
+            var style = new StrokeStyle(2f, StrokeCap.Round, StrokeJoin.Round, dashArray: dashes);
+            var transform = new Matrix3x2(2f, 0.5f, -1f, 3f, 7f, 9f);
+            Path expected = Stroker.Stroke(path, style, transform, Tolerance);
+            int size = expected.Points.Length;
+
+            // The last point of a contour, which is its first one again, needs room for a moment.
+            Assert.IsTrue(Stroker.TryStroke(path, style, transform, Tolerance, size + 1, out Path outline, out int computed));
+            Assert.IsTrue(outline.Points.SequenceEqual(expected.Points) && outline.Verbs.SequenceEqual(expected.Verbs));
+            Assert.AreEqual(size, computed);
+
+            Assert.IsFalse(Stroker.TryStroke(path, style, transform, Tolerance, size - 1, out outline, out computed));
+            Assert.IsTrue(outline.IsEmpty);
+            Assert.IsLessThan(size, computed);
+        }
+    }
+
+    /// <summary>Paths of a few points whose outlines take gigabytes: the dashes of many lines, the joins of a wide pen, and the lines of large curves.</summary>
+    [TestMethod]
+    [DataRow("dashes")]
+    [DataRow("joins")]
+    [DataRow("curves")]
+    public void TryStroke_OfAPathWithAHugeOutline_StopsAtTheLimit(string kind)
+    {
+        const int Limit = 100_000;
+        var builder = new PathBuilder();
+        for (int i = 0; i < 10_000; i++)
+        {
+            _ = kind switch
+            {
+                "dashes" => builder.MoveTo(new Vector2(0, i)).LineTo(new Vector2(900_000, i)),
+                "joins" => i == 0 ? builder.MoveTo(Vector2.Zero) : builder.LineTo(new Vector2(i % 2 * 50, i % 3)),
+                _ => builder.MoveTo(new Vector2(0, i)).CubicTo(new Vector2(1e9f, 0), new Vector2(-1e9f, 0), new Vector2(9, i)),
+            };
+        }
+
+        var style = new StrokeStyle(kind == "joins" ? 1e8f : 1f, StrokeCap.Flat, StrokeJoin.Round, dashArray: kind == "dashes" ? [1f, 1f] : []);
+
+        Assert.IsFalse(Stroker.TryStroke(builder.ToPath(), style, Matrix3x2.Identity, Tolerance, Limit, out Path outline, out int computed));
+
+        Assert.IsTrue(outline.IsEmpty);
+        Assert.IsLessThanOrEqualTo(Limit, computed);
+    }
+
+    [TestMethod]
+    public void TryStroke_BeyondTheRange_ThrowsAsStrokeDoes()
+    {
+        Path path = Polyline(false, (0f, 0f), (3e38f, 0f));
+        var style = new StrokeStyle(3e38f, StrokeCap.Square);
+
+        Assert.ThrowsExactly<ArgumentException>(() => Stroker.Stroke(path, style, Matrix3x2.CreateScale(10f), Tolerance));
+        Assert.ThrowsExactly<ArgumentException>(() => Stroker.TryStroke(path, style, Matrix3x2.CreateScale(10f), Tolerance, 1000, out _, out _));
+    }
+
     private static void AssertContours(Path outline, (double X, double Y)[][] expected)
     {
         List<(double X, double Y)[]> contours = StrokeReference.Contours(outline);

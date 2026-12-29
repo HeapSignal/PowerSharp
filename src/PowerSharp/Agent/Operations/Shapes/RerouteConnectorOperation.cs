@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Shapes;
@@ -32,7 +33,7 @@ public sealed record RerouteConnectorOperation() : DeckOperation("rerouteConnect
     public bool OverrideLocks { get; init; }
 }
 
-internal sealed class RerouteModeConverter() : JsonStringEnumConverter<RerouteMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class RerouteModeConverter() : EnumNameConverter<RerouteMode>(JsonNamingPolicy.CamelCase);
 
 internal static class RerouteConnectorOperations
 {

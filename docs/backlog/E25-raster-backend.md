@@ -1311,7 +1311,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.17.04 — SIMD and tiling benchmark validation
 
-- Status: todo
+- Status: review (needs the x64 numbers of the nightly job `benchmarks`; the Arm64 numbers are there)
 - Estimate: S
 - Depends on: T25.17.02, T25.17.03, T25.16.01
 - Spec: NFR-RAS-009, FR-RAS-240

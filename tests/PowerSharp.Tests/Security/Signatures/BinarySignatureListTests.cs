@@ -177,7 +177,7 @@ public sealed class BinarySignatureListTests
         using Presentation presentation = Load(BinarySignaturePolicyTests.Deck());
 
         Assert.IsEmpty(presentation.Security.Signatures);
-        Assert.IsNull(presentation.Security.Signatures.FileSignatures);
+        Assert.IsNull(presentation.Security.Signatures.SignedFile);
     }
 
     private static int SaveAndCount(Presentation presentation, out byte[] saved)

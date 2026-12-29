@@ -9,6 +9,7 @@ using PowerSharp.AgentInterface.Operations.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Text;
 
@@ -185,7 +186,7 @@ public sealed record BulletSizeJson
     }
 }
 
-internal sealed class BulletKindConverter() : JsonStringEnumConverter<BulletKindJson>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class BulletKindConverter() : EnumNameConverter<BulletKindJson>(JsonNamingPolicy.CamelCase);
 
 internal sealed class BulletColorJsonConverter : JsonConverter<BulletColorJson>
 {

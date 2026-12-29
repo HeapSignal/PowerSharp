@@ -10,6 +10,7 @@ using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Slides;
@@ -42,7 +43,7 @@ public enum NotesMode
 }
 
 /// <summary>Writes <see cref="NotesMode"/> as its camel-case name.</summary>
-internal sealed class NotesModeConverter() : JsonStringEnumConverter<NotesMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class NotesModeConverter() : EnumNameConverter<NotesMode>(JsonNamingPolicy.CamelCase);
 
 /// <summary>Writes the speaker notes of a slide (<c>setNotes</c>, FR-DOM-402); the same as <see cref="NotesPage.Text"/> of <see cref="Slide.EnsureNotes"/>. Exactly one of text and paragraphs is given.</summary>
 public sealed record SetNotesOperation() : DeckOperation("setNotes")

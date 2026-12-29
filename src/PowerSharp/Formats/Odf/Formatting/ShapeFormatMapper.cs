@@ -61,7 +61,9 @@ internal static class ShapeFormatMapper
                 if (shape is VectorShape auto
                     && (properties.GetBoolean(OdfNamespace.Draw, "fill-use-slide-background") ?? properties.GetBoolean(OdfNamespace.Loext, "fill-use-slide-background")) == true)
                 {
+                    // In ODF the background wins over the fill of the style, in the model the fill of the shape wins.
                     auto.FillsLikeBackground = true;
+                    format.Fill = null;
                 }
             }
 

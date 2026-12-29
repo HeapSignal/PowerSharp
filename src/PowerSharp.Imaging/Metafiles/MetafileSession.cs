@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Threading;
 using PowerSharp.Imaging.Diagnostics;
 using PowerSharp.Primitives.Blobs;
@@ -15,9 +16,16 @@ namespace PowerSharp.Imaging.Metafiles;
 /// </summary>
 internal sealed class MetafileSession
 {
+    /// <summary>
+    /// The most points of paths that the player computes for one metafile: the lines of flattened curves and the outlines of strokes. An outline is several times as large as its path and can be made into an
+    /// outline again, so that a few records of eight bytes would fill the memory.
+    /// </summary>
+    internal const int MaxComputedPoints = 4 * 1024 * 1024;
+
     private const int CheckInterval = 256;
 
     private long _records;
+    private int _points;
     private long _pixels;
     private bool _recordLimitReached;
 
@@ -87,6 +95,28 @@ internal sealed class MetafileSession
 
         _pixels += count;
         return true;
+    }
+
+    /// <summary>Gets the number of points that computed paths can still have.</summary>
+    internal int ComputedPointsLeft
+    {
+        get
+        {
+            CancellationToken.ThrowIfCancellationRequested();
+            return MaxComputedPoints - _points;
+        }
+    }
+
+    /// <summary>Charges the points that were read and written for a computed path; all of a metafile together stay within <see cref="MaxComputedPoints"/>.</summary>
+    internal void ChargePoints(long count)
+    {
+        _points = (int)Math.Min(_points + count, MaxComputedPoints);
+    }
+
+    /// <summary>Reports that a path is left as it is, or not drawn, because there is no room for its lines or its outline.</summary>
+    internal void PointLimitReached()
+    {
+        Reporter.Report(DiagnosticDescriptors.ImageLimitReached, deduplicationKey: "metafile-points");
     }
 
     /// <summary>Reports a record that is skipped because it is damaged (PS1408).</summary>

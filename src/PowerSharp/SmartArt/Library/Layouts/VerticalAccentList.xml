@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout VerticalAccentList. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/list/VerticalAccentList.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2008/layout/VerticalAccentList">
+  <dgm:title val="Vertical Accent List"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="list" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="sections">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles/>
+    </dgm:varLst>
+    <dgm:choose name="sectionSide">
+      <dgm:if name="sectionSideNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromT"/>
+          <dgm:param type="nodeHorzAlign" val="l"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="sectionSideReversed">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromT"/>
+          <dgm:param type="nodeHorzAlign" val="r"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="heading" refType="w" fact="0.9"/>
+      <dgm:constr type="h" for="ch" forName="heading" refType="w" refFor="ch" refForName="heading" fact="0.090909"/>
+      <dgm:constr type="w" for="ch" forName="dashes" refType="w" refFor="ch" refForName="heading" fact="0.98"/>
+      <dgm:constr type="h" for="ch" forName="dashes" refType="w" refFor="ch" refForName="heading" fact="0.0222222"/>
+      <dgm:constr type="w" for="ch" forName="arrows" refType="w" refFor="ch" refForName="heading" fact="1.0776666"/>
+      <dgm:constr type="h" for="ch" forName="arrows" refType="w" refFor="ch" refForName="heading" fact="0.1851852"/>
+      <dgm:constr type="h" for="ch" forName="sectionGap" refType="h" fact="0.02"/>
+      <dgm:constr type="primFontSz" for="ch" forName="heading" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="note" op="equ" val="65"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachSection" axis="ch" ptType="node">
+      <dgm:layoutNode name="heading" styleLbl="revTx">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:choose name="headingSide">
+          <dgm:if name="headingSideNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="tx">
+              <dgm:param type="parTxLTRAlign" val="l"/>
+              <dgm:param type="txAnchorVert" val="b"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="headingSideReversed">
+            <dgm:alg type="tx">
+              <dgm:param type="parTxLTRAlign" val="r"/>
+              <dgm:param type="txAnchorVert" val="b"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="self"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:choose name="sectionBody">
+        <dgm:if name="sectionHasNotes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+          <dgm:layoutNode name="arrows">
+            <dgm:alg type="composite"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:choose name="arrowPlaces">
+              <dgm:if name="arrowPlacesNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="arrow1"/>
+                  <dgm:constr type="t" for="ch" forName="arrow1"/>
+                  <dgm:constr type="w" for="ch" forName="arrow1" refType="w" fact="0.2171357"/>
+                  <dgm:constr type="h" for="ch" forName="arrow1" refType="w" fact="0.171839"/>
+                  <dgm:constr type="l" for="ch" forName="arrow2" refType="w" fact="0.1304644"/>
+                  <dgm:constr type="t" for="ch" forName="arrow2"/>
+                  <dgm:constr type="w" for="ch" forName="arrow2" refType="w" fact="0.2171357"/>
+                  <dgm:constr type="h" for="ch" forName="arrow2" refType="w" fact="0.171839"/>
+                  <dgm:constr type="l" for="ch" forName="arrow3" refType="w" fact="0.2609288"/>
+                  <dgm:constr type="t" for="ch" forName="arrow3"/>
+                  <dgm:constr type="w" for="ch" forName="arrow3" refType="w" fact="0.2171357"/>
+                  <dgm:constr type="h" for="ch" forName="arrow3" refType="w" fact="0.171839"/>
+                  <dgm:constr type="l" for="ch" forName="arrow4" refType="w" fact="0.3913932"/>
+                  <dgm:constr type="t" for="ch" forName="arrow4"/>
+                  <dgm:constr type="w" for="ch" forName="arrow4" refType="w" fact="0.2171357"/>
+                  <dgm:constr type="h" for="ch" forName="arrow4" refType="w" fact="0.171839"/>
+                  <dgm:constr type="l" for="ch" forName="arrow5" refType="w" fact="0.5218576"/>
+                  <dgm:constr type="t" for="ch" forName="arrow5"/>
+                  <dgm:constr type="w" for="ch" forName="arrow5" refType="w" fact="0.2171357"/>
+                  <dgm:constr type="h" for="ch" forName="arrow5" refType="w" fact="0.171839"/>
+                  <dgm:constr type="l" for="ch" forName="arrow6" refType="w" fact="0.6523219"/>
+                  <dgm:constr type="t" for="ch" forName="arrow6"/>
+                  <dgm:constr type="w" for="ch" forName="arrow6" refType="w" fact="0.2171357"/>
+                  <dgm:constr type="h" for="ch" forName="arrow6" refType="w" fact="0.171839"/>
+                  <dgm:constr type="l" for="ch" forName="arrow7" refType="w" fact="0.7827863"/>
+                  <dgm:constr type="t" for="ch" forName="arrow7"/>
+                  <dgm:constr type="w" for="ch" forName="arrow7" refType="w" fact="0.2171357"/>
+                  <dgm:constr type="h" for="ch" forName="arrow7" refType="w" fact="0.171839"/>
+                  <dgm:constr type="t" for="ch" forName="note" refType="w" fact="0.0171839"/>
+                  <dgm:constr type="l" for="ch" forName="note"/>
+                  <dgm:constr type="w" for="ch" forName="note" refType="w" fact="0.9399938"/>
+                  <dgm:constr type="h" for="ch" forName="note" refType="w" fact="0.1374712"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="arrowPlacesReversed">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="arrow1"/>
+                  <dgm:constr type="t" for="ch" forName="arrow1"/>
+                  <dgm:constr type="w" for="ch" forName="arrow1" refType="w" fact="0.2171357"/>
+                  <dgm:constr type="h" for="ch" forName="arrow1" refType="w" fact="0.171839"/>
+                  <dgm:constr type="l" for="ch" forName="arrow2" refType="w" fact="0.1304644"/>
+                  <dgm:constr type="t" for="ch" forName="arrow2"/>
+                  <dgm:constr type="w" for="ch" forName="arrow2" refType="w" fact="0.2171357"/>
+                  <dgm:constr type="h" for="ch" forName="arrow2" refType="w" fact="0.171839"/>
+                  <dgm:constr type="l" for="ch" forName="arrow3" refType="w" fact="0.2609288"/>
+                  <dgm:constr type="t" for="ch" forName="arrow3"/>
+                  <dgm:constr type="w" for="ch" forName="arrow3" refType="w" fact="0.2171357"/>
+                  <dgm:constr type="h" for="ch" forName="arrow3" refType="w" fact="0.171839"/>
+                  <dgm:constr type="l" for="ch" forName="arrow4" refType="w" fact="0.3913932"/>
+                  <dgm:constr type="t" for="ch" forName="arrow4"/>
+                  <dgm:constr type="w" for="ch" forName="arrow4" refType="w" fact="0.2171357"/>
+                  <dgm:constr type="h" for="ch" forName="arrow4" refType="w" fact="0.171839"/>
+                  <dgm:constr type="l" for="ch" forName="arrow5" refType="w" fact="0.5218576"/>
+                  <dgm:constr type="t" for="ch" forName="arrow5"/>
+                  <dgm:constr type="w" for="ch" forName="arrow5" refType="w" fact="0.2171357"/>
+                  <dgm:constr type="h" for="ch" forName="arrow5" refType="w" fact="0.171839"/>
+                  <dgm:constr type="l" for="ch" forName="arrow6" refType="w" fact="0.6523219"/>
+                  <dgm:constr type="t" for="ch" forName="arrow6"/>
+                  <dgm:constr type="w" for="ch" forName="arrow6" refType="w" fact="0.2171357"/>
+                  <dgm:constr type="h" for="ch" forName="arrow6" refType="w" fact="0.171839"/>
+                  <dgm:constr type="l" for="ch" forName="arrow7" refType="w" fact="0.7827863"/>
+                  <dgm:constr type="t" for="ch" forName="arrow7"/>
+                  <dgm:constr type="w" for="ch" forName="arrow7" refType="w" fact="0.2171357"/>
+                  <dgm:constr type="h" for="ch" forName="arrow7" refType="w" fact="0.171839"/>
+                  <dgm:constr type="t" for="ch" forName="note" refType="w" fact="0.0171839"/>
+                  <dgm:constr type="l" for="ch" forName="note" refType="w" fact="0.0600062"/>
+                  <dgm:constr type="w" for="ch" forName="note" refType="w" fact="0.9399938"/>
+                  <dgm:constr type="h" for="ch" forName="note" refType="w" fact="0.1374712"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+            <dgm:ruleLst/>
+            <dgm:layoutNode name="arrow1" styleLbl="alignNode1">
+              <dgm:alg type="sp"/>
+              <dgm:choose name="arrowSide1">
+                <dgm:if name="arrowSide1Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:shape type="chevron">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.7061"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:if>
+                <dgm:else name="arrowSide1Reversed">
+                  <dgm:shape type="chevron" rot="180">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.7061"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="arrow2" styleLbl="alignNode1">
+              <dgm:alg type="sp"/>
+              <dgm:choose name="arrowSide2">
+                <dgm:if name="arrowSide2Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:shape type="chevron">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.7061"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:if>
+                <dgm:else name="arrowSide2Reversed">
+                  <dgm:shape type="chevron" rot="180">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.7061"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="arrow3" styleLbl="alignNode1">
+              <dgm:alg type="sp"/>
+              <dgm:choose name="arrowSide3">
+                <dgm:if name="arrowSide3Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:shape type="chevron">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.7061"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:if>
+                <dgm:else name="arrowSide3Reversed">
+                  <dgm:shape type="chevron" rot="180">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.7061"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="arrow4" styleLbl="alignNode1">
+              <dgm:alg type="sp"/>
+              <dgm:choose name="arrowSide4">
+                <dgm:if name="arrowSide4Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:shape type="chevron">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.7061"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:if>
+                <dgm:else name="arrowSide4Reversed">
+                  <dgm:shape type="chevron" rot="180">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.7061"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="arrow5" styleLbl="alignNode1">
+              <dgm:alg type="sp"/>
+              <dgm:choose name="arrowSide5">
+                <dgm:if name="arrowSide5Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:shape type="chevron">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.7061"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:if>
+                <dgm:else name="arrowSide5Reversed">
+                  <dgm:shape type="chevron" rot="180">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.7061"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="arrow6" styleLbl="alignNode1">
+              <dgm:alg type="sp"/>
+              <dgm:choose name="arrowSide6">
+                <dgm:if name="arrowSide6Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:shape type="chevron">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.7061"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:if>
+                <dgm:else name="arrowSide6Reversed">
+                  <dgm:shape type="chevron" rot="180">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.7061"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="arrow7" styleLbl="alignNode1">
+              <dgm:alg type="sp"/>
+              <dgm:choose name="arrowSide7">
+                <dgm:if name="arrowSide7Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:shape type="chevron">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.7061"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:if>
+                <dgm:else name="arrowSide7Reversed">
+                  <dgm:shape type="chevron" rot="180">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.7061"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="note" styleLbl="solidFgAcc1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:choose name="noteSide">
+                <dgm:if name="noteSideNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                    <dgm:param type="parTxRTLAlign" val="l"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="noteSideReversed">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="r"/>
+                    <dgm:param type="shpTxLTRAlignCh" val="r"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="des" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.2"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.2"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.2"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.2"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:layoutNode>
+        </dgm:if>
+        <dgm:else name="sectionHasNone">
+          <dgm:layoutNode name="dashes">
+            <dgm:alg type="composite"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="dash1"/>
+              <dgm:constr type="t" for="ch" forName="dash1"/>
+              <dgm:constr type="w" for="ch" forName="dash1" refType="w" fact="0.1360544"/>
+              <dgm:constr type="h" for="ch" forName="dash1" refType="w" fact="0.0226757"/>
+              <dgm:constr type="l" for="ch" forName="dash2" refType="w" fact="0.1439909"/>
+              <dgm:constr type="t" for="ch" forName="dash2"/>
+              <dgm:constr type="w" for="ch" forName="dash2" refType="w" fact="0.1360544"/>
+              <dgm:constr type="h" for="ch" forName="dash2" refType="w" fact="0.0226757"/>
+              <dgm:constr type="l" for="ch" forName="dash3" refType="w" fact="0.2879819"/>
+              <dgm:constr type="t" for="ch" forName="dash3"/>
+              <dgm:constr type="w" for="ch" forName="dash3" refType="w" fact="0.1360544"/>
+              <dgm:constr type="h" for="ch" forName="dash3" refType="w" fact="0.0226757"/>
+              <dgm:constr type="l" for="ch" forName="dash4" refType="w" fact="0.4319728"/>
+              <dgm:constr type="t" for="ch" forName="dash4"/>
+              <dgm:constr type="w" for="ch" forName="dash4" refType="w" fact="0.1360544"/>
+              <dgm:constr type="h" for="ch" forName="dash4" refType="w" fact="0.0226757"/>
+              <dgm:constr type="l" for="ch" forName="dash5" refType="w" fact="0.5759637"/>
+              <dgm:constr type="t" for="ch" forName="dash5"/>
+              <dgm:constr type="w" for="ch" forName="dash5" refType="w" fact="0.1360544"/>
+              <dgm:constr type="h" for="ch" forName="dash5" refType="w" fact="0.0226757"/>
+              <dgm:constr type="l" for="ch" forName="dash6" refType="w" fact="0.7199546"/>
+              <dgm:constr type="t" for="ch" forName="dash6"/>
+              <dgm:constr type="w" for="ch" forName="dash6" refType="w" fact="0.1360544"/>
+              <dgm:constr type="h" for="ch" forName="dash6" refType="w" fact="0.0226757"/>
+              <dgm:constr type="l" for="ch" forName="dash7" refType="w" fact="0.8639456"/>
+              <dgm:constr type="t" for="ch" forName="dash7"/>
+              <dgm:constr type="w" for="ch" forName="dash7" refType="w" fact="0.1360544"/>
+              <dgm:constr type="h" for="ch" forName="dash7" refType="w" fact="0.0226757"/>
+            </dgm:constrLst>
+            <dgm:ruleLst/>
+            <dgm:layoutNode name="dash1" styleLbl="alignNode1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="parallelogram">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="1.4084"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="dash2" styleLbl="alignNode1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="parallelogram">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="1.4084"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="dash3" styleLbl="alignNode1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="parallelogram">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="1.4084"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="dash4" styleLbl="alignNode1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="parallelogram">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="1.4084"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="dash5" styleLbl="alignNode1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="parallelogram">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="1.4084"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="dash6" styleLbl="alignNode1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="parallelogram">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="1.4084"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="dash7" styleLbl="alignNode1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="parallelogram">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="1.4084"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:layoutNode>
+        </dgm:else>
+      </dgm:choose>
+      <dgm:forEach name="eachSectionGap" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="sectionGap">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

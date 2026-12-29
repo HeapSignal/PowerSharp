@@ -10,6 +10,7 @@ using PowerSharp.AgentInterface.Operations.Fonts;
 using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.Equations;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Equations;
 
@@ -59,7 +60,7 @@ public sealed record ConvertMathToTextOperation() : DeckOperation("convertMathTo
     public bool OverrideLocks { get; init; }
 }
 
-internal sealed class MathTextFormatConverter() : JsonStringEnumConverter<MathTextFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class MathTextFormatConverter() : EnumNameConverter<MathTextFormat>(JsonNamingPolicy.CamelCase);
 
 internal static class MathConversionOperations
 {

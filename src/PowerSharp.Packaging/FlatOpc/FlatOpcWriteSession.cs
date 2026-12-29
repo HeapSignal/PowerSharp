@@ -176,8 +176,9 @@ internal sealed class FlatOpcWriteSession
 
             return true;
         }
-        catch (XmlException)
+        catch (Exception exception) when (exception is XmlException or ArgumentException)
         {
+            // The framework fails with an ArgumentException for some damaged declarations.
             return false;
         }
     }

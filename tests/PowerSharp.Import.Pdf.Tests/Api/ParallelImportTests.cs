@@ -121,9 +121,10 @@ public sealed class ParallelImportTests
         using var source = new CancellationTokenSource();
         using var presentation = Presentation.Create();
         var progress = new CancelAtFirstPage(source);
+        // Outside of the assertion: without the fonts of the corpus the test is inconclusive and does not fail.
+        var options = new PdfReadOptions { MaxDegreeOfParallelism = 4, Fonts = TestFonts.Options, Progress = progress };
 
-        _ = Assert.ThrowsExactly<OperationCanceledException>(
-            () => PdfImporter.ImportPages(presentation, pdf, new PdfReadOptions { MaxDegreeOfParallelism = 4, Fonts = TestFonts.Options, Progress = progress }, source.Token));
+        _ = Assert.ThrowsExactly<OperationCanceledException>(() => PdfImporter.ImportPages(presentation, pdf, options, source.Token));
         Assert.IsEmpty(presentation.Slides);
     }
 

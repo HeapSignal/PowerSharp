@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout CircleAccentTimeline. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/process/CircleAccentTimeline.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2008/layout/CircleAccentTimeline">
+  <dgm:title val="Circle Accent Timeline"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="process" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="line">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="lineFlow">
+      <dgm:if name="lineFlowNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="lin">
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="lineFlowReversed">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromR"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="h" for="ch" forName="event" refType="h"/>
+      <dgm:constr type="w" for="ch" forName="event" refType="h" fact="0.4986"/>
+      <dgm:constr type="h" for="ch" forName="step" refType="h"/>
+      <dgm:constr type="w" for="ch" forName="step" refType="h" fact="0.5281"/>
+      <dgm:constr type="w" for="ch" forName="eventGap" refType="h" refFor="ch" refForName="event" fact="-0.1431"/>
+      <dgm:constr type="w" for="ch" forName="toStep" refType="h" refFor="ch" refForName="event" fact="-0.3213"/>
+      <dgm:constr type="w" for="ch" forName="stepGap" refType="h" refFor="ch" refForName="event" fact="-0.3316"/>
+      <dgm:constr type="w" for="ch" forName="toEvent" refType="h" refFor="ch" refForName="event" fact="-0.1533"/>
+      <dgm:constr type="primFontSz" for="des" forName="eventName" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="stepName" op="equ" val="36"/>
+      <dgm:constr type="primFontSz" for="des" forName="stepName" refType="primFontSz" refFor="des" refForName="eventName" op="lte"/>
+      <dgm:constr type="primFontSz" for="des" forName="detail" refType="primFontSz" refFor="des" refForName="stepName" op="equ"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachEvent" axis="ch" ptType="node">
+      <dgm:layoutNode name="event">
+        <dgm:alg type="composite"/>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:choose name="eventSide">
+          <dgm:if name="eventSideNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="eventRoom"/>
+              <dgm:constr type="t" for="ch" forName="eventRoom"/>
+              <dgm:constr type="w" for="ch" forName="eventRoom" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="eventRoom" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="ring" refType="h" fact="0"/>
+              <dgm:constr type="t" for="ch" forName="ring" refType="h" fact="0.3986"/>
+              <dgm:constr type="w" for="ch" forName="ring" refType="h" fact="0.3306"/>
+              <dgm:constr type="h" for="ch" forName="ring" refType="h" fact="0.3306"/>
+              <dgm:constr type="l" for="ch" forName="eventName" refType="h" fact="0.1454"/>
+              <dgm:constr type="t" for="ch" forName="eventName" refType="h" fact="0"/>
+              <dgm:constr type="w" for="ch" forName="eventName" refType="h" fact="0.3531"/>
+              <dgm:constr type="h" for="ch" forName="eventName" refType="h" fact="0.4562"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="eventSideReversed">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="eventRoom"/>
+              <dgm:constr type="t" for="ch" forName="eventRoom"/>
+              <dgm:constr type="w" for="ch" forName="eventRoom" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="eventRoom" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="ring" refType="h" fact="0.168"/>
+              <dgm:constr type="t" for="ch" forName="ring" refType="h" fact="0.3986"/>
+              <dgm:constr type="w" for="ch" forName="ring" refType="h" fact="0.3248"/>
+              <dgm:constr type="h" for="ch" forName="ring" refType="h" fact="0.3306"/>
+              <dgm:constr type="l" for="ch" forName="eventName" refType="h" fact="0.0105"/>
+              <dgm:constr type="t" for="ch" forName="eventName" refType="h" fact="0.0023"/>
+              <dgm:constr type="w" for="ch" forName="eventName" refType="h" fact="0.3458"/>
+              <dgm:constr type="h" for="ch" forName="eventName" refType="h" fact="0.4515"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="eventRoom">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="ring" styleLbl="node0">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="donut">
+            <dgm:adjLst>
+              <dgm:adj idx="1" val="0.2"/>
+            </dgm:adjLst>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="eventName" styleLbl="revTx">
+          <dgm:varLst>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:choose name="eventNameSide">
+            <dgm:if name="eventNameSideNormal" func="var" arg="dir" op="equ" val="norm">
+              <dgm:alg type="tx">
+                <dgm:param type="autoTxRot" val="none"/>
+                <dgm:param type="parTxLTRAlign" val="l"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:else name="eventNameSideReversed">
+              <dgm:alg type="tx">
+                <dgm:param type="autoTxRot" val="none"/>
+                <dgm:param type="parTxLTRAlign" val="r"/>
+              </dgm:alg>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:choose name="eventNameTurn">
+            <dgm:if name="eventNameTurnNormal" func="var" arg="dir" op="equ" val="norm">
+              <dgm:shape type="rect" rot="295"><dgm:adjLst/></dgm:shape>
+            </dgm:if>
+            <dgm:else name="eventNameTurnReversed">
+              <dgm:shape type="rect" rot="65"><dgm:adjLst/></dgm:shape>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:presOf axis="self"/>
+          <dgm:choose name="eventNameMargins">
+            <dgm:if name="eventNameMarginsNormal" func="var" arg="dir" op="equ" val="norm">
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.2"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="rMarg"/>
+                <dgm:constr type="bMarg"/>
+              </dgm:constrLst>
+            </dgm:if>
+            <dgm:else name="eventNameMarginsReversed">
+              <dgm:constrLst>
+                <dgm:constr type="lMarg"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.2"/>
+                <dgm:constr type="bMarg"/>
+              </dgm:constrLst>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:layoutNode>
+      <dgm:choose name="steps">
+        <dgm:if name="stepsSome" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+          <dgm:layoutNode name="toStep">
+            <dgm:alg type="sp"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:forEach name="eachStep" axis="ch" ptType="node">
+            <dgm:layoutNode name="step">
+              <dgm:alg type="composite"/>
+              <dgm:shape><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:choose name="stepSide">
+                <dgm:if name="stepSideNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="stepRoom"/>
+                    <dgm:constr type="t" for="ch" forName="stepRoom"/>
+                    <dgm:constr type="w" for="ch" forName="stepRoom" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="stepRoom" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="dot" refType="h" fact="0.1782"/>
+                    <dgm:constr type="t" for="ch" forName="dot" refType="h" fact="0.4781"/>
+                    <dgm:constr type="w" for="ch" forName="dot" refType="h" fact="0.1716"/>
+                    <dgm:constr type="h" for="ch" forName="dot" refType="h" fact="0.1716"/>
+                    <dgm:constr type="l" for="ch" forName="stepName" refType="h" fact="0"/>
+                    <dgm:constr type="t" for="ch" forName="stepName" refType="h" fact="0.6055"/>
+                    <dgm:constr type="w" for="ch" forName="stepName" refType="h" fact="0.3056"/>
+                    <dgm:constr type="h" for="ch" forName="stepName" refType="h" fact="0.3945"/>
+                    <dgm:constr type="l" for="ch" forName="detail" refType="h" fact="0.2225"/>
+                    <dgm:constr type="t" for="ch" forName="detail" refType="h" fact="0.1279"/>
+                    <dgm:constr type="w" for="ch" forName="detail" refType="h" fact="0.3056"/>
+                    <dgm:constr type="h" for="ch" forName="detail" refType="h" fact="0.3945"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="stepSideReversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="stepRoom"/>
+                    <dgm:constr type="t" for="ch" forName="stepRoom"/>
+                    <dgm:constr type="w" for="ch" forName="stepRoom" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="stepRoom" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="dot" refType="h" fact="0.1783"/>
+                    <dgm:constr type="t" for="ch" forName="dot" refType="h" fact="0.4781"/>
+                    <dgm:constr type="w" for="ch" forName="dot" refType="h" fact="0.1716"/>
+                    <dgm:constr type="h" for="ch" forName="dot" refType="h" fact="0.1716"/>
+                    <dgm:constr type="l" for="ch" forName="stepName" refType="h" fact="0.2225"/>
+                    <dgm:constr type="t" for="ch" forName="stepName" refType="h" fact="0.6055"/>
+                    <dgm:constr type="w" for="ch" forName="stepName" refType="h" fact="0.3056"/>
+                    <dgm:constr type="h" for="ch" forName="stepName" refType="h" fact="0.3945"/>
+                    <dgm:constr type="l" for="ch" forName="detail" refType="h" fact="0"/>
+                    <dgm:constr type="t" for="ch" forName="detail" refType="h" fact="0.1279"/>
+                    <dgm:constr type="w" for="ch" forName="detail" refType="h" fact="0.3056"/>
+                    <dgm:constr type="h" for="ch" forName="detail" refType="h" fact="0.3945"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:ruleLst/>
+              <dgm:layoutNode name="stepRoom">
+                <dgm:alg type="sp"/>
+                <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+              <dgm:layoutNode name="dot" styleLbl="node1">
+                <dgm:alg type="sp"/>
+                <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+              <dgm:layoutNode name="stepName" styleLbl="revTx">
+                <dgm:varLst>
+                  <dgm:bulletEnabled val="1"/>
+                </dgm:varLst>
+                <dgm:choose name="stepNameSide">
+                  <dgm:if name="stepNameSideNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:alg type="tx">
+                      <dgm:param type="autoTxRot" val="none"/>
+                      <dgm:param type="parTxLTRAlign" val="r"/>
+                    </dgm:alg>
+                  </dgm:if>
+                  <dgm:else name="stepNameSideReversed">
+                    <dgm:alg type="tx">
+                      <dgm:param type="autoTxRot" val="none"/>
+                      <dgm:param type="parTxLTRAlign" val="l"/>
+                    </dgm:alg>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:choose name="stepNameTurn">
+                  <dgm:if name="stepNameTurnNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:shape type="rect" rot="295"><dgm:adjLst/></dgm:shape>
+                  </dgm:if>
+                  <dgm:else name="stepNameTurnReversed">
+                    <dgm:shape type="rect" rot="65"><dgm:adjLst/></dgm:shape>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:presOf axis="self"/>
+                <dgm:choose name="stepNameMargins">
+                  <dgm:if name="stepNameMarginsNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg"/>
+                      <dgm:constr type="tMarg"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.2"/>
+                      <dgm:constr type="bMarg"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="stepNameMarginsReversed">
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.2"/>
+                      <dgm:constr type="tMarg"/>
+                      <dgm:constr type="rMarg"/>
+                      <dgm:constr type="bMarg"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:ruleLst>
+                  <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                </dgm:ruleLst>
+              </dgm:layoutNode>
+              <dgm:layoutNode name="detail" styleLbl="revTx">
+                <dgm:varLst>
+                  <dgm:bulletEnabled val="1"/>
+                </dgm:varLst>
+                <dgm:choose name="detailSide">
+                  <dgm:if name="detailSideNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:alg type="tx">
+                      <dgm:param type="autoTxRot" val="none"/>
+                      <dgm:param type="parTxLTRAlign" val="l"/>
+                      <dgm:param type="stBulletLvl" val="1"/>
+                      <dgm:param type="txAnchorVert" val="t"/>
+                    </dgm:alg>
+                  </dgm:if>
+                  <dgm:else name="detailSideReversed">
+                    <dgm:alg type="tx">
+                      <dgm:param type="autoTxRot" val="none"/>
+                      <dgm:param type="parTxLTRAlign" val="r"/>
+                      <dgm:param type="stBulletLvl" val="1"/>
+                      <dgm:param type="txAnchorVert" val="t"/>
+                    </dgm:alg>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:choose name="detailTurn">
+                  <dgm:if name="detailTurnNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:shape type="rect" rot="295"><dgm:adjLst/></dgm:shape>
+                  </dgm:if>
+                  <dgm:else name="detailTurnReversed">
+                    <dgm:shape type="rect" rot="65"><dgm:adjLst/></dgm:shape>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:presOf axis="des" ptType="node"/>
+                <dgm:choose name="detailMargins">
+                  <dgm:if name="detailMarginsNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:constrLst>
+                      <dgm:constr type="secFontSz" refType="primFontSz" fact="0.78"/>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.2"/>
+                      <dgm:constr type="tMarg"/>
+                      <dgm:constr type="rMarg"/>
+                      <dgm:constr type="bMarg"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="detailMarginsReversed">
+                    <dgm:constrLst>
+                      <dgm:constr type="secFontSz" refType="primFontSz" fact="0.78"/>
+                      <dgm:constr type="lMarg"/>
+                      <dgm:constr type="tMarg"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.2"/>
+                      <dgm:constr type="bMarg"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:ruleLst>
+                  <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                </dgm:ruleLst>
+              </dgm:layoutNode>
+            </dgm:layoutNode>
+            <dgm:forEach name="eachStepGap" axis="followSib" ptType="sibTrans" cnt="1">
+              <dgm:layoutNode name="stepGap">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:forEach>
+          </dgm:forEach>
+          <dgm:choose name="afterSteps">
+            <dgm:if name="afterStepsMore" axis="followSib" ptType="node" func="cnt" op="gte" val="1">
+              <dgm:layoutNode name="toEvent">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:if>
+            <dgm:else name="afterStepsEnd"/>
+          </dgm:choose>
+        </dgm:if>
+        <dgm:else name="stepsNone">
+          <dgm:choose name="afterEvent">
+            <dgm:if name="afterEventMore" axis="followSib" ptType="node" func="cnt" op="gte" val="1">
+              <dgm:layoutNode name="eventGap">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:if>
+            <dgm:else name="afterEventEnd"/>
+          </dgm:choose>
+        </dgm:else>
+      </dgm:choose>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Layouts;
 
@@ -63,7 +64,7 @@ public sealed record AddPlaceholderOperation() : DeckOperation("addPlaceholder")
     public string? Prompt { get; init; }
 }
 
-internal sealed class PlaceholderKindConverter() : JsonStringEnumConverter<PlaceholderKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class PlaceholderKindConverter() : EnumNameConverter<PlaceholderKind>(JsonNamingPolicy.CamelCase);
 
 /// <summary>Removes the layouts that no slide uses (<c>removeUnusedLayouts</c>, FR-DOM-402, FR-DOM-045).</summary>
 public sealed record RemoveUnusedLayoutsOperation() : DeckOperation("removeUnusedLayouts")

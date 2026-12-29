@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout Funnel. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/relationship/Funnel.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/funnel1">
+  <dgm:title val="Funnel"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="relationship" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="filter">
+    <dgm:varLst>
+      <dgm:chMax val="4"/>
+      <dgm:chPref val="4"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="composite">
+      <dgm:param type="ar" val="1.25"/>
+    </dgm:alg>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="room">
+      <dgm:if name="room1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="mouth" refType="w" fact="0.1765"/>
+          <dgm:constr type="t" for="ch" forName="mouth" refType="h" fact="0.040625"/>
+          <dgm:constr type="w" for="ch" forName="mouth" refType="w" fact="0.645"/>
+          <dgm:constr type="h" for="ch" forName="mouth" refType="h" fact="0.28"/>
+          <dgm:constr type="l" for="ch" forName="drop" refType="w" fact="0.4375"/>
+          <dgm:constr type="t" for="ch" forName="drop" refType="h" fact="0.72625"/>
+          <dgm:constr type="w" for="ch" forName="drop" refType="w" fact="0.125"/>
+          <dgm:constr type="h" for="ch" forName="drop" refType="h" fact="0.1"/>
+          <dgm:constr type="l" for="ch" forName="result" refType="w" fact="0.2"/>
+          <dgm:constr type="t" for="ch" forName="result" refType="h" fact="0.80625"/>
+          <dgm:constr type="w" for="ch" forName="result" refType="w" fact="0.6"/>
+          <dgm:constr type="h" for="ch" forName="result" refType="h" fact="0.1875"/>
+          <dgm:constr type="l" for="ch" forName="cone" refType="w" fact="0.15"/>
+          <dgm:constr type="t" for="ch" forName="cone" refType="h" fact="0.00625"/>
+          <dgm:constr type="w" for="ch" forName="cone" refType="w" fact="0.7"/>
+          <dgm:constr type="h" for="ch" forName="cone" refType="h" fact="0.7"/>
+          <dgm:constr type="primFontSz" for="ch" forName="result" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="mouth" refType="w" fact="0.1765"/>
+          <dgm:constr type="t" for="ch" forName="mouth" refType="h" fact="0.040625"/>
+          <dgm:constr type="w" for="ch" forName="mouth" refType="w" fact="0.645"/>
+          <dgm:constr type="h" for="ch" forName="mouth" refType="h" fact="0.28"/>
+          <dgm:constr type="l" for="ch" forName="drop" refType="w" fact="0.4375"/>
+          <dgm:constr type="t" for="ch" forName="drop" refType="h" fact="0.72625"/>
+          <dgm:constr type="w" for="ch" forName="drop" refType="w" fact="0.125"/>
+          <dgm:constr type="h" for="ch" forName="drop" refType="h" fact="0.1"/>
+          <dgm:constr type="l" for="ch" forName="result" refType="w" fact="0.2"/>
+          <dgm:constr type="t" for="ch" forName="result" refType="h" fact="0.80625"/>
+          <dgm:constr type="w" for="ch" forName="result" refType="w" fact="0.6"/>
+          <dgm:constr type="h" for="ch" forName="result" refType="h" fact="0.1875"/>
+          <dgm:constr type="l" for="ch" forName="cone" refType="w" fact="0.15"/>
+          <dgm:constr type="t" for="ch" forName="cone" refType="h" fact="0.00625"/>
+          <dgm:constr type="w" for="ch" forName="cone" refType="w" fact="0.7"/>
+          <dgm:constr type="h" for="ch" forName="cone" refType="h" fact="0.7"/>
+          <dgm:constr type="l" for="ch" forName="part1of2" refType="w" fact="0.275"/>
+          <dgm:constr type="t" for="ch" forName="part1of2" refType="h" fact="0.05625"/>
+          <dgm:constr type="w" for="ch" forName="part1of2" refType="w" fact="0.35"/>
+          <dgm:constr type="h" for="ch" forName="part1of2" refType="h" fact="0.4375"/>
+          <dgm:constr type="primFontSz" for="ch" forName="result" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="part1of2" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="mouth" refType="w" fact="0.1765"/>
+          <dgm:constr type="t" for="ch" forName="mouth" refType="h" fact="0.040625"/>
+          <dgm:constr type="w" for="ch" forName="mouth" refType="w" fact="0.645"/>
+          <dgm:constr type="h" for="ch" forName="mouth" refType="h" fact="0.28"/>
+          <dgm:constr type="l" for="ch" forName="drop" refType="w" fact="0.4375"/>
+          <dgm:constr type="t" for="ch" forName="drop" refType="h" fact="0.72625"/>
+          <dgm:constr type="w" for="ch" forName="drop" refType="w" fact="0.125"/>
+          <dgm:constr type="h" for="ch" forName="drop" refType="h" fact="0.1"/>
+          <dgm:constr type="l" for="ch" forName="result" refType="w" fact="0.2"/>
+          <dgm:constr type="t" for="ch" forName="result" refType="h" fact="0.80625"/>
+          <dgm:constr type="w" for="ch" forName="result" refType="w" fact="0.6"/>
+          <dgm:constr type="h" for="ch" forName="result" refType="h" fact="0.1875"/>
+          <dgm:constr type="l" for="ch" forName="cone" refType="w" fact="0.15"/>
+          <dgm:constr type="t" for="ch" forName="cone" refType="h" fact="0.00625"/>
+          <dgm:constr type="w" for="ch" forName="cone" refType="w" fact="0.7"/>
+          <dgm:constr type="h" for="ch" forName="cone" refType="h" fact="0.7"/>
+          <dgm:constr type="l" for="ch" forName="part2of3" refType="w" fact="0.411"/>
+          <dgm:constr type="t" for="ch" forName="part2of3" refType="h" fact="0.34225"/>
+          <dgm:constr type="w" for="ch" forName="part2of3" refType="w" fact="0.225"/>
+          <dgm:constr type="h" for="ch" forName="part2of3" refType="h" fact="0.28125"/>
+          <dgm:constr type="l" for="ch" forName="part1of3" refType="w" fact="0.25"/>
+          <dgm:constr type="t" for="ch" forName="part1of3" refType="h" fact="0.13125"/>
+          <dgm:constr type="w" for="ch" forName="part1of3" refType="w" fact="0.225"/>
+          <dgm:constr type="h" for="ch" forName="part1of3" refType="h" fact="0.28125"/>
+          <dgm:constr type="primFontSz" for="ch" forName="result" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="part2of3" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="part1of3" refType="primFontSz" refFor="ch" refForName="part2of3" op="equ"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="roomOther">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="mouth" refType="w" fact="0.1765"/>
+          <dgm:constr type="t" for="ch" forName="mouth" refType="h" fact="0.040625"/>
+          <dgm:constr type="w" for="ch" forName="mouth" refType="w" fact="0.645"/>
+          <dgm:constr type="h" for="ch" forName="mouth" refType="h" fact="0.28"/>
+          <dgm:constr type="l" for="ch" forName="drop" refType="w" fact="0.4375"/>
+          <dgm:constr type="t" for="ch" forName="drop" refType="h" fact="0.72625"/>
+          <dgm:constr type="w" for="ch" forName="drop" refType="w" fact="0.125"/>
+          <dgm:constr type="h" for="ch" forName="drop" refType="h" fact="0.1"/>
+          <dgm:constr type="l" for="ch" forName="result" refType="w" fact="0.2"/>
+          <dgm:constr type="t" for="ch" forName="result" refType="h" fact="0.80625"/>
+          <dgm:constr type="w" for="ch" forName="result" refType="w" fact="0.6"/>
+          <dgm:constr type="h" for="ch" forName="result" refType="h" fact="0.1875"/>
+          <dgm:constr type="l" for="ch" forName="cone" refType="w" fact="0.15"/>
+          <dgm:constr type="t" for="ch" forName="cone" refType="h" fact="0.00625"/>
+          <dgm:constr type="w" for="ch" forName="cone" refType="w" fact="0.7"/>
+          <dgm:constr type="h" for="ch" forName="cone" refType="h" fact="0.7"/>
+          <dgm:constr type="l" for="ch" forName="part3of4" refType="w" fact="0.411"/>
+          <dgm:constr type="t" for="ch" forName="part3of4" refType="h" fact="0.34225"/>
+          <dgm:constr type="w" for="ch" forName="part3of4" refType="w" fact="0.225"/>
+          <dgm:constr type="h" for="ch" forName="part3of4" refType="h" fact="0.28125"/>
+          <dgm:constr type="l" for="ch" forName="part2of4" refType="w" fact="0.25"/>
+          <dgm:constr type="t" for="ch" forName="part2of4" refType="h" fact="0.13125"/>
+          <dgm:constr type="w" for="ch" forName="part2of4" refType="w" fact="0.225"/>
+          <dgm:constr type="h" for="ch" forName="part2of4" refType="h" fact="0.28125"/>
+          <dgm:constr type="l" for="ch" forName="part1of4" refType="w" fact="0.48"/>
+          <dgm:constr type="t" for="ch" forName="part1of4" refType="h" fact="0.06325"/>
+          <dgm:constr type="w" for="ch" forName="part1of4" refType="w" fact="0.225"/>
+          <dgm:constr type="h" for="ch" forName="part1of4" refType="h" fact="0.28125"/>
+          <dgm:constr type="primFontSz" for="ch" forName="result" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="part3of4" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="part2of4" refType="primFontSz" refFor="ch" refForName="part3of4" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="part1of4" refType="primFontSz" refFor="ch" refForName="part3of4" op="equ"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:choose name="filled">
+      <dgm:if name="filledYes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+        <dgm:layoutNode name="mouth" styleLbl="trBgShp">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="ellipse">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="drop" styleLbl="fgShp">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="downArrow">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="result" styleLbl="revTx">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="txAnchorHorzCh" val="ctr"/>
+          </dgm:alg>
+          <dgm:shape type="rect">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:choose name="lastPart">
+            <dgm:if name="lastPart1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+            </dgm:if>
+            <dgm:if name="lastPart2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+            </dgm:if>
+            <dgm:if name="lastPart3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="3 1" cnt="1 0"/>
+            </dgm:if>
+            <dgm:else name="lastPartOther">
+              <dgm:presOf axis="ch desOrSelf" ptType="node node" st="4 1" cnt="1 0"/>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:constrLst/>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:if>
+    </dgm:choose>
+    <dgm:choose name="parts">
+      <dgm:if name="partsOne" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+        <dgm:layoutNode name="part1of2" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="txAnchorVertCh" val="mid"/>
+          </dgm:alg>
+          <dgm:shape type="ellipse">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:if>
+      <dgm:if name="partsTwo" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+        <dgm:layoutNode name="part2of3" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="txAnchorVertCh" val="mid"/>
+          </dgm:alg>
+          <dgm:shape type="ellipse">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="part1of3" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="txAnchorVertCh" val="mid"/>
+          </dgm:alg>
+          <dgm:shape type="ellipse">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:if>
+      <dgm:if name="partsThree" axis="ch" ptType="node" func="cnt" op="gte" val="4">
+        <dgm:layoutNode name="part3of4" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="txAnchorVertCh" val="mid"/>
+          </dgm:alg>
+          <dgm:shape type="ellipse">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf axis="ch desOrSelf" ptType="node node" st="3 1" cnt="1 0"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="part2of4" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="txAnchorVertCh" val="mid"/>
+          </dgm:alg>
+          <dgm:shape type="ellipse">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="part1of4" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="txAnchorVertCh" val="mid"/>
+          </dgm:alg>
+          <dgm:shape type="ellipse">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:if>
+    </dgm:choose>
+    <dgm:choose name="covered">
+      <dgm:if name="coveredYes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+        <dgm:layoutNode name="cone" styleLbl="trAlignAcc1">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="funnel">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:if>
+    </dgm:choose>
+  </dgm:layoutNode>
+</dgm:layoutDef>

@@ -17,7 +17,7 @@ internal static class PairFormatting
         var context = new NumberFormatContext(
             NumberFormatCulture.Invariant,
             pair.DateSystem,
-            pair.Mode == "Cell" ? GeneralFormatMode.Cell : GeneralFormatMode.Chart);
+            Enum.Parse<GeneralFormatMode>(pair.Mode));
         return pair.Value.Kind switch
         {
             FormatPairValueKind.Number => NumberFormatter.Format(pair.Value.Number, code, context),

@@ -13,6 +13,7 @@ internal sealed class ValueStore
     private readonly Dictionary<(int Item, ConstraintType Type), double> _shared = [];
     private readonly Dictionary<(int Item, ConstraintType Type), double> _fitted = [];
     private readonly Dictionary<(int Item, ConstraintType Type), double> _known = [];
+    private readonly Dictionary<(int Item, ConstraintType Type), double> _fixed = [];
 
     /// <summary>Adds a constraint to one of its targets.</summary>
     internal void Add(LayoutItem target, ConstraintBinding binding)
@@ -105,10 +106,16 @@ internal sealed class ValueStore
         Set(_fitted, item, type, value);
     }
 
-    /// <summary>Gets a value that was computed since the last change.</summary>
+    /// <summary>Fixes a value whatever the constraints and their bounds say, or lets them decide again with <see langword="null"/>.</summary>
+    internal void Fix(LayoutItem item, ConstraintType type, double? value)
+    {
+        Set(_fixed, item, type, value);
+    }
+
+    /// <summary>Gets a value that is fixed or was computed since the last change.</summary>
     internal bool TryGetKnown(LayoutItem item, ConstraintType type, out double value)
     {
-        return _known.TryGetValue((item.Index, type), out value);
+        return _fixed.TryGetValue((item.Index, type), out value) || _known.TryGetValue((item.Index, type), out value);
     }
 
     /// <summary>Remembers a value until the next change.</summary>

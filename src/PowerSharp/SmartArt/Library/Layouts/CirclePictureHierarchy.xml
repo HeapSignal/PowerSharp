@@ -1,0 +1,500 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout CirclePictureHierarchy. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/hierarchy/CirclePictureHierarchy.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2009/layout/CirclePictureHierarchy">
+  <dgm:title val="Circle Picture Hierarchy"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="hierarchy" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="people">
+    <dgm:varLst>
+      <dgm:chPref val="1"/>
+      <dgm:dir/>
+      <dgm:animOne val="branch"/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles/>
+    </dgm:varLst>
+    <dgm:choose name="peopleFlow">
+      <dgm:if name="peopleFlowNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="hierChild">
+          <dgm:param type="linDir" val="fromL"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="peopleFlowOther">
+        <dgm:alg type="hierChild">
+          <dgm:param type="linDir" val="fromR"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="des" forName="face0" refType="w"/>
+      <dgm:constr type="w" for="des" forName="face2" refType="w" refFor="des" refForName="face0"/>
+      <dgm:constr type="w" for="des" forName="face3" refType="w" refFor="des" refForName="face0"/>
+      <dgm:constr type="w" for="des" forName="face4" refType="w" refFor="des" refForName="face0"/>
+      <dgm:constr type="h" for="des" forName="face0" refType="w" refFor="des" refForName="face0" fact="0.4"/>
+      <dgm:constr type="h" for="des" forName="face2" refType="w" refFor="des" refForName="face0" fact="0.4"/>
+      <dgm:constr type="h" for="des" forName="face3" refType="w" refFor="des" refForName="face0" fact="0.4"/>
+      <dgm:constr type="h" for="des" forName="face4" refType="w" refFor="des" refForName="face0" fact="0.4"/>
+      <dgm:constr type="sibSp" for="des" forName="team0" refType="w" refFor="des" refForName="face0" fact="0.1"/>
+      <dgm:constr type="sp" for="des" forName="person0" refType="w" refFor="des" refForName="face0" fact="0.125"/>
+      <dgm:constr type="sibSp" for="des" forName="team2" refType="w" refFor="des" refForName="face0" fact="0.1"/>
+      <dgm:constr type="sp" for="des" forName="person2" refType="w" refFor="des" refForName="face0" fact="0.125"/>
+      <dgm:constr type="sibSp" for="des" forName="team3" refType="w" refFor="des" refForName="face0" fact="0.1"/>
+      <dgm:constr type="sp" for="des" forName="person3" refType="w" refFor="des" refForName="face0" fact="0.125"/>
+      <dgm:constr type="sibSp" for="des" forName="team4" refType="w" refFor="des" refForName="face0" fact="0.1"/>
+      <dgm:constr type="sp" for="des" forName="person4" refType="w" refFor="des" refForName="face0" fact="0.125"/>
+      <dgm:constr type="sibSp" refType="w" refFor="des" refForName="face0" fact="0.1"/>
+      <dgm:constr type="bendDist" for="des" ptType="parTrans" refType="w" refFor="des" refForName="face0" op="equ" fact="0.0625"/>
+      <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachHead" axis="ch" ptType="node">
+      <dgm:layoutNode name="person0">
+        <dgm:choose name="personSide0">
+          <dgm:if name="personSide0Normal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="hierRoot"/>
+          </dgm:if>
+          <dgm:else name="personSide0Other">
+            <dgm:alg type="hierRoot"/>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:shape>
+          <dgm:adjLst/>
+        </dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="face0">
+          <dgm:alg type="composite"/>
+          <dgm:shape>
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst>
+            <dgm:constr type="l" for="ch" forName="portrait0"/>
+            <dgm:constr type="t" for="ch" forName="portrait0" refType="h" fact="0.0025"/>
+            <dgm:constr type="w" for="ch" forName="portrait0" refType="w" fact="0.4"/>
+            <dgm:constr type="h" for="ch" forName="portrait0" refType="h"/>
+            <dgm:constr type="t" for="ch" forName="caption0"/>
+            <dgm:constr type="l" for="ch" forName="caption0" refType="w" fact="0.4"/>
+            <dgm:constr type="w" for="ch" forName="caption0" refType="w" fact="0.6"/>
+            <dgm:constr type="h" for="ch" forName="caption0" refType="h"/>
+          </dgm:constrLst>
+          <dgm:ruleLst/>
+          <dgm:layoutNode name="portrait0" styleLbl="node0">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="ellipse" blipPhldr="1">
+              <dgm:adjLst/>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="caption0" styleLbl="revTx">
+            <dgm:alg type="tx">
+              <dgm:param type="parTxLTRAlign" val="l"/>
+            </dgm:alg>
+            <dgm:shape type="rect">
+              <dgm:adjLst/>
+            </dgm:shape>
+            <dgm:presOf axis="self"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="team0">
+          <dgm:choose name="teamFlow0">
+            <dgm:if name="teamFlow0Normal" func="var" arg="dir" op="equ" val="norm">
+              <dgm:alg type="hierChild">
+                <dgm:param type="linDir" val="fromL"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:else name="teamFlow0Other">
+              <dgm:alg type="hierChild">
+                <dgm:param type="linDir" val="fromR"/>
+              </dgm:alg>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:shape>
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+          <dgm:forEach name="eachMember" axis="ch" ptType="node">
+            <dgm:forEach name="eachMemberLine" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+              <dgm:choose name="tieLevel">
+                <dgm:if name="tieLevel2" axis="self" func="depth" op="equ" val="2">
+                  <dgm:layoutNode name="tie2" styleLbl="parChTrans1D2">
+                    <dgm:alg type="conn">
+                      <dgm:param type="dim" val="1D"/>
+                      <dgm:param type="begSty" val="noArr"/>
+                      <dgm:param type="endSty" val="noArr"/>
+                      <dgm:param type="connRout" val="bend"/>
+                      <dgm:param type="bendPt" val="end"/>
+                      <dgm:param type="begPts" val="bCtr"/>
+                      <dgm:param type="endPts" val="tCtr"/>
+                      <dgm:param type="srcNode" val="portrait0"/>
+                      <dgm:param type="dstNode" val="portrait2"/>
+                    </dgm:alg>
+                    <dgm:shape type="conn" zOrderOff="-9999">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="begPad"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="tieLevel3" axis="self" func="depth" op="equ" val="3">
+                  <dgm:layoutNode name="tie3" styleLbl="parChTrans1D3">
+                    <dgm:alg type="conn">
+                      <dgm:param type="dim" val="1D"/>
+                      <dgm:param type="begSty" val="noArr"/>
+                      <dgm:param type="endSty" val="noArr"/>
+                      <dgm:param type="connRout" val="bend"/>
+                      <dgm:param type="bendPt" val="end"/>
+                      <dgm:param type="begPts" val="bCtr"/>
+                      <dgm:param type="endPts" val="tCtr"/>
+                      <dgm:param type="srcNode" val="portrait2"/>
+                      <dgm:param type="dstNode" val="portrait3"/>
+                    </dgm:alg>
+                    <dgm:shape type="conn" zOrderOff="-9999">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="begPad"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="tieLevel4" axis="self" func="depth" op="equ" val="4">
+                  <dgm:layoutNode name="tie4" styleLbl="parChTrans1D4">
+                    <dgm:alg type="conn">
+                      <dgm:param type="dim" val="1D"/>
+                      <dgm:param type="begSty" val="noArr"/>
+                      <dgm:param type="endSty" val="noArr"/>
+                      <dgm:param type="connRout" val="bend"/>
+                      <dgm:param type="bendPt" val="end"/>
+                      <dgm:param type="begPts" val="bCtr"/>
+                      <dgm:param type="endPts" val="tCtr"/>
+                      <dgm:param type="srcNode" val="portrait3"/>
+                      <dgm:param type="dstNode" val="portrait4"/>
+                    </dgm:alg>
+                    <dgm:shape type="conn" zOrderOff="-9999">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="begPad"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:else name="tieLevelOther">
+                  <dgm:layoutNode name="tie5" styleLbl="parChTrans1D4">
+                    <dgm:alg type="conn">
+                      <dgm:param type="dim" val="1D"/>
+                      <dgm:param type="begSty" val="noArr"/>
+                      <dgm:param type="endSty" val="noArr"/>
+                      <dgm:param type="connRout" val="bend"/>
+                      <dgm:param type="bendPt" val="end"/>
+                      <dgm:param type="begPts" val="bCtr"/>
+                      <dgm:param type="endPts" val="tCtr"/>
+                      <dgm:param type="srcNode" val="portrait4"/>
+                      <dgm:param type="dstNode" val="portrait4"/>
+                    </dgm:alg>
+                    <dgm:shape type="conn" zOrderOff="-9999">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="begPad"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:forEach>
+            <dgm:choose name="eachMemberLevel">
+              <dgm:if name="eachMemberLevel2" axis="self" func="depth" op="equ" val="2">
+                <dgm:layoutNode name="person2">
+                  <dgm:choose name="personSide2">
+                    <dgm:if name="personSide2Normal" func="var" arg="dir" op="equ" val="norm">
+                      <dgm:alg type="hierRoot"/>
+                    </dgm:if>
+                    <dgm:else name="personSide2Other">
+                      <dgm:alg type="hierRoot"/>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:shape>
+                    <dgm:adjLst/>
+                  </dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                  <dgm:layoutNode name="face2">
+                    <dgm:alg type="composite"/>
+                    <dgm:shape>
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="portrait2"/>
+                      <dgm:constr type="t" for="ch" forName="portrait2" refType="h" fact="0.0025"/>
+                      <dgm:constr type="w" for="ch" forName="portrait2" refType="w" fact="0.4"/>
+                      <dgm:constr type="h" for="ch" forName="portrait2" refType="h"/>
+                      <dgm:constr type="t" for="ch" forName="caption2"/>
+                      <dgm:constr type="l" for="ch" forName="caption2" refType="w" fact="0.4"/>
+                      <dgm:constr type="w" for="ch" forName="caption2" refType="w" fact="0.6"/>
+                      <dgm:constr type="h" for="ch" forName="caption2" refType="h"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                    <dgm:layoutNode name="portrait2" styleLbl="node2">
+                      <dgm:alg type="sp"/>
+                      <dgm:shape type="ellipse" blipPhldr="1">
+                        <dgm:adjLst/>
+                      </dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst/>
+                      <dgm:ruleLst/>
+                    </dgm:layoutNode>
+                    <dgm:layoutNode name="caption2" styleLbl="revTx">
+                      <dgm:alg type="tx">
+                        <dgm:param type="parTxLTRAlign" val="l"/>
+                      </dgm:alg>
+                      <dgm:shape type="rect">
+                        <dgm:adjLst/>
+                      </dgm:shape>
+                      <dgm:presOf axis="self"/>
+                      <dgm:constrLst>
+                        <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                        <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                        <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                        <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst>
+                        <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                      </dgm:ruleLst>
+                    </dgm:layoutNode>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="team2">
+                    <dgm:choose name="teamFlow2">
+                      <dgm:if name="teamFlow2Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="hierChild">
+                          <dgm:param type="linDir" val="fromL"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="teamFlow2Other">
+                        <dgm:alg type="hierChild">
+                          <dgm:param type="linDir" val="fromR"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape>
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                    <dgm:forEach name="eachMemberOfLevel2" ref="eachMember"/>
+                  </dgm:layoutNode>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:if name="eachMemberLevel3" axis="self" func="depth" op="equ" val="3">
+                <dgm:layoutNode name="person3">
+                  <dgm:choose name="personSide3">
+                    <dgm:if name="personSide3Normal" func="var" arg="dir" op="equ" val="norm">
+                      <dgm:alg type="hierRoot"/>
+                    </dgm:if>
+                    <dgm:else name="personSide3Other">
+                      <dgm:alg type="hierRoot"/>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:shape>
+                    <dgm:adjLst/>
+                  </dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                  <dgm:layoutNode name="face3">
+                    <dgm:alg type="composite"/>
+                    <dgm:shape>
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="portrait3"/>
+                      <dgm:constr type="t" for="ch" forName="portrait3" refType="h" fact="0.0025"/>
+                      <dgm:constr type="w" for="ch" forName="portrait3" refType="w" fact="0.4"/>
+                      <dgm:constr type="h" for="ch" forName="portrait3" refType="h"/>
+                      <dgm:constr type="t" for="ch" forName="caption3"/>
+                      <dgm:constr type="l" for="ch" forName="caption3" refType="w" fact="0.4"/>
+                      <dgm:constr type="w" for="ch" forName="caption3" refType="w" fact="0.6"/>
+                      <dgm:constr type="h" for="ch" forName="caption3" refType="h"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                    <dgm:layoutNode name="portrait3" styleLbl="node3">
+                      <dgm:alg type="sp"/>
+                      <dgm:shape type="ellipse" blipPhldr="1">
+                        <dgm:adjLst/>
+                      </dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst/>
+                      <dgm:ruleLst/>
+                    </dgm:layoutNode>
+                    <dgm:layoutNode name="caption3" styleLbl="revTx">
+                      <dgm:alg type="tx">
+                        <dgm:param type="parTxLTRAlign" val="l"/>
+                      </dgm:alg>
+                      <dgm:shape type="rect">
+                        <dgm:adjLst/>
+                      </dgm:shape>
+                      <dgm:presOf axis="self"/>
+                      <dgm:constrLst>
+                        <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                        <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                        <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                        <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst>
+                        <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                      </dgm:ruleLst>
+                    </dgm:layoutNode>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="team3">
+                    <dgm:choose name="teamFlow3">
+                      <dgm:if name="teamFlow3Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="hierChild">
+                          <dgm:param type="linDir" val="fromL"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="teamFlow3Other">
+                        <dgm:alg type="hierChild">
+                          <dgm:param type="linDir" val="fromR"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape>
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                    <dgm:forEach name="eachMemberOfLevel3" ref="eachMember"/>
+                  </dgm:layoutNode>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="eachMemberLevelOther">
+                <dgm:layoutNode name="person4">
+                  <dgm:choose name="personSide4">
+                    <dgm:if name="personSide4Normal" func="var" arg="dir" op="equ" val="norm">
+                      <dgm:alg type="hierRoot"/>
+                    </dgm:if>
+                    <dgm:else name="personSide4Other">
+                      <dgm:alg type="hierRoot"/>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:shape>
+                    <dgm:adjLst/>
+                  </dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                  <dgm:layoutNode name="face4">
+                    <dgm:alg type="composite"/>
+                    <dgm:shape>
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="portrait4"/>
+                      <dgm:constr type="t" for="ch" forName="portrait4" refType="h" fact="0.0025"/>
+                      <dgm:constr type="w" for="ch" forName="portrait4" refType="w" fact="0.4"/>
+                      <dgm:constr type="h" for="ch" forName="portrait4" refType="h"/>
+                      <dgm:constr type="t" for="ch" forName="caption4"/>
+                      <dgm:constr type="l" for="ch" forName="caption4" refType="w" fact="0.4"/>
+                      <dgm:constr type="w" for="ch" forName="caption4" refType="w" fact="0.6"/>
+                      <dgm:constr type="h" for="ch" forName="caption4" refType="h"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                    <dgm:layoutNode name="portrait4" styleLbl="node4">
+                      <dgm:alg type="sp"/>
+                      <dgm:shape type="ellipse" blipPhldr="1">
+                        <dgm:adjLst/>
+                      </dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst/>
+                      <dgm:ruleLst/>
+                    </dgm:layoutNode>
+                    <dgm:layoutNode name="caption4" styleLbl="revTx">
+                      <dgm:alg type="tx">
+                        <dgm:param type="parTxLTRAlign" val="l"/>
+                      </dgm:alg>
+                      <dgm:shape type="rect">
+                        <dgm:adjLst/>
+                      </dgm:shape>
+                      <dgm:presOf axis="self"/>
+                      <dgm:constrLst>
+                        <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                        <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                        <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                        <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst>
+                        <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                      </dgm:ruleLst>
+                    </dgm:layoutNode>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="team4">
+                    <dgm:choose name="teamFlow4">
+                      <dgm:if name="teamFlow4Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="hierChild">
+                          <dgm:param type="linDir" val="fromL"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="teamFlow4Other">
+                        <dgm:alg type="hierChild">
+                          <dgm:param type="linDir" val="fromR"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape>
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                    <dgm:forEach name="eachMemberOfLevel4" ref="eachMember"/>
+                  </dgm:layoutNode>
+                </dgm:layoutNode>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:forEach>
+        </dgm:layoutNode>
+      </dgm:layoutNode>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

@@ -1480,7 +1480,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.25.05 — Encryption interoperability
 
-- Status: review (script repaired: saves, opens and refuses a wrong password with LibreOffice on a Mac; needs a night)
+- Status: done
 - Estimate: S
 - Depends on: T23.14.04
 - Spec: TR-ODP-009
@@ -1522,7 +1522,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.26.02 — Benchmarks
 
-- Status: review (written; the first green nightly benchmark job has to show it)
+- Status: review (in the harness since after the night of 29 December; no job compares NFR-ODP-001 to 004 with their limits)
 - Estimate: S
 - Depends on: T23.25.01
 - Spec: NFR-ODP-001, NFR-ODP-002, NFR-ODP-003, NFR-ODP-004
@@ -1562,7 +1562,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.26.06 — Inspect ODP, OTP and FODP
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T23.26.03
 - Spec: FR-DOM-305, FR-DOM-306

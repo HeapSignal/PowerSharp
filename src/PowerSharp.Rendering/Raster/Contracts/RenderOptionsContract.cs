@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Rendering.Raster.Contracts;
 
@@ -22,7 +23,7 @@ internal sealed class RenderOptionsContract
 
     public bool? IncludeHiddenSlides { get; set; }
 
-    public OutputColorMode? ColorMode { get; set; }
+    public EnumText<OutputColorMode>? ColorMode { get; set; }
 
     public InkOptionsContract? Ink { get; set; }
 
@@ -98,7 +99,7 @@ internal abstract class PageLayoutContract
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed class SlideLayoutContract : PageLayoutContract
 {
-    public CommentsPlacement? Comments { get; set; }
+    public EnumText<CommentsPlacement>? Comments { get; set; }
 
     public CommentsAreaContract? CommentsArea { get; set; }
 
@@ -113,13 +114,13 @@ internal sealed class NotesLayoutContract : PageLayoutContract
 {
     private static readonly NotesPageLayout s_defaults = new();
 
-    public NotesPageSource? Source { get; set; }
+    public EnumText<NotesPageSource>? Source { get; set; }
 
-    public NotesPlacement? Notes { get; set; }
+    public EnumText<NotesPlacement>? Notes { get; set; }
 
     public bool? ContinueLongNotes { get; set; }
 
-    public CommentsPlacement? Comments { get; set; }
+    public EnumText<CommentsPlacement>? Comments { get; set; }
 
     public CommentsAreaContract? CommentsArea { get; set; }
 
@@ -153,7 +154,7 @@ internal sealed class HandoutLayoutContract : PageLayoutContract
 {
     private static readonly HandoutPageLayout s_defaults = new();
 
-    public HandoutKind? Kind { get; set; }
+    public EnumText<HandoutKind>? Kind { get; set; }
 
     public bool? FrameSlides { get; set; }
 

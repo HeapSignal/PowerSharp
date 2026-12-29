@@ -18,6 +18,8 @@
     <InternalsVisibleTo Include="PowerSharp.Export.Svg" />
     <!-- The XPS writer outlines the dashes of a stroke up to a limit (Stroker.TryStrokeWithin). -->
     <InternalsVisibleTo Include="PowerSharp.Export.Xps" />
+    <!-- The metafile players outline strokes up to a limit (Stroker.TryStroke). -->
+    <InternalsVisibleTo Include="PowerSharp.Imaging" />
     <!-- T31.16.07: the PDF import intersects areas with clips. -->
     <InternalsVisibleTo Include="PowerSharp.Import.Pdf" />
     <!-- T25.15.03: the display-list generator of the raster fuzz target records links of any object. -->

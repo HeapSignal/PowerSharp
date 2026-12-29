@@ -100,7 +100,7 @@ internal sealed class ChartStylePartMapper(Func<XElement, Func<ChartReadContext,
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = MaxCharacters };
         using (var scan = XmlReader.Create(new MemoryStream(content, writable: false), settings))
         {
-            while (scan.Read())
+            while (ReadNode(scan))
             {
                 if (scan.Depth > MaxDepth)
                 {
@@ -111,6 +111,19 @@ internal sealed class ChartStylePartMapper(Func<XElement, Func<ChartReadContext,
 
         using var reader = XmlReader.Create(new MemoryStream(content, writable: false), settings);
         return XElement.Load(reader, System.Xml.Linq.LoadOptions.PreserveWhitespace);
+    }
+
+    // The framework fails with an ArgumentException for some damaged declarations, which are XML errors as the others are.
+    private static bool ReadNode(XmlReader reader)
+    {
+        try
+        {
+            return reader.Read();
+        }
+        catch (ArgumentException exception)
+        {
+            throw new XmlException("The XML reader failed with " + exception.GetType().Name + ".", exception);
+        }
     }
 
     // The part of a Strict package has the DrawingML namespace of that class. It is read with the Transitional one, as every other part is.

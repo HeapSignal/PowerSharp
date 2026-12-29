@@ -8,6 +8,7 @@ using PowerSharp.Formatting;
 using PowerSharp.Objects;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Objects;
@@ -105,7 +106,7 @@ public sealed record SetOleDisplayOperation() : DeckOperation("setOleDisplay")
     public MediaSourceSpecJson? Icon { get; init; }
 }
 
-internal sealed class OlePreviewChoiceConverter() : System.Text.Json.Serialization.JsonStringEnumConverter<OlePreviewChoice>(System.Text.Json.JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class OlePreviewChoiceConverter() : EnumNameConverter<OlePreviewChoice>(System.Text.Json.JsonNamingPolicy.CamelCase);
 
 internal static class AddOleObjectOperations
 {

@@ -53,11 +53,13 @@ public sealed class SignatureStageTests
         Assert.IsNull(recorded.Signer);
         Assert.IsNull(recorded.PackageSignatures);
         Assert.IsNull(recorded.VbaSignatures);
+        Assert.IsNull(recorded.FileSignatures);
 
         Assert.AreSame(recorded, presentation.Security.Signatures);
         Assert.IsNotNull(recorded.Signer);
         Assert.IsNotNull(recorded.PackageSignatures);
         Assert.IsNotNull(recorded.VbaSignatures);
+        Assert.IsNotNull(recorded.FileSignatures);
         Assert.IsEmpty(recorded.Verify());
     }
 

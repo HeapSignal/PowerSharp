@@ -4,6 +4,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
+using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using PowerSharp.AgentInterface.Contracts;
 using PowerSharp.AgentInterface.Operations;
@@ -15,6 +16,7 @@ using PowerSharp.AgentInterface.Operations.Slides;
 using PowerSharp.AgentInterface.Options;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Rendering.Vision;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.SchemaGen;
 
@@ -474,6 +476,7 @@ internal static class SchemaGenerator
         else
         {
             target = node as JsonObject ?? new JsonObject();
+            AddEnumNames(context, target);
             RemoveReadOnlyProperties(context.TypeInfo, target);
             if (constraints.TryGetConstraint(type, null, out SchemaConstraint? typeConstraint))
             {
@@ -489,6 +492,57 @@ internal static class SchemaGenerator
         }
 
         return target;
+    }
+
+    // The exporter knows the names of an enumeration only from the converter of the platform, the small one tells them itself. Of a list of such values the exporter leaves out the items.
+    private static void AddEnumNames(JsonSchemaExporterContext context, JsonObject schema)
+    {
+        Type type = context.TypeInfo.Type;
+        if (context.TypeInfo is { Kind: JsonTypeInfoKind.Enumerable, ElementType: { } element })
+        {
+            if (!schema.ContainsKey("items") && GetEnumNames(GetConverter(context.TypeInfo.Options, element), Nullable.GetUnderlyingType(element) is not null) is { } items)
+            {
+                schema["items"] = new JsonObject { ["enum"] = items };
+            }
+        }
+        else if (!schema.ContainsKey("enum"))
+        {
+            object? converter = context.TypeInfo.Kind == JsonTypeInfoKind.None ? GetConverter(context.TypeInfo.Options, type) : null;
+            if (context.PropertyInfo?.AttributeProvider?.GetCustomAttributes(typeof(JsonConverterAttribute), inherit: false) is [JsonConverterAttribute { ConverterType: { } own }]
+                && own.IsAssignableTo(typeof(IEnumNameConverter)))
+            {
+                // Without its converter the class of such a value looks like an object.
+                schema.Clear();
+                converter = Activator.CreateInstance(own);
+            }
+
+            bool isNullable = type.IsValueType ? Nullable.GetUnderlyingType(type) is not null : context.PropertyInfo is { IsGetNullable: true };
+            if (GetEnumNames(converter, isNullable) is { } names)
+            {
+                schema.Insert(0, "enum", names);
+            }
+        }
+    }
+
+    private static JsonConverter GetConverter(JsonSerializerOptions options, Type type)
+    {
+        return options.GetConverter(Nullable.GetUnderlyingType(type) ?? type);
+    }
+
+    private static JsonArray? GetEnumNames(object? converter, bool isNullable)
+    {
+        if (converter is not IEnumNameConverter { Names: { } known })
+        {
+            return null;
+        }
+
+        var names = new JsonArray([.. known.Select(static name => JsonValue.Create(name))]);
+        if (isNullable)
+        {
+            names.Add(null);
+        }
+
+        return names;
     }
 
     // The exporter also names what a contract with IgnoreReadOnlyProperties does not write.

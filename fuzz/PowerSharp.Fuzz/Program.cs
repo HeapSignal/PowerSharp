@@ -120,6 +120,16 @@ internal static class Program
             Stream output = Console.OpenStandardOutput();
             Console.SetIn(TextReader.Null);
             Console.SetOut(TextWriter.Null);
+
+            // Ctrl+C and the end of a workflow run signal every process of the tool. The tool decides when a worker ends (and a worker ends with its tool); a worker that
+            // a signal ended would be a crash of the input that it was running.
+            static void Ignore(PosixSignalContext context)
+            {
+                context.Cancel = true;
+            }
+
+            using var workerInterrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, Ignore);
+            using var workerTerminate = PosixSignalRegistration.Create(PosixSignal.SIGTERM, Ignore);
             return WorkerServer.Run(args, input, output, Console.Error);
         }
 

@@ -74,7 +74,7 @@ internal sealed class DataLabelPlacer(ChartTextMeasurer text, ChartRect chart, C
         }
 
         double[]? moved = trace is null ? null : new double[fitted.Count];
-        ChartRect[] best = PieLabelResolver.Place([.. fitted.Select(i => (labels[i].Anchor.Slice, sizes[i].Width + sizes[i].Key, sizes[i].Height))], chart, parameters.DataLabelGap, moved);
+        ChartRect[] best = fitted.Count == 0 ? [] : PieLabelResolver.Place([.. fitted.Select(i => (labels[i].Anchor.Slice, sizes[i].Width + sizes[i].Key, sizes[i].Height))], chart, parameters.DataLabelGap, moved);
         var placed = new PlacedDataLabel[labels.Count];
         int next = 0;
         for (int i = 0; i < placed.Length; i++)

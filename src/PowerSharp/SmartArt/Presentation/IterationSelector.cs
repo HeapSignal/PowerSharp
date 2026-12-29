@@ -222,6 +222,35 @@ internal sealed class IterationSelector
             return;
         }
 
+        // A walk forward from a place near the end needs the last candidates only: that each of thousands of siblings asks for the one before it must not cost a list of all for each.
+        if (start < 0 && step > 0)
+        {
+            var last = new Queue<SmartArtPoint>();
+            foreach (SmartArtPoint candidate in candidates)
+            {
+                if (last.Count == -(long)start)
+                {
+                    _ = last.Dequeue();
+                }
+
+                last.Enqueue(candidate);
+            }
+
+            long places = last.Count < -(long)start ? 0 : count > 0 ? Math.Min(last.Count, count) : last.Count;
+            long place = 0;
+            foreach (SmartArtPoint candidate in last)
+            {
+                if (place < places && place % step == 0)
+                {
+                    found.Add(candidate);
+                }
+
+                place++;
+            }
+
+            return;
+        }
+
         var list = new List<SmartArtPoint>(candidates);
         long at = start < 0 ? (long)list.Count + start : Math.Max(start, 1) - 1;
         long bound = count > 0 ? Math.Min(list.Count, at + count) : list.Count;

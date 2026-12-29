@@ -14,7 +14,7 @@ public sealed class BuildPlanTests
 {
     private static readonly string[] s_commandNames = ["restore", "format", "build", "test", "layering", "spec", "audit", "pack", "package", "aot", "all"];
 
-    private static BuildOptions Options(string rid = "linux-x64", string configuration = "Release", bool ci = false, bool coverage = false, BuildHostOs hostOs = BuildHostOs.Linux)
+    private static BuildOptions Options(string rid = "linux-x64", string configuration = "Release", bool ci = false, bool? coverage = null, BuildHostOs hostOs = BuildHostOs.Linux)
     {
         return new BuildOptions(rid, configuration, ci, coverage, hostOs);
     }
@@ -249,15 +249,19 @@ public sealed class BuildPlanTests
     }
 
     [TestMethod]
-    [DataRow(false, false, false)]
+    [DataRow(null, false, false)]
     [DataRow(true, false, true)]
-    [DataRow(false, true, true)]
-    public void Test_CollectsCoverageOnlyWhenAskedForOrOnCi(bool coverage, bool ci, bool expected)
+    [DataRow(null, true, true)]
+    [DataRow(false, true, false)]
+    public void Test_CollectsCoverageOnlyWhenAskedForOrOnCi(bool? coverage, bool ci, bool expected)
     {
         var plan = BuildPlan.Create("test", Options(coverage: coverage, ci: ci));
 
         BuildStep test = plan.Steps.Single(static step => step.Id == "test");
         Assert.AreEqual(expected, test.Arguments.Contains("-p:PowerSharpCoverage=true"));
+
+        // Without it the variable CI=true would switch the coverage on.
+        Assert.AreEqual(ci && !expected, test.Arguments.Contains("-p:PowerSharpCoverage=false"));
         Assert.AreEqual(expected, test.Title.Contains("coverage", StringComparison.Ordinal));
     }
 
@@ -318,7 +322,7 @@ public sealed class BuildPlanTests
     [TestMethod]
     public void Test_OnCi_StoresTheRunIdAndTheCommitInTheOutcomes()
     {
-        var options = new BuildOptions("linux-x64", "Release", Ci: true, Coverage: false, BuildHostOs.Linux, RunId: "42", Commit: "abc123");
+        var options = new BuildOptions("linux-x64", "Release", Ci: true, Coverage: null, BuildHostOs.Linux, RunId: "42", Commit: "abc123");
 
         BuildStep test = BuildPlan.Create("test", options).Steps.Single(static step => step.Id == "test");
 
@@ -328,7 +332,7 @@ public sealed class BuildPlanTests
     [TestMethod]
     public void Test_OffCi_IgnoresTheRunIdAndRunsThePlainTestCommand()
     {
-        var options = new BuildOptions("linux-x64", "Release", Ci: false, Coverage: false, BuildHostOs.Linux, RunId: "42", Commit: "abc123");
+        var options = new BuildOptions("linux-x64", "Release", Ci: false, Coverage: null, BuildHostOs.Linux, RunId: "42", Commit: "abc123");
 
         BuildStep test = BuildPlan.Create("test", options).Steps.Single(static step => step.Id == "test");
 
@@ -441,6 +445,15 @@ public sealed class BuildPlanTests
     }
 
     [TestMethod]
+    [DataRow("--coverage", true)]
+    [DataRow("--no-coverage", false)]
+    [DataRow("--ci", null)]
+    public void Parse_KnowsWhetherCoverageWasAskedFor(string option, bool? expected)
+    {
+        Assert.AreEqual(expected, BuildCommandLine.Parse(["test", option], "linux-x64", BuildHostOs.Linux, ciFromEnvironment: true).Options!.Coverage);
+    }
+
+    [TestMethod]
     public void Parse_TakesCiFromTheEnvironment()
     {
         var line = BuildCommandLine.Parse(["test", "--configuration", "Release"], "linux-x64", BuildHostOs.Linux, ciFromEnvironment: true);
@@ -498,7 +511,7 @@ public sealed class BuildPlanTests
             StringAssert.Contains(usage, info.Name, StringComparison.Ordinal);
         }
 
-        foreach (string option in new[] { "--rid", "--configuration", "--coverage", "--ci", "--dry-run", "smoke" })
+        foreach (string option in new[] { "--rid", "--configuration", "--coverage", "--no-coverage", "--ci", "--dry-run", "smoke" })
         {
             StringAssert.Contains(usage, option, StringComparison.Ordinal);
         }

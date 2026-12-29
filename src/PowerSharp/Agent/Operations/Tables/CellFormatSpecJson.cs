@@ -13,6 +13,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 using PowerSharp.Tables;
 using PowerSharp.Tables.Effective;
 
@@ -114,7 +115,7 @@ public sealed record CellFormatSpecJson
     public TextHorizontalOverflow? HorizontalOverflow { get; init; }
 }
 
-internal sealed class CellAnchorConverter() : JsonStringEnumConverter<CellAnchor>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class CellAnchorConverter() : EnumNameConverter<CellAnchor>(JsonNamingPolicy.CamelCase);
 
 /// <summary>Checks a <see cref="CellFormatSpecJson"/> and applies it to a range of cells.</summary>
 internal sealed class CellFormatRequest

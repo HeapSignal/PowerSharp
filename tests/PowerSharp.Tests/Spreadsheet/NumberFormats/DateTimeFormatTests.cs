@@ -256,7 +256,7 @@ public sealed class DateTimeFormatTests
         (string Code, double Value, DateSystem System, string Expected)[] cases =
         [
             ("yyyy-mm-dd", -1, DateSystem.Excel1900, "-1"), ("yyyy-mm-dd", -0.5, DateSystem.Excel1900, "-0.5"), ("hh:mm:ss", -0.25, DateSystem.Excel1900, "-0.25"),
-            ("yyyy-mm-dd", 2958466, DateSystem.Excel1900, "2958466"), ("yyyy-mm-dd", 2958466.5, DateSystem.Excel1900, "2958466.5"), ("yyyy-mm-dd", 1e10, DateSystem.Excel1900, "1E+10"),
+            ("yyyy-mm-dd", 2958466, DateSystem.Excel1900, "2958466"), ("yyyy-mm-dd", 2958466.5, DateSystem.Excel1900, "2958466.5"), ("yyyy-mm-dd", 1e10, DateSystem.Excel1900, "10000000000"),
             ("h:mm", 2958466, DateSystem.Excel1900, "2958466"), ("[Red]yyyy", -3, DateSystem.Excel1900, "-3"), ("yyyy-mm-dd", 2957004, DateSystem.Excel1904, "2957004"),
             ("yyyy-mm-dd", 2958465, DateSystem.Excel1904, "2958465"), ("yyyy-mm-dd", -1, DateSystem.Excel1904, "-1"), ("dddd", 3000000, DateSystem.Excel1904, "3000000"),
             ("[h]:mm:ss yyyy", 2958466, DateSystem.Excel1900, "2958466"), ("[h]:mm yyyy", -1, DateSystem.Excel1900, "-1"), ("[h]", -1, DateSystem.Excel1900, "-1"), ("[s]", -0.5, DateSystem.Excel1904, "-0.5"),

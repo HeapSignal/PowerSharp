@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using PowerSharp.Conformance.PowerPoint;
 using PowerSharp.Conformance.RoundTrip;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Testing;
@@ -54,7 +55,7 @@ public sealed class LosslessPptRoundTripTests
 
         byte[] input = file.ReadAllBytes();
         using var source = Presentation.Load(input, new LoadOptions { Format = DocumentFormat.Pptx });
-        byte[] output = ThroughPpt(source);
+        byte[] output = ThroughPpt(source, id);
         using var result = Presentation.Load(output, new LoadOptions { Format = DocumentFormat.Pptx });
         var comparison = new PresentationComparison(Rule, ToleranceEmu, [], new Dictionary<string, string[]>(), []);
 
@@ -79,10 +80,11 @@ public sealed class LosslessPptRoundTripTests
         Assert.AreEqual(RoundTripOutcome.Passed, report.Outcome, $"{id}: {comparison.Failures.Count} differences:\n{string.Join("\n", comparison.Failures.Take(ShownFindings))}");
     }
 
-    private static byte[] ThroughPpt(Presentation source)
+    private static byte[] ThroughPpt(Presentation source, string id)
     {
         using var ppt = new MemoryStream();
         source.Save(ppt, DocumentFormat.Ppt, new SaveOptions { Ppt = new PptSaveOptions { PreserveDowngradedOoxml = true } });
+        PowerPointDecks.Write("ppt/from-pptx-with-tag", id + ".ppt", ppt.ToArray());
         ppt.Position = 0;
         using var loaded = Presentation.Load(ppt, new LoadOptions { Format = DocumentFormat.Ppt });
         using var pptx = new MemoryStream();

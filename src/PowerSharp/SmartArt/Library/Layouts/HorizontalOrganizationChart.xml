@@ -1,0 +1,2669 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout HorizontalOrganizationChart. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/orgchart/HorizontalOrganizationChart.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2009/3/layout/HorizontalOrganizationChart">
+  <dgm:title val="Horizontal Organization Chart"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="hierarchy" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="chart">
+    <dgm:varLst>
+      <dgm:orgChart val="1"/>
+      <dgm:chPref val="1"/>
+      <dgm:dir/>
+      <dgm:animOne val="branch"/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles/>
+    </dgm:varLst>
+    <dgm:choose name="way1">
+      <dgm:if name="way1Norm" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="hierChild">
+          <dgm:param type="linDir" val="fromT"/>
+          <dgm:param type="chAlign" val="l"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="way1Other">
+        <dgm:alg type="hierChild">
+          <dgm:param type="linDir" val="fromT"/>
+          <dgm:param type="chAlign" val="r"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="des" forName="topBox" refType="w" fact="10"/>
+      <dgm:constr type="h" for="des" forName="topBox" refType="w" refFor="des" refForName="topBox" fact="0.305"/>
+      <dgm:constr type="w" for="des" forName="kidBox" refType="w" refFor="des" refForName="topBox"/>
+      <dgm:constr type="h" for="des" forName="kidBox" refType="w" refFor="des" refForName="topBox" fact="0.305"/>
+      <dgm:constr type="w" for="des" forName="aideBox" refType="w" refFor="des" refForName="topBox"/>
+      <dgm:constr type="h" for="des" forName="aideBox" refType="w" refFor="des" refForName="topBox" fact="0.305"/>
+      <dgm:constr type="sibSp" for="des" forName="topKids" refType="w" refFor="des" refForName="topBox" fact="0.125"/>
+      <dgm:constr type="secSibSp" for="des" forName="topKids" refType="w" refFor="des" refForName="topBox" fact="0.125"/>
+      <dgm:constr type="sibSp" for="des" forName="topAides" refType="w" refFor="des" refForName="topBox" fact="0.125"/>
+      <dgm:constr type="secSibSp" for="des" forName="topAides" refType="w" refFor="des" refForName="topBox" fact="0.125"/>
+      <dgm:constr type="sp" for="des" forName="topUnit" refType="w" refFor="des" refForName="topBox" fact="0.2"/>
+      <dgm:constr type="sibSp" for="des" forName="kidKids" refType="w" refFor="des" refForName="topBox" fact="0.125"/>
+      <dgm:constr type="secSibSp" for="des" forName="kidKids" refType="w" refFor="des" refForName="topBox" fact="0.125"/>
+      <dgm:constr type="sibSp" for="des" forName="kidAides" refType="w" refFor="des" refForName="topBox" fact="0.125"/>
+      <dgm:constr type="secSibSp" for="des" forName="kidAides" refType="w" refFor="des" refForName="topBox" fact="0.125"/>
+      <dgm:constr type="sp" for="des" forName="kidUnit" refType="w" refFor="des" refForName="topBox" fact="0.2"/>
+      <dgm:constr type="sibSp" for="des" forName="aideKids" refType="w" refFor="des" refForName="topBox" fact="0.125"/>
+      <dgm:constr type="secSibSp" for="des" forName="aideKids" refType="w" refFor="des" refForName="topBox" fact="0.125"/>
+      <dgm:constr type="sibSp" for="des" forName="aideAides" refType="w" refFor="des" refForName="topBox" fact="0.125"/>
+      <dgm:constr type="secSibSp" for="des" forName="aideAides" refType="w" refFor="des" refForName="topBox" fact="0.125"/>
+      <dgm:constr type="sp" for="des" forName="aideUnit" refType="w" refFor="des" refForName="topBox" fact="0.2"/>
+      <dgm:constr type="sibSp" refType="w" refFor="des" refForName="topBox" fact="0.125"/>
+      <dgm:constr type="bendDist" for="des" ptType="parTrans" refType="w" refFor="des" refForName="topBox" op="equ" fact="0.1"/>
+      <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+    </dgm:constrLst>
+    <dgm:forEach name="eachTop" axis="ch" ptType="node">
+      <dgm:layoutNode name="topUnit">
+        <dgm:varLst>
+          <dgm:hierBranch val="init"/>
+        </dgm:varLst>
+        <dgm:choose name="topAlign">
+          <dgm:if name="topAlign_r" func="var" arg="hierBranch" op="equ" val="r">
+            <dgm:choose name="way2">
+              <dgm:if name="way2Norm" func="var" arg="dir" op="equ" val="norm">
+                <dgm:alg type="hierRoot">
+                  <dgm:param type="hierAlign" val="lB"/>
+                </dgm:alg>
+              </dgm:if>
+              <dgm:else name="way2Other">
+                <dgm:alg type="hierRoot">
+                  <dgm:param type="hierAlign" val="rB"/>
+                </dgm:alg>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:if name="topAlign_l" func="var" arg="hierBranch" op="equ" val="l">
+            <dgm:choose name="way3">
+              <dgm:if name="way3Norm" func="var" arg="dir" op="equ" val="norm">
+                <dgm:alg type="hierRoot">
+                  <dgm:param type="hierAlign" val="lT"/>
+                </dgm:alg>
+              </dgm:if>
+              <dgm:else name="way3Other">
+                <dgm:alg type="hierRoot">
+                  <dgm:param type="hierAlign" val="rT"/>
+                </dgm:alg>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:if name="topAlign_hang" func="var" arg="hierBranch" op="equ" val="hang">
+            <dgm:choose name="way4">
+              <dgm:if name="way4Norm" func="var" arg="dir" op="equ" val="norm">
+                <dgm:alg type="hierRoot">
+                  <dgm:param type="hierAlign" val="lCtrCh"/>
+                </dgm:alg>
+              </dgm:if>
+              <dgm:else name="way4Other">
+                <dgm:alg type="hierRoot">
+                  <dgm:param type="hierAlign" val="rCtrCh"/>
+                </dgm:alg>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:if name="topAlign_std" func="var" arg="hierBranch" op="equ" val="std">
+            <dgm:choose name="way5">
+              <dgm:if name="way5Norm" func="var" arg="dir" op="equ" val="norm">
+                <dgm:alg type="hierRoot">
+                  <dgm:param type="hierAlign" val="lCtrCh"/>
+                </dgm:alg>
+              </dgm:if>
+              <dgm:else name="way5Other">
+                <dgm:alg type="hierRoot">
+                  <dgm:param type="hierAlign" val="rCtrCh"/>
+                </dgm:alg>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:else name="topAlign_other">
+            <dgm:choose name="way6">
+              <dgm:if name="way6Norm" func="var" arg="dir" op="equ" val="norm">
+                <dgm:alg type="hierRoot">
+                  <dgm:param type="hierAlign" val="lCtrCh"/>
+                </dgm:alg>
+              </dgm:if>
+              <dgm:else name="way6Other">
+                <dgm:alg type="hierRoot">
+                  <dgm:param type="hierAlign" val="rCtrCh"/>
+                </dgm:alg>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:shape/>
+        <dgm:choose name="topOffset">
+          <dgm:if name="topOffset_aides" axis="ch" ptType="asst" func="cnt" op="gte" val="1">
+            <dgm:constrLst>
+              <dgm:constr type="alignOff" val="0.75"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="topOffset_other">
+            <dgm:constrLst>
+              <dgm:constr type="alignOff" val="0.75"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:layoutNode name="topBox">
+          <dgm:alg type="composite"/>
+          <dgm:shape/>
+          <dgm:choose name="topFootPlace">
+            <dgm:if name="topFootPlace_aides" axis="ch" ptType="asst" func="cnt" op="gte" val="1">
+              <dgm:constrLst>
+                <dgm:constr type="w" for="ch" forName="topMiddle" refType="w"/>
+                <dgm:constr type="h" for="ch" forName="topMiddle" refType="h"/>
+                <dgm:constr type="h" for="ch" forName="topFoot" refType="h"/>
+                <dgm:constr type="w" for="ch" forName="topFoot" refType="w"/>
+              </dgm:constrLst>
+            </dgm:if>
+            <dgm:else name="topFootPlace_other">
+              <dgm:choose name="topFootSide">
+                <dgm:if name="topFootSide_r" func="var" arg="hierBranch" op="equ" val="r">
+                  <dgm:constrLst>
+                    <dgm:constr type="w" for="ch" forName="topMiddle" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="topMiddle" refType="h"/>
+                    <dgm:constr type="h" for="ch" forName="topFoot" refType="h"/>
+                    <dgm:constr type="w" for="ch" forName="topFoot" refType="w"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:if name="topFootSide_l" func="var" arg="hierBranch" op="equ" val="l">
+                  <dgm:constrLst>
+                    <dgm:constr type="w" for="ch" forName="topMiddle" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="topMiddle" refType="h"/>
+                    <dgm:constr type="h" for="ch" forName="topFoot" refType="h"/>
+                    <dgm:constr type="w" for="ch" forName="topFoot" refType="w"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:if name="topFootSide_hang" func="var" arg="hierBranch" op="equ" val="hang">
+                  <dgm:constrLst>
+                    <dgm:constr type="w" for="ch" forName="topMiddle" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="topMiddle" refType="h"/>
+                    <dgm:constr type="h" for="ch" forName="topFoot" refType="h"/>
+                    <dgm:constr type="w" for="ch" forName="topFoot" refType="w"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:if name="topFootSide_std" func="var" arg="hierBranch" op="equ" val="std">
+                  <dgm:constrLst>
+                    <dgm:constr type="w" for="ch" forName="topMiddle" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="topMiddle" refType="h"/>
+                    <dgm:constr type="h" for="ch" forName="topFoot" refType="h"/>
+                    <dgm:constr type="w" for="ch" forName="topFoot" refType="w"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="topFootSide_other">
+                  <dgm:constrLst>
+                    <dgm:constr type="w" for="ch" forName="topMiddle" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="topMiddle" refType="h"/>
+                    <dgm:constr type="h" for="ch" forName="topFoot" refType="h"/>
+                    <dgm:constr type="w" for="ch" forName="topFoot" refType="w"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:layoutNode name="topText" styleLbl="node0">
+            <dgm:varLst>
+              <dgm:chPref val="3"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="rect"/>
+            <dgm:presOf axis="self" ptType="node"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="topFoot">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="rect" hideGeom="1"/>
+            <dgm:presOf axis="self" ptType="node"/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="topMiddle">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="rect" hideGeom="1"/>
+            <dgm:presOf axis="self" ptType="node"/>
+          </dgm:layoutNode>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="topKids">
+          <dgm:choose name="topFlow">
+            <dgm:if name="topFlow_r" func="var" arg="hierBranch" op="equ" val="r">
+              <dgm:choose name="way7">
+                <dgm:if name="way7Norm" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:alg type="hierChild">
+                    <dgm:param type="linDir" val="fromL"/>
+                    <dgm:param type="chAlign" val="b"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="way7Other">
+                  <dgm:alg type="hierChild">
+                    <dgm:param type="linDir" val="fromR"/>
+                    <dgm:param type="chAlign" val="b"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="topFlow_l" func="var" arg="hierBranch" op="equ" val="l">
+              <dgm:choose name="way8">
+                <dgm:if name="way8Norm" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:alg type="hierChild">
+                    <dgm:param type="linDir" val="fromL"/>
+                    <dgm:param type="chAlign" val="t"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="way8Other">
+                  <dgm:alg type="hierChild">
+                    <dgm:param type="linDir" val="fromR"/>
+                    <dgm:param type="chAlign" val="t"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="topFlow_hang" func="var" arg="hierBranch" op="equ" val="hang">
+              <dgm:choose name="way9">
+                <dgm:if name="way9Norm" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:alg type="hierChild">
+                    <dgm:param type="chAlign" val="t"/>
+                    <dgm:param type="linDir" val="fromT"/>
+                    <dgm:param type="secChAlign" val="l"/>
+                    <dgm:param type="secLinDir" val="fromL"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="way9Other">
+                  <dgm:alg type="hierChild">
+                    <dgm:param type="chAlign" val="t"/>
+                    <dgm:param type="linDir" val="fromT"/>
+                    <dgm:param type="secChAlign" val="r"/>
+                    <dgm:param type="secLinDir" val="fromR"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="topFlow_std" func="var" arg="hierBranch" op="equ" val="std">
+              <dgm:choose name="way10">
+                <dgm:if name="way10Norm" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:alg type="hierChild">
+                    <dgm:param type="linDir" val="fromT"/>
+                    <dgm:param type="chAlign" val="l"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="way10Other">
+                  <dgm:alg type="hierChild">
+                    <dgm:param type="linDir" val="fromT"/>
+                    <dgm:param type="chAlign" val="r"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:else name="topFlow_other">
+              <dgm:choose name="way11">
+                <dgm:if name="way11Norm" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:alg type="hierChild">
+                    <dgm:param type="linDir" val="fromT"/>
+                    <dgm:param type="chAlign" val="l"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="way11Other">
+                  <dgm:alg type="hierChild">
+                    <dgm:param type="linDir" val="fromT"/>
+                    <dgm:param type="chAlign" val="r"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:shape/>
+          <dgm:forEach name="topEachKid" axis="ch" ptType="nonAsst">
+            <dgm:forEach name="eachTopKidLine" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+              <dgm:choose name="topKidLineLevel">
+                <dgm:if name="topKidLineLevel_2" axis="self" func="depth" op="equ" val="2">
+                  <dgm:layoutNode name="topKidLine2" styleLbl="parChTrans1D2">
+                    <dgm:choose name="topKidLine2End">
+                      <dgm:if name="topKidLine2End_r" func="var" arg="hierBranch" op="equ" val="r">
+                        <dgm:choose name="way12">
+                          <dgm:if name="way12Norm" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="bCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="way12Other">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="bCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                      </dgm:if>
+                      <dgm:if name="topKidLine2End_l" func="var" arg="hierBranch" op="equ" val="l">
+                        <dgm:choose name="way13">
+                          <dgm:if name="way13Norm" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="tCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="way13Other">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="tCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                      </dgm:if>
+                      <dgm:if name="topKidLine2End_hang" func="var" arg="hierBranch" op="equ" val="hang">
+                        <dgm:choose name="way14">
+                          <dgm:if name="way14Norm" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="bCtr tCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="way14Other">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="bCtr tCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                      </dgm:if>
+                      <dgm:if name="topKidLine2End_std" func="var" arg="hierBranch" op="equ" val="std">
+                        <dgm:choose name="way15">
+                          <dgm:if name="way15Norm" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="midL"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                              <dgm:param type="bendPt" val="end"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="way15Other">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="midR"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                              <dgm:param type="bendPt" val="end"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                      </dgm:if>
+                      <dgm:else name="topKidLine2End_other">
+                        <dgm:choose name="way16">
+                          <dgm:if name="way16Norm" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="midL"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                              <dgm:param type="bendPt" val="end"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="way16Other">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="midR"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                              <dgm:param type="bendPt" val="end"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="conn" zOrderOff="-99999"/>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="begPad"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="topKidLineLevel_3" axis="self" func="depth" op="equ" val="3">
+                  <dgm:layoutNode name="topKidLine3" styleLbl="parChTrans1D3">
+                    <dgm:choose name="topKidLine3End">
+                      <dgm:if name="topKidLine3End_r" func="var" arg="hierBranch" op="equ" val="r">
+                        <dgm:choose name="way17">
+                          <dgm:if name="way17Norm" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="bCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="way17Other">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="bCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                      </dgm:if>
+                      <dgm:if name="topKidLine3End_l" func="var" arg="hierBranch" op="equ" val="l">
+                        <dgm:choose name="way18">
+                          <dgm:if name="way18Norm" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="tCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="way18Other">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="tCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                      </dgm:if>
+                      <dgm:if name="topKidLine3End_hang" func="var" arg="hierBranch" op="equ" val="hang">
+                        <dgm:choose name="way19">
+                          <dgm:if name="way19Norm" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="bCtr tCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="way19Other">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="bCtr tCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                      </dgm:if>
+                      <dgm:if name="topKidLine3End_std" func="var" arg="hierBranch" op="equ" val="std">
+                        <dgm:choose name="way20">
+                          <dgm:if name="way20Norm" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="midL"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                              <dgm:param type="bendPt" val="end"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="way20Other">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="midR"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                              <dgm:param type="bendPt" val="end"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                      </dgm:if>
+                      <dgm:else name="topKidLine3End_other">
+                        <dgm:choose name="way21">
+                          <dgm:if name="way21Norm" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="midL"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                              <dgm:param type="bendPt" val="end"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="way21Other">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="midR"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                              <dgm:param type="bendPt" val="end"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="conn" zOrderOff="-99999"/>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="begPad"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:else name="topKidLineLevel_other">
+                  <dgm:layoutNode name="topKidLine4" styleLbl="parChTrans1D4">
+                    <dgm:choose name="topKidLine4End">
+                      <dgm:if name="topKidLine4End_r" func="var" arg="hierBranch" op="equ" val="r">
+                        <dgm:choose name="way22">
+                          <dgm:if name="way22Norm" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="bCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="way22Other">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="bCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                      </dgm:if>
+                      <dgm:if name="topKidLine4End_l" func="var" arg="hierBranch" op="equ" val="l">
+                        <dgm:choose name="way23">
+                          <dgm:if name="way23Norm" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="tCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="way23Other">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="tCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                      </dgm:if>
+                      <dgm:if name="topKidLine4End_hang" func="var" arg="hierBranch" op="equ" val="hang">
+                        <dgm:choose name="way24">
+                          <dgm:if name="way24Norm" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="bCtr tCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="way24Other">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="bCtr tCtr"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                      </dgm:if>
+                      <dgm:if name="topKidLine4End_std" func="var" arg="hierBranch" op="equ" val="std">
+                        <dgm:choose name="way25">
+                          <dgm:if name="way25Norm" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="midL"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                              <dgm:param type="bendPt" val="end"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="way25Other">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="midR"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                              <dgm:param type="bendPt" val="end"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                      </dgm:if>
+                      <dgm:else name="topKidLine4End_other">
+                        <dgm:choose name="way26">
+                          <dgm:if name="way26Norm" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="midL"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                              <dgm:param type="bendPt" val="end"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="way26Other">
+                            <dgm:alg type="conn">
+                              <dgm:param type="connRout" val="bend"/>
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="midR"/>
+                              <dgm:param type="srcNode" val="topFoot"/>
+                              <dgm:param type="bendPt" val="end"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="conn" zOrderOff="-99999"/>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="begPad"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                  </dgm:layoutNode>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:forEach>
+            <dgm:forEach name="repeatKid" axis="self">
+              <dgm:layoutNode name="kidUnit">
+                <dgm:varLst>
+                  <dgm:hierBranch val="init"/>
+                </dgm:varLst>
+                <dgm:choose name="kidAlign">
+                  <dgm:if name="kidAlign_r" func="var" arg="hierBranch" op="equ" val="r">
+                    <dgm:choose name="way27">
+                      <dgm:if name="way27Norm" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="lB"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="way27Other">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="rB"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="kidAlign_l" func="var" arg="hierBranch" op="equ" val="l">
+                    <dgm:choose name="way28">
+                      <dgm:if name="way28Norm" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="lT"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="way28Other">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="rT"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="kidAlign_hang" func="var" arg="hierBranch" op="equ" val="hang">
+                    <dgm:choose name="way29">
+                      <dgm:if name="way29Norm" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="lCtrCh"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="way29Other">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="rCtrCh"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="kidAlign_std" func="var" arg="hierBranch" op="equ" val="std">
+                    <dgm:choose name="way30">
+                      <dgm:if name="way30Norm" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="lCtrCh"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="way30Other">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="rCtrCh"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:else name="kidAlign_other">
+                    <dgm:choose name="way31">
+                      <dgm:if name="way31Norm" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="lCtrCh"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="way31Other">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="rCtrCh"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:shape/>
+                <dgm:choose name="kidOffset">
+                  <dgm:if name="kidOffset_aides" axis="ch" ptType="asst" func="cnt" op="gte" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="alignOff" val="0.75"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="kidOffset_other">
+                    <dgm:constrLst>
+                      <dgm:constr type="alignOff" val="0.75"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:layoutNode name="kidBox">
+                  <dgm:alg type="composite"/>
+                  <dgm:shape/>
+                  <dgm:choose name="kidFootPlace">
+                    <dgm:if name="kidFootPlace_aides" axis="ch" ptType="asst" func="cnt" op="gte" val="1">
+                      <dgm:constrLst>
+                        <dgm:constr type="w" for="ch" forName="kidMiddle" refType="w"/>
+                        <dgm:constr type="h" for="ch" forName="kidMiddle" refType="h"/>
+                        <dgm:constr type="h" for="ch" forName="kidFoot" refType="h"/>
+                        <dgm:constr type="w" for="ch" forName="kidFoot" refType="w"/>
+                      </dgm:constrLst>
+                    </dgm:if>
+                    <dgm:else name="kidFootPlace_other">
+                      <dgm:choose name="kidFootSide">
+                        <dgm:if name="kidFootSide_r" func="var" arg="hierBranch" op="equ" val="r">
+                          <dgm:constrLst>
+                            <dgm:constr type="w" for="ch" forName="kidMiddle" refType="w"/>
+                            <dgm:constr type="h" for="ch" forName="kidMiddle" refType="h"/>
+                            <dgm:constr type="h" for="ch" forName="kidFoot" refType="h"/>
+                            <dgm:constr type="w" for="ch" forName="kidFoot" refType="w"/>
+                          </dgm:constrLst>
+                        </dgm:if>
+                        <dgm:if name="kidFootSide_l" func="var" arg="hierBranch" op="equ" val="l">
+                          <dgm:constrLst>
+                            <dgm:constr type="w" for="ch" forName="kidMiddle" refType="w"/>
+                            <dgm:constr type="h" for="ch" forName="kidMiddle" refType="h"/>
+                            <dgm:constr type="h" for="ch" forName="kidFoot" refType="h"/>
+                            <dgm:constr type="w" for="ch" forName="kidFoot" refType="w"/>
+                          </dgm:constrLst>
+                        </dgm:if>
+                        <dgm:if name="kidFootSide_hang" func="var" arg="hierBranch" op="equ" val="hang">
+                          <dgm:constrLst>
+                            <dgm:constr type="w" for="ch" forName="kidMiddle" refType="w"/>
+                            <dgm:constr type="h" for="ch" forName="kidMiddle" refType="h"/>
+                            <dgm:constr type="h" for="ch" forName="kidFoot" refType="h"/>
+                            <dgm:constr type="w" for="ch" forName="kidFoot" refType="w"/>
+                          </dgm:constrLst>
+                        </dgm:if>
+                        <dgm:if name="kidFootSide_std" func="var" arg="hierBranch" op="equ" val="std">
+                          <dgm:constrLst>
+                            <dgm:constr type="w" for="ch" forName="kidMiddle" refType="w"/>
+                            <dgm:constr type="h" for="ch" forName="kidMiddle" refType="h"/>
+                            <dgm:constr type="h" for="ch" forName="kidFoot" refType="h"/>
+                            <dgm:constr type="w" for="ch" forName="kidFoot" refType="w"/>
+                          </dgm:constrLst>
+                        </dgm:if>
+                        <dgm:else name="kidFootSide_other">
+                          <dgm:constrLst>
+                            <dgm:constr type="w" for="ch" forName="kidMiddle" refType="w"/>
+                            <dgm:constr type="h" for="ch" forName="kidMiddle" refType="h"/>
+                            <dgm:constr type="h" for="ch" forName="kidFoot" refType="h"/>
+                            <dgm:constr type="w" for="ch" forName="kidFoot" refType="w"/>
+                          </dgm:constrLst>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:choose name="kidLevel">
+                    <dgm:if name="kidLevel_2" axis="self" func="depth" op="equ" val="2">
+                      <dgm:layoutNode name="kidText2" styleLbl="node2">
+                        <dgm:varLst>
+                          <dgm:chPref val="3"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="rect"/>
+                        <dgm:presOf axis="self" ptType="node"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                    <dgm:if name="kidLevel_3" axis="self" func="depth" op="equ" val="3">
+                      <dgm:layoutNode name="kidText3" styleLbl="node3">
+                        <dgm:varLst>
+                          <dgm:chPref val="3"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="rect"/>
+                        <dgm:presOf axis="self" ptType="node"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                    <dgm:else name="kidLevel_other">
+                      <dgm:layoutNode name="kidText4" styleLbl="node4">
+                        <dgm:varLst>
+                          <dgm:chPref val="3"/>
+                        </dgm:varLst>
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="rect"/>
+                        <dgm:presOf axis="self" ptType="node"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:layoutNode name="kidFoot">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="rect" hideGeom="1"/>
+                    <dgm:presOf axis="self" ptType="node"/>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="kidMiddle">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="rect" hideGeom="1"/>
+                    <dgm:presOf axis="self" ptType="node"/>
+                  </dgm:layoutNode>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="kidKids">
+                  <dgm:choose name="kidFlow">
+                    <dgm:if name="kidFlow_r" func="var" arg="hierBranch" op="equ" val="r">
+                      <dgm:choose name="way32">
+                        <dgm:if name="way32Norm" func="var" arg="dir" op="equ" val="norm">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="linDir" val="fromL"/>
+                            <dgm:param type="chAlign" val="b"/>
+                          </dgm:alg>
+                        </dgm:if>
+                        <dgm:else name="way32Other">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="linDir" val="fromR"/>
+                            <dgm:param type="chAlign" val="b"/>
+                          </dgm:alg>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="kidFlow_l" func="var" arg="hierBranch" op="equ" val="l">
+                      <dgm:choose name="way33">
+                        <dgm:if name="way33Norm" func="var" arg="dir" op="equ" val="norm">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="linDir" val="fromL"/>
+                            <dgm:param type="chAlign" val="t"/>
+                          </dgm:alg>
+                        </dgm:if>
+                        <dgm:else name="way33Other">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="linDir" val="fromR"/>
+                            <dgm:param type="chAlign" val="t"/>
+                          </dgm:alg>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="kidFlow_hang" func="var" arg="hierBranch" op="equ" val="hang">
+                      <dgm:choose name="way34">
+                        <dgm:if name="way34Norm" func="var" arg="dir" op="equ" val="norm">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="chAlign" val="t"/>
+                            <dgm:param type="linDir" val="fromT"/>
+                            <dgm:param type="secChAlign" val="l"/>
+                            <dgm:param type="secLinDir" val="fromL"/>
+                          </dgm:alg>
+                        </dgm:if>
+                        <dgm:else name="way34Other">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="chAlign" val="t"/>
+                            <dgm:param type="linDir" val="fromT"/>
+                            <dgm:param type="secChAlign" val="r"/>
+                            <dgm:param type="secLinDir" val="fromR"/>
+                          </dgm:alg>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="kidFlow_std" func="var" arg="hierBranch" op="equ" val="std">
+                      <dgm:choose name="way35">
+                        <dgm:if name="way35Norm" func="var" arg="dir" op="equ" val="norm">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="linDir" val="fromT"/>
+                            <dgm:param type="chAlign" val="l"/>
+                          </dgm:alg>
+                        </dgm:if>
+                        <dgm:else name="way35Other">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="linDir" val="fromT"/>
+                            <dgm:param type="chAlign" val="r"/>
+                          </dgm:alg>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:else name="kidFlow_other">
+                      <dgm:choose name="way36">
+                        <dgm:if name="way36Norm" func="var" arg="dir" op="equ" val="norm">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="linDir" val="fromT"/>
+                            <dgm:param type="chAlign" val="l"/>
+                          </dgm:alg>
+                        </dgm:if>
+                        <dgm:else name="way36Other">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="linDir" val="fromT"/>
+                            <dgm:param type="chAlign" val="r"/>
+                          </dgm:alg>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:shape/>
+                  <dgm:forEach name="kidEachKid" axis="ch" ptType="nonAsst">
+                    <dgm:forEach name="eachKidRowLine" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                      <dgm:choose name="kidRowLineLevel">
+                        <dgm:if name="kidRowLineLevel_2" axis="self" func="depth" op="equ" val="2">
+                          <dgm:layoutNode name="kidRowLine2" styleLbl="parChTrans1D2">
+                            <dgm:choose name="kidRowLine2End">
+                              <dgm:if name="kidRowLine2End_r" func="var" arg="hierBranch" op="equ" val="r">
+                                <dgm:choose name="way37">
+                                  <dgm:if name="way37Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="bCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way37Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="bCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="kidRowLine2End_l" func="var" arg="hierBranch" op="equ" val="l">
+                                <dgm:choose name="way38">
+                                  <dgm:if name="way38Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="tCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way38Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="tCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="kidRowLine2End_hang" func="var" arg="hierBranch" op="equ" val="hang">
+                                <dgm:choose name="way39">
+                                  <dgm:if name="way39Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="bCtr tCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way39Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="bCtr tCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="kidRowLine2End_std" func="var" arg="hierBranch" op="equ" val="std">
+                                <dgm:choose name="way40">
+                                  <dgm:if name="way40Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="midL"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way40Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="midR"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:else name="kidRowLine2End_other">
+                                <dgm:choose name="way41">
+                                  <dgm:if name="way41Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="midL"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way41Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="midR"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:else>
+                            </dgm:choose>
+                            <dgm:shape type="conn" zOrderOff="-99999"/>
+                            <dgm:presOf axis="self"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="begPad"/>
+                              <dgm:constr type="endPad"/>
+                            </dgm:constrLst>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="kidRowLineLevel_3" axis="self" func="depth" op="equ" val="3">
+                          <dgm:layoutNode name="kidRowLine3" styleLbl="parChTrans1D3">
+                            <dgm:choose name="kidRowLine3End">
+                              <dgm:if name="kidRowLine3End_r" func="var" arg="hierBranch" op="equ" val="r">
+                                <dgm:choose name="way42">
+                                  <dgm:if name="way42Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="bCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way42Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="bCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="kidRowLine3End_l" func="var" arg="hierBranch" op="equ" val="l">
+                                <dgm:choose name="way43">
+                                  <dgm:if name="way43Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="tCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way43Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="tCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="kidRowLine3End_hang" func="var" arg="hierBranch" op="equ" val="hang">
+                                <dgm:choose name="way44">
+                                  <dgm:if name="way44Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="bCtr tCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way44Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="bCtr tCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="kidRowLine3End_std" func="var" arg="hierBranch" op="equ" val="std">
+                                <dgm:choose name="way45">
+                                  <dgm:if name="way45Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="midL"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way45Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="midR"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:else name="kidRowLine3End_other">
+                                <dgm:choose name="way46">
+                                  <dgm:if name="way46Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="midL"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way46Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="midR"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:else>
+                            </dgm:choose>
+                            <dgm:shape type="conn" zOrderOff="-99999"/>
+                            <dgm:presOf axis="self"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="begPad"/>
+                              <dgm:constr type="endPad"/>
+                            </dgm:constrLst>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="kidRowLineLevel_other">
+                          <dgm:layoutNode name="kidRowLine4" styleLbl="parChTrans1D4">
+                            <dgm:choose name="kidRowLine4End">
+                              <dgm:if name="kidRowLine4End_r" func="var" arg="hierBranch" op="equ" val="r">
+                                <dgm:choose name="way47">
+                                  <dgm:if name="way47Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="bCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way47Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="bCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="kidRowLine4End_l" func="var" arg="hierBranch" op="equ" val="l">
+                                <dgm:choose name="way48">
+                                  <dgm:if name="way48Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="tCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way48Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="tCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="kidRowLine4End_hang" func="var" arg="hierBranch" op="equ" val="hang">
+                                <dgm:choose name="way49">
+                                  <dgm:if name="way49Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="bCtr tCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way49Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="bCtr tCtr"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="kidRowLine4End_std" func="var" arg="hierBranch" op="equ" val="std">
+                                <dgm:choose name="way50">
+                                  <dgm:if name="way50Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="midL"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way50Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="midR"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:else name="kidRowLine4End_other">
+                                <dgm:choose name="way51">
+                                  <dgm:if name="way51Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="midL"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way51Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="midR"/>
+                                      <dgm:param type="srcNode" val="kidFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:else>
+                            </dgm:choose>
+                            <dgm:shape type="conn" zOrderOff="-99999"/>
+                            <dgm:presOf axis="self"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="begPad"/>
+                              <dgm:constr type="endPad"/>
+                            </dgm:constrLst>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:forEach>
+                    <dgm:forEach name="kidNextKid" ref="repeatKid"/>
+                  </dgm:forEach>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="kidAides">
+                  <dgm:choose name="way52">
+                    <dgm:if name="way52Norm" func="var" arg="dir" op="equ" val="norm">
+                      <dgm:alg type="hierChild">
+                        <dgm:param type="chAlign" val="t"/>
+                        <dgm:param type="linDir" val="fromT"/>
+                        <dgm:param type="secChAlign" val="l"/>
+                        <dgm:param type="secLinDir" val="fromL"/>
+                      </dgm:alg>
+                    </dgm:if>
+                    <dgm:else name="way52Other">
+                      <dgm:alg type="hierChild">
+                        <dgm:param type="chAlign" val="t"/>
+                        <dgm:param type="linDir" val="fromT"/>
+                        <dgm:param type="secChAlign" val="r"/>
+                        <dgm:param type="secLinDir" val="fromR"/>
+                      </dgm:alg>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:shape/>
+                  <dgm:forEach name="kidEachAide" axis="ch" ptType="asst">
+                    <dgm:forEach name="eachKidAideLine" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                      <dgm:choose name="kidAideLineLevel">
+                        <dgm:if name="kidAideLineLevel_2" axis="self" func="depth" op="equ" val="2">
+                          <dgm:layoutNode name="kidAideLine2" styleLbl="parChTrans1D2">
+                            <dgm:choose name="way53">
+                              <dgm:if name="way53Norm" func="var" arg="dir" op="equ" val="norm">
+                                <dgm:alg type="conn">
+                                  <dgm:param type="connRout" val="bend"/>
+                                  <dgm:param type="dim" val="1D"/>
+                                  <dgm:param type="endSty" val="noArr"/>
+                                  <dgm:param type="begPts" val="midR"/>
+                                  <dgm:param type="endPts" val="bCtr tCtr"/>
+                                  <dgm:param type="srcNode" val="kidMiddle"/>
+                                </dgm:alg>
+                              </dgm:if>
+                              <dgm:else name="way53Other">
+                                <dgm:alg type="conn">
+                                  <dgm:param type="connRout" val="bend"/>
+                                  <dgm:param type="dim" val="1D"/>
+                                  <dgm:param type="endSty" val="noArr"/>
+                                  <dgm:param type="begPts" val="midL"/>
+                                  <dgm:param type="endPts" val="bCtr tCtr"/>
+                                  <dgm:param type="srcNode" val="kidMiddle"/>
+                                </dgm:alg>
+                              </dgm:else>
+                            </dgm:choose>
+                            <dgm:shape type="conn" zOrderOff="-99999"/>
+                            <dgm:presOf axis="self"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="begPad"/>
+                              <dgm:constr type="endPad"/>
+                            </dgm:constrLst>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="kidAideLineLevel_3" axis="self" func="depth" op="equ" val="3">
+                          <dgm:layoutNode name="kidAideLine3" styleLbl="parChTrans1D3">
+                            <dgm:choose name="way54">
+                              <dgm:if name="way54Norm" func="var" arg="dir" op="equ" val="norm">
+                                <dgm:alg type="conn">
+                                  <dgm:param type="connRout" val="bend"/>
+                                  <dgm:param type="dim" val="1D"/>
+                                  <dgm:param type="endSty" val="noArr"/>
+                                  <dgm:param type="begPts" val="midR"/>
+                                  <dgm:param type="endPts" val="bCtr tCtr"/>
+                                  <dgm:param type="srcNode" val="kidMiddle"/>
+                                </dgm:alg>
+                              </dgm:if>
+                              <dgm:else name="way54Other">
+                                <dgm:alg type="conn">
+                                  <dgm:param type="connRout" val="bend"/>
+                                  <dgm:param type="dim" val="1D"/>
+                                  <dgm:param type="endSty" val="noArr"/>
+                                  <dgm:param type="begPts" val="midL"/>
+                                  <dgm:param type="endPts" val="bCtr tCtr"/>
+                                  <dgm:param type="srcNode" val="kidMiddle"/>
+                                </dgm:alg>
+                              </dgm:else>
+                            </dgm:choose>
+                            <dgm:shape type="conn" zOrderOff="-99999"/>
+                            <dgm:presOf axis="self"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="begPad"/>
+                              <dgm:constr type="endPad"/>
+                            </dgm:constrLst>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="kidAideLineLevel_other">
+                          <dgm:layoutNode name="kidAideLine4" styleLbl="parChTrans1D4">
+                            <dgm:choose name="way55">
+                              <dgm:if name="way55Norm" func="var" arg="dir" op="equ" val="norm">
+                                <dgm:alg type="conn">
+                                  <dgm:param type="connRout" val="bend"/>
+                                  <dgm:param type="dim" val="1D"/>
+                                  <dgm:param type="endSty" val="noArr"/>
+                                  <dgm:param type="begPts" val="midR"/>
+                                  <dgm:param type="endPts" val="bCtr tCtr"/>
+                                  <dgm:param type="srcNode" val="kidMiddle"/>
+                                </dgm:alg>
+                              </dgm:if>
+                              <dgm:else name="way55Other">
+                                <dgm:alg type="conn">
+                                  <dgm:param type="connRout" val="bend"/>
+                                  <dgm:param type="dim" val="1D"/>
+                                  <dgm:param type="endSty" val="noArr"/>
+                                  <dgm:param type="begPts" val="midL"/>
+                                  <dgm:param type="endPts" val="bCtr tCtr"/>
+                                  <dgm:param type="srcNode" val="kidMiddle"/>
+                                </dgm:alg>
+                              </dgm:else>
+                            </dgm:choose>
+                            <dgm:shape type="conn" zOrderOff="-99999"/>
+                            <dgm:presOf axis="self"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="begPad"/>
+                              <dgm:constr type="endPad"/>
+                            </dgm:constrLst>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:forEach>
+                    <dgm:forEach name="kidNextAide" ref="repeatAide"/>
+                  </dgm:forEach>
+                </dgm:layoutNode>
+              </dgm:layoutNode>
+            </dgm:forEach>
+          </dgm:forEach>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="topAides">
+          <dgm:choose name="way56">
+            <dgm:if name="way56Norm" func="var" arg="dir" op="equ" val="norm">
+              <dgm:alg type="hierChild">
+                <dgm:param type="chAlign" val="t"/>
+                <dgm:param type="linDir" val="fromT"/>
+                <dgm:param type="secChAlign" val="l"/>
+                <dgm:param type="secLinDir" val="fromL"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:else name="way56Other">
+              <dgm:alg type="hierChild">
+                <dgm:param type="chAlign" val="t"/>
+                <dgm:param type="linDir" val="fromT"/>
+                <dgm:param type="secChAlign" val="r"/>
+                <dgm:param type="secLinDir" val="fromR"/>
+              </dgm:alg>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:shape/>
+          <dgm:forEach name="topEachAide" axis="ch" ptType="asst">
+            <dgm:forEach name="eachTopAideLine" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+              <dgm:choose name="topAideLineLevel">
+                <dgm:if name="topAideLineLevel_2" axis="self" func="depth" op="equ" val="2">
+                  <dgm:layoutNode name="topAideLine2" styleLbl="parChTrans1D2">
+                    <dgm:choose name="way57">
+                      <dgm:if name="way57Norm" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="conn">
+                          <dgm:param type="connRout" val="bend"/>
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midR"/>
+                          <dgm:param type="endPts" val="bCtr tCtr"/>
+                          <dgm:param type="srcNode" val="topMiddle"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="way57Other">
+                        <dgm:alg type="conn">
+                          <dgm:param type="connRout" val="bend"/>
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midL"/>
+                          <dgm:param type="endPts" val="bCtr tCtr"/>
+                          <dgm:param type="srcNode" val="topMiddle"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="conn" zOrderOff="-99999"/>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="begPad"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="topAideLineLevel_3" axis="self" func="depth" op="equ" val="3">
+                  <dgm:layoutNode name="topAideLine3" styleLbl="parChTrans1D3">
+                    <dgm:choose name="way58">
+                      <dgm:if name="way58Norm" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="conn">
+                          <dgm:param type="connRout" val="bend"/>
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midR"/>
+                          <dgm:param type="endPts" val="bCtr tCtr"/>
+                          <dgm:param type="srcNode" val="topMiddle"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="way58Other">
+                        <dgm:alg type="conn">
+                          <dgm:param type="connRout" val="bend"/>
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midL"/>
+                          <dgm:param type="endPts" val="bCtr tCtr"/>
+                          <dgm:param type="srcNode" val="topMiddle"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="conn" zOrderOff="-99999"/>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="begPad"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:else name="topAideLineLevel_other">
+                  <dgm:layoutNode name="topAideLine4" styleLbl="parChTrans1D4">
+                    <dgm:choose name="way59">
+                      <dgm:if name="way59Norm" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="conn">
+                          <dgm:param type="connRout" val="bend"/>
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midR"/>
+                          <dgm:param type="endPts" val="bCtr tCtr"/>
+                          <dgm:param type="srcNode" val="topMiddle"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="way59Other">
+                        <dgm:alg type="conn">
+                          <dgm:param type="connRout" val="bend"/>
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midL"/>
+                          <dgm:param type="endPts" val="bCtr tCtr"/>
+                          <dgm:param type="srcNode" val="topMiddle"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="conn" zOrderOff="-99999"/>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="begPad"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                  </dgm:layoutNode>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:forEach>
+            <dgm:forEach name="repeatAide" axis="self">
+              <dgm:layoutNode name="aideUnit">
+                <dgm:varLst>
+                  <dgm:hierBranch val="init"/>
+                </dgm:varLst>
+                <dgm:choose name="aideAlign">
+                  <dgm:if name="aideAlign_r" func="var" arg="hierBranch" op="equ" val="r">
+                    <dgm:choose name="way60">
+                      <dgm:if name="way60Norm" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="lB"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="way60Other">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="rB"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="aideAlign_l" func="var" arg="hierBranch" op="equ" val="l">
+                    <dgm:choose name="way61">
+                      <dgm:if name="way61Norm" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="lT"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="way61Other">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="rT"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="aideAlign_hang" func="var" arg="hierBranch" op="equ" val="hang">
+                    <dgm:choose name="way62">
+                      <dgm:if name="way62Norm" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="lCtrCh"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="way62Other">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="rCtrCh"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="aideAlign_std" func="var" arg="hierBranch" op="equ" val="std">
+                    <dgm:choose name="way63">
+                      <dgm:if name="way63Norm" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="lCtrCh"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="way63Other">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="rCtrCh"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:else name="aideAlign_other">
+                    <dgm:choose name="way64">
+                      <dgm:if name="way64Norm" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="lCtrCh"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="way64Other">
+                        <dgm:alg type="hierRoot">
+                          <dgm:param type="hierAlign" val="rCtrCh"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:shape/>
+                <dgm:constrLst>
+                  <dgm:constr type="alignOff" val="0.75"/>
+                </dgm:constrLst>
+                <dgm:layoutNode name="aideBox">
+                  <dgm:alg type="composite"/>
+                  <dgm:shape/>
+                  <dgm:constrLst>
+                    <dgm:constr type="w" for="ch" forName="aideMiddle" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="aideMiddle" refType="h"/>
+                    <dgm:constr type="h" for="ch" forName="aideFoot" refType="h"/>
+                    <dgm:constr type="w" for="ch" forName="aideFoot" refType="w"/>
+                  </dgm:constrLst>
+                  <dgm:choose name="aideChain">
+                    <dgm:if name="aideChain_three" axis="par par" ptType="asst asst" func="cnt" op="gte" val="1">
+                      <dgm:choose name="aideLevelC">
+                        <dgm:if name="aideLevelC_C4" axis="self" func="depth" op="equ" val="4">
+                          <dgm:layoutNode name="aideTextC4" styleLbl="asst1">
+                            <dgm:varLst>
+                              <dgm:chPref val="3"/>
+                            </dgm:varLst>
+                            <dgm:alg type="tx"/>
+                            <dgm:shape type="rect"/>
+                            <dgm:presOf axis="self" ptType="node"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                            </dgm:constrLst>
+                            <dgm:ruleLst>
+                              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                            </dgm:ruleLst>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="aideLevelC_C5" axis="self" func="depth" op="equ" val="5">
+                          <dgm:layoutNode name="aideTextC5" styleLbl="asst2">
+                            <dgm:varLst>
+                              <dgm:chPref val="3"/>
+                            </dgm:varLst>
+                            <dgm:alg type="tx"/>
+                            <dgm:shape type="rect"/>
+                            <dgm:presOf axis="self" ptType="node"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                            </dgm:constrLst>
+                            <dgm:ruleLst>
+                              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                            </dgm:ruleLst>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="aideLevelC_other">
+                          <dgm:layoutNode name="aideTextC6" styleLbl="asst3">
+                            <dgm:varLst>
+                              <dgm:chPref val="3"/>
+                            </dgm:varLst>
+                            <dgm:alg type="tx"/>
+                            <dgm:shape type="rect"/>
+                            <dgm:presOf axis="self" ptType="node"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                            </dgm:constrLst>
+                            <dgm:ruleLst>
+                              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                            </dgm:ruleLst>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="aideChain_two" axis="par" ptType="asst" func="cnt" op="gte" val="1">
+                      <dgm:choose name="aideLevelB">
+                        <dgm:if name="aideLevelB_B3" axis="self" func="depth" op="equ" val="3">
+                          <dgm:layoutNode name="aideTextB3" styleLbl="asst1">
+                            <dgm:varLst>
+                              <dgm:chPref val="3"/>
+                            </dgm:varLst>
+                            <dgm:alg type="tx"/>
+                            <dgm:shape type="rect"/>
+                            <dgm:presOf axis="self" ptType="node"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                            </dgm:constrLst>
+                            <dgm:ruleLst>
+                              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                            </dgm:ruleLst>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="aideLevelB_B4" axis="self" func="depth" op="equ" val="4">
+                          <dgm:layoutNode name="aideTextB4" styleLbl="asst2">
+                            <dgm:varLst>
+                              <dgm:chPref val="3"/>
+                            </dgm:varLst>
+                            <dgm:alg type="tx"/>
+                            <dgm:shape type="rect"/>
+                            <dgm:presOf axis="self" ptType="node"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                            </dgm:constrLst>
+                            <dgm:ruleLst>
+                              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                            </dgm:ruleLst>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="aideLevelB_B5" axis="self" func="depth" op="equ" val="5">
+                          <dgm:layoutNode name="aideTextB5" styleLbl="asst3">
+                            <dgm:varLst>
+                              <dgm:chPref val="3"/>
+                            </dgm:varLst>
+                            <dgm:alg type="tx"/>
+                            <dgm:shape type="rect"/>
+                            <dgm:presOf axis="self" ptType="node"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                            </dgm:constrLst>
+                            <dgm:ruleLst>
+                              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                            </dgm:ruleLst>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="aideLevelB_other">
+                          <dgm:layoutNode name="aideTextB6" styleLbl="asst4">
+                            <dgm:varLst>
+                              <dgm:chPref val="3"/>
+                            </dgm:varLst>
+                            <dgm:alg type="tx"/>
+                            <dgm:shape type="rect"/>
+                            <dgm:presOf axis="self" ptType="node"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                            </dgm:constrLst>
+                            <dgm:ruleLst>
+                              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                            </dgm:ruleLst>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:else name="aideChain_other">
+                      <dgm:choose name="aideLevelA">
+                        <dgm:if name="aideLevelA_A2" axis="self" func="depth" op="equ" val="2">
+                          <dgm:layoutNode name="aideTextA2" styleLbl="asst1">
+                            <dgm:varLst>
+                              <dgm:chPref val="3"/>
+                            </dgm:varLst>
+                            <dgm:alg type="tx"/>
+                            <dgm:shape type="rect"/>
+                            <dgm:presOf axis="self" ptType="node"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                            </dgm:constrLst>
+                            <dgm:ruleLst>
+                              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                            </dgm:ruleLst>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="aideLevelA_A3" axis="self" func="depth" op="equ" val="3">
+                          <dgm:layoutNode name="aideTextA3" styleLbl="asst2">
+                            <dgm:varLst>
+                              <dgm:chPref val="3"/>
+                            </dgm:varLst>
+                            <dgm:alg type="tx"/>
+                            <dgm:shape type="rect"/>
+                            <dgm:presOf axis="self" ptType="node"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                            </dgm:constrLst>
+                            <dgm:ruleLst>
+                              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                            </dgm:ruleLst>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="aideLevelA_A4" axis="self" func="depth" op="equ" val="4">
+                          <dgm:layoutNode name="aideTextA4" styleLbl="asst3">
+                            <dgm:varLst>
+                              <dgm:chPref val="3"/>
+                            </dgm:varLst>
+                            <dgm:alg type="tx"/>
+                            <dgm:shape type="rect"/>
+                            <dgm:presOf axis="self" ptType="node"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                            </dgm:constrLst>
+                            <dgm:ruleLst>
+                              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                            </dgm:ruleLst>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="aideLevelA_other">
+                          <dgm:layoutNode name="aideTextA5" styleLbl="asst4">
+                            <dgm:varLst>
+                              <dgm:chPref val="3"/>
+                            </dgm:varLst>
+                            <dgm:alg type="tx"/>
+                            <dgm:shape type="rect"/>
+                            <dgm:presOf axis="self" ptType="node"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                              <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                            </dgm:constrLst>
+                            <dgm:ruleLst>
+                              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                            </dgm:ruleLst>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:layoutNode name="aideFoot">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="rect" hideGeom="1"/>
+                    <dgm:presOf axis="self" ptType="node"/>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="aideMiddle">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="rect" hideGeom="1"/>
+                    <dgm:presOf axis="self" ptType="node"/>
+                  </dgm:layoutNode>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="aideKids">
+                  <dgm:choose name="aideFlow">
+                    <dgm:if name="aideFlow_r" func="var" arg="hierBranch" op="equ" val="r">
+                      <dgm:choose name="way65">
+                        <dgm:if name="way65Norm" func="var" arg="dir" op="equ" val="norm">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="linDir" val="fromL"/>
+                            <dgm:param type="chAlign" val="b"/>
+                          </dgm:alg>
+                        </dgm:if>
+                        <dgm:else name="way65Other">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="linDir" val="fromR"/>
+                            <dgm:param type="chAlign" val="b"/>
+                          </dgm:alg>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="aideFlow_l" func="var" arg="hierBranch" op="equ" val="l">
+                      <dgm:choose name="way66">
+                        <dgm:if name="way66Norm" func="var" arg="dir" op="equ" val="norm">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="linDir" val="fromL"/>
+                            <dgm:param type="chAlign" val="t"/>
+                          </dgm:alg>
+                        </dgm:if>
+                        <dgm:else name="way66Other">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="linDir" val="fromR"/>
+                            <dgm:param type="chAlign" val="t"/>
+                          </dgm:alg>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="aideFlow_hang" func="var" arg="hierBranch" op="equ" val="hang">
+                      <dgm:choose name="way67">
+                        <dgm:if name="way67Norm" func="var" arg="dir" op="equ" val="norm">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="chAlign" val="t"/>
+                            <dgm:param type="linDir" val="fromT"/>
+                            <dgm:param type="secChAlign" val="l"/>
+                            <dgm:param type="secLinDir" val="fromL"/>
+                          </dgm:alg>
+                        </dgm:if>
+                        <dgm:else name="way67Other">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="chAlign" val="t"/>
+                            <dgm:param type="linDir" val="fromT"/>
+                            <dgm:param type="secChAlign" val="r"/>
+                            <dgm:param type="secLinDir" val="fromR"/>
+                          </dgm:alg>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="aideFlow_std" func="var" arg="hierBranch" op="equ" val="std">
+                      <dgm:choose name="way68">
+                        <dgm:if name="way68Norm" func="var" arg="dir" op="equ" val="norm">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="linDir" val="fromT"/>
+                            <dgm:param type="chAlign" val="l"/>
+                          </dgm:alg>
+                        </dgm:if>
+                        <dgm:else name="way68Other">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="linDir" val="fromT"/>
+                            <dgm:param type="chAlign" val="r"/>
+                          </dgm:alg>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:else name="aideFlow_other">
+                      <dgm:choose name="way69">
+                        <dgm:if name="way69Norm" func="var" arg="dir" op="equ" val="norm">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="linDir" val="fromT"/>
+                            <dgm:param type="chAlign" val="l"/>
+                          </dgm:alg>
+                        </dgm:if>
+                        <dgm:else name="way69Other">
+                          <dgm:alg type="hierChild">
+                            <dgm:param type="linDir" val="fromT"/>
+                            <dgm:param type="chAlign" val="r"/>
+                          </dgm:alg>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:shape/>
+                  <dgm:forEach name="aideEachKid" axis="ch" ptType="nonAsst">
+                    <dgm:forEach name="eachAideRowLine" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                      <dgm:choose name="aideRowLineLevel">
+                        <dgm:if name="aideRowLineLevel_2" axis="self" func="depth" op="equ" val="2">
+                          <dgm:layoutNode name="aideRowLine2" styleLbl="parChTrans1D2">
+                            <dgm:choose name="aideRowLine2End">
+                              <dgm:if name="aideRowLine2End_r" func="var" arg="hierBranch" op="equ" val="r">
+                                <dgm:choose name="way70">
+                                  <dgm:if name="way70Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="bCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way70Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="bCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="aideRowLine2End_l" func="var" arg="hierBranch" op="equ" val="l">
+                                <dgm:choose name="way71">
+                                  <dgm:if name="way71Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="tCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way71Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="tCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="aideRowLine2End_hang" func="var" arg="hierBranch" op="equ" val="hang">
+                                <dgm:choose name="way72">
+                                  <dgm:if name="way72Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="bCtr tCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way72Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="bCtr tCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="aideRowLine2End_std" func="var" arg="hierBranch" op="equ" val="std">
+                                <dgm:choose name="way73">
+                                  <dgm:if name="way73Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="midL"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way73Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="midR"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:else name="aideRowLine2End_other">
+                                <dgm:choose name="way74">
+                                  <dgm:if name="way74Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="midL"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way74Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="midR"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:else>
+                            </dgm:choose>
+                            <dgm:shape type="conn" zOrderOff="-99999"/>
+                            <dgm:presOf axis="self"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="begPad"/>
+                              <dgm:constr type="endPad"/>
+                            </dgm:constrLst>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="aideRowLineLevel_3" axis="self" func="depth" op="equ" val="3">
+                          <dgm:layoutNode name="aideRowLine3" styleLbl="parChTrans1D3">
+                            <dgm:choose name="aideRowLine3End">
+                              <dgm:if name="aideRowLine3End_r" func="var" arg="hierBranch" op="equ" val="r">
+                                <dgm:choose name="way75">
+                                  <dgm:if name="way75Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="bCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way75Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="bCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="aideRowLine3End_l" func="var" arg="hierBranch" op="equ" val="l">
+                                <dgm:choose name="way76">
+                                  <dgm:if name="way76Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="tCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way76Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="tCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="aideRowLine3End_hang" func="var" arg="hierBranch" op="equ" val="hang">
+                                <dgm:choose name="way77">
+                                  <dgm:if name="way77Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="bCtr tCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way77Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="bCtr tCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="aideRowLine3End_std" func="var" arg="hierBranch" op="equ" val="std">
+                                <dgm:choose name="way78">
+                                  <dgm:if name="way78Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="midL"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way78Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="midR"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:else name="aideRowLine3End_other">
+                                <dgm:choose name="way79">
+                                  <dgm:if name="way79Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="midL"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way79Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="midR"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:else>
+                            </dgm:choose>
+                            <dgm:shape type="conn" zOrderOff="-99999"/>
+                            <dgm:presOf axis="self"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="begPad"/>
+                              <dgm:constr type="endPad"/>
+                            </dgm:constrLst>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="aideRowLineLevel_other">
+                          <dgm:layoutNode name="aideRowLine4" styleLbl="parChTrans1D4">
+                            <dgm:choose name="aideRowLine4End">
+                              <dgm:if name="aideRowLine4End_r" func="var" arg="hierBranch" op="equ" val="r">
+                                <dgm:choose name="way80">
+                                  <dgm:if name="way80Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="bCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way80Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="bCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="aideRowLine4End_l" func="var" arg="hierBranch" op="equ" val="l">
+                                <dgm:choose name="way81">
+                                  <dgm:if name="way81Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="tCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way81Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="tCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="aideRowLine4End_hang" func="var" arg="hierBranch" op="equ" val="hang">
+                                <dgm:choose name="way82">
+                                  <dgm:if name="way82Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="bCtr tCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way82Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="bCtr tCtr"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:if name="aideRowLine4End_std" func="var" arg="hierBranch" op="equ" val="std">
+                                <dgm:choose name="way83">
+                                  <dgm:if name="way83Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="midL"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way83Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="midR"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:if>
+                              <dgm:else name="aideRowLine4End_other">
+                                <dgm:choose name="way84">
+                                  <dgm:if name="way84Norm" func="var" arg="dir" op="equ" val="norm">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midR"/>
+                                      <dgm:param type="endPts" val="midL"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:if>
+                                  <dgm:else name="way84Other">
+                                    <dgm:alg type="conn">
+                                      <dgm:param type="connRout" val="bend"/>
+                                      <dgm:param type="dim" val="1D"/>
+                                      <dgm:param type="endSty" val="noArr"/>
+                                      <dgm:param type="begPts" val="midL"/>
+                                      <dgm:param type="endPts" val="midR"/>
+                                      <dgm:param type="srcNode" val="aideFoot"/>
+                                      <dgm:param type="bendPt" val="end"/>
+                                    </dgm:alg>
+                                  </dgm:else>
+                                </dgm:choose>
+                              </dgm:else>
+                            </dgm:choose>
+                            <dgm:shape type="conn" zOrderOff="-99999"/>
+                            <dgm:presOf axis="self"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="begPad"/>
+                              <dgm:constr type="endPad"/>
+                            </dgm:constrLst>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:forEach>
+                    <dgm:forEach name="aideNextKid" ref="repeatKid"/>
+                  </dgm:forEach>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="aideAides">
+                  <dgm:choose name="way85">
+                    <dgm:if name="way85Norm" func="var" arg="dir" op="equ" val="norm">
+                      <dgm:alg type="hierChild">
+                        <dgm:param type="chAlign" val="t"/>
+                        <dgm:param type="linDir" val="fromT"/>
+                        <dgm:param type="secChAlign" val="l"/>
+                        <dgm:param type="secLinDir" val="fromL"/>
+                      </dgm:alg>
+                    </dgm:if>
+                    <dgm:else name="way85Other">
+                      <dgm:alg type="hierChild">
+                        <dgm:param type="chAlign" val="t"/>
+                        <dgm:param type="linDir" val="fromT"/>
+                        <dgm:param type="secChAlign" val="r"/>
+                        <dgm:param type="secLinDir" val="fromR"/>
+                      </dgm:alg>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:shape/>
+                  <dgm:forEach name="aideEachAide" axis="ch" ptType="asst">
+                    <dgm:forEach name="eachAideAideLine" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                      <dgm:choose name="aideAideLineLevel">
+                        <dgm:if name="aideAideLineLevel_2" axis="self" func="depth" op="equ" val="2">
+                          <dgm:layoutNode name="aideAideLine2" styleLbl="parChTrans1D2">
+                            <dgm:choose name="way86">
+                              <dgm:if name="way86Norm" func="var" arg="dir" op="equ" val="norm">
+                                <dgm:alg type="conn">
+                                  <dgm:param type="connRout" val="bend"/>
+                                  <dgm:param type="dim" val="1D"/>
+                                  <dgm:param type="endSty" val="noArr"/>
+                                  <dgm:param type="begPts" val="midR"/>
+                                  <dgm:param type="endPts" val="bCtr tCtr"/>
+                                  <dgm:param type="srcNode" val="aideMiddle"/>
+                                </dgm:alg>
+                              </dgm:if>
+                              <dgm:else name="way86Other">
+                                <dgm:alg type="conn">
+                                  <dgm:param type="connRout" val="bend"/>
+                                  <dgm:param type="dim" val="1D"/>
+                                  <dgm:param type="endSty" val="noArr"/>
+                                  <dgm:param type="begPts" val="midL"/>
+                                  <dgm:param type="endPts" val="bCtr tCtr"/>
+                                  <dgm:param type="srcNode" val="aideMiddle"/>
+                                </dgm:alg>
+                              </dgm:else>
+                            </dgm:choose>
+                            <dgm:shape type="conn" zOrderOff="-99999"/>
+                            <dgm:presOf axis="self"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="begPad"/>
+                              <dgm:constr type="endPad"/>
+                            </dgm:constrLst>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="aideAideLineLevel_3" axis="self" func="depth" op="equ" val="3">
+                          <dgm:layoutNode name="aideAideLine3" styleLbl="parChTrans1D3">
+                            <dgm:choose name="way87">
+                              <dgm:if name="way87Norm" func="var" arg="dir" op="equ" val="norm">
+                                <dgm:alg type="conn">
+                                  <dgm:param type="connRout" val="bend"/>
+                                  <dgm:param type="dim" val="1D"/>
+                                  <dgm:param type="endSty" val="noArr"/>
+                                  <dgm:param type="begPts" val="midR"/>
+                                  <dgm:param type="endPts" val="bCtr tCtr"/>
+                                  <dgm:param type="srcNode" val="aideMiddle"/>
+                                </dgm:alg>
+                              </dgm:if>
+                              <dgm:else name="way87Other">
+                                <dgm:alg type="conn">
+                                  <dgm:param type="connRout" val="bend"/>
+                                  <dgm:param type="dim" val="1D"/>
+                                  <dgm:param type="endSty" val="noArr"/>
+                                  <dgm:param type="begPts" val="midL"/>
+                                  <dgm:param type="endPts" val="bCtr tCtr"/>
+                                  <dgm:param type="srcNode" val="aideMiddle"/>
+                                </dgm:alg>
+                              </dgm:else>
+                            </dgm:choose>
+                            <dgm:shape type="conn" zOrderOff="-99999"/>
+                            <dgm:presOf axis="self"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="begPad"/>
+                              <dgm:constr type="endPad"/>
+                            </dgm:constrLst>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="aideAideLineLevel_other">
+                          <dgm:layoutNode name="aideAideLine4" styleLbl="parChTrans1D4">
+                            <dgm:choose name="way88">
+                              <dgm:if name="way88Norm" func="var" arg="dir" op="equ" val="norm">
+                                <dgm:alg type="conn">
+                                  <dgm:param type="connRout" val="bend"/>
+                                  <dgm:param type="dim" val="1D"/>
+                                  <dgm:param type="endSty" val="noArr"/>
+                                  <dgm:param type="begPts" val="midR"/>
+                                  <dgm:param type="endPts" val="bCtr tCtr"/>
+                                  <dgm:param type="srcNode" val="aideMiddle"/>
+                                </dgm:alg>
+                              </dgm:if>
+                              <dgm:else name="way88Other">
+                                <dgm:alg type="conn">
+                                  <dgm:param type="connRout" val="bend"/>
+                                  <dgm:param type="dim" val="1D"/>
+                                  <dgm:param type="endSty" val="noArr"/>
+                                  <dgm:param type="begPts" val="midL"/>
+                                  <dgm:param type="endPts" val="bCtr tCtr"/>
+                                  <dgm:param type="srcNode" val="aideMiddle"/>
+                                </dgm:alg>
+                              </dgm:else>
+                            </dgm:choose>
+                            <dgm:shape type="conn" zOrderOff="-99999"/>
+                            <dgm:presOf axis="self"/>
+                            <dgm:constrLst>
+                              <dgm:constr type="begPad"/>
+                              <dgm:constr type="endPad"/>
+                            </dgm:constrLst>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:forEach>
+                    <dgm:forEach name="aideNextAide" ref="repeatAide"/>
+                  </dgm:forEach>
+                </dgm:layoutNode>
+              </dgm:layoutNode>
+            </dgm:forEach>
+          </dgm:forEach>
+        </dgm:layoutNode>
+      </dgm:layoutNode>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

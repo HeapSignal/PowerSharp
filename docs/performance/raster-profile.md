@@ -68,4 +68,6 @@ on x64 with smaller caches is open.
 
 - `raster.*` on a quiet computer: the category was added after the last quiet run.
 - `raster.kernel.*.256` against the scalar kernels on x64 (NFR-RAS-009 asks for 2.5 times), and `raster.kernel.*.512` on a processor with AVX-512. Arm64 has vectors of 128 bits only.
+  The nightly job `benchmarks` measures both on a runner of GitHub with x64 (`RasterBenchmarkTests.TheKernels_AreMeasured`), fails when a kernel of 256 bits is less than 2.5 times as fast, and writes the
+  ratios to its summary; the radial gradient is the one most likely to miss it, see the table above.
 - The profile on x64.

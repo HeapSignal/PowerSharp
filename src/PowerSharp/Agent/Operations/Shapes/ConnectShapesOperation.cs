@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Shapes;
@@ -39,7 +40,7 @@ public sealed record ConnectShapesOperation() : DeckOperation("connectShapes")
     public bool OverrideLocks { get; init; }
 }
 
-internal sealed class ConnectorRoutingConverter() : JsonStringEnumConverter<ConnectorRouting>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ConnectorRoutingConverter() : EnumNameConverter<ConnectorRouting>(JsonNamingPolicy.CamelCase);
 
 // "auto" is null; a number is a site index.
 internal sealed class SiteIndexConverter : JsonConverter<int?>

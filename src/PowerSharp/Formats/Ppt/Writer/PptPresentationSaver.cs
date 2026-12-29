@@ -53,11 +53,12 @@ internal static class PptPresentationSaver
             }
 
             IReadOnlyList<SignatureRequest> requests = presentation.ExistingSecurity?.Signatures.Queued ?? [];
-            SignatureStage.RequireSignable(requests);
+            IFileSignatures? signer = requests.Count > 0 ? presentation.ExistingSecurity!.Signatures.RequireFileSigner() : null;
+            signer?.RequireSignableBinary(requests);
             PptConversionPlan plan = PptConversionPlanner.Default.PlanForSave(presentation, options.Ppt, format, save, options);
-            if (requests.Count > 0)
+            if (signer is not null)
             {
-                BinaryXmlSigner.Run(file => WriteFile(plan, presentation, file, format, options, save), requests, options.Security.Signatures, presentation.Blobs, stream, save);
+                signer.SignBinary(file => WriteFile(plan, presentation, file, format, options, save), requests, options.Security.Signatures, presentation.Blobs, stream, save);
             }
             else
             {

@@ -11,6 +11,7 @@ using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Text;
 
@@ -112,7 +113,7 @@ public sealed record TextLinkJson
     public string? Tooltip { get; init; }
 }
 
-internal sealed class ParagraphAlignmentConverter() : JsonStringEnumConverter<ParagraphAlignment>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ParagraphAlignmentConverter() : EnumNameConverter<ParagraphAlignment>(JsonNamingPolicy.CamelCase);
 
 internal sealed class TextContentJsonConverter : JsonConverter<TextContentJson>
 {

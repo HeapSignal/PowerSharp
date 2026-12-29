@@ -50,14 +50,16 @@ internal static class StyleContributor
             };
             fill ??= format?.Fill;
             line ??= format?.Line;
-            current = current.Placeholder is null ? null : PlaceholderMatcher.Bind(current).Parent;
-        }
+            if (ShapeStyleReference.Of(current) is { } style && current is VectorShape or Connector)
+            {
+                // The style of the theme with the color of the reference in place of phClr, as the effective format has it. It comes before the next placeholder,
+                // and index 0 says that a placeholder has none.
+                bool isPlaceholder = current.Placeholder is not null;
+                fill ??= StyleReferenceResolution.Fill(theme, style.Fill) ?? (isPlaceholder ? Fill.None : null);
+                line ??= StyleReferenceResolution.Line(theme, style.Line) ?? (isPlaceholder ? new LineProperties(fill: Fill.None) : null);
+            }
 
-        if (ShapeStyleReference.Of(shape) is { } style && shape is VectorShape or Connector)
-        {
-            // The style of the theme with the color of the reference in place of phClr, as the effective format has it.
-            fill ??= StyleReferenceResolution.Fill(theme, style.Fill);
-            line ??= StyleReferenceResolution.Line(theme, style.Line);
+            current = current.Placeholder is null ? null : PlaceholderMatcher.Bind(current).Parent;
         }
 
         return (fill, line);

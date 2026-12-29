@@ -9,6 +9,7 @@ using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
 using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Vision;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Rendering.Raster.Contracts;
 
@@ -43,7 +44,12 @@ internal static class RasterJson
 
     /// <summary>The names of an enumeration in camel case, never its numbers.</summary>
     /// <typeparam name="T">The enumeration.</typeparam>
-    internal sealed class Names<T>() : JsonStringEnumConverter<T>(JsonNamingPolicy.CamelCase, allowIntegerValues: false)
+    internal sealed class Names<T>() : EnumNameConverter<T>(JsonNamingPolicy.CamelCase)
+        where T : struct, Enum;
+
+    /// <summary>The same names for the members of the contracts, which are no public types.</summary>
+    /// <typeparam name="T">The enumeration.</typeparam>
+    internal sealed class Texts<T>() : EnumTextConverter<T>(JsonNamingPolicy.CamelCase)
         where T : struct, Enum;
 }
 
@@ -57,12 +63,12 @@ internal static class RasterJson
     AllowDuplicateProperties = false,
     Converters =
     [
-        typeof(RasterJson.Names<RasterFormat>), typeof(RasterJson.Names<RasterPixelFormat>), typeof(RasterJson.Names<RasterBackground>),
-        typeof(RasterJson.Names<TiffOutputCompression>), typeof(RasterJson.Names<VisionSimulation>), typeof(RasterJson.Names<RasterBackendKind>),
-        typeof(RasterJson.Names<ImageInterpolation>), typeof(RasterJson.Names<BlackWhiteConversion>), typeof(RasterJson.Names<DitherKind>),
-        typeof(RasterJson.Names<CompressionLevel>), typeof(RasterJson.Names<OutputColorMode>), typeof(RasterJson.Names<CommentsPlacement>),
-        typeof(RasterJson.Names<NotesPageSource>), typeof(RasterJson.Names<NotesPlacement>), typeof(RasterJson.Names<HandoutKind>),
-        typeof(RasterJson.Names<VisionImageFormat>), typeof(RasterJson.Names<MarkScope>), typeof(RasterJson.Names<HiddenDataTableMode>),
+        typeof(RasterJson.Names<RasterFormat>), typeof(RasterJson.Names<RasterPixelFormat>), typeof(RasterJson.Texts<RasterBackground>),
+        typeof(RasterJson.Texts<TiffOutputCompression>), typeof(RasterJson.Texts<VisionSimulation>), typeof(RasterJson.Names<RasterBackendKind>),
+        typeof(RasterJson.Texts<ImageInterpolation>), typeof(RasterJson.Texts<BlackWhiteConversion>), typeof(RasterJson.Texts<DitherKind>),
+        typeof(RasterJson.Texts<CompressionLevel>), typeof(RasterJson.Texts<OutputColorMode>), typeof(RasterJson.Texts<CommentsPlacement>),
+        typeof(RasterJson.Texts<NotesPageSource>), typeof(RasterJson.Texts<NotesPlacement>), typeof(RasterJson.Texts<HandoutKind>),
+        typeof(RasterJson.Texts<VisionImageFormat>), typeof(RasterJson.Texts<MarkScope>), typeof(RasterJson.Names<HiddenDataTableMode>),
     ])]
 [JsonSerializable(typeof(RasterOptionsContract))]
 [JsonSerializable(typeof(TiffOptionsContract))]

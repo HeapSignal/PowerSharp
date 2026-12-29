@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using System.Text.Unicode;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Views;
 
@@ -164,11 +165,11 @@ internal sealed partial class DeckViewJsonContext : JsonSerializerContext
     }
 
     /// <summary>Writes a <see cref="DetailLevel"/> as its camelCase name.</summary>
-    internal sealed class DetailLevelConverter : JsonStringEnumConverter<DetailLevel>
+    internal sealed class DetailLevelConverter : EnumNameConverter<DetailLevel>
     {
         /// <summary>Creates the converter.</summary>
         public DetailLevelConverter()
-            : base(JsonNamingPolicy.CamelCase, allowIntegerValues: false)
+            : base(JsonNamingPolicy.CamelCase)
         {
         }
     }

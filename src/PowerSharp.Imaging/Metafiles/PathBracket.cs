@@ -77,7 +77,13 @@ internal sealed class PathBracket
     /// <summary>Replaces the path by another one.</summary>
     internal void Replace(Func<Path, Path> change)
     {
-        Path changed = change(_builder.ToPath());
+        var path = _builder.ToPath();
+        Path changed = change(path);
+        if (ReferenceEquals(path, changed))
+        {
+            return;
+        }
+
         _ = _builder.Clear();
         Append(_builder, changed);
     }
@@ -121,8 +127,25 @@ internal sealed class PathBracket
     }
 
     /// <summary>Replaces the curves of a path by lines.</summary>
-    internal static Path Flatten(Path path)
+    /// <param name="session">The session, whose limit of computed points the lines are charged to.</param>
+    /// <param name="path">The path.</param>
+    /// <returns>The path of lines, or <paramref name="path"/> when it has no curves or the lines are more than the session has room for.</returns>
+    internal static Path Flatten(MetafileSession session, Path path)
     {
+        session.ChargePoints(path.Points.Length);
+        if (!path.Verbs.ContainsAny(PathVerb.QuadTo, PathVerb.CubicTo))
+        {
+            return path;
+        }
+
+        long lines = Flattener.CountPoints(path, FlatteningTolerance);
+        if (lines > session.ComputedPointsLeft)
+        {
+            session.PointLimitReached();
+            return path;
+        }
+
+        session.ChargePoints(lines);
         var builder = new PathBuilder();
         var line = new System.Buffers.ArrayBufferWriter<Vector2>();
         ReadOnlySpan<Vector2> points = path.Points;

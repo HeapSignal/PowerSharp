@@ -188,6 +188,10 @@ public sealed class FormatPairsTests
                     Assert.AreEqual("Chart", pair.Mode, pair.Name);
                     Assert.IsTrue(NumberFormatCode.Parse(pair.Code).IsGeneral, pair.Name);
                     break;
+                case "general-axis":
+                    Assert.AreEqual("Axis", pair.Mode, pair.Name);
+                    Assert.IsTrue(NumberFormatCode.Parse(pair.Code).IsGeneral, pair.Name);
+                    break;
                 case "scientific":
                     Assert.IsTrue(pair.Code.Contains('E', StringComparison.OrdinalIgnoreCase), pair.Name);
                     break;

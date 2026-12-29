@@ -1338,7 +1338,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.12.06 — Committed viewer file and staleness check
 
-- Status: review (the check runs in every web run and is green; missing is a recorded run in which a changed viewer source without a new file fails)
+- Status: done
 - Estimate: S
 - Depends on: T41.12.04, T41.12.05
 - Spec: FR-AGT-336, TR-AGT-015
@@ -1699,7 +1699,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.17.02 — Streaming overhead benchmark
 
-- Status: review (budget kept here; cause on GitHub not known)
+- Status: done
 - Priority: P2
 - Estimate: S
 - Depends on: T35.02.06

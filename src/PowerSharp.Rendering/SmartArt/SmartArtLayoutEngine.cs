@@ -8,6 +8,7 @@ using System.Threading;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Rendering.SmartArt.Algorithms;
 using PowerSharp.Rendering.SmartArt.Constraints;
 using PowerSharp.Rendering.SmartArt.TextFit;
 using PowerSharp.Rendering.SmartArt.Tracing;
@@ -73,7 +74,7 @@ internal static class SmartArtLayoutEngine
         double frameWidth = LayoutUnits.FromEmu(Math.Max(0, width.Emu));
         double frameHeight = LayoutUnits.FromEmu(Math.Max(0, height.Emu));
         (double x, double y, double boxWidth, double boxHeight) = FrameFitter.Fit(solver, root, frameWidth, frameHeight);
-        LayoutBlock block = pass.Arrange(root, new LayoutSlot(boxWidth, boxHeight, boxWidth, boxHeight));
+        LayoutBlock block = DistantConnections.Apply(pass, pass.Arrange(root, new LayoutSlot(boxWidth, boxHeight, boxWidth, boxHeight)));
         if (recorder is not null && (Math.Abs(boxWidth - frameWidth) > LayoutPass.Tolerance || Math.Abs(boxHeight - frameHeight) > LayoutPass.Tolerance))
         {
             recorder.FrameFit(root, FormattableString.Invariant($"composed in {boxWidth:0.##} mm x {boxHeight:0.##} mm of a frame of {frameWidth:0.##} mm x {frameHeight:0.##} mm"));

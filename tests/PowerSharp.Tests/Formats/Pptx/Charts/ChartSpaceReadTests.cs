@@ -33,7 +33,7 @@ public sealed class ChartSpaceReadTests
         var deck = new ChartDeck { Space = Pie };
         Chart chart = deck.LoadChart();
 
-        Assert.AreEqual("False True True True Zero True - 2", Values(chart));
+        Assert.AreEqual("True True True True Zero True - 2", Values(chart));
         Assert.IsNull(chart.Protection);
         Assert.IsNull(chart.ColorMapOverride);
         Assert.AreEqual((ChartDataSourceKind.None, ChartVariant.Pie, true, string.Empty), (chart.Data.SourceKind, chart.Type, chart.IsReadable, deck.Codes));
@@ -51,6 +51,17 @@ public sealed class ChartSpaceReadTests
             Space = "<c:date1904/><c:lang val=\"de-DE\"/><c:roundedCorners/><c:style val=\"5\"/><c:chart><c:autoTitleDeleted/><c:plotArea><c:pieChart/></c:plotArea><c:plotVisOnly/><c:dispBlanksAs/><c:showDLblsOverMax/></c:chart>",
         };
         Assert.AreEqual(expected, Values(deck.LoadChart()));
+    }
+
+    [TestMethod]
+    [DataRow(null, "", true)]
+    [DataRow("16.0000", "", true)]
+    [DataRow("12.0000", "", false)]
+    [DataRow(null, "<c:date1904 val=\"0\"/>", false)]
+    [DataRow("12.0000", "<c:date1904 val=\"1\"/>", true)]
+    public void DateSystem_IsThatOf1904WithoutTheElement(string? appVersion, string element, bool expected)
+    {
+        Assert.AreEqual(expected, new ChartDeck { AppVersion = appVersion, Space = element + Pie }.LoadChart().Date1904);
     }
 
     [TestMethod]

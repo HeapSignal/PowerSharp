@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "chart-style",
+  "kind": "UnexpectedException",
+  "signature": "eac5a7d3bdafe7f0",
+  "exception": "System.ArgumentOutOfRangeException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 1,
+  "firstSeen": "2026-12-29T13:43:25.1753790Z",
+  "lastSeen": "2026-12-29T13:43:25.1753790Z",
+  "message": "Unexpected System.ArgumentOutOfRangeException: count (\u0027-24\u0027) must be a non-negative value. (Parameter \u0027count\u0027) Actual value was -24."
+}

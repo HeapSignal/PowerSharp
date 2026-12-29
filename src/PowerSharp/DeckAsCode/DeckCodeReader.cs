@@ -50,7 +50,7 @@ internal sealed class DeckCodeReader
         foreach ((string path, PageDocumentContract page) in _code.Pages)
         {
             OpcPart part = AddPart(
-                DeckCode.KeyOf(page.Kind, page.Id), page.ContentType ?? PageMarkup.ContentTypeOf(page.Kind), PageMarkup.At(path, string.Empty, () => Bytes(PageMarkup.Build(page, path))), s_names[(int)page.Kind], ".xml", path, string.Empty);
+                DeckCode.KeyOf(page.Kind, page.Id), page.ContentType ?? PageMarkup.ContentTypeOf(page.Kind), PageMarkup.At(path, string.Empty, () => Bytes(PageMarkup.Build(page, path))), s_names[(int)page.Kind.Value], ".xml", path, string.Empty);
             AddRelationships(part.Relationships, page.Relationships, DeckCode.KeyOf(page.Kind, page.Id), path, "/relationships");
         }
 
@@ -93,9 +93,9 @@ internal sealed class DeckCodeReader
         foreach ((string path, PageDocumentContract page) in _code.Pages)
         {
             string name = path[(path.IndexOf('/', StringComparison.Ordinal) + 1)..^".json".Length];
-            if (!path.StartsWith(DeckCode.PageFolders[(int)page.Kind] + "/", StringComparison.Ordinal))
+            if (!path.StartsWith(DeckCode.PageFolders[(int)page.Kind.Value] + "/", StringComparison.Ordinal))
             {
-                throw DeckAsCodeException.Create(path, "/kind", "A file of this kind belongs into the folder " + DeckCode.PageFolders[(int)page.Kind] + ".");
+                throw DeckAsCodeException.Create(path, "/kind", "A file of this kind belongs into the folder " + DeckCode.PageFolders[(int)page.Kind.Value] + ".");
             }
 
             if (name[(name.IndexOf('-', StringComparison.Ordinal) + 1)..] != page.Id.ToString(CultureInfo.InvariantCulture))

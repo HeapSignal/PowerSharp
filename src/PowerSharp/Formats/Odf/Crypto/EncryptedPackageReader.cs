@@ -170,6 +170,14 @@ internal sealed class EncryptedPackageReader : IDisposable
         }
     }
 
+    /// <summary>Creates the function that checks a password against the one encrypted entry (FR-ODP-343). It is valid until the reader is disposed.</summary>
+    /// <param name="blowfishFactory">Creates the transform of a Blowfish entry, or <see langword="null"/>.</param>
+    /// <returns>The check.</returns>
+    internal Func<SecretValue, bool> CreatePasswordVerifier(OdfEntryCipherFactory? blowfishFactory = null)
+    {
+        return OdfEntryDecryptor.CreatePasswordVerifier(Manifest, _ => _zip.OpenEntry(_zipEntry), _scope, blowfishFactory);
+    }
+
     /// <summary>Releases the outer archive. The source stream stays open; inner packages that were opened stay valid.</summary>
     public void Dispose()
     {
@@ -204,7 +212,7 @@ internal sealed class EncryptedPackageReader : IDisposable
                 DocumentFormat.Odp,
                 options,
                 _scope,
-                OdfEntryDecryptor.CreatePasswordVerifier(Manifest, _ => _zip.OpenEntry(_zipEntry), _scope, blowfishFactory));
+                CreatePasswordVerifier(blowfishFactory));
         using OdfEntryDecryptor decryptor = withSessionKey ?? new OdfEntryDecryptor(password!, _scope, blowfishFactory);
 
         PackageSource? source = null;

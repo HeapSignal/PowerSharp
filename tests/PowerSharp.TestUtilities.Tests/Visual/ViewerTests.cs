@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.IO.Compression;
+using System.Xml.Linq;
 using PowerSharp.Testing.Imaging;
 using PowerSharp.Testing.Visual;
 
@@ -42,6 +44,52 @@ public sealed class ViewerTests
         var program = new ViewerProgram(Path.Combine(folder.Path, "missing"));
 
         _ = await Assert.ThrowsExactlyAsync<AssertFailedException>(() => program.RunAsync([], TestContext.CancellationToken));
+    }
+
+    [TestMethod]
+    public void OpenXps_GetsARelationshipThatMuPdfRecognizes()
+    {
+        const string Ns = "http://schemas.openxmlformats.org/package/2006/relationships";
+        const string Open = "http://schemas.openxps.org/oxps/v1.0/fixedrepresentation";
+        const string Ms = "http://schemas.microsoft.com/xps/2005/06/fixedrepresentation";
+        byte[] package = Package($"<Relationships xmlns='{Ns}'><Relationship Id='R1' Type='{Open}' Target='/FixedDocSeq.fdseq'/></Relationships>");
+
+        using var zip = new ZipArchive(new MemoryStream(MuPdfXps.Recognizable(package)));
+        using Stream content = zip.GetEntry("_rels/.rels")!.Open();
+        var relationships = XDocument.Load(content).Root!.Elements(XName.Get("Relationship", Ns)).ToList();
+
+        Assert.AreEqual(Open + " " + Ms, string.Join(' ', relationships.Select(static item => (string)item.Attribute("Type")!)));
+        Assert.AreEqual("/FixedDocSeq.fdseq /FixedDocSeq.fdseq", string.Join(' ', relationships.Select(static item => (string)item.Attribute("Target")!)));
+        Assert.HasCount(2, zip.Entries);
+
+        byte[] other = Package($"<Relationships xmlns='{Ns}'><Relationship Id='R1' Type='{Ms}' Target='/FixedDocSeq.fdseq'/></Relationships>");
+        Assert.AreSame(other, MuPdfXps.Recognizable(other));
+    }
+
+    // 120 x 88 points are 160 x 117.33 units of 1/96 inch, of which MuPDF draws 160 x 117: 731.25 pixels at 600 DPI.
+    [TestMethod]
+    [DataRow(120d, 88d, 600, 1000, 734, 1000, 732)]
+    [DataRow(960d, 540d, 150, 2000, 1125, 2000, 1125)]
+    [DataRow(959.99999d, 540d, 150, 2000, 1125, 2000, 1125)]
+    public void Cut_GivesThePageInWholeUnits(double width, double height, int dpi, int drawnWidth, int drawnHeight, int expectedWidth, int expectedHeight)
+    {
+        RgbaImage page = MuPdfXps.Cut(new RgbaImage(drawnWidth, drawnHeight), width, height, dpi);
+
+        Assert.AreEqual((expectedWidth, expectedHeight), (page.Width, page.Height));
+    }
+
+    // Without the option the folder of the run is that of the test assembly, where no workflow looks.
+    [TestMethod]
+    public void Folder_IsThatOfTheCommandLine()
+    {
+        string folder = Path.GetFullPath("results");
+
+        Assert.AreEqual(folder, TestOutput.Folder(["app.dll", "--filter", "x", "--results-directory", "results"]));
+        Assert.AreEqual(folder, TestOutput.Folder(["app.dll", "--results-directory=results"]));
+        Assert.AreEqual(folder, TestOutput.Folder(["app.dll", "--results-directory:results"]));
+        Assert.IsNull(TestOutput.Folder(["app.dll", "--results-directory-other", "results"]));
+        Assert.IsNull(TestOutput.Folder(["app.dll", "--results-directory"]));
+        Assert.IsTrue(Path.IsPathFullyQualified(TestOutput.Folder(TestContext)));
     }
 
     [TestMethod]
@@ -95,5 +143,20 @@ public sealed class ViewerTests
         }
 
         return image;
+    }
+
+    private static byte[] Package(string relationships)
+    {
+        using var stream = new MemoryStream();
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach ((string name, string text) in ((string, string)[])[("_rels/.rels", relationships), ("FixedDocSeq.fdseq", "<FixedDocumentSequence/>")])
+            {
+                using var writer = new StreamWriter(zip.CreateEntry(name).Open());
+                writer.Write(text);
+            }
+        }
+
+        return stream.ToArray();
     }
 }

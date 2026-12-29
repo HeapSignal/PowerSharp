@@ -7,7 +7,7 @@
 #   dotnet run tools/Build/Build.cs -- aot  --ci --rid <rid>
 #
 # Legs:
-#   win-x86          windows-latest (x64 image) with the x86 .NET SDK and runtime, so tests and the AOT app are 32-bit
+#   win-x86          windows-latest (x64 image): the x64 .NET SDK builds, and the x86 runtime runs the tests, so tests and the AOT app are 32-bit
 #   win-arm64        windows-11-arm
 #   osx-x64          macos-15-intel
 #   linux-musl-x64   ubuntu-latest, inside the Alpine SDK container
@@ -75,15 +75,18 @@ jobs:
         rid: [win-x86, win-arm64, osx-x64]
         part: [conformance, core, export, fuzz, rendering, tools]
         include:
+          # The compiler and MSBuild need more memory than a 32-bit process has.
           - rid: win-x86
             os: windows-latest
-            dotnet-arch: x86
+            dotnet-arch: x64
           - rid: win-arm64
             os: windows-11-arm
             dotnet-arch: arm64
+          # The slowest runners: with coverage the tests take up to three times as long, past their time limits and that of the job. Nothing reads the reports of this leg.
           - rid: osx-x64
             os: macos-15-intel
             dotnet-arch: x64
+            coverage: --no-coverage
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -93,6 +96,19 @@ jobs:
       - name: Leave memory to the runner (macOS)
         if: runner.os == 'macOS'
         run: echo "DOTNET_GCHighMemPercent=3C" >> "$GITHUB_ENV"
+      # First, so that the `dotnet` of the next step is the one on the path. PowerSharpTestHost: see Directory.Build.targets.
+      - name: Install the x86 runtime
+        if: matrix.rid == 'win-x86'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+          architecture: x86
+      - name: Run the tests with the x86 runtime
+        if: matrix.rid == 'win-x86'
+        run: |
+          "$DOTNET_ROOT/dotnet.exe" --info
+          "$DOTNET_ROOT/dotnet.exe" --info | grep -E 'Architecture: +x86'
+          echo "PowerSharpTestHost=$DOTNET_ROOT\\dotnet.exe" >> "$GITHUB_ENV"
       - name: Install the .NET SDK
         # global.json pins the SDK (11, D-112); every project still targets net10.0, so the 10 runtime is needed to run the tests and tools.
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -122,7 +138,8 @@ jobs:
           PART: ${{ matrix.part }}
           # T36.25.03: one leg writes the SARIF logs of the cross-format round trips for the dashboard.
           POWERSHARP_HARNESS_LOGS: ${{ matrix.rid == 'win-x86' && matrix.part == 'conformance' && format('{0}/artifacts/harness', github.workspace) || '' }}
-        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- test --ci --rid "$RID" --part "$PART"
+          COVERAGE: ${{ matrix.coverage }}
+        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- test --ci --rid "$RID" --part "$PART" $COVERAGE
       - name: Summarize the test results
         if: always()
         env:
@@ -248,7 +265,8 @@ jobs:
             nuget-nightly-${{ matrix.rid }}-
       - name: Start the Alpine container
         run: |
-          mkdir -p "$HOME/.nuget/packages"
+          # The container works as root. What it makes first belongs to root, and the steps outside of it could not write into it.
+          mkdir -p "$HOME/.nuget/packages" artifacts/aot artifacts/aot-size
           docker run -d --name "$CONTAINER" \
             -v "$GITHUB_WORKSPACE:/work" \
             -v "$HOME/.nuget:/root/.nuget" \
@@ -846,6 +864,13 @@ jobs:
         run: |
           bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Rendering.Tests -c Release --filter "TestCategory=Visual" \
             --results-directory artifacts/visual --report-trx --report-trx-filename visual.trx
+      # Without the corpus about 240 of the tests have something to compare; the others are inconclusive. A run that compares next to nothing must not be green (T02.10.01).
+      - name: Require that pictures were compared
+        if: ${{ !cancelled() }}
+        run: |
+          passed=$(find artifacts/visual -name visual.trx -exec grep -oE '<Counters [^>]*' {} + | grep -oE ' passed="[0-9]+"' | grep -oE '[0-9]+' || true)
+          echo "${passed:-0} visual tests passed." | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "${passed:-0}" -lt 200 ]; then echo "::error::Only ${passed:-0} visual tests passed; at least 200 need no file of the corpus."; exit 1; fi
       - name: Summarize the scores
         if: ${{ !cancelled() }}
         run: |
@@ -999,6 +1024,10 @@ jobs:
           bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.Pdf.VeraPdfTests|FullyQualifiedName~PowerSharp.Conformance.Pdf.PdfUaTests|FullyQualifiedName~PowerSharp.Conformance.Pdf.PadesValidationTests|FullyQualifiedName~PowerSharp.Conformance.Accessibility.PdfUaTests|FullyQualifiedName~PowerSharp.Conformance.Charts.ChartPdfUaTests|FullyQualifiedName~PowerSharp.Conformance.EquationDecks.MathPdfUaTests|FullyQualifiedName~ConversionMatrixTests.PdfOfEveryInput_PassesVeraPdf" || status=1
           if [ -f "$POWERSHARP_HARNESS_LOGS/accessibility.md" ]; then cat "$POWERSHARP_HARNESS_LOGS/accessibility.md" >> "$GITHUB_STEP_SUMMARY"; fi
           exit "$status"
+      # T27.26.02: the files that the PDF samples write. veraPDF ends with 1 for a file that does not conform.
+      - name: Validate the files of the samples
+        if: ${{ !cancelled() }}
+        run: bash eng/ci/annotate.sh bash eng/ci/validate-pdf-samples.sh "$PWD/artifacts/verapdf/verapdf" artifacts/verapdf/samples
       - name: Upload the harness logs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1070,6 +1099,15 @@ jobs:
           bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance.Tests -c Release --filter "FullyQualifiedName~LibreOfficeRunnerTests" || status=1
           bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~LibreOfficeCrossCheckTests" || status=1
           if [ -f "$POWERSHARP_HARNESS_LOGS/libreoffice.md" ]; then cat "$POWERSHARP_HARNESS_LOGS/libreoffice.md" >> "$GITHUB_STEP_SUMMARY"; fi
+          exit "$status"
+      # T22.26.03, TR-PPT-003: every PPT file that the conformance suites write. Without the corpus these are the files of the decks that the tests make.
+      - name: Open the written PPT files
+        if: ${{ !cancelled() }}
+        run: |
+          export POWERSHARP_POWERPOINT_DECKS="$RUNNER_TEMP/decks"
+          status=0
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.Ppt.|FullyQualifiedName~ConversionMatrixTests.EveryInput|FullyQualifiedName~VbaRoundTripTests|FullyQualifiedName~CrossFormatRoundTripTests" || status=1
+          bash eng/ci/annotate.sh bash eng/interop/open-in-libreoffice.sh "$POWERSHARP_POWERPOINT_DECKS/ppt" || status=1
           exit "$status"
       # T35.15.03, NFR-NFR-241, NFR-NFR-243.
       - name: Open the compatibility corpus
@@ -1163,6 +1201,19 @@ jobs:
             exit 1
           fi
           cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      # T35.15.05: every family of the compatibility corpus as PDF (PDFium in Chromium, pdf.js in Firefox), SVG and HTML5 opens in the browser, and a damaged file of each kind does not.
+      - name: Open the exports of the compatibility corpus
+        if: ${{ !cancelled() }}
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          status=0
+          bash eng/ci/annotate.sh dotnet run tools/CompatRunner/BrowserChecks.cs -- --out "$RUNNER_TEMP/compat" --engine "$BROWSER" > "$RUNNER_TEMP/compat.txt" || status=$?
+          cat "$RUNNER_TEMP/compat.txt"
+          cat "$RUNNER_TEMP/compat.txt" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p artifacts/visual-svg
+          cp "$RUNNER_TEMP/compat/compat-browsers.tsv" artifacts/visual-svg/ || true
           exit "$status"
       - name: Upload the reports and pictures
         if: ${{ !cancelled() }}
@@ -1509,7 +1560,9 @@ jobs:
           bash eng/ci/annotate.sh dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- run --budget NFR-AGT-003 --out artifacts/benchmarks/agents | tee artifacts/agent-benchmarks.txt
           cat artifacts/agent-benchmarks.txt >> "$GITHUB_STEP_SUMMARY"
       # The newest earlier night that has results, as the dashboard job below finds its previous dashboard. Without one the gate has nothing to compare with and passes.
+      # Also after a budget is exceeded: the results are there then, and the comparison is another check.
       - name: Download the results of the previous night
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -1522,6 +1575,7 @@ jobs:
             fi
           done
       - name: Compare with the previous night
+        if: ${{ !cancelled() }}
         run: |
           result=0
           dotnet run --project tools/reports -c Release -- benchmark-gate --benchmark Svg --benchmark Emf --benchmark Pdf --benchmark PdfCjk --benchmark Xps \

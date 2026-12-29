@@ -11,7 +11,17 @@ namespace PowerSharp.Rendering.SmartArt.Constraints;
 /// <param name="Declarer">The item whose layout node has the constraint.</param>
 /// <param name="Constraint">The constraint.</param>
 /// <param name="Targets">The items it applies to, in the order of the presentation tree.</param>
-internal sealed record ConstraintBinding(LayoutItem Declarer, Constraint Constraint, IReadOnlyList<LayoutItem> Targets);
+internal sealed record ConstraintBinding(LayoutItem Declarer, Constraint Constraint, IReadOnlyList<LayoutItem> Targets)
+{
+    /// <summary>Gets the parts of the shared font size that items have when the constraints between them have a factor.</summary>
+    internal IReadOnlyDictionary<LayoutItem, double>? Parts { get; init; }
+
+    /// <summary>Gets the part of the shared size that an item has, 1 without a factor.</summary>
+    internal double GetPart(LayoutItem target)
+    {
+        return Parts is not null && Parts.TryGetValue(target, out double part) ? part : 1;
+    }
+}
 
 /// <summary>Finds the items that constraints and rules apply to, by <c>for</c>, <c>forName</c> and <c>ptType</c> (FR-SMA-152).</summary>
 internal static class ConstraintCollector

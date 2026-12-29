@@ -30,6 +30,9 @@ internal sealed class LineLayouter
 
     private static readonly SearchValues<char> s_letters = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
 
+    // Printable ASCII, as a set: the search for a range of characters boxes them in code that is not optimized yet.
+    private static readonly SearchValues<char> s_printable = SearchValues.Create(" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~");
+
     private readonly TextLayoutInput _input;
     private readonly IFontProvider _fonts;
     private readonly TextLayoutOptions _options;
@@ -75,7 +78,7 @@ internal sealed class LineLayouter
     internal TextLayout Layout(string text, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrEmpty(text);
-        if (text.Length > MaxGlyphs || text.AsSpan().ContainsAnyExceptInRange(' ', '~'))
+        if (text.Length > MaxGlyphs || text.AsSpan().ContainsAnyExcept(s_printable))
         {
             return LayoutFully(text, isRepeated: false, cancellationToken);
         }

@@ -18,6 +18,16 @@ All are read from the file that PowerPoint saved.
 - **Another layout.** Placeholders with content keep their effects, also when the layout does not have them. Empty placeholders go with their effects, and those that the layout has come back as new shapes without one. PowerSharp keeps an empty placeholder that the layout has, and its effect.
 - **Shapes that begin or stop to show something.** An effect of a shape without a fill, a line and text has `nodePh="1"` and ends as it begins. With text, a fill or a line the mark goes; with a fill or a line, `p:bldP` gets `animBg="1"`. Taking everything away brings the mark back.
 
+## Edits of animated charts and SmartArt
+
+`GraphicEditInvariantTests` of PowerSharp.Tests makes the deck `animated-graphics-edited.pptx` when `POWERSHARP_POWERPOINT_DECKS` names a folder: nine slides with a chart or a SmartArt graphic that is animated by series, category, element, node or level, and that PowerSharp edited afterwards. On 2026-12-29 PowerPoint 16.118.1 for macOS opened it without a question and saved it again.
+
+- The saved file has every effect, target and build entry of the original, in the same order. PowerPoint wrote the timing itself: its markup differs.
+- That holds as well for the effects of a series or category that is gone. PowerPoint keeps them, and PowerSharp keeps them and reports their targets as not resolved.
+- A series, category or node that was added has no effect of its own.
+
+Whether PowerPoint shows these effects in a slide show was not looked at, and the edits are those of PowerSharp, not of PowerPoint.
+
 ## Not covered
 
-PowerPoint without a window refuses edits of SmartArt nodes, so there is no slide for them. Copying a shape to another slide needs the clipboard, which the scripts leave alone.
+PowerPoint without a window refuses edits of SmartArt nodes, so there is no slide on which PowerPoint made them. Copying a shape to another slide needs the clipboard, which the scripts leave alone.

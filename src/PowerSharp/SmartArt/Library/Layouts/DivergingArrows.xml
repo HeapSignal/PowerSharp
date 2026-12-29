@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout DivergingArrows. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/relationship/DivergingArrows.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/arrow1">
+  <dgm:title val="Diverging Arrows"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="relationship" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="compass">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="start">
+      <dgm:if name="startTwo" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+        <dgm:choose name="startTwoTurn">
+          <dgm:if name="startTwoTurnNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="cycle">
+              <dgm:param type="stAng" val="-90"/>
+              <dgm:param type="spanAng" val="360"/>
+              <dgm:param type="rotPath" val="alongPath"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="startTwoTurnOther">
+            <dgm:alg type="cycle">
+              <dgm:param type="stAng" val="90"/>
+              <dgm:param type="spanAng" val="-360"/>
+              <dgm:param type="rotPath" val="alongPath"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:else name="startOther">
+        <dgm:choose name="startTurn">
+          <dgm:if name="startTurnNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="cycle">
+              <dgm:param type="stAng" val="0"/>
+              <dgm:param type="spanAng" val="360"/>
+              <dgm:param type="rotPath" val="alongPath"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="startTurnOther">
+            <dgm:alg type="cycle">
+              <dgm:param type="stAng" val="0"/>
+              <dgm:param type="spanAng" val="-360"/>
+              <dgm:param type="rotPath" val="alongPath"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="room">
+      <dgm:if name="room1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="dart" refType="w"/>
+          <dgm:constr type="sibSp"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="dart" refType="w"/>
+          <dgm:constr type="sibSp" refType="w" refFor="ch" refForName="dart" fact="0.1"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="dart" refType="w"/>
+          <dgm:constr type="sibSp"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room4" axis="ch" ptType="node" func="cnt" op="equ" val="4">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="dart" refType="w"/>
+          <dgm:constr type="sibSp" refType="w" refFor="ch" refForName="dart" fact="-0.35"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room5" axis="ch" ptType="node" func="cnt" op="equ" val="5">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="dart" refType="w"/>
+          <dgm:constr type="sibSp" refType="w" refFor="ch" refForName="dart" fact="-0.24"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room6" axis="ch" ptType="node" func="cnt" op="equ" val="6">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="dart" refType="w"/>
+          <dgm:constr type="sibSp" refType="w" refFor="ch" refForName="dart" fact="-0.2"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="roomOther">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="dart" refType="w"/>
+          <dgm:constr type="sibSp" refType="w" refFor="ch" refForName="dart" fact="-0.35"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachDart" axis="ch" ptType="node">
+      <dgm:layoutNode name="dart" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="upArrow">
+          <dgm:adjLst>
+            <dgm:adj idx="1" val="0.5"/>
+            <dgm:adj idx="2" val="0.35"/>
+          </dgm:adjLst>
+        </dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="h" refType="w"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

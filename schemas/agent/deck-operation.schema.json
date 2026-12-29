@@ -140,6 +140,9 @@
       "$ref": "#/$defs/operation-convertLatexText"
     },
     {
+      "$ref": "#/$defs/operation-convertLegacyDiagram"
+    },
+    {
       "$ref": "#/$defs/operation-convertMathToText"
     },
     {
@@ -6638,6 +6641,45 @@
       ],
       "title": "convertLatexText",
       "description": "The Math operation convertLatexText: idempotent."
+    },
+    "operation-convertLegacyDiagram": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "convertLegacyDiagram",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "to": {
+          "enum": [
+            "group",
+            "smartArt"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "to"
+      ],
+      "title": "convertLegacyDiagram",
+      "description": "The Objects operation convertLegacyDiagram: destructive."
     },
     "operation-convertMathToText": {
       "type": "object",

@@ -198,6 +198,8 @@
     <Project Path="tools/coverage/Coverage.csproj" />
     <Project Path="tools/DocChecks.Tests/DocChecks.Tests.csproj" />
     <Project Path="tools/DocChecks/DocChecks.csproj" />
+    <Project Path="tools/DocsSite.Tests/DocsSite.Tests.csproj" />
+    <Project Path="tools/DocsSite/DocsSite.csproj" />
     <Project Path="tools/flaky/Flaky.csproj" />
     <Project Path="tools/OutOfScope.Tests/OutOfScope.Tests.csproj" />
     <Project Path="tools/OutOfScope/OutOfScope.csproj" />

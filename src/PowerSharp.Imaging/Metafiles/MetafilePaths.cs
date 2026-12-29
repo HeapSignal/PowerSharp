@@ -37,19 +37,33 @@ internal static class MetafilePaths
     }
 
     /// <summary>Gets the outline of a stroke.</summary>
+    /// <param name="session">The session, whose limit of computed points the outline is charged to.</param>
     /// <param name="path">The path.</param>
     /// <param name="style">The pen.</param>
     /// <param name="transform">The matrix of the outline.</param>
-    /// <returns>The outline, or an empty path when it does not fit into the range.</returns>
-    internal static Path Outline(Path path, StrokeStyle style, in Matrix3x2 transform)
+    /// <returns>The outline, or an empty path when it does not fit into the range or into the limit of the session.</returns>
+    internal static Path Outline(MetafileSession session, Path path, StrokeStyle style, in Matrix3x2 transform)
     {
+        int computed = 0;
         try
         {
-            return Stroker.Stroke(path, style, transform, PathBracket.FlatteningTolerance);
+            if (Stroker.TryStroke(path, style, transform, PathBracket.FlatteningTolerance, session.ComputedPointsLeft, out Path outline, out computed))
+            {
+                return outline;
+            }
+
+            // What was computed up to the limit is lost, so there is nothing left for others.
+            computed = MetafileSession.MaxComputedPoints;
+            session.PointLimitReached();
+            return Path.Empty;
         }
         catch (ArgumentException)
         {
             return Path.Empty;
+        }
+        finally
+        {
+            session.ChargePoints((long)path.Points.Length + computed);
         }
     }
 }

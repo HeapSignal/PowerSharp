@@ -12,6 +12,7 @@ using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Text;
 
@@ -192,11 +193,11 @@ public sealed record RunFormatJson
     }
 }
 
-internal sealed class TextUnderlineConverter() : JsonStringEnumConverter<TextUnderline>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class TextUnderlineConverter() : EnumNameConverter<TextUnderline>(JsonNamingPolicy.CamelCase);
 
-internal sealed class TextStrikeConverter() : JsonStringEnumConverter<TextStrike>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class TextStrikeConverter() : EnumNameConverter<TextStrike>(JsonNamingPolicy.CamelCase);
 
-internal sealed class TextCapsConverter() : JsonStringEnumConverter<TextCaps>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class TextCapsConverter() : EnumNameConverter<TextCaps>(JsonNamingPolicy.CamelCase);
 
 /// <summary>Checks that the format objects of the text operations share.</summary>
 internal static class TextFormatChecks

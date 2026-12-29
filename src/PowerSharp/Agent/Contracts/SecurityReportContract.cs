@@ -8,6 +8,7 @@ using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Sanitization;
 using PowerSharp.SecurityScanning;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Contracts;
 
@@ -19,7 +20,7 @@ internal sealed class SecurityReportContract
 
     public required string Notice { get; init; }
 
-    public required IReadOnlyList<SecurityCheck> Checked { get; init; }
+    public required IReadOnlyList<EnumText<SecurityCheck>> Checked { get; init; }
 
     public required IReadOnlyList<SecurityFindingContract> Findings { get; init; }
 
@@ -32,7 +33,7 @@ internal sealed class SecurityReportContract
         return new SecurityReportContract
         {
             Notice = report.Notice,
-            Checked = report.Checks,
+            Checked = [.. report.Checks],
             Findings = [.. report.Findings.Select(static finding => new SecurityFindingContract
             {
                 Check = finding.Check,
@@ -91,11 +92,11 @@ internal sealed class SecurityReportContract
 /// <summary>The JSON of a <see cref="SecurityFinding"/>.</summary>
 internal sealed class SecurityFindingContract
 {
-    public required SecurityCheck Check { get; init; }
+    public required EnumText<SecurityCheck> Check { get; init; }
 
     public required string Rule { get; init; }
 
-    public required DiagnosticSeverity Severity { get; init; }
+    public required EnumText<DiagnosticSeverity> Severity { get; init; }
 
     public required string Message { get; init; }
 
@@ -103,13 +104,13 @@ internal sealed class SecurityFindingContract
 
     public IReadOnlyList<string>? PartNames { get; init; }
 
-    public SanitizeCategory? Sanitize { get; init; }
+    public EnumText<SanitizeCategory>? Sanitize { get; init; }
 }
 
 /// <summary>The JSON of a <see cref="SecurityScanGap"/>.</summary>
 internal sealed class SecurityGapContract
 {
-    public required SecurityCheck Check { get; init; }
+    public required EnumText<SecurityCheck> Check { get; init; }
 
     public required string Reason { get; init; }
 
@@ -118,9 +119,9 @@ internal sealed class SecurityGapContract
     public IReadOnlyList<string>? PartNames { get; init; }
 }
 
-internal sealed class SecurityCheckConverter() : JsonStringEnumConverter<SecurityCheck>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class SecurityCheckConverter() : RequiredEnumTextConverter<SecurityCheck>(JsonNamingPolicy.CamelCase);
 
-internal sealed class SecuritySeverityConverter() : JsonStringEnumConverter<DiagnosticSeverity>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class SecuritySeverityConverter() : RequiredEnumTextConverter<DiagnosticSeverity>(JsonNamingPolicy.CamelCase);
 
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,

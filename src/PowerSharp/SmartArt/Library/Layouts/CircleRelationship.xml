@@ -1,0 +1,1446 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout CircleRelationship. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/relationship/CircleRelationship.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2009/3/layout/CircleRelationship">
+  <dgm:title val="Circle Relationship"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="relationship" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="orbit">
+    <dgm:varLst>
+      <dgm:chMax val="1"/>
+      <dgm:chPref val="1"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="ratio">
+      <dgm:if name="ratio0" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="0">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="0.98"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:if name="ratio1" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="1">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="1.2476"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:if name="ratio2" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="2">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="1.592"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:if name="ratio3" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="3">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="1.7557"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:if name="ratio4" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="4">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="1.3749"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="ratioOther">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="1.1477"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="room">
+      <dgm:if name="room0" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="0">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="sun0"/>
+          <dgm:constr type="t" for="ch" forName="sun0" refType="h" fact="0.039"/>
+          <dgm:constr type="w" for="ch" forName="sun0" refType="w" fact="0.8734"/>
+          <dgm:constr type="h" for="ch" forName="sun0" refType="h" fact="0.856"/>
+          <dgm:constr type="l" for="ch" forName="moon1of0" refType="w" fact="0.4984"/>
+          <dgm:constr type="t" for="ch" forName="moon1of0"/>
+          <dgm:constr type="w" for="ch" forName="moon1of0" refType="w" fact="0.0972"/>
+          <dgm:constr type="h" for="ch" forName="moon1of0" refType="h" fact="0.0952"/>
+          <dgm:constr type="l" for="ch" forName="moon2of0" refType="w" fact="0.2684"/>
+          <dgm:constr type="t" for="ch" forName="moon2of0" refType="h" fact="0.8314"/>
+          <dgm:constr type="w" for="ch" forName="moon2of0" refType="w" fact="0.0704"/>
+          <dgm:constr type="h" for="ch" forName="moon2of0" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="moon3of0" refType="w" fact="0.9296"/>
+          <dgm:constr type="t" for="ch" forName="moon3of0" refType="h" fact="0.3864"/>
+          <dgm:constr type="w" for="ch" forName="moon3of0" refType="w" fact="0.0704"/>
+          <dgm:constr type="h" for="ch" forName="moon3of0" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="moon4of0" refType="w" fact="0.5931"/>
+          <dgm:constr type="t" for="ch" forName="moon4of0" refType="h" fact="0.9048"/>
+          <dgm:constr type="w" for="ch" forName="moon4of0" refType="w" fact="0.0972"/>
+          <dgm:constr type="h" for="ch" forName="moon4of0" refType="h" fact="0.0952"/>
+          <dgm:constr type="l" for="ch" forName="moon5of0" refType="w" fact="0.2883"/>
+          <dgm:constr type="t" for="ch" forName="moon5of0" refType="h" fact="0.1353"/>
+          <dgm:constr type="w" for="ch" forName="moon5of0" refType="w" fact="0.0704"/>
+          <dgm:constr type="h" for="ch" forName="moon5of0" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="moon6of0" refType="w" fact="0.0666"/>
+          <dgm:constr type="t" for="ch" forName="moon6of0" refType="h" fact="0.53"/>
+          <dgm:constr type="w" for="ch" forName="moon6of0" refType="w" fact="0.0704"/>
+          <dgm:constr type="h" for="ch" forName="moon6of0" refType="h" fact="0.069"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room1" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="1">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="sun1" refType="w" fact="0.2145"/>
+          <dgm:constr type="t" for="ch" forName="sun1" refType="h" fact="0.039"/>
+          <dgm:constr type="w" for="ch" forName="sun1" refType="w" fact="0.6861"/>
+          <dgm:constr type="h" for="ch" forName="sun1" refType="h" fact="0.856"/>
+          <dgm:constr type="l" for="ch" forName="moon1of1" refType="w" fact="0.6059"/>
+          <dgm:constr type="t" for="ch" forName="moon1of1"/>
+          <dgm:constr type="w" for="ch" forName="moon1of1" refType="w" fact="0.0763"/>
+          <dgm:constr type="h" for="ch" forName="moon1of1" refType="h" fact="0.0952"/>
+          <dgm:constr type="l" for="ch" forName="moon2of1" refType="w" fact="0.4253"/>
+          <dgm:constr type="t" for="ch" forName="moon2of1" refType="h" fact="0.8314"/>
+          <dgm:constr type="w" for="ch" forName="moon2of1" refType="w" fact="0.0553"/>
+          <dgm:constr type="h" for="ch" forName="moon2of1" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="moon3of1" refType="w" fact="0.9447"/>
+          <dgm:constr type="t" for="ch" forName="moon3of1" refType="h" fact="0.3864"/>
+          <dgm:constr type="w" for="ch" forName="moon3of1" refType="w" fact="0.0553"/>
+          <dgm:constr type="h" for="ch" forName="moon3of1" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="moon4of1" refType="w" fact="0.6803"/>
+          <dgm:constr type="t" for="ch" forName="moon4of1" refType="h" fact="0.9048"/>
+          <dgm:constr type="w" for="ch" forName="moon4of1" refType="w" fact="0.0763"/>
+          <dgm:constr type="h" for="ch" forName="moon4of1" refType="h" fact="0.0952"/>
+          <dgm:constr type="l" for="ch" forName="moon5of1" refType="w" fact="0.4409"/>
+          <dgm:constr type="t" for="ch" forName="moon5of1" refType="h" fact="0.1353"/>
+          <dgm:constr type="w" for="ch" forName="moon5of1" refType="w" fact="0.0553"/>
+          <dgm:constr type="h" for="ch" forName="moon5of1" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="moon6of1" refType="w" fact="0.2668"/>
+          <dgm:constr type="t" for="ch" forName="moon6of1" refType="h" fact="0.53"/>
+          <dgm:constr type="w" for="ch" forName="moon6of1" refType="w" fact="0.0553"/>
+          <dgm:constr type="h" for="ch" forName="moon6of1" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="planet1of1"/>
+          <dgm:constr type="t" for="ch" forName="planet1of1" refType="h" fact="0.1935"/>
+          <dgm:constr type="w" for="ch" forName="planet1of1" refType="w" fact="0.2789"/>
+          <dgm:constr type="h" for="ch" forName="planet1of1" refType="h" fact="0.3479"/>
+          <dgm:constr type="l" for="ch" forName="moon7of1" refType="w" fact="0.5287"/>
+          <dgm:constr type="t" for="ch" forName="moon7of1" refType="h" fact="0.1383"/>
+          <dgm:constr type="w" for="ch" forName="moon7of1" refType="w" fact="0.0763"/>
+          <dgm:constr type="h" for="ch" forName="moon7of1" refType="h" fact="0.0952"/>
+          <dgm:constr type="l" for="ch" forName="moon8of1" refType="w" fact="0.0262"/>
+          <dgm:constr type="t" for="ch" forName="moon8of1" refType="h" fact="0.6434"/>
+          <dgm:constr type="w" for="ch" forName="moon8of1" refType="w" fact="0.138"/>
+          <dgm:constr type="h" for="ch" forName="moon8of1" refType="h" fact="0.1721"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room2" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="2">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="sun2" refType="w" fact="0.1886"/>
+          <dgm:constr type="t" for="ch" forName="sun2" refType="h" fact="0.039"/>
+          <dgm:constr type="w" for="ch" forName="sun2" refType="w" fact="0.5377"/>
+          <dgm:constr type="h" for="ch" forName="sun2" refType="h" fact="0.856"/>
+          <dgm:constr type="l" for="ch" forName="moon1of2" refType="w" fact="0.4954"/>
+          <dgm:constr type="t" for="ch" forName="moon1of2"/>
+          <dgm:constr type="w" for="ch" forName="moon1of2" refType="w" fact="0.0598"/>
+          <dgm:constr type="h" for="ch" forName="moon1of2" refType="h" fact="0.0952"/>
+          <dgm:constr type="l" for="ch" forName="moon2of2" refType="w" fact="0.3538"/>
+          <dgm:constr type="t" for="ch" forName="moon2of2" refType="h" fact="0.8314"/>
+          <dgm:constr type="w" for="ch" forName="moon2of2" refType="w" fact="0.0433"/>
+          <dgm:constr type="h" for="ch" forName="moon2of2" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="moon3of2" refType="w" fact="0.7609"/>
+          <dgm:constr type="t" for="ch" forName="moon3of2" refType="h" fact="0.3864"/>
+          <dgm:constr type="w" for="ch" forName="moon3of2" refType="w" fact="0.0433"/>
+          <dgm:constr type="h" for="ch" forName="moon3of2" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="moon4of2" refType="w" fact="0.5537"/>
+          <dgm:constr type="t" for="ch" forName="moon4of2" refType="h" fact="0.9048"/>
+          <dgm:constr type="w" for="ch" forName="moon4of2" refType="w" fact="0.0598"/>
+          <dgm:constr type="h" for="ch" forName="moon4of2" refType="h" fact="0.0952"/>
+          <dgm:constr type="l" for="ch" forName="moon5of2" refType="w" fact="0.3661"/>
+          <dgm:constr type="t" for="ch" forName="moon5of2" refType="h" fact="0.1353"/>
+          <dgm:constr type="w" for="ch" forName="moon5of2" refType="w" fact="0.0433"/>
+          <dgm:constr type="h" for="ch" forName="moon5of2" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="moon6of2" refType="w" fact="0.2296"/>
+          <dgm:constr type="t" for="ch" forName="moon6of2" refType="h" fact="0.53"/>
+          <dgm:constr type="w" for="ch" forName="moon6of2" refType="w" fact="0.0433"/>
+          <dgm:constr type="h" for="ch" forName="moon6of2" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="planet1of2" refType="w" fact="0.0206"/>
+          <dgm:constr type="t" for="ch" forName="planet1of2" refType="h" fact="0.1935"/>
+          <dgm:constr type="w" for="ch" forName="planet1of2" refType="w" fact="0.2186"/>
+          <dgm:constr type="h" for="ch" forName="planet1of2" refType="h" fact="0.3479"/>
+          <dgm:constr type="l" for="ch" forName="moon7of2" refType="w" fact="0.4349"/>
+          <dgm:constr type="t" for="ch" forName="moon7of2" refType="h" fact="0.1383"/>
+          <dgm:constr type="w" for="ch" forName="moon7of2" refType="w" fact="0.0598"/>
+          <dgm:constr type="h" for="ch" forName="moon7of2" refType="h" fact="0.0952"/>
+          <dgm:constr type="l" for="ch" forName="moon8of2" refType="w" fact="0.0411"/>
+          <dgm:constr type="t" for="ch" forName="moon8of2" refType="h" fact="0.6434"/>
+          <dgm:constr type="w" for="ch" forName="moon8of2" refType="w" fact="0.1081"/>
+          <dgm:constr type="h" for="ch" forName="moon8of2" refType="h" fact="0.1721"/>
+          <dgm:constr type="l" for="ch" forName="planet2of2" refType="w" fact="0.7814"/>
+          <dgm:constr type="t" for="ch" forName="planet2of2" refType="h" fact="0.0298"/>
+          <dgm:constr type="w" for="ch" forName="planet2of2" refType="w" fact="0.2186"/>
+          <dgm:constr type="h" for="ch" forName="planet2of2" refType="h" fact="0.3479"/>
+          <dgm:constr type="l" for="ch" forName="moon9of2" refType="w" fact="0.6839"/>
+          <dgm:constr type="t" for="ch" forName="moon9of2" refType="h" fact="0.27"/>
+          <dgm:constr type="w" for="ch" forName="moon9of2" refType="w" fact="0.0598"/>
+          <dgm:constr type="h" for="ch" forName="moon9of2" refType="h" fact="0.0952"/>
+          <dgm:constr type="l" for="ch" forName="moon10of2"/>
+          <dgm:constr type="t" for="ch" forName="moon10of2" refType="h" fact="0.8482"/>
+          <dgm:constr type="w" for="ch" forName="moon10of2" refType="w" fact="0.0433"/>
+          <dgm:constr type="h" for="ch" forName="moon10of2" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="moon11of2" refType="w" fact="0.4318"/>
+          <dgm:constr type="t" for="ch" forName="moon11of2" refType="h" fact="0.75"/>
+          <dgm:constr type="w" for="ch" forName="moon11of2" refType="w" fact="0.0433"/>
+          <dgm:constr type="h" for="ch" forName="moon11of2" refType="h" fact="0.069"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room3" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="3">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="sun3" refType="w" fact="0.171"/>
+          <dgm:constr type="t" for="ch" forName="sun3" refType="h" fact="0.039"/>
+          <dgm:constr type="w" for="ch" forName="sun3" refType="w" fact="0.4875"/>
+          <dgm:constr type="h" for="ch" forName="sun3" refType="h" fact="0.856"/>
+          <dgm:constr type="l" for="ch" forName="moon1of3" refType="w" fact="0.4492"/>
+          <dgm:constr type="t" for="ch" forName="moon1of3"/>
+          <dgm:constr type="w" for="ch" forName="moon1of3" refType="w" fact="0.0542"/>
+          <dgm:constr type="h" for="ch" forName="moon1of3" refType="h" fact="0.0952"/>
+          <dgm:constr type="l" for="ch" forName="moon2of3" refType="w" fact="0.3209"/>
+          <dgm:constr type="t" for="ch" forName="moon2of3" refType="h" fact="0.8314"/>
+          <dgm:constr type="w" for="ch" forName="moon2of3" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon2of3" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="moon3of3" refType="w" fact="0.6899"/>
+          <dgm:constr type="t" for="ch" forName="moon3of3" refType="h" fact="0.3864"/>
+          <dgm:constr type="w" for="ch" forName="moon3of3" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon3of3" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="moon4of3" refType="w" fact="0.5021"/>
+          <dgm:constr type="t" for="ch" forName="moon4of3" refType="h" fact="0.9048"/>
+          <dgm:constr type="w" for="ch" forName="moon4of3" refType="w" fact="0.0542"/>
+          <dgm:constr type="h" for="ch" forName="moon4of3" refType="h" fact="0.0952"/>
+          <dgm:constr type="l" for="ch" forName="moon5of3" refType="w" fact="0.3319"/>
+          <dgm:constr type="t" for="ch" forName="moon5of3" refType="h" fact="0.1353"/>
+          <dgm:constr type="w" for="ch" forName="moon5of3" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon5of3" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="moon6of3" refType="w" fact="0.2082"/>
+          <dgm:constr type="t" for="ch" forName="moon6of3" refType="h" fact="0.53"/>
+          <dgm:constr type="w" for="ch" forName="moon6of3" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon6of3" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="planet1of3" refType="w" fact="0.0186"/>
+          <dgm:constr type="t" for="ch" forName="planet1of3" refType="h" fact="0.1935"/>
+          <dgm:constr type="w" for="ch" forName="planet1of3" refType="w" fact="0.1982"/>
+          <dgm:constr type="h" for="ch" forName="planet1of3" refType="h" fact="0.3479"/>
+          <dgm:constr type="l" for="ch" forName="moon7of3" refType="w" fact="0.3944"/>
+          <dgm:constr type="t" for="ch" forName="moon7of3" refType="h" fact="0.1383"/>
+          <dgm:constr type="w" for="ch" forName="moon7of3" refType="w" fact="0.0542"/>
+          <dgm:constr type="h" for="ch" forName="moon7of3" refType="h" fact="0.0952"/>
+          <dgm:constr type="l" for="ch" forName="moon8of3" refType="w" fact="0.0373"/>
+          <dgm:constr type="t" for="ch" forName="moon8of3" refType="h" fact="0.6434"/>
+          <dgm:constr type="w" for="ch" forName="moon8of3" refType="w" fact="0.098"/>
+          <dgm:constr type="h" for="ch" forName="moon8of3" refType="h" fact="0.1721"/>
+          <dgm:constr type="l" for="ch" forName="planet2of3" refType="w" fact="0.7086"/>
+          <dgm:constr type="t" for="ch" forName="planet2of3" refType="h" fact="0.0298"/>
+          <dgm:constr type="w" for="ch" forName="planet2of3" refType="w" fact="0.1982"/>
+          <dgm:constr type="h" for="ch" forName="planet2of3" refType="h" fact="0.3479"/>
+          <dgm:constr type="l" for="ch" forName="moon9of3" refType="w" fact="0.6201"/>
+          <dgm:constr type="t" for="ch" forName="moon9of3" refType="h" fact="0.27"/>
+          <dgm:constr type="w" for="ch" forName="moon9of3" refType="w" fact="0.0542"/>
+          <dgm:constr type="h" for="ch" forName="moon9of3" refType="h" fact="0.0952"/>
+          <dgm:constr type="l" for="ch" forName="moon10of3"/>
+          <dgm:constr type="t" for="ch" forName="moon10of3" refType="h" fact="0.8482"/>
+          <dgm:constr type="w" for="ch" forName="moon10of3" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon10of3" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="moon11of3" refType="w" fact="0.3916"/>
+          <dgm:constr type="t" for="ch" forName="moon11of3" refType="h" fact="0.75"/>
+          <dgm:constr type="w" for="ch" forName="moon11of3" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon11of3" refType="h" fact="0.069"/>
+          <dgm:constr type="l" for="ch" forName="planet3of3" refType="w" fact="0.8018"/>
+          <dgm:constr type="t" for="ch" forName="planet3of3" refType="h" fact="0.6312"/>
+          <dgm:constr type="w" for="ch" forName="planet3of3" refType="w" fact="0.1982"/>
+          <dgm:constr type="h" for="ch" forName="planet3of3" refType="h" fact="0.3479"/>
+          <dgm:constr type="l" for="ch" forName="moon12of3" refType="w" fact="0.7459"/>
+          <dgm:constr type="t" for="ch" forName="moon12of3" refType="h" fact="0.619"/>
+          <dgm:constr type="w" for="ch" forName="moon12of3" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon12of3" refType="h" fact="0.069"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room4" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="4">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="sun4" refType="w" fact="0.171"/>
+          <dgm:constr type="t" for="ch" forName="sun4" refType="h" fact="0.0306"/>
+          <dgm:constr type="w" for="ch" forName="sun4" refType="w" fact="0.4875"/>
+          <dgm:constr type="h" for="ch" forName="sun4" refType="h" fact="0.6703"/>
+          <dgm:constr type="l" for="ch" forName="moon1of4" refType="w" fact="0.4492"/>
+          <dgm:constr type="t" for="ch" forName="moon1of4"/>
+          <dgm:constr type="w" for="ch" forName="moon1of4" refType="w" fact="0.0542"/>
+          <dgm:constr type="h" for="ch" forName="moon1of4" refType="h" fact="0.0746"/>
+          <dgm:constr type="l" for="ch" forName="moon2of4" refType="w" fact="0.3209"/>
+          <dgm:constr type="t" for="ch" forName="moon2of4" refType="h" fact="0.6511"/>
+          <dgm:constr type="w" for="ch" forName="moon2of4" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon2of4" refType="h" fact="0.054"/>
+          <dgm:constr type="l" for="ch" forName="moon3of4" refType="w" fact="0.6899"/>
+          <dgm:constr type="t" for="ch" forName="moon3of4" refType="h" fact="0.3026"/>
+          <dgm:constr type="w" for="ch" forName="moon3of4" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon3of4" refType="h" fact="0.054"/>
+          <dgm:constr type="l" for="ch" forName="moon4of4" refType="w" fact="0.5021"/>
+          <dgm:constr type="t" for="ch" forName="moon4of4" refType="h" fact="0.7085"/>
+          <dgm:constr type="w" for="ch" forName="moon4of4" refType="w" fact="0.0542"/>
+          <dgm:constr type="h" for="ch" forName="moon4of4" refType="h" fact="0.0746"/>
+          <dgm:constr type="l" for="ch" forName="moon5of4" refType="w" fact="0.3319"/>
+          <dgm:constr type="t" for="ch" forName="moon5of4" refType="h" fact="0.1059"/>
+          <dgm:constr type="w" for="ch" forName="moon5of4" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon5of4" refType="h" fact="0.054"/>
+          <dgm:constr type="l" for="ch" forName="moon6of4" refType="w" fact="0.2082"/>
+          <dgm:constr type="t" for="ch" forName="moon6of4" refType="h" fact="0.4151"/>
+          <dgm:constr type="w" for="ch" forName="moon6of4" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon6of4" refType="h" fact="0.054"/>
+          <dgm:constr type="l" for="ch" forName="planet1of4" refType="w" fact="0.0186"/>
+          <dgm:constr type="t" for="ch" forName="planet1of4" refType="h" fact="0.1515"/>
+          <dgm:constr type="w" for="ch" forName="planet1of4" refType="w" fact="0.1982"/>
+          <dgm:constr type="h" for="ch" forName="planet1of4" refType="h" fact="0.2725"/>
+          <dgm:constr type="l" for="ch" forName="moon7of4" refType="w" fact="0.3944"/>
+          <dgm:constr type="t" for="ch" forName="moon7of4" refType="h" fact="0.1083"/>
+          <dgm:constr type="w" for="ch" forName="moon7of4" refType="w" fact="0.0542"/>
+          <dgm:constr type="h" for="ch" forName="moon7of4" refType="h" fact="0.0746"/>
+          <dgm:constr type="l" for="ch" forName="moon8of4" refType="w" fact="0.0373"/>
+          <dgm:constr type="t" for="ch" forName="moon8of4" refType="h" fact="0.5038"/>
+          <dgm:constr type="w" for="ch" forName="moon8of4" refType="w" fact="0.098"/>
+          <dgm:constr type="h" for="ch" forName="moon8of4" refType="h" fact="0.1348"/>
+          <dgm:constr type="l" for="ch" forName="planet2of4" refType="w" fact="0.7086"/>
+          <dgm:constr type="t" for="ch" forName="planet2of4" refType="h" fact="0.0233"/>
+          <dgm:constr type="w" for="ch" forName="planet2of4" refType="w" fact="0.1982"/>
+          <dgm:constr type="h" for="ch" forName="planet2of4" refType="h" fact="0.2725"/>
+          <dgm:constr type="l" for="ch" forName="moon9of4" refType="w" fact="0.6201"/>
+          <dgm:constr type="t" for="ch" forName="moon9of4" refType="h" fact="0.2115"/>
+          <dgm:constr type="w" for="ch" forName="moon9of4" refType="w" fact="0.0542"/>
+          <dgm:constr type="h" for="ch" forName="moon9of4" refType="h" fact="0.0746"/>
+          <dgm:constr type="l" for="ch" forName="moon10of4"/>
+          <dgm:constr type="t" for="ch" forName="moon10of4" refType="h" fact="0.6642"/>
+          <dgm:constr type="w" for="ch" forName="moon10of4" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon10of4" refType="h" fact="0.054"/>
+          <dgm:constr type="l" for="ch" forName="moon11of4" refType="w" fact="0.3916"/>
+          <dgm:constr type="t" for="ch" forName="moon11of4" refType="h" fact="0.5873"/>
+          <dgm:constr type="w" for="ch" forName="moon11of4" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon11of4" refType="h" fact="0.054"/>
+          <dgm:constr type="l" for="ch" forName="planet3of4" refType="w" fact="0.8018"/>
+          <dgm:constr type="t" for="ch" forName="planet3of4" refType="h" fact="0.4943"/>
+          <dgm:constr type="w" for="ch" forName="planet3of4" refType="w" fact="0.1982"/>
+          <dgm:constr type="h" for="ch" forName="planet3of4" refType="h" fact="0.2725"/>
+          <dgm:constr type="l" for="ch" forName="moon12of4" refType="w" fact="0.7459"/>
+          <dgm:constr type="t" for="ch" forName="moon12of4" refType="h" fact="0.4848"/>
+          <dgm:constr type="w" for="ch" forName="moon12of4" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon12of4" refType="h" fact="0.054"/>
+          <dgm:constr type="l" for="ch" forName="planet4of4" refType="w" fact="0.2329"/>
+          <dgm:constr type="t" for="ch" forName="planet4of4" refType="h" fact="0.7275"/>
+          <dgm:constr type="w" for="ch" forName="planet4of4" refType="w" fact="0.1982"/>
+          <dgm:constr type="h" for="ch" forName="planet4of4" refType="h" fact="0.2725"/>
+          <dgm:constr type="l" for="ch" forName="moon13of4" refType="w" fact="0.4099"/>
+          <dgm:constr type="t" for="ch" forName="moon13of4" refType="h" fact="0.7183"/>
+          <dgm:constr type="w" for="ch" forName="moon13of4" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon13of4" refType="h" fact="0.054"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="roomOther">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="sun5" refType="w" fact="0.171"/>
+          <dgm:constr type="t" for="ch" forName="sun5" refType="h" fact="0.1907"/>
+          <dgm:constr type="w" for="ch" forName="sun5" refType="w" fact="0.4875"/>
+          <dgm:constr type="h" for="ch" forName="sun5" refType="h" fact="0.5596"/>
+          <dgm:constr type="l" for="ch" forName="moon1of5" refType="w" fact="0.3209"/>
+          <dgm:constr type="t" for="ch" forName="moon1of5" refType="h" fact="0.7087"/>
+          <dgm:constr type="w" for="ch" forName="moon1of5" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon1of5" refType="h" fact="0.0451"/>
+          <dgm:constr type="l" for="ch" forName="moon2of5" refType="w" fact="0.6899"/>
+          <dgm:constr type="t" for="ch" forName="moon2of5" refType="h" fact="0.4178"/>
+          <dgm:constr type="w" for="ch" forName="moon2of5" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon2of5" refType="h" fact="0.0451"/>
+          <dgm:constr type="l" for="ch" forName="moon3of5" refType="w" fact="0.5021"/>
+          <dgm:constr type="t" for="ch" forName="moon3of5" refType="h" fact="0.7567"/>
+          <dgm:constr type="w" for="ch" forName="moon3of5" refType="w" fact="0.0542"/>
+          <dgm:constr type="h" for="ch" forName="moon3of5" refType="h" fact="0.0623"/>
+          <dgm:constr type="l" for="ch" forName="moon4of5" refType="w" fact="0.3319"/>
+          <dgm:constr type="t" for="ch" forName="moon4of5" refType="h" fact="0.2536"/>
+          <dgm:constr type="w" for="ch" forName="moon4of5" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon4of5" refType="h" fact="0.0451"/>
+          <dgm:constr type="l" for="ch" forName="moon5of5" refType="w" fact="0.2082"/>
+          <dgm:constr type="t" for="ch" forName="moon5of5" refType="h" fact="0.5117"/>
+          <dgm:constr type="w" for="ch" forName="moon5of5" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon5of5" refType="h" fact="0.0451"/>
+          <dgm:constr type="l" for="ch" forName="planet1of5" refType="w" fact="0.0186"/>
+          <dgm:constr type="t" for="ch" forName="planet1of5" refType="h" fact="0.2917"/>
+          <dgm:constr type="w" for="ch" forName="planet1of5" refType="w" fact="0.1982"/>
+          <dgm:constr type="h" for="ch" forName="planet1of5" refType="h" fact="0.2275"/>
+          <dgm:constr type="l" for="ch" forName="moon6of5" refType="w" fact="0.3944"/>
+          <dgm:constr type="t" for="ch" forName="moon6of5" refType="h" fact="0.2556"/>
+          <dgm:constr type="w" for="ch" forName="moon6of5" refType="w" fact="0.0542"/>
+          <dgm:constr type="h" for="ch" forName="moon6of5" refType="h" fact="0.0623"/>
+          <dgm:constr type="l" for="ch" forName="moon7of5" refType="w" fact="0.0373"/>
+          <dgm:constr type="t" for="ch" forName="moon7of5" refType="h" fact="0.5858"/>
+          <dgm:constr type="w" for="ch" forName="moon7of5" refType="w" fact="0.098"/>
+          <dgm:constr type="h" for="ch" forName="moon7of5" refType="h" fact="0.1125"/>
+          <dgm:constr type="l" for="ch" forName="planet2of5" refType="w" fact="0.7086"/>
+          <dgm:constr type="t" for="ch" forName="planet2of5" refType="h" fact="0.1847"/>
+          <dgm:constr type="w" for="ch" forName="planet2of5" refType="w" fact="0.1982"/>
+          <dgm:constr type="h" for="ch" forName="planet2of5" refType="h" fact="0.2275"/>
+          <dgm:constr type="l" for="ch" forName="moon8of5" refType="w" fact="0.6201"/>
+          <dgm:constr type="t" for="ch" forName="moon8of5" refType="h" fact="0.3417"/>
+          <dgm:constr type="w" for="ch" forName="moon8of5" refType="w" fact="0.0542"/>
+          <dgm:constr type="h" for="ch" forName="moon8of5" refType="h" fact="0.0623"/>
+          <dgm:constr type="l" for="ch" forName="moon9of5"/>
+          <dgm:constr type="t" for="ch" forName="moon9of5" refType="h" fact="0.7197"/>
+          <dgm:constr type="w" for="ch" forName="moon9of5" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon9of5" refType="h" fact="0.0451"/>
+          <dgm:constr type="l" for="ch" forName="moon10of5" refType="w" fact="0.3916"/>
+          <dgm:constr type="t" for="ch" forName="moon10of5" refType="h" fact="0.6555"/>
+          <dgm:constr type="w" for="ch" forName="moon10of5" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon10of5" refType="h" fact="0.0451"/>
+          <dgm:constr type="l" for="ch" forName="planet3of5" refType="w" fact="0.8018"/>
+          <dgm:constr type="t" for="ch" forName="planet3of5" refType="h" fact="0.5778"/>
+          <dgm:constr type="w" for="ch" forName="planet3of5" refType="w" fact="0.1982"/>
+          <dgm:constr type="h" for="ch" forName="planet3of5" refType="h" fact="0.2275"/>
+          <dgm:constr type="l" for="ch" forName="moon11of5" refType="w" fact="0.7459"/>
+          <dgm:constr type="t" for="ch" forName="moon11of5" refType="h" fact="0.5699"/>
+          <dgm:constr type="w" for="ch" forName="moon11of5" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon11of5" refType="h" fact="0.0451"/>
+          <dgm:constr type="l" for="ch" forName="planet4of5" refType="w" fact="0.2329"/>
+          <dgm:constr type="t" for="ch" forName="planet4of5" refType="h" fact="0.7725"/>
+          <dgm:constr type="w" for="ch" forName="planet4of5" refType="w" fact="0.1982"/>
+          <dgm:constr type="h" for="ch" forName="planet4of5" refType="h" fact="0.2275"/>
+          <dgm:constr type="l" for="ch" forName="moon12of5" refType="w" fact="0.4099"/>
+          <dgm:constr type="t" for="ch" forName="moon12of5" refType="h" fact="0.7648"/>
+          <dgm:constr type="w" for="ch" forName="moon12of5" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon12of5" refType="h" fact="0.0451"/>
+          <dgm:constr type="l" for="ch" forName="planet5of5" refType="w" fact="0.4219"/>
+          <dgm:constr type="t" for="ch" forName="planet5of5"/>
+          <dgm:constr type="w" for="ch" forName="planet5of5" refType="w" fact="0.1982"/>
+          <dgm:constr type="h" for="ch" forName="planet5of5" refType="h" fact="0.2275"/>
+          <dgm:constr type="l" for="ch" forName="moon13of5" refType="w" fact="0.1775"/>
+          <dgm:constr type="t" for="ch" forName="moon13of5" refType="h" fact="0.2466"/>
+          <dgm:constr type="w" for="ch" forName="moon13of5" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon13of5" refType="h" fact="0.0451"/>
+          <dgm:constr type="l" for="ch" forName="moon14of5" refType="w" fact="0.6351"/>
+          <dgm:constr type="t" for="ch" forName="moon14of5" refType="h" fact="0.056"/>
+          <dgm:constr type="w" for="ch" forName="moon14of5" refType="w" fact="0.0393"/>
+          <dgm:constr type="h" for="ch" forName="moon14of5" refType="h" fact="0.0451"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:choose name="filled">
+      <dgm:if name="filledYes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+        <dgm:choose name="system">
+          <dgm:if name="system0" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="0">
+            <dgm:layoutNode name="sun0" styleLbl="node0">
+              <dgm:varLst>
+                <dgm:chMax val="5"/>
+                <dgm:chPref val="5"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch" ptType="node" st="1" cnt="1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon1of0" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon2of0" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon3of0" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon4of0" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon5of0" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon6of0" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:if name="system1" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="1">
+            <dgm:layoutNode name="sun1" styleLbl="node0">
+              <dgm:varLst>
+                <dgm:chMax val="5"/>
+                <dgm:chPref val="5"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch" ptType="node" st="1" cnt="1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon1of1" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon2of1" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon3of1" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon4of1" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon5of1" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon6of1" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="planet1of1" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch ch" ptType="node node" st="1 1" cnt="1 1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon7of1" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon8of1" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:if name="system2" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="2">
+            <dgm:layoutNode name="sun2" styleLbl="node0">
+              <dgm:varLst>
+                <dgm:chMax val="5"/>
+                <dgm:chPref val="5"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch" ptType="node" st="1" cnt="1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon1of2" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon2of2" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon3of2" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon4of2" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon5of2" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon6of2" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="planet1of2" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch ch" ptType="node node" st="1 1" cnt="1 1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon7of2" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon8of2" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="planet2of2" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch ch" ptType="node node" st="1 2" cnt="1 1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon9of2" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon10of2" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon11of2" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:if name="system3" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="3">
+            <dgm:layoutNode name="sun3" styleLbl="node0">
+              <dgm:varLst>
+                <dgm:chMax val="5"/>
+                <dgm:chPref val="5"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch" ptType="node" st="1" cnt="1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon1of3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon2of3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon3of3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon4of3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon5of3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon6of3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="planet1of3" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch ch" ptType="node node" st="1 1" cnt="1 1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon7of3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon8of3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="planet2of3" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch ch" ptType="node node" st="1 2" cnt="1 1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon9of3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon10of3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon11of3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="planet3of3" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch ch" ptType="node node" st="1 3" cnt="1 1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon12of3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:if name="system4" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="equ" val="4">
+            <dgm:layoutNode name="sun4" styleLbl="node0">
+              <dgm:varLst>
+                <dgm:chMax val="5"/>
+                <dgm:chPref val="5"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch" ptType="node" st="1" cnt="1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon1of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon2of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon3of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon4of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon5of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon6of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="planet1of4" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch ch" ptType="node node" st="1 1" cnt="1 1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon7of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon8of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="planet2of4" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch ch" ptType="node node" st="1 2" cnt="1 1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon9of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon10of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon11of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="planet3of4" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch ch" ptType="node node" st="1 3" cnt="1 1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon12of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="planet4of4" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch ch" ptType="node node" st="1 4" cnt="1 1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon13of4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:else name="systemOther">
+            <dgm:layoutNode name="sun5" styleLbl="node0">
+              <dgm:varLst>
+                <dgm:chMax val="5"/>
+                <dgm:chPref val="5"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch" ptType="node" st="1" cnt="1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon1of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon2of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon3of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon4of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon5of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="planet1of5" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch ch" ptType="node node" st="1 1" cnt="1 1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon6of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon7of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="planet2of5" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch ch" ptType="node node" st="1 2" cnt="1 1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon8of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon9of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon10of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="planet3of5" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch ch" ptType="node node" st="1 3" cnt="1 1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon11of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="planet4of5" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch ch" ptType="node node" st="1 4" cnt="1 1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon12of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="planet5of5" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="ch ch" ptType="node node" st="1 5" cnt="1 1"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon13of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="moon14of5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+    </dgm:choose>
+  </dgm:layoutNode>
+</dgm:layoutDef>

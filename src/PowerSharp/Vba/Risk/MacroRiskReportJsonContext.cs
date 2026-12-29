@@ -2,6 +2,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Vba.Risk;
 
@@ -25,19 +26,19 @@ namespace PowerSharp.Vba.Risk;
 internal sealed partial class MacroRiskReportJsonContext : JsonSerializerContext
 {
     /// <summary>Writes a <see cref="MacroCategory"/> as its camelCase name.</summary>
-    internal sealed class CategoryConverter : JsonStringEnumConverter<MacroCategory>
+    internal sealed class CategoryConverter : EnumNameConverter<MacroCategory>
     {
         public CategoryConverter()
-            : base(JsonNamingPolicy.CamelCase, allowIntegerValues: false)
+            : base(JsonNamingPolicy.CamelCase)
         {
         }
     }
 
     /// <summary>Writes a <see cref="MacroSeverity"/> as its camelCase name.</summary>
-    internal sealed class SeverityConverter : JsonStringEnumConverter<MacroSeverity>
+    internal sealed class SeverityConverter : EnumNameConverter<MacroSeverity>
     {
         public SeverityConverter()
-            : base(JsonNamingPolicy.CamelCase, allowIntegerValues: false)
+            : base(JsonNamingPolicy.CamelCase)
         {
         }
     }

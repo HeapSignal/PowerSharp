@@ -949,7 +949,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.12.03 — Recolor visual comparison
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T10.12.01, S36.04
 - Spec: FR-FMT-171
@@ -1516,7 +1516,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.22.04 — Effective-chain conformance
 
-- Status: todo
+- Status: in-progress (the order of the levels is measured and repaired; the complete table has to pass)
 - Estimate: M
 - Depends on: T10.05.07
 - Spec: TR-FMT-002, TR-FMT-011
@@ -1537,7 +1537,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.23.01 — Formatting reference decks
 
-- Status: todo
+- Status: in-progress (decks and comparison are there; pictures of three decks, the manifest test and the README are missing)
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-FMT-003, TR-FMT-005, TR-FMT-006, TR-FMT-008

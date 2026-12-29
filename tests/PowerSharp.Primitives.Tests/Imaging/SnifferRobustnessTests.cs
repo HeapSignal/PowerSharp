@@ -966,7 +966,16 @@ public sealed class SnifferRobustnessTests
             fewest = Math.Min(fewest, GC.GetAllocatedBytesForCurrentThread() - before);
         }
 
-        Assert.AreEqual(2_000 * resultSize, fewest);
+        if (Environment.Is64BitProcess)
+        {
+            Assert.AreEqual(2_000 * resultSize, fewest);
+            return;
+        }
+
+        // On 32-bit Arm an object with a double starts at a multiple of 8, and the runtime fills the gap with 12 bytes: 25 times in 2,000 sniffs (nightly run of 2026-12-29).
+        // Anything that a sniff allocates besides its result takes 12 bytes or more each time.
+        Assert.IsGreaterThanOrEqualTo(2_000 * resultSize, fewest);
+        Assert.IsLessThan(2_000 * 12, fewest - (2_000 * resultSize));
     }
 
     // The fewest bytes a span sniff allocated in several repeats, after the code has run a few times.

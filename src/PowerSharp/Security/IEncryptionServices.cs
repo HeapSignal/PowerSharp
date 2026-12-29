@@ -2,6 +2,7 @@
 
 using System;
 using System.IO;
+using PowerSharp.Formats.Odf.Crypto;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security.Encryption;
 
@@ -62,12 +63,13 @@ internal interface IEncryptionServices
 /// <remarks>
 /// <see cref="BuiltIn"/> is the one place that lists them: the stories S32.01 (OOXML agile and standard), S32.02 (PPT RC4 CryptoAPI) and S23 (ODF) each
 /// add their implementation of <see cref="IEncryptionServices"/> to it when they land. <see cref="OoxmlEncryptionServices"/> (agile and standard encryption
-/// of OOXML packages, T32.01.02 and T32.01.03) is the first, <see cref="Rc4.Rc4EncryptionServices"/> (RC4 CryptoAPI PPT, T32.02.03) the second; a password check of a scheme without an entry reports that no verifier exists for it.
+/// of OOXML packages, T32.01.02 and T32.01.03) is the first, <see cref="Rc4.Rc4EncryptionServices"/> (RC4 CryptoAPI PPT, T32.02.03) the second and
+/// <see cref="OdfEncryptionServices"/> (ODF packages, T23.26.06) the third; a password check of a scheme without an entry reports that no verifier exists for it.
 /// </remarks>
 internal sealed class EncryptionServices : IEncryptionServices
 {
     // The implementations of the decryptor stories, in the order they are asked. Add them here.
-    private static readonly IEncryptionServices[] s_builtInParts = [new OoxmlEncryptionServices(), new Rc4.Rc4EncryptionServices()];
+    private static readonly IEncryptionServices[] s_builtInParts = [new OoxmlEncryptionServices(), new Rc4.Rc4EncryptionServices(), new OdfEncryptionServices()];
 
     private readonly IEncryptionServices[] _parts;
 

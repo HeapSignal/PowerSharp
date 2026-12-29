@@ -968,6 +968,10 @@ No members of its own.
 
 `parent`* string, `kind`* (slide | section | summary), `target`* any value, `bounds`* boundsValue, `imageKind` (preview | cover), `image` object, `returnToParent` boolean, `showBackground` boolean, `transitionDuration` integer, `layout` (grid | fixed).
 
+### convertLegacyDiagram
+
+`target`* string, `to`* (group | smartArt).
+
 ### replaceOleData
 
 `target`* string, `source`* object, `preview` (keep | icon | image), `image` object.

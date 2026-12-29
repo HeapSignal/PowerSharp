@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout AlternatingHexagons. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/list/AlternatingHexagons.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2008/layout/AlternatingHexagons">
+  <dgm:title val="Alternating Hexagons"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="list" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="trellis">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="lin">
+      <dgm:param type="linDir" val="fromT"/>
+    </dgm:alg>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="row" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="row" refType="w" fact="0.27778"/>
+      <dgm:constr type="h" for="ch" forName="rowGap" refType="h" refFor="ch" refForName="row" fact="-0.1512"/>
+      <dgm:constr type="primFontSz" for="des" forName="tile" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="note" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="note" refType="primFontSz" refFor="des" refForName="tile" op="lte"/>
+      <dgm:constr type="primFontSz" for="des" forName="shadow" val="36"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachRow" axis="ch" ptType="node">
+      <dgm:layoutNode name="row">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="3.6"/>
+        </dgm:alg>
+        <dgm:shape>
+          <dgm:adjLst/>
+        </dgm:shape>
+        <dgm:presOf/>
+        <dgm:choose name="rowSide">
+          <dgm:if name="rowSideOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+            <dgm:choose name="rowSideOddTurn">
+              <dgm:if name="rowSideOddTurnNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="base"/>
+                  <dgm:constr type="t" for="ch" forName="base"/>
+                  <dgm:constr type="w" for="ch" forName="base" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="base" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="tile" refType="w" fact="0.440938"/>
+                  <dgm:constr type="t" for="ch" forName="tile"/>
+                  <dgm:constr type="w" for="ch" forName="tile" refType="w" fact="0.241681"/>
+                  <dgm:constr type="h" for="ch" forName="tile" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="shadow" refType="w" fact="0.17991"/>
+                  <dgm:constr type="t" for="ch" forName="shadow"/>
+                  <dgm:constr type="w" for="ch" forName="shadow" refType="w" fact="0.241681"/>
+                  <dgm:constr type="h" for="ch" forName="shadow" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="note" refType="w" fact="0.69"/>
+                  <dgm:constr type="t" for="ch" forName="note" refType="h" fact="0.2"/>
+                  <dgm:constr type="w" for="ch" forName="note" refType="w" fact="0.31"/>
+                  <dgm:constr type="h" for="ch" forName="note" refType="h" fact="0.6"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="rowSideOddTurnOther">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="base"/>
+                  <dgm:constr type="t" for="ch" forName="base"/>
+                  <dgm:constr type="w" for="ch" forName="base" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="base" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="tile" refType="w" fact="0.309993"/>
+                  <dgm:constr type="t" for="ch" forName="tile"/>
+                  <dgm:constr type="w" for="ch" forName="tile" refType="w" fact="0.241681"/>
+                  <dgm:constr type="h" for="ch" forName="tile" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="shadow" refType="w" fact="0.571021"/>
+                  <dgm:constr type="t" for="ch" forName="shadow"/>
+                  <dgm:constr type="w" for="ch" forName="shadow" refType="w" fact="0.241681"/>
+                  <dgm:constr type="h" for="ch" forName="shadow" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="note"/>
+                  <dgm:constr type="t" for="ch" forName="note" refType="h" fact="0.2"/>
+                  <dgm:constr type="w" for="ch" forName="note" refType="w" fact="0.3"/>
+                  <dgm:constr type="h" for="ch" forName="note" refType="h" fact="0.6"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:else name="rowSideOther">
+            <dgm:choose name="rowSideEvenTurn">
+              <dgm:if name="rowSideEvenTurnNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="base"/>
+                  <dgm:constr type="t" for="ch" forName="base"/>
+                  <dgm:constr type="w" for="ch" forName="base" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="base" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="tile" refType="w" fact="0.309993"/>
+                  <dgm:constr type="t" for="ch" forName="tile"/>
+                  <dgm:constr type="w" for="ch" forName="tile" refType="w" fact="0.241681"/>
+                  <dgm:constr type="h" for="ch" forName="tile" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="shadow" refType="w" fact="0.571021"/>
+                  <dgm:constr type="t" for="ch" forName="shadow"/>
+                  <dgm:constr type="w" for="ch" forName="shadow" refType="w" fact="0.241681"/>
+                  <dgm:constr type="h" for="ch" forName="shadow" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="note"/>
+                  <dgm:constr type="t" for="ch" forName="note" refType="h" fact="0.2"/>
+                  <dgm:constr type="w" for="ch" forName="note" refType="w" fact="0.3"/>
+                  <dgm:constr type="h" for="ch" forName="note" refType="h" fact="0.6"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="rowSideEvenTurnOther">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="base"/>
+                  <dgm:constr type="t" for="ch" forName="base"/>
+                  <dgm:constr type="w" for="ch" forName="base" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="base" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="tile" refType="w" fact="0.440938"/>
+                  <dgm:constr type="t" for="ch" forName="tile"/>
+                  <dgm:constr type="w" for="ch" forName="tile" refType="w" fact="0.241681"/>
+                  <dgm:constr type="h" for="ch" forName="tile" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="shadow" refType="w" fact="0.17991"/>
+                  <dgm:constr type="t" for="ch" forName="shadow"/>
+                  <dgm:constr type="w" for="ch" forName="shadow" refType="w" fact="0.241681"/>
+                  <dgm:constr type="h" for="ch" forName="shadow" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="note" refType="w" fact="0.69"/>
+                  <dgm:constr type="t" for="ch" forName="note" refType="h" fact="0.2"/>
+                  <dgm:constr type="w" for="ch" forName="note" refType="w" fact="0.31"/>
+                  <dgm:constr type="h" for="ch" forName="note" refType="h" fact="0.6"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="base">
+          <dgm:alg type="sp"/>
+          <dgm:shape>
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="tile" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="1"/>
+            <dgm:chPref val="1"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx"/>
+          <dgm:shape type="hexagon" rot="90">
+            <dgm:adjLst>
+              <dgm:adj idx="1" val="0.25"/>
+              <dgm:adj idx="2" val="1.1547"/>
+            </dgm:adjLst>
+          </dgm:shape>
+          <dgm:presOf axis="self"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="note" styleLbl="revTx">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:choose name="noteSide">
+            <dgm:if name="noteSideOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+              <dgm:choose name="noteSideOddTurn">
+                <dgm:if name="noteSideOddTurnNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="noteSideOddTurnOther">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="r"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:else name="noteSideOther">
+              <dgm:choose name="noteSideEvenTurn">
+                <dgm:if name="noteSideEvenTurnNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="r"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="noteSideEvenTurnOther">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:shape type="rect">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf axis="des" ptType="node"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="shadow" styleLbl="node1">
+          <dgm:alg type="tx"/>
+          <dgm:shape type="hexagon" rot="90">
+            <dgm:adjLst>
+              <dgm:adj idx="1" val="0.25"/>
+              <dgm:adj idx="2" val="1.1547"/>
+            </dgm:adjLst>
+          </dgm:shape>
+          <dgm:presOf axis="followSib" ptType="sibTrans" cnt="1" hideLastTrans="0"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg"/>
+            <dgm:constr type="tMarg"/>
+            <dgm:constr type="rMarg"/>
+            <dgm:constr type="bMarg"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:layoutNode>
+      <dgm:forEach name="eachGap" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="rowGap">
+          <dgm:alg type="sp"/>
+          <dgm:shape>
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

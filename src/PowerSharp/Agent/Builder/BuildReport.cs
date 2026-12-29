@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Builder;
 
@@ -164,7 +165,7 @@ internal sealed class BuildProblemContract
     public string? Hint { get; init; }
 }
 
-internal sealed class OverflowStepConverter() : JsonStringEnumConverter<OverflowStep>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class OverflowStepConverter() : EnumNameConverter<OverflowStep>(JsonNamingPolicy.CamelCase);
 
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,

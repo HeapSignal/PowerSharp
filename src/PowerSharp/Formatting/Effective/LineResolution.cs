@@ -41,16 +41,16 @@ internal static class LineResolution
     {
         return property switch
         {
-            ShapeFormatProperty.LineFill => s_fill.Explain(query),
-            ShapeFormatProperty.LineWidth => s_width.Explain(query),
-            ShapeFormatProperty.LineCap => s_cap.Explain(query),
-            ShapeFormatProperty.LineCompound => s_compound.Explain(query),
-            ShapeFormatProperty.LineAlignment => s_alignment.Explain(query),
-            ShapeFormatProperty.LineDash => s_dash.Explain(query),
-            ShapeFormatProperty.LineJoin => s_join.Explain(query),
-            ShapeFormatProperty.LineHead => s_head.Explain(query),
-            ShapeFormatProperty.LineTail => s_tail.Explain(query),
-            ShapeFormatProperty.LineSketch => s_sketch.Explain(query),
+            ShapeFormatProperty.LineFill => FormatResolver.Explain(s_fill, query),
+            ShapeFormatProperty.LineWidth => FormatResolver.Explain(s_width, query),
+            ShapeFormatProperty.LineCap => FormatResolver.Explain(s_cap, query),
+            ShapeFormatProperty.LineCompound => FormatResolver.Explain(s_compound, query),
+            ShapeFormatProperty.LineAlignment => FormatResolver.Explain(s_alignment, query),
+            ShapeFormatProperty.LineDash => FormatResolver.Explain(s_dash, query),
+            ShapeFormatProperty.LineJoin => FormatResolver.Explain(s_join, query),
+            ShapeFormatProperty.LineHead => FormatResolver.Explain(s_head, query),
+            ShapeFormatProperty.LineTail => FormatResolver.Explain(s_tail, query),
+            ShapeFormatProperty.LineSketch => FormatResolver.Explain(s_sketch, query),
             _ => throw new ArgumentOutOfRangeException(nameof(property), property, "The value is not a member of the enumeration."),
         };
     }
@@ -78,7 +78,7 @@ internal static class LineResolution
         return FormatResolver.ValueChain(
             property,
             format => Declared(format) is { } line ? read(line) : null,
-            query => query.StyleLine is { } line ? read(line) : null,
+            entries => entries.Line is { } line ? read(line) : null,
             builtInDefault);
     }
 
@@ -88,7 +88,7 @@ internal static class LineResolution
         return FormatResolver.ReferenceChain<T>(
             property,
             format => Declared(format) is { } line ? read(line) : null,
-            query => query.StyleLine is { } line ? read(line) : null,
+            entries => entries.Line is { } line ? read(line) : null,
             builtInDefault);
     }
 }

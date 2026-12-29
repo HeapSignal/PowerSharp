@@ -20,6 +20,16 @@
     <InternalsVisibleTo Include="$(MSBuildProjectName).Tests" />
   </ItemGroup>
 
+  <!--
+    `dotnet test` runs a test project with the program of its RunCommand, which is the apphost: a program for the processor of the SDK. The
+    property PowerSharpTestHost names another `dotnet`, which then runs the same assembly: the nightly leg win-x86 builds with the SDK for x64,
+    because the compiler and MSBuild need more memory than a 32-bit process has, and runs the tests with the runtime for x86.
+  -->
+  <PropertyGroup Condition="'$(PowerSharpTestHost)' != '' and '$(PowerSharpProjectKind)' == 'test' and '$(IsTestApplication)' != 'false'">
+    <RunCommand>$(PowerSharpTestHost)</RunCommand>
+    <RunArguments>exec &quot;$(TargetPath)&quot;</RunArguments>
+  </PropertyGroup>
+
   <Target Name="PowerSharpCheckProjectPolicy">
     <PropertyGroup>
       <_PowerSharpProjectToken>;$(MSBuildProjectName);</_PowerSharpProjectToken>

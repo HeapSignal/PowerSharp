@@ -59,6 +59,24 @@ internal sealed class LayoutItem
     /// <summary>Gets or sets the height that the parent gave.</summary>
     internal double GivenHeight { get; set; } = double.NaN;
 
+    /// <summary>Gets or sets the size that the item had while its children were laid out the last time.</summary>
+    internal (double Width, double Height) Arranged { get; set; } = (double.NaN, double.NaN);
+
+    /// <summary>Gets or sets how much the containers around the item shrank widths in it, 1 when all had room.</summary>
+    internal double ScaleX { get; set; } = 1;
+
+    /// <summary>Gets or sets how much the containers around the item shrank heights in it.</summary>
+    internal double ScaleY { get; set; } = 1;
+
+    /// <summary>Gets or sets the font size that rules found before a container around the item shrank it.</summary>
+    internal double WholePt { get; set; } = double.PositiveInfinity;
+
+    /// <summary>Gets or sets the size of the text of lower levels that rules found before a container around the item shrank it.</summary>
+    internal double WholeSecondaryPt { get; set; } = double.PositiveInfinity;
+
+    /// <summary>Gets or sets the angle by which a <c>cycle</c> with <c>rotPath</c> <c>alongPath</c> turns the item, in degrees.</summary>
+    internal double PathTurn { get; set; }
+
     /// <summary>Gets the algorithm, or an empty one when the layout node has none.</summary>
     internal AlgorithmElement Parameters => Instance.Algorithm ?? s_none;
 

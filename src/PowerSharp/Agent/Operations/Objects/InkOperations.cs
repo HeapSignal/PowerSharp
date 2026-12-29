@@ -10,6 +10,7 @@ using PowerSharp.Objects;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Objects;
@@ -37,11 +38,11 @@ public enum InkUnit
     Px,
 }
 
-internal sealed class InkUnitConverter() : JsonStringEnumConverter<InkUnit>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class InkUnitConverter() : EnumNameConverter<InkUnit>(JsonNamingPolicy.CamelCase);
 
-internal sealed class InkTipJsonConverter() : JsonStringEnumConverter<InkTip>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class InkTipJsonConverter() : EnumNameConverter<InkTip>(JsonNamingPolicy.CamelCase);
 
-internal sealed class InkEffectJsonConverter() : JsonStringEnumConverter<InkEffect>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class InkEffectJsonConverter() : EnumNameConverter<InkEffect>(JsonNamingPolicy.CamelCase);
 
 /// <summary>A pen: what is left out keeps the value of the trace, or for new ink is a black round pen of 0.5 mm.</summary>
 public sealed record InkBrushJson

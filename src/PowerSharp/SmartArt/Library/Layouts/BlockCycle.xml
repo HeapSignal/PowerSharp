@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout BlockCycle. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/cycle/BlockCycle.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/cycle5">
+  <dgm:title val="Block Cycle"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="cycle" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="blockRing">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="blockRingStart">
+      <dgm:if name="blockRingOfTwo" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+        <dgm:choose name="blockRingTwoTurn">
+          <dgm:if name="blockRingTwoTurnNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="cycle">
+              <dgm:param type="stAng" val="270"/>
+              <dgm:param type="spanAng" val="360"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="blockRingTwoTurnReversed">
+            <dgm:alg type="cycle">
+              <dgm:param type="stAng" val="90"/>
+              <dgm:param type="spanAng" val="-360"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:else name="blockRingOfMany">
+        <dgm:choose name="blockRingTurn">
+          <dgm:if name="blockRingTurnNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="cycle">
+              <dgm:param type="stAng" val="0"/>
+              <dgm:param type="spanAng" val="360"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="blockRingTurnReversed">
+            <dgm:alg type="cycle">
+              <dgm:param type="stAng" val="0"/>
+              <dgm:param type="spanAng" val="-360"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="blockSizes">
+      <dgm:if name="blockSizesNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="blockStop" refType="w"/>
+          <dgm:constr type="sibSp" refType="w" refFor="ch" refForName="blockStop" fact="0.15"/>
+          <dgm:constr type="w" for="ch" forName="blockGap" refType="w" refFor="ch" refForName="blockStop" fact="0.24"/>
+          <dgm:constr type="h" for="ch" forName="blockGap" refType="w" refFor="ch" refForName="blockStop" fact="0.24"/>
+          <dgm:constr type="diam" for="ch" forName="blockLink" refType="diam" op="equ" fact="1"/>
+          <dgm:constr type="primFontSz" for="ch" forName="blockStop" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="blockSizesReversed">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="blockStop" refType="w"/>
+          <dgm:constr type="sibSp" refType="w" refFor="ch" refForName="blockStop" fact="0.15"/>
+          <dgm:constr type="w" for="ch" forName="blockGap" refType="w" refFor="ch" refForName="blockStop" fact="0.24"/>
+          <dgm:constr type="h" for="ch" forName="blockGap" refType="w" refFor="ch" refForName="blockStop" fact="0.24"/>
+          <dgm:constr type="diam" for="ch" forName="blockLink" refType="diam" op="equ" fact="-1"/>
+          <dgm:constr type="primFontSz" for="ch" forName="blockStop" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachBlock" axis="ch" ptType="node">
+      <dgm:layoutNode name="blockStop" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="roundRect"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="h" refType="w" fact="0.65"/>
+          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:choose name="gapShown">
+        <dgm:if name="gapNeeded" axis="par ch" ptType="doc node" func="cnt" op="gt" val="1">
+          <dgm:layoutNode name="blockGap">
+            <dgm:alg type="sp"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+        <dgm:else name="gapNotNeeded"/>
+      </dgm:choose>
+      <dgm:choose name="blockLinkShown">
+        <dgm:if name="blockLinkNeeded" axis="par ch" ptType="doc node" func="cnt" op="gt" val="1">
+          <dgm:forEach name="eachBlockLink" axis="followSib" ptType="sibTrans" hideLastTrans="0" cnt="1">
+            <dgm:layoutNode name="blockLink" styleLbl="sibTrans1D1">
+              <dgm:alg type="conn">
+                <dgm:param type="dim" val="1D"/>
+                <dgm:param type="connRout" val="curve"/>
+                <dgm:param type="begPts" val="radial"/>
+                <dgm:param type="endPts" val="radial"/>
+              </dgm:alg>
+              <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="h" refType="w" fact="0.325"/>
+                <dgm:constr type="begPad" refType="connDist" fact="0.2"/>
+                <dgm:constr type="endPad" refType="connDist" fact="0.2"/>
+                <dgm:constr type="connDist"/>
+              </dgm:constrLst>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:if>
+        <dgm:else name="blockLinkNotNeeded"/>
+      </dgm:choose>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

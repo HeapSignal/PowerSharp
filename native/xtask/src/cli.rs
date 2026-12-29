@@ -32,11 +32,11 @@ commands:
        [--report <dir>]                  (default: target/fuzz/report)
   pack --artifacts <dir> --out <dir>     put the libraries of <artifacts>/<rid>/, the notices (cargo about) and the SBOM
                                          together for the package: dotnet pack -p:PowerSharpNativeAssets=<out>
-  gate --rid <rid>                       evaluate the enablement gate (not implemented yet, exit 3)
+  gate --rid <rid> [--parity <file>]     time both backends on this computer and decide whether the core is on by default
   repro-check --rid <rid>                build twice in two folders and compare byte for byte
   help                                   print this text
 
-exit status: 0 success, 1 a check or a command failed, 2 usage error, 3 command not implemented yet
+exit status: 0 success, 1 a check or a command failed, 2 usage error
 
 xtask never downloads anything: a Rust target, a C toolchain or a tool that is missing is reported, not installed.";
 
@@ -77,10 +77,12 @@ pub enum Command {
         /// The directory that receives the package staging tree.
         out: PathBuf,
     },
-    /// `gate --rid <rid>`.
+    /// `gate --rid <rid> [--parity <file>]`.
     Gate {
         /// The RID to evaluate.
         rid: Rid,
+        /// The report of the parity job, or `None` for `artifacts/parity/parity-report.json`.
+        parity: Option<PathBuf>,
     },
     /// `repro-check --rid <rid>`.
     ReproCheck {
@@ -280,9 +282,10 @@ pub fn parse<S: AsRef<str>>(args: &[S]) -> Result<Command, UsageError> {
             })
         }
         "gate" => {
-            let options = collect("gate", rest, &["--rid"], &[])?;
+            let options = collect("gate", rest, &["--rid", "--parity"], &[])?;
             Ok(Command::Gate {
                 rid: parse_rid(options.require("gate", "--rid")?)?,
+                parity: options.value("--parity").map(PathBuf::from),
             })
         }
         "repro-check" => {
@@ -450,7 +453,15 @@ mod tests {
         assert_eq!(
             parse_line("gate --rid linux-x64").unwrap(),
             Command::Gate {
-                rid: rid("linux-x64")
+                rid: rid("linux-x64"),
+                parity: None
+            }
+        );
+        assert_eq!(
+            parse_line("gate --rid linux-x64 --parity report.json").unwrap(),
+            Command::Gate {
+                rid: rid("linux-x64"),
+                parity: Some(PathBuf::from("report.json"))
             }
         );
         assert_eq!(

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 using PowerSharp.Tables;
 
 namespace PowerSharp.AgentInterface.Operations.Tables;
@@ -74,15 +75,15 @@ internal sealed class TableOperationModule : IOperationModule
     }
 }
 
-internal sealed class RowFormatSourceConverter() : JsonStringEnumConverter<RowFormatSource>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class RowFormatSourceConverter() : EnumNameConverter<RowFormatSource>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ColumnFormatSourceConverter() : JsonStringEnumConverter<ColumnFormatSource>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ColumnFormatSourceConverter() : EnumNameConverter<ColumnFormatSource>(JsonNamingPolicy.CamelCase);
 
-internal sealed class MergeTextModeConverter() : JsonStringEnumConverter<MergeTextMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class MergeTextModeConverter() : EnumNameConverter<MergeTextMode>(JsonNamingPolicy.CamelCase);
 
-internal sealed class TableAutoFitModeConverter() : JsonStringEnumConverter<TableAutoFitMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class TableAutoFitModeConverter() : EnumNameConverter<TableAutoFitMode>(JsonNamingPolicy.CamelCase);
 
-internal sealed class TableFitModeConverter() : JsonStringEnumConverter<TableFitMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class TableFitModeConverter() : EnumNameConverter<TableFitMode>(JsonNamingPolicy.CamelCase);
 
 [JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(AddTableOperation))]

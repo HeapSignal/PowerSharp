@@ -31,7 +31,7 @@ public sealed class ChartSpaceRoundTripTests
     }
 
     [TestMethod]
-    [DataRow("<c:chart>" + PlotArea + "</c:chart>", "<c:date1904 val=\"0\"/><c:roundedCorners val=\"1\"/>" + PlainChart, DisplayName = "nothing but the plot area")]
+    [DataRow("<c:chart>" + PlotArea + "</c:chart>", "<c:date1904 val=\"1\"/><c:roundedCorners val=\"1\"/>" + PlainChart, DisplayName = "nothing but the plot area")]
     [DataRow("<c:date1904 val=\"1\"/><c:lang val=\"de-DE\"/><c:roundedCorners val=\"0\"/><c:style val=\"5\"/>" + Map
         + "<c:pivotSource><c:name>p</c:name><c:fmtId val=\"0\"/></c:pivotSource><c:protection><c:data val=\"1\"/></c:protection><c:chart><c:autoTitleDeleted val=\"1\"/><c:pivotFmts/>" + PlotArea
         + "<c:plotVisOnly val=\"0\"/><c:dispBlanksAs val=\"span\"/><c:showDLblsOverMax val=\"0\"/><c:extLst><c:ext uri=\"{1}\"/></c:extLst></c:chart><c:spPr><a:noFill/></c:spPr><c:printSettings><c:headerFooter/></c:printSettings><c:extLst><c:ext uri=\"{2}\"/></c:extLst>",
@@ -51,7 +51,7 @@ public sealed class ChartSpaceRoundTripTests
     public void StyleBlock_IsWrittenAsItWasRead(string style, string expected)
     {
         string xml = Written(Read(style + "<c:chart>" + PlotArea + "</c:chart>"));
-        Assert.AreEqual("<c:chartSpace><c:date1904 val=\"0\"/><c:roundedCorners val=\"1\"/>" + expected.Replace("[40]", ChartWriting.Style(40), System.StringComparison.Ordinal) + PlainChart + "</c:chartSpace>", xml);
+        Assert.AreEqual("<c:chartSpace><c:date1904 val=\"1\"/><c:roundedCorners val=\"1\"/>" + expected.Replace("[40]", ChartWriting.Style(40), System.StringComparison.Ordinal) + PlainChart + "</c:chartSpace>", xml);
     }
 
     [TestMethod]
@@ -64,7 +64,7 @@ public sealed class ChartSpaceRoundTripTests
         chart.ShowLabelsAboveMaximum = true;
         chart.EmptyCellsAs = BlanksDisplay.Zero;
 
-        Assert.AreEqual("<c:chartSpace><c:date1904 val=\"0\"/><c:lang val=\"en-US\"/><c:roundedCorners val=\"1\"/><c:style val=\"26\"/>"
+        Assert.AreEqual("<c:chartSpace><c:date1904 val=\"1\"/><c:lang val=\"en-US\"/><c:roundedCorners val=\"1\"/><c:style val=\"26\"/>"
             + "<c:chart><c:autoTitleDeleted val=\"1\"/>" + PlotArea + "<c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"zero\"/><c:showDLblsOverMax val=\"1\"/></c:chart><c:printSettings/></c:chartSpace>", Written(chart));
     }
 

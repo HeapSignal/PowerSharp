@@ -286,7 +286,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
             type = TextBox;
         }
 
-        WriteFormat(properties, shape, type, master, shape.FillsLikeBackground);
+        WriteFormat(properties, shape, type, master, shape is { FillsLikeBackground: true, Format.Fill: null });
         if (shape.TextBody is { } body)
         {
             if (context.Losses.IsPlanned)

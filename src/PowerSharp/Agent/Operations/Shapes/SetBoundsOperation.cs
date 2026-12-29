@@ -7,6 +7,7 @@ using System.Text.Json.Serialization;
 using PowerSharp.Charts;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Arrangement;
 
@@ -87,9 +88,9 @@ public sealed record SetBoundsOperation() : DeckOperation("setBounds")
     public bool OverrideLocks { get; init; }
 }
 
-internal sealed class BoundsAnchorConverter() : JsonStringEnumConverter<BoundsAnchor>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class BoundsAnchorConverter() : EnumNameConverter<BoundsAnchor>(JsonNamingPolicy.CamelCase);
 
-internal sealed class BoundsConnectorModeConverter() : JsonStringEnumConverter<BoundsConnectorMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class BoundsConnectorModeConverter() : EnumNameConverter<BoundsConnectorMode>(JsonNamingPolicy.CamelCase);
 
 internal static class SetBoundsOperations
 {

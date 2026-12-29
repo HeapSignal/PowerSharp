@@ -9,135 +9,135 @@ What `SmartArtLibrary.BuiltIn` holds. A layout or style that is not available ha
 | AccentProcess | Accent Process | Process | P1 | yes | ![AccentProcess](thumbnails/layout-AccentProcess.png) |
 | AccentedPicture | Accented Picture | Picture | P2 | no |  |
 | AlternatingFlow | Alternating Flow | Process | P2 | no |  |
-| AlternatingHexagons | Alternating Hexagons | List | P2 | no |  |
-| AlternatingPictureBlocks | Alternating Picture Blocks | Picture | P2 | no |  |
-| AlternatingPictureCircles | Alternating Picture Circles | Picture | P2 | no |  |
-| ArrowRibbon | Arrow Ribbon | Relationship | P2 | no |  |
+| AlternatingHexagons | Alternating Hexagons | List | P2 | yes | ![AlternatingHexagons](thumbnails/layout-AlternatingHexagons.png) |
+| AlternatingPictureBlocks | Alternating Picture Blocks | Picture | P2 | yes | ![AlternatingPictureBlocks](thumbnails/layout-AlternatingPictureBlocks.png) |
+| AlternatingPictureCircles | Alternating Picture Circles | Picture | P2 | yes | ![AlternatingPictureCircles](thumbnails/layout-AlternatingPictureCircles.png) |
+| ArrowRibbon | Arrow Ribbon | Relationship | P2 | yes | ![ArrowRibbon](thumbnails/layout-ArrowRibbon.png) |
 | AscendingPictureAccentProcess | Ascending Picture Accent Process | Process | P2 | no |  |
-| Balance | Balance | Relationship | P2 | no |  |
+| Balance | Balance | Relationship | P2 | yes | ![Balance](thumbnails/layout-Balance.png) |
 | BasicBendingProcess | Basic Bending Process | Process | P1 | yes | ![BasicBendingProcess](thumbnails/layout-BasicBendingProcess.png) |
 | BasicBlockList | Basic Block List | List | P0 | yes | ![BasicBlockList](thumbnails/layout-BasicBlockList.png) |
 | BasicChevronProcess | Basic Chevron Process | Process | P0 | yes | ![BasicChevronProcess](thumbnails/layout-BasicChevronProcess.png) |
 | BasicCycle | Basic Cycle | Cycle | P0 | yes | ![BasicCycle](thumbnails/layout-BasicCycle.png) |
 | BasicMatrix | Basic Matrix | Matrix | P0 | yes | ![BasicMatrix](thumbnails/layout-BasicMatrix.png) |
-| BasicPie | Basic Pie | Relationship | P2 | no |  |
+| BasicPie | Basic Pie | Relationship | P2 | yes | ![BasicPie](thumbnails/layout-BasicPie.png) |
 | BasicProcess | Basic Process | Process | P0 | yes | ![BasicProcess](thumbnails/layout-BasicProcess.png) |
 | BasicPyramid | Basic Pyramid | Pyramid | P0 | yes | ![BasicPyramid](thumbnails/layout-BasicPyramid.png) |
 | BasicRadial | Basic Radial | Relationship | P1 | yes | ![BasicRadial](thumbnails/layout-BasicRadial.png) |
 | BasicTarget | Basic Target | Relationship | P1 | yes | ![BasicTarget](thumbnails/layout-BasicTarget.png) |
 | BasicTimeline | Basic Timeline | Process | P1 | yes | ![BasicTimeline](thumbnails/layout-BasicTimeline.png) |
 | BasicVenn | Basic Venn | Relationship | P0 | yes | ![BasicVenn](thumbnails/layout-BasicVenn.png) |
-| BendingPictureAccentList | Bending Picture Accent List | List | P2 | no |  |
-| BendingPictureBlocks | Bending Picture Blocks | Picture | P2 | no |  |
-| BendingPictureCaption | Bending Picture Caption | Picture | P2 | no |  |
-| BendingPictureCaptionList | Bending Picture Caption List | Picture | P2 | no |  |
-| BendingPictureSemiTransparentText | Bending Picture Semi-Transparent Text | Picture | P2 | no |  |
-| BlockCycle | Block Cycle | Cycle | P2 | no |  |
+| BendingPictureAccentList | Bending Picture Accent List | List | P2 | yes | ![BendingPictureAccentList](thumbnails/layout-BendingPictureAccentList.png) |
+| BendingPictureBlocks | Bending Picture Blocks | Picture | P2 | yes | ![BendingPictureBlocks](thumbnails/layout-BendingPictureBlocks.png) |
+| BendingPictureCaption | Bending Picture Caption | Picture | P2 | yes | ![BendingPictureCaption](thumbnails/layout-BendingPictureCaption.png) |
+| BendingPictureCaptionList | Bending Picture Caption List | Picture | P2 | yes | ![BendingPictureCaptionList](thumbnails/layout-BendingPictureCaptionList.png) |
+| BendingPictureSemiTransparentText | Bending Picture Semi-Transparent Text | Picture | P2 | yes | ![BendingPictureSemiTransparentText](thumbnails/layout-BendingPictureSemiTransparentText.png) |
+| BlockCycle | Block Cycle | Cycle | P2 | yes | ![BlockCycle](thumbnails/layout-BlockCycle.png) |
 | BubblePictureList | Bubble Picture List | Picture | P2 | no |  |
 | CaptionedPictures | Captioned Pictures | Picture | P1 | yes | ![CaptionedPictures](thumbnails/layout-CaptionedPictures.png) |
-| ChevronList | Chevron List | Process | P2 | no |  |
-| CircleAccentTimeline | Circle Accent Timeline | Process | P2 | no |  |
-| CircleArrowProcess | Circle Arrow Process | Process | P2 | no |  |
-| CirclePictureHierarchy | Circle Picture Hierarchy | Hierarchy | P2 | no |  |
-| CircleRelationship | Circle Relationship | Relationship | P2 | no |  |
+| ChevronList | Chevron List | Process | P2 | yes | ![ChevronList](thumbnails/layout-ChevronList.png) |
+| CircleAccentTimeline | Circle Accent Timeline | Process | P2 | yes | ![CircleAccentTimeline](thumbnails/layout-CircleAccentTimeline.png) |
+| CircleArrowProcess | Circle Arrow Process | Process | P2 | yes | ![CircleArrowProcess](thumbnails/layout-CircleArrowProcess.png) |
+| CirclePictureHierarchy | Circle Picture Hierarchy | Hierarchy | P2 | yes | ![CirclePictureHierarchy](thumbnails/layout-CirclePictureHierarchy.png) |
+| CircleRelationship | Circle Relationship | Relationship | P2 | yes | ![CircleRelationship](thumbnails/layout-CircleRelationship.png) |
 | CircularBendingProcess | Circular Bending Process | Process | P2 | no |  |
 | CircularPictureCallout | Circular Picture Callout | Picture | P2 | no |  |
-| ClosedChevronProcess | Closed Chevron Process | Process | P2 | no |  |
+| ClosedChevronProcess | Closed Chevron Process | Process | P2 | yes | ![ClosedChevronProcess](thumbnails/layout-ClosedChevronProcess.png) |
 | ContinuousArrowProcess | Continuous Arrow Process | Process | P2 | no |  |
 | ContinuousBlockProcess | Continuous Block Process | Process | P1 | yes | ![ContinuousBlockProcess](thumbnails/layout-ContinuousBlockProcess.png) |
-| ContinuousCycle | Continuous Cycle | Cycle | P2 | no |  |
-| ContinuousPictureList | Continuous Picture List | List | P2 | no |  |
-| ConvergingArrows | Converging Arrows | Relationship | P2 | no |  |
-| ConvergingRadial | Converging Radial | Relationship | P2 | no |  |
-| CounterbalanceArrows | Counterbalance Arrows | Relationship | P2 | no |  |
-| CycleMatrix | Cycle Matrix | Relationship | P2 | no |  |
-| DescendingBlockList | Descending Block List | List | P2 | no |  |
+| ContinuousCycle | Continuous Cycle | Cycle | P2 | yes | ![ContinuousCycle](thumbnails/layout-ContinuousCycle.png) |
+| ContinuousPictureList | Continuous Picture List | List | P2 | yes | ![ContinuousPictureList](thumbnails/layout-ContinuousPictureList.png) |
+| ConvergingArrows | Converging Arrows | Relationship | P2 | yes | ![ConvergingArrows](thumbnails/layout-ConvergingArrows.png) |
+| ConvergingRadial | Converging Radial | Relationship | P2 | yes | ![ConvergingRadial](thumbnails/layout-ConvergingRadial.png) |
+| CounterbalanceArrows | Counterbalance Arrows | Relationship | P2 | yes | ![CounterbalanceArrows](thumbnails/layout-CounterbalanceArrows.png) |
+| CycleMatrix | Cycle Matrix | Relationship | P2 | yes | ![CycleMatrix](thumbnails/layout-CycleMatrix.png) |
+| DescendingBlockList | Descending Block List | List | P2 | yes | ![DescendingBlockList](thumbnails/layout-DescendingBlockList.png) |
 | DescendingProcess | Descending Process | Process | P2 | no |  |
-| DetailedProcess | Detailed Process | Process | P2 | no |  |
-| DivergingArrows | Diverging Arrows | Relationship | P2 | no |  |
+| DetailedProcess | Detailed Process | Process | P2 | yes | ![DetailedProcess](thumbnails/layout-DetailedProcess.png) |
+| DivergingArrows | Diverging Arrows | Relationship | P2 | yes | ![DivergingArrows](thumbnails/layout-DivergingArrows.png) |
 | DivergingRadial | Diverging Radial | Relationship | P2 | no |  |
-| Equation | Equation | Relationship | P2 | no |  |
-| FramedTextPicture | Framed Text Picture | Picture | P2 | no |  |
-| Funnel | Funnel | Relationship | P2 | no |  |
-| Gear | Gear | Relationship | P2 | no |  |
-| GridMatrix | Grid Matrix | Matrix | P2 | no |  |
-| GroupedList | Grouped List | List | P2 | no |  |
-| HalfCircleOrganizationChart | Half Circle Organization Chart | Hierarchy | P2 | no |  |
+| Equation | Equation | Relationship | P2 | yes | ![Equation](thumbnails/layout-Equation.png) |
+| FramedTextPicture | Framed Text Picture | Picture | P2 | yes | ![FramedTextPicture](thumbnails/layout-FramedTextPicture.png) |
+| Funnel | Funnel | Relationship | P2 | yes | ![Funnel](thumbnails/layout-Funnel.png) |
+| Gear | Gear | Relationship | P2 | yes | ![Gear](thumbnails/layout-Gear.png) |
+| GridMatrix | Grid Matrix | Matrix | P2 | yes | ![GridMatrix](thumbnails/layout-GridMatrix.png) |
+| GroupedList | Grouped List | List | P2 | yes | ![GroupedList](thumbnails/layout-GroupedList.png) |
+| HalfCircleOrganizationChart | Half Circle Organization Chart | Hierarchy | P2 | yes | ![HalfCircleOrganizationChart](thumbnails/layout-HalfCircleOrganizationChart.png) |
 | HexagonCluster | Hexagon Cluster | Picture | P2 | no |  |
 | Hierarchy | Hierarchy | Hierarchy | P0 | yes | ![Hierarchy](thumbnails/layout-Hierarchy.png) |
 | HierarchyList | Hierarchy List | Hierarchy | P1 | yes | ![HierarchyList](thumbnails/layout-HierarchyList.png) |
 | HorizontalBulletList | Horizontal Bullet List | List | P1 | yes | ![HorizontalBulletList](thumbnails/layout-HorizontalBulletList.png) |
 | HorizontalHierarchy | Horizontal Hierarchy | Hierarchy | P1 | yes | ![HorizontalHierarchy](thumbnails/layout-HorizontalHierarchy.png) |
 | HorizontalLabeledHierarchy | Horizontal Labeled Hierarchy | Hierarchy | P2 | no |  |
-| HorizontalMultiLevelHierarchy | Horizontal Multi-Level Hierarchy | Hierarchy | P2 | no |  |
-| HorizontalOrganizationChart | Horizontal Organization Chart | Hierarchy | P2 | no |  |
-| HorizontalPictureList | Horizontal Picture List | List | P2 | no |  |
-| IncreasingArrowsProcess | Increasing Arrows Process | Process | P2 | no |  |
-| IncreasingCircleProcess | Increasing Circle Process | List | P2 | no |  |
+| HorizontalMultiLevelHierarchy | Horizontal Multi-Level Hierarchy | Hierarchy | P2 | yes | ![HorizontalMultiLevelHierarchy](thumbnails/layout-HorizontalMultiLevelHierarchy.png) |
+| HorizontalOrganizationChart | Horizontal Organization Chart | Hierarchy | P2 | yes | ![HorizontalOrganizationChart](thumbnails/layout-HorizontalOrganizationChart.png) |
+| HorizontalPictureList | Horizontal Picture List | List | P2 | yes | ![HorizontalPictureList](thumbnails/layout-HorizontalPictureList.png) |
+| IncreasingArrowsProcess | Increasing Arrows Process | Process | P2 | yes | ![IncreasingArrowsProcess](thumbnails/layout-IncreasingArrowsProcess.png) |
+| IncreasingCircleProcess | Increasing Circle Process | List | P2 | yes | ![IncreasingCircleProcess](thumbnails/layout-IncreasingCircleProcess.png) |
 | InvertedPyramid | Inverted Pyramid | Pyramid | P1 | yes | ![InvertedPyramid](thumbnails/layout-InvertedPyramid.png) |
 | LabeledHierarchy | Labeled Hierarchy | Hierarchy | P2 | no |  |
 | LinearVenn | Linear Venn | Relationship | P1 | yes | ![LinearVenn](thumbnails/layout-LinearVenn.png) |
 | LinedList | Lined List | Hierarchy | P1 | yes | ![LinedList](thumbnails/layout-LinedList.png) |
-| MultidirectionalCycle | Multidirectional Cycle | Cycle | P2 | no |  |
+| MultidirectionalCycle | Multidirectional Cycle | Cycle | P2 | yes | ![MultidirectionalCycle](thumbnails/layout-MultidirectionalCycle.png) |
 | NameAndTitleOrganizationChart | Name and Title Organization Chart | Hierarchy | P1 | yes | ![NameAndTitleOrganizationChart](thumbnails/layout-NameAndTitleOrganizationChart.png) |
 | NestedTarget | Nested Target | Relationship | P2 | no |  |
-| NondirectionalCycle | Nondirectional Cycle | Cycle | P2 | no |  |
-| OpposingArrows | Opposing Arrows | Relationship | P2 | no |  |
-| OpposingIdeas | Opposing Ideas | Relationship | P2 | no |  |
+| NondirectionalCycle | Nondirectional Cycle | Cycle | P2 | yes | ![NondirectionalCycle](thumbnails/layout-NondirectionalCycle.png) |
+| OpposingArrows | Opposing Arrows | Relationship | P2 | yes | ![OpposingArrows](thumbnails/layout-OpposingArrows.png) |
+| OpposingIdeas | Opposing Ideas | Relationship | P2 | yes | ![OpposingIdeas](thumbnails/layout-OpposingIdeas.png) |
 | OrganizationChart | Organization Chart | Hierarchy | P0 | yes | ![OrganizationChart](thumbnails/layout-OrganizationChart.png) |
-| PhasedProcess | Phased Process | Process | P2 | no |  |
+| PhasedProcess | Phased Process | Process | P2 | yes | ![PhasedProcess](thumbnails/layout-PhasedProcess.png) |
 | PictureAccentBlocks | Picture Accent Blocks | Picture | P2 | no |  |
-| PictureAccentList | Picture Accent List | List | P2 | no |  |
-| PictureAccentProcess | Picture Accent Process | Process | P2 | no |  |
+| PictureAccentList | Picture Accent List | List | P2 | yes | ![PictureAccentList](thumbnails/layout-PictureAccentList.png) |
+| PictureAccentProcess | Picture Accent Process | Process | P2 | yes | ![PictureAccentProcess](thumbnails/layout-PictureAccentProcess.png) |
 | PictureCaptionList | Picture Caption List | List | P1 | yes | ![PictureCaptionList](thumbnails/layout-PictureCaptionList.png) |
-| PictureGrid | Picture Grid | Picture | P2 | no |  |
-| PictureLineup | Picture Lineup | Picture | P2 | no |  |
+| PictureGrid | Picture Grid | Picture | P2 | yes | ![PictureGrid](thumbnails/layout-PictureGrid.png) |
+| PictureLineup | Picture Lineup | Picture | P2 | yes | ![PictureLineup](thumbnails/layout-PictureLineup.png) |
 | PictureOrganizationChart | Picture Organization Chart | Hierarchy | P2 | no |  |
 | PictureStrips | Picture Strips | List | P2 | no |  |
-| PieProcess | Pie Process | List | P2 | no |  |
-| PlusAndMinus | Plus and Minus | Relationship | P2 | no |  |
-| ProcessArrows | Process Arrows | Process | P2 | no |  |
-| ProcessList | Process List | Process | P2 | no |  |
-| PyramidList | Pyramid List | Pyramid | P2 | no |  |
+| PieProcess | Pie Process | List | P2 | yes | ![PieProcess](thumbnails/layout-PieProcess.png) |
+| PlusAndMinus | Plus and Minus | Relationship | P2 | yes | ![PlusAndMinus](thumbnails/layout-PlusAndMinus.png) |
+| ProcessArrows | Process Arrows | Process | P2 | yes | ![ProcessArrows](thumbnails/layout-ProcessArrows.png) |
+| ProcessList | Process List | Process | P2 | yes | ![ProcessList](thumbnails/layout-ProcessList.png) |
+| PyramidList | Pyramid List | Pyramid | P2 | yes | ![PyramidList](thumbnails/layout-PyramidList.png) |
 | RadialCluster | Radial Cluster | Relationship | P2 | no |  |
-| RadialCycle | Radial Cycle | Cycle | P2 | no |  |
+| RadialCycle | Radial Cycle | Cycle | P2 | yes | ![RadialCycle](thumbnails/layout-RadialCycle.png) |
 | RadialList | Radial List | Relationship | P2 | no |  |
-| RadialVenn | Radial Venn | Relationship | P2 | no |  |
-| RandomToResultProcess | Random to Result Process | Process | P2 | no |  |
-| RepeatingBendingProcess | Repeating Bending Process | Process | P2 | no |  |
-| ReverseList | Reverse List | Relationship | P2 | no |  |
-| SegmentedCycle | Segmented Cycle | Cycle | P2 | no |  |
-| SegmentedProcess | Segmented Process | Process | P2 | no |  |
-| SegmentedPyramid | Segmented Pyramid | Pyramid | P2 | no |  |
+| RadialVenn | Radial Venn | Relationship | P2 | yes | ![RadialVenn](thumbnails/layout-RadialVenn.png) |
+| RandomToResultProcess | Random to Result Process | Process | P2 | yes | ![RandomToResultProcess](thumbnails/layout-RandomToResultProcess.png) |
+| RepeatingBendingProcess | Repeating Bending Process | Process | P2 | yes | ![RepeatingBendingProcess](thumbnails/layout-RepeatingBendingProcess.png) |
+| ReverseList | Reverse List | Relationship | P2 | yes | ![ReverseList](thumbnails/layout-ReverseList.png) |
+| SegmentedCycle | Segmented Cycle | Cycle | P2 | yes | ![SegmentedCycle](thumbnails/layout-SegmentedCycle.png) |
+| SegmentedProcess | Segmented Process | Process | P2 | yes | ![SegmentedProcess](thumbnails/layout-SegmentedProcess.png) |
+| SegmentedPyramid | Segmented Pyramid | Pyramid | P2 | yes | ![SegmentedPyramid](thumbnails/layout-SegmentedPyramid.png) |
 | SnapshotPictureList | Snapshot Picture List | Picture | P2 | no |  |
 | SpiralPicture | Spiral Picture | Picture | P2 | no |  |
-| SquareAccentList | Square Accent List | List | P2 | no |  |
+| SquareAccentList | Square Accent List | List | P2 | yes | ![SquareAccentList](thumbnails/layout-SquareAccentList.png) |
 | StackedList | Stacked List | List | P1 | yes | ![StackedList](thumbnails/layout-StackedList.png) |
-| StackedVenn | Stacked Venn | Relationship | P2 | no |  |
-| StaggeredProcess | Staggered Process | Process | P2 | no |  |
-| StepDownProcess | Step Down Process | Process | P2 | no |  |
+| StackedVenn | Stacked Venn | Relationship | P2 | yes | ![StackedVenn](thumbnails/layout-StackedVenn.png) |
+| StaggeredProcess | Staggered Process | Process | P2 | yes | ![StaggeredProcess](thumbnails/layout-StaggeredProcess.png) |
+| StepDownProcess | Step Down Process | Process | P2 | yes | ![StepDownProcess](thumbnails/layout-StepDownProcess.png) |
 | StepUpProcess | Step Up Process | Process | P1 | yes | ![StepUpProcess](thumbnails/layout-StepUpProcess.png) |
-| SubStepProcess | Sub-Step Process | Process | P2 | no |  |
+| SubStepProcess | Sub-Step Process | Process | P2 | yes | ![SubStepProcess](thumbnails/layout-SubStepProcess.png) |
 | TableHierarchy | Table Hierarchy | Hierarchy | P2 | no |  |
 | TableList | Table List | List | P1 | yes | ![TableList](thumbnails/layout-TableList.png) |
-| TargetList | Target List | Relationship | P2 | no |  |
+| TargetList | Target List | Relationship | P2 | yes | ![TargetList](thumbnails/layout-TargetList.png) |
 | TextCycle | Text Cycle | Cycle | P1 | yes | ![TextCycle](thumbnails/layout-TextCycle.png) |
 | TitlePictureLineup | Title Picture Lineup | Picture | P2 | no |  |
 | TitledMatrix | Titled Matrix | Matrix | P1 | yes | ![TitledMatrix](thumbnails/layout-TitledMatrix.png) |
 | TitledPictureAccentList | Titled Picture Accent List | Picture | P2 | no |  |
 | TitledPictureBlocks | Titled Picture Blocks | Picture | P2 | no |  |
-| TrapezoidList | Trapezoid List | List | P2 | no |  |
-| UpwardArrow | Upward Arrow | Process | P2 | no |  |
-| VerticalAccentList | Vertical Accent List | List | P2 | no |  |
-| VerticalArrowList | Vertical Arrow List | Process | P2 | no |  |
-| VerticalBendingProcess | Vertical Bending Process | Process | P2 | no |  |
-| VerticalBlockList | Vertical Block List | List | P2 | no |  |
+| TrapezoidList | Trapezoid List | List | P2 | yes | ![TrapezoidList](thumbnails/layout-TrapezoidList.png) |
+| UpwardArrow | Upward Arrow | Process | P2 | yes | ![UpwardArrow](thumbnails/layout-UpwardArrow.png) |
+| VerticalAccentList | Vertical Accent List | List | P2 | yes | ![VerticalAccentList](thumbnails/layout-VerticalAccentList.png) |
+| VerticalArrowList | Vertical Arrow List | Process | P2 | yes | ![VerticalArrowList](thumbnails/layout-VerticalArrowList.png) |
+| VerticalBendingProcess | Vertical Bending Process | Process | P2 | yes | ![VerticalBendingProcess](thumbnails/layout-VerticalBendingProcess.png) |
+| VerticalBlockList | Vertical Block List | List | P2 | yes | ![VerticalBlockList](thumbnails/layout-VerticalBlockList.png) |
 | VerticalBoxList | Vertical Box List | List | P1 | yes | ![VerticalBoxList](thumbnails/layout-VerticalBoxList.png) |
 | VerticalBulletList | Vertical Bullet List | List | P0 | yes | ![VerticalBulletList](thumbnails/layout-VerticalBulletList.png) |
-| VerticalChevronList | Vertical Chevron List | Process | P2 | no |  |
-| VerticalCircleList | Vertical Circle List | List | P2 | no |  |
-| VerticalCurvedList | Vertical Curved List | List | P2 | no |  |
-| VerticalEquation | Vertical Equation | Relationship | P2 | no |  |
+| VerticalChevronList | Vertical Chevron List | Process | P2 | yes | ![VerticalChevronList](thumbnails/layout-VerticalChevronList.png) |
+| VerticalCircleList | Vertical Circle List | List | P2 | yes | ![VerticalCircleList](thumbnails/layout-VerticalCircleList.png) |
+| VerticalCurvedList | Vertical Curved List | List | P2 | yes | ![VerticalCurvedList](thumbnails/layout-VerticalCurvedList.png) |
+| VerticalEquation | Vertical Equation | Relationship | P2 | yes | ![VerticalEquation](thumbnails/layout-VerticalEquation.png) |
 | VerticalPictureAccentList | Vertical Picture Accent List | List | P2 | no |  |
 | VerticalPictureList | Vertical Picture List | List | P2 | no |  |
 | VerticalProcess | Vertical Process | Process | P1 | yes | ![VerticalProcess](thumbnails/layout-VerticalProcess.png) |

@@ -13,6 +13,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Deck;
@@ -34,7 +35,7 @@ public enum HeaderFooterPages
     All,
 }
 
-internal sealed class HeaderFooterPagesConverter() : JsonStringEnumConverter<HeaderFooterPages>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class HeaderFooterPagesConverter() : EnumNameConverter<HeaderFooterPages>(JsonNamingPolicy.CamelCase);
 
 /// <summary>Visibility and text of a footer or header.</summary>
 public sealed record HeaderFooterTextJson
@@ -115,7 +116,7 @@ public enum ShowMode
     Kiosk,
 }
 
-internal sealed class ShowModeConverter() : JsonStringEnumConverter<ShowMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ShowModeConverter() : EnumNameConverter<ShowMode>(JsonNamingPolicy.CamelCase);
 
 /// <summary>The slides of a show: all, those from one number to another, or a custom show.</summary>
 [JsonConverter(typeof(ShowRangeJsonConverter))]
@@ -307,7 +308,7 @@ public sealed record GuideJson
     public required LengthJson Position { get; init; }
 }
 
-internal sealed class GuideOrientationConverter() : JsonStringEnumConverter<DrawingGuideOrientation>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class GuideOrientationConverter() : EnumNameConverter<DrawingGuideOrientation>(JsonNamingPolicy.CamelCase);
 
 /// <summary>The page whose guides change.</summary>
 [JsonConverter(typeof(GuideViewConverter))]
@@ -320,7 +321,7 @@ public enum GuideView
     Notes,
 }
 
-internal sealed class GuideViewConverter() : JsonStringEnumConverter<GuideView>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class GuideViewConverter() : EnumNameConverter<GuideView>(JsonNamingPolicy.CamelCase);
 
 /// <summary>Changes to the guides of a view.</summary>
 public sealed record GuidesJson
@@ -362,7 +363,7 @@ public sealed record SetViewPropertiesOperation() : DeckOperation("setViewProper
     public GuidesJson? Guides { get; init; }
 }
 
-internal sealed class ViewTypeConverter() : JsonStringEnumConverter<EditorView>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ViewTypeConverter() : EnumNameConverter<EditorView>(JsonNamingPolicy.CamelCase);
 
 /// <summary>Sets and removes programmable tags (<c>setTags</c>, FR-DOM-402).</summary>
 public sealed record SetTagsOperation() : DeckOperation("setTags")

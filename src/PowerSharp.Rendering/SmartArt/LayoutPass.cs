@@ -91,6 +91,7 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
         }
         finally
         {
+            item.Arranged = (item.GivenWidth, item.GivenHeight);
             solver.Give(item, width, height);
         }
     }
@@ -112,18 +113,34 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
     {
         // Members of a group with equal sizes get the size of the first when the container has to scale.
         bool isScaled = scaleX != 1 || scaleY != 1;
-        (double width, double height) = GetSize(isScaled ? solver.GetLeader(child, ConstraintType.Width) : child, slot, scaleX, scaleY, cuts);
+        LayoutItem container = child.Parent!;
+        (double width, double height) = GetSize(isScaled ? solver.GetLeader(child, ConstraintType.Width) : child, container, slot, scaleX, scaleY, cuts);
         if (isScaled && solver.GetLeader(child, ConstraintType.Height) is var leader && leader != solver.GetLeader(child, ConstraintType.Width))
         {
-            height = GetSize(leader, slot, scaleX, scaleY, cuts).Height;
+            height = GetSize(leader, container, slot, scaleX, scaleY, cuts).Height;
         }
 
+        (child.ScaleX, child.ScaleY) = (container.ScaleX * scaleX, container.ScaleY * scaleY);
         return CustomPlacementApplier.Resize(child, width, height, scaleX, scaleY);
     }
 
-    private (double Width, double Height) GetSize(LayoutItem child, LayoutSlot slot, double scaleX, double scaleY, bool cuts)
+    /// <summary>
+    /// Gets the scale of a length that an item above the container declares: the constraint knows the size before the containers between them shrank, and what is in
+    /// a container shrinks with it. A length that the container itself declares follows its smaller size already, and one from a font size follows the smaller text.
+    /// </summary>
+    internal double GetInheritedScale(LayoutItem child, LayoutItem container, ConstraintType type, bool isWidth)
     {
-        double full = cuts ? Cut(solver.Get(child, ConstraintType.Width), slot.Width) : solver.Get(child, ConstraintType.Width);
+        return (isWidth ? container.ScaleX : container.ScaleY) is var scale && scale != 1
+            && solver.Store.FindAssignment(child, type) is { Declarer: var declarer, Constraint.ReferenceType: var reference }
+            && !ConstraintSolver.IsFontSize(reference) && declarer != container && declarer.Depth < container.Depth
+            && (isWidth ? declarer.ScaleX : declarer.ScaleY) is > 0 and var known ? scale / known : 1;
+    }
+
+    private (double Width, double Height) GetSize(LayoutItem child, LayoutItem container, LayoutSlot slot, double scaleX, double scaleY, bool cuts)
+    {
+        double full = solver.Get(child, ConstraintType.Width) * GetInheritedScale(child, container, ConstraintType.Width, isWidth: true);
+        full = cuts ? Cut(full, slot.Width) : full;
+        scaleY *= GetInheritedScale(child, container, ConstraintType.Height, isWidth: false);
         double width = full * scaleX;
         double height = HeightFor(child, full);
         if (scaleX != 1 || scaleY != 1)
@@ -196,6 +213,11 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
 
     private LayoutBlock ArrangeContainer(LayoutItem item, LayoutSlot slot)
     {
+        foreach (LayoutItem child in item.Children)
+        {
+            (child.ScaleX, child.ScaleY) = (item.ScaleX, item.ScaleY);
+        }
+
         switch (item.Algorithm)
         {
             case AlgorithmType.Linear:

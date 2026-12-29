@@ -35,28 +35,38 @@ The layouts of 2026-12-28 were measured with PowerPoint for macOS 16.118.1 (bund
 
 | Largest difference | Layouts |
 |---|---|
-| 0 to 4 | Picture Caption List, Table List, Hierarchy List, Hierarchy, Horizontal Hierarchy, Stacked List, Vertical Box List, Basic Matrix, Titled Matrix, Basic Cycle, Text Cycle, Linear Venn, Basic Venn, Basic Target, Basic Bending Process, Basic Timeline, Basic Pyramid, Inverted Pyramid |
-| up to 5,000 | Lined List 2,183; Step Up Process 4,610 |
-| up to 33,000 | Basic Radial 22,093; Name and Title Organization Chart 24,593; Vertical Process 31,750; Horizontal Bullet List 32,460 |
-| more | Captioned Pictures 79,971 (12 nodes); Continuous Block Process 80,851 (long texts); Accent Process 149,651 (3 nodes in a wide frame, tolerance there 164,592) |
+| 0 to 4 | Picture Caption List, Table List, Hierarchy List, Hierarchy, Horizontal Hierarchy, Stacked List, Vertical Box List, Basic Matrix, Titled Matrix, Basic Cycle, Text Cycle, Linear Venn, Basic Venn, Basic Target, Basic Bending Process, Basic Timeline, Basic Pyramid, Inverted Pyramid, Bending Picture Caption, Bending Picture Caption List, Continuous Picture List, Horizontal Picture List, Picture Lineup, Increasing Circle Process, Pie Process, Segmented Process, Upward Arrow, Arrow Ribbon, Equation, Vertical Equation, Block Cycle, Nondirectional Cycle, Continuous Cycle, Cycle Matrix, Gear, Chevron List, Grouped List, Reverse List, Target List, Trapezoid List, Vertical Arrow List, Vertical Block List, Closed Chevron Process, Circle Accent Timeline 23,577 (reversed, else 926) |
+| up to 6,000 | Multidirectional Cycle 19; Segmented Cycle 124; Vertical Accent List 461; Increasing Arrows Process 1,602; Radial Cycle 1,743; Lined List 2,183; Alternating Picture Circles 2,520; Vertical Curved List 2,949; Picture Accent Process 2,976; Phased Process 3,163; Process List 3,969; Step Up Process 4,610; Square Accent List 4,954; Bending Picture Semi-Transparent Text 5,098; Process Arrows 5,532; Detailed Process 5,954 |
+| up to 33,000 | Bending Picture Accent List 6,658; Staggered Process 6,782; Picture Grid 9,649; Random to Result Process about 10,000; Descending Block List 10,547; Framed Text Picture 10,893; Circle Arrow Process 13,752; Vertical Bending Process 15,564; Repeating Bending Process 20,826; Basic Radial 22,093; Name and Title Organization Chart 24,593; Bending Picture Blocks 25,773; Alternating Picture Blocks 27,727; Vertical Circle List 29,974 (long texts); Vertical Process 31,750; Step Down Process 31,818; Horizontal Bullet List 32,460 |
+| more | Sub-Step Process 45,699; Picture Accent List 49,690; Vertical Chevron List 70,845 (3 nodes in a tall frame); Captioned Pictures 79,971 (12 nodes); Continuous Block Process 80,851 (long texts); Accent Process 149,651 (3 nodes in a wide frame, tolerance there 164,592) |
 
-  Font sizes are equal, except by 1 point in Basic Radial and in Name and Title Organization Chart with long texts, and in the arrows of Accent Process.
+  Font sizes are equal, except by 1 point in Basic Radial, in Converging Radial with 3 nodes, in Pyramid List in a tall frame and in Name and Title Organization Chart with long texts, in the arrows of Accent Process, in Vertical Chevron List with 7 nodes in a tall frame, in the notes of Vertical Circle List in a wide frame, and in reversed Circle Accent Timeline with 7 nodes. The empty equal sign of Equation and the empty arrow of Vertical Equation have another font size, which nothing shows. The insets of Upward Arrow differ by a few EMU, and rotations in Sub-Step Process by about 0.0002 degrees; the angles of the arrows in Segmented Cycle and Gear differ by up to 0.01 degrees.
 
 - The table is about shapes and font sizes. The tests of the engine also compare the room that the margins leave the text; that found the margins of reversed Basic Target, which are mirrored too.
+- `--check` compares neither fills nor text colors. Compare those in the two saved decks too, in the drawing parts or in pictures. It found a hidden text shape that our definition drew with a fill (Target List, Descending Block List, Detailed Process: the notes, `noFill` in the drawing) and white text in place of black (Reverse List).
+- PowerPoint shows texts of a reversed Basic Pie and of a reversed Segmented Pyramid twice: in the shape and in its mirror image. Our definitions show every text once, at the mirrored place. The oracle files of these two therefore have no reversed case, and nothing compares that direction with PowerPoint.
+- PowerPoint for macOS 16.118.1 does not know the identifier of Picture Organization Chart that the catalog has and lays it out as Basic Block List. That layout needs a measurement with PowerPoint for Windows.
 - Pictures move nothing: Picture Caption List and Captioned Pictures with 1, 3 and 7 nodes, in a wide frame and with bullets had the same shapes, to the EMU, with a picture in every placeholder (34 pictures) as without. So one oracle file serves both cases, and `PictureLayoutTests` lays the cases out both ways.
+- `--check` compares neither fills nor the color of texts, and a drawing does not say the latter. The pictures of step 6 found both: a text shape that needs `hideGeom` (Arrow Ribbon), and a text shape with `hideGeom` that had no style label, so its text was white in place of black (Process Arrows, Phased Process). Give it the label of the shape that it belongs to.
 - Files that PowerPoint saves hold the name of the account. They stay outside of Git.
 
 ### What PowerPoint is strict about
 
 PowerPoint does not report an invalid definition. It lays the diagram out as Basic Block List, which looks like a wrong definition. Look for these first:
 
-- Two layout nodes, loops, `choose` or `if` elements with one name, even in different branches of a `choose`, or a loop with the name of a layout node.
+- Two layout nodes, loops, `choose` or `if` elements with one name, even in different branches of a `choose` (a node whose parameters depend on the direction needs two names), or a loop with the name of a layout node.
 - A layout node without an `alg`.
 - An `if` whose `val` the schema type `ST_FunctionValue` does not allow.
 - A constraint that refers to a value of another node which no earlier constraint of the same list sets.
 - A `schemeClr` with a value that is no scheme color.
+- A `choose` around the algorithm of the root with `cycle` in one branch and `composite` in another (macOS 16.118.1, Radial Cycle).
 - A constraint of a layout node for its own `w` that refers to its own `w`.
+- `sp` that refers to a node with `refFor="des"`, and a size constraint for `ptType="node"` in the `snake` layouts that were tried (macOS 16.118.1).
+- A `lin` container that sets the `h` of a child from the `primFontSz` of another child. The same constraint for `des` at the root is accepted (macOS 16.118.1, Vertical Circle List).
+- `vertAlign` on `hierChild` is accepted by PowerPoint, but it is no parameter of that algorithm, and `Validate()` reports it. A `lin` with `vertAlign` around the hierarchy does the same (Square Accent List).
 - `pyraLvlNode`, `pyraAcctBkgdNode` or `pyraAcctTxNode` in a `pyra` algorithm: every definition of ours with one of them was refused, about 35 variants on macOS. The other parameters of `pyra` are accepted. What PowerPoint misses is not known. The definitions of Basic Pyramid and Inverted Pyramid do without them: the notes of a level stand in a rectangle behind the pyramid, where PowerPoint's own layouts have a background with one slanted side, and the oracle has only cases without notes.
+
+- A `w` that an ancestor sets for the child of a `composite`, together with a `w` in the list of that `composite`, when the `composite` has no width of its own.
 
 `AcceptedByPowerPointTests` finds the first three in every layout of the library. The other two show only in step 6.
 
@@ -107,4 +117,6 @@ Measured with PowerPoint 16.0 build 20625, unless the row says something else. [
 | When a definition part is missing, PowerPoint uses its own for the identifier in the data model. Identifiers are case-sensitive; an unknown one gives Basic Block List. | 146 identifiers |
 | A row (`lin`) that has to shrink in both directions needs `fallback` `2D`; without it only the length shrinks and the other side is cut. | macOS 16.118.1: Linear Venn, Stacked List |
 | A hidden text item goes into the visible shape before it that shows the same nodes. That shape gets the text and keeps its geometry. | macOS 16.118.1: Titled Matrix, Basic Venn, Accent Process |
+| `w` and `h` of a shape with `rot` 90 or 270 are those of the upright box that is seen. | macOS 16.118.1: Picture Accent List |
+| A `lin` centers the content of each child, not its box. An `sp` child without a shape and with the size of the box keeps the box in its place. | macOS 16.118.1: Horizontal Picture List, Alternating Picture Circles |
 | PowerPoint 16.0 build 20625 has no quick style `3d8` (Sunset Scene) and draws `simple1` for it. | Quick-style deck |

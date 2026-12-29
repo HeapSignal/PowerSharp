@@ -1,0 +1,2068 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout PieProcess. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/process/PieProcess.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2009/3/layout/PieProcess">
+  <dgm:title val="Pie Process"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="list" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="pieRow">
+    <dgm:varLst>
+      <dgm:chMax val="7"/>
+      <dgm:chPref val="7"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="pieDirection">
+      <dgm:if name="pieDirectionNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="lin">
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="pieDirectionReversed">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromR"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="pieFonts">
+      <dgm:if name="pieFontsNotes" axis="ch ch" ptType="node node" func="cnt" op="gte" val="1">
+        <dgm:constrLst>
+          <dgm:constr type="h" for="ch" forName="pieColumn" refType="h"/>
+          <dgm:constr type="h" for="ch" forName="pieColumnNotes" refType="h"/>
+          <dgm:constr type="w" for="ch" forName="pieColumn" refType="h" fact="0.25"/>
+          <dgm:constr type="w" for="ch" forName="pieColumnNotes" refType="h" fact="0.675"/>
+          <dgm:constr type="w" for="ch" forName="pieGap" refType="w" fact="0.0425"/>
+          <dgm:constr type="primFontSz" for="des" forName="pieBody" op="equ" val="36"/>
+          <dgm:constr type="primFontSz" for="des" forName="pieBody" refType="primFontSz" refFor="des" refForName="pieHeadNotes" op="lte"/>
+          <dgm:constr type="primFontSz" for="des" forName="pieHeadNotes" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="des" forName="pieHead" refType="primFontSz" refFor="des" refForName="pieHeadNotes" op="equ"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="pieFontsPlain">
+        <dgm:constrLst>
+          <dgm:constr type="h" for="ch" forName="pieColumn" refType="h"/>
+          <dgm:constr type="h" for="ch" forName="pieColumnNotes" refType="h"/>
+          <dgm:constr type="w" for="ch" forName="pieColumn" refType="h" fact="0.25"/>
+          <dgm:constr type="w" for="ch" forName="pieColumnNotes" refType="h" fact="0.675"/>
+          <dgm:constr type="w" for="ch" forName="pieGap" refType="w" fact="0.0425"/>
+          <dgm:constr type="primFontSz" for="des" forName="pieBody" op="equ" val="36"/>
+          <dgm:constr type="primFontSz" for="des" forName="pieBody" refType="primFontSz" refFor="des" refForName="pieHeadNotes" op="lte"/>
+          <dgm:constr type="primFontSz" for="des" forName="pieHead" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="des" forName="pieHeadNotes" refType="primFontSz" refFor="des" refForName="pieHead" op="equ"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachPie" axis="ch" ptType="node" cnt="7">
+      <dgm:choose name="pieKind">
+        <dgm:if name="pieWithNotes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+          <dgm:layoutNode name="pieColumnNotes">
+            <dgm:alg type="composite"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:choose name="pieSideNotes">
+              <dgm:if name="pieSideNotesNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="roomPNotes" refType="h" fact="0.0"/>
+                  <dgm:constr type="t" for="ch" forName="roomPNotes" refType="h" fact="0.0"/>
+                  <dgm:constr type="w" for="ch" forName="roomPNotes" refType="h" fact="0.675"/>
+                  <dgm:constr type="h" for="ch" forName="roomPNotes" refType="h" fact="1.0"/>
+                  <dgm:constr type="l" for="ch" forName="shellNotes" refType="h" fact="0.0"/>
+                  <dgm:constr type="t" for="ch" forName="shellNotes" refType="h" fact="0.0"/>
+                  <dgm:constr type="w" for="ch" forName="shellNotes" refType="h" fact="0.25"/>
+                  <dgm:constr type="h" for="ch" forName="shellNotes" refType="h" fact="0.25"/>
+                  <dgm:constr type="l" for="ch" forName="fillingNotes" refType="h" fact="0.025"/>
+                  <dgm:constr type="t" for="ch" forName="fillingNotes" refType="h" fact="0.025"/>
+                  <dgm:constr type="w" for="ch" forName="fillingNotes" refType="h" fact="0.2"/>
+                  <dgm:constr type="h" for="ch" forName="fillingNotes" refType="h" fact="0.2"/>
+                  <dgm:constr type="l" for="ch" forName="pieHeadNotes" refType="h" fact="0.0"/>
+                  <dgm:constr type="t" for="ch" forName="pieHeadNotes" refType="h" fact="0.275"/>
+                  <dgm:constr type="w" for="ch" forName="pieHeadNotes" refType="h" fact="0.15"/>
+                  <dgm:constr type="h" for="ch" forName="pieHeadNotes" refType="h" fact="0.725"/>
+                  <dgm:constr type="l" for="ch" forName="pieBody" refType="h" fact="0.175"/>
+                  <dgm:constr type="t" for="ch" forName="pieBody" refType="h" fact="0.0"/>
+                  <dgm:constr type="w" for="ch" forName="pieBody" refType="h" fact="0.5"/>
+                  <dgm:constr type="h" for="ch" forName="pieBody" refType="h" fact="1.0"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="pieSideNotesReversed">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="roomPNotes" refType="h" fact="0.0"/>
+                  <dgm:constr type="t" for="ch" forName="roomPNotes" refType="h" fact="0.0"/>
+                  <dgm:constr type="w" for="ch" forName="roomPNotes" refType="h" fact="0.675"/>
+                  <dgm:constr type="h" for="ch" forName="roomPNotes" refType="h" fact="1.0"/>
+                  <dgm:constr type="l" for="ch" forName="shellNotes" refType="h" fact="0.425"/>
+                  <dgm:constr type="t" for="ch" forName="shellNotes" refType="h" fact="0.0"/>
+                  <dgm:constr type="w" for="ch" forName="shellNotes" refType="h" fact="0.25"/>
+                  <dgm:constr type="h" for="ch" forName="shellNotes" refType="h" fact="0.25"/>
+                  <dgm:constr type="l" for="ch" forName="fillingNotes" refType="h" fact="0.45"/>
+                  <dgm:constr type="t" for="ch" forName="fillingNotes" refType="h" fact="0.025"/>
+                  <dgm:constr type="w" for="ch" forName="fillingNotes" refType="h" fact="0.2"/>
+                  <dgm:constr type="h" for="ch" forName="fillingNotes" refType="h" fact="0.2"/>
+                  <dgm:constr type="l" for="ch" forName="pieHeadNotes" refType="h" fact="0.525"/>
+                  <dgm:constr type="t" for="ch" forName="pieHeadNotes" refType="h" fact="0.275"/>
+                  <dgm:constr type="w" for="ch" forName="pieHeadNotes" refType="h" fact="0.15"/>
+                  <dgm:constr type="h" for="ch" forName="pieHeadNotes" refType="h" fact="0.725"/>
+                  <dgm:constr type="l" for="ch" forName="pieBody" refType="h" fact="0.0"/>
+                  <dgm:constr type="t" for="ch" forName="pieBody" refType="h" fact="0.0"/>
+                  <dgm:constr type="w" for="ch" forName="pieBody" refType="h" fact="0.5"/>
+                  <dgm:constr type="h" for="ch" forName="pieBody" refType="h" fact="1.0"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+            <dgm:ruleLst/>
+            <dgm:layoutNode name="roomPNotes">
+              <dgm:alg type="sp"/>
+              <dgm:shape><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="shellNotes" styleLbl="bgShp">
+              <dgm:alg type="sp"/>
+              <dgm:choose name="shellTurnNotes">
+                <dgm:if name="shellTurnNotesNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:shape type="chord">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="80"/>
+                      <dgm:adj idx="2" val="280"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:if>
+                <dgm:else name="shellTurnNotesReversed">
+                  <dgm:shape type="chord" rot="180">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="80"/>
+                      <dgm:adj idx="2" val="280"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="fillingNotes">
+              <dgm:alg type="composite"/>
+              <dgm:shape><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+              <dgm:choose name="fillingSideNotes">
+                <dgm:if name="fillingSideNotesNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:choose name="filledNotesCount">
+                    <dgm:if name="filledNotesCount1" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+                      <dgm:layoutNode name="filledNotes1of1" styleLbl="alignNode1">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape type="pie">
+                          <dgm:adjLst>
+                            <dgm:adj idx="1" val="90.0"/>
+                            <dgm:adj idx="2" val="270"/>
+                          </dgm:adjLst>
+                        </dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                    <dgm:if name="filledNotesCount2" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                      <dgm:choose name="filledNotesOf2">
+                        <dgm:if name="filledNotesIs1of2" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledNotes1of2" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="180.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledNotesIs2of2">
+                          <dgm:layoutNode name="filledNotes2of2" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="filledNotesCount3" axis="par ch" ptType="all node" func="cnt" op="equ" val="3">
+                      <dgm:choose name="filledNotesOf3">
+                        <dgm:if name="filledNotesIs1of3" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledNotes1of3" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="210.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledNotesIs2of3" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filledNotes2of3" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="150.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledNotesIs3of3">
+                          <dgm:layoutNode name="filledNotes3of3" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="filledNotesCount4" axis="par ch" ptType="all node" func="cnt" op="equ" val="4">
+                      <dgm:choose name="filledNotesOf4">
+                        <dgm:if name="filledNotesIs1of4" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledNotes1of4" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="225.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledNotesIs2of4" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filledNotes2of4" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="180.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledNotesIs3of4" axis="self" ptType="node" func="pos" op="equ" val="3">
+                          <dgm:layoutNode name="filledNotes3of4" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="135.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledNotesIs4of4">
+                          <dgm:layoutNode name="filledNotes4of4" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="filledNotesCount5" axis="par ch" ptType="all node" func="cnt" op="equ" val="5">
+                      <dgm:choose name="filledNotesOf5">
+                        <dgm:if name="filledNotesIs1of5" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledNotes1of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="234.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledNotesIs2of5" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filledNotes2of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="198.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledNotesIs3of5" axis="self" ptType="node" func="pos" op="equ" val="3">
+                          <dgm:layoutNode name="filledNotes3of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="162.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledNotesIs4of5" axis="self" ptType="node" func="pos" op="equ" val="4">
+                          <dgm:layoutNode name="filledNotes4of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="126.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledNotesIs5of5">
+                          <dgm:layoutNode name="filledNotes5of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="filledNotesCount6" axis="par ch" ptType="all node" func="cnt" op="equ" val="6">
+                      <dgm:choose name="filledNotesOf6">
+                        <dgm:if name="filledNotesIs1of6" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledNotes1of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="240.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledNotesIs2of6" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filledNotes2of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="210.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledNotesIs3of6" axis="self" ptType="node" func="pos" op="equ" val="3">
+                          <dgm:layoutNode name="filledNotes3of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="180.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledNotesIs4of6" axis="self" ptType="node" func="pos" op="equ" val="4">
+                          <dgm:layoutNode name="filledNotes4of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="150.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledNotesIs5of6" axis="self" ptType="node" func="pos" op="equ" val="5">
+                          <dgm:layoutNode name="filledNotes5of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="120.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledNotesIs6of6">
+                          <dgm:layoutNode name="filledNotes6of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:else name="filledNotesCount7">
+                      <dgm:choose name="filledNotesOf7">
+                        <dgm:if name="filledNotesIs1of7" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledNotes1of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="244.2857"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledNotesIs2of7" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filledNotes2of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="218.5714"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledNotesIs3of7" axis="self" ptType="node" func="pos" op="equ" val="3">
+                          <dgm:layoutNode name="filledNotes3of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="192.8571"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledNotesIs4of7" axis="self" ptType="node" func="pos" op="equ" val="4">
+                          <dgm:layoutNode name="filledNotes4of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="167.1429"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledNotesIs5of7" axis="self" ptType="node" func="pos" op="equ" val="5">
+                          <dgm:layoutNode name="filledNotes5of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="141.4286"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledNotesIs6of7" axis="self" ptType="node" func="pos" op="equ" val="6">
+                          <dgm:layoutNode name="filledNotes6of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="115.7143"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledNotesIs7of7">
+                          <dgm:layoutNode name="filledNotes7of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:else>
+                  </dgm:choose>
+                </dgm:if>
+                <dgm:else name="fillingSideNotesReversed">
+                  <dgm:choose name="filledBNotesCount">
+                    <dgm:if name="filledBNotesCount1" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+                      <dgm:layoutNode name="filledBNotes1of1" styleLbl="alignNode1">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape type="pie" rot="180">
+                          <dgm:adjLst>
+                            <dgm:adj idx="1" val="90"/>
+                            <dgm:adj idx="2" val="270.0"/>
+                          </dgm:adjLst>
+                        </dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                    <dgm:if name="filledBNotesCount2" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                      <dgm:choose name="filledBNotesOf2">
+                        <dgm:if name="filledBNotesIs1of2" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledBNotes1of2" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="180.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledBNotesIs2of2">
+                          <dgm:layoutNode name="filledBNotes2of2" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="270.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="filledBNotesCount3" axis="par ch" ptType="all node" func="cnt" op="equ" val="3">
+                      <dgm:choose name="filledBNotesOf3">
+                        <dgm:if name="filledBNotesIs1of3" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledBNotes1of3" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="150.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBNotesIs2of3" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filledBNotes2of3" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="210.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledBNotesIs3of3">
+                          <dgm:layoutNode name="filledBNotes3of3" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="270.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="filledBNotesCount4" axis="par ch" ptType="all node" func="cnt" op="equ" val="4">
+                      <dgm:choose name="filledBNotesOf4">
+                        <dgm:if name="filledBNotesIs1of4" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledBNotes1of4" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="135.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBNotesIs2of4" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filledBNotes2of4" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="180.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBNotesIs3of4" axis="self" ptType="node" func="pos" op="equ" val="3">
+                          <dgm:layoutNode name="filledBNotes3of4" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="225.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledBNotesIs4of4">
+                          <dgm:layoutNode name="filledBNotes4of4" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="270.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="filledBNotesCount5" axis="par ch" ptType="all node" func="cnt" op="equ" val="5">
+                      <dgm:choose name="filledBNotesOf5">
+                        <dgm:if name="filledBNotesIs1of5" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledBNotes1of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="126.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBNotesIs2of5" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filledBNotes2of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="162.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBNotesIs3of5" axis="self" ptType="node" func="pos" op="equ" val="3">
+                          <dgm:layoutNode name="filledBNotes3of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="198.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBNotesIs4of5" axis="self" ptType="node" func="pos" op="equ" val="4">
+                          <dgm:layoutNode name="filledBNotes4of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="234.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledBNotesIs5of5">
+                          <dgm:layoutNode name="filledBNotes5of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="270.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="filledBNotesCount6" axis="par ch" ptType="all node" func="cnt" op="equ" val="6">
+                      <dgm:choose name="filledBNotesOf6">
+                        <dgm:if name="filledBNotesIs1of6" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledBNotes1of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="120.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBNotesIs2of6" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filledBNotes2of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="150.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBNotesIs3of6" axis="self" ptType="node" func="pos" op="equ" val="3">
+                          <dgm:layoutNode name="filledBNotes3of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="180.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBNotesIs4of6" axis="self" ptType="node" func="pos" op="equ" val="4">
+                          <dgm:layoutNode name="filledBNotes4of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="210.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBNotesIs5of6" axis="self" ptType="node" func="pos" op="equ" val="5">
+                          <dgm:layoutNode name="filledBNotes5of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="240.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledBNotesIs6of6">
+                          <dgm:layoutNode name="filledBNotes6of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="270.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:else name="filledBNotesCount7">
+                      <dgm:choose name="filledBNotesOf7">
+                        <dgm:if name="filledBNotesIs1of7" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledBNotes1of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="115.7143"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBNotesIs2of7" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filledBNotes2of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="141.4286"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBNotesIs3of7" axis="self" ptType="node" func="pos" op="equ" val="3">
+                          <dgm:layoutNode name="filledBNotes3of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="167.1429"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBNotesIs4of7" axis="self" ptType="node" func="pos" op="equ" val="4">
+                          <dgm:layoutNode name="filledBNotes4of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="192.8571"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBNotesIs5of7" axis="self" ptType="node" func="pos" op="equ" val="5">
+                          <dgm:layoutNode name="filledBNotes5of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="218.5714"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBNotesIs6of7" axis="self" ptType="node" func="pos" op="equ" val="6">
+                          <dgm:layoutNode name="filledBNotes6of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="244.2857"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledBNotesIs7of7">
+                          <dgm:layoutNode name="filledBNotes7of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="270.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:else>
+                  </dgm:choose>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="pieHeadNotes" styleLbl="revTx">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:choose name="pieHeadSideNotes">
+                <dgm:if name="pieHeadSideNotesNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="r"/>
+                    <dgm:param type="shpTxLTRAlignCh" val="r"/>
+                    <dgm:param type="txAnchorVert" val="b"/>
+                    <dgm:param type="autoTxRot" val="none"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="pieHeadSideNotesReversed">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                    <dgm:param type="shpTxLTRAlignCh" val="l"/>
+                    <dgm:param type="txAnchorVert" val="b"/>
+                    <dgm:param type="autoTxRot" val="none"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:choose name="pieHeadTurnNotes">
+                <dgm:if name="pieHeadTurnNotesNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:shape type="rect" rot="270"><dgm:adjLst/></dgm:shape>
+                </dgm:if>
+                <dgm:else name="pieHeadTurnNotesReversed">
+                  <dgm:shape type="rect" rot="90"><dgm:adjLst/></dgm:shape>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:presOf axis="self" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="rMarg"/>
+                <dgm:constr type="bMarg"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="pieBody" styleLbl="revTx">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:choose name="pieBodySide">
+                <dgm:if name="pieBodySideNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                    <dgm:param type="shpTxLTRAlignCh" val="l"/>
+                    <dgm:param type="stBulletLvl" val="2"/>
+                    <dgm:param type="txAnchorVert" val="t"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="pieBodySideReversed">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="r"/>
+                    <dgm:param type="shpTxLTRAlignCh" val="r"/>
+                    <dgm:param type="stBulletLvl" val="2"/>
+                    <dgm:param type="txAnchorVert" val="t"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="des" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="rMarg"/>
+                <dgm:constr type="bMarg"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:layoutNode>
+          <dgm:forEach name="eachPieGap" axis="followSib" ptType="sibTrans" cnt="1">
+            <dgm:layoutNode name="pieGap">
+              <dgm:alg type="sp"/>
+              <dgm:shape><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:if>
+        <dgm:else name="piePlain">
+          <dgm:layoutNode name="pieColumn">
+            <dgm:alg type="composite"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:choose name="pieSide">
+              <dgm:if name="pieSideNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="roomP" refType="h" fact="0.0"/>
+                  <dgm:constr type="t" for="ch" forName="roomP" refType="h" fact="0.0"/>
+                  <dgm:constr type="w" for="ch" forName="roomP" refType="h" fact="0.25"/>
+                  <dgm:constr type="h" for="ch" forName="roomP" refType="h" fact="1.0"/>
+                  <dgm:constr type="l" for="ch" forName="shell" refType="h" fact="0.0"/>
+                  <dgm:constr type="t" for="ch" forName="shell" refType="h" fact="0.0"/>
+                  <dgm:constr type="w" for="ch" forName="shell" refType="h" fact="0.25"/>
+                  <dgm:constr type="h" for="ch" forName="shell" refType="h" fact="0.25"/>
+                  <dgm:constr type="l" for="ch" forName="filling" refType="h" fact="0.025"/>
+                  <dgm:constr type="t" for="ch" forName="filling" refType="h" fact="0.025"/>
+                  <dgm:constr type="w" for="ch" forName="filling" refType="h" fact="0.2"/>
+                  <dgm:constr type="h" for="ch" forName="filling" refType="h" fact="0.2"/>
+                  <dgm:constr type="l" for="ch" forName="pieHead" refType="h" fact="0.0"/>
+                  <dgm:constr type="t" for="ch" forName="pieHead" refType="h" fact="0.275"/>
+                  <dgm:constr type="w" for="ch" forName="pieHead" refType="h" fact="0.15"/>
+                  <dgm:constr type="h" for="ch" forName="pieHead" refType="h" fact="0.725"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="pieSideReversed">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="roomP" refType="h" fact="0.0"/>
+                  <dgm:constr type="t" for="ch" forName="roomP" refType="h" fact="0.0"/>
+                  <dgm:constr type="w" for="ch" forName="roomP" refType="h" fact="0.25"/>
+                  <dgm:constr type="h" for="ch" forName="roomP" refType="h" fact="1.0"/>
+                  <dgm:constr type="l" for="ch" forName="shell" refType="h" fact="0.0"/>
+                  <dgm:constr type="t" for="ch" forName="shell" refType="h" fact="0.0"/>
+                  <dgm:constr type="w" for="ch" forName="shell" refType="h" fact="0.25"/>
+                  <dgm:constr type="h" for="ch" forName="shell" refType="h" fact="0.25"/>
+                  <dgm:constr type="l" for="ch" forName="filling" refType="h" fact="0.025"/>
+                  <dgm:constr type="t" for="ch" forName="filling" refType="h" fact="0.025"/>
+                  <dgm:constr type="w" for="ch" forName="filling" refType="h" fact="0.2"/>
+                  <dgm:constr type="h" for="ch" forName="filling" refType="h" fact="0.2"/>
+                  <dgm:constr type="l" for="ch" forName="pieHead" refType="h" fact="0.1"/>
+                  <dgm:constr type="t" for="ch" forName="pieHead" refType="h" fact="0.275"/>
+                  <dgm:constr type="w" for="ch" forName="pieHead" refType="h" fact="0.15"/>
+                  <dgm:constr type="h" for="ch" forName="pieHead" refType="h" fact="0.725"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+            <dgm:ruleLst/>
+            <dgm:layoutNode name="roomP">
+              <dgm:alg type="sp"/>
+              <dgm:shape><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="shell" styleLbl="bgShp">
+              <dgm:alg type="sp"/>
+              <dgm:choose name="shellTurn">
+                <dgm:if name="shellTurnNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:shape type="chord">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="80"/>
+                      <dgm:adj idx="2" val="280"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:if>
+                <dgm:else name="shellTurnReversed">
+                  <dgm:shape type="chord" rot="180">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="80"/>
+                      <dgm:adj idx="2" val="280"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="filling">
+              <dgm:alg type="composite"/>
+              <dgm:shape><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+              <dgm:choose name="fillingSide">
+                <dgm:if name="fillingSideNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:choose name="filledCount">
+                    <dgm:if name="filledCount1" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+                      <dgm:layoutNode name="filled1of1" styleLbl="alignNode1">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape type="pie">
+                          <dgm:adjLst>
+                            <dgm:adj idx="1" val="90.0"/>
+                            <dgm:adj idx="2" val="270"/>
+                          </dgm:adjLst>
+                        </dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                    <dgm:if name="filledCount2" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                      <dgm:choose name="filledOf2">
+                        <dgm:if name="filledIs1of2" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filled1of2" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="180.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledIs2of2">
+                          <dgm:layoutNode name="filled2of2" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="filledCount3" axis="par ch" ptType="all node" func="cnt" op="equ" val="3">
+                      <dgm:choose name="filledOf3">
+                        <dgm:if name="filledIs1of3" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filled1of3" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="210.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledIs2of3" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filled2of3" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="150.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledIs3of3">
+                          <dgm:layoutNode name="filled3of3" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="filledCount4" axis="par ch" ptType="all node" func="cnt" op="equ" val="4">
+                      <dgm:choose name="filledOf4">
+                        <dgm:if name="filledIs1of4" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filled1of4" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="225.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledIs2of4" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filled2of4" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="180.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledIs3of4" axis="self" ptType="node" func="pos" op="equ" val="3">
+                          <dgm:layoutNode name="filled3of4" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="135.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledIs4of4">
+                          <dgm:layoutNode name="filled4of4" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="filledCount5" axis="par ch" ptType="all node" func="cnt" op="equ" val="5">
+                      <dgm:choose name="filledOf5">
+                        <dgm:if name="filledIs1of5" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filled1of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="234.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledIs2of5" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filled2of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="198.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledIs3of5" axis="self" ptType="node" func="pos" op="equ" val="3">
+                          <dgm:layoutNode name="filled3of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="162.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledIs4of5" axis="self" ptType="node" func="pos" op="equ" val="4">
+                          <dgm:layoutNode name="filled4of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="126.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledIs5of5">
+                          <dgm:layoutNode name="filled5of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="filledCount6" axis="par ch" ptType="all node" func="cnt" op="equ" val="6">
+                      <dgm:choose name="filledOf6">
+                        <dgm:if name="filledIs1of6" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filled1of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="240.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledIs2of6" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filled2of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="210.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledIs3of6" axis="self" ptType="node" func="pos" op="equ" val="3">
+                          <dgm:layoutNode name="filled3of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="180.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledIs4of6" axis="self" ptType="node" func="pos" op="equ" val="4">
+                          <dgm:layoutNode name="filled4of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="150.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledIs5of6" axis="self" ptType="node" func="pos" op="equ" val="5">
+                          <dgm:layoutNode name="filled5of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="120.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledIs6of6">
+                          <dgm:layoutNode name="filled6of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:else name="filledCount7">
+                      <dgm:choose name="filledOf7">
+                        <dgm:if name="filledIs1of7" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filled1of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="244.2857"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledIs2of7" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filled2of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="218.5714"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledIs3of7" axis="self" ptType="node" func="pos" op="equ" val="3">
+                          <dgm:layoutNode name="filled3of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="192.8571"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledIs4of7" axis="self" ptType="node" func="pos" op="equ" val="4">
+                          <dgm:layoutNode name="filled4of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="167.1429"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledIs5of7" axis="self" ptType="node" func="pos" op="equ" val="5">
+                          <dgm:layoutNode name="filled5of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="141.4286"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledIs6of7" axis="self" ptType="node" func="pos" op="equ" val="6">
+                          <dgm:layoutNode name="filled6of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="115.7143"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledIs7of7">
+                          <dgm:layoutNode name="filled7of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90.0"/>
+                                <dgm:adj idx="2" val="270"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:else>
+                  </dgm:choose>
+                </dgm:if>
+                <dgm:else name="fillingSideReversed">
+                  <dgm:choose name="filledBCount">
+                    <dgm:if name="filledBCount1" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+                      <dgm:layoutNode name="filledB1of1" styleLbl="alignNode1">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape type="pie" rot="180">
+                          <dgm:adjLst>
+                            <dgm:adj idx="1" val="90"/>
+                            <dgm:adj idx="2" val="270.0"/>
+                          </dgm:adjLst>
+                        </dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                    <dgm:if name="filledBCount2" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                      <dgm:choose name="filledBOf2">
+                        <dgm:if name="filledBIs1of2" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledB1of2" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="180.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledBIs2of2">
+                          <dgm:layoutNode name="filledB2of2" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="270.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="filledBCount3" axis="par ch" ptType="all node" func="cnt" op="equ" val="3">
+                      <dgm:choose name="filledBOf3">
+                        <dgm:if name="filledBIs1of3" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledB1of3" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="150.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBIs2of3" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filledB2of3" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="210.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledBIs3of3">
+                          <dgm:layoutNode name="filledB3of3" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="270.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="filledBCount4" axis="par ch" ptType="all node" func="cnt" op="equ" val="4">
+                      <dgm:choose name="filledBOf4">
+                        <dgm:if name="filledBIs1of4" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledB1of4" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="135.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBIs2of4" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filledB2of4" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="180.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBIs3of4" axis="self" ptType="node" func="pos" op="equ" val="3">
+                          <dgm:layoutNode name="filledB3of4" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="225.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledBIs4of4">
+                          <dgm:layoutNode name="filledB4of4" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="270.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="filledBCount5" axis="par ch" ptType="all node" func="cnt" op="equ" val="5">
+                      <dgm:choose name="filledBOf5">
+                        <dgm:if name="filledBIs1of5" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledB1of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="126.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBIs2of5" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filledB2of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="162.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBIs3of5" axis="self" ptType="node" func="pos" op="equ" val="3">
+                          <dgm:layoutNode name="filledB3of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="198.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBIs4of5" axis="self" ptType="node" func="pos" op="equ" val="4">
+                          <dgm:layoutNode name="filledB4of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="234.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledBIs5of5">
+                          <dgm:layoutNode name="filledB5of5" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="270.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:if name="filledBCount6" axis="par ch" ptType="all node" func="cnt" op="equ" val="6">
+                      <dgm:choose name="filledBOf6">
+                        <dgm:if name="filledBIs1of6" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledB1of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="120.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBIs2of6" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filledB2of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="150.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBIs3of6" axis="self" ptType="node" func="pos" op="equ" val="3">
+                          <dgm:layoutNode name="filledB3of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="180.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBIs4of6" axis="self" ptType="node" func="pos" op="equ" val="4">
+                          <dgm:layoutNode name="filledB4of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="210.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBIs5of6" axis="self" ptType="node" func="pos" op="equ" val="5">
+                          <dgm:layoutNode name="filledB5of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="240.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledBIs6of6">
+                          <dgm:layoutNode name="filledB6of6" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="270.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:else name="filledBCount7">
+                      <dgm:choose name="filledBOf7">
+                        <dgm:if name="filledBIs1of7" axis="self" ptType="node" func="pos" op="equ" val="1">
+                          <dgm:layoutNode name="filledB1of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="115.7143"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBIs2of7" axis="self" ptType="node" func="pos" op="equ" val="2">
+                          <dgm:layoutNode name="filledB2of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="141.4286"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBIs3of7" axis="self" ptType="node" func="pos" op="equ" val="3">
+                          <dgm:layoutNode name="filledB3of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="167.1429"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBIs4of7" axis="self" ptType="node" func="pos" op="equ" val="4">
+                          <dgm:layoutNode name="filledB4of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="192.8571"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBIs5of7" axis="self" ptType="node" func="pos" op="equ" val="5">
+                          <dgm:layoutNode name="filledB5of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="218.5714"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:if name="filledBIs6of7" axis="self" ptType="node" func="pos" op="equ" val="6">
+                          <dgm:layoutNode name="filledB6of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="244.2857"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:if>
+                        <dgm:else name="filledBIs7of7">
+                          <dgm:layoutNode name="filledB7of7" styleLbl="alignNode1">
+                            <dgm:alg type="sp"/>
+                            <dgm:shape type="pie" rot="180">
+                              <dgm:adjLst>
+                                <dgm:adj idx="1" val="90"/>
+                                <dgm:adj idx="2" val="270.0"/>
+                              </dgm:adjLst>
+                            </dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:constrLst/>
+                            <dgm:ruleLst/>
+                          </dgm:layoutNode>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:else>
+                  </dgm:choose>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="pieHead" styleLbl="revTx">
+              <dgm:varLst>
+                <dgm:chMax val="0"/>
+                <dgm:chPref val="0"/>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:choose name="pieHeadSide">
+                <dgm:if name="pieHeadSideNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="r"/>
+                    <dgm:param type="shpTxLTRAlignCh" val="r"/>
+                    <dgm:param type="txAnchorVert" val="b"/>
+                    <dgm:param type="autoTxRot" val="none"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="pieHeadSideReversed">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                    <dgm:param type="shpTxLTRAlignCh" val="l"/>
+                    <dgm:param type="txAnchorVert" val="b"/>
+                    <dgm:param type="autoTxRot" val="none"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:choose name="pieHeadTurn">
+                <dgm:if name="pieHeadTurnNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:shape type="rect" rot="270"><dgm:adjLst/></dgm:shape>
+                </dgm:if>
+                <dgm:else name="pieHeadTurnReversed">
+                  <dgm:shape type="rect" rot="90"><dgm:adjLst/></dgm:shape>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:presOf axis="self" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="rMarg"/>
+                <dgm:constr type="bMarg"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:layoutNode>
+        </dgm:else>
+      </dgm:choose>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

@@ -405,13 +405,13 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.07.01 — Axis-scaling corpus and recording macro
 
-- Status: todo
+- Status: review (390 of 396 axes agree; the six others and the date axes need PowerPoint for Windows)
 - Estimate: M
 - Depends on: none
 - Spec: TR-CHR-020
-- Files: corpus/charts/axis-scaling/README.md, corpus/charts/axis-scaling/cases.json, tools/ChartCorpus/RecordAxisScales.bas
-- Done when: A generator writes team-made decks for the case matrix (signs, magnitudes 1e−6 to 1e12, stacked, percent-stacked, log, date, frame heights 120 to 540 pt), and a PowerPoint VBA macro run by the team records `MinimumScale`, `MaximumScale` and `MajorUnit` per axis into `cases.json`; provenance and licensing follow S36.02.
-- Tests: Manual: the macro run log and the case count (≥ 300) are recorded in the PR.
+- Files: corpus/charts/axis-scaling/README.md, corpus/charts/axis-scaling/cases.json, corpus/charts/axis-scaling/axis_scales.py, corpus/charts/chart_decks.py
+- Done when: A generator writes team-made decks for the case matrix (signs, magnitudes 1e−6 to 1e12, stacked, percent-stacked, log, date, frame heights 120 to 540 pt), PowerPoint writes them as PDF, and a script reads the minimum, maximum and major unit of each axis from the labels and lines into `cases.json`; the README names the version and the method; provenance and licensing follow S36.02.
+- Tests: `AxisScalingCorpusTests` compares the cases; at least 300.
 
 #### T17.07.02 — Table-driven scaling test
 
@@ -561,7 +561,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.09.04 — Legend and draw-order corpus checks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T17.09.03, S36.04
 - Spec: TR-CHR-024
@@ -1778,7 +1778,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.28.02 — Allocation and command budgets
 
-- Status: in-progress (a typical chart takes 290,288 bytes, the budget is 262,144)
+- Status: done
 - Estimate: S
 - Depends on: T17.28.01
 - Spec: NFR-CHR-005, NFR-CHR-007
@@ -1840,7 +1840,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.29.04 — Light layout of chart labels
 
-- Status: in-progress (a typical chart takes 290,288 bytes, the budget is 262,144)
+- Status: done
 - Estimate: M
 - Depends on: T17.29.03
 - Spec: NFR-CHR-001, NFR-CHR-005

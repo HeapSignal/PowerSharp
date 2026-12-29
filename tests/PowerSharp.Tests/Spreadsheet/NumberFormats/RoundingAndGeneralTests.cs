@@ -357,12 +357,12 @@ public sealed class RoundingAndGeneralTests
     [TestMethod]
     [Requirement("FR-CHM-366")]
     [Requirement("TR-CHM-013")]
-    public void GeneralPairsOfTheCorpus_GiveTheTextOfExcel()
+    public void GeneralPairsOfTheCorpus_GiveTheTextOfOffice()
     {
         int run = 0;
-        foreach (FormatPair pair in FormatPairs.LoadAll().Where(p => p.Category is "general-chart" or "general-cell"))
+        foreach (FormatPair pair in FormatPairs.LoadAll().Where(p => p.Category is "general-chart" or "general-cell" or "general-axis"))
         {
-            GeneralFormatMode mode = pair.Mode == "Cell" ? GeneralFormatMode.Cell : GeneralFormatMode.Chart;
+            GeneralFormatMode mode = Enum.Parse<GeneralFormatMode>(pair.Mode);
             string text = pair.Value.Kind switch
             {
                 FormatPairValueKind.Number => GeneralFormatter.Format(pair.Value.Number, mode),
@@ -394,8 +394,8 @@ public sealed class RoundingAndGeneralTests
     [DataRow(1.1, GeneralFormatMode.Chart, "1.1")]
     [DataRow(4.35, GeneralFormatMode.Chart, "4.35")]
     [DataRow(1234.5, GeneralFormatMode.Chart, "1234.5")]
-    [DataRow(1.0 / 3, GeneralFormatMode.Chart, "0.3333333333")]
-    [DataRow(2.0 / 3, GeneralFormatMode.Chart, "0.6666666667")]
+    [DataRow(1.0 / 3, GeneralFormatMode.Chart, "0.333333333")]
+    [DataRow(2.0 / 3, GeneralFormatMode.Chart, "0.666666667")]
     [DataRow(22.0 / 7, GeneralFormatMode.Chart, "3.142857143")]
     [DataRow(100.0 / 3, GeneralFormatMode.Chart, "33.33333333")]
     [DataRow(1e5 / 3, GeneralFormatMode.Chart, "33333.33333")]
@@ -404,31 +404,31 @@ public sealed class RoundingAndGeneralTests
     [DataRow(0.1 + 0.2, GeneralFormatMode.Chart, "0.3")]
     [DataRow(1e9, GeneralFormatMode.Chart, "1000000000")]
     [DataRow(9999999999.0, GeneralFormatMode.Chart, "9999999999")]
-    [DataRow(1e10, GeneralFormatMode.Chart, "1E+10")]
+    [DataRow(1e10, GeneralFormatMode.Chart, "10000000000")]
     [DataRow(1e15, GeneralFormatMode.Chart, "1E+15")]
-    [DataRow(-1e10, GeneralFormatMode.Chart, "-1E+10")]
-    [DataRow(15e9, GeneralFormatMode.Chart, "1.5E+10")]
+    [DataRow(-1e10, GeneralFormatMode.Chart, "-10000000000")]
+    [DataRow(15e9, GeneralFormatMode.Chart, "15000000000")]
     [DataRow(123456789012.0, GeneralFormatMode.Chart, "1.23457E+11")]
     [DataRow(9007199254740992.0, GeneralFormatMode.Chart, "9.0072E+15")]
     [DataRow(999999999.9999999, GeneralFormatMode.Chart, "1000000000")]
     [DataRow(123456789.123, GeneralFormatMode.Chart, "123456789.1")]
     [DataRow(1234567890.5, GeneralFormatMode.Chart, "1234567891")]
     [DataRow(12345.6789012345, GeneralFormatMode.Chart, "12345.6789")]
-    [DataRow(0.000123456789012, GeneralFormatMode.Chart, "0.000123456789")]
-    [DataRow(0.00001234567890123, GeneralFormatMode.Chart, "0.0000123456789")]
+    [DataRow(0.000123456789012, GeneralFormatMode.Chart, "0.000123457")]
+    [DataRow(0.00001234567890123, GeneralFormatMode.Chart, "1.23457E-05")]
     [DataRow(0.00005, GeneralFormatMode.Chart, "0.00005")]
-    [DataRow(0.000001, GeneralFormatMode.Chart, "1E-06")]
-    [DataRow(-0.000001, GeneralFormatMode.Chart, "-1E-06")]
-    [DataRow(1.5e-7, GeneralFormatMode.Chart, "1.5E-07")]
+    [DataRow(0.000001, GeneralFormatMode.Chart, "0.000001")]
+    [DataRow(-0.000001, GeneralFormatMode.Chart, "-0.000001")]
+    [DataRow(1.5e-7, GeneralFormatMode.Chart, "0.00000015")]
     [DataRow(1.234565e-8, GeneralFormatMode.Chart, "1.23457E-08")]
     [DataRow(1e100, GeneralFormatMode.Chart, "1E+100")]
     [DataRow(1.5e300, GeneralFormatMode.Chart, "1.5E+300")]
     [DataRow(1e-100, GeneralFormatMode.Chart, "1E-100")]
-    [DataRow(double.MaxValue, GeneralFormatMode.Chart, "1.79769E+308")]
-    [DataRow(-double.MaxValue, GeneralFormatMode.Chart, "-1.79769E+308")]
-    [DataRow(double.Epsilon, GeneralFormatMode.Chart, "4.94066E-324")]
-    [DataRow(9999999999.5, GeneralFormatMode.Chart, "1E+10")]
-    [DataRow(0.0000099999999996, GeneralFormatMode.Chart, "0.00001")]
+    [DataRow(double.MaxValue, GeneralFormatMode.Chart, "1.7977E+308")]
+    [DataRow(-double.MaxValue, GeneralFormatMode.Chart, "-1.7977E+308")]
+    [DataRow(double.Epsilon, GeneralFormatMode.Chart, "4.9407E-324")]
+    [DataRow(9999999999.5, GeneralFormatMode.Chart, "10000000000")]
+    [DataRow(0.0000099999999996, GeneralFormatMode.Chart, "1E-05")]
     [DataRow(0.000009999999999, GeneralFormatMode.Chart, "1E-05")]
     [DataRow(0.9999999999999999, GeneralFormatMode.Chart, "1")]
     [DataRow(5.0, GeneralFormatMode.Cell, "5")]
@@ -479,14 +479,14 @@ public sealed class RoundingAndGeneralTests
     [DataRow(1.23456789e99, GeneralFormatMode.Cell, "1.23457E+99")]
     [DataRow(double.MaxValue, GeneralFormatMode.Cell, "1.7977E+308")]
     [DataRow(double.Epsilon, GeneralFormatMode.Cell, "4.9407E-324")]
-    public void Format_Number_GivesTheHandDerivedText(double value, GeneralFormatMode mode, string expected)
+    public void Format_Number_GivesTheText(double value, GeneralFormatMode mode, string expected)
     {
         Assert.AreEqual(expected, GeneralFormatter.Format(value, mode));
     }
 
     [TestMethod]
     [Requirement("FR-CHM-366")]
-    public void Format_RandomNumbers_MatchTheReferenceInBothModes()
+    public void Format_RandomNumbers_MatchTheReferenceInEveryMode()
     {
         var random = new Random(31415);
         int pairs = 0;
@@ -495,9 +495,10 @@ public sealed class RoundingAndGeneralTests
             string chart = GeneralFormatter.Format(value, GeneralFormatMode.Chart);
             string cell = GeneralFormatter.Format(value, GeneralFormatMode.Cell);
 
-            Assert.AreEqual(Reference.GeneralChart(value), chart, "Chart " + Describe(value));
-            Assert.AreEqual(Reference.GeneralCell(value), cell, "Cell " + Describe(value));
+            Assert.AreEqual(Reference.General(value, GeneralFormatMode.Chart), chart, "Chart " + Describe(value));
+            Assert.AreEqual(Reference.General(value, GeneralFormatMode.Cell), cell, "Cell " + Describe(value));
             Assert.IsLessThanOrEqualTo(11 + (value < 0 ? 1 : 0), cell.Length, "Cell width " + Describe(value));
+            Assert.AreEqual(Reference.General(value, GeneralFormatMode.Axis), GeneralFormatter.Format(value, GeneralFormatMode.Axis), "Axis " + Describe(value));
             pairs += 2;
         }
 
@@ -506,7 +507,7 @@ public sealed class RoundingAndGeneralTests
 
     [TestMethod]
     [Requirement("FR-CHM-366")]
-    public void Format_PowersOfTenAndTheirNeighbours_MatchTheReferenceInBothModes()
+    public void Format_PowersOfTenAndTheirNeighbours_MatchTheReferenceInEveryMode()
     {
         // The thresholds sit at powers of ten: the chart exponent range, the width of a cell and the carry of every rounding.
         int pairs = 0;
@@ -520,8 +521,9 @@ public sealed class RoundingAndGeneralTests
                     continue;
                 }
 
-                Assert.AreEqual(Reference.GeneralChart(value), GeneralFormatter.Format(value, GeneralFormatMode.Chart), "Chart " + Describe(value));
-                Assert.AreEqual(Reference.GeneralCell(value), GeneralFormatter.Format(value, GeneralFormatMode.Cell), "Cell " + Describe(value));
+                Assert.AreEqual(Reference.General(value, GeneralFormatMode.Chart), GeneralFormatter.Format(value, GeneralFormatMode.Chart), "Chart " + Describe(value));
+                Assert.AreEqual(Reference.General(value, GeneralFormatMode.Cell), GeneralFormatter.Format(value, GeneralFormatMode.Cell), "Cell " + Describe(value));
+                Assert.AreEqual(Reference.General(value, GeneralFormatMode.Axis), GeneralFormatter.Format(value, GeneralFormatMode.Axis), "Axis " + Describe(value));
                 pairs += 2;
             }
         }
@@ -531,7 +533,7 @@ public sealed class RoundingAndGeneralTests
 
     [TestMethod]
     [Requirement("FR-CHM-366")]
-    public void Format_ShortDecimals_MatchTheReferenceInBothModes()
+    public void Format_ShortDecimals_MatchTheReferenceInEveryMode()
     {
         var random = new Random(2718);
         int pairs = 0;
@@ -545,8 +547,9 @@ public sealed class RoundingAndGeneralTests
                 value = -value;
             }
 
-            Assert.AreEqual(Reference.GeneralChart(value), GeneralFormatter.Format(value, GeneralFormatMode.Chart), "Chart " + Describe(value));
-            Assert.AreEqual(Reference.GeneralCell(value), GeneralFormatter.Format(value, GeneralFormatMode.Cell), "Cell " + Describe(value));
+            Assert.AreEqual(Reference.General(value, GeneralFormatMode.Chart), GeneralFormatter.Format(value, GeneralFormatMode.Chart), "Chart " + Describe(value));
+            Assert.AreEqual(Reference.General(value, GeneralFormatMode.Cell), GeneralFormatter.Format(value, GeneralFormatMode.Cell), "Cell " + Describe(value));
+            Assert.AreEqual(Reference.General(value, GeneralFormatMode.Axis), GeneralFormatter.Format(value, GeneralFormatMode.Axis), "Axis " + Describe(value));
             pairs += 2;
         }
 
@@ -636,7 +639,7 @@ public sealed class RoundingAndGeneralTests
     public void TryFormat_LongestTexts_FitMaxLength()
     {
         char[] buffer = new char[GeneralFormatter.MaxLength];
-        foreach (GeneralFormatMode mode in new[] { GeneralFormatMode.Chart, GeneralFormatMode.Cell })
+        foreach (GeneralFormatMode mode in Enum.GetValues<GeneralFormatMode>())
         {
             foreach (double value in new[] { -0.00001234567890123, -1234567890.123, -double.MaxValue, -double.Epsilon, -1e-100, -0.000123456789012 })
             {
@@ -858,60 +861,43 @@ public sealed class RoundingAndGeneralTests
             return mantissa + "E" + (exponent < 0 ? "-" : "+") + Math.Abs(exponent).ToString("D2", CultureInfo.InvariantCulture);
         }
 
-        public static string GeneralChart(double value)
+        public static string General(double value, GeneralFormatMode mode)
         {
             if (value == 0)
             {
                 return "0";
             }
 
+            // Only an axis counts the sign.
             string sign = value < 0 ? "-" : string.Empty;
-            Scaled rounded15 = RoundToSignificant(Exact(Math.Abs(value)), 15);
-            Scaled rounded10 = RoundToSignificant(rounded15, 10);
-            int exponent = Exponent(rounded10);
-            if (exponent >= -5 && exponent <= 9)
-            {
-                return sign + TrimZeros(Plain(rounded10, Math.Max(rounded10.Scale, 0)));
-            }
-
-            return sign + Scientific(RoundToSignificant(rounded15, 6));
-        }
-
-        public static string GeneralCell(double value)
-        {
-            if (value == 0)
-            {
-                return "0";
-            }
-
-            string sign = value < 0 ? "-" : string.Empty;
+            int width = mode == GeneralFormatMode.Axis ? 9 - sign.Length : 11;
             Scaled rounded15 = RoundToSignificant(Exact(Math.Abs(value)), 15);
 
-            // Fixed notation: the most places for which the text, without the sign, is at most 11 characters wide.
-            string? fixedText = null;
-            for (int places = 11; places >= 0 && fixedText is null; places--)
-            {
-                Scaled rounded = RoundToScale(rounded15, places);
-                string text = Plain(rounded, places);
-                if (text.Length <= 11 && !rounded.Digits.IsZero)
-                {
-                    fixedText = TrimZeros(text);
-                }
-            }
-
-            // Scientific notation: the most mantissa digits, at most 6, for which the text is at most 11 characters wide.
+            // Scientific notation: the most mantissa digits for which the text is not wider.
             string scientific = string.Empty;
-            for (int digits = 6; digits >= 1; digits--)
+            int mantissa = width - 5;
+            for (; mantissa >= 1; mantissa--)
             {
-                scientific = Scientific(RoundToSignificant(rounded15, digits));
-                if (scientific.Length <= 11)
+                scientific = Scientific(RoundToSignificant(rounded15, mantissa));
+                if (scientific.Length <= width || mantissa == width - 6)
                 {
                     break;
                 }
             }
 
-            bool useFixed = fixedText is not null && SignificantDigits(fixedText) >= SignificantDigits(scientific[..scientific.IndexOf('E', StringComparison.Ordinal)]);
-            return sign + (useFixed ? fixedText! : scientific);
+            // Fixed notation: the most places for which the text is not wider. A value below 1 needs as many of its digits as the mantissa may show.
+            int digits = SignificantDigits(Plain(rounded15, Math.Max(rounded15.Scale, 0)));
+            for (int places = width; places >= 0; places--)
+            {
+                Scaled rounded = RoundToScale(rounded15, places);
+                string text = Plain(rounded, places);
+                if (text.Length <= width && !rounded.Digits.IsZero)
+                {
+                    return sign + (Exponent(rounded15) >= 0 || places + Exponent(rounded15) + 1 >= Math.Min(mantissa, digits) ? TrimZeros(text) : scientific);
+                }
+            }
+
+            return sign + scientific;
         }
 
         private static int SignificantDigits(string text)

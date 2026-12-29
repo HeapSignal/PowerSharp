@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout ArrowRibbon. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/relationship/ArrowRibbon.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/arrow6">
+  <dgm:title val="Arrow Ribbon"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="relationship" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="ribbonBox">
+    <dgm:varLst>
+      <dgm:chMax val="2"/>
+      <dgm:chPref val="2"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="composite">
+      <dgm:param type="ar" val="2.5"/>
+    </dgm:alg>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="ribbonPlaces">
+      <dgm:if name="ribbonPlacesNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="ribbon" refType="w" fact="0.0"/>
+          <dgm:constr type="t" for="ch" forName="ribbon" refType="h" fact="0.0"/>
+          <dgm:constr type="w" for="ch" forName="ribbon" refType="w" fact="1.0"/>
+          <dgm:constr type="h" for="ch" forName="ribbon" refType="h" fact="1.0"/>
+          <dgm:constr type="l" for="ch" forName="leftWords" refType="w" fact="0.12"/>
+          <dgm:constr type="t" for="ch" forName="leftWords" refType="h" fact="0.175"/>
+          <dgm:constr type="w" for="ch" forName="leftWords" refType="w" fact="0.33"/>
+          <dgm:constr type="h" for="ch" forName="leftWords" refType="h" fact="0.49"/>
+          <dgm:constr type="l" for="ch" forName="rightWords" refType="w" fact="0.5"/>
+          <dgm:constr type="t" for="ch" forName="rightWords" refType="h" fact="0.335"/>
+          <dgm:constr type="w" for="ch" forName="rightWords" refType="w" fact="0.39"/>
+          <dgm:constr type="h" for="ch" forName="rightWords" refType="h" fact="0.49"/>
+          <dgm:constr type="primFontSz" for="ch" forName="leftWords" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="rightWords" refType="primFontSz" refFor="ch" refForName="leftWords" op="equ"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="ribbonPlacesReversed">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="ribbon" refType="w" fact="0.0"/>
+          <dgm:constr type="t" for="ch" forName="ribbon" refType="h" fact="0.0"/>
+          <dgm:constr type="w" for="ch" forName="ribbon" refType="w" fact="1.0"/>
+          <dgm:constr type="h" for="ch" forName="ribbon" refType="h" fact="1.0"/>
+          <dgm:constr type="l" for="ch" forName="leftSecond" refType="w" fact="0.12"/>
+          <dgm:constr type="t" for="ch" forName="leftSecond" refType="h" fact="0.175"/>
+          <dgm:constr type="w" for="ch" forName="leftSecond" refType="w" fact="0.33"/>
+          <dgm:constr type="h" for="ch" forName="leftSecond" refType="h" fact="0.49"/>
+          <dgm:constr type="l" for="ch" forName="rightFirst" refType="w" fact="0.5"/>
+          <dgm:constr type="t" for="ch" forName="rightFirst" refType="h" fact="0.335"/>
+          <dgm:constr type="w" for="ch" forName="rightFirst" refType="w" fact="0.39"/>
+          <dgm:constr type="h" for="ch" forName="rightFirst" refType="h" fact="0.49"/>
+          <dgm:constr type="primFontSz" for="ch" forName="leftSecond" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="rightFirst" refType="primFontSz" refFor="ch" refForName="leftSecond" op="equ"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:layoutNode name="ribbon" styleLbl="node1">
+      <dgm:alg type="sp"/>
+      <dgm:shape type="leftRightRibbon"><dgm:adjLst/></dgm:shape>
+      <dgm:presOf/>
+      <dgm:constrLst/>
+      <dgm:ruleLst/>
+    </dgm:layoutNode>
+    <dgm:choose name="ribbonWords">
+      <dgm:if name="ribbonWordsNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:forEach name="firstWords" axis="ch" ptType="node" st="1" cnt="1">
+          <dgm:layoutNode name="leftWords" styleLbl="node1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx">
+              <dgm:param type="txAnchorVertCh" val="mid"/>
+            </dgm:alg>
+            <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf axis="desOrSelf" ptType="node"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg"/>
+              <dgm:constr type="rMarg"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.28"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:forEach>
+        <dgm:forEach name="secondWords" axis="ch" ptType="node" st="2" cnt="1">
+          <dgm:layoutNode name="rightWords" styleLbl="node1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx">
+              <dgm:param type="txAnchorVertCh" val="mid"/>
+            </dgm:alg>
+            <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf axis="desOrSelf" ptType="node"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg"/>
+              <dgm:constr type="rMarg"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.28"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:forEach>
+      </dgm:if>
+      <dgm:else name="ribbonWordsReversed">
+        <dgm:forEach name="secondLeft" axis="ch" ptType="node" st="2" cnt="1">
+          <dgm:layoutNode name="leftSecond" styleLbl="node1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx">
+              <dgm:param type="txAnchorVertCh" val="mid"/>
+            </dgm:alg>
+            <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf axis="desOrSelf" ptType="node"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg"/>
+              <dgm:constr type="rMarg"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.28"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:forEach>
+        <dgm:forEach name="firstRight" axis="ch" ptType="node" st="1" cnt="1">
+          <dgm:layoutNode name="rightFirst" styleLbl="node1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx">
+              <dgm:param type="txAnchorVertCh" val="mid"/>
+            </dgm:alg>
+            <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf axis="desOrSelf" ptType="node"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg"/>
+              <dgm:constr type="rMarg"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.28"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:forEach>
+      </dgm:else>
+    </dgm:choose>
+  </dgm:layoutNode>
+</dgm:layoutDef>

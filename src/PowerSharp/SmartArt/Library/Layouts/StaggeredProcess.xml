@@ -1,0 +1,809 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout StaggeredProcess. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/process/StaggeredProcess.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/vProcess5">
+  <dgm:title val="Staggered Process"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="process" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="stairway">
+    <dgm:varLst>
+      <dgm:chMax val="5"/>
+      <dgm:chPref val="5"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="composite"/>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="stairCount">
+      <dgm:if name="stairs1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="stairAlone" refType="w" fact="0.0"/>
+          <dgm:constr type="t" for="ch" forName="stairAlone" refType="h" fact="0.25"/>
+          <dgm:constr type="w" for="ch" forName="stairAlone" refType="w" fact="1.0"/>
+          <dgm:constr type="h" for="ch" forName="stairAlone" refType="h" fact="0.5"/>
+          <dgm:constr type="w" for="ch" forName="stairRoom" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="stairRoom" refType="h"/>
+          <dgm:constr type="primFontSz" for="ch" forName="stairAlone" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="stairs2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+        <dgm:choose name="stairs2Side">
+          <dgm:if name="stairs2SideNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="stairRoom" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="stairRoom" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="stair1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="stair1" refType="h" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="stair1" refType="w" fact="0.85"/>
+              <dgm:constr type="h" for="ch" forName="stair1" refType="h" fact="0.45"/>
+              <dgm:constr type="l" for="ch" forName="stairText1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="stairText1" refType="h" fact="0.0"/>
+              <dgm:constr type="h" for="ch" forName="stairText1" refType="h" fact="0.45"/>
+              <dgm:constr type="w" for="ch" forName="stairText1" refType="w" fact="0.85"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText1" refType="h" fact="-0.43875"/>
+              <dgm:constr type="l" for="ch" forName="stair2" refType="w" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="stair2" refType="h" fact="0.55"/>
+              <dgm:constr type="w" for="ch" forName="stair2" refType="w" fact="0.85"/>
+              <dgm:constr type="h" for="ch" forName="stair2" refType="h" fact="0.45"/>
+              <dgm:constr type="l" for="ch" forName="stairText2" refType="w" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="stairText2" refType="h" fact="0.55"/>
+              <dgm:constr type="h" for="ch" forName="stairText2" refType="h" fact="0.45"/>
+              <dgm:constr type="w" for="ch" forName="stairText2" refType="w" fact="0.7"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText2" refType="h" fact="-0.2925"/>
+              <dgm:constr type="r" for="ch" forName="stairDrop1" refType="w" fact="0.85"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop1" refType="h" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop1" refType="h" fact="0.2925"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop1" refType="h" fact="0.2925"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText2" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop1" op="equ" val="36"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="stairs2SideReversed">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="stairRoom" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="stairRoom" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="stair1" refType="w" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="stair1" refType="h" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="stair1" refType="w" fact="0.85"/>
+              <dgm:constr type="h" for="ch" forName="stair1" refType="h" fact="0.45"/>
+              <dgm:constr type="r" for="ch" forName="stairText1" refType="w" fact="1.0"/>
+              <dgm:constr type="t" for="ch" forName="stairText1" refType="h" fact="0.0"/>
+              <dgm:constr type="h" for="ch" forName="stairText1" refType="h" fact="0.45"/>
+              <dgm:constr type="w" for="ch" forName="stairText1" refType="w" fact="0.85"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText1" refType="h" fact="-0.43875"/>
+              <dgm:constr type="l" for="ch" forName="stair2" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="stair2" refType="h" fact="0.55"/>
+              <dgm:constr type="w" for="ch" forName="stair2" refType="w" fact="0.85"/>
+              <dgm:constr type="h" for="ch" forName="stair2" refType="h" fact="0.45"/>
+              <dgm:constr type="r" for="ch" forName="stairText2" refType="w" fact="0.85"/>
+              <dgm:constr type="t" for="ch" forName="stairText2" refType="h" fact="0.55"/>
+              <dgm:constr type="h" for="ch" forName="stairText2" refType="h" fact="0.45"/>
+              <dgm:constr type="w" for="ch" forName="stairText2" refType="w" fact="0.7"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText2" refType="h" fact="-0.2925"/>
+              <dgm:constr type="l" for="ch" forName="stairDrop1" refType="w" fact="0.15"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop1" refType="h" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop1" refType="h" fact="0.2925"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop1" refType="h" fact="0.2925"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText2" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop1" op="equ" val="36"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:if name="stairs3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+        <dgm:choose name="stairs3Side">
+          <dgm:if name="stairs3SideNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="stairRoom" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="stairRoom" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="stair1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="stair1" refType="h" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="stair1" refType="w" fact="0.85"/>
+              <dgm:constr type="h" for="ch" forName="stair1" refType="h" fact="0.3"/>
+              <dgm:constr type="l" for="ch" forName="stairText1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="stairText1" refType="h" fact="0.0"/>
+              <dgm:constr type="h" for="ch" forName="stairText1" refType="h" fact="0.3"/>
+              <dgm:constr type="w" for="ch" forName="stairText1" refType="w" fact="0.85"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText1" refType="h" fact="-0.30615"/>
+              <dgm:constr type="l" for="ch" forName="stair2" refType="w" fact="0.075"/>
+              <dgm:constr type="t" for="ch" forName="stair2" refType="h" fact="0.35"/>
+              <dgm:constr type="w" for="ch" forName="stair2" refType="w" fact="0.85"/>
+              <dgm:constr type="h" for="ch" forName="stair2" refType="h" fact="0.3"/>
+              <dgm:constr type="l" for="ch" forName="stairText2" refType="w" fact="0.075"/>
+              <dgm:constr type="t" for="ch" forName="stairText2" refType="h" fact="0.35"/>
+              <dgm:constr type="h" for="ch" forName="stairText2" refType="h" fact="0.3"/>
+              <dgm:constr type="w" for="ch" forName="stairText2" refType="w" fact="0.775"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText2" refType="h" fact="-0.195"/>
+              <dgm:constr type="l" for="ch" forName="stair3" refType="w" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="stair3" refType="h" fact="0.7"/>
+              <dgm:constr type="w" for="ch" forName="stair3" refType="w" fact="0.85"/>
+              <dgm:constr type="h" for="ch" forName="stair3" refType="h" fact="0.3"/>
+              <dgm:constr type="l" for="ch" forName="stairText3" refType="w" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="stairText3" refType="h" fact="0.7"/>
+              <dgm:constr type="h" for="ch" forName="stairText3" refType="h" fact="0.3"/>
+              <dgm:constr type="w" for="ch" forName="stairText3" refType="w" fact="0.775"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText3" refType="h" fact="-0.195"/>
+              <dgm:constr type="r" for="ch" forName="stairDrop1" refType="w" fact="0.85"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop1" refType="h" fact="0.325"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop1" refType="h" fact="0.195"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop1" refType="h" fact="0.195"/>
+              <dgm:constr type="r" for="ch" forName="stairDrop2" refType="w" fact="0.925"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop2" refType="h" fact="0.673"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop2" refType="h" fact="0.195"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop2" refType="h" fact="0.195"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText2" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText3" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop1" op="equ" val="36"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop2" refType="primFontSz" refFor="ch" refForName="stairDrop1" op="equ"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="stairs3SideReversed">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="stairRoom" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="stairRoom" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="stair1" refType="w" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="stair1" refType="h" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="stair1" refType="w" fact="0.85"/>
+              <dgm:constr type="h" for="ch" forName="stair1" refType="h" fact="0.3"/>
+              <dgm:constr type="r" for="ch" forName="stairText1" refType="w" fact="1.0"/>
+              <dgm:constr type="t" for="ch" forName="stairText1" refType="h" fact="0.0"/>
+              <dgm:constr type="h" for="ch" forName="stairText1" refType="h" fact="0.3"/>
+              <dgm:constr type="w" for="ch" forName="stairText1" refType="w" fact="0.85"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText1" refType="h" fact="-0.30225"/>
+              <dgm:constr type="l" for="ch" forName="stair2" refType="w" fact="0.075"/>
+              <dgm:constr type="t" for="ch" forName="stair2" refType="h" fact="0.35"/>
+              <dgm:constr type="w" for="ch" forName="stair2" refType="w" fact="0.85"/>
+              <dgm:constr type="h" for="ch" forName="stair2" refType="h" fact="0.3"/>
+              <dgm:constr type="r" for="ch" forName="stairText2" refType="w" fact="0.925"/>
+              <dgm:constr type="t" for="ch" forName="stairText2" refType="h" fact="0.35"/>
+              <dgm:constr type="h" for="ch" forName="stairText2" refType="h" fact="0.3"/>
+              <dgm:constr type="w" for="ch" forName="stairText2" refType="w" fact="0.775"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText2" refType="h" fact="-0.195"/>
+              <dgm:constr type="l" for="ch" forName="stair3" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="stair3" refType="h" fact="0.7"/>
+              <dgm:constr type="w" for="ch" forName="stair3" refType="w" fact="0.85"/>
+              <dgm:constr type="h" for="ch" forName="stair3" refType="h" fact="0.3"/>
+              <dgm:constr type="r" for="ch" forName="stairText3" refType="w" fact="0.85"/>
+              <dgm:constr type="t" for="ch" forName="stairText3" refType="h" fact="0.7"/>
+              <dgm:constr type="h" for="ch" forName="stairText3" refType="h" fact="0.3"/>
+              <dgm:constr type="w" for="ch" forName="stairText3" refType="w" fact="0.775"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText3" refType="h" fact="-0.195"/>
+              <dgm:constr type="l" for="ch" forName="stairDrop1" refType="w" fact="0.15"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop1" refType="h" fact="0.325"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop1" refType="h" fact="0.195"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop1" refType="h" fact="0.195"/>
+              <dgm:constr type="l" for="ch" forName="stairDrop2" refType="w" fact="0.075"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop2" refType="h" fact="0.673"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop2" refType="h" fact="0.195"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop2" refType="h" fact="0.195"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText2" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText3" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop1" op="equ" val="36"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop2" refType="primFontSz" refFor="ch" refForName="stairDrop1" op="equ"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:if name="stairs4" axis="ch" ptType="node" func="cnt" op="equ" val="4">
+        <dgm:choose name="stairs4Side">
+          <dgm:if name="stairs4SideNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="stairRoom" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="stairRoom" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="stair1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="stair1" refType="h" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="stair1" refType="w" fact="0.8"/>
+              <dgm:constr type="h" for="ch" forName="stair1" refType="h" fact="0.22"/>
+              <dgm:constr type="l" for="ch" forName="stairText1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="stairText1" refType="h" fact="0.0"/>
+              <dgm:constr type="h" for="ch" forName="stairText1" refType="h" fact="0.22"/>
+              <dgm:constr type="w" for="ch" forName="stairText1" refType="w" fact="0.8"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText1" refType="h" fact="-0.2431"/>
+              <dgm:constr type="l" for="ch" forName="stair2" refType="w" fact="0.067"/>
+              <dgm:constr type="t" for="ch" forName="stair2" refType="h" fact="0.26"/>
+              <dgm:constr type="w" for="ch" forName="stair2" refType="w" fact="0.8"/>
+              <dgm:constr type="h" for="ch" forName="stair2" refType="h" fact="0.22"/>
+              <dgm:constr type="l" for="ch" forName="stairText2" refType="w" fact="0.067"/>
+              <dgm:constr type="t" for="ch" forName="stairText2" refType="h" fact="0.26"/>
+              <dgm:constr type="h" for="ch" forName="stairText2" refType="h" fact="0.22"/>
+              <dgm:constr type="w" for="ch" forName="stairText2" refType="w" fact="0.733"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText2" refType="h" fact="-0.143"/>
+              <dgm:constr type="l" for="ch" forName="stair3" refType="w" fact="0.134"/>
+              <dgm:constr type="t" for="ch" forName="stair3" refType="h" fact="0.52"/>
+              <dgm:constr type="w" for="ch" forName="stair3" refType="w" fact="0.8"/>
+              <dgm:constr type="h" for="ch" forName="stair3" refType="h" fact="0.22"/>
+              <dgm:constr type="l" for="ch" forName="stairText3" refType="w" fact="0.134"/>
+              <dgm:constr type="t" for="ch" forName="stairText3" refType="h" fact="0.52"/>
+              <dgm:constr type="h" for="ch" forName="stairText3" refType="h" fact="0.22"/>
+              <dgm:constr type="w" for="ch" forName="stairText3" refType="w" fact="0.734"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText3" refType="h" fact="-0.143"/>
+              <dgm:constr type="l" for="ch" forName="stair4" refType="w" fact="0.201"/>
+              <dgm:constr type="t" for="ch" forName="stair4" refType="h" fact="0.78"/>
+              <dgm:constr type="w" for="ch" forName="stair4" refType="w" fact="0.8"/>
+              <dgm:constr type="h" for="ch" forName="stair4" refType="h" fact="0.22"/>
+              <dgm:constr type="l" for="ch" forName="stairText4" refType="w" fact="0.201"/>
+              <dgm:constr type="t" for="ch" forName="stairText4" refType="h" fact="0.78"/>
+              <dgm:constr type="h" for="ch" forName="stairText4" refType="h" fact="0.22"/>
+              <dgm:constr type="w" for="ch" forName="stairText4" refType="w" fact="0.733"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText4" refType="h" fact="-0.143"/>
+              <dgm:constr type="r" for="ch" forName="stairDrop1" refType="w" fact="0.8"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop1" refType="h" fact="0.24"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop1" refType="h" fact="0.143"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop1" refType="h" fact="0.143"/>
+              <dgm:constr type="r" for="ch" forName="stairDrop2" refType="w" fact="0.867"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop2" refType="h" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop2" refType="h" fact="0.143"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop2" refType="h" fact="0.143"/>
+              <dgm:constr type="r" for="ch" forName="stairDrop3" refType="w" fact="0.934"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop3" refType="h" fact="0.76"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop3" refType="h" fact="0.143"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop3" refType="h" fact="0.143"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText2" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText3" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText4" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop1" op="equ" val="36"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop2" refType="primFontSz" refFor="ch" refForName="stairDrop1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop3" refType="primFontSz" refFor="ch" refForName="stairDrop1" op="equ"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="stairs4SideReversed">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="stairRoom" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="stairRoom" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="stair1" refType="w" fact="0.201"/>
+              <dgm:constr type="t" for="ch" forName="stair1" refType="h" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="stair1" refType="w" fact="0.8"/>
+              <dgm:constr type="h" for="ch" forName="stair1" refType="h" fact="0.22"/>
+              <dgm:constr type="r" for="ch" forName="stairText1" refType="w" fact="1.001"/>
+              <dgm:constr type="t" for="ch" forName="stairText1" refType="h" fact="0.0"/>
+              <dgm:constr type="h" for="ch" forName="stairText1" refType="h" fact="0.22"/>
+              <dgm:constr type="w" for="ch" forName="stairText1" refType="w" fact="0.8"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText1" refType="h" fact="-0.24167"/>
+              <dgm:constr type="l" for="ch" forName="stair2" refType="w" fact="0.134"/>
+              <dgm:constr type="t" for="ch" forName="stair2" refType="h" fact="0.26"/>
+              <dgm:constr type="w" for="ch" forName="stair2" refType="w" fact="0.8"/>
+              <dgm:constr type="h" for="ch" forName="stair2" refType="h" fact="0.22"/>
+              <dgm:constr type="r" for="ch" forName="stairText2" refType="w" fact="0.934"/>
+              <dgm:constr type="t" for="ch" forName="stairText2" refType="h" fact="0.26"/>
+              <dgm:constr type="h" for="ch" forName="stairText2" refType="h" fact="0.22"/>
+              <dgm:constr type="w" for="ch" forName="stairText2" refType="w" fact="0.733"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText2" refType="h" fact="-0.143"/>
+              <dgm:constr type="l" for="ch" forName="stair3" refType="w" fact="0.067"/>
+              <dgm:constr type="t" for="ch" forName="stair3" refType="h" fact="0.52"/>
+              <dgm:constr type="w" for="ch" forName="stair3" refType="w" fact="0.8"/>
+              <dgm:constr type="h" for="ch" forName="stair3" refType="h" fact="0.22"/>
+              <dgm:constr type="r" for="ch" forName="stairText3" refType="w" fact="0.867"/>
+              <dgm:constr type="t" for="ch" forName="stairText3" refType="h" fact="0.52"/>
+              <dgm:constr type="h" for="ch" forName="stairText3" refType="h" fact="0.22"/>
+              <dgm:constr type="w" for="ch" forName="stairText3" refType="w" fact="0.734"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText3" refType="h" fact="-0.143"/>
+              <dgm:constr type="l" for="ch" forName="stair4" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="stair4" refType="h" fact="0.78"/>
+              <dgm:constr type="w" for="ch" forName="stair4" refType="w" fact="0.8"/>
+              <dgm:constr type="h" for="ch" forName="stair4" refType="h" fact="0.22"/>
+              <dgm:constr type="r" for="ch" forName="stairText4" refType="w" fact="0.8"/>
+              <dgm:constr type="t" for="ch" forName="stairText4" refType="h" fact="0.78"/>
+              <dgm:constr type="h" for="ch" forName="stairText4" refType="h" fact="0.22"/>
+              <dgm:constr type="w" for="ch" forName="stairText4" refType="w" fact="0.733"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText4" refType="h" fact="-0.143"/>
+              <dgm:constr type="l" for="ch" forName="stairDrop1" refType="w" fact="0.201"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop1" refType="h" fact="0.24"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop1" refType="h" fact="0.143"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop1" refType="h" fact="0.143"/>
+              <dgm:constr type="l" for="ch" forName="stairDrop2" refType="w" fact="0.134"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop2" refType="h" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop2" refType="h" fact="0.143"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop2" refType="h" fact="0.143"/>
+              <dgm:constr type="l" for="ch" forName="stairDrop3" refType="w" fact="0.067"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop3" refType="h" fact="0.76"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop3" refType="h" fact="0.143"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop3" refType="h" fact="0.143"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText2" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText3" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText4" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop1" op="equ" val="36"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop2" refType="primFontSz" refFor="ch" refForName="stairDrop1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop3" refType="primFontSz" refFor="ch" refForName="stairDrop1" op="equ"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:else name="stairs5">
+        <dgm:choose name="stairs5Side">
+          <dgm:if name="stairs5SideNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="stairRoom" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="stairRoom" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="stair1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="stair1" refType="h" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="stair1" refType="w" fact="0.77"/>
+              <dgm:constr type="h" for="ch" forName="stair1" refType="h" fact="0.18"/>
+              <dgm:constr type="l" for="ch" forName="stairText1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="stairText1" refType="h" fact="0.0"/>
+              <dgm:constr type="h" for="ch" forName="stairText1" refType="h" fact="0.18"/>
+              <dgm:constr type="w" for="ch" forName="stairText1" refType="w" fact="0.77"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText1" refType="h" fact="-0.20475"/>
+              <dgm:constr type="l" for="ch" forName="stair2" refType="w" fact="0.0575"/>
+              <dgm:constr type="t" for="ch" forName="stair2" refType="h" fact="0.205"/>
+              <dgm:constr type="w" for="ch" forName="stair2" refType="w" fact="0.77"/>
+              <dgm:constr type="h" for="ch" forName="stair2" refType="h" fact="0.18"/>
+              <dgm:constr type="l" for="ch" forName="stairText2" refType="w" fact="0.0575"/>
+              <dgm:constr type="t" for="ch" forName="stairText2" refType="h" fact="0.205"/>
+              <dgm:constr type="h" for="ch" forName="stairText2" refType="h" fact="0.18"/>
+              <dgm:constr type="w" for="ch" forName="stairText2" refType="w" fact="0.7125"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText2" refType="h" fact="-0.117"/>
+              <dgm:constr type="l" for="ch" forName="stair3" refType="w" fact="0.115"/>
+              <dgm:constr type="t" for="ch" forName="stair3" refType="h" fact="0.41"/>
+              <dgm:constr type="w" for="ch" forName="stair3" refType="w" fact="0.77"/>
+              <dgm:constr type="h" for="ch" forName="stair3" refType="h" fact="0.18"/>
+              <dgm:constr type="l" for="ch" forName="stairText3" refType="w" fact="0.115"/>
+              <dgm:constr type="t" for="ch" forName="stairText3" refType="h" fact="0.41"/>
+              <dgm:constr type="h" for="ch" forName="stairText3" refType="h" fact="0.18"/>
+              <dgm:constr type="w" for="ch" forName="stairText3" refType="w" fact="0.7125"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText3" refType="h" fact="-0.117"/>
+              <dgm:constr type="l" for="ch" forName="stair4" refType="w" fact="0.1725"/>
+              <dgm:constr type="t" for="ch" forName="stair4" refType="h" fact="0.615"/>
+              <dgm:constr type="w" for="ch" forName="stair4" refType="w" fact="0.77"/>
+              <dgm:constr type="h" for="ch" forName="stair4" refType="h" fact="0.18"/>
+              <dgm:constr type="l" for="ch" forName="stairText4" refType="w" fact="0.1725"/>
+              <dgm:constr type="t" for="ch" forName="stairText4" refType="h" fact="0.615"/>
+              <dgm:constr type="h" for="ch" forName="stairText4" refType="h" fact="0.18"/>
+              <dgm:constr type="w" for="ch" forName="stairText4" refType="w" fact="0.7125"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText4" refType="h" fact="-0.117"/>
+              <dgm:constr type="l" for="ch" forName="stair5" refType="w" fact="0.23"/>
+              <dgm:constr type="t" for="ch" forName="stair5" refType="h" fact="0.82"/>
+              <dgm:constr type="w" for="ch" forName="stair5" refType="w" fact="0.77"/>
+              <dgm:constr type="h" for="ch" forName="stair5" refType="h" fact="0.18"/>
+              <dgm:constr type="l" for="ch" forName="stairText5" refType="w" fact="0.23"/>
+              <dgm:constr type="t" for="ch" forName="stairText5" refType="h" fact="0.82"/>
+              <dgm:constr type="h" for="ch" forName="stairText5" refType="h" fact="0.18"/>
+              <dgm:constr type="w" for="ch" forName="stairText5" refType="w" fact="0.7125"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText5" refType="h" fact="-0.117"/>
+              <dgm:constr type="r" for="ch" forName="stairDrop1" refType="w" fact="0.77"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop1" refType="h" fact="0.19"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop1" refType="h" fact="0.117"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop1" refType="h" fact="0.117"/>
+              <dgm:constr type="r" for="ch" forName="stairDrop2" refType="w" fact="0.8275"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop2" refType="h" fact="0.395"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop2" refType="h" fact="0.117"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop2" refType="h" fact="0.117"/>
+              <dgm:constr type="r" for="ch" forName="stairDrop3" refType="w" fact="0.885"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop3" refType="h" fact="0.597"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop3" refType="h" fact="0.117"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop3" refType="h" fact="0.117"/>
+              <dgm:constr type="r" for="ch" forName="stairDrop4" refType="w" fact="0.9425"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop4" refType="h" fact="0.804"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop4" refType="h" fact="0.117"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop4" refType="h" fact="0.117"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText2" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText3" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText4" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText5" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop1" op="equ" val="36"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop2" refType="primFontSz" refFor="ch" refForName="stairDrop1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop3" refType="primFontSz" refFor="ch" refForName="stairDrop1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop4" refType="primFontSz" refFor="ch" refForName="stairDrop1" op="equ"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="stairs5SideReversed">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="stairRoom" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="stairRoom" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="stair1" refType="w" fact="0.23"/>
+              <dgm:constr type="t" for="ch" forName="stair1" refType="h" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="stair1" refType="w" fact="0.77"/>
+              <dgm:constr type="h" for="ch" forName="stair1" refType="h" fact="0.18"/>
+              <dgm:constr type="r" for="ch" forName="stairText1" refType="w" fact="1.0"/>
+              <dgm:constr type="t" for="ch" forName="stairText1" refType="h" fact="0.0"/>
+              <dgm:constr type="h" for="ch" forName="stairText1" refType="h" fact="0.18"/>
+              <dgm:constr type="w" for="ch" forName="stairText1" refType="w" fact="0.77"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText1" refType="h" fact="-0.20241"/>
+              <dgm:constr type="l" for="ch" forName="stair2" refType="w" fact="0.1725"/>
+              <dgm:constr type="t" for="ch" forName="stair2" refType="h" fact="0.205"/>
+              <dgm:constr type="w" for="ch" forName="stair2" refType="w" fact="0.77"/>
+              <dgm:constr type="h" for="ch" forName="stair2" refType="h" fact="0.18"/>
+              <dgm:constr type="r" for="ch" forName="stairText2" refType="w" fact="0.9425"/>
+              <dgm:constr type="t" for="ch" forName="stairText2" refType="h" fact="0.205"/>
+              <dgm:constr type="h" for="ch" forName="stairText2" refType="h" fact="0.18"/>
+              <dgm:constr type="w" for="ch" forName="stairText2" refType="w" fact="0.7125"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText2" refType="h" fact="-0.117"/>
+              <dgm:constr type="l" for="ch" forName="stair3" refType="w" fact="0.115"/>
+              <dgm:constr type="t" for="ch" forName="stair3" refType="h" fact="0.41"/>
+              <dgm:constr type="w" for="ch" forName="stair3" refType="w" fact="0.77"/>
+              <dgm:constr type="h" for="ch" forName="stair3" refType="h" fact="0.18"/>
+              <dgm:constr type="r" for="ch" forName="stairText3" refType="w" fact="0.885"/>
+              <dgm:constr type="t" for="ch" forName="stairText3" refType="h" fact="0.41"/>
+              <dgm:constr type="h" for="ch" forName="stairText3" refType="h" fact="0.18"/>
+              <dgm:constr type="w" for="ch" forName="stairText3" refType="w" fact="0.7125"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText3" refType="h" fact="-0.117"/>
+              <dgm:constr type="l" for="ch" forName="stair4" refType="w" fact="0.0575"/>
+              <dgm:constr type="t" for="ch" forName="stair4" refType="h" fact="0.615"/>
+              <dgm:constr type="w" for="ch" forName="stair4" refType="w" fact="0.77"/>
+              <dgm:constr type="h" for="ch" forName="stair4" refType="h" fact="0.18"/>
+              <dgm:constr type="r" for="ch" forName="stairText4" refType="w" fact="0.8275"/>
+              <dgm:constr type="t" for="ch" forName="stairText4" refType="h" fact="0.615"/>
+              <dgm:constr type="h" for="ch" forName="stairText4" refType="h" fact="0.18"/>
+              <dgm:constr type="w" for="ch" forName="stairText4" refType="w" fact="0.7125"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText4" refType="h" fact="-0.117"/>
+              <dgm:constr type="l" for="ch" forName="stair5" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="stair5" refType="h" fact="0.82"/>
+              <dgm:constr type="w" for="ch" forName="stair5" refType="w" fact="0.77"/>
+              <dgm:constr type="h" for="ch" forName="stair5" refType="h" fact="0.18"/>
+              <dgm:constr type="r" for="ch" forName="stairText5" refType="w" fact="0.77"/>
+              <dgm:constr type="t" for="ch" forName="stairText5" refType="h" fact="0.82"/>
+              <dgm:constr type="h" for="ch" forName="stairText5" refType="h" fact="0.18"/>
+              <dgm:constr type="w" for="ch" forName="stairText5" refType="w" fact="0.7125"/>
+              <dgm:constr type="wOff" for="ch" forName="stairText5" refType="h" fact="-0.117"/>
+              <dgm:constr type="l" for="ch" forName="stairDrop1" refType="w" fact="0.23"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop1" refType="h" fact="0.19"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop1" refType="h" fact="0.117"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop1" refType="h" fact="0.117"/>
+              <dgm:constr type="l" for="ch" forName="stairDrop2" refType="w" fact="0.1725"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop2" refType="h" fact="0.395"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop2" refType="h" fact="0.117"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop2" refType="h" fact="0.117"/>
+              <dgm:constr type="l" for="ch" forName="stairDrop3" refType="w" fact="0.115"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop3" refType="h" fact="0.597"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop3" refType="h" fact="0.117"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop3" refType="h" fact="0.117"/>
+              <dgm:constr type="l" for="ch" forName="stairDrop4" refType="w" fact="0.0575"/>
+              <dgm:constr type="ctrY" for="ch" forName="stairDrop4" refType="h" fact="0.804"/>
+              <dgm:constr type="w" for="ch" forName="stairDrop4" refType="h" fact="0.117"/>
+              <dgm:constr type="h" for="ch" forName="stairDrop4" refType="h" fact="0.117"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText2" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText3" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText4" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairText5" refType="primFontSz" refFor="ch" refForName="stairText1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop1" op="equ" val="36"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop2" refType="primFontSz" refFor="ch" refForName="stairDrop1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop3" refType="primFontSz" refFor="ch" refForName="stairDrop1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="stairDrop4" refType="primFontSz" refFor="ch" refForName="stairDrop1" op="equ"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:layoutNode name="stairRoom">
+      <dgm:alg type="sp"/>
+      <dgm:shape><dgm:adjLst/></dgm:shape>
+      <dgm:presOf/>
+      <dgm:constrLst/>
+      <dgm:ruleLst/>
+    </dgm:layoutNode>
+    <dgm:forEach name="member1" axis="ch" ptType="node" st="1" cnt="1">
+      <dgm:choose name="stairKind">
+        <dgm:if name="stairOnly" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+          <dgm:layoutNode name="stairAlone" styleLbl="node1">
+            <dgm:varLst>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="roundRect">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.1"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="desOrSelf" ptType="node"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:if>
+        <dgm:else name="stairOf">
+          <dgm:layoutNode name="stair1" styleLbl="node1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="roundRect">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.1"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="desOrSelf" ptType="node"/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="stairText1" styleLbl="node1">
+            <dgm:varLst>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx">
+              <dgm:param type="parTxLTRAlign" val="l"/>
+              <dgm:param type="shpTxLTRAlignCh" val="l"/>
+              <dgm:param type="txAnchorVertCh" val="mid"/>
+            </dgm:alg>
+            <dgm:shape type="roundRect" hideGeom="1">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.1"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="desOrSelf" ptType="node"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:else>
+      </dgm:choose>
+    </dgm:forEach>
+    <dgm:forEach name="member2" axis="ch" ptType="node" st="2" cnt="1">
+      <dgm:layoutNode name="stair2" styleLbl="node1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="roundRect">
+          <dgm:adjLst>
+            <dgm:adj idx="1" val="0.1"/>
+          </dgm:adjLst>
+        </dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="stairText2" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx">
+          <dgm:param type="parTxLTRAlign" val="l"/>
+          <dgm:param type="shpTxLTRAlignCh" val="l"/>
+          <dgm:param type="txAnchorVertCh" val="mid"/>
+        </dgm:alg>
+        <dgm:shape type="roundRect" hideGeom="1">
+          <dgm:adjLst>
+            <dgm:adj idx="1" val="0.1"/>
+          </dgm:adjLst>
+        </dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="member3" axis="ch" ptType="node" st="3" cnt="1">
+      <dgm:layoutNode name="stair3" styleLbl="node1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="roundRect">
+          <dgm:adjLst>
+            <dgm:adj idx="1" val="0.1"/>
+          </dgm:adjLst>
+        </dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="stairText3" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx">
+          <dgm:param type="parTxLTRAlign" val="l"/>
+          <dgm:param type="shpTxLTRAlignCh" val="l"/>
+          <dgm:param type="txAnchorVertCh" val="mid"/>
+        </dgm:alg>
+        <dgm:shape type="roundRect" hideGeom="1">
+          <dgm:adjLst>
+            <dgm:adj idx="1" val="0.1"/>
+          </dgm:adjLst>
+        </dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="member4" axis="ch" ptType="node" st="4" cnt="1">
+      <dgm:layoutNode name="stair4" styleLbl="node1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="roundRect">
+          <dgm:adjLst>
+            <dgm:adj idx="1" val="0.1"/>
+          </dgm:adjLst>
+        </dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="stairText4" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx">
+          <dgm:param type="parTxLTRAlign" val="l"/>
+          <dgm:param type="shpTxLTRAlignCh" val="l"/>
+          <dgm:param type="txAnchorVertCh" val="mid"/>
+        </dgm:alg>
+        <dgm:shape type="roundRect" hideGeom="1">
+          <dgm:adjLst>
+            <dgm:adj idx="1" val="0.1"/>
+          </dgm:adjLst>
+        </dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="member5" axis="ch" ptType="node" st="5" cnt="1">
+      <dgm:layoutNode name="stair5" styleLbl="node1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="roundRect">
+          <dgm:adjLst>
+            <dgm:adj idx="1" val="0.1"/>
+          </dgm:adjLst>
+        </dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="stairText5" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx">
+          <dgm:param type="parTxLTRAlign" val="l"/>
+          <dgm:param type="shpTxLTRAlignCh" val="l"/>
+          <dgm:param type="txAnchorVertCh" val="mid"/>
+        </dgm:alg>
+        <dgm:shape type="roundRect" hideGeom="1">
+          <dgm:adjLst>
+            <dgm:adj idx="1" val="0.1"/>
+          </dgm:adjLst>
+        </dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:choose name="dropCount">
+      <dgm:if name="dropNone" axis="ch" ptType="node" func="cnt" op="equ" val="1"/>
+      <dgm:else name="dropSome">
+        <dgm:forEach name="change1" axis="ch" ptType="sibTrans" st="1" cnt="1">
+          <dgm:layoutNode name="stairDrop1" styleLbl="fgAccFollowNode1">
+            <dgm:varLst>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="downArrow">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.55"/>
+                <dgm:adj idx="2" val="0.45"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="self"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:forEach>
+        <dgm:forEach name="change2" axis="ch" ptType="sibTrans" st="2" cnt="1">
+          <dgm:layoutNode name="stairDrop2" styleLbl="fgAccFollowNode1">
+            <dgm:varLst>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="downArrow">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.55"/>
+                <dgm:adj idx="2" val="0.45"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="self"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:forEach>
+        <dgm:forEach name="change3" axis="ch" ptType="sibTrans" st="3" cnt="1">
+          <dgm:layoutNode name="stairDrop3" styleLbl="fgAccFollowNode1">
+            <dgm:varLst>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="downArrow">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.55"/>
+                <dgm:adj idx="2" val="0.45"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="self"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:forEach>
+        <dgm:forEach name="change4" axis="ch" ptType="sibTrans" st="4" cnt="1">
+          <dgm:layoutNode name="stairDrop4" styleLbl="fgAccFollowNode1">
+            <dgm:varLst>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="downArrow">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.55"/>
+                <dgm:adj idx="2" val="0.45"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="self"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:forEach>
+      </dgm:else>
+    </dgm:choose>
+  </dgm:layoutNode>
+</dgm:layoutDef>

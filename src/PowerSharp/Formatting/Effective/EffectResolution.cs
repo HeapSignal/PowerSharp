@@ -9,7 +9,7 @@ internal static class EffectResolution
     private static readonly ResolutionChain<FormatQuery, EffectProperties> s_effects = FormatResolver.ReferenceChain<EffectProperties>(
         "Effects",
         Declared,
-        static query => query.StyleEffect?.Effects,
+        static entries => entries.Effect?.Effects,
         EffectList.Empty);
 
     internal static EffectiveValue<EffectProperties> Resolve(FormatQuery query)
@@ -19,7 +19,7 @@ internal static class EffectResolution
 
     internal static EffectiveExplanation Explain(FormatQuery query)
     {
-        return s_effects.Explain(query);
+        return FormatResolver.Explain(s_effects, query);
     }
 
     private static EffectProperties? Declared(ModelNode format)

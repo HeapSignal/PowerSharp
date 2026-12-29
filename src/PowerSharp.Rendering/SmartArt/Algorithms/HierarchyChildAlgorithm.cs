@@ -140,7 +140,7 @@ internal static class HierarchyChildAlgorithm
         double gap = scale.Get(item, ConstraintType.SiblingSpacing);
         DiagramChildAlignment alignment = item.Parameters.GetEnum(ParameterId.ChildAlignment, DiagramChildAlignment.Top);
         DiagramSecondaryChildAlignment secondary = item.Parameters.GetEnum(ParameterId.SecondaryChildAlignment, DiagramSecondaryChildAlignment.None);
-        bool atRight = alignment == DiagramChildAlignment.Right;
+        bool atRight = alignment == DiagramChildAlignment.Right || (!direction.IsRow && secondary == DiagramSecondaryChildAlignment.Right);
         bool atBottom = secondary == DiagramSecondaryChildAlignment.Bottom || (secondary == DiagramSecondaryChildAlignment.None && alignment == DiagramChildAlignment.Bottom);
         bool atEndAlong = direction.IsRow ? atRight : atBottom;
         bool atEndAcross = direction.IsRow ? atBottom : atRight;

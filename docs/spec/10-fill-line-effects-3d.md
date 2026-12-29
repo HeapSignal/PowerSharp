@@ -334,7 +334,7 @@ public sealed record EffectiveBackground(EffectiveValue<Fill> Fill, EffectiveVal
 | FR-FMT-072 | `SlideBackground` MUST model `p:bg` with either background properties (fill, effects, `shadeToTitle`) or a style reference (index and color) on slides, layouts, masters, notes slides, notes masters and handout masters. | P0 | M1 | R |
 | FR-FMT-073 | The effective background MUST resolve by section 6.16. | P0 | M1 | U |
 | FR-FMT-074 | `p:bg@bwMode` MUST round-trip. | P2 | M1 | R |
-| FR-FMT-075 | `VectorShape.FillsLikeBackground` MUST make the shape's effective fill the slide's effective background fill computed in slide coordinates (section 6.16). | P1 | M2 | V |
+| FR-FMT-075 | `VectorShape.FillsLikeBackground` MUST make the effective fill of a shape that declares no fill itself the slide's effective background fill computed in slide coordinates (section 6.16). | P1 | M2 | V |
 | FR-FMT-076 | Setting a slide's background MUST NOT change its layout or master; clearing it MUST restore inheritance. | P0 | M1 | U |
 | FR-FMT-077 | Enhancement: background helpers MUST set a picture background with cover fitting and a focal point, and a theme background style by index. | P2 | M1 | U |
 
@@ -404,7 +404,7 @@ All formulas operate on straight (non-premultiplied) RGBA in [0, 1] in gamma-enc
 | FR-FMT-168 | Image effects MUST apply in document order at the image's native resolution before resampling, inside the image materializer of [03](03-display-list.md) §4.6. | P0 | M2 | U |
 | FR-FMT-169 | Picture corrections and artistic effects in `a14:imgProps` MUST render from the baked main blip (the authoring application already applied them) and report `PS1009` at info level. | P0 | M2 | V |
 | FR-FMT-170 | Enhancement: editing picture corrections (brightness and contrast, saturation, color temperature, sharpen and soften) MUST re-bake the main blip from the original image with team-authored algorithms and update `a14:imgProps` consistently: the image layer keeps the original, neutral corrections remove the layer and bring the original back, and a link to the uncorrected file goes. A picture whose layer has a visible artistic effect or a removed background, or whose original cannot be decoded (JPEG XR, T14.11.04), MUST be refused. Agents use the operation `setPictureCorrections`. | P2 | M4 | V |
-| FR-FMT-171 | Enhancement: named recolor presets matching PowerPoint's recolor gallery (grayscale, sepia, washout, black-and-white at 25/50/75%, and dark and light variants of each accent color) MUST be provided as team-authored effect recipes, plus a "set transparent color" helper with tolerance. The file format has no tolerance and PowerPoint matches within 1 level per channel, so the helper writes one `clrChange` for tolerances up to 1, 8 for 2 and 27 for 3 and 4 (the largest). | P1 | M2 | U |
+| FR-FMT-171 | Enhancement: named recolor presets matching PowerPoint's recolor gallery (grayscale, sepia, washout, black-and-white at 25/50/75%, and dark and light variants of each accent color) MUST be provided as team-authored effect recipes, plus a "set transparent color" helper with tolerance. Measured on 2026-12-29 with PowerPoint for macOS 16.118.1: every preset has an SSIM of at least 0.97 on three pictures (lowest 0.973), against the pictures in PowerPoint's PDF. The file format has no tolerance and PowerPoint matches within 1 level per channel, so the helper writes one `clrChange` for tolerances up to 1, 8 for 2 and 27 for 3 and 4 (the largest). | P1 | M2 | U |
 | FR-FMT-172 | Image-effect results MUST be bit-identical across platforms and between SIMD and scalar paths (fixed rounding rules). | P0 | M2 | U |
 
 ### 4.10 3D
@@ -427,7 +427,7 @@ All formulas operate on straight (non-premultiplied) RGBA in [0, 1] in gamma-enc
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-FMT-200 | One resolver MUST compute effective fill, line, effects, scene 3D and shape 3D for every owner kind (FR-ARC-030) by section 6.1. | P0 | M1 | U |
-| FR-FMT-201 | Fill MUST resolve as one unit: declared, layout placeholder, master placeholder, style reference, no fill. | P0 | M1 | U |
+| FR-FMT-201 | Fill MUST resolve as one unit: declared, layout placeholder, master placeholder, each followed by its style reference, no fill. | P0 | M1 | U |
 | FR-FMT-202 | Line MUST resolve per sub-property through the same levels (section 6.2). | P0 | M1 | U |
 | FR-FMT-203 | Effects MUST resolve as one unit, where an empty declared list stops the chain. | P0 | M1 | U |
 | FR-FMT-204 | Scene 3D and shape 3D MUST resolve as separate units, using the effect style's 3D at the style-reference level. | P0 | M1 | U |
@@ -436,7 +436,7 @@ All formulas operate on straight (non-premultiplied) RGBA in [0, 1] in gamma-enc
 | FR-FMT-207 | Each effective value MUST report its source level: `Declared`, `LayoutPlaceholder`, `MasterPlaceholder`, `StyleReference`, `Group`, `Background` or `BuiltInDefault`. | P0 | M1 | U |
 | FR-FMT-208 | Effective formatting MUST be cached with the presentation version and invalidated by any mutation (FR-ARC-031). | P0 | M1 | U |
 | FR-FMT-209 | Shapes inside groups MUST NOT inherit formatting from the group except through an explicit group fill; group effects apply to the group as a whole. | P0 | M1 | U |
-| FR-FMT-210 | For placeholders without their own `p:style`, the nearest `p:style` in the placeholder chain MUST be used (section 13). | P1 | M1 | U |
+| FR-FMT-210 | Each level of the placeholder chain MUST contribute its own `p:style` directly after its `p:spPr` (section 6.1). | P1 | M1 | U |
 | FR-FMT-211 | `GetEffectiveExplained` MUST list every level of the chain with its value for each property (T01.06.03), for agents and diagnostics. | P1 | M1 | U |
 
 ### 4.12 Editing
@@ -576,10 +576,12 @@ PPTX mapping only; PPT and ODP mappings are in [22](22-ppt-binary-io.md) and [23
 | 1 `Declared` | The owner's `p:spPr` (or `p:grpSpPr`) | All properties |
 | 2 `LayoutPlaceholder` | The matching layout placeholder's `p:spPr` ([07](07-document-model.md) matching) | Placeholders only |
 | 3 `MasterPlaceholder` | The matching master placeholder's `p:spPr` | Placeholders only |
-| 4 `StyleReference` | The owner's `p:style` (else the nearest `p:style` in its placeholder chain): `fillRef` → fill style, `lnRef` → line style, `effectRef` → effect style (with its scene and shape 3D), each with the reference color for `phClr` | All properties |
-| 5 `BuiltInDefault` | No fill; no line (defaults of FR-FMT-098 for sub-properties); no effects; no 3D | All properties |
+| after each of 1 to 3: `StyleReference` | The `p:style` of the same level: `fillRef` → fill style, `lnRef` → line style, `effectRef` → effect style (with its scene and shape 3D), each with the reference color for `phClr` | All properties |
+| 4 `BuiltInDefault` | No fill; no line (defaults of FR-FMT-098 for sub-properties); no effects; no 3D | All properties |
 
-Group fills resolve at the point where `GroupFill` is found (FR-FMT-070); the background fill of `useBgFill` replaces the fill at level 1.
+Group fills resolve at the point where `GroupFill` is found (FR-FMT-070); the background fill of `useBgFill` stands between levels 1 and 2: a fill of the shape itself wins over it, and it wins over the style reference (measured with solid fills, PowerPoint 16.118.1 for macOS, `corpus/formatting/inheritance`; that it also wins over the fill of a placeholder, and loses against `a:noFill` and `a:grpFill` of the shape, is assumed).
+
+The `p:style` of a level comes directly after the `p:spPr` of the same level and before the next level: own `p:spPr`, own `p:style`, layout `p:spPr`, layout `p:style`, master `p:spPr`, master `p:style`. Reference index 0 declares no fill, no line fill and no effects; the other line properties still come from the next levels. Measured with PowerPoint 16.118.1 for macOS (`corpus/formatting/inheritance`). Not measured: `fillRef idx="0"` over a fill of a farther level, which is assumed to behave as `lnRef` and `effectRef` do, and the 3D entries.
 
 ### 6.2 Line resolution
 
@@ -816,7 +818,7 @@ True 3D rendering of meshes is not planned (P3).
 | RR-FMT-015 | The blip's image-effect chain MUST be attached to the `ImageResource` ([03](03-display-list.md) §4.6) so that every backend applies identical effects. | P0 | M2 | U |
 | RR-FMT-016 | Group fills MUST paint with the parent group's paint mapped into the child's coordinates. | P0 | M2 | V |
 | RR-FMT-017 | The effective background MUST be the first drawing of each slide page, inside a background artifact scope, covering the whole page. | P0 | M2 | V |
-| RR-FMT-018 | Shapes with `useBgFill` MUST be filled with the background paint in slide coordinates, clipped to their path. | P1 | M2 | V |
+| RR-FMT-018 | Shapes with `useBgFill` and without a fill of their own MUST be filled with the background paint in slide coordinates, clipped to their path. | P1 | M2 | V |
 | RR-FMT-019 | Lines MUST map to `StrokeStyle` (width, cap, join, miter limit, dash array, `CapsOnDashes`; the dash offset is that of section 6.10) painted with the line fill. | P0 | M2 | V |
 | RR-FMT-020 | Dash arrays MUST follow the table and the cap compensation of section 6.10. | P0 | M2 | V |
 | RR-FMT-021 | Compound lines MUST render as filled offset-outline bands with the ratios of section 6.10. | P0 | M2 | V |
@@ -1032,7 +1034,7 @@ Thresholds are configurable through `LintOptions`. Text contrast (PSL3823) and o
 7. Effect composition order refinements (section 6.12). Proposed: as written; E10 updates [03](03-display-list.md) §4.5 with the measured order. Decides: E10 (lead approves the chapter 03 edit).
 8. Settled by measurement for grayscale, bi-level, duotone, `hsl`, `lum` and `tint` (section 6.14, T14.15.04). Open: PowerPoint 2019 draws nothing for a blurred blip (the renderer draws the Gaussian of the formula), the blur of an effect list measures σ = rad/3 on a picture, and a translucent paint in an `over` overlay is irregular. Decides: E10.
 9. Whether PowerPoint renders background effects and `shadeToTitle` (section 6.16). Proposed: preserved, not rendered. Decides: E10 by test.
-10. Inheritance of `p:style` through the placeholder chain (FR-FMT-210). Proposed: nearest declared style. Decides: E10 with E07.
+10. Inheritance of `p:style` through the placeholder chain (FR-FMT-210). Closed by measurement (T10.22.04): section 6.1.
 11. Rendering of a `blipFill` without a fill mode (SR-FMT-037). Resolved by T24.05.03: PowerPoint 16.0 draws tiles of the natural size, for shapes and pictures.
 12. Default tolerance of `clrChange` (FR-FMT-160). Decided by E10: 0 on top of the 1 level that PowerPoint has (P4), with an option; the "set transparent color" helper defaults to 2 per channel.
 13. [03](03-display-list.md) §4.3 mentions 56 pattern presets; ECMA-376 defines 54 (`ST_PresetPatternVal`). Proposed: correct chapter 03 to 54. Decides: lead. Tracked as D-115.

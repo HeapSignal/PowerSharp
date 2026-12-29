@@ -304,7 +304,7 @@ public static partial class SafeXml
         tap = null;
         if (prepared.Text is { } text)
         {
-            return XmlReader.Create(text, settings);
+            return CreateFramework(text, null, settings);
         }
 
         Stream stream = prepared.Stream!;
@@ -313,7 +313,21 @@ public static partial class SafeXml
             stream = tap = new Base64TapStream(stream, name);
         }
 
-        return XmlReader.Create(stream, settings);
+        return CreateFramework(null, stream, settings);
+    }
+
+    // The framework reads the first bytes when it creates a reader, and fails there for some damaged parts (a byte order mark of UTF-32 with bytes that are none). A caller
+    // expects every failure of a part from the reader, so the reader that it gets fails at its first node.
+    private static XmlReader CreateFramework(TextReader? text, Stream? stream, XmlReaderSettings settings)
+    {
+        try
+        {
+            return text is not null ? XmlReader.Create(text, settings) : XmlReader.Create(stream!, settings);
+        }
+        catch (Exception exception) when (exception is XmlException or ArgumentException)
+        {
+            return new UnreadableXmlReader(settings, exception);
+        }
     }
 
     /// <summary>The settings of the framework reader (FR-PKG-440, FR-PKG-445).</summary>

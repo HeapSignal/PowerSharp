@@ -83,6 +83,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/convertColorsToTheme` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertColorsToTheme/1.0/convertColorsToTheme.schema.json` |
 | `operations/convertComments` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertComments/1.0/convertComments.schema.json` |
 | `operations/convertLatexText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertLatexText/1.0/convertLatexText.schema.json` |
+| `operations/convertLegacyDiagram` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertLegacyDiagram/1.0/convertLegacyDiagram.schema.json` |
 | `operations/convertMathToText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertMathToText/1.0/convertMathToText.schema.json` |
 | `operations/convertSmartArtToShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertSmartArtToShapes/1.0/convertSmartArtToShapes.schema.json` |
 | `operations/convertSmartArtToText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/convertSmartArtToText/1.0/convertSmartArtToText.schema.json` |
@@ -405,6 +406,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/convertColorsToTheme`: The Themes operation convertColorsToTheme: idempotent.
 - `operations/convertComments`: The Comments operation convertComments: destructive, idempotent.
 - `operations/convertLatexText`: The Math operation convertLatexText: idempotent.
+- `operations/convertLegacyDiagram`: The Objects operation convertLegacyDiagram: destructive.
 - `operations/convertMathToText`: The Math operation convertMathToText: it changes the presentation and is not idempotent.
 - `operations/convertSmartArtToShapes`: The SmartArt operation convertSmartArtToShapes: destructive.
 - `operations/convertSmartArtToText`: The SmartArt operation convertSmartArtToText: destructive.

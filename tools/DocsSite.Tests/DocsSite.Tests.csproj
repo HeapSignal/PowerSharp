@@ -1,0 +1,15 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Tests of powersharp-docs-site (T35.16.04): what it writes from Markdown and from the assemblies, and that a link that leads nowhere
+    is found. MSTest.Sdk is pinned in global.json.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.DocsSite.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DocsSite\DocsSite.csproj" />
+  </ItemGroup>
+
+</Project>

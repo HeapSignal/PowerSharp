@@ -1,0 +1,179 @@
+{
+  "title": "PowerSharp",
+  "repository": "https://github.com/ViswanathBalusu/PowerSharp",
+  "sections": [
+    {
+      "title": "Start",
+      "pages": [
+        "docs/guides/getting-started.md",
+        "docs/guides/file-formats.md",
+        "docs/guides/conversion.md",
+        "docs/guides/cli.md",
+        "CHANGELOG.md"
+      ]
+    },
+    {
+      "title": "Build slides",
+      "pages": [
+        "docs/guides/slides.md",
+        "docs/guides/text.md",
+        "docs/guides/shapes.md",
+        "docs/guides/themes-and-formatting.md",
+        "docs/guides/pictures.md",
+        "docs/guides/tables.md",
+        "docs/guides/math.md",
+        "docs/guides/media-ole-ink.md",
+        "docs/guides/animation.md",
+        "docs/guides/slide-size-and-reflow.md",
+        "docs/guides/localization.md",
+        "docs/guides/accessibility.md",
+        "docs/guides/rehearsal.md"
+      ]
+    },
+    {
+      "title": "Charts and diagrams",
+      "pages": [
+        "docs/guide/charts.md",
+        "docs/guide/chart-workbooks.md",
+        "docs/guide/chart-workbook-functions.md",
+        "docs/guides/map-charts.md",
+        "docs/guides/smartart.md",
+        "docs/guide/charts/rendering.md",
+        "docs/guide/charts/axis-scaling.md"
+      ]
+    },
+    {
+      "title": "Read, write, compare",
+      "pages": [
+        "docs/user/pptx-io.md",
+        "docs/guides/ppt.md",
+        "docs/guides/odp.md",
+        "docs/guides/deck-as-code.md",
+        "docs/guides/diff-and-merge.md",
+        "docs/user/pptx-repairs.md"
+      ]
+    },
+    {
+      "title": "Import",
+      "pages": [
+        "docs/guides/markdown-to-deck.md",
+        "docs/guides/import-html.md",
+        "docs/guides/import-excel.md",
+        "docs/guides/import-pdf.md"
+      ]
+    },
+    {
+      "title": "Export",
+      "pages": [
+        "docs/guides/pdf-export.md",
+        "docs/guides/svg-emf-export.md",
+        "docs/guides/html-export.md",
+        "docs/guides/html5-export.md",
+        "docs/guides/web-templates.md",
+        "docs/guides/markdown-export.md",
+        "docs/guides/xps-export.md",
+        "docs/guides/raster-output.md",
+        "docs/guides/gif-and-frames.md",
+        "docs/guides/xaml-in-apps.md"
+      ]
+    },
+    {
+      "title": "Draw",
+      "pages": [
+        "docs/guides/rendering.md",
+        "docs/guides/browser-rendering.md",
+        "docs/guides/render-cache.md",
+        "docs/guides/imaging.md",
+        "docs/guides/fonts-and-layout.md",
+        "docs/user/fonts/configuring-fonts.md",
+        "docs/user/fonts/containers-and-wasm.md",
+        "docs/user/text/layout-and-fitting.md"
+      ]
+    },
+    {
+      "title": "Fill templates",
+      "pages": [
+        "docs/guides/template-binding.md",
+        "docs/guides/typed-templates.md",
+        "docs/guides/brand-kits.md"
+      ]
+    },
+    {
+      "title": "Work with models",
+      "pages": [
+        "docs/guides/agents.md",
+        "docs/guides/ai-tools.md",
+        "docs/guides/ai-features.md",
+        "docs/guides/ai-clients.md",
+        "docs/guides/token-budgets.md",
+        "docs/guides/operation-log.md",
+        "docs/mcp/clients.md",
+        "docs/mcp/container.md",
+        "docs/mcp/tool-catalog.md",
+        "docs/guides/agent-host.md",
+        "docs/guides/agent-protocols.md",
+        "docs/guides/agent-server-container.md",
+        "docs/guides/agent-server-deployment.md"
+      ]
+    },
+    {
+      "title": "Operations",
+      "pages": [
+        "docs/agents/document-model-operations.md",
+        "docs/agents/operations/shapes.md",
+        "docs/agents/operations/formatting.md",
+        "docs/agents/operations/tables.md",
+        "docs/agents/operations/animation.md",
+        "docs/agents/operations/media-and-objects.md",
+        "docs/agents/operations/rendering.md",
+        "docs/ai/export-requests.md",
+        "docs/ai/security-operations.md",
+        "docs/agents/schema-versioning.md"
+      ]
+    },
+    {
+      "title": "Protect and check",
+      "pages": [
+        "docs/guide/security.md",
+        "docs/guides/security-scanning.md",
+        "docs/guides/inspect-and-sanitize.md",
+        "docs/guides/provenance-and-ai-disclosure.md",
+        "docs/guides/vba.md",
+        "docs/guide/vba.md"
+      ]
+    },
+    {
+      "title": "In depth",
+      "pages": [
+        "docs/user/document-model.md",
+        "docs/user/text/model.md",
+        "docs/user/text/inheritance.md",
+        "docs/user/text/search-replace.md",
+        "docs/user/text/agent-text.md",
+        "docs/guide/formatting.md",
+        "docs/guide/shapes-and-geometry.md",
+        "docs/guide/media-and-objects.md",
+        "docs/user/smartart.md",
+        "docs/articles/primitives/units.md",
+        "docs/articles/primitives/colors.md",
+        "docs/articles/packaging/overview.md",
+        "docs/articles/packaging/markup-compatibility.md"
+      ]
+    },
+    {
+      "title": "Run it in production",
+      "pages": [
+        "docs/guides/diagnostics-and-limits.md",
+        "docs/guides/deployment-profiles.md",
+        "docs/articles/diagnostics/overview.md",
+        "docs/articles/diagnostics/logging.md",
+        "docs/articles/limits/presets.md",
+        "docs/articles/operations/cancellation-progress.md",
+        "docs/articles/resources/resolving.md",
+        "docs/articles/resources/http-resolver.md",
+        "docs/platforms.md",
+        "docs/reference/limits.md"
+      ]
+    }
+  ]
+}

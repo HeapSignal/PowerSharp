@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout RepeatingBendingProcess. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/process/RepeatingBendingProcess.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/bProcess3">
+  <dgm:title val="Repeating Bending Process"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="process" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="bendingPath">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="bendingTurn">
+      <dgm:if name="bendingTurnNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="snake">
+          <dgm:param type="grDir" val="tL"/>
+          <dgm:param type="flowDir" val="row"/>
+          <dgm:param type="contDir" val="sameDir"/>
+          <dgm:param type="bkpt" val="endCnv"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="bendingTurnReversed">
+        <dgm:alg type="snake">
+          <dgm:param type="grDir" val="tR"/>
+          <dgm:param type="flowDir" val="row"/>
+          <dgm:param type="contDir" val="sameDir"/>
+          <dgm:param type="bkpt" val="endCnv"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="station" refType="w"/>
+      <dgm:constr type="w" for="ch" ptType="sibTrans" refType="w" refFor="ch" refForName="station" fact="0.23"/>
+      <dgm:constr type="sp" refType="w" refFor="ch" refForName="station" fact="0.23"/>
+      <dgm:constr type="h" for="des" forName="linkText" refType="w" refFor="ch" refForName="station" fact="0.0023"/>
+      <dgm:constr type="primFontSz" for="ch" forName="station" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="linkText" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="linkText" refType="primFontSz" refFor="ch" refForName="station" op="lte"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachStation" axis="ch" ptType="node">
+      <dgm:layoutNode name="station" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="h" refType="w" fact="0.6"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:forEach name="eachLink" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="link" styleLbl="sibTrans1D1">
+          <dgm:choose name="linkEnds">
+            <dgm:if name="linkEndsNormal" func="var" arg="dir" op="equ" val="norm">
+              <dgm:alg type="conn">
+                <dgm:param type="dim" val="1D"/>
+                <dgm:param type="connRout" val="bend"/>
+                <dgm:param type="begPts" val="midR bCtr"/>
+                <dgm:param type="endPts" val="midL tCtr"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:else name="linkEndsReversed">
+              <dgm:alg type="conn">
+                <dgm:param type="dim" val="1D"/>
+                <dgm:param type="connRout" val="bend"/>
+                <dgm:param type="begPts" val="midL bCtr"/>
+                <dgm:param type="endPts" val="midR tCtr"/>
+              </dgm:alg>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:shape type="conn" zOrderOff="-2"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="self"/>
+          <dgm:constrLst>
+            <dgm:constr type="connDist"/>
+            <dgm:constr type="w" for="ch" forName="linkText" refType="connDist" fact="0.05"/>
+            <dgm:constr type="begPad" val="-0.05"/>
+            <dgm:constr type="endPad" val="0.9"/>
+          </dgm:constrLst>
+          <dgm:ruleLst/>
+          <dgm:layoutNode name="linkText" styleLbl="sibTrans1D1">
+            <dgm:alg type="tx">
+              <dgm:param type="autoTxRot" val="grav"/>
+            </dgm:alg>
+            <dgm:shape type="conn" hideGeom="1"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf axis="self"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" val="1"/>
+              <dgm:constr type="rMarg" val="1"/>
+              <dgm:constr type="tMarg"/>
+              <dgm:constr type="bMarg"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

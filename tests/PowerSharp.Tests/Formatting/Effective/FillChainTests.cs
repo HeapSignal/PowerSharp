@@ -32,12 +32,27 @@ public sealed class FillChainTests
     {
         var deck = new FormatDeck();
         deck.Pages.Master.Background.Properties = new BackgroundProperties(Fill.Solid(FormatDeck.Red));
-        deck.Slide.Format.Fill = Fill.Solid(FormatDeck.Blue);
         deck.Slide.FillsLikeBackground = true;
 
         EffectiveValue<Fill> fill = deck.Slide.GetEffectiveFormat().Fill;
 
         Assert.AreEqual(Fill.Solid(FormatDeck.Red), fill.Value);
         Assert.AreEqual(SourceLevel.Background, fill.Source);
+    }
+
+    // Measured with PowerPoint 16.118.1 for macOS: corpus/formatting/inheritance, "shape with the background and a fill".
+    [TestMethod]
+    [Requirement("FR-FMT-075")]
+    public void UseBackgroundFill_LosesAgainstAFillOfTheShape()
+    {
+        var deck = new FormatDeck();
+        deck.Pages.Master.Background.Properties = new BackgroundProperties(Fill.Solid(FormatDeck.Red));
+        deck.Slide.Format.Fill = Fill.Solid(FormatDeck.Blue);
+        deck.Slide.FillsLikeBackground = true;
+
+        EffectiveValue<Fill> fill = deck.Slide.GetEffectiveFormat().Fill;
+
+        Assert.AreEqual(Fill.Solid(FormatDeck.Blue), fill.Value);
+        Assert.AreEqual(SourceLevel.Declared, fill.Source);
     }
 }

@@ -132,7 +132,7 @@ internal static class ConnectorRouting
     }
 
     // A half circle over the ends: clockwise for curve and counterclockwise for longCurve; with diam the shorter arc of a circle of that size, counterclockwise
-    // for a negative one. The paddings are lengths on the circle.
+    // for a negative one, and for longCurve the rest of that circle, the other way round. The paddings are lengths on the circle.
     private static ConnectorRoute Curve(ConnectorLook look, ConnectorPoint from, ConnectorPoint to, double beginPadding, double endPadding)
     {
         double distance = Distance(from, to);
@@ -148,6 +148,10 @@ internal static class ConnectorRouting
             double off = Math.Sqrt(Math.Max(0, (radius * radius) - (distance * distance / 4))) / distance * (isClockwise ? 1 : -1);
             (x, y) = (x - ((to.Y - from.Y) * off), y + ((to.X - from.X) * off));
             arc = double.RadiansToDegrees(2 * DeterministicMath.Asin(Math.Min(1, distance / 2 / radius)));
+            if (look.Routing == DiagramConnectorRouting.LongCurve)
+            {
+                (arc, isClockwise) = (360 - arc, !isClockwise);
+            }
         }
 
         if (look.Dimension == DiagramConnectorDimension.Custom || radius <= 0)

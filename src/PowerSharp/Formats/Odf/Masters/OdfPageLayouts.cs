@@ -8,6 +8,7 @@ using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp.Formats.Odf.Masters;
 
@@ -15,47 +16,49 @@ namespace PowerSharp.Formats.Odf.Masters;
 internal static class OdfPageLayouts
 {
     /// <summary>Finds a page layout, reporting an unknown name (PS2306).</summary>
-    /// <param name="document">The context of the document.</param>
+    /// <param name="index">The styles of the document.</param>
+    /// <param name="scope">The operation.</param>
     /// <param name="name">The name, or <see langword="null"/>.</param>
     /// <param name="location">Where the reference is, or <see langword="null"/>.</param>
     /// <returns>The <c>style:page-layout-properties</c>, or <see langword="null"/>.</returns>
-    public static OdfStyleElement? Find(OdfReadContext document, string? name, DiagnosticLocation? location)
+    public static OdfStyleElement? Find(OdfStyleIndex index, OperationScope scope, string? name, DiagnosticLocation? location)
     {
-        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(index);
+        ArgumentNullException.ThrowIfNull(scope);
         if (string.IsNullOrEmpty(name))
         {
             return null;
         }
 
-        if (document.Index.TryFindResource(OdfNamespace.Style, "page-layout", name, OdfStyleSource.Styles, out OdfStyleResource resource))
+        if (index.TryFindResource(OdfNamespace.Style, "page-layout", name, OdfStyleSource.Styles, out OdfStyleResource resource))
         {
             return resource.Element.FindChild(OdfNamespace.Style, "page-layout-properties");
         }
 
-        document.Scope.Diagnostics.Report(DiagnosticDescriptors.UnresolvedOrDuplicateReference, location, deduplicationKey: "odf.pagelayout:" + name);
+        scope.Diagnostics.Report(DiagnosticDescriptors.UnresolvedOrDuplicateReference, location, deduplicationKey: "odf.pagelayout:" + name);
         return null;
     }
 
     /// <summary>Reads the page size, reporting one that the model cannot hold (PS2308).</summary>
-    /// <param name="document">The context of the document.</param>
+    /// <param name="scope">The operation.</param>
     /// <param name="layout">What <see cref="Find"/> returned.</param>
     /// <param name="location">Where the reference is, or <see langword="null"/>.</param>
     /// <param name="isExtent">Tells whether a side can be that long.</param>
     /// <returns>The size, or <see langword="null"/> when there is no valid one.</returns>
-    public static Size2D? ReadSize(OdfReadContext document, OdfStyleElement? layout, DiagnosticLocation? location, Func<Length, bool> isExtent)
+    public static Size2D? ReadSize(OperationScope scope, OdfStyleElement? layout, DiagnosticLocation? location, Func<Length, bool> isExtent)
     {
-        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(scope);
         ArgumentNullException.ThrowIfNull(isExtent);
         if (layout is null
-            || !OdfLength.TryRead(layout.GetAttribute(OdfNamespace.Fo, "page-width"), document.Scope, "fo:page-width", location, out Length width)
-            || !OdfLength.TryRead(layout.GetAttribute(OdfNamespace.Fo, "page-height"), document.Scope, "fo:page-height", location, out Length height))
+            || !OdfLength.TryRead(layout.GetAttribute(OdfNamespace.Fo, "page-width"), scope, "fo:page-width", location, out Length width)
+            || !OdfLength.TryRead(layout.GetAttribute(OdfNamespace.Fo, "page-height"), scope, "fo:page-height", location, out Length height))
         {
             return null;
         }
 
         if (!isExtent(width) || !isExtent(height))
         {
-            OdfValueSupport.ReportInvalid(document.Scope, isExtent(width) ? "fo:page-height" : "fo:page-width", location);
+            OdfValueSupport.ReportInvalid(scope, isExtent(width) ? "fo:page-height" : "fo:page-width", location);
             return null;
         }
 

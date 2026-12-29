@@ -238,6 +238,22 @@ public sealed class SvgAdvancedTests
         Assert.AreEqual("a:0,30 b:5,30", Describe(Layout("<rect id=\"p\" width=\"100\" height=\"10\" transform=\"translate(0 30)\"/><text id=\"t\" font-size=\"10\"><textPath href=\"#p\">ab</textPath></text>")));
     }
 
+    /// <summary>The lines of the path are as fine as its size after the transform asks for, so a path that is scaled up does not take thousands of them for each curve.</summary>
+    [TestMethod]
+    [Requirement("FR-IMG-703")]
+    public void TextOnAPathThatIsScaledUp_TakesLittleMemory()
+    {
+        string data = "M0 0" + string.Concat(Enumerable.Repeat("C9 9 0 9 1 0", 500));
+        string document = $"<path id=\"p\" transform=\"scale(1000000)\" d=\"{data}\"/><text id=\"t\" font-size=\"10\"><textPath href=\"#p\">ab</textPath></text>";
+        _ = Layout(document);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+
+        string placed = Describe(Layout(document));
+
+        Assert.StartsWith("a:0,0 r45", placed);
+        Assert.IsLessThan(20_000_000, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
     [TestMethod]
     public void TextPath_TextAnchorMiddle_CentresOnTheStartOffset()
     {

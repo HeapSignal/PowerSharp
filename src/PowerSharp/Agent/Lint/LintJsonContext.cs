@@ -10,6 +10,7 @@ using PowerSharp.Accessibility;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Lint;
 
@@ -49,21 +50,21 @@ namespace PowerSharp.AgentInterface.Lint;
 internal sealed partial class LintJsonContext : JsonSerializerContext
 {
     /// <summary>Writes a <see cref="DiagnosticSeverity"/> as its camelCase name.</summary>
-    internal sealed class SeverityConverter : JsonStringEnumConverter<DiagnosticSeverity>
+    internal sealed class SeverityConverter : RequiredEnumTextConverter<DiagnosticSeverity>
     {
         /// <summary>Creates the converter.</summary>
         public SeverityConverter()
-            : base(JsonNamingPolicy.CamelCase, allowIntegerValues: false)
+            : base(JsonNamingPolicy.CamelCase)
         {
         }
     }
 
     /// <summary>Writes a <see cref="LintNoteKind"/> as its camelCase name.</summary>
-    internal sealed class NoteKindConverter : JsonStringEnumConverter<LintNoteKind>
+    internal sealed class NoteKindConverter : RequiredEnumTextConverter<LintNoteKind>
     {
         /// <summary>Creates the converter.</summary>
         public NoteKindConverter()
-            : base(JsonNamingPolicy.CamelCase, allowIntegerValues: false)
+            : base(JsonNamingPolicy.CamelCase)
         {
         }
     }
@@ -202,7 +203,7 @@ internal sealed class LintFindingJson
 
     /// <summary>Gets the severity.</summary>
     [JsonConverter(typeof(LintJsonContext.SeverityConverter))]
-    public required DiagnosticSeverity Severity { get; init; }
+    public required EnumText<DiagnosticSeverity> Severity { get; init; }
 
     /// <summary>Gets the ref of the element.</summary>
     public required ElementRef Ref { get; init; }
@@ -249,7 +250,7 @@ internal sealed class LintNoteJson
 {
     /// <summary>Gets the kind.</summary>
     [JsonConverter(typeof(LintJsonContext.NoteKindConverter))]
-    public required LintNoteKind Kind { get; init; }
+    public required EnumText<LintNoteKind> Kind { get; init; }
 
     /// <summary>Gets the rule code, or <see langword="null"/>.</summary>
     public required string? RuleId { get; init; }

@@ -3,59 +3,60 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Charts;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Charts;
 
-internal sealed class ChartAxisGroupConverter() : JsonStringEnumConverter<AxisGroup>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartAxisGroupConverter() : EnumNameConverter<AxisGroup>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartLegendPositionConverter() : JsonStringEnumConverter<LegendPosition>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartLegendPositionConverter() : EnumNameConverter<LegendPosition>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartDataLabelPositionConverter() : JsonStringEnumConverter<DataLabelPosition>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartDataLabelPositionConverter() : EnumNameConverter<DataLabelPosition>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartTickLabelPositionConverter() : JsonStringEnumConverter<TickLabelPosition>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartTickLabelPositionConverter() : EnumNameConverter<TickLabelPosition>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartTickMarkConverter() : JsonStringEnumConverter<TickMark>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartTickMarkConverter() : EnumNameConverter<TickMark>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartTimeUnitConverter() : JsonStringEnumConverter<TimeUnit>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartTimeUnitConverter() : EnumNameConverter<TimeUnit>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartAxisPositionConverter() : JsonStringEnumConverter<AxisPosition>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartAxisPositionConverter() : EnumNameConverter<AxisPosition>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartMarkerSymbolConverter() : JsonStringEnumConverter<MarkerSymbol>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartMarkerSymbolConverter() : EnumNameConverter<MarkerSymbol>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartBarShapeConverter() : JsonStringEnumConverter<BarShape>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartBarShapeConverter() : EnumNameConverter<BarShape>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartTrendlineTypeConverter() : JsonStringEnumConverter<TrendlineKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartTrendlineTypeConverter() : EnumNameConverter<TrendlineKind>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartErrorBarDirectionConverter() : JsonStringEnumConverter<ErrorBarDirection>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartErrorBarDirectionConverter() : EnumNameConverter<ErrorBarDirection>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartErrorBarTypeConverter() : JsonStringEnumConverter<ErrorBarSides>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartErrorBarTypeConverter() : EnumNameConverter<ErrorBarSides>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartErrorBarValueTypeConverter() : JsonStringEnumConverter<ErrorAmountKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartErrorBarValueTypeConverter() : EnumNameConverter<ErrorAmountKind>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartBlanksDisplayConverter() : JsonStringEnumConverter<BlanksDisplay>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartBlanksDisplayConverter() : EnumNameConverter<BlanksDisplay>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartBubbleSizeConverter() : JsonStringEnumConverter<BubbleSizeRepresents>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartBubbleSizeConverter() : EnumNameConverter<BubbleSizeRepresents>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartRadarStyleConverter() : JsonStringEnumConverter<RadarStyle>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartRadarStyleConverter() : EnumNameConverter<RadarStyle>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartScatterStyleConverter() : JsonStringEnumConverter<ScatterStyle>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartScatterStyleConverter() : EnumNameConverter<ScatterStyle>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartOfPieTypeConverter() : JsonStringEnumConverter<OfPieType>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartOfPieTypeConverter() : EnumNameConverter<OfPieType>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartOfPieSplitConverter() : JsonStringEnumConverter<OfPieSplitType>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartOfPieSplitConverter() : EnumNameConverter<OfPieSplitType>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartSeriesMatchConverter() : JsonStringEnumConverter<ChartSeriesMatch>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartSeriesMatchConverter() : EnumNameConverter<ChartSeriesMatch>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartBinModeConverter() : JsonStringEnumConverter<HistogramBinMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartBinModeConverter() : EnumNameConverter<HistogramBinMode>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartBinClosureConverter() : JsonStringEnumConverter<BinIntervalClosure>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartBinClosureConverter() : EnumNameConverter<BinIntervalClosure>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartQuartileConverter() : JsonStringEnumConverter<QuartileMethod>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartQuartileConverter() : EnumNameConverter<QuartileMethod>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartParentLabelConverter() : JsonStringEnumConverter<ParentLabelLayout>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartParentLabelConverter() : EnumNameConverter<ParentLabelLayout>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartRegionLabelConverter() : JsonStringEnumConverter<RegionLabelLayout>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartRegionLabelConverter() : EnumNameConverter<RegionLabelLayout>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartProjectionConverter() : JsonStringEnumConverter<RegionMapProjection>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartProjectionConverter() : EnumNameConverter<RegionMapProjection>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ChartMapAreaConverter() : JsonStringEnumConverter<RegionMapArea>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartMapAreaConverter() : EnumNameConverter<RegionMapArea>(JsonNamingPolicy.CamelCase);

@@ -145,7 +145,7 @@ internal sealed class AgentServerLoad : IAsyncDisposable
             problems.Add(string.Create(CultureInfo.InvariantCulture, $"No more than {MostRuns} of {_settings.Runs} runs were seen at the same time."));
         }
 
-        long most = samples.Count == 0 ? 0 : samples.Max(static sample => sample.WorkingSet);
+        long most = samples.Count == 0 ? 0 : samples.Max(static sample => Math.Max(sample.WorkingSet, sample.AtWork));
         if (most > _settings.MemoryBytes)
         {
             problems.Add(string.Create(CultureInfo.InvariantCulture, $"The working set was {most} bytes, more than the limit of {_settings.MemoryBytes}."));

@@ -255,6 +255,7 @@ public sealed class DryRunSaveTests
         ["setMediaBookmarks"] = """{ "op": "setMediaBookmarks", "target": "@Sound", "bookmarks": [ { "name": "Start", "time": 100 } ] }""",
         ["setMediaPlayback"] = """{ "op": "setMediaPlayback", "target": "@Sound", "loop": true }""",
         ["setMediaTrim"] = """{ "op": "setMediaTrim", "target": "@Sound", "start": 100 }""",
+        ["convertLegacyDiagram"] = """{ "op": "convertLegacyDiagram", "target": "@A", "to": "group" }""",
         ["setOleDisplay"] = """{ "op": "setOleDisplay", "target": "@Object", "displayAsIcon": true, "label": "Notes" }""",
         ["setParagraphFormat"] = """{ "op": "setParagraphFormat", "target": "@Text", "format": { "alignment": "right" } }""",
         ["setPictureCorrections"] = """{ "op": "setPictureCorrections", "target": "@Photo", "brightness": 20 }""",
@@ -327,8 +328,8 @@ public sealed class DryRunSaveTests
 
     // No layout of the library with a definition has a shape for a picture yet, so this operation can only be refused. The font operations need the rendering
     // package or an embedded font; FontOperationMatrixTests covers them there. The deck has no macros and the host no secret and no certificate, since what they write is new in each save;
-    // MacroOperationsTests, PasswordOperationsTests and SignatureOperationsTests cover those.
-    internal static readonly HashSet<string> Refused = new(StringComparer.Ordinal) { "setSmartArtNodePicture", "compressImages", "setPictureCorrections", "refreshSvgFallbacks", "importSlides", "embedFont", "removeEmbeddedFont", "compressEmbeddedFonts", "fitText", "setPassword", "removePassword", "setWriteProtection", "removeWriteProtection", "signPresentation", "removeSignatures", "getMacroSource", "setMacroSource", "removeModule", "removeVbaProject", "setMacroReference", "removeMacroReference" };
+    // MacroOperationsTests, PasswordOperationsTests and SignatureOperationsTests cover those. No diagram of Office 2003 can be made here either; ConvertLegacyDiagramOperationTests has some.
+    internal static readonly HashSet<string> Refused = new(StringComparer.Ordinal) { "convertLegacyDiagram", "setSmartArtNodePicture", "compressImages", "setPictureCorrections", "refreshSvgFallbacks", "importSlides", "embedFont", "removeEmbeddedFont", "compressEmbeddedFonts", "fitText", "setPassword", "removePassword", "setWriteProtection", "removeWriteProtection", "signPresentation", "removeSignatures", "getMacroSource", "setMacroSource", "removeModule", "removeVbaProject", "setMacroReference", "removeMacroReference" };
 
     private static readonly Lazy<byte[]> s_package = new(Package);
 

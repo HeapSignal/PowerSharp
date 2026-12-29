@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Primitives.Resources;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Primitives.Diagnostics;
 
@@ -51,11 +52,11 @@ public static class DiagnosticsJson
 internal sealed partial class DiagnosticsJsonContext : JsonSerializerContext;
 
 /// <summary>Writes an enumeration as the camelCase name of its value and reads only names.</summary>
-internal sealed class CamelCaseEnumConverter<TEnum> : JsonStringEnumConverter<TEnum>
+internal sealed class CamelCaseEnumConverter<TEnum> : EnumNameConverter<TEnum>
     where TEnum : struct, Enum
 {
     public CamelCaseEnumConverter()
-        : base(JsonNamingPolicy.CamelCase, allowIntegerValues: false)
+        : base(JsonNamingPolicy.CamelCase)
     {
     }
 }

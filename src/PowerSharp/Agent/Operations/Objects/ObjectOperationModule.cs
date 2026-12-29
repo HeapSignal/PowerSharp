@@ -60,6 +60,9 @@ internal sealed class ObjectOperationModule : IOperationModule
         new OperationDescriptor<SetModel3DViewOperation>(
             "setModel3DView", "Objects", OperationFlags.Idempotent, ObjectOperationJsonContext.Default.SetModel3DViewOperation,
             static () => Schema("setModel3DView"), SetModel3DViewOperations.Validate, SetModel3DViewOperations.Apply),
+        new OperationDescriptor<ConvertLegacyDiagramOperation>(
+            "convertLegacyDiagram", "Objects", OperationFlags.Destructive, ObjectOperationJsonContext.Default.ConvertLegacyDiagramOperation,
+            static () => Schema("convertLegacyDiagram"), ConvertLegacyDiagramOperations.Validate, ConvertLegacyDiagramOperations.Apply),
     ];
 
     private static JsonElement Schema(string name)
@@ -84,4 +87,5 @@ internal sealed class ObjectOperationModule : IOperationModule
 [JsonSerializable(typeof(SetSummaryZoomSectionsOperation))]
 [JsonSerializable(typeof(AddInkOperation))]
 [JsonSerializable(typeof(SetInkBrushOperation))]
+[JsonSerializable(typeof(ConvertLegacyDiagramOperation))]
 internal sealed partial class ObjectOperationJsonContext : JsonSerializerContext;

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Export.Web.Requests;
 
@@ -19,16 +20,16 @@ internal sealed record HtmlExportRequest
     internal const string SchemaName = "html-export-request";
 
     /// <summary>Gets how the slides are divided into pages.</summary>
-    public HtmlLayout? Layout { get; init; }
+    public EnumText<HtmlLayout>? Layout { get; init; }
 
     /// <summary>Gets the pictures of the slides: the text <c>svg</c>, or an object with the member <c>bitmap</c> (<see cref="WebBitmapRequest"/>).</summary>
     public WebSlideImagesJson? SlideImages { get; init; }
 
     /// <summary>Gets where the pictures of the slides are.</summary>
-    public HtmlSlideEmbedding? SlideEmbedding { get; init; }
+    public EnumText<HtmlSlideEmbedding>? SlideEmbedding { get; init; }
 
     /// <summary>Gets whether the content of the slides is also structured HTML.</summary>
-    public HtmlSemanticLayer? SemanticLayer { get; init; }
+    public EnumText<HtmlSemanticLayer>? SemanticLayer { get; init; }
 
     /// <summary>Gets a value indicating whether slides scale to the window.</summary>
     public bool? Responsive { get; init; }
@@ -43,10 +44,10 @@ internal sealed record HtmlExportRequest
     public string? Language { get; init; }
 
     /// <summary>Gets where the notes are. Without it the layout of the request decides.</summary>
-    public HtmlSidePlacement? Notes { get; init; }
+    public EnumText<HtmlSidePlacement>? Notes { get; init; }
 
     /// <summary>Gets where the comments are. Without it the layout of the request decides.</summary>
-    public HtmlSidePlacement? Comments { get; init; }
+    public EnumText<HtmlSidePlacement>? Comments { get; init; }
 
     /// <summary>Gets a value indicating whether comments without an author are written.</summary>
     public bool? CommentsWithoutAuthor { get; init; }
@@ -98,19 +99,19 @@ internal sealed record Html5ExportRequest
     public bool? AnimateShapes { get; init; }
 
     /// <summary>Gets whether everything is in the page or in files beside it.</summary>
-    public HtmlResourceMode? Resources { get; init; }
+    public EnumText<HtmlResourceMode>? Resources { get; init; }
 
     /// <summary>Gets what the player does.</summary>
     public Html5PlayerRequest? Player { get; init; }
 
     /// <summary>Gets whether the content of the slides is also structured HTML.</summary>
-    public HtmlSemanticLayer? SemanticLayer { get; init; }
+    public EnumText<HtmlSemanticLayer>? SemanticLayer { get; init; }
 
     /// <summary>Gets where the notes are. Without it the layout of the request decides.</summary>
-    public HtmlSidePlacement? Notes { get; init; }
+    public EnumText<HtmlSidePlacement>? Notes { get; init; }
 
     /// <summary>Gets where the comments are. Without it the layout of the request decides.</summary>
-    public HtmlSidePlacement? Comments { get; init; }
+    public EnumText<HtmlSidePlacement>? Comments { get; init; }
 
     /// <summary>Gets a value indicating whether comments without an author are written.</summary>
     public bool? CommentsWithoutAuthor { get; init; }
@@ -199,7 +200,7 @@ internal sealed record WebSlideImagesRequest
 internal sealed record WebFontsRequest
 {
     /// <summary>Gets the format of the fonts.</summary>
-    public HtmlFontEmbedding? Embedding { get; init; }
+    public EnumText<HtmlFontEmbedding>? Embedding { get; init; }
 
     /// <summary>Gets the families that are not carried, at most 64.</summary>
     public IReadOnlyList<string>? ExcludedFamilies { get; init; }
@@ -213,10 +214,10 @@ internal sealed record WebFontsRequest
 internal sealed record WebMediaRequest
 {
     /// <summary>Gets what is written for a video or a sound.</summary>
-    public HtmlMediaMode? Mode { get; init; }
+    public EnumText<HtmlMediaMode>? Mode { get; init; }
 
     /// <summary>Gets whether media are files or part of the page. HTML5 has its member <c>resources</c> for this.</summary>
-    public HtmlResourceMode? Files { get; init; }
+    public EnumText<HtmlResourceMode>? Files { get; init; }
 
     /// <summary>Gets the size above which media are always files, from 0 to 2,147,483,648 bytes.</summary>
     public long? MaxEmbeddedBytes { get; init; }
@@ -250,13 +251,13 @@ internal sealed record MarkdownExportRequest
     internal const string SchemaName = "markdown-export-request";
 
     /// <summary>Gets the dialect.</summary>
-    public MarkdownFlavor? Flavor { get; init; }
+    public EnumText<MarkdownFlavor>? Flavor { get; init; }
 
     /// <summary>Gets for whom the file is.</summary>
-    public MarkdownProfile? Profile { get; init; }
+    public EnumText<MarkdownProfile>? Profile { get; init; }
 
     /// <summary>Gets what the file holds.</summary>
-    public MarkdownContent? ExportType { get; init; }
+    public EnumText<MarkdownContent>? ExportType { get; init; }
 
     /// <summary>Gets the path of the Markdown file in a ZIP file. A target that is the Markdown file itself has its own name.</summary>
     public string? FileName { get; init; }
@@ -271,7 +272,7 @@ internal sealed record MarkdownExportRequest
     public string? NewLine { get; init; }
 
     /// <summary>Gets how runs of spaces are written.</summary>
-    public RepeatedSpaceHandling? RepeatedSpaces { get; init; }
+    public EnumText<RepeatedSpaceHandling>? RepeatedSpaces { get; init; }
 
     /// <summary>Gets a value indicating whether empty lines are left out.</summary>
     public bool? RemoveEmptyLines { get; init; }
@@ -309,7 +310,7 @@ internal sealed record XamlExportRequest
     public bool? IncludeHiddenSlides { get; init; }
 
     /// <summary>Gets how text is written.</summary>
-    public XamlTextMode? Text { get; init; }
+    public EnumText<XamlTextMode>? Text { get; init; }
 
     /// <summary>Gets the names of the pages; <c>{0}</c> is the number of the slide.</summary>
     public string? FileNamePattern { get; init; }
@@ -358,10 +359,10 @@ internal sealed record GifExportRequest
     public int? LoopCount { get; init; }
 
     /// <summary>Gets which colors the frames share.</summary>
-    public GifPalette? Palette { get; init; }
+    public EnumText<GifPalette>? Palette { get; init; }
 
     /// <summary>Gets how colors that are not in the palette are shown.</summary>
-    public GifDither? Dither { get; init; }
+    public EnumText<GifDither>? Dither { get; init; }
 }
 
 /// <summary>
@@ -408,10 +409,10 @@ internal sealed record FramesExportRequest
     GenerationMode = JsonSourceGenerationMode.Metadata,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     Converters = [
-        typeof(ExportRequestJson.Names<HtmlLayout>), typeof(ExportRequestJson.Names<HtmlSlideEmbedding>), typeof(ExportRequestJson.Names<HtmlSemanticLayer>), typeof(ExportRequestJson.Names<HtmlSidePlacement>),
-        typeof(ExportRequestJson.Names<HtmlFontEmbedding>), typeof(ExportRequestJson.Names<HtmlMediaMode>), typeof(ExportRequestJson.Names<HtmlResourceMode>), typeof(ExportRequestJson.Names<MarkdownFlavor>),
-        typeof(ExportRequestJson.Names<MarkdownProfile>), typeof(ExportRequestJson.Names<MarkdownContent>), typeof(ExportRequestJson.Names<RepeatedSpaceHandling>), typeof(ExportRequestJson.Names<XamlTextMode>),
-        typeof(ExportRequestJson.Names<GifPalette>), typeof(ExportRequestJson.Names<GifDither>),
+        typeof(ExportRequestJson.Texts<HtmlLayout>), typeof(ExportRequestJson.Texts<HtmlSlideEmbedding>), typeof(ExportRequestJson.Texts<HtmlSemanticLayer>), typeof(ExportRequestJson.Texts<HtmlSidePlacement>),
+        typeof(ExportRequestJson.Texts<HtmlFontEmbedding>), typeof(ExportRequestJson.Texts<HtmlMediaMode>), typeof(ExportRequestJson.Texts<HtmlResourceMode>), typeof(ExportRequestJson.Texts<MarkdownFlavor>),
+        typeof(ExportRequestJson.Texts<MarkdownProfile>), typeof(ExportRequestJson.Texts<MarkdownContent>), typeof(ExportRequestJson.Texts<RepeatedSpaceHandling>), typeof(ExportRequestJson.Texts<XamlTextMode>),
+        typeof(ExportRequestJson.Texts<GifPalette>), typeof(ExportRequestJson.Texts<GifDither>),
     ])]
 [JsonSerializable(typeof(HtmlExportRequest))]
 [JsonSerializable(typeof(Html5ExportRequest))]

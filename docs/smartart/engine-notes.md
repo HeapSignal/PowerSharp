@@ -99,6 +99,19 @@ Found while the first layouts and styles of the library were written ([authoring
 - **More definitions that PowerPoint does not accept.** It also uses its own layout when a loop has the name of a layout node, when names repeat in different branches of a `choose`, and when a constraint refers to a value of another node that no earlier constraint of the same list sets.
 - **Identifiers.** A definition that is not PowerPoint's own text but has a built-in identifier is used as it is. PowerPoint reports and saves the identifier with the suffix `#1`.
 
+The later processes and the cycles of the catalog added these, measured with PowerPoint for macOS 16.118.1:
+
+- **Angles.** An `adj` that is an angle is in degrees, and whole turns are taken off. A ratio is multiplied by 100,000.
+- **A `composite` with `ar`** at the root puts the bounding box of its content in the middle. An invisible node of full size keeps the place.
+- **`lte` for a font size** that refers to an item that comes later uses the final size of that item. The members of an `equ` group do not take over the bound of its first member, so each needs its own.
+- **Names that no item has.** A constraint that refers to one takes the value that earlier constraints of the same list declare for the name. An `lte` that refers to one is left out.
+- **Ends of connectors.** The name in `srcNode` is searched backward in the presentation tree, also in other containers, and forward when nothing before the connector has it; the one in `dstNode` only forward. In a `cycle`, `srcNode` is always the first shape of that name, and `dstNode` the next one after the connector all around the ring (Vertical Equation, Sub-Step Process, Continuous Cycle, Radial Cycle).
+- **Sizes in containers inside each other** that shrink with `fallback="2D"` have to refer to their own container. Sizes that the root declares with `des` do not shrink with it (Sub-Step Process, Vertical Equation).
+- **Connectors on a circle.** The sign of `diam` gives the direction, and `longCurve` with `diam` is the rest of the circle, the other way round. Paddings and thicknesses that refer to the size of a shape shrink with the shapes only with `op="equ"` (Continuous Cycle). With `connDist` and `op="equ"` all straight connectors are as long as the shortest one and stay in the middle between their shapes (Multidirectional Cycle). From a shape back to the same point of itself PowerPoint draws nothing useful, so Radial Cycle draws its ring for one child as a shape.
+- **The algorithm of the root** may not be `cycle` in one branch of a `choose` and `composite` in another: PowerPoint drops the definition. A container for each branch works (Radial Cycle).
+- **Items of `sp` on a circle** have the distance `sibSp` to their neighbors as shapes do (Block Cycle, Nondirectional Cycle).
+- **Reversed diagrams** keep the texts of the first drawing when only the direction in a saved data part changes, although the shapes show other nodes then (Arrow Ribbon). `LayoutOracle.cs vary` therefore removes the presentation points of these cases, except the one with the direction.
+
 ## Units
 
 **Rule (FR-SMA-157, FR-SMA-183).** Measured with PowerPoint 16.0 build 20625 on definitions of our own; spec 18 section 13, questions 2 and 3.
@@ -139,11 +152,18 @@ Found while the first layouts and styles of the library were written ([authoring
 - `equ` without a reference gives way to a plain value of the same list. The members get the same length only when something changes one of them: heights that rules made grow go to the greatest, font sizes to the smallest. An `equ` font size that refers to a member of such a group makes one group of both, in which the smallest size counts (macOS 16.118.1, Name and Title Organization Chart). When it gets smaller, the lengths that the larger text needed are measured again (Continuous Block Process).
 - A reference reads the declared size of an item, before the container scales it. The size of the item that declares the constraint is the one that it was given.
 - Without a constraint: a width or height is 100 mm in a flow and the size of the box in a `composite`; `primFontSz` is 36, `secFontSz` 0.78 of it; margins are 0.56 of the font size; `begPad` is 0.22 and `endPad` 0.25 of `connDist`; `pyraAcctRatio` is 0.33, also for a pyramid without accents.
+- A length that a container farther up declares for an item is the one before the containers in between shrank, and shrinks with them. A length from a font size does not (macOS 16.118.1, Chevron List, Vertical Circle List).
+- `l` with a width follows from `r` or `ctrX`, and the same for `t`. A width follows from `l` and `r` when both are set (Target List, Vertical Curved List).
+- A container in a `lin` without a size of its own has all the room in both directions (Chevron List).
+- An adjustment that is an angle is in degrees in a definition and in 60,000ths of a degree in the drawing (Reverse List).
 
 **Rules** (`rules.json`)
 
 - The rules run one after the other while the text does not fit. A font size goes to the greatest whole number that fits. A length doubles until the text fits and is halved back until at most 2 % is left; for a width that is the room beside the widest word (Continuous Block Process). When the text stays too high at the greatest width, the width is the greatest one, unless every line already is a whole paragraph: then it is the least width for which that holds.
 - An `lte` constraint holds for the rules too: `h` with the value `INF` grows no further than it, and then the font size of the container has to get smaller (macOS 16.118.1, Horizontal Bullet List and Accent Process).
+- Text does not get larger when the containers around it shrink: the size that the rules found before is the greatest one afterwards. A round rectangle leaves the text more width when it gets lower, and PowerPoint does not use it (macOS 16.118.1, Vertical Block List with 4 nodes, 41 points where 43 would fit; Vertical Arrow List in a tall frame).
+- A height that follows the font size of the text itself (`h` with `refType="primFontSz"`) is the one of the size before the containers shrank, times their scale. The text then has to fit into that (Vertical Circle List).
+- `equ` between font sizes with a factor holds in both directions: when the text with the factor gets smaller, the text that it refers to gets smaller too, to the size of which the rounded part fits (Vertical Circle List: 17 and 13 points with 0.78).
 - A rule with only a factor replaces the factor of the constraint, and has no effect on a value without a reference.
 - A container with rules for lengths of its children uses them only when the row does not fit.
 
@@ -152,6 +172,8 @@ Found while the first layouts and styles of the library were written ([authoring
 - `composite`: `l`, `t`, `w`, `h` win over `r` and `b`. A child that goes over the box is scaled in each direction alone; it is not cut.
 - `lin`, `snake` and `cycle` look for the scale by halving and stop when at most 0.3 mm of the box is free. That is why a row that fills its frame begins 2,976 EMU or so from the edge.
 - `snake` takes the number of lines that comes from this search. A full line alone does not end it.
+- A `composite` in a `snake` that has to shrink goes on with a box of the size of its content (macOS 16.118.1, the picture layouts). `l`, `t`, `r`, `b` and the centers in it follow this smaller box. `w` and `h` keep to the declared box, times the scale, and `lte` is not applied to them again. Lines are filled with the smaller boxes.
+- `sp` of a `snake` that refers to such a child follows the smaller box only with `op="equ"`. Without it the distance is the declared one, times the scale. Whether the lines fit is decided with the declared one in both cases.
 - `pyra`: levels without a height are 100 mm high and shrink to the box. `linDir` `fromT` turns the pyramid upside down, and `txDir` tells whether the first level is at the top.
 - A container in a `lin` without a size across the flow has all the room there, not the 100 mm of a shape (macOS 16.118.1, Stacked List).
 - A width that a rule gave and that smaller text gave back still counts in a row (macOS 16.118.1, Continuous Block Process): the row scales as if every child had the greatest width that its text had asked for, so the gaps get smaller and the shapes do not. Where the children share width and font size, that is the width of the text that needs the smallest size; children with that smaller size do not ask for more.
@@ -162,7 +184,10 @@ Found while the first layouts and styles of the library were written ([authoring
 - A `cycle` does not cut a child that is larger than its box; it scales the full size (`ringAlone`).
 - A root with a size of its own is in the corner of the frame. The rest of the content is aligned by its algorithm.
 - `cycle` keeps `sibSp`, which shrinks with the shapes, between neighbors: measured on the line between their centers from outline to outline, where an ellipse counts as one and every other shape as its box. An `sp` item has a place on the circle like a shape (macOS 16.118.1, Basic Cycle and Text Cycle). The constraint `sp` is the same distance between the shape in the center (`ctrShpMap` `fNode`) and each on the circle (Basic Radial).
-- `cycle` with `rotPath` `alongPath` turns each child by its angle.
+- `cycle` with `rotPath` `alongPath` turns each child by its angle. The text of a child keeps its size for the box that it has after the turn: with `autoTxRot` `grav` a child at 90 degrees measures its text across the height of its text rectangle (macOS 16.118.1, Converging Arrows and Diverging Arrows).
+- A negative `sibSp` or `sp` of a `cycle` lets neighbors, or the shape in the center and those around it, overlap by that much on the line between their centers (macOS 16.118.1, Diverging Arrows and Radial Venn). Without it two ellipses may overlap with the corners of their boxes, but not with their outlines (Radial Venn with 7 nodes).
+- `hierChild` with `linDir` `fromT`, `secLinDir` `fromR` and `secChAlign` `r` puts the units of a column of pairs at its right side (macOS 16.118.1, reversed Horizontal Organization Chart).
+- What the engine lacks: a `composite` without a width in a `lin` takes the width of its content in PowerPoint (probes for Table Hierarchy), where ours takes 100 mm; and the circles of Diverging Radial grow up to 1.25 times when their text gets small (long texts and tall frames), by a rule that is not known.
 
 **Reversal** (`reversal.json`). The variable `dir` has no effect of its own: the definition asks for it in a `dgm:if` and chooses `linDir`, `grDir` or a negative `spanAng`. An engine that mirrored as well would undo that. `dgm:alg/@rev` is a revision number in the schema (an unsigned integer) and does not reverse anything.
 
@@ -199,11 +224,11 @@ Found while the first layouts and styles of the library were written ([authoring
 
 **Shapes** (`output.json`, `connectors.json`)
 
-- A turned shape gets the largest rectangle that fits its box after the turn.
+- A turned shape gets the largest rectangle that fits its box after the turn. So the constraints of a slanted text give the box around it, not its own sides (Circle Accent Timeline).
 - A hidden shape (`hideGeom`) is drawn only when it is for the text of a node. A shape with one side of 0 is drawn, one with both sides of 0 is not.
 - A hidden text goes into the last visible `sp` shape before it that shows the same nodes, also when that stands in another container: one shape with the geometry of the visible item and the text box of the hidden one (macOS 16.118.1).
 - `chOrder` `t` puts the items below their container, the last first, and holds for everything inside.
-- `zOrderOff` counts two places for each shape, one for the shape and one for its text. The shapes move one after the other.
+- `zOrderOff` counts two places for each shape, one for the shape and one for its text. A shape that shows no node has one place (macOS 16.118.1, Detailed Process). The shapes move one after the other.
 
 **Known differences.** The engine gives other shapes than PowerPoint in these cases. Those with names from the corpus decks are in the list of `CorpusLayoutTests`.
 
@@ -226,7 +251,7 @@ Found while the first layouts and styles of the library were written ([authoring
 | Font rules of the root for two groups of shapes | another size in some of them | open |
 | Accents of `pyra` | did not accept a definition of ours that names its accent items, on Windows and on macOS | the background begins at the narrow corner of its level and the text at the wide one, as in PowerPoint's own Basic Pyramid (macOS 16.118.1); `pyraAcctPos` `bef` is the mirror image, not measured |
 
-**Check.** The observations in the test classes under `tests/PowerSharp.Rendering.Tests/SmartArt`, the decks of the corpus in `Oracle/CorpusLayoutTests.cs`, and the first layouts of the library in `Library/ListLayoutTests.cs` and `Library/ProcessLayoutTests.cs`, all within the tolerances of TR-SMA-005. The largest shift in the four layouts of the library is below 0.9 % of the frame.
+**Check.** The observations in the test classes under `tests/PowerSharp.Rendering.Tests/SmartArt`, the decks of the corpus in `Oracle/CorpusLayoutTests.cs`, and the first layouts of the library in `Library/ListLayoutTests.cs` and `Library/ProcessLayoutTests.cs`, and every verified layout of the catalog in `Library/CatalogLayoutTests.cs`, all within the tolerances of TR-SMA-005. The largest shift in the four layouts of the library is below 0.9 % of the frame.
 
 ## Differences from the standard
 

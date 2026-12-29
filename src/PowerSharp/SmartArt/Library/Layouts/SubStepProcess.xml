@@ -1,0 +1,1994 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout SubStepProcess. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/process/SubStepProcess.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2009/3/layout/SubStepProcess">
+  <dgm:title val="Sub-Step Process"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="process" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="steps">
+    <dgm:varLst>
+      <dgm:chMax val="7"/>
+      <dgm:chPref val="7"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="stepsDirection">
+      <dgm:if name="stepsDirectionNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="lin">
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="stepsDirectionReversed">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromR"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="step1" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="step1" refType="w"/>
+      <dgm:constr type="w" for="ch" forName="padIn1" refType="w" fact="0.27"/>
+      <dgm:constr type="w" for="ch" forName="padOut1" refType="w" fact="0.27"/>
+      <dgm:constr type="w" for="ch" forName="padEnd1" refType="w" fact="-0.1169"/>
+      <dgm:constr type="w" for="ch" forName="points1" refType="w" fact="1.0626"/>
+      <dgm:constr type="h" for="ch" forName="points1" refType="w" fact="5.9676"/>
+      <dgm:constr type="primFontSz" for="des" forName="step1" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="point1" op="equ" val="65"/>
+      <dgm:constr type="w" for="ch" forName="step2" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="step2" refType="w"/>
+      <dgm:constr type="w" for="ch" forName="padIn2" refType="w" fact="0.54"/>
+      <dgm:constr type="w" for="ch" forName="padOut2" refType="w" fact="0.54"/>
+      <dgm:constr type="w" for="ch" forName="padEnd2" refType="w" fact="-0.1169"/>
+      <dgm:constr type="w" for="ch" forName="points2" refType="w" fact="1.0626"/>
+      <dgm:constr type="h" for="ch" forName="points2" refType="w" fact="5.9676"/>
+      <dgm:constr type="primFontSz" for="des" forName="step2" refType="primFontSz" refFor="des" refForName="step1" op="equ"/>
+      <dgm:constr type="primFontSz" for="des" forName="point2" refType="primFontSz" refFor="des" refForName="point1" op="equ"/>
+      <dgm:constr type="w" for="ch" forName="step3" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="step3" refType="w"/>
+      <dgm:constr type="w" for="ch" forName="padIn3" refType="w" fact="0.54"/>
+      <dgm:constr type="w" for="ch" forName="padOut3" refType="w" fact="0.54"/>
+      <dgm:constr type="w" for="ch" forName="padEnd3" refType="w" fact="-0.1169"/>
+      <dgm:constr type="w" for="ch" forName="points3" refType="w" fact="1.0626"/>
+      <dgm:constr type="h" for="ch" forName="points3" refType="w" fact="5.9676"/>
+      <dgm:constr type="primFontSz" for="des" forName="step3" refType="primFontSz" refFor="des" refForName="step1" op="equ"/>
+      <dgm:constr type="primFontSz" for="des" forName="point3" refType="primFontSz" refFor="des" refForName="point1" op="equ"/>
+      <dgm:constr type="w" for="ch" forName="step4" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="step4" refType="w"/>
+      <dgm:constr type="w" for="ch" forName="padIn4" refType="w" fact="0.54"/>
+      <dgm:constr type="w" for="ch" forName="padOut4" refType="w" fact="0.54"/>
+      <dgm:constr type="w" for="ch" forName="padEnd4" refType="w" fact="-0.1169"/>
+      <dgm:constr type="w" for="ch" forName="points4" refType="w" fact="1.0626"/>
+      <dgm:constr type="h" for="ch" forName="points4" refType="w" fact="5.9676"/>
+      <dgm:constr type="primFontSz" for="des" forName="step4" refType="primFontSz" refFor="des" refForName="step1" op="equ"/>
+      <dgm:constr type="primFontSz" for="des" forName="point4" refType="primFontSz" refFor="des" refForName="point1" op="equ"/>
+      <dgm:constr type="w" for="ch" forName="step5" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="step5" refType="w"/>
+      <dgm:constr type="w" for="ch" forName="padIn5" refType="w" fact="0.54"/>
+      <dgm:constr type="w" for="ch" forName="padOut5" refType="w" fact="0.54"/>
+      <dgm:constr type="w" for="ch" forName="padEnd5" refType="w" fact="-0.1169"/>
+      <dgm:constr type="w" for="ch" forName="points5" refType="w" fact="1.0626"/>
+      <dgm:constr type="h" for="ch" forName="points5" refType="w" fact="5.9676"/>
+      <dgm:constr type="primFontSz" for="des" forName="step5" refType="primFontSz" refFor="des" refForName="step1" op="equ"/>
+      <dgm:constr type="primFontSz" for="des" forName="point5" refType="primFontSz" refFor="des" refForName="point1" op="equ"/>
+      <dgm:constr type="w" for="ch" forName="step6" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="step6" refType="w"/>
+      <dgm:constr type="w" for="ch" forName="padIn6" refType="w" fact="0.54"/>
+      <dgm:constr type="w" for="ch" forName="padOut6" refType="w" fact="0.54"/>
+      <dgm:constr type="w" for="ch" forName="padEnd6" refType="w" fact="-0.1169"/>
+      <dgm:constr type="w" for="ch" forName="points6" refType="w" fact="1.0626"/>
+      <dgm:constr type="h" for="ch" forName="points6" refType="w" fact="5.9676"/>
+      <dgm:constr type="primFontSz" for="des" forName="step6" refType="primFontSz" refFor="des" refForName="step1" op="equ"/>
+      <dgm:constr type="primFontSz" for="des" forName="point6" refType="primFontSz" refFor="des" refForName="point1" op="equ"/>
+      <dgm:constr type="w" for="ch" forName="step7" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="step7" refType="w"/>
+      <dgm:constr type="w" for="ch" forName="padIn7" refType="w" fact="0.54"/>
+      <dgm:constr type="w" for="ch" forName="padEnd7" refType="w" fact="-0.1169"/>
+      <dgm:constr type="w" for="ch" forName="points7" refType="w" fact="1.0626"/>
+      <dgm:constr type="h" for="ch" forName="points7" refType="w" fact="5.9676"/>
+      <dgm:constr type="primFontSz" for="des" forName="step7" refType="primFontSz" refFor="des" refForName="step1" op="equ"/>
+      <dgm:constr type="primFontSz" for="des" forName="point7" refType="primFontSz" refFor="des" refForName="point1" op="equ"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachStep1" axis="ch" ptType="node" st="1" cnt="1">
+      <dgm:layoutNode name="step1" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:chMax val="0"/>
+          <dgm:chPref val="0"/>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="self" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg"/>
+          <dgm:constr type="tMarg"/>
+          <dgm:constr type="rMarg"/>
+          <dgm:constr type="bMarg"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:choose name="stepKind1">
+        <dgm:if name="stepNoted1" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+          <dgm:layoutNode name="padIn1">
+            <dgm:alg type="sp"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="points1">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromT"/>
+            </dgm:alg>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="pointRow1" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="pointRow1" refType="w" fact="0.468003"/>
+              <dgm:constr type="h" for="ch" forName="pointSlot1" refType="w" fact="0.468003"/>
+            </dgm:constrLst>
+            <dgm:ruleLst/>
+            <dgm:choose name="pointFirst1">
+              <dgm:if name="pointAlone1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+                <dgm:layoutNode name="pointSlot1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="pointMore1"/>
+            </dgm:choose>
+            <dgm:forEach name="eachPoint1" axis="ch" ptType="node">
+              <dgm:layoutNode name="pointRow1">
+                <dgm:alg type="composite"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:choose name="rowPlace1">
+                  <dgm:if name="rowPlace1Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:choose name="pointSide1">
+                      <dgm:if name="pointSide1Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom1" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom1" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn1" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn1" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn1" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn1"/>
+                          <dgm:constr type="l" for="ch" forName="point1" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point1" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point1" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point1" refType="h" fact="1"/>
+                          <dgm:constr type="l" for="ch" forName="lineOut1" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineOut1" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineOut1" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineOut1"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn1"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn1"/>
+                          <dgm:constr type="h" for="ch" forName="linkOut1"/>
+                          <dgm:constr type="w" for="ch" forName="linkOut1"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="pointSide1Reversed">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom1" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom1" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn1" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn1" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn1" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn1"/>
+                          <dgm:constr type="l" for="ch" forName="point1" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point1" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point1" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point1" refType="h" fact="1"/>
+                          <dgm:constr type="l" for="ch" forName="lineOut1" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineOut1" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineOut1" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineOut1"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn1"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn1"/>
+                          <dgm:constr type="h" for="ch" forName="linkOut1"/>
+                          <dgm:constr type="w" for="ch" forName="linkOut1"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:else name="rowPlace1End">
+                    <dgm:choose name="pointSide1End">
+                      <dgm:if name="pointSide1EndNormal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom1" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom1" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn1" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn1" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn1" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn1"/>
+                          <dgm:constr type="l" for="ch" forName="point1" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point1" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point1" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point1" refType="h" fact="1"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn1"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn1"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="pointSide1EndReversed">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom1" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom1" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn1" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn1" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn1" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn1"/>
+                          <dgm:constr type="l" for="ch" forName="point1" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point1" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point1" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point1" refType="h" fact="1"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn1"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn1"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:ruleLst/>
+                <dgm:layoutNode name="pointRoom1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachLinkIn1" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                  <dgm:layoutNode name="linkIn1" styleLbl="parChTrans1D1">
+                    <dgm:choose name="linkInSide1">
+                      <dgm:if name="linkInSide1Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midR"/>
+                          <dgm:param type="endPts" val="midL"/>
+                          <dgm:param type="srcNode" val="step1"/>
+                          <dgm:param type="dstNode" val="lineIn1"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="linkInSide1Reversed">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midL"/>
+                          <dgm:param type="endPts" val="midR"/>
+                          <dgm:param type="srcNode" val="step1"/>
+                          <dgm:param type="dstNode" val="lineIn1"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="connDist"/>
+                      <dgm:constr type="begPad" refType="connDist" fact="0.11"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:choose name="linkNext1">
+                  <dgm:if name="linkNext1Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:forEach name="eachLinkOut1" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                      <dgm:layoutNode name="linkOut1" styleLbl="parChTrans1D1">
+                        <dgm:choose name="linkOutSide1">
+                          <dgm:if name="linkOutSide1Normal" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="midR"/>
+                              <dgm:param type="srcNode" val="step2"/>
+                              <dgm:param type="dstNode" val="lineOut1"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="linkOutSide1Reversed">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="midL"/>
+                              <dgm:param type="srcNode" val="step2"/>
+                              <dgm:param type="dstNode" val="lineOut1"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                        <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf axis="self"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="connDist"/>
+                          <dgm:constr type="begPad" refType="connDist" fact="0.11"/>
+                          <dgm:constr type="endPad"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:forEach>
+                  </dgm:if>
+                  <dgm:else name="linkNext1End"/>
+                </dgm:choose>
+                <dgm:layoutNode name="lineIn1" styleLbl="parChTrans1D1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="point1" styleLbl="revTx">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx"/>
+                  <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="desOrSelf" ptType="node"/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+                <dgm:choose name="lineNext1">
+                  <dgm:if name="lineNext1Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:layoutNode name="lineOut1" styleLbl="parChTrans1D1">
+                      <dgm:alg type="sp"/>
+                      <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst/>
+                      <dgm:ruleLst/>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                  <dgm:else name="lineNext1End"/>
+                </dgm:choose>
+              </dgm:layoutNode>
+            </dgm:forEach>
+          </dgm:layoutNode>
+          <dgm:choose name="padAfter1">
+            <dgm:if name="padAfter1Last" axis="followSib" ptType="node" func="cnt" op="equ" val="0">
+              <dgm:layoutNode name="padEnd1">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:if>
+            <dgm:else name="padAfter1Next">
+              <dgm:layoutNode name="padOut1">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:else>
+          </dgm:choose>
+        </dgm:if>
+        <dgm:else name="stepPlain1"/>
+      </dgm:choose>
+    </dgm:forEach>
+    <dgm:forEach name="eachStep2" axis="ch" ptType="node" st="2" cnt="1">
+      <dgm:layoutNode name="step2" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:chMax val="0"/>
+          <dgm:chPref val="0"/>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="self" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg"/>
+          <dgm:constr type="tMarg"/>
+          <dgm:constr type="rMarg"/>
+          <dgm:constr type="bMarg"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:choose name="stepKind2">
+        <dgm:if name="stepNoted2" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+          <dgm:layoutNode name="padIn2">
+            <dgm:alg type="sp"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="points2">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromT"/>
+            </dgm:alg>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="pointRow2" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="pointRow2" refType="w" fact="0.468003"/>
+              <dgm:constr type="h" for="ch" forName="pointSlot2" refType="w" fact="0.468003"/>
+            </dgm:constrLst>
+            <dgm:ruleLst/>
+            <dgm:choose name="pointFirst2">
+              <dgm:if name="pointAlone2" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+                <dgm:layoutNode name="pointSlot2">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="pointMore2"/>
+            </dgm:choose>
+            <dgm:forEach name="eachPoint2" axis="ch" ptType="node">
+              <dgm:layoutNode name="pointRow2">
+                <dgm:alg type="composite"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:choose name="rowPlace2">
+                  <dgm:if name="rowPlace2Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:choose name="pointSide2">
+                      <dgm:if name="pointSide2Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom2" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom2" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn2" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn2" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn2" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn2"/>
+                          <dgm:constr type="l" for="ch" forName="point2" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point2" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point2" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point2" refType="h" fact="1"/>
+                          <dgm:constr type="l" for="ch" forName="lineOut2" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineOut2" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineOut2" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineOut2"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn2"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn2"/>
+                          <dgm:constr type="h" for="ch" forName="linkOut2"/>
+                          <dgm:constr type="w" for="ch" forName="linkOut2"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="pointSide2Reversed">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom2" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom2" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn2" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn2" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn2" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn2"/>
+                          <dgm:constr type="l" for="ch" forName="point2" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point2" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point2" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point2" refType="h" fact="1"/>
+                          <dgm:constr type="l" for="ch" forName="lineOut2" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineOut2" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineOut2" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineOut2"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn2"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn2"/>
+                          <dgm:constr type="h" for="ch" forName="linkOut2"/>
+                          <dgm:constr type="w" for="ch" forName="linkOut2"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:else name="rowPlace2End">
+                    <dgm:choose name="pointSide2End">
+                      <dgm:if name="pointSide2EndNormal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom2" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom2" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn2" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn2" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn2" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn2"/>
+                          <dgm:constr type="l" for="ch" forName="point2" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point2" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point2" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point2" refType="h" fact="1"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn2"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn2"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="pointSide2EndReversed">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom2" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom2" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn2" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn2" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn2" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn2"/>
+                          <dgm:constr type="l" for="ch" forName="point2" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point2" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point2" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point2" refType="h" fact="1"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn2"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn2"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:ruleLst/>
+                <dgm:layoutNode name="pointRoom2">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachLinkIn2" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                  <dgm:layoutNode name="linkIn2" styleLbl="parChTrans1D1">
+                    <dgm:choose name="linkInSide2">
+                      <dgm:if name="linkInSide2Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midR"/>
+                          <dgm:param type="endPts" val="midL"/>
+                          <dgm:param type="srcNode" val="step2"/>
+                          <dgm:param type="dstNode" val="lineIn2"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="linkInSide2Reversed">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midL"/>
+                          <dgm:param type="endPts" val="midR"/>
+                          <dgm:param type="srcNode" val="step2"/>
+                          <dgm:param type="dstNode" val="lineIn2"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="connDist"/>
+                      <dgm:constr type="begPad" refType="connDist" fact="0.11"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:choose name="linkNext2">
+                  <dgm:if name="linkNext2Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:forEach name="eachLinkOut2" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                      <dgm:layoutNode name="linkOut2" styleLbl="parChTrans1D1">
+                        <dgm:choose name="linkOutSide2">
+                          <dgm:if name="linkOutSide2Normal" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="midR"/>
+                              <dgm:param type="srcNode" val="step3"/>
+                              <dgm:param type="dstNode" val="lineOut2"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="linkOutSide2Reversed">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="midL"/>
+                              <dgm:param type="srcNode" val="step3"/>
+                              <dgm:param type="dstNode" val="lineOut2"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                        <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf axis="self"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="connDist"/>
+                          <dgm:constr type="begPad" refType="connDist" fact="0.11"/>
+                          <dgm:constr type="endPad"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:forEach>
+                  </dgm:if>
+                  <dgm:else name="linkNext2End"/>
+                </dgm:choose>
+                <dgm:layoutNode name="lineIn2" styleLbl="parChTrans1D1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="point2" styleLbl="revTx">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx"/>
+                  <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="desOrSelf" ptType="node"/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+                <dgm:choose name="lineNext2">
+                  <dgm:if name="lineNext2Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:layoutNode name="lineOut2" styleLbl="parChTrans1D1">
+                      <dgm:alg type="sp"/>
+                      <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst/>
+                      <dgm:ruleLst/>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                  <dgm:else name="lineNext2End"/>
+                </dgm:choose>
+              </dgm:layoutNode>
+            </dgm:forEach>
+          </dgm:layoutNode>
+          <dgm:choose name="padAfter2">
+            <dgm:if name="padAfter2Last" axis="followSib" ptType="node" func="cnt" op="equ" val="0">
+              <dgm:layoutNode name="padEnd2">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:if>
+            <dgm:else name="padAfter2Next">
+              <dgm:layoutNode name="padOut2">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:else>
+          </dgm:choose>
+        </dgm:if>
+        <dgm:else name="stepPlain2"/>
+      </dgm:choose>
+    </dgm:forEach>
+    <dgm:forEach name="eachStep3" axis="ch" ptType="node" st="3" cnt="1">
+      <dgm:layoutNode name="step3" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:chMax val="0"/>
+          <dgm:chPref val="0"/>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="self" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg"/>
+          <dgm:constr type="tMarg"/>
+          <dgm:constr type="rMarg"/>
+          <dgm:constr type="bMarg"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:choose name="stepKind3">
+        <dgm:if name="stepNoted3" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+          <dgm:layoutNode name="padIn3">
+            <dgm:alg type="sp"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="points3">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromT"/>
+            </dgm:alg>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="pointRow3" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="pointRow3" refType="w" fact="0.468003"/>
+              <dgm:constr type="h" for="ch" forName="pointSlot3" refType="w" fact="0.468003"/>
+            </dgm:constrLst>
+            <dgm:ruleLst/>
+            <dgm:choose name="pointFirst3">
+              <dgm:if name="pointAlone3" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+                <dgm:layoutNode name="pointSlot3">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="pointMore3"/>
+            </dgm:choose>
+            <dgm:forEach name="eachPoint3" axis="ch" ptType="node">
+              <dgm:layoutNode name="pointRow3">
+                <dgm:alg type="composite"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:choose name="rowPlace3">
+                  <dgm:if name="rowPlace3Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:choose name="pointSide3">
+                      <dgm:if name="pointSide3Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom3" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom3" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn3" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn3" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn3" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn3"/>
+                          <dgm:constr type="l" for="ch" forName="point3" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point3" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point3" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point3" refType="h" fact="1"/>
+                          <dgm:constr type="l" for="ch" forName="lineOut3" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineOut3" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineOut3" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineOut3"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn3"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn3"/>
+                          <dgm:constr type="h" for="ch" forName="linkOut3"/>
+                          <dgm:constr type="w" for="ch" forName="linkOut3"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="pointSide3Reversed">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom3" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom3" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn3" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn3" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn3" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn3"/>
+                          <dgm:constr type="l" for="ch" forName="point3" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point3" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point3" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point3" refType="h" fact="1"/>
+                          <dgm:constr type="l" for="ch" forName="lineOut3" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineOut3" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineOut3" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineOut3"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn3"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn3"/>
+                          <dgm:constr type="h" for="ch" forName="linkOut3"/>
+                          <dgm:constr type="w" for="ch" forName="linkOut3"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:else name="rowPlace3End">
+                    <dgm:choose name="pointSide3End">
+                      <dgm:if name="pointSide3EndNormal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom3" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom3" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn3" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn3" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn3" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn3"/>
+                          <dgm:constr type="l" for="ch" forName="point3" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point3" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point3" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point3" refType="h" fact="1"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn3"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn3"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="pointSide3EndReversed">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom3" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom3" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn3" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn3" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn3" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn3"/>
+                          <dgm:constr type="l" for="ch" forName="point3" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point3" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point3" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point3" refType="h" fact="1"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn3"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn3"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:ruleLst/>
+                <dgm:layoutNode name="pointRoom3">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachLinkIn3" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                  <dgm:layoutNode name="linkIn3" styleLbl="parChTrans1D1">
+                    <dgm:choose name="linkInSide3">
+                      <dgm:if name="linkInSide3Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midR"/>
+                          <dgm:param type="endPts" val="midL"/>
+                          <dgm:param type="srcNode" val="step3"/>
+                          <dgm:param type="dstNode" val="lineIn3"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="linkInSide3Reversed">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midL"/>
+                          <dgm:param type="endPts" val="midR"/>
+                          <dgm:param type="srcNode" val="step3"/>
+                          <dgm:param type="dstNode" val="lineIn3"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="connDist"/>
+                      <dgm:constr type="begPad" refType="connDist" fact="0.11"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:choose name="linkNext3">
+                  <dgm:if name="linkNext3Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:forEach name="eachLinkOut3" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                      <dgm:layoutNode name="linkOut3" styleLbl="parChTrans1D1">
+                        <dgm:choose name="linkOutSide3">
+                          <dgm:if name="linkOutSide3Normal" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="midR"/>
+                              <dgm:param type="srcNode" val="step4"/>
+                              <dgm:param type="dstNode" val="lineOut3"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="linkOutSide3Reversed">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="midL"/>
+                              <dgm:param type="srcNode" val="step4"/>
+                              <dgm:param type="dstNode" val="lineOut3"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                        <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf axis="self"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="connDist"/>
+                          <dgm:constr type="begPad" refType="connDist" fact="0.11"/>
+                          <dgm:constr type="endPad"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:forEach>
+                  </dgm:if>
+                  <dgm:else name="linkNext3End"/>
+                </dgm:choose>
+                <dgm:layoutNode name="lineIn3" styleLbl="parChTrans1D1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="point3" styleLbl="revTx">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx"/>
+                  <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="desOrSelf" ptType="node"/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+                <dgm:choose name="lineNext3">
+                  <dgm:if name="lineNext3Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:layoutNode name="lineOut3" styleLbl="parChTrans1D1">
+                      <dgm:alg type="sp"/>
+                      <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst/>
+                      <dgm:ruleLst/>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                  <dgm:else name="lineNext3End"/>
+                </dgm:choose>
+              </dgm:layoutNode>
+            </dgm:forEach>
+          </dgm:layoutNode>
+          <dgm:choose name="padAfter3">
+            <dgm:if name="padAfter3Last" axis="followSib" ptType="node" func="cnt" op="equ" val="0">
+              <dgm:layoutNode name="padEnd3">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:if>
+            <dgm:else name="padAfter3Next">
+              <dgm:layoutNode name="padOut3">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:else>
+          </dgm:choose>
+        </dgm:if>
+        <dgm:else name="stepPlain3"/>
+      </dgm:choose>
+    </dgm:forEach>
+    <dgm:forEach name="eachStep4" axis="ch" ptType="node" st="4" cnt="1">
+      <dgm:layoutNode name="step4" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:chMax val="0"/>
+          <dgm:chPref val="0"/>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="self" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg"/>
+          <dgm:constr type="tMarg"/>
+          <dgm:constr type="rMarg"/>
+          <dgm:constr type="bMarg"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:choose name="stepKind4">
+        <dgm:if name="stepNoted4" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+          <dgm:layoutNode name="padIn4">
+            <dgm:alg type="sp"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="points4">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromT"/>
+            </dgm:alg>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="pointRow4" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="pointRow4" refType="w" fact="0.468003"/>
+              <dgm:constr type="h" for="ch" forName="pointSlot4" refType="w" fact="0.468003"/>
+            </dgm:constrLst>
+            <dgm:ruleLst/>
+            <dgm:choose name="pointFirst4">
+              <dgm:if name="pointAlone4" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+                <dgm:layoutNode name="pointSlot4">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="pointMore4"/>
+            </dgm:choose>
+            <dgm:forEach name="eachPoint4" axis="ch" ptType="node">
+              <dgm:layoutNode name="pointRow4">
+                <dgm:alg type="composite"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:choose name="rowPlace4">
+                  <dgm:if name="rowPlace4Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:choose name="pointSide4">
+                      <dgm:if name="pointSide4Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom4" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom4" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn4" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn4" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn4" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn4"/>
+                          <dgm:constr type="l" for="ch" forName="point4" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point4" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point4" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point4" refType="h" fact="1"/>
+                          <dgm:constr type="l" for="ch" forName="lineOut4" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineOut4" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineOut4" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineOut4"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn4"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn4"/>
+                          <dgm:constr type="h" for="ch" forName="linkOut4"/>
+                          <dgm:constr type="w" for="ch" forName="linkOut4"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="pointSide4Reversed">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom4" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom4" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn4" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn4" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn4" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn4"/>
+                          <dgm:constr type="l" for="ch" forName="point4" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point4" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point4" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point4" refType="h" fact="1"/>
+                          <dgm:constr type="l" for="ch" forName="lineOut4" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineOut4" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineOut4" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineOut4"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn4"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn4"/>
+                          <dgm:constr type="h" for="ch" forName="linkOut4"/>
+                          <dgm:constr type="w" for="ch" forName="linkOut4"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:else name="rowPlace4End">
+                    <dgm:choose name="pointSide4End">
+                      <dgm:if name="pointSide4EndNormal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom4" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom4" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn4" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn4" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn4" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn4"/>
+                          <dgm:constr type="l" for="ch" forName="point4" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point4" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point4" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point4" refType="h" fact="1"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn4"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn4"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="pointSide4EndReversed">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom4" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom4" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn4" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn4" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn4" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn4"/>
+                          <dgm:constr type="l" for="ch" forName="point4" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point4" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point4" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point4" refType="h" fact="1"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn4"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn4"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:ruleLst/>
+                <dgm:layoutNode name="pointRoom4">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachLinkIn4" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                  <dgm:layoutNode name="linkIn4" styleLbl="parChTrans1D1">
+                    <dgm:choose name="linkInSide4">
+                      <dgm:if name="linkInSide4Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midR"/>
+                          <dgm:param type="endPts" val="midL"/>
+                          <dgm:param type="srcNode" val="step4"/>
+                          <dgm:param type="dstNode" val="lineIn4"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="linkInSide4Reversed">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midL"/>
+                          <dgm:param type="endPts" val="midR"/>
+                          <dgm:param type="srcNode" val="step4"/>
+                          <dgm:param type="dstNode" val="lineIn4"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="connDist"/>
+                      <dgm:constr type="begPad" refType="connDist" fact="0.11"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:choose name="linkNext4">
+                  <dgm:if name="linkNext4Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:forEach name="eachLinkOut4" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                      <dgm:layoutNode name="linkOut4" styleLbl="parChTrans1D1">
+                        <dgm:choose name="linkOutSide4">
+                          <dgm:if name="linkOutSide4Normal" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="midR"/>
+                              <dgm:param type="srcNode" val="step5"/>
+                              <dgm:param type="dstNode" val="lineOut4"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="linkOutSide4Reversed">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="midL"/>
+                              <dgm:param type="srcNode" val="step5"/>
+                              <dgm:param type="dstNode" val="lineOut4"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                        <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf axis="self"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="connDist"/>
+                          <dgm:constr type="begPad" refType="connDist" fact="0.11"/>
+                          <dgm:constr type="endPad"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:forEach>
+                  </dgm:if>
+                  <dgm:else name="linkNext4End"/>
+                </dgm:choose>
+                <dgm:layoutNode name="lineIn4" styleLbl="parChTrans1D1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="point4" styleLbl="revTx">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx"/>
+                  <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="desOrSelf" ptType="node"/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+                <dgm:choose name="lineNext4">
+                  <dgm:if name="lineNext4Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:layoutNode name="lineOut4" styleLbl="parChTrans1D1">
+                      <dgm:alg type="sp"/>
+                      <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst/>
+                      <dgm:ruleLst/>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                  <dgm:else name="lineNext4End"/>
+                </dgm:choose>
+              </dgm:layoutNode>
+            </dgm:forEach>
+          </dgm:layoutNode>
+          <dgm:choose name="padAfter4">
+            <dgm:if name="padAfter4Last" axis="followSib" ptType="node" func="cnt" op="equ" val="0">
+              <dgm:layoutNode name="padEnd4">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:if>
+            <dgm:else name="padAfter4Next">
+              <dgm:layoutNode name="padOut4">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:else>
+          </dgm:choose>
+        </dgm:if>
+        <dgm:else name="stepPlain4"/>
+      </dgm:choose>
+    </dgm:forEach>
+    <dgm:forEach name="eachStep5" axis="ch" ptType="node" st="5" cnt="1">
+      <dgm:layoutNode name="step5" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:chMax val="0"/>
+          <dgm:chPref val="0"/>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="self" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg"/>
+          <dgm:constr type="tMarg"/>
+          <dgm:constr type="rMarg"/>
+          <dgm:constr type="bMarg"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:choose name="stepKind5">
+        <dgm:if name="stepNoted5" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+          <dgm:layoutNode name="padIn5">
+            <dgm:alg type="sp"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="points5">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromT"/>
+            </dgm:alg>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="pointRow5" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="pointRow5" refType="w" fact="0.468003"/>
+              <dgm:constr type="h" for="ch" forName="pointSlot5" refType="w" fact="0.468003"/>
+            </dgm:constrLst>
+            <dgm:ruleLst/>
+            <dgm:choose name="pointFirst5">
+              <dgm:if name="pointAlone5" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+                <dgm:layoutNode name="pointSlot5">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="pointMore5"/>
+            </dgm:choose>
+            <dgm:forEach name="eachPoint5" axis="ch" ptType="node">
+              <dgm:layoutNode name="pointRow5">
+                <dgm:alg type="composite"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:choose name="rowPlace5">
+                  <dgm:if name="rowPlace5Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:choose name="pointSide5">
+                      <dgm:if name="pointSide5Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom5" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom5" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn5" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn5" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn5" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn5"/>
+                          <dgm:constr type="l" for="ch" forName="point5" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point5" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point5" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point5" refType="h" fact="1"/>
+                          <dgm:constr type="l" for="ch" forName="lineOut5" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineOut5" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineOut5" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineOut5"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn5"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn5"/>
+                          <dgm:constr type="h" for="ch" forName="linkOut5"/>
+                          <dgm:constr type="w" for="ch" forName="linkOut5"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="pointSide5Reversed">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom5" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom5" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn5" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn5" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn5" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn5"/>
+                          <dgm:constr type="l" for="ch" forName="point5" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point5" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point5" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point5" refType="h" fact="1"/>
+                          <dgm:constr type="l" for="ch" forName="lineOut5" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineOut5" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineOut5" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineOut5"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn5"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn5"/>
+                          <dgm:constr type="h" for="ch" forName="linkOut5"/>
+                          <dgm:constr type="w" for="ch" forName="linkOut5"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:else name="rowPlace5End">
+                    <dgm:choose name="pointSide5End">
+                      <dgm:if name="pointSide5EndNormal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom5" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom5" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn5" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn5" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn5" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn5"/>
+                          <dgm:constr type="l" for="ch" forName="point5" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point5" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point5" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point5" refType="h" fact="1"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn5"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn5"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="pointSide5EndReversed">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom5" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom5" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn5" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn5" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn5" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn5"/>
+                          <dgm:constr type="l" for="ch" forName="point5" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point5" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point5" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point5" refType="h" fact="1"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn5"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn5"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:ruleLst/>
+                <dgm:layoutNode name="pointRoom5">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachLinkIn5" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                  <dgm:layoutNode name="linkIn5" styleLbl="parChTrans1D1">
+                    <dgm:choose name="linkInSide5">
+                      <dgm:if name="linkInSide5Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midR"/>
+                          <dgm:param type="endPts" val="midL"/>
+                          <dgm:param type="srcNode" val="step5"/>
+                          <dgm:param type="dstNode" val="lineIn5"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="linkInSide5Reversed">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midL"/>
+                          <dgm:param type="endPts" val="midR"/>
+                          <dgm:param type="srcNode" val="step5"/>
+                          <dgm:param type="dstNode" val="lineIn5"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="connDist"/>
+                      <dgm:constr type="begPad" refType="connDist" fact="0.11"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:choose name="linkNext5">
+                  <dgm:if name="linkNext5Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:forEach name="eachLinkOut5" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                      <dgm:layoutNode name="linkOut5" styleLbl="parChTrans1D1">
+                        <dgm:choose name="linkOutSide5">
+                          <dgm:if name="linkOutSide5Normal" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="midR"/>
+                              <dgm:param type="srcNode" val="step6"/>
+                              <dgm:param type="dstNode" val="lineOut5"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="linkOutSide5Reversed">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="midL"/>
+                              <dgm:param type="srcNode" val="step6"/>
+                              <dgm:param type="dstNode" val="lineOut5"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                        <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf axis="self"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="connDist"/>
+                          <dgm:constr type="begPad" refType="connDist" fact="0.11"/>
+                          <dgm:constr type="endPad"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:forEach>
+                  </dgm:if>
+                  <dgm:else name="linkNext5End"/>
+                </dgm:choose>
+                <dgm:layoutNode name="lineIn5" styleLbl="parChTrans1D1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="point5" styleLbl="revTx">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx"/>
+                  <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="desOrSelf" ptType="node"/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+                <dgm:choose name="lineNext5">
+                  <dgm:if name="lineNext5Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:layoutNode name="lineOut5" styleLbl="parChTrans1D1">
+                      <dgm:alg type="sp"/>
+                      <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst/>
+                      <dgm:ruleLst/>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                  <dgm:else name="lineNext5End"/>
+                </dgm:choose>
+              </dgm:layoutNode>
+            </dgm:forEach>
+          </dgm:layoutNode>
+          <dgm:choose name="padAfter5">
+            <dgm:if name="padAfter5Last" axis="followSib" ptType="node" func="cnt" op="equ" val="0">
+              <dgm:layoutNode name="padEnd5">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:if>
+            <dgm:else name="padAfter5Next">
+              <dgm:layoutNode name="padOut5">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:else>
+          </dgm:choose>
+        </dgm:if>
+        <dgm:else name="stepPlain5"/>
+      </dgm:choose>
+    </dgm:forEach>
+    <dgm:forEach name="eachStep6" axis="ch" ptType="node" st="6" cnt="1">
+      <dgm:layoutNode name="step6" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:chMax val="0"/>
+          <dgm:chPref val="0"/>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="self" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg"/>
+          <dgm:constr type="tMarg"/>
+          <dgm:constr type="rMarg"/>
+          <dgm:constr type="bMarg"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:choose name="stepKind6">
+        <dgm:if name="stepNoted6" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+          <dgm:layoutNode name="padIn6">
+            <dgm:alg type="sp"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="points6">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromT"/>
+            </dgm:alg>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="pointRow6" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="pointRow6" refType="w" fact="0.468003"/>
+              <dgm:constr type="h" for="ch" forName="pointSlot6" refType="w" fact="0.468003"/>
+            </dgm:constrLst>
+            <dgm:ruleLst/>
+            <dgm:choose name="pointFirst6">
+              <dgm:if name="pointAlone6" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+                <dgm:layoutNode name="pointSlot6">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="pointMore6"/>
+            </dgm:choose>
+            <dgm:forEach name="eachPoint6" axis="ch" ptType="node">
+              <dgm:layoutNode name="pointRow6">
+                <dgm:alg type="composite"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:choose name="rowPlace6">
+                  <dgm:if name="rowPlace6Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:choose name="pointSide6">
+                      <dgm:if name="pointSide6Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom6" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom6" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn6" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn6" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn6" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn6"/>
+                          <dgm:constr type="l" for="ch" forName="point6" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point6" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point6" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point6" refType="h" fact="1"/>
+                          <dgm:constr type="l" for="ch" forName="lineOut6" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineOut6" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineOut6" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineOut6"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn6"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn6"/>
+                          <dgm:constr type="h" for="ch" forName="linkOut6"/>
+                          <dgm:constr type="w" for="ch" forName="linkOut6"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="pointSide6Reversed">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom6" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom6" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn6" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn6" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn6" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn6"/>
+                          <dgm:constr type="l" for="ch" forName="point6" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point6" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point6" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point6" refType="h" fact="1"/>
+                          <dgm:constr type="l" for="ch" forName="lineOut6" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineOut6" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineOut6" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineOut6"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn6"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn6"/>
+                          <dgm:constr type="h" for="ch" forName="linkOut6"/>
+                          <dgm:constr type="w" for="ch" forName="linkOut6"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:else name="rowPlace6End">
+                    <dgm:choose name="pointSide6End">
+                      <dgm:if name="pointSide6EndNormal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom6" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom6" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn6" refType="w" fact="0.0"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn6" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn6" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn6"/>
+                          <dgm:constr type="l" for="ch" forName="point6" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point6" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point6" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point6" refType="h" fact="1"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn6"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn6"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="pointSide6EndReversed">
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="pointRoom6" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="pointRoom6" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="lineIn6" refType="w" fact="0.889987"/>
+                          <dgm:constr type="w" for="ch" forName="lineIn6" refType="w" fact="0.110013"/>
+                          <dgm:constr type="t" for="ch" forName="lineIn6" refType="h" fact="0.5"/>
+                          <dgm:constr type="h" for="ch" forName="lineIn6"/>
+                          <dgm:constr type="l" for="ch" forName="point6" refType="w" fact="0.110013"/>
+                          <dgm:constr type="w" for="ch" forName="point6" refType="w" fact="0.779974"/>
+                          <dgm:constr type="t" for="ch" forName="point6" refType="h" fact="0"/>
+                          <dgm:constr type="h" for="ch" forName="point6" refType="h" fact="1"/>
+                          <dgm:constr type="h" for="ch" forName="linkIn6"/>
+                          <dgm:constr type="w" for="ch" forName="linkIn6"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:ruleLst/>
+                <dgm:layoutNode name="pointRoom6">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachLinkIn6" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                  <dgm:layoutNode name="linkIn6" styleLbl="parChTrans1D1">
+                    <dgm:choose name="linkInSide6">
+                      <dgm:if name="linkInSide6Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midR"/>
+                          <dgm:param type="endPts" val="midL"/>
+                          <dgm:param type="srcNode" val="step6"/>
+                          <dgm:param type="dstNode" val="lineIn6"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="linkInSide6Reversed">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midL"/>
+                          <dgm:param type="endPts" val="midR"/>
+                          <dgm:param type="srcNode" val="step6"/>
+                          <dgm:param type="dstNode" val="lineIn6"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="connDist"/>
+                      <dgm:constr type="begPad" refType="connDist" fact="0.11"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:choose name="linkNext6">
+                  <dgm:if name="linkNext6Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:forEach name="eachLinkOut6" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                      <dgm:layoutNode name="linkOut6" styleLbl="parChTrans1D1">
+                        <dgm:choose name="linkOutSide6">
+                          <dgm:if name="linkOutSide6Normal" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="midR"/>
+                              <dgm:param type="srcNode" val="step7"/>
+                              <dgm:param type="dstNode" val="lineOut6"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="linkOutSide6Reversed">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="midL"/>
+                              <dgm:param type="srcNode" val="step7"/>
+                              <dgm:param type="dstNode" val="lineOut6"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                        <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf axis="self"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="connDist"/>
+                          <dgm:constr type="begPad" refType="connDist" fact="0.11"/>
+                          <dgm:constr type="endPad"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:forEach>
+                  </dgm:if>
+                  <dgm:else name="linkNext6End"/>
+                </dgm:choose>
+                <dgm:layoutNode name="lineIn6" styleLbl="parChTrans1D1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="point6" styleLbl="revTx">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx"/>
+                  <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="desOrSelf" ptType="node"/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+                <dgm:choose name="lineNext6">
+                  <dgm:if name="lineNext6Next" axis="par followSib" ptType="node node" func="cnt" op="gte" val="1">
+                    <dgm:layoutNode name="lineOut6" styleLbl="parChTrans1D1">
+                      <dgm:alg type="sp"/>
+                      <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst/>
+                      <dgm:ruleLst/>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                  <dgm:else name="lineNext6End"/>
+                </dgm:choose>
+              </dgm:layoutNode>
+            </dgm:forEach>
+          </dgm:layoutNode>
+          <dgm:choose name="padAfter6">
+            <dgm:if name="padAfter6Last" axis="followSib" ptType="node" func="cnt" op="equ" val="0">
+              <dgm:layoutNode name="padEnd6">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:if>
+            <dgm:else name="padAfter6Next">
+              <dgm:layoutNode name="padOut6">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:else>
+          </dgm:choose>
+        </dgm:if>
+        <dgm:else name="stepPlain6"/>
+      </dgm:choose>
+    </dgm:forEach>
+    <dgm:forEach name="eachStep7" axis="ch" ptType="node" st="7" cnt="1">
+      <dgm:layoutNode name="step7" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:chMax val="0"/>
+          <dgm:chPref val="0"/>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="self" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg"/>
+          <dgm:constr type="tMarg"/>
+          <dgm:constr type="rMarg"/>
+          <dgm:constr type="bMarg"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:choose name="stepKind7">
+        <dgm:if name="stepNoted7" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+          <dgm:layoutNode name="padIn7">
+            <dgm:alg type="sp"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="points7">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromT"/>
+            </dgm:alg>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="pointRow7" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="pointRow7" refType="w" fact="0.468003"/>
+              <dgm:constr type="h" for="ch" forName="pointSlot7" refType="w" fact="0.468003"/>
+            </dgm:constrLst>
+            <dgm:ruleLst/>
+            <dgm:choose name="pointFirst7">
+              <dgm:if name="pointAlone7" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+                <dgm:layoutNode name="pointSlot7">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="pointMore7"/>
+            </dgm:choose>
+            <dgm:forEach name="eachPoint7" axis="ch" ptType="node">
+              <dgm:layoutNode name="pointRow7">
+                <dgm:alg type="composite"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:choose name="pointSide7End">
+                  <dgm:if name="pointSide7EndNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" for="ch" forName="pointRoom7" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="pointRoom7" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="lineIn7" refType="w" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="lineIn7" refType="w" fact="0.110013"/>
+                      <dgm:constr type="t" for="ch" forName="lineIn7" refType="h" fact="0.5"/>
+                      <dgm:constr type="h" for="ch" forName="lineIn7"/>
+                      <dgm:constr type="l" for="ch" forName="point7" refType="w" fact="0.110013"/>
+                      <dgm:constr type="w" for="ch" forName="point7" refType="w" fact="0.779974"/>
+                      <dgm:constr type="t" for="ch" forName="point7" refType="h" fact="0"/>
+                      <dgm:constr type="h" for="ch" forName="point7" refType="h" fact="1"/>
+                      <dgm:constr type="h" for="ch" forName="linkIn7"/>
+                      <dgm:constr type="w" for="ch" forName="linkIn7"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="pointSide7EndReversed">
+                    <dgm:constrLst>
+                      <dgm:constr type="w" for="ch" forName="pointRoom7" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="pointRoom7" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="lineIn7" refType="w" fact="0.889987"/>
+                      <dgm:constr type="w" for="ch" forName="lineIn7" refType="w" fact="0.110013"/>
+                      <dgm:constr type="t" for="ch" forName="lineIn7" refType="h" fact="0.5"/>
+                      <dgm:constr type="h" for="ch" forName="lineIn7"/>
+                      <dgm:constr type="l" for="ch" forName="point7" refType="w" fact="0.110013"/>
+                      <dgm:constr type="w" for="ch" forName="point7" refType="w" fact="0.779974"/>
+                      <dgm:constr type="t" for="ch" forName="point7" refType="h" fact="0"/>
+                      <dgm:constr type="h" for="ch" forName="point7" refType="h" fact="1"/>
+                      <dgm:constr type="h" for="ch" forName="linkIn7"/>
+                      <dgm:constr type="w" for="ch" forName="linkIn7"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:ruleLst/>
+                <dgm:layoutNode name="pointRoom7">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachLinkIn7" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                  <dgm:layoutNode name="linkIn7" styleLbl="parChTrans1D1">
+                    <dgm:choose name="linkInSide7">
+                      <dgm:if name="linkInSide7Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midR"/>
+                          <dgm:param type="endPts" val="midL"/>
+                          <dgm:param type="srcNode" val="step7"/>
+                          <dgm:param type="dstNode" val="lineIn7"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="linkInSide7Reversed">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="begPts" val="midL"/>
+                          <dgm:param type="endPts" val="midR"/>
+                          <dgm:param type="srcNode" val="step7"/>
+                          <dgm:param type="dstNode" val="lineIn7"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="connDist"/>
+                      <dgm:constr type="begPad" refType="connDist" fact="0.11"/>
+                      <dgm:constr type="endPad"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:layoutNode name="lineIn7" styleLbl="parChTrans1D1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="point7" styleLbl="revTx">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx"/>
+                  <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="desOrSelf" ptType="node"/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+              </dgm:layoutNode>
+            </dgm:forEach>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="padEnd7">
+            <dgm:alg type="sp"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+        <dgm:else name="stepPlain7"/>
+      </dgm:choose>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

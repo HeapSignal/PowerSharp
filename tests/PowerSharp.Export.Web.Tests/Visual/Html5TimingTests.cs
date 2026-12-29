@@ -202,6 +202,6 @@ public sealed class Html5TimingTests
 
     private string Output(BrowserEngine engine)
     {
-        return Directory.CreateDirectory(Path.Combine(TestContext.TestRunResultsDirectory ?? Path.GetTempPath(), "visual-web", TestContext.TestName + "-" + engine)).FullName;
+        return Directory.CreateDirectory(Path.Combine(TestOutput.Folder(TestContext), "visual-web", TestContext.TestName + "-" + engine)).FullName;
     }
 }

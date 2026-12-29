@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface;
 using PowerSharp.Rendering.Vision;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Rendering.Raster.Contracts;
 
@@ -19,11 +20,11 @@ internal sealed class VisionOptionsContract
 
     public long? MaxPixels { get; set; }
 
-    public VisionImageFormat? Format { get; set; }
+    public EnumText<VisionImageFormat>? Format { get; set; }
 
     public int? JpegQuality { get; set; }
 
-    public VisionSimulation? Simulation { get; set; }
+    public EnumText<VisionSimulation>? Simulation { get; set; }
 
     public bool? Marks { get; set; }
 
@@ -31,7 +32,7 @@ internal sealed class VisionOptionsContract
 
     public bool? MarkOutlines { get; set; }
 
-    public MarkScope? MarkScope { get; set; }
+    public EnumText<MarkScope>? MarkScope { get; set; }
 
     public int? MaxPointMarks { get; set; }
 

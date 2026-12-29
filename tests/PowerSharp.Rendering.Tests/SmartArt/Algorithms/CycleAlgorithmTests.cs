@@ -65,6 +65,25 @@ public sealed class CycleAlgorithmTests
         Assert.AreSequenceEqual(new double[] { 0, 90, 180, 270 }, Run("<param type=\"rotPath\" val=\"alongPath\"/>", 4).Select(static shape => shape.Rotation).ToArray());
     }
 
+    [TestMethod]
+    public void NegativeSpacing_LetsNeighborsOverlap()
+    {
+        // Two boxes one above the other in 100 mm: 50 each, or 100 / 1.8 when they may share a fifth of a box.
+        Assert.AreEqual(50, Width(string.Empty), 0.8);
+        Assert.AreEqual(100 / 1.8, Width("<constr type=\"sibSp\" refType=\"w\" refFor=\"ch\" refForName=\"a\" fact=\"-0.2\"/>"), 0.8);
+
+        static double Width(string spacing)
+        {
+            using var diagram = new TestDiagram(
+                $"""
+                <layoutNode name="root"><alg type="cycle"/><constrLst><constr type="w" for="ch" forName="a" val="200"/><constr type="h" for="ch" forName="a" val="200"/>{spacing}</constrLst>
+                <forEach axis="ch" ptType="node"><layoutNode name="a"><alg type="tx"/><shape type="rect"/></layoutNode></forEach></layoutNode>
+                """,
+                TestDiagram.Nodes(2));
+            return diagram.Run()[0].Bounds.Width.Emu / LayoutUnits.EmuPerMillimeter;
+        }
+    }
+
     private static void AssertAngles(List<((double X, double Y) Center, double Rotation)> shapes, int nodes, double start, double step)
     {
         Assert.HasCount(nodes, shapes);

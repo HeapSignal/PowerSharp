@@ -652,6 +652,17 @@ public sealed class FlatOpcReaderTests
     }
 
     [TestMethod]
+    public void Read_ADocumentThatTheFrameworkRefusesAtOnce_FailsWithCorruptDocument()
+    {
+        // The byte order mark of UTF-32 before text of UTF-16.
+        using var run = new Run([0xFF, 0xFE, 0, 0, 0, 0x3C, 0, 0x3F]);
+
+        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => run.Read());
+
+        Assert.AreEqual("PS0610", exception.Code.Value);
+    }
+
+    [TestMethod]
     public void Read_ATruncatedDocument_FailsWithCorruptDocument()
     {
         byte[] whole = Deck().Build();

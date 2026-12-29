@@ -1088,7 +1088,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.16.07 — LibreOffice cross-check
 
-- Status: review (716 files of 179 decks open as before on macOS; needs a green night)
+- Status: review (green on 29 December, but the runner has no corpus and says only how many files are missing, D-093)
 - Estimate: S
 - Depends on: T21.16.02
 - Spec: TR-PPTX-013

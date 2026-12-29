@@ -9,6 +9,7 @@ using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Package;
 using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Hyperlinks;
@@ -27,7 +28,7 @@ public enum HyperlinkTriggers
     Hover,
 }
 
-internal sealed class HyperlinkTriggersConverter() : JsonStringEnumConverter<HyperlinkTriggers>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class HyperlinkTriggersConverter() : EnumNameConverter<HyperlinkTriggers>(JsonNamingPolicy.CamelCase);
 
 /// <summary>Removes the hyperlinks of the deck, or of pages, shapes and text (<c>removeHyperlinks</c>, FR-DOM-402).</summary>
 public sealed record RemoveHyperlinksOperation() : DeckOperation("removeHyperlinks")

@@ -6,7 +6,7 @@
 # Logs of GitHub Actions can be read only after signing in; annotations can be read by everybody through the public API
 # (/check-runs/{job}/annotations). Without this a failed step says no more than "Process completed with exit code 1".
 # The output and the exit code of the command stay as they are. The error lines are the ones of MSBuild and the .NET tools, of cargo and
-# clippy (with their place), of the powersharp tools and of the test platform; without any, the end of the output is shown.
+# clippy (with their place), of the powersharp tools and of the test platform; without any, and when only Build.cs says which step failed, the end of the output is shown.
 # A report of a sanitizer (address, leak, thread) gets annotations of its own, as many as it needs up to eight, and is whole in the summary.
 # Written for bash 3.2, which macOS has.
 set -u
@@ -86,7 +86,7 @@ errors="$(clean | awk '
   /^(##|::)/ { next }
   # A test that passed may have `error::` in its name.
   /^test .* \.\.\. ok$/ { next }
-  /(^|[ :])error( [A-Z]+[0-9]+)?:/ || /^error(\[E[0-9]+\])?[: ]/ || /^(failed|FAILED|FAIL|DIFFERENT|CRASHED)[: ]/ || /^not ok / || /^Unhandled exception/ || /panicked at/ || /^SMOKE .*FAIL/ || /is beyond the memory budget\.$/ || /^The input / || /^Build\.cs .*failed/ {
+  /(^|[ :])error( [A-Z]+[0-9]+)? ?:/ || /[Oo]ut ?[Oo]f ?[Mm]emory/ || /^error(\[E[0-9]+\])?[: ]/ || /^(failed|FAILED|FAIL|DIFFERENT|CRASHED)[: ]/ || /^not ok / || /^Unhandled exception/ || /panicked at/ || /^SMOKE .*FAIL/ || /is beyond the memory budget\.$/ || /^The input / || /^Build\.cs .*failed/ {
     if (!seen[$0]++ && ++count <= 40) { print substr($0, 1, 400); place = 3; message = /^failed / ? 5 : 0; report = /^FAIL \(/ }
     next
   }
@@ -99,7 +99,8 @@ errors="$(clean | awk '
   place > 0 && /^ *--> / { print; place = 0; next }
   place > 0 { place-- }
 ')"
-if [ -z "$errors" ]; then
+# "Build.cs test: step 'build' failed" names the step and not the reason.
+if [ -z "$(printf '%s' "$errors" | grep -v '^Build\.cs ')" ]; then
   errors="$(clean | grep -v '^[[:space:]]*$' | tail -n 25 | cut -c 1-400)"
 fi
 

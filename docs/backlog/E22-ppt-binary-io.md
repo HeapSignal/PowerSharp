@@ -1615,12 +1615,12 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.26.03 — Open-without-repair checks
 
-- Status: in-progress (PowerPoint for macOS opened 137 of 137 written files without a repair question on 2026-12-28; the Windows runner and the job are missing)
+- Status: review (LibreOffice opened 708 of 708 written files, PowerPoint for macOS 439 of the 439 given to it; the nightly step has not run, and 269 files were not given to PowerPoint)
 - Estimate: M
 - Depends on: T22.26.02
 - Spec: TR-PPT-003, FR-PPT-404
-- Files: tests/PowerSharp.Interop/PowerPointOpenTests.cs, eng/interop/open-in-powerpoint.ps1, eng/interop/open-in-libreoffice.sh
-- Done when: Every PPT written by the conformance suites is opened by PowerPoint (Windows runner, automation outside the library) and LibreOffice headless; repair prompts or load errors fail the job.
+- Files: tests/PowerSharp.Conformance/Ppt/PptOpenTests.cs, eng/interop/open-in-libreoffice.sh, docs/testing/manual/powerpoint-acceptance.md
+- Done when: Every PPT written by the conformance suites is opened by PowerPoint (Windows or macOS, D-195; automation outside the library) and LibreOffice headless; repair prompts or load errors fail the job.
 - Tests: The interop job results attached to nightly CI.
 
 #### T22.26.04 — Conversion comparison with PowerPoint
@@ -1687,7 +1687,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.27.03 — Benchmarks
 
-- Status: review (written; the first green nightly benchmark job has to show it)
+- Status: review (in the harness since after the night of 29 December; no job compares NFR-PPT-001 to 004 with their limits)
 - Estimate: S
 - Depends on: T22.26.01
 - Spec: NFR-PPT-001, NFR-PPT-002, NFR-PPT-003, NFR-PPT-004

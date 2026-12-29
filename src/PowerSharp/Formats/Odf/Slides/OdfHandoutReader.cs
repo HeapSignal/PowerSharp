@@ -52,7 +52,7 @@ internal sealed class OdfHandoutReader
         DiagnosticLocation? location = part.Locate(reader);
         var master = new HandoutMaster(_document.Presentation);
         string? layoutName = OdfNamespaces.GetAttribute(reader, OdfNamespace.Style, "page-layout-name");
-        if (OdfPageLayouts.ReadSize(_document, OdfPageLayouts.Find(_document, layoutName, location), location, OdfPageLayouts.IsNotesExtent) is { } size)
+        if (OdfPageLayouts.ReadSize(_document.Scope, OdfPageLayouts.Find(_document.Index, _document.Scope, layoutName, location), location, OdfPageLayouts.IsNotesExtent) is { } size)
         {
             _document.Presentation.LoadNotesSize(size);
         }

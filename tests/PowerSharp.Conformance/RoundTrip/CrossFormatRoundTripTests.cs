@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Reflection;
+using PowerSharp.Conformance.PowerPoint;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf;
 using PowerSharp.Formats.Ppt;
@@ -68,6 +69,11 @@ public sealed class CrossFormatRoundTripTests
                 var collector = new ConversionReportCollector();
                 using var presentation = Presentation.Load(new MemoryStream(input), new PresentationLoadOptions { Format = DocumentFormat.Pptx });
                 byte[] output = Save(presentation, middle, new PresentationSaveOptions { Ppt = new PptSaveOptions { ReportCollector = collector }, Odp = new OdpSaveOptions { ReportCollector = collector } });
+                if (middle == DocumentFormat.Ppt)
+                {
+                    PowerPointDecks.Write("ppt/cross-format", "generated-deck.ppt", output);
+                }
+
                 foreach (ConversionLoss loss in collector.Report?.Losses ?? [])
                 {
                     losses.Add(loss.Code + ":" + loss.Feature);

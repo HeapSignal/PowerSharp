@@ -12,6 +12,7 @@ using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.Formats;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Fonts;
 
@@ -48,7 +49,7 @@ public sealed record FitTextOperation() : DeckOperation("fitText")
     public bool OverrideLocks { get; init; }
 }
 
-internal sealed class FitTextModeConverter() : JsonStringEnumConverter<FitTextMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class FitTextModeConverter() : EnumNameConverter<FitTextMode>(JsonNamingPolicy.CamelCase);
 
 internal static class FitTextOperations
 {

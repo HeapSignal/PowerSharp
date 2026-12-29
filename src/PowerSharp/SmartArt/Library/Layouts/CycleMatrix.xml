@@ -1,0 +1,648 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout CycleMatrix. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/cycle/CycleMatrix.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/cycle4">
+  <dgm:title val="Cycle Matrix"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="relationship" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="quarters">
+    <dgm:varLst>
+      <dgm:chMax val="4"/>
+      <dgm:chPref val="4"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="composite">
+      <dgm:param type="ar" val="1.3"/>
+    </dgm:alg>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="quarterPlaces">
+      <dgm:if name="quarterPlacesNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="quarterRoom" refType="w" fact="0.0"/>
+          <dgm:constr type="t" for="ch" forName="quarterRoom" refType="h" fact="0.0"/>
+          <dgm:constr type="w" for="ch" forName="quarterRoom" refType="w" fact="1.0"/>
+          <dgm:constr type="h" for="ch" forName="quarterRoom" refType="h" fact="1.0"/>
+          <dgm:constr type="l" for="ch" forName="quarter1" refType="w" fact="0.159231"/>
+          <dgm:constr type="t" for="ch" forName="quarter1" refType="h" fact="0.057"/>
+          <dgm:constr type="w" for="ch" forName="quarter1" refType="w" fact="0.333077"/>
+          <dgm:constr type="h" for="ch" forName="quarter1" refType="h" fact="0.433"/>
+          <dgm:constr type="l" for="ch" forName="note1" refType="w" fact="0.0"/>
+          <dgm:constr type="t" for="ch" forName="note1" refType="h" fact="0.0"/>
+          <dgm:constr type="w" for="ch" forName="note1" refType="w" fact="0.38"/>
+          <dgm:constr type="h" for="ch" forName="note1" refType="h" fact="0.32"/>
+          <dgm:constr type="l" for="ch" forName="noteText1" refType="w" fact="0.0"/>
+          <dgm:constr type="t" for="ch" forName="noteText1" refType="h" fact="0.0"/>
+          <dgm:constr type="w" for="ch" forName="noteText1" refType="w" fact="0.266"/>
+          <dgm:constr type="h" for="ch" forName="noteText1" refType="h" fact="0.24"/>
+          <dgm:constr type="l" for="ch" forName="quarter2" refType="w" fact="0.507692"/>
+          <dgm:constr type="t" for="ch" forName="quarter2" refType="h" fact="0.057"/>
+          <dgm:constr type="w" for="ch" forName="quarter2" refType="w" fact="0.333077"/>
+          <dgm:constr type="h" for="ch" forName="quarter2" refType="h" fact="0.433"/>
+          <dgm:constr type="l" for="ch" forName="note2" refType="w" fact="0.62"/>
+          <dgm:constr type="t" for="ch" forName="note2" refType="h" fact="0.0"/>
+          <dgm:constr type="w" for="ch" forName="note2" refType="w" fact="0.38"/>
+          <dgm:constr type="h" for="ch" forName="note2" refType="h" fact="0.32"/>
+          <dgm:constr type="l" for="ch" forName="noteText2" refType="w" fact="0.734"/>
+          <dgm:constr type="t" for="ch" forName="noteText2" refType="h" fact="0.0"/>
+          <dgm:constr type="w" for="ch" forName="noteText2" refType="w" fact="0.266"/>
+          <dgm:constr type="h" for="ch" forName="noteText2" refType="h" fact="0.24"/>
+          <dgm:constr type="l" for="ch" forName="quarter3" refType="w" fact="0.507692"/>
+          <dgm:constr type="t" for="ch" forName="quarter3" refType="h" fact="0.51"/>
+          <dgm:constr type="w" for="ch" forName="quarter3" refType="w" fact="0.333077"/>
+          <dgm:constr type="h" for="ch" forName="quarter3" refType="h" fact="0.433"/>
+          <dgm:constr type="l" for="ch" forName="note3" refType="w" fact="0.62"/>
+          <dgm:constr type="t" for="ch" forName="note3" refType="h" fact="0.68"/>
+          <dgm:constr type="w" for="ch" forName="note3" refType="w" fact="0.38"/>
+          <dgm:constr type="h" for="ch" forName="note3" refType="h" fact="0.32"/>
+          <dgm:constr type="l" for="ch" forName="noteText3" refType="w" fact="0.734"/>
+          <dgm:constr type="t" for="ch" forName="noteText3" refType="h" fact="0.76"/>
+          <dgm:constr type="w" for="ch" forName="noteText3" refType="w" fact="0.266"/>
+          <dgm:constr type="h" for="ch" forName="noteText3" refType="h" fact="0.24"/>
+          <dgm:constr type="l" for="ch" forName="quarter4" refType="w" fact="0.159231"/>
+          <dgm:constr type="t" for="ch" forName="quarter4" refType="h" fact="0.51"/>
+          <dgm:constr type="w" for="ch" forName="quarter4" refType="w" fact="0.333077"/>
+          <dgm:constr type="h" for="ch" forName="quarter4" refType="h" fact="0.433"/>
+          <dgm:constr type="l" for="ch" forName="note4" refType="w" fact="0.0"/>
+          <dgm:constr type="t" for="ch" forName="note4" refType="h" fact="0.68"/>
+          <dgm:constr type="w" for="ch" forName="note4" refType="w" fact="0.38"/>
+          <dgm:constr type="h" for="ch" forName="note4" refType="h" fact="0.32"/>
+          <dgm:constr type="l" for="ch" forName="noteText4" refType="w" fact="0.0"/>
+          <dgm:constr type="t" for="ch" forName="noteText4" refType="h" fact="0.76"/>
+          <dgm:constr type="w" for="ch" forName="noteText4" refType="w" fact="0.266"/>
+          <dgm:constr type="h" for="ch" forName="noteText4" refType="h" fact="0.24"/>
+          <dgm:constr type="l" for="ch" forName="turnUpper" refType="w" fact="0.4425"/>
+          <dgm:constr type="t" for="ch" forName="turnUpper" refType="h" fact="0.41"/>
+          <dgm:constr type="w" for="ch" forName="turnUpper" refType="w" fact="0.115"/>
+          <dgm:constr type="h" for="ch" forName="turnUpper" refType="h" fact="0.13"/>
+          <dgm:constr type="l" for="ch" forName="turnLower" refType="w" fact="0.4425"/>
+          <dgm:constr type="t" for="ch" forName="turnLower" refType="h" fact="0.46"/>
+          <dgm:constr type="w" for="ch" forName="turnLower" refType="w" fact="0.115"/>
+          <dgm:constr type="h" for="ch" forName="turnLower" refType="h" fact="0.13"/>
+          <dgm:constr type="primFontSz" for="ch" forName="quarter1" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="quarter2" refType="primFontSz" refFor="ch" refForName="quarter1" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="quarter3" refType="primFontSz" refFor="ch" refForName="quarter1" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="quarter4" refType="primFontSz" refFor="ch" refForName="quarter1" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="noteText1" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="noteText2" refType="primFontSz" refFor="ch" refForName="noteText1" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="noteText3" refType="primFontSz" refFor="ch" refForName="noteText1" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="noteText4" refType="primFontSz" refFor="ch" refForName="noteText1" op="equ"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="quarterPlacesReversed">
+        <dgm:constrLst>
+          <dgm:constr type="l" for="ch" forName="quarterRoom" refType="w" fact="0.0"/>
+          <dgm:constr type="t" for="ch" forName="quarterRoom" refType="h" fact="0.0"/>
+          <dgm:constr type="w" for="ch" forName="quarterRoom" refType="w" fact="1.0"/>
+          <dgm:constr type="h" for="ch" forName="quarterRoom" refType="h" fact="1.0"/>
+          <dgm:constr type="l" for="ch" forName="quarter1Back" refType="w" fact="0.507692"/>
+          <dgm:constr type="t" for="ch" forName="quarter1Back" refType="h" fact="0.057"/>
+          <dgm:constr type="w" for="ch" forName="quarter1Back" refType="w" fact="0.333077"/>
+          <dgm:constr type="h" for="ch" forName="quarter1Back" refType="h" fact="0.433"/>
+          <dgm:constr type="l" for="ch" forName="note1Back" refType="w" fact="0.62"/>
+          <dgm:constr type="t" for="ch" forName="note1Back" refType="h" fact="0.0"/>
+          <dgm:constr type="w" for="ch" forName="note1Back" refType="w" fact="0.38"/>
+          <dgm:constr type="h" for="ch" forName="note1Back" refType="h" fact="0.32"/>
+          <dgm:constr type="l" for="ch" forName="noteText1Back" refType="w" fact="0.734"/>
+          <dgm:constr type="t" for="ch" forName="noteText1Back" refType="h" fact="0.0"/>
+          <dgm:constr type="w" for="ch" forName="noteText1Back" refType="w" fact="0.266"/>
+          <dgm:constr type="h" for="ch" forName="noteText1Back" refType="h" fact="0.24"/>
+          <dgm:constr type="l" for="ch" forName="quarter2Back" refType="w" fact="0.159231"/>
+          <dgm:constr type="t" for="ch" forName="quarter2Back" refType="h" fact="0.057"/>
+          <dgm:constr type="w" for="ch" forName="quarter2Back" refType="w" fact="0.333077"/>
+          <dgm:constr type="h" for="ch" forName="quarter2Back" refType="h" fact="0.433"/>
+          <dgm:constr type="l" for="ch" forName="note2Back" refType="w" fact="0.0"/>
+          <dgm:constr type="t" for="ch" forName="note2Back" refType="h" fact="0.0"/>
+          <dgm:constr type="w" for="ch" forName="note2Back" refType="w" fact="0.38"/>
+          <dgm:constr type="h" for="ch" forName="note2Back" refType="h" fact="0.32"/>
+          <dgm:constr type="l" for="ch" forName="noteText2Back" refType="w" fact="0.0"/>
+          <dgm:constr type="t" for="ch" forName="noteText2Back" refType="h" fact="0.0"/>
+          <dgm:constr type="w" for="ch" forName="noteText2Back" refType="w" fact="0.266"/>
+          <dgm:constr type="h" for="ch" forName="noteText2Back" refType="h" fact="0.24"/>
+          <dgm:constr type="l" for="ch" forName="quarter3Back" refType="w" fact="0.159231"/>
+          <dgm:constr type="t" for="ch" forName="quarter3Back" refType="h" fact="0.51"/>
+          <dgm:constr type="w" for="ch" forName="quarter3Back" refType="w" fact="0.333077"/>
+          <dgm:constr type="h" for="ch" forName="quarter3Back" refType="h" fact="0.433"/>
+          <dgm:constr type="l" for="ch" forName="note3Back" refType="w" fact="0.0"/>
+          <dgm:constr type="t" for="ch" forName="note3Back" refType="h" fact="0.68"/>
+          <dgm:constr type="w" for="ch" forName="note3Back" refType="w" fact="0.38"/>
+          <dgm:constr type="h" for="ch" forName="note3Back" refType="h" fact="0.32"/>
+          <dgm:constr type="l" for="ch" forName="noteText3Back" refType="w" fact="0.0"/>
+          <dgm:constr type="t" for="ch" forName="noteText3Back" refType="h" fact="0.76"/>
+          <dgm:constr type="w" for="ch" forName="noteText3Back" refType="w" fact="0.266"/>
+          <dgm:constr type="h" for="ch" forName="noteText3Back" refType="h" fact="0.24"/>
+          <dgm:constr type="l" for="ch" forName="quarter4Back" refType="w" fact="0.507692"/>
+          <dgm:constr type="t" for="ch" forName="quarter4Back" refType="h" fact="0.51"/>
+          <dgm:constr type="w" for="ch" forName="quarter4Back" refType="w" fact="0.333077"/>
+          <dgm:constr type="h" for="ch" forName="quarter4Back" refType="h" fact="0.433"/>
+          <dgm:constr type="l" for="ch" forName="note4Back" refType="w" fact="0.62"/>
+          <dgm:constr type="t" for="ch" forName="note4Back" refType="h" fact="0.68"/>
+          <dgm:constr type="w" for="ch" forName="note4Back" refType="w" fact="0.38"/>
+          <dgm:constr type="h" for="ch" forName="note4Back" refType="h" fact="0.32"/>
+          <dgm:constr type="l" for="ch" forName="noteText4Back" refType="w" fact="0.734"/>
+          <dgm:constr type="t" for="ch" forName="noteText4Back" refType="h" fact="0.76"/>
+          <dgm:constr type="w" for="ch" forName="noteText4Back" refType="w" fact="0.266"/>
+          <dgm:constr type="h" for="ch" forName="noteText4Back" refType="h" fact="0.24"/>
+          <dgm:constr type="l" for="ch" forName="turnUpperBack" refType="w" fact="0.4425"/>
+          <dgm:constr type="t" for="ch" forName="turnUpperBack" refType="h" fact="0.41"/>
+          <dgm:constr type="w" for="ch" forName="turnUpperBack" refType="w" fact="0.115"/>
+          <dgm:constr type="h" for="ch" forName="turnUpperBack" refType="h" fact="0.13"/>
+          <dgm:constr type="l" for="ch" forName="turnLowerBack" refType="w" fact="0.4425"/>
+          <dgm:constr type="t" for="ch" forName="turnLowerBack" refType="h" fact="0.46"/>
+          <dgm:constr type="w" for="ch" forName="turnLowerBack" refType="w" fact="0.115"/>
+          <dgm:constr type="h" for="ch" forName="turnLowerBack" refType="h" fact="0.13"/>
+          <dgm:constr type="primFontSz" for="ch" forName="quarter1Back" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="quarter2Back" refType="primFontSz" refFor="ch" refForName="quarter1Back" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="quarter3Back" refType="primFontSz" refFor="ch" refForName="quarter1Back" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="quarter4Back" refType="primFontSz" refFor="ch" refForName="quarter1Back" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="noteText1Back" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="ch" forName="noteText2Back" refType="primFontSz" refFor="ch" refForName="noteText1Back" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="noteText3Back" refType="primFontSz" refFor="ch" refForName="noteText1Back" op="equ"/>
+          <dgm:constr type="primFontSz" for="ch" forName="noteText4Back" refType="primFontSz" refFor="ch" refForName="noteText1Back" op="equ"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:layoutNode name="quarterRoom">
+      <dgm:alg type="sp"/>
+      <dgm:shape><dgm:adjLst/></dgm:shape>
+      <dgm:presOf/>
+      <dgm:constrLst/>
+      <dgm:ruleLst/>
+    </dgm:layoutNode>
+    <dgm:choose name="quarterTurn">
+      <dgm:if name="quarterTurnNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:choose name="noteShown3">
+          <dgm:if name="noteNeeded3" axis="ch ch" ptType="node node" st="3 1" cnt="1 0" func="cnt" op="gte" val="1">
+            <dgm:layoutNode name="note3" styleLbl="bgAcc1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="roundRect">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="ch des" ptType="node node" st="3 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="noteText3" styleLbl="bgAcc1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="stBulletLvl" val="1"/>
+              </dgm:alg>
+              <dgm:shape type="roundRect" hideGeom="1">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="ch des" ptType="node node" st="3 1" cnt="1 0"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:else name="noteMissing3"/>
+        </dgm:choose>
+        <dgm:choose name="noteShown4">
+          <dgm:if name="noteNeeded4" axis="ch ch" ptType="node node" st="4 1" cnt="1 0" func="cnt" op="gte" val="1">
+            <dgm:layoutNode name="note4" styleLbl="bgAcc1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="roundRect">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="ch des" ptType="node node" st="4 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="noteText4" styleLbl="bgAcc1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="stBulletLvl" val="1"/>
+              </dgm:alg>
+              <dgm:shape type="roundRect" hideGeom="1">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="ch des" ptType="node node" st="4 1" cnt="1 0"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:else name="noteMissing4"/>
+        </dgm:choose>
+        <dgm:choose name="noteShown2">
+          <dgm:if name="noteNeeded2" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="1">
+            <dgm:layoutNode name="note2" styleLbl="bgAcc1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="roundRect">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="ch des" ptType="node node" st="2 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="noteText2" styleLbl="bgAcc1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="stBulletLvl" val="1"/>
+              </dgm:alg>
+              <dgm:shape type="roundRect" hideGeom="1">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="ch des" ptType="node node" st="2 1" cnt="1 0"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:else name="noteMissing2"/>
+        </dgm:choose>
+        <dgm:choose name="noteShown1">
+          <dgm:if name="noteNeeded1" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="1">
+            <dgm:layoutNode name="note1" styleLbl="bgAcc1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="roundRect">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="ch des" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="noteText1" styleLbl="bgAcc1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="stBulletLvl" val="1"/>
+              </dgm:alg>
+              <dgm:shape type="roundRect" hideGeom="1">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="ch des" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:else name="noteMissing1"/>
+        </dgm:choose>
+        <dgm:layoutNode name="quarter1" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="autoTxRot" val="upr"/>
+          </dgm:alg>
+          <dgm:shape type="pieWedge"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="ch self" ptType="node node" st="1 1" cnt="1 0"/>
+          <dgm:constrLst/>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="quarter2" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="autoTxRot" val="upr"/>
+          </dgm:alg>
+          <dgm:shape type="pieWedge" rot="90"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="ch self" ptType="node node" st="2 1" cnt="1 0"/>
+          <dgm:constrLst/>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="quarter3" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="autoTxRot" val="upr"/>
+          </dgm:alg>
+          <dgm:shape type="pieWedge" rot="180"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="ch self" ptType="node node" st="3 1" cnt="1 0"/>
+          <dgm:constrLst/>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="quarter4" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="autoTxRot" val="upr"/>
+          </dgm:alg>
+          <dgm:shape type="pieWedge" rot="270"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="ch self" ptType="node node" st="4 1" cnt="1 0"/>
+          <dgm:constrLst/>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="turnUpper" styleLbl="fgShp">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="circularArrow"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="turnLower" styleLbl="fgShp">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="circularArrow" rot="180"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:if>
+      <dgm:else name="quarterTurnReversed">
+        <dgm:choose name="noteShown3Back">
+          <dgm:if name="noteNeeded3Back" axis="ch ch" ptType="node node" st="3 1" cnt="1 0" func="cnt" op="gte" val="1">
+            <dgm:layoutNode name="note3Back" styleLbl="bgAcc1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="roundRect">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="ch des" ptType="node node" st="3 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="noteText3Back" styleLbl="bgAcc1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="stBulletLvl" val="1"/>
+              </dgm:alg>
+              <dgm:shape type="roundRect" hideGeom="1">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="ch des" ptType="node node" st="3 1" cnt="1 0"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:else name="noteMissing3Back"/>
+        </dgm:choose>
+        <dgm:choose name="noteShown4Back">
+          <dgm:if name="noteNeeded4Back" axis="ch ch" ptType="node node" st="4 1" cnt="1 0" func="cnt" op="gte" val="1">
+            <dgm:layoutNode name="note4Back" styleLbl="bgAcc1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="roundRect">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="ch des" ptType="node node" st="4 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="noteText4Back" styleLbl="bgAcc1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="stBulletLvl" val="1"/>
+              </dgm:alg>
+              <dgm:shape type="roundRect" hideGeom="1">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="ch des" ptType="node node" st="4 1" cnt="1 0"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:else name="noteMissing4Back"/>
+        </dgm:choose>
+        <dgm:choose name="noteShown2Back">
+          <dgm:if name="noteNeeded2Back" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="1">
+            <dgm:layoutNode name="note2Back" styleLbl="bgAcc1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="roundRect">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="ch des" ptType="node node" st="2 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="noteText2Back" styleLbl="bgAcc1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="stBulletLvl" val="1"/>
+              </dgm:alg>
+              <dgm:shape type="roundRect" hideGeom="1">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="ch des" ptType="node node" st="2 1" cnt="1 0"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:else name="noteMissing2Back"/>
+        </dgm:choose>
+        <dgm:choose name="noteShown1Back">
+          <dgm:if name="noteNeeded1Back" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="1">
+            <dgm:layoutNode name="note1Back" styleLbl="bgAcc1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="roundRect">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="ch des" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="noteText1Back" styleLbl="bgAcc1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="stBulletLvl" val="1"/>
+              </dgm:alg>
+              <dgm:shape type="roundRect" hideGeom="1">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="ch des" ptType="node node" st="1 1" cnt="1 0"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:else name="noteMissing1Back"/>
+        </dgm:choose>
+        <dgm:layoutNode name="quarter1Back" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="autoTxRot" val="upr"/>
+          </dgm:alg>
+          <dgm:shape type="pieWedge" rot="90"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="ch self" ptType="node node" st="1 1" cnt="1 0"/>
+          <dgm:constrLst/>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="quarter2Back" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="autoTxRot" val="upr"/>
+          </dgm:alg>
+          <dgm:shape type="pieWedge"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="ch self" ptType="node node" st="2 1" cnt="1 0"/>
+          <dgm:constrLst/>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="quarter3Back" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="autoTxRot" val="upr"/>
+          </dgm:alg>
+          <dgm:shape type="pieWedge" rot="270"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="ch self" ptType="node node" st="3 1" cnt="1 0"/>
+          <dgm:constrLst/>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="quarter4Back" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="autoTxRot" val="upr"/>
+          </dgm:alg>
+          <dgm:shape type="pieWedge" rot="180"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="ch self" ptType="node node" st="4 1" cnt="1 0"/>
+          <dgm:constrLst/>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="turnUpperBack" styleLbl="fgShp">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="leftCircularArrow" rot="180"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="turnLowerBack" styleLbl="fgShp">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="leftCircularArrow"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:else>
+    </dgm:choose>
+  </dgm:layoutNode>
+</dgm:layoutDef>

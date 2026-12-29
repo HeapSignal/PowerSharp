@@ -12,6 +12,7 @@ namespace PowerSharp.Rendering.SmartArt;
 internal static class OutputGeometry
 {
     private const double AdjustUnits = 100_000;
+    private const double AngleUnits = 60_000;
 
     /// <summary>Gets the geometry, or <see langword="null"/> for an item without a shape.</summary>
     /// <param name="item">The item.</param>
@@ -40,7 +41,8 @@ internal static class OutputGeometry
         {
             if (adjustment.Index >= 1 && adjustment.Index <= known.Count)
             {
-                geometry = geometry.WithAdjustment(known[adjustment.Index - 1].Name, ToUnits(adjustment.Value));
+                AdjustmentInfo info = known[adjustment.Index - 1];
+                geometry = geometry.WithAdjustment(info.Name, info.Unit == AdjustmentUnit.Angle ? ToAngle(adjustment.Value) : ToUnits(adjustment.Value));
             }
         }
 
@@ -63,6 +65,13 @@ internal static class OutputGeometry
         }
 
         return geometry;
+    }
+
+    // An angle of a definition is in degrees, whole turns are taken off (macOS 16.118.1, docs/smartart/engine-notes.md).
+    private static long ToAngle(double degrees)
+    {
+        double turn = double.IsFinite(degrees) ? degrees % 360 : 0;
+        return (long)Math.Round((turn < 0 ? turn + 360 : turn) * AngleUnits, MidpointRounding.AwayFromZero);
     }
 
     private static long ToUnits(double value)

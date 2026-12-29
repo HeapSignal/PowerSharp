@@ -1,0 +1,1963 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout PhasedProcess. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/process/PhasedProcess.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2009/3/layout/PhasedProcess">
+  <dgm:title val="Phased Process"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="process" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="phases">
+    <dgm:varLst>
+      <dgm:chMax val="3"/>
+      <dgm:chPref val="3"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="phaseCount">
+      <dgm:if name="phasesOne" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="0.8036"/>
+        </dgm:alg>
+        <dgm:choose name="phaseNotes">
+          <dgm:if name="phaseNotes0" axis="ch ch" ptType="node node" func="cnt" op="equ" val="0">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="phaseRoom" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="phaseRoom" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="phaseRoom" refType="w" fact="1.0"/>
+              <dgm:constr type="h" for="ch" forName="phaseRoom" refType="w" fact="1.2444"/>
+              <dgm:constr type="l" for="ch" forName="phaseLabel1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="phaseLabel1" refType="w" fact="0.505724"/>
+              <dgm:constr type="w" for="ch" forName="phaseLabel1" refType="w" fact="1.0"/>
+              <dgm:constr type="h" for="ch" forName="phaseLabel1" refType="w" fact="0.232952"/>
+              <dgm:constr type="l" for="ch" forName="dots" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="dots" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="dots" refType="w" fact="1.0"/>
+              <dgm:constr type="h" for="ch" forName="dots" refType="w" fact="1.2444"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel2" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel3" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot10" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot10" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot20" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot20" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot23" refType="primFontSz" refFor="des" refForName="dot20" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot23" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot30" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot30" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot33" refType="primFontSz" refFor="des" refForName="dot30" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot33" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot35" refType="primFontSz" refFor="des" refForName="dot30" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot35" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot40" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot40" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot43" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot43" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot45" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot45" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot46" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot46" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText11" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText11" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText21" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText21" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText22" refType="primFontSz" refFor="des" refForName="ringText21" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText22" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText31" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText31" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText32" refType="primFontSz" refFor="des" refForName="ringText31" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText32" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText33" refType="primFontSz" refFor="des" refForName="ringText31" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText33" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText41" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText41" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText42" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText42" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText43" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText43" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText44" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText44" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="resultText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="resultText" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:if name="phaseNotes1" axis="ch ch" ptType="node node" func="cnt" op="equ" val="1">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="phaseRoom" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="phaseRoom" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="phaseRoom" refType="w" fact="1.0"/>
+              <dgm:constr type="h" for="ch" forName="phaseRoom" refType="w" fact="1.2444"/>
+              <dgm:constr type="l" for="ch" forName="phaseLabel1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="phaseLabel1" refType="w" fact="0.914086"/>
+              <dgm:constr type="w" for="ch" forName="phaseLabel1" refType="w" fact="1.0"/>
+              <dgm:constr type="h" for="ch" forName="phaseLabel1" refType="w" fact="0.232952"/>
+              <dgm:constr type="l" for="ch" forName="dots" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="dots" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="dots" refType="w" fact="1.0"/>
+              <dgm:constr type="h" for="ch" forName="dots" refType="w" fact="1.2444"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel2" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel3" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot10" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot10" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot20" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot20" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot23" refType="primFontSz" refFor="des" refForName="dot20" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot23" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot30" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot30" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot33" refType="primFontSz" refFor="des" refForName="dot30" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot33" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot35" refType="primFontSz" refFor="des" refForName="dot30" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot35" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot40" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot40" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot43" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot43" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot45" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot45" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot46" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot46" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText11" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText11" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText21" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText21" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText22" refType="primFontSz" refFor="des" refForName="ringText21" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText22" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText31" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText31" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText32" refType="primFontSz" refFor="des" refForName="ringText31" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText32" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText33" refType="primFontSz" refFor="des" refForName="ringText31" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText33" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText41" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText41" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText42" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText42" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText43" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText43" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText44" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText44" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="resultText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="resultText" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="phaseNotesMany">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="phaseRoom" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="phaseRoom" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="phaseRoom" refType="w" fact="1.0"/>
+              <dgm:constr type="h" for="ch" forName="phaseRoom" refType="w" fact="1.2444"/>
+              <dgm:constr type="l" for="ch" forName="phaseLabel1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="phaseLabel1" refType="w" fact="0.939335"/>
+              <dgm:constr type="w" for="ch" forName="phaseLabel1" refType="w" fact="1.0"/>
+              <dgm:constr type="h" for="ch" forName="phaseLabel1" refType="w" fact="0.232952"/>
+              <dgm:constr type="l" for="ch" forName="dots" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="dots" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="dots" refType="w" fact="1.0"/>
+              <dgm:constr type="h" for="ch" forName="dots" refType="w" fact="1.2444"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel2" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel3" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot10" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot10" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot20" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot20" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot23" refType="primFontSz" refFor="des" refForName="dot20" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot23" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot30" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot30" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot33" refType="primFontSz" refFor="des" refForName="dot30" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot33" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot35" refType="primFontSz" refFor="des" refForName="dot30" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot35" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot40" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot40" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot43" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot43" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot45" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot45" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot46" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot46" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText11" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText11" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText21" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText21" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText22" refType="primFontSz" refFor="des" refForName="ringText21" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText22" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText31" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText31" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText32" refType="primFontSz" refFor="des" refForName="ringText31" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText32" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText33" refType="primFontSz" refFor="des" refForName="ringText31" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText33" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText41" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText41" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText42" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText42" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText43" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText43" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText44" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText44" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="resultText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="resultText" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:if name="phasesTwo" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="1.898666"/>
+        </dgm:alg>
+        <dgm:choose name="phasesSide2">
+          <dgm:if name="phasesSide2Normal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="phaseRoom" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="phaseRoom" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="phaseRoom" refType="w" fact="1.0"/>
+              <dgm:constr type="h" for="ch" forName="phaseRoom" refType="w" fact="0.526686"/>
+              <dgm:constr type="l" for="ch" forName="phaseLabel1" refType="w" fact="0.0926"/>
+              <dgm:constr type="t" for="ch" forName="phaseLabel1" refType="w" fact="0.428087"/>
+              <dgm:constr type="w" for="ch" forName="phaseLabel1" refType="w" fact="0.3742"/>
+              <dgm:constr type="h" for="ch" forName="phaseLabel1" refType="w" fact="0.098599"/>
+              <dgm:constr type="l" for="ch" forName="phaseLabel2" refType="w" fact="0.5655"/>
+              <dgm:constr type="t" for="ch" forName="phaseLabel2" refType="w" fact="0.428087"/>
+              <dgm:constr type="w" for="ch" forName="phaseLabel2" refType="w" fact="0.3742"/>
+              <dgm:constr type="h" for="ch" forName="phaseLabel2" refType="w" fact="0.098599"/>
+              <dgm:constr type="l" for="ch" forName="arc1" refType="w" fact="-1.8e-05"/>
+              <dgm:constr type="t" for="ch" forName="arc1" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="arc1" refType="w" fact="0.492837"/>
+              <dgm:constr type="h" for="ch" forName="arc1" refType="w" fact="0.4928"/>
+              <dgm:constr type="l" for="ch" forName="arc2" refType="w" fact="0.507181"/>
+              <dgm:constr type="t" for="ch" forName="arc2" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="arc2" refType="w" fact="0.492837"/>
+              <dgm:constr type="h" for="ch" forName="arc2" refType="w" fact="0.4928"/>
+              <dgm:constr type="l" for="ch" forName="dots" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="dots" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="dots" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="dots" refType="w" fact="0.526686"/>
+              <dgm:constr type="l" for="ch" forName="rings" refType="w" fact="0.5"/>
+              <dgm:constr type="t" for="ch" forName="rings" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="rings" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="rings" refType="w" fact="0.526686"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel2" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel3" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot10" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot10" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot20" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot20" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot23" refType="primFontSz" refFor="des" refForName="dot20" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot23" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot30" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot30" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot33" refType="primFontSz" refFor="des" refForName="dot30" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot33" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot35" refType="primFontSz" refFor="des" refForName="dot30" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot35" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot40" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot40" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot43" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot43" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot45" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot45" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot46" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot46" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText11" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText11" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText21" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText21" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText22" refType="primFontSz" refFor="des" refForName="ringText21" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText22" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText31" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText31" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText32" refType="primFontSz" refFor="des" refForName="ringText31" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText32" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText33" refType="primFontSz" refFor="des" refForName="ringText31" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText33" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText41" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText41" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText42" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText42" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText43" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText43" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText44" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText44" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="resultText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="resultText" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="phasesSide2Reversed">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="phaseRoom" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="phaseRoom" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="phaseRoom" refType="w" fact="1.0"/>
+              <dgm:constr type="h" for="ch" forName="phaseRoom" refType="w" fact="0.526686"/>
+              <dgm:constr type="l" for="ch" forName="phaseLabel1" refType="w" fact="0.5655"/>
+              <dgm:constr type="t" for="ch" forName="phaseLabel1" refType="w" fact="0.428087"/>
+              <dgm:constr type="w" for="ch" forName="phaseLabel1" refType="w" fact="0.3742"/>
+              <dgm:constr type="h" for="ch" forName="phaseLabel1" refType="w" fact="0.098599"/>
+              <dgm:constr type="l" for="ch" forName="phaseLabel2" refType="w" fact="0.0926"/>
+              <dgm:constr type="t" for="ch" forName="phaseLabel2" refType="w" fact="0.428087"/>
+              <dgm:constr type="w" for="ch" forName="phaseLabel2" refType="w" fact="0.3742"/>
+              <dgm:constr type="h" for="ch" forName="phaseLabel2" refType="w" fact="0.098599"/>
+              <dgm:constr type="l" for="ch" forName="arc1" refType="w" fact="-1.8e-05"/>
+              <dgm:constr type="t" for="ch" forName="arc1" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="arc1" refType="w" fact="0.492837"/>
+              <dgm:constr type="h" for="ch" forName="arc1" refType="w" fact="0.4928"/>
+              <dgm:constr type="l" for="ch" forName="arc2" refType="w" fact="0.507181"/>
+              <dgm:constr type="t" for="ch" forName="arc2" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="arc2" refType="w" fact="0.492837"/>
+              <dgm:constr type="h" for="ch" forName="arc2" refType="w" fact="0.4928"/>
+              <dgm:constr type="l" for="ch" forName="dots" refType="w" fact="0.4979"/>
+              <dgm:constr type="t" for="ch" forName="dots" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="dots" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="dots" refType="w" fact="0.526686"/>
+              <dgm:constr type="l" for="ch" forName="rings" refType="w" fact="0.0159"/>
+              <dgm:constr type="t" for="ch" forName="rings" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="rings" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="rings" refType="w" fact="0.526686"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel2" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel3" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot10" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot10" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot20" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot20" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot23" refType="primFontSz" refFor="des" refForName="dot20" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot23" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot30" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot30" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot33" refType="primFontSz" refFor="des" refForName="dot30" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot33" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot35" refType="primFontSz" refFor="des" refForName="dot30" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot35" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot40" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot40" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot43" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot43" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot45" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot45" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot46" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot46" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText11" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText11" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText21" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText21" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText22" refType="primFontSz" refFor="des" refForName="ringText21" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText22" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText31" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText31" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText32" refType="primFontSz" refFor="des" refForName="ringText31" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText32" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText33" refType="primFontSz" refFor="des" refForName="ringText31" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText33" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText41" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText41" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText42" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText42" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText43" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText43" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText44" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText44" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="resultText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="resultText" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:else name="phasesThree">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="2.831397"/>
+        </dgm:alg>
+        <dgm:choose name="phasesSide3">
+          <dgm:if name="phasesSide3Normal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="phaseRoom" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="phaseRoom" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="phaseRoom" refType="w" fact="1.0"/>
+              <dgm:constr type="h" for="ch" forName="phaseRoom" refType="w" fact="0.353183"/>
+              <dgm:constr type="l" for="ch" forName="phaseLabel1" refType="w" fact="0.0621"/>
+              <dgm:constr type="t" for="ch" forName="phaseLabel1" refType="w" fact="0.287072"/>
+              <dgm:constr type="w" for="ch" forName="phaseLabel1" refType="w" fact="0.2509"/>
+              <dgm:constr type="h" for="ch" forName="phaseLabel1" refType="w" fact="0.066111"/>
+              <dgm:constr type="l" for="ch" forName="phaseLabel2" refType="w" fact="0.3792"/>
+              <dgm:constr type="t" for="ch" forName="phaseLabel2" refType="w" fact="0.287072"/>
+              <dgm:constr type="w" for="ch" forName="phaseLabel2" refType="w" fact="0.2509"/>
+              <dgm:constr type="h" for="ch" forName="phaseLabel2" refType="w" fact="0.066111"/>
+              <dgm:constr type="l" for="ch" forName="phaseLabel3" refType="w" fact="0.6845"/>
+              <dgm:constr type="t" for="ch" forName="phaseLabel3" refType="w" fact="0.287072"/>
+              <dgm:constr type="w" for="ch" forName="phaseLabel3" refType="w" fact="0.2509"/>
+              <dgm:constr type="h" for="ch" forName="phaseLabel3" refType="w" fact="0.066111"/>
+              <dgm:constr type="l" for="ch" forName="arc1" refType="w" fact="2.5e-05"/>
+              <dgm:constr type="t" for="ch" forName="arc1" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="arc1" refType="w" fact="0.330449"/>
+              <dgm:constr type="h" for="ch" forName="arc1" refType="w" fact="0.3305"/>
+              <dgm:constr type="l" for="ch" forName="arc2" refType="w" fact="0.340125"/>
+              <dgm:constr type="t" for="ch" forName="arc2" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="arc2" refType="w" fact="0.330449"/>
+              <dgm:constr type="h" for="ch" forName="arc2" refType="w" fact="0.3305"/>
+              <dgm:constr type="l" for="ch" forName="arc3" refType="w" fact="0.329525"/>
+              <dgm:constr type="t" for="ch" forName="arc3" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="arc3" refType="w" fact="0.330449"/>
+              <dgm:constr type="h" for="ch" forName="arc3" refType="w" fact="0.3305"/>
+              <dgm:constr type="l" for="ch" forName="arc4" refType="w" fact="0.669525"/>
+              <dgm:constr type="t" for="ch" forName="arc4" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="arc4" refType="w" fact="0.330449"/>
+              <dgm:constr type="h" for="ch" forName="arc4" refType="w" fact="0.3305"/>
+              <dgm:constr type="l" for="ch" forName="dots" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="dots" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="dots" refType="w" fact="0.333333"/>
+              <dgm:constr type="h" for="ch" forName="dots" refType="w" fact="0.353183"/>
+              <dgm:constr type="l" for="ch" forName="rings" refType="w" fact="0.333333"/>
+              <dgm:constr type="t" for="ch" forName="rings" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="rings" refType="w" fact="0.333333"/>
+              <dgm:constr type="h" for="ch" forName="rings" refType="w" fact="0.353183"/>
+              <dgm:constr type="l" for="ch" forName="resultText" refType="w" fact="0.713"/>
+              <dgm:constr type="t" for="ch" forName="resultText" refType="w" fact="0.068326"/>
+              <dgm:constr type="w" for="ch" forName="resultText" refType="w" fact="0.193"/>
+              <dgm:constr type="h" for="ch" forName="resultText" refType="w" fact="0.192965"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel2" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel3" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot10" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot10" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot20" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot20" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot23" refType="primFontSz" refFor="des" refForName="dot20" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot23" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot30" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot30" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot33" refType="primFontSz" refFor="des" refForName="dot30" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot33" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot35" refType="primFontSz" refFor="des" refForName="dot30" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot35" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot40" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot40" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot43" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot43" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot45" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot45" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot46" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot46" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText11" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText11" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText21" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText21" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText22" refType="primFontSz" refFor="des" refForName="ringText21" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText22" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText31" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText31" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText32" refType="primFontSz" refFor="des" refForName="ringText31" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText32" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText33" refType="primFontSz" refFor="des" refForName="ringText31" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText33" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText41" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText41" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText42" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText42" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText43" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText43" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText44" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText44" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="resultText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="resultText" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="phasesSide3Reversed">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="phaseRoom" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="phaseRoom" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="phaseRoom" refType="w" fact="1.0"/>
+              <dgm:constr type="h" for="ch" forName="phaseRoom" refType="w" fact="0.353183"/>
+              <dgm:constr type="l" for="ch" forName="phaseLabel1" refType="w" fact="0.7"/>
+              <dgm:constr type="t" for="ch" forName="phaseLabel1" refType="w" fact="0.287072"/>
+              <dgm:constr type="w" for="ch" forName="phaseLabel1" refType="w" fact="0.2509"/>
+              <dgm:constr type="h" for="ch" forName="phaseLabel1" refType="w" fact="0.066111"/>
+              <dgm:constr type="l" for="ch" forName="phaseLabel2" refType="w" fact="0.3792"/>
+              <dgm:constr type="t" for="ch" forName="phaseLabel2" refType="w" fact="0.287072"/>
+              <dgm:constr type="w" for="ch" forName="phaseLabel2" refType="w" fact="0.2509"/>
+              <dgm:constr type="h" for="ch" forName="phaseLabel2" refType="w" fact="0.066111"/>
+              <dgm:constr type="l" for="ch" forName="phaseLabel3" refType="w" fact="0.062"/>
+              <dgm:constr type="t" for="ch" forName="phaseLabel3" refType="w" fact="0.287072"/>
+              <dgm:constr type="w" for="ch" forName="phaseLabel3" refType="w" fact="0.2509"/>
+              <dgm:constr type="h" for="ch" forName="phaseLabel3" refType="w" fact="0.066111"/>
+              <dgm:constr type="l" for="ch" forName="arc1" refType="w" fact="2.5e-05"/>
+              <dgm:constr type="t" for="ch" forName="arc1" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="arc1" refType="w" fact="0.330449"/>
+              <dgm:constr type="h" for="ch" forName="arc1" refType="w" fact="0.3305"/>
+              <dgm:constr type="l" for="ch" forName="arc2" refType="w" fact="0.340125"/>
+              <dgm:constr type="t" for="ch" forName="arc2" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="arc2" refType="w" fact="0.330449"/>
+              <dgm:constr type="h" for="ch" forName="arc2" refType="w" fact="0.3305"/>
+              <dgm:constr type="l" for="ch" forName="arc3" refType="w" fact="0.329525"/>
+              <dgm:constr type="t" for="ch" forName="arc3" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="arc3" refType="w" fact="0.330449"/>
+              <dgm:constr type="h" for="ch" forName="arc3" refType="w" fact="0.3305"/>
+              <dgm:constr type="l" for="ch" forName="arc4" refType="w" fact="0.669525"/>
+              <dgm:constr type="t" for="ch" forName="arc4" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="arc4" refType="w" fact="0.330449"/>
+              <dgm:constr type="h" for="ch" forName="arc4" refType="w" fact="0.3305"/>
+              <dgm:constr type="l" for="ch" forName="dots" refType="w" fact="0.6633"/>
+              <dgm:constr type="t" for="ch" forName="dots" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="dots" refType="w" fact="0.333333"/>
+              <dgm:constr type="h" for="ch" forName="dots" refType="w" fact="0.353183"/>
+              <dgm:constr type="l" for="ch" forName="rings" refType="w" fact="0.333333"/>
+              <dgm:constr type="t" for="ch" forName="rings" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="rings" refType="w" fact="0.333333"/>
+              <dgm:constr type="h" for="ch" forName="rings" refType="w" fact="0.353183"/>
+              <dgm:constr type="l" for="ch" forName="resultText" refType="w" fact="0.09"/>
+              <dgm:constr type="t" for="ch" forName="resultText" refType="w" fact="0.068326"/>
+              <dgm:constr type="w" for="ch" forName="resultText" refType="w" fact="0.193"/>
+              <dgm:constr type="h" for="ch" forName="resultText" refType="w" fact="0.192965"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel1" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel2" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="equ"/>
+              <dgm:constr type="primFontSz" for="ch" forName="phaseLabel3" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot10" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot10" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot20" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot20" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot23" refType="primFontSz" refFor="des" refForName="dot20" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot23" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot30" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot30" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot33" refType="primFontSz" refFor="des" refForName="dot30" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot33" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot35" refType="primFontSz" refFor="des" refForName="dot30" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot35" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot40" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot40" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot43" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot43" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot45" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot45" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot46" refType="primFontSz" refFor="des" refForName="dot40" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="dot46" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText11" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText11" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText21" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText21" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText22" refType="primFontSz" refFor="des" refForName="ringText21" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText22" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText31" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText31" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText32" refType="primFontSz" refFor="des" refForName="ringText31" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText32" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText33" refType="primFontSz" refFor="des" refForName="ringText31" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText33" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText41" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText41" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText42" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText42" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText43" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText43" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText44" refType="primFontSz" refFor="des" refForName="ringText41" op="equ"/>
+              <dgm:constr type="primFontSz" for="des" forName="ringText44" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+              <dgm:constr type="primFontSz" for="des" forName="resultText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="resultText" refType="primFontSz" refFor="ch" refForName="phaseLabel1" op="lte"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:ruleLst/>
+    <dgm:layoutNode name="phaseRoom">
+      <dgm:alg type="sp"/>
+      <dgm:shape><dgm:adjLst/></dgm:shape>
+      <dgm:presOf/>
+      <dgm:constrLst/>
+      <dgm:ruleLst/>
+    </dgm:layoutNode>
+    <dgm:forEach name="secondArcs" axis="ch" ptType="node" st="2" cnt="1">
+      <dgm:layoutNode name="arc1" styleLbl="node1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="blockArc" rot="90">
+          <dgm:adjLst>
+            <dgm:adj idx="1" val="225"/>
+            <dgm:adj idx="2" val="315"/>
+            <dgm:adj idx="3" val="0.0496"/>
+          </dgm:adjLst>
+        </dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="arc2" styleLbl="node1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="blockArc" rot="270">
+          <dgm:adjLst>
+            <dgm:adj idx="1" val="225"/>
+            <dgm:adj idx="2" val="315"/>
+            <dgm:adj idx="3" val="0.0496"/>
+          </dgm:adjLst>
+        </dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="phaseLabel2" styleLbl="revTx">
+        <dgm:varLst>
+          <dgm:chMax val="0"/>
+          <dgm:chPref val="0"/>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="self" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="thirdArcs" axis="ch" ptType="node" st="3" cnt="1">
+      <dgm:layoutNode name="arc3" styleLbl="node1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="blockArc" rot="90">
+          <dgm:adjLst>
+            <dgm:adj idx="1" val="225"/>
+            <dgm:adj idx="2" val="315"/>
+            <dgm:adj idx="3" val="0.0496"/>
+          </dgm:adjLst>
+        </dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="arc4" styleLbl="node1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="blockArc" rot="270">
+          <dgm:adjLst>
+            <dgm:adj idx="1" val="225"/>
+            <dgm:adj idx="2" val="315"/>
+            <dgm:adj idx="3" val="0.0496"/>
+          </dgm:adjLst>
+        </dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="phaseLabel3" styleLbl="revTx">
+        <dgm:varLst>
+          <dgm:chMax val="0"/>
+          <dgm:chPref val="0"/>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="self" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="secondNotes" axis="ch" ptType="node" st="2" cnt="1">
+      <dgm:choose name="ringsKind">
+        <dgm:if name="ringsKindShown" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+          <dgm:layoutNode name="rings">
+            <dgm:alg type="composite"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:choose name="ringPlaceCount">
+              <dgm:if name="ringPlaceCount1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+                <dgm:choose name="ringPlaces1">
+                  <dgm:if name="ringPlaces1Two" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="ring11" refType="w" fact="0.1564"/>
+                      <dgm:constr type="t" for="ch" forName="ring11" refType="w" fact="0.12904"/>
+                      <dgm:constr type="w" for="ch" forName="ring11" refType="w" fact="0.6778"/>
+                      <dgm:constr type="h" for="ch" forName="ring11" refType="w" fact="0.6778"/>
+                      <dgm:constr type="l" for="ch" forName="ringText11" refType="w" fact="0.29196"/>
+                      <dgm:constr type="t" for="ch" forName="ringText11" refType="w" fact="0.19682"/>
+                      <dgm:constr type="w" for="ch" forName="ringText11" refType="w" fact="0.40668"/>
+                      <dgm:constr type="h" for="ch" forName="ringText11" refType="w" fact="0.54224"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="ringPlaces1Three">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="ring11" refType="w" fact="0.156322"/>
+                      <dgm:constr type="t" for="ch" forName="ring11" refType="w" fact="0.163765"/>
+                      <dgm:constr type="w" for="ch" forName="ring11" refType="w" fact="0.695755"/>
+                      <dgm:constr type="h" for="ch" forName="ring11" refType="w" fact="0.695755"/>
+                      <dgm:constr type="l" for="ch" forName="ringText11" refType="w" fact="0.295473"/>
+                      <dgm:constr type="t" for="ch" forName="ringText11" refType="w" fact="0.23334"/>
+                      <dgm:constr type="w" for="ch" forName="ringText11" refType="w" fact="0.417453"/>
+                      <dgm:constr type="h" for="ch" forName="ringText11" refType="w" fact="0.556604"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:if name="ringPlaceCount2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+                <dgm:choose name="ringPlaces2">
+                  <dgm:if name="ringPlaces2Two" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="ring21" refType="w" fact="0.17165"/>
+                      <dgm:constr type="t" for="ch" forName="ring21" refType="w" fact="0.27985"/>
+                      <dgm:constr type="w" for="ch" forName="ring21" refType="w" fact="0.376179"/>
+                      <dgm:constr type="h" for="ch" forName="ring21" refType="w" fact="0.376179"/>
+                      <dgm:constr type="l" for="ch" forName="ringText21" refType="w" fact="0.22418"/>
+                      <dgm:constr type="t" for="ch" forName="ringText21" refType="w" fact="0.32421"/>
+                      <dgm:constr type="w" for="ch" forName="ringText21" refType="w" fact="0.216896"/>
+                      <dgm:constr type="h" for="ch" forName="ringText21" refType="w" fact="0.28746"/>
+                      <dgm:constr type="l" for="ch" forName="ring22" refType="w" fact="0.44277"/>
+                      <dgm:constr type="t" for="ch" forName="ring22" refType="w" fact="0.27985"/>
+                      <dgm:constr type="w" for="ch" forName="ring22" refType="w" fact="0.376179"/>
+                      <dgm:constr type="h" for="ch" forName="ring22" refType="w" fact="0.376179"/>
+                      <dgm:constr type="l" for="ch" forName="ringText22" refType="w" fact="0.549524"/>
+                      <dgm:constr type="t" for="ch" forName="ringText22" refType="w" fact="0.32421"/>
+                      <dgm:constr type="w" for="ch" forName="ringText22" refType="w" fact="0.216896"/>
+                      <dgm:constr type="h" for="ch" forName="ringText22" refType="w" fact="0.28746"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="ringPlaces2Three">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="ring21" refType="w" fact="0.113414"/>
+                      <dgm:constr type="t" for="ch" forName="ring21" refType="w" fact="0.284536"/>
+                      <dgm:constr type="w" for="ch" forName="ring21" refType="w" fact="0.454212"/>
+                      <dgm:constr type="h" for="ch" forName="ring21" refType="w" fact="0.454212"/>
+                      <dgm:constr type="l" for="ch" forName="ringText21" refType="w" fact="0.17684"/>
+                      <dgm:constr type="t" for="ch" forName="ringText21" refType="w" fact="0.338097"/>
+                      <dgm:constr type="w" for="ch" forName="ringText21" refType="w" fact="0.261888"/>
+                      <dgm:constr type="h" for="ch" forName="ringText21" refType="w" fact="0.347089"/>
+                      <dgm:constr type="l" for="ch" forName="ring22" refType="w" fact="0.440774"/>
+                      <dgm:constr type="t" for="ch" forName="ring22" refType="w" fact="0.284536"/>
+                      <dgm:constr type="w" for="ch" forName="ring22" refType="w" fact="0.454212"/>
+                      <dgm:constr type="h" for="ch" forName="ring22" refType="w" fact="0.454212"/>
+                      <dgm:constr type="l" for="ch" forName="ringText22" refType="w" fact="0.569672"/>
+                      <dgm:constr type="t" for="ch" forName="ringText22" refType="w" fact="0.338097"/>
+                      <dgm:constr type="w" for="ch" forName="ringText22" refType="w" fact="0.261888"/>
+                      <dgm:constr type="h" for="ch" forName="ringText22" refType="w" fact="0.347089"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:if name="ringPlaceCount3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+                <dgm:choose name="ringPlaces3">
+                  <dgm:if name="ringPlaces3Two" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="ring31" refType="w" fact="0.298456"/>
+                      <dgm:constr type="t" for="ch" forName="ring31" refType="w" fact="0.148068"/>
+                      <dgm:constr type="w" for="ch" forName="ring31" refType="w" fact="0.393688"/>
+                      <dgm:constr type="h" for="ch" forName="ring31" refType="w" fact="0.393688"/>
+                      <dgm:constr type="l" for="ch" forName="ringText31" refType="w" fact="0.350948"/>
+                      <dgm:constr type="t" for="ch" forName="ringText31" refType="w" fact="0.216963"/>
+                      <dgm:constr type="w" for="ch" forName="ringText31" refType="w" fact="0.288705"/>
+                      <dgm:constr type="h" for="ch" forName="ringText31" refType="w" fact="0.177159"/>
+                      <dgm:constr type="l" for="ch" forName="ring32" refType="w" fact="0.440511"/>
+                      <dgm:constr type="t" for="ch" forName="ring32" refType="w" fact="0.394123"/>
+                      <dgm:constr type="w" for="ch" forName="ring32" refType="w" fact="0.393688"/>
+                      <dgm:constr type="h" for="ch" forName="ring32" refType="w" fact="0.393688"/>
+                      <dgm:constr type="l" for="ch" forName="ringText32" refType="w" fact="0.560915"/>
+                      <dgm:constr type="t" for="ch" forName="ringText32" refType="w" fact="0.495826"/>
+                      <dgm:constr type="w" for="ch" forName="ringText32" refType="w" fact="0.236213"/>
+                      <dgm:constr type="h" for="ch" forName="ringText32" refType="w" fact="0.216529"/>
+                      <dgm:constr type="l" for="ch" forName="ring33" refType="w" fact="0.1564"/>
+                      <dgm:constr type="t" for="ch" forName="ring33" refType="w" fact="0.394123"/>
+                      <dgm:constr type="w" for="ch" forName="ring33" refType="w" fact="0.393688"/>
+                      <dgm:constr type="h" for="ch" forName="ring33" refType="w" fact="0.393688"/>
+                      <dgm:constr type="l" for="ch" forName="ringText33" refType="w" fact="0.193472"/>
+                      <dgm:constr type="t" for="ch" forName="ringText33" refType="w" fact="0.495826"/>
+                      <dgm:constr type="w" for="ch" forName="ringText33" refType="w" fact="0.236213"/>
+                      <dgm:constr type="h" for="ch" forName="ringText33" refType="w" fact="0.216529"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="ringPlaces3Three">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="ring31" refType="w" fact="0.295473"/>
+                      <dgm:constr type="t" for="ch" forName="ring31" refType="w" fact="0.172462"/>
+                      <dgm:constr type="w" for="ch" forName="ring31" refType="w" fact="0.417453"/>
+                      <dgm:constr type="h" for="ch" forName="ring31" refType="w" fact="0.417453"/>
+                      <dgm:constr type="l" for="ch" forName="ringText31" refType="w" fact="0.351133"/>
+                      <dgm:constr type="t" for="ch" forName="ringText31" refType="w" fact="0.245516"/>
+                      <dgm:constr type="w" for="ch" forName="ringText31" refType="w" fact="0.306132"/>
+                      <dgm:constr type="h" for="ch" forName="ringText31" refType="w" fact="0.187854"/>
+                      <dgm:constr type="l" for="ch" forName="ring32" refType="w" fact="0.446104"/>
+                      <dgm:constr type="t" for="ch" forName="ring32" refType="w" fact="0.43337"/>
+                      <dgm:constr type="w" for="ch" forName="ring32" refType="w" fact="0.417453"/>
+                      <dgm:constr type="h" for="ch" forName="ring32" refType="w" fact="0.417453"/>
+                      <dgm:constr type="l" for="ch" forName="ringText32" refType="w" fact="0.573775"/>
+                      <dgm:constr type="t" for="ch" forName="ringText32" refType="w" fact="0.541212"/>
+                      <dgm:constr type="w" for="ch" forName="ringText32" refType="w" fact="0.250472"/>
+                      <dgm:constr type="h" for="ch" forName="ringText32" refType="w" fact="0.229599"/>
+                      <dgm:constr type="l" for="ch" forName="ring33" refType="w" fact="0.144842"/>
+                      <dgm:constr type="t" for="ch" forName="ring33" refType="w" fact="0.43337"/>
+                      <dgm:constr type="w" for="ch" forName="ring33" refType="w" fact="0.417453"/>
+                      <dgm:constr type="h" for="ch" forName="ring33" refType="w" fact="0.417453"/>
+                      <dgm:constr type="l" for="ch" forName="ringText33" refType="w" fact="0.184152"/>
+                      <dgm:constr type="t" for="ch" forName="ringText33" refType="w" fact="0.541212"/>
+                      <dgm:constr type="w" for="ch" forName="ringText33" refType="w" fact="0.250472"/>
+                      <dgm:constr type="h" for="ch" forName="ringText33" refType="w" fact="0.229599"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:else name="ringPlaceCount4">
+                <dgm:choose name="ringPlaces4">
+                  <dgm:if name="ringPlaces4Two" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="ring41" refType="w" fact="0.319072"/>
+                      <dgm:constr type="t" for="ch" forName="ring41" refType="w" fact="0.135818"/>
+                      <dgm:constr type="w" for="ch" forName="ring41" refType="w" fact="0.352456"/>
+                      <dgm:constr type="h" for="ch" forName="ring41" refType="w" fact="0.352456"/>
+                      <dgm:constr type="l" for="ch" forName="ringText41" refType="w" fact="0.35974"/>
+                      <dgm:constr type="t" for="ch" forName="ringText41" refType="w" fact="0.183264"/>
+                      <dgm:constr type="w" for="ch" forName="ringText41" refType="w" fact="0.27112"/>
+                      <dgm:constr type="h" for="ch" forName="ringText41" refType="w" fact="0.111837"/>
+                      <dgm:constr type="l" for="ch" forName="ring42" refType="w" fact="0.474966"/>
+                      <dgm:constr type="t" for="ch" forName="ring42" refType="w" fact="0.291712"/>
+                      <dgm:constr type="w" for="ch" forName="ring42" refType="w" fact="0.352456"/>
+                      <dgm:constr type="h" for="ch" forName="ring42" refType="w" fact="0.352456"/>
+                      <dgm:constr type="l" for="ch" forName="ringText42" refType="w" fact="0.66475"/>
+                      <dgm:constr type="t" for="ch" forName="ringText42" refType="w" fact="0.33238"/>
+                      <dgm:constr type="w" for="ch" forName="ringText42" refType="w" fact="0.13556"/>
+                      <dgm:constr type="h" for="ch" forName="ringText42" refType="w" fact="0.27112"/>
+                      <dgm:constr type="l" for="ch" forName="ring43" refType="w" fact="0.319072"/>
+                      <dgm:constr type="t" for="ch" forName="ring43" refType="w" fact="0.447606"/>
+                      <dgm:constr type="w" for="ch" forName="ring43" refType="w" fact="0.352456"/>
+                      <dgm:constr type="h" for="ch" forName="ring43" refType="w" fact="0.352456"/>
+                      <dgm:constr type="l" for="ch" forName="ringText43" refType="w" fact="0.35974"/>
+                      <dgm:constr type="t" for="ch" forName="ringText43" refType="w" fact="0.640779"/>
+                      <dgm:constr type="w" for="ch" forName="ringText43" refType="w" fact="0.27112"/>
+                      <dgm:constr type="h" for="ch" forName="ringText43" refType="w" fact="0.111837"/>
+                      <dgm:constr type="l" for="ch" forName="ring44" refType="w" fact="0.163178"/>
+                      <dgm:constr type="t" for="ch" forName="ring44" refType="w" fact="0.291712"/>
+                      <dgm:constr type="w" for="ch" forName="ring44" refType="w" fact="0.352456"/>
+                      <dgm:constr type="h" for="ch" forName="ring44" refType="w" fact="0.352456"/>
+                      <dgm:constr type="l" for="ch" forName="ringText44" refType="w" fact="0.19029"/>
+                      <dgm:constr type="t" for="ch" forName="ringText44" refType="w" fact="0.33238"/>
+                      <dgm:constr type="w" for="ch" forName="ringText44" refType="w" fact="0.13556"/>
+                      <dgm:constr type="h" for="ch" forName="ringText44" refType="w" fact="0.27112"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="ringPlaces4Three">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="ring41" refType="w" fact="0.323304"/>
+                      <dgm:constr type="t" for="ch" forName="ring41" refType="w" fact="0.170722"/>
+                      <dgm:constr type="w" for="ch" forName="ring41" refType="w" fact="0.361792"/>
+                      <dgm:constr type="h" for="ch" forName="ring41" refType="w" fact="0.361792"/>
+                      <dgm:constr type="l" for="ch" forName="ringText41" refType="w" fact="0.365049"/>
+                      <dgm:constr type="t" for="ch" forName="ringText41" refType="w" fact="0.219425"/>
+                      <dgm:constr type="w" for="ch" forName="ringText41" refType="w" fact="0.278302"/>
+                      <dgm:constr type="h" for="ch" forName="ringText41" refType="w" fact="0.114799"/>
+                      <dgm:constr type="l" for="ch" forName="ring42" refType="w" fact="0.483327"/>
+                      <dgm:constr type="t" for="ch" forName="ring42" refType="w" fact="0.330746"/>
+                      <dgm:constr type="w" for="ch" forName="ring42" refType="w" fact="0.361792"/>
+                      <dgm:constr type="h" for="ch" forName="ring42" refType="w" fact="0.361792"/>
+                      <dgm:constr type="l" for="ch" forName="ringText42" refType="w" fact="0.678138"/>
+                      <dgm:constr type="t" for="ch" forName="ringText42" refType="w" fact="0.372491"/>
+                      <dgm:constr type="w" for="ch" forName="ringText42" refType="w" fact="0.139151"/>
+                      <dgm:constr type="h" for="ch" forName="ringText42" refType="w" fact="0.278302"/>
+                      <dgm:constr type="l" for="ch" forName="ring43" refType="w" fact="0.323304"/>
+                      <dgm:constr type="t" for="ch" forName="ring43" refType="w" fact="0.49077"/>
+                      <dgm:constr type="w" for="ch" forName="ring43" refType="w" fact="0.361792"/>
+                      <dgm:constr type="h" for="ch" forName="ring43" refType="w" fact="0.361792"/>
+                      <dgm:constr type="l" for="ch" forName="ringText43" refType="w" fact="0.365049"/>
+                      <dgm:constr type="t" for="ch" forName="ringText43" refType="w" fact="0.68906"/>
+                      <dgm:constr type="w" for="ch" forName="ringText43" refType="w" fact="0.278302"/>
+                      <dgm:constr type="h" for="ch" forName="ringText43" refType="w" fact="0.114799"/>
+                      <dgm:constr type="l" for="ch" forName="ring44" refType="w" fact="0.16328"/>
+                      <dgm:constr type="t" for="ch" forName="ring44" refType="w" fact="0.330746"/>
+                      <dgm:constr type="w" for="ch" forName="ring44" refType="w" fact="0.361792"/>
+                      <dgm:constr type="h" for="ch" forName="ring44" refType="w" fact="0.361792"/>
+                      <dgm:constr type="l" for="ch" forName="ringText44" refType="w" fact="0.19111"/>
+                      <dgm:constr type="t" for="ch" forName="ringText44" refType="w" fact="0.372491"/>
+                      <dgm:constr type="w" for="ch" forName="ringText44" refType="w" fact="0.139151"/>
+                      <dgm:constr type="h" for="ch" forName="ringText44" refType="w" fact="0.278302"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:else>
+            </dgm:choose>
+            <dgm:ruleLst/>
+            <dgm:choose name="ringCount">
+              <dgm:if name="ringCount1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+                <dgm:layoutNode name="ringRoom1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachRing11" axis="ch" ptType="node" st="1" cnt="1">
+                  <dgm:layoutNode name="ring11" styleLbl="vennNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="ringText11" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="txAnchorVertCh" val="mid"/>
+                      <dgm:param type="txAnchorHorzCh" val="ctr"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg"/>
+                      <dgm:constr type="tMarg"/>
+                      <dgm:constr type="rMarg"/>
+                      <dgm:constr type="bMarg"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+              </dgm:if>
+              <dgm:if name="ringCount2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+                <dgm:layoutNode name="ringRoom2">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachRing21" axis="ch" ptType="node" st="1" cnt="1">
+                  <dgm:layoutNode name="ring21" styleLbl="vennNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="ringText21" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="txAnchorVertCh" val="mid"/>
+                      <dgm:param type="txAnchorHorzCh" val="ctr"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg"/>
+                      <dgm:constr type="tMarg"/>
+                      <dgm:constr type="rMarg"/>
+                      <dgm:constr type="bMarg"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:forEach name="eachRing22" axis="ch" ptType="node" st="2" cnt="1">
+                  <dgm:layoutNode name="ring22" styleLbl="vennNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="ringText22" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="txAnchorVertCh" val="mid"/>
+                      <dgm:param type="txAnchorHorzCh" val="ctr"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg"/>
+                      <dgm:constr type="tMarg"/>
+                      <dgm:constr type="rMarg"/>
+                      <dgm:constr type="bMarg"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+              </dgm:if>
+              <dgm:if name="ringCount3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+                <dgm:layoutNode name="ringRoom3">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachRing31" axis="ch" ptType="node" st="1" cnt="1">
+                  <dgm:layoutNode name="ring31" styleLbl="vennNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="ringText31" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="txAnchorVertCh" val="mid"/>
+                      <dgm:param type="txAnchorHorzCh" val="ctr"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg"/>
+                      <dgm:constr type="tMarg"/>
+                      <dgm:constr type="rMarg"/>
+                      <dgm:constr type="bMarg"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:forEach name="eachRing32" axis="ch" ptType="node" st="2" cnt="1">
+                  <dgm:layoutNode name="ring32" styleLbl="vennNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="ringText32" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="txAnchorVertCh" val="mid"/>
+                      <dgm:param type="txAnchorHorzCh" val="ctr"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg"/>
+                      <dgm:constr type="tMarg"/>
+                      <dgm:constr type="rMarg"/>
+                      <dgm:constr type="bMarg"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:forEach name="eachRing33" axis="ch" ptType="node" st="3" cnt="1">
+                  <dgm:layoutNode name="ring33" styleLbl="vennNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="ringText33" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="txAnchorVertCh" val="mid"/>
+                      <dgm:param type="txAnchorHorzCh" val="ctr"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg"/>
+                      <dgm:constr type="tMarg"/>
+                      <dgm:constr type="rMarg"/>
+                      <dgm:constr type="bMarg"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+              </dgm:if>
+              <dgm:else name="ringCount4">
+                <dgm:layoutNode name="ringRoom4">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachRing41" axis="ch" ptType="node" st="1" cnt="1">
+                  <dgm:layoutNode name="ring41" styleLbl="vennNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="ringText41" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="txAnchorVertCh" val="mid"/>
+                      <dgm:param type="txAnchorHorzCh" val="ctr"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg"/>
+                      <dgm:constr type="tMarg"/>
+                      <dgm:constr type="rMarg"/>
+                      <dgm:constr type="bMarg"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:forEach name="eachRing42" axis="ch" ptType="node" st="2" cnt="1">
+                  <dgm:layoutNode name="ring42" styleLbl="vennNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="ringText42" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="txAnchorVertCh" val="mid"/>
+                      <dgm:param type="txAnchorHorzCh" val="ctr"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg"/>
+                      <dgm:constr type="tMarg"/>
+                      <dgm:constr type="rMarg"/>
+                      <dgm:constr type="bMarg"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:forEach name="eachRing43" axis="ch" ptType="node" st="3" cnt="1">
+                  <dgm:layoutNode name="ring43" styleLbl="vennNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="ringText43" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="txAnchorVertCh" val="mid"/>
+                      <dgm:param type="txAnchorHorzCh" val="ctr"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg"/>
+                      <dgm:constr type="tMarg"/>
+                      <dgm:constr type="rMarg"/>
+                      <dgm:constr type="bMarg"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:forEach name="eachRing44" axis="ch" ptType="node" st="4" cnt="1">
+                  <dgm:layoutNode name="ring44" styleLbl="vennNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="ringText44" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="txAnchorVertCh" val="mid"/>
+                      <dgm:param type="txAnchorHorzCh" val="ctr"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg"/>
+                      <dgm:constr type="tMarg"/>
+                      <dgm:constr type="rMarg"/>
+                      <dgm:constr type="bMarg"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:layoutNode>
+        </dgm:if>
+        <dgm:else name="ringsKindNone"/>
+      </dgm:choose>
+    </dgm:forEach>
+    <dgm:forEach name="firstNotes" axis="ch" ptType="node" st="1" cnt="1">
+      <dgm:choose name="dotsKind">
+        <dgm:if name="dotsKindShown" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+          <dgm:layoutNode name="dots">
+            <dgm:alg type="composite"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:choose name="dotPlaceCount">
+              <dgm:if name="dotPlaceCount1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+                <dgm:choose name="dotPlaces1">
+                  <dgm:if name="dotPlaces1One" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="dot10" refType="w" fact="0.22015"/>
+                      <dgm:constr type="t" for="ch" forName="dot10" refType="w" fact="0.097362"/>
+                      <dgm:constr type="w" for="ch" forName="dot10" refType="w" fact="0.5759"/>
+                      <dgm:constr type="h" for="ch" forName="dot10" refType="w" fact="0.57585"/>
+                      <dgm:constr type="l" for="ch" forName="dot11" refType="w" fact="0.00775"/>
+                      <dgm:constr type="t" for="ch" forName="dot11" refType="w" fact="0.57883"/>
+                      <dgm:constr type="w" for="ch" forName="dot11" refType="w" fact="0.2828"/>
+                      <dgm:constr type="h" for="ch" forName="dot11" refType="w" fact="0.282766"/>
+                      <dgm:constr type="l" for="ch" forName="dot12" refType="w" fact="0.82775"/>
+                      <dgm:constr type="t" for="ch" forName="dot12" refType="w" fact="0.227282"/>
+                      <dgm:constr type="w" for="ch" forName="dot12" refType="w" fact="0.1645"/>
+                      <dgm:constr type="h" for="ch" forName="dot12" refType="w" fact="0.164539"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="dotPlaces1Two" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="dot10" refType="w" fact="0.34094"/>
+                      <dgm:constr type="t" for="ch" forName="dot10" refType="w" fact="0.223158"/>
+                      <dgm:constr type="w" for="ch" forName="dot10" refType="w" fact="0.399559"/>
+                      <dgm:constr type="h" for="ch" forName="dot10" refType="w" fact="0.399525"/>
+                      <dgm:constr type="l" for="ch" forName="dot11" refType="w" fact="0.193577"/>
+                      <dgm:constr type="t" for="ch" forName="dot11" refType="w" fact="0.5572"/>
+                      <dgm:constr type="w" for="ch" forName="dot11" refType="w" fact="0.196206"/>
+                      <dgm:constr type="h" for="ch" forName="dot11" refType="w" fact="0.196183"/>
+                      <dgm:constr type="l" for="ch" forName="dot12" refType="w" fact="0.762493"/>
+                      <dgm:constr type="t" for="ch" forName="dot12" refType="w" fact="0.313296"/>
+                      <dgm:constr type="w" for="ch" forName="dot12" refType="w" fact="0.11413"/>
+                      <dgm:constr type="h" for="ch" forName="dot12" refType="w" fact="0.114157"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="dotPlaces1Three">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="dot10" refType="w" fact="0.33224"/>
+                      <dgm:constr type="t" for="ch" forName="dot10" refType="w" fact="0.209765"/>
+                      <dgm:constr type="w" for="ch" forName="dot10" refType="w" fact="0.42415"/>
+                      <dgm:constr type="h" for="ch" forName="dot10" refType="w" fact="0.424113"/>
+                      <dgm:constr type="l" for="ch" forName="dot11" refType="w" fact="0.175808"/>
+                      <dgm:constr type="t" for="ch" forName="dot11" refType="w" fact="0.564366"/>
+                      <dgm:constr type="w" for="ch" forName="dot11" refType="w" fact="0.208282"/>
+                      <dgm:constr type="h" for="ch" forName="dot11" refType="w" fact="0.208257"/>
+                      <dgm:constr type="l" for="ch" forName="dot12" refType="w" fact="0.779738"/>
+                      <dgm:constr type="t" for="ch" forName="dot12" refType="w" fact="0.305451"/>
+                      <dgm:constr type="w" for="ch" forName="dot12" refType="w" fact="0.121154"/>
+                      <dgm:constr type="h" for="ch" forName="dot12" refType="w" fact="0.121183"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:if name="dotPlaceCount2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+                <dgm:choose name="dotPlaces2">
+                  <dgm:if name="dotPlaces2One" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="dot20" refType="w" fact="0.258049"/>
+                      <dgm:constr type="t" for="ch" forName="dot20" refType="w" fact="0.072113"/>
+                      <dgm:constr type="w" for="ch" forName="dot20" refType="w" fact="0.390007"/>
+                      <dgm:constr type="h" for="ch" forName="dot20" refType="w" fact="0.38996"/>
+                      <dgm:constr type="l" for="ch" forName="dot21" refType="w" fact="0.114237"/>
+                      <dgm:constr type="t" for="ch" forName="dot21" refType="w" fact="0.398132"/>
+                      <dgm:constr type="w" for="ch" forName="dot21" refType="w" fact="0.191493"/>
+                      <dgm:constr type="h" for="ch" forName="dot21" refType="w" fact="0.191476"/>
+                      <dgm:constr type="l" for="ch" forName="dot22" refType="w" fact="0.679997"/>
+                      <dgm:constr type="t" for="ch" forName="dot22" refType="w" fact="0.148859"/>
+                      <dgm:constr type="w" for="ch" forName="dot22" refType="w" fact="0.111408"/>
+                      <dgm:constr type="h" for="ch" forName="dot22" refType="w" fact="0.111442"/>
+                      <dgm:constr type="l" for="ch" forName="dot23" refType="w" fact="0.495757"/>
+                      <dgm:constr type="t" for="ch" forName="dot23" refType="w" fact="0.412062"/>
+                      <dgm:constr type="w" for="ch" forName="dot23" refType="w" fact="0.390007"/>
+                      <dgm:constr type="h" for="ch" forName="dot23" refType="w" fact="0.38996"/>
+                      <dgm:constr type="l" for="ch" forName="dot24" refType="w" fact="0.53657"/>
+                      <dgm:constr type="t" for="ch" forName="dot24" refType="w" fact="0.825902"/>
+                      <dgm:constr type="w" for="ch" forName="dot24" refType="w" fact="0.111408"/>
+                      <dgm:constr type="h" for="ch" forName="dot24" refType="w" fact="0.111442"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="dotPlaces2Two" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="dot20" refType="w" fact="0.330284"/>
+                      <dgm:constr type="t" for="ch" forName="dot20" refType="w" fact="0.122053"/>
+                      <dgm:constr type="w" for="ch" forName="dot20" refType="w" fact="0.330148"/>
+                      <dgm:constr type="h" for="ch" forName="dot20" refType="w" fact="0.330108"/>
+                      <dgm:constr type="l" for="ch" forName="dot21" refType="w" fact="0.208544"/>
+                      <dgm:constr type="t" for="ch" forName="dot21" refType="w" fact="0.398034"/>
+                      <dgm:constr type="w" for="ch" forName="dot21" refType="w" fact="0.162102"/>
+                      <dgm:constr type="h" for="ch" forName="dot21" refType="w" fact="0.162088"/>
+                      <dgm:constr type="l" for="ch" forName="dot22" refType="w" fact="0.687471"/>
+                      <dgm:constr type="t" for="ch" forName="dot22" refType="w" fact="0.18702"/>
+                      <dgm:constr type="w" for="ch" forName="dot22" refType="w" fact="0.094309"/>
+                      <dgm:constr type="h" for="ch" forName="dot22" refType="w" fact="0.094337"/>
+                      <dgm:constr type="l" for="ch" forName="dot23" refType="w" fact="0.531508"/>
+                      <dgm:constr type="t" for="ch" forName="dot23" refType="w" fact="0.409827"/>
+                      <dgm:constr type="w" for="ch" forName="dot23" refType="w" fact="0.330148"/>
+                      <dgm:constr type="h" for="ch" forName="dot23" refType="w" fact="0.330108"/>
+                      <dgm:constr type="l" for="ch" forName="dot24" refType="w" fact="0.566057"/>
+                      <dgm:constr type="t" for="ch" forName="dot24" refType="w" fact="0.76015"/>
+                      <dgm:constr type="w" for="ch" forName="dot24" refType="w" fact="0.094309"/>
+                      <dgm:constr type="h" for="ch" forName="dot24" refType="w" fact="0.094337"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="dotPlaces2Three">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="dot20" refType="w" fact="0.332355"/>
+                      <dgm:constr type="t" for="ch" forName="dot20" refType="w" fact="0.122869"/>
+                      <dgm:constr type="w" for="ch" forName="dot20" refType="w" fact="0.332048"/>
+                      <dgm:constr type="h" for="ch" forName="dot20" refType="w" fact="0.332008"/>
+                      <dgm:constr type="l" for="ch" forName="dot21" refType="w" fact="0.209914"/>
+                      <dgm:constr type="t" for="ch" forName="dot21" refType="w" fact="0.400439"/>
+                      <dgm:constr type="w" for="ch" forName="dot21" refType="w" fact="0.163035"/>
+                      <dgm:constr type="h" for="ch" forName="dot21" refType="w" fact="0.163021"/>
+                      <dgm:constr type="l" for="ch" forName="dot22" refType="w" fact="0.691598"/>
+                      <dgm:constr type="t" for="ch" forName="dot22" refType="w" fact="0.18821"/>
+                      <dgm:constr type="w" for="ch" forName="dot22" refType="w" fact="0.094852"/>
+                      <dgm:constr type="h" for="ch" forName="dot22" refType="w" fact="0.09488"/>
+                      <dgm:constr type="l" for="ch" forName="dot23" refType="w" fact="0.534737"/>
+                      <dgm:constr type="t" for="ch" forName="dot23" refType="w" fact="0.412299"/>
+                      <dgm:constr type="w" for="ch" forName="dot23" refType="w" fact="0.332048"/>
+                      <dgm:constr type="h" for="ch" forName="dot23" refType="w" fact="0.332008"/>
+                      <dgm:constr type="l" for="ch" forName="dot24" refType="w" fact="0.569485"/>
+                      <dgm:constr type="t" for="ch" forName="dot24" refType="w" fact="0.764639"/>
+                      <dgm:constr type="w" for="ch" forName="dot24" refType="w" fact="0.094852"/>
+                      <dgm:constr type="h" for="ch" forName="dot24" refType="w" fact="0.09488"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:if name="dotPlaceCount3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+                <dgm:choose name="dotPlaces3">
+                  <dgm:if name="dotPlaces3One" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="dot30" refType="w" fact="0.179438"/>
+                      <dgm:constr type="t" for="ch" forName="dot30" refType="w" fact="0.072113"/>
+                      <dgm:constr type="w" for="ch" forName="dot30" refType="w" fact="0.398948"/>
+                      <dgm:constr type="h" for="ch" forName="dot30" refType="w" fact="0.398958"/>
+                      <dgm:constr type="l" for="ch" forName="dot31" refType="w" fact="0.032299"/>
+                      <dgm:constr type="t" for="ch" forName="dot31" refType="w" fact="0.40566"/>
+                      <dgm:constr type="w" for="ch" forName="dot31" refType="w" fact="0.195966"/>
+                      <dgm:constr type="h" for="ch" forName="dot31" refType="w" fact="0.195888"/>
+                      <dgm:constr type="l" for="ch" forName="dot32" refType="w" fact="0.611126"/>
+                      <dgm:constr type="t" for="ch" forName="dot32" refType="w" fact="0.150589"/>
+                      <dgm:constr type="w" for="ch" forName="dot32" refType="w" fact="0.114025"/>
+                      <dgm:constr type="h" for="ch" forName="dot32" refType="w" fact="0.113951"/>
+                      <dgm:constr type="l" for="ch" forName="dot33" refType="w" fact="0.568752"/>
+                      <dgm:constr type="t" for="ch" forName="dot33" refType="w" fact="0.310397"/>
+                      <dgm:constr type="w" for="ch" forName="dot33" refType="w" fact="0.398948"/>
+                      <dgm:constr type="h" for="ch" forName="dot33" refType="w" fact="0.398958"/>
+                      <dgm:constr type="l" for="ch" forName="dot34" refType="w" fact="0.610471"/>
+                      <dgm:constr type="t" for="ch" forName="dot34" refType="w" fact="0.733755"/>
+                      <dgm:constr type="w" for="ch" forName="dot34" refType="w" fact="0.114025"/>
+                      <dgm:constr type="h" for="ch" forName="dot34" refType="w" fact="0.113951"/>
+                      <dgm:constr type="l" for="ch" forName="dot35" refType="w" fact="0.186547"/>
+                      <dgm:constr type="t" for="ch" forName="dot35" refType="w" fact="0.538386"/>
+                      <dgm:constr type="w" for="ch" forName="dot35" refType="w" fact="0.398948"/>
+                      <dgm:constr type="h" for="ch" forName="dot35" refType="w" fact="0.398958"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="dotPlaces3Two" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="dot30" refType="w" fact="0.297335"/>
+                      <dgm:constr type="t" for="ch" forName="dot30" refType="w" fact="0.167394"/>
+                      <dgm:constr type="w" for="ch" forName="dot30" refType="w" fact="0.295906"/>
+                      <dgm:constr type="h" for="ch" forName="dot30" refType="w" fact="0.295912"/>
+                      <dgm:constr type="l" for="ch" forName="dot31" refType="w" fact="0.1882"/>
+                      <dgm:constr type="t" for="ch" forName="dot31" refType="w" fact="0.41479"/>
+                      <dgm:constr type="w" for="ch" forName="dot31" refType="w" fact="0.145351"/>
+                      <dgm:constr type="h" for="ch" forName="dot31" refType="w" fact="0.145293"/>
+                      <dgm:constr type="l" for="ch" forName="dot32" refType="w" fact="0.617523"/>
+                      <dgm:constr type="t" for="ch" forName="dot32" refType="w" fact="0.225601"/>
+                      <dgm:constr type="w" for="ch" forName="dot32" refType="w" fact="0.084574"/>
+                      <dgm:constr type="h" for="ch" forName="dot32" refType="w" fact="0.084519"/>
+                      <dgm:constr type="l" for="ch" forName="dot33" refType="w" fact="0.586094"/>
+                      <dgm:constr type="t" for="ch" forName="dot33" refType="w" fact="0.344133"/>
+                      <dgm:constr type="w" for="ch" forName="dot33" refType="w" fact="0.295906"/>
+                      <dgm:constr type="h" for="ch" forName="dot33" refType="w" fact="0.295912"/>
+                      <dgm:constr type="l" for="ch" forName="dot34" refType="w" fact="0.617038"/>
+                      <dgm:constr type="t" for="ch" forName="dot34" refType="w" fact="0.658143"/>
+                      <dgm:constr type="w" for="ch" forName="dot34" refType="w" fact="0.084574"/>
+                      <dgm:constr type="h" for="ch" forName="dot34" refType="w" fact="0.084519"/>
+                      <dgm:constr type="l" for="ch" forName="dot35" refType="w" fact="0.302608"/>
+                      <dgm:constr type="t" for="ch" forName="dot35" refType="w" fact="0.513235"/>
+                      <dgm:constr type="w" for="ch" forName="dot35" refType="w" fact="0.295906"/>
+                      <dgm:constr type="h" for="ch" forName="dot35" refType="w" fact="0.295912"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="dotPlaces3Three">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="dot30" refType="w" fact="0.285951"/>
+                      <dgm:constr type="t" for="ch" forName="dot30" refType="w" fact="0.15057"/>
+                      <dgm:constr type="w" for="ch" forName="dot30" refType="w" fact="0.314117"/>
+                      <dgm:constr type="h" for="ch" forName="dot30" refType="w" fact="0.314124"/>
+                      <dgm:constr type="l" for="ch" forName="dot31" refType="w" fact="0.170099"/>
+                      <dgm:constr type="t" for="ch" forName="dot31" refType="w" fact="0.413192"/>
+                      <dgm:constr type="w" for="ch" forName="dot31" refType="w" fact="0.154297"/>
+                      <dgm:constr type="h" for="ch" forName="dot31" refType="w" fact="0.154235"/>
+                      <dgm:constr type="l" for="ch" forName="dot32" refType="w" fact="0.625846"/>
+                      <dgm:constr type="t" for="ch" forName="dot32" refType="w" fact="0.212359"/>
+                      <dgm:constr type="w" for="ch" forName="dot32" refType="w" fact="0.089779"/>
+                      <dgm:constr type="h" for="ch" forName="dot32" refType="w" fact="0.089721"/>
+                      <dgm:constr type="l" for="ch" forName="dot33" refType="w" fact="0.592482"/>
+                      <dgm:constr type="t" for="ch" forName="dot33" refType="w" fact="0.338186"/>
+                      <dgm:constr type="w" for="ch" forName="dot33" refType="w" fact="0.314117"/>
+                      <dgm:constr type="h" for="ch" forName="dot33" refType="w" fact="0.314124"/>
+                      <dgm:constr type="l" for="ch" forName="dot34" refType="w" fact="0.62533"/>
+                      <dgm:constr type="t" for="ch" forName="dot34" refType="w" fact="0.671522"/>
+                      <dgm:constr type="w" for="ch" forName="dot34" refType="w" fact="0.089779"/>
+                      <dgm:constr type="h" for="ch" forName="dot34" refType="w" fact="0.089721"/>
+                      <dgm:constr type="l" for="ch" forName="dot35" refType="w" fact="0.291549"/>
+                      <dgm:constr type="t" for="ch" forName="dot35" refType="w" fact="0.517696"/>
+                      <dgm:constr type="w" for="ch" forName="dot35" refType="w" fact="0.314117"/>
+                      <dgm:constr type="h" for="ch" forName="dot35" refType="w" fact="0.314124"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:else name="dotPlaceCount4">
+                <dgm:choose name="dotPlaces4">
+                  <dgm:if name="dotPlaces4One" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="dot40" refType="w" fact="0.170624"/>
+                      <dgm:constr type="t" for="ch" forName="dot40" refType="w" fact="0.072113"/>
+                      <dgm:constr type="w" for="ch" forName="dot40" refType="w" fact="0.343062"/>
+                      <dgm:constr type="h" for="ch" forName="dot40" refType="w" fact="0.343064"/>
+                      <dgm:constr type="l" for="ch" forName="dot41" refType="w" fact="0.212257"/>
+                      <dgm:constr type="t" for="ch" forName="dot41" refType="w" fact="0.46164"/>
+                      <dgm:constr type="w" for="ch" forName="dot41" refType="w" fact="0.098018"/>
+                      <dgm:constr type="h" for="ch" forName="dot41" refType="w" fact="0.098031"/>
+                      <dgm:constr type="l" for="ch" forName="dot42" refType="w" fact="0.531471"/>
+                      <dgm:constr type="t" for="ch" forName="dot42" refType="w" fact="0.082842"/>
+                      <dgm:constr type="w" for="ch" forName="dot42" refType="w" fact="0.098018"/>
+                      <dgm:constr type="h" for="ch" forName="dot42" refType="w" fact="0.098031"/>
+                      <dgm:constr type="l" for="ch" forName="dot43" refType="w" fact="0.531553"/>
+                      <dgm:constr type="t" for="ch" forName="dot43" refType="w" fact="0.184939"/>
+                      <dgm:constr type="w" for="ch" forName="dot43" refType="w" fact="0.343062"/>
+                      <dgm:constr type="h" for="ch" forName="dot43" refType="w" fact="0.343064"/>
+                      <dgm:constr type="l" for="ch" forName="dot44" refType="w" fact="0.811756"/>
+                      <dgm:constr type="t" for="ch" forName="dot44" refType="w" fact="0.533195"/>
+                      <dgm:constr type="w" for="ch" forName="dot44" refType="w" fact="0.098018"/>
+                      <dgm:constr type="h" for="ch" forName="dot44" refType="w" fact="0.098031"/>
+                      <dgm:constr type="l" for="ch" forName="dot45" refType="w" fact="0.090226"/>
+                      <dgm:constr type="t" for="ch" forName="dot45" refType="w" fact="0.59428"/>
+                      <dgm:constr type="w" for="ch" forName="dot45" refType="w" fact="0.343062"/>
+                      <dgm:constr type="h" for="ch" forName="dot45" refType="w" fact="0.343064"/>
+                      <dgm:constr type="l" for="ch" forName="dot46" refType="w" fact="0.469267"/>
+                      <dgm:constr type="t" for="ch" forName="dot46" refType="w" fact="0.566939"/>
+                      <dgm:constr type="w" for="ch" forName="dot46" refType="w" fact="0.343062"/>
+                      <dgm:constr type="h" for="ch" forName="dot46" refType="w" fact="0.343064"/>
+                      <dgm:constr type="l" for="ch" forName="dot47" refType="w" fact="0.354285"/>
+                      <dgm:constr type="t" for="ch" forName="dot47" refType="w" fact="0.438279"/>
+                      <dgm:constr type="w" for="ch" forName="dot47" refType="w" fact="0.168499"/>
+                      <dgm:constr type="h" for="ch" forName="dot47" refType="w" fact="0.16846"/>
+                      <dgm:constr type="l" for="ch" forName="dot48" refType="w" fact="0.102192"/>
+                      <dgm:constr type="t" for="ch" forName="dot48" refType="w" fact="0.524456"/>
+                      <dgm:constr type="w" for="ch" forName="dot48" refType="w" fact="0.073677"/>
+                      <dgm:constr type="h" for="ch" forName="dot48" refType="w" fact="0.073631"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="dotPlaces4Two" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="dot40" refType="w" fact="0.256277"/>
+                      <dgm:constr type="t" for="ch" forName="dot40" refType="w" fact="0.122053"/>
+                      <dgm:constr type="w" for="ch" forName="dot40" refType="w" fact="0.290408"/>
+                      <dgm:constr type="h" for="ch" forName="dot40" refType="w" fact="0.29041"/>
+                      <dgm:constr type="l" for="ch" forName="dot41" refType="w" fact="0.29152"/>
+                      <dgm:constr type="t" for="ch" forName="dot41" refType="w" fact="0.451795"/>
+                      <dgm:constr type="w" for="ch" forName="dot41" refType="w" fact="0.082974"/>
+                      <dgm:constr type="h" for="ch" forName="dot41" refType="w" fact="0.082985"/>
+                      <dgm:constr type="l" for="ch" forName="dot42" refType="w" fact="0.56174"/>
+                      <dgm:constr type="t" for="ch" forName="dot42" refType="w" fact="0.131135"/>
+                      <dgm:constr type="w" for="ch" forName="dot42" refType="w" fact="0.082974"/>
+                      <dgm:constr type="h" for="ch" forName="dot42" refType="w" fact="0.082985"/>
+                      <dgm:constr type="l" for="ch" forName="dot43" refType="w" fact="0.56181"/>
+                      <dgm:constr type="t" for="ch" forName="dot43" refType="w" fact="0.217563"/>
+                      <dgm:constr type="w" for="ch" forName="dot43" refType="w" fact="0.290408"/>
+                      <dgm:constr type="h" for="ch" forName="dot43" refType="w" fact="0.29041"/>
+                      <dgm:constr type="l" for="ch" forName="dot44" refType="w" fact="0.799007"/>
+                      <dgm:constr type="t" for="ch" forName="dot44" refType="w" fact="0.512367"/>
+                      <dgm:constr type="w" for="ch" forName="dot44" refType="w" fact="0.082974"/>
+                      <dgm:constr type="h" for="ch" forName="dot44" refType="w" fact="0.082985"/>
+                      <dgm:constr type="l" for="ch" forName="dot45" refType="w" fact="0.188219"/>
+                      <dgm:constr type="t" for="ch" forName="dot45" refType="w" fact="0.564077"/>
+                      <dgm:constr type="w" for="ch" forName="dot45" refType="w" fact="0.290408"/>
+                      <dgm:constr type="h" for="ch" forName="dot45" refType="w" fact="0.29041"/>
+                      <dgm:constr type="l" for="ch" forName="dot46" refType="w" fact="0.509084"/>
+                      <dgm:constr type="t" for="ch" forName="dot46" refType="w" fact="0.540932"/>
+                      <dgm:constr type="w" for="ch" forName="dot46" refType="w" fact="0.290408"/>
+                      <dgm:constr type="h" for="ch" forName="dot46" refType="w" fact="0.29041"/>
+                      <dgm:constr type="l" for="ch" forName="dot47" refType="w" fact="0.411749"/>
+                      <dgm:constr type="t" for="ch" forName="dot47" refType="w" fact="0.432019"/>
+                      <dgm:constr type="w" for="ch" forName="dot47" refType="w" fact="0.142637"/>
+                      <dgm:constr type="h" for="ch" forName="dot47" refType="w" fact="0.142605"/>
+                      <dgm:constr type="l" for="ch" forName="dot48" refType="w" fact="0.198348"/>
+                      <dgm:constr type="t" for="ch" forName="dot48" refType="w" fact="0.50497"/>
+                      <dgm:constr type="w" for="ch" forName="dot48" refType="w" fact="0.062369"/>
+                      <dgm:constr type="h" for="ch" forName="dot48" refType="w" fact="0.06233"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="dotPlaces4Three">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="dot40" refType="w" fact="0.257922"/>
+                      <dgm:constr type="t" for="ch" forName="dot40" refType="w" fact="0.122869"/>
+                      <dgm:constr type="w" for="ch" forName="dot40" refType="w" fact="0.29208"/>
+                      <dgm:constr type="h" for="ch" forName="dot40" refType="w" fact="0.292082"/>
+                      <dgm:constr type="l" for="ch" forName="dot41" refType="w" fact="0.293368"/>
+                      <dgm:constr type="t" for="ch" forName="dot41" refType="w" fact="0.454509"/>
+                      <dgm:constr type="w" for="ch" forName="dot41" refType="w" fact="0.083451"/>
+                      <dgm:constr type="h" for="ch" forName="dot41" refType="w" fact="0.083462"/>
+                      <dgm:constr type="l" for="ch" forName="dot42" refType="w" fact="0.565144"/>
+                      <dgm:constr type="t" for="ch" forName="dot42" refType="w" fact="0.132003"/>
+                      <dgm:constr type="w" for="ch" forName="dot42" refType="w" fact="0.083451"/>
+                      <dgm:constr type="h" for="ch" forName="dot42" refType="w" fact="0.083462"/>
+                      <dgm:constr type="l" for="ch" forName="dot43" refType="w" fact="0.565214"/>
+                      <dgm:constr type="t" for="ch" forName="dot43" refType="w" fact="0.218929"/>
+                      <dgm:constr type="w" for="ch" forName="dot43" refType="w" fact="0.29208"/>
+                      <dgm:constr type="h" for="ch" forName="dot43" refType="w" fact="0.292082"/>
+                      <dgm:constr type="l" for="ch" forName="dot44" refType="w" fact="0.803776"/>
+                      <dgm:constr type="t" for="ch" forName="dot44" refType="w" fact="0.51543"/>
+                      <dgm:constr type="w" for="ch" forName="dot44" refType="w" fact="0.083451"/>
+                      <dgm:constr type="h" for="ch" forName="dot44" refType="w" fact="0.083462"/>
+                      <dgm:constr type="l" for="ch" forName="dot45" refType="w" fact="0.189472"/>
+                      <dgm:constr type="t" for="ch" forName="dot45" refType="w" fact="0.567438"/>
+                      <dgm:constr type="w" for="ch" forName="dot45" refType="w" fact="0.29208"/>
+                      <dgm:constr type="h" for="ch" forName="dot45" refType="w" fact="0.292082"/>
+                      <dgm:constr type="l" for="ch" forName="dot46" refType="w" fact="0.512184"/>
+                      <dgm:constr type="t" for="ch" forName="dot46" refType="w" fact="0.544159"/>
+                      <dgm:constr type="w" for="ch" forName="dot46" refType="w" fact="0.29208"/>
+                      <dgm:constr type="h" for="ch" forName="dot46" refType="w" fact="0.292082"/>
+                      <dgm:constr type="l" for="ch" forName="dot47" refType="w" fact="0.414289"/>
+                      <dgm:constr type="t" for="ch" forName="dot47" refType="w" fact="0.43462"/>
+                      <dgm:constr type="w" for="ch" forName="dot47" refType="w" fact="0.143458"/>
+                      <dgm:constr type="h" for="ch" forName="dot47" refType="w" fact="0.143426"/>
+                      <dgm:constr type="l" for="ch" forName="dot48" refType="w" fact="0.199659"/>
+                      <dgm:constr type="t" for="ch" forName="dot48" refType="w" fact="0.50799"/>
+                      <dgm:constr type="w" for="ch" forName="dot48" refType="w" fact="0.062728"/>
+                      <dgm:constr type="h" for="ch" forName="dot48" refType="w" fact="0.062688"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:else>
+            </dgm:choose>
+            <dgm:ruleLst/>
+            <dgm:choose name="dotCount">
+              <dgm:if name="dotCount1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+                <dgm:layoutNode name="dotRoom1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachDot11" axis="ch" ptType="node" st="1" cnt="1">
+                  <dgm:layoutNode name="dot10" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:layoutNode name="dot11" styleLbl="vennNode1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="dot12" styleLbl="vennNode1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:if name="dotCount2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+                <dgm:layoutNode name="dotRoom2">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachDot21" axis="ch" ptType="node" st="1" cnt="1">
+                  <dgm:layoutNode name="dot20" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:layoutNode name="dot21" styleLbl="vennNode1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="dot22" styleLbl="vennNode1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachDot22" axis="ch" ptType="node" st="2" cnt="1">
+                  <dgm:layoutNode name="dot23" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:layoutNode name="dot24" styleLbl="vennNode1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:if name="dotCount3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+                <dgm:layoutNode name="dotRoom3">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachDot31" axis="ch" ptType="node" st="1" cnt="1">
+                  <dgm:layoutNode name="dot30" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:layoutNode name="dot31" styleLbl="vennNode1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="dot32" styleLbl="vennNode1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachDot32" axis="ch" ptType="node" st="2" cnt="1">
+                  <dgm:layoutNode name="dot33" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:layoutNode name="dot34" styleLbl="vennNode1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachDot33" axis="ch" ptType="node" st="3" cnt="1">
+                  <dgm:layoutNode name="dot35" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+              </dgm:if>
+              <dgm:else name="dotCount4">
+                <dgm:layoutNode name="dotRoom4">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachDot41" axis="ch" ptType="node" st="1" cnt="1">
+                  <dgm:layoutNode name="dot40" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:layoutNode name="dot41" styleLbl="vennNode1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="dot42" styleLbl="vennNode1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachDot42" axis="ch" ptType="node" st="2" cnt="1">
+                  <dgm:layoutNode name="dot43" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:layoutNode name="dot44" styleLbl="vennNode1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachDot43" axis="ch" ptType="node" st="3" cnt="1">
+                  <dgm:layoutNode name="dot45" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:forEach name="eachDot44" axis="ch" ptType="node" st="4" cnt="1">
+                  <dgm:layoutNode name="dot46" styleLbl="vennNode1">
+                    <dgm:varLst>
+                      <dgm:chMax val="0"/>
+                      <dgm:chPref val="0"/>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+                <dgm:layoutNode name="dot47" styleLbl="vennNode1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="dot48" styleLbl="vennNode1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:layoutNode>
+        </dgm:if>
+        <dgm:else name="dotsKindNone"/>
+      </dgm:choose>
+    </dgm:forEach>
+    <dgm:forEach name="thirdNotes" axis="ch" ptType="node" st="3" cnt="1">
+      <dgm:choose name="resultKind">
+        <dgm:if name="resultKindShown" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+          <dgm:layoutNode name="resultText" styleLbl="node2">
+            <dgm:varLst>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf axis="des" ptType="node"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:if>
+        <dgm:else name="resultKindNone"/>
+      </dgm:choose>
+    </dgm:forEach>
+    <dgm:forEach name="firstLabel" axis="ch" ptType="node" st="1" cnt="1">
+      <dgm:layoutNode name="phaseLabel1" styleLbl="revTx">
+        <dgm:varLst>
+          <dgm:chMax val="0"/>
+          <dgm:chPref val="0"/>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="self" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

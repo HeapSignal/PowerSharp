@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Shapes;
@@ -190,17 +191,17 @@ internal static class ShapeTargets
     }
 }
 
-internal sealed class ZOrderActionConverter() : JsonStringEnumConverter<ZOrderAction>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ZOrderActionConverter() : EnumNameConverter<ZOrderAction>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ZOrderStepConverter() : JsonStringEnumConverter<ZOrderStep>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ZOrderStepConverter() : EnumNameConverter<ZOrderStep>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ShapeAlignmentConverter() : JsonStringEnumConverter<ShapeAlignment>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ShapeAlignmentConverter() : EnumNameConverter<ShapeAlignment>(JsonNamingPolicy.CamelCase);
 
-internal sealed class AlignReferenceConverter() : JsonStringEnumConverter<AlignReference>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class AlignReferenceConverter() : EnumNameConverter<AlignReference>(JsonNamingPolicy.CamelCase);
 
-internal sealed class BoundsKindConverter() : JsonStringEnumConverter<BoundsKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class BoundsKindConverter() : EnumNameConverter<BoundsKind>(JsonNamingPolicy.CamelCase);
 
-internal sealed class DistributeDirectionConverter() : JsonStringEnumConverter<DistributeDirection>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class DistributeDirectionConverter() : EnumNameConverter<DistributeDirection>(JsonNamingPolicy.CamelCase);
 
 [JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(AddShapeOperation))]

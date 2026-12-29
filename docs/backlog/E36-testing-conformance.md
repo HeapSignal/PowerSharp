@@ -744,7 +744,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.12.02 — Quarantine automation
 
-- Status: review (script repaired: one issue for each test, none for tests that fail everywhere; needs a night)
+- Status: review (both jobs are green on 29 December; a pull request was not seen, and the owner has to allow Actions to create them)
 - Estimate: M
 - Depends on: T36.01.04
 - Spec: FR-TST-461, FR-TST-462
@@ -754,7 +754,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.12.03 — Flaky rate tracking
 
-- Status: review (dashboard and rate are there with tests, needs a run)
+- Status: done
 - Estimate: S
 - Depends on: T36.12.02
 - Spec: FR-TST-464, NFR-TST-003
@@ -1425,7 +1425,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.26.02 — Metric trends and alerts
 
-- Status: review (history and alerts are there with tests, needs its first nights)
+- Status: review (the first night with scores is there; the comparison needs a second one)
 - Estimate: S
 - Depends on: T36.04.05, T36.18.03
 - Spec: FR-TST-150

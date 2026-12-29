@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    powersharp-docs-site: writes the documentation site (T02.08.07, T35.16.04) as static files: the guides, the reference of the
+    public API from the built assemblies and their XML documentation, the published schemas and llms.txt. The slides on the pages
+    are made and drawn by PowerSharp while the site is built. Reads and writes local files only. Never packed or published.
+    The Markdown parser and the code lexers are the internal ones of PowerSharp.Import.Markdown.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>powersharp-docs-site</AssemblyName>
+    <RootNamespace>PowerSharp.DocsSite</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.All\PowerSharp.All.csproj" />
+    <InternalsVisibleTo Include="DocsSite.Tests" />
+    <!-- The code that a page shows is the code that ran: SlideGallery reads it from here. -->
+    <EmbeddedResource Include="Slides\*.cs" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

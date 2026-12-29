@@ -55,7 +55,10 @@ public sealed class SmokeScriptTests
               *"-s PowerSharp:I"*) cat "$FAKE/device.txt" ;;
             esac
             """);
-        Dictionary<string, string?> environment = new() { ["ADB"] = adb, ["FAKE"] = folder.Path, ["PIDOF"] = pidofExitCode, ["SMOKE_TIMEOUT"] = "1", ["SMOKE_POLL"] = "0.1" };
+
+        // The script counts whole seconds, so the one second of the app that hangs can be over at once. The others must not come near the limit, also on a busy machine.
+        string timeout = message.EndsWith(" after 1 s.", StringComparison.Ordinal) ? "1" : "50";
+        Dictionary<string, string?> environment = new() { ["ADB"] = adb, ["FAKE"] = folder.Path, ["PIDOF"] = pidofExitCode, ["SMOKE_TIMEOUT"] = timeout, ["SMOKE_POLL"] = "0.1" };
 
         ProcessResult result = ProcessRunner.Run("bash", [RepoPaths.Combine("eng", "ci", "android-smoke.sh"), "x.apk", "out/smoke.log"], folder.Path, environment, timeoutSeconds: 60);
 

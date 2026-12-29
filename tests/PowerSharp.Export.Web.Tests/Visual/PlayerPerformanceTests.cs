@@ -184,6 +184,6 @@ public sealed class PlayerPerformanceTests
     private void Report(FormattableString line)
     {
         TestContext.WriteLine(line.ToString(CultureInfo.InvariantCulture));
-        File.AppendAllText(Path.Combine(TestContext.TestRunResultsDirectory ?? Path.GetTempPath(), "player-performance.md"), "- " + line.ToString(CultureInfo.InvariantCulture) + "\n");
+        File.AppendAllText(Path.Combine(Directory.CreateDirectory(TestOutput.Folder(TestContext)).FullName, "player-performance.md"), "- " + line.ToString(CultureInfo.InvariantCulture) + "\n");
     }
 }

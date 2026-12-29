@@ -8,6 +8,7 @@ using PowerSharp.AgentInterface.Views;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Vision;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Ai;
 
@@ -17,7 +18,7 @@ internal sealed record DescribePresentationArguments
 {
     public string? Deck { get; set; }
 
-    public DetailLevel Detail { get; set; } = DetailLevel.Content;
+    public EnumText<DetailLevel> Detail { get; set; } = DetailLevel.Content;
 
     public IReadOnlyList<string>? Scope { get; set; }
 
@@ -36,7 +37,7 @@ internal sealed record DescribeSlideArguments
 
     public required string Slide { get; set; }
 
-    public DetailLevel Detail { get; set; } = DetailLevel.Content;
+    public EnumText<DetailLevel> Detail { get; set; } = DetailLevel.Content;
 
     public bool IncludeNotes { get; set; } = true;
 
@@ -79,13 +80,13 @@ internal sealed record RenderSlideArguments
 
     public bool Marks { get; set; } = true;
 
-    public MarkScope MarkScope { get; set; } = MarkScope.TopLevelShapes;
+    public EnumText<MarkScope> MarkScope { get; set; } = Rendering.Vision.MarkScope.TopLevelShapes;
 
     public string? Crop { get; set; }
 
     public VisionChartOptions? Charts { get; set; }
 
-    public VisionImageFormat Format { get; set; } = VisionImageFormat.Png;
+    public EnumText<VisionImageFormat> Format { get; set; } = VisionImageFormat.Png;
 }
 
 internal sealed record RenderContactSheetArguments
@@ -102,7 +103,7 @@ internal sealed record RenderContactSheetArguments
 
     public bool IncludeHidden { get; set; }
 
-    public VisionImageFormat Format { get; set; } = VisionImageFormat.Png;
+    public EnumText<VisionImageFormat> Format { get; set; } = VisionImageFormat.Png;
 }
 
 internal sealed record LintArguments
@@ -113,11 +114,11 @@ internal sealed record LintArguments
 
     public IReadOnlyList<string>? Rules { get; set; }
 
-    public IReadOnlyList<DocumentFormat>? TargetFormats { get; set; }
+    public IReadOnlyList<EnumText<DocumentFormat>>? TargetFormats { get; set; }
 
     public string? RuleSet { get; set; }
 
-    public DiagnosticSeverity MinSeverity { get; set; } = DiagnosticSeverity.Info;
+    public EnumText<DiagnosticSeverity> MinSeverity { get; set; } = DiagnosticSeverity.Info;
 
     public int MaxFindings { get; set; } = 200;
 }
@@ -155,7 +156,7 @@ internal sealed record ScanArguments
 
     public IReadOnlyList<string>? Categories { get; set; }
 
-    public ReportFormat Format { get; set; } = ReportFormat.Json;
+    public EnumText<ReportFormat> Format { get; set; } = ReportFormat.Json;
 }
 
 internal sealed record AccessibilityArguments
@@ -164,7 +165,7 @@ internal sealed record AccessibilityArguments
 
     public string Standard { get; set; } = "wcag22";
 
-    public ReportFormat Format { get; set; } = ReportFormat.Json;
+    public EnumText<ReportFormat> Format { get; set; } = ReportFormat.Json;
 }
 
 internal sealed record BrandArguments
@@ -175,7 +176,7 @@ internal sealed record BrandArguments
 
     public string? FromTemplate { get; set; }
 
-    public ReportFormat Format { get; set; } = ReportFormat.Json;
+    public EnumText<ReportFormat> Format { get; set; } = ReportFormat.Json;
 }
 
 internal sealed record GetSchemaArguments
@@ -191,7 +192,7 @@ internal sealed record DiffArguments
 
     public bool IncludeVisual { get; set; }
 
-    public ReportFormat Format { get; set; } = ReportFormat.Json;
+    public EnumText<ReportFormat> Format { get; set; } = ReportFormat.Json;
 }
 
 internal sealed record MergeArguments
@@ -280,7 +281,7 @@ internal sealed record GenerateArguments
 
     public int? MaxSlides { get; set; }
 
-    public ContentDensity Density { get; set; }
+    public EnumText<ContentDensity> Density { get; set; } = ContentDensity.Standard;
 }
 
 internal sealed record AltTextArguments
@@ -388,19 +389,19 @@ internal sealed record AskArguments
 [JsonSerializable(typeof(AskArguments))]
 internal sealed partial class ToolJsonContext : JsonSerializerContext
 {
-    internal sealed class DetailLevelConverter() : JsonStringEnumConverter<DetailLevel>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+    internal sealed class DetailLevelConverter() : RequiredEnumTextConverter<DetailLevel>(JsonNamingPolicy.CamelCase);
 
-    internal sealed class MarkScopeConverter() : JsonStringEnumConverter<MarkScope>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+    internal sealed class MarkScopeConverter() : RequiredEnumTextConverter<MarkScope>(JsonNamingPolicy.CamelCase);
 
-    internal sealed class ImageFormatConverter() : JsonStringEnumConverter<VisionImageFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+    internal sealed class ImageFormatConverter() : RequiredEnumTextConverter<VisionImageFormat>(JsonNamingPolicy.CamelCase);
 
-    internal sealed class SeverityConverter() : JsonStringEnumConverter<DiagnosticSeverity>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+    internal sealed class SeverityConverter() : RequiredEnumTextConverter<DiagnosticSeverity>(JsonNamingPolicy.CamelCase);
 
-    internal sealed class DocumentFormatConverter() : JsonStringEnumConverter<DocumentFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+    internal sealed class DocumentFormatConverter() : RequiredEnumTextConverter<DocumentFormat>(JsonNamingPolicy.CamelCase);
 
-    internal sealed class DensityConverter() : JsonStringEnumConverter<ContentDensity>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+    internal sealed class DensityConverter() : RequiredEnumTextConverter<ContentDensity>(JsonNamingPolicy.CamelCase);
 
-    internal sealed class DataTableConverter() : JsonStringEnumConverter<HiddenDataTableMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+    internal sealed class DataTableConverter() : EnumNameConverter<HiddenDataTableMode>(JsonNamingPolicy.CamelCase);
 
-    internal sealed class ReportFormatConverter() : JsonStringEnumConverter<ReportFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+    internal sealed class ReportFormatConverter() : RequiredEnumTextConverter<ReportFormat>(JsonNamingPolicy.CamelCase);
 }

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Charts;
+using PowerSharp.Serialization;
 using PowerSharp.Spreadsheet;
 using static PowerSharp.AgentInterface.Operations.Charts.ChartOperationChecks;
 
@@ -58,7 +59,7 @@ public enum ChartRefreshMode
     Full,
 }
 
-internal sealed class ChartRefreshModeConverter() : JsonStringEnumConverter<ChartRefreshMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ChartRefreshModeConverter() : EnumNameConverter<ChartRefreshMode>(JsonNamingPolicy.CamelCase);
 
 internal static class WorkbookLinkOperations
 {

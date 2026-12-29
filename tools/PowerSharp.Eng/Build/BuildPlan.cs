@@ -29,15 +29,15 @@ public enum BuildHostOs
 /// <param name="Rid">The runtime identifier of the AOT smoke app, for example <c>linux-x64</c>.</param>
 /// <param name="Configuration">The build configuration, <c>Release</c> by default.</param>
 /// <param name="Ci">True on CI (<c>CI=true</c>): locked restore, and every step gets <c>CI=true</c> in its environment.</param>
-/// <param name="Coverage">True to collect Cobertura code coverage in the test step; CI always does.</param>
+/// <param name="Coverage">True to collect Cobertura code coverage in the test step, false to leave it out, <see langword="null"/> to collect it on CI only.</param>
 /// <param name="HostOs">The operating system the plan runs on.</param>
 /// <param name="RunId">The CI run identifier (<c>GITHUB_RUN_ID</c>) that the CI test step stores in <c>outcomes.json</c>, or <see langword="null"/>.</param>
 /// <param name="Commit">The commit (<c>GITHUB_SHA</c>) that the CI test step stores in <c>outcomes.json</c>, or <see langword="null"/>.</param>
 /// <param name="Part">The part of the test projects that the test step runs (<see cref="BuildPlan.TestParts"/>), or <see langword="null"/> for all of them.</param>
-public sealed record BuildOptions(string Rid, string Configuration, bool Ci, bool Coverage, BuildHostOs HostOs, string? RunId = null, string? Commit = null, string? Part = null)
+public sealed record BuildOptions(string Rid, string Configuration, bool Ci, bool? Coverage, BuildHostOs HostOs, string? RunId = null, string? Commit = null, string? Part = null)
 {
     /// <summary>Whether the test step collects coverage.</summary>
-    public bool CollectCoverage => Coverage || Ci;
+    public bool CollectCoverage => Coverage ?? Ci;
 }
 
 /// <summary>One command of a plan.</summary>
@@ -297,6 +297,11 @@ public sealed class BuildPlan
         {
             test.Add("-p:PowerSharpCoverage=true");
         }
+        else if (options.Ci)
+        {
+            // CI=true alone switches it on (tests/Directory.Build.props).
+            test.Add("-p:PowerSharpCoverage=false");
+        }
 
         string projects = options.Part is null ? "every test project" : "the test projects of the part " + options.Part;
         string buildTitle = "build " + (options.Part is null ? "the solution" : projects) + " with warnings as errors";
@@ -317,7 +322,7 @@ public sealed class BuildPlan
             flaky.Add("--");
             flaky.AddRange(test.Skip(1));
             test = flaky;
-            testTitle = "run " + projects + ", retrying failed tests once (powersharp-flaky run: TRX report, crash and hang dumps, coverage)";
+            testTitle = "run " + projects + ", retrying failed tests once (powersharp-flaky run: TRX report, crash and hang dumps" + (options.CollectCoverage ? ", coverage" : string.Empty) + ")";
         }
 
         return
@@ -408,7 +413,7 @@ public sealed class BuildCommandLine
     public static string Usage()
     {
         StringBuilder builder = new();
-        builder.Append("usage: dotnet run tools/Build/Build.cs -- <command> [--rid <rid>] [--configuration <c>] [--part <part>] [--coverage] [--ci] [--dry-run]\n\n");
+        builder.Append("usage: dotnet run tools/Build/Build.cs -- <command> [--rid <rid>] [--configuration <c>] [--part <part>] [--coverage|--no-coverage] [--ci] [--dry-run]\n\n");
         builder.Append("commands:\n");
         foreach (BuildCommandInfo info in BuildPlan.Commands)
         {
@@ -420,7 +425,8 @@ public sealed class BuildCommandLine
         builder.Append("  --rid <rid>            runtime identifier of the AOT smoke app (default: the host's)\n");
         builder.Append("  --configuration <c>    build configuration (default: Release); -c is the short form\n");
         builder.Append("  --part <part>          test only one part of the test projects: ").AppendJoin(", ", BuildPlan.TestParts).Append(" (default: all)\n");
-        builder.Append("  --coverage             collect Cobertura code coverage in the test step (always on with --ci)\n");
+        builder.Append("  --coverage             collect Cobertura code coverage in the test step (default: on with --ci)\n");
+        builder.Append("  --no-coverage          collect none, also with --ci: a slow machine needs up to three times as long with it\n");
         builder.Append("  --ci                   run as CI does: locked restore and CI=true (default: on when CI=true is set)\n");
         builder.Append("  --dry-run              print the plan and run nothing\n\n");
         builder.Append("exit codes: 0 success, 2 usage error, otherwise the exit code of the first failing step (1 when it has none)\n");
@@ -441,7 +447,7 @@ public sealed class BuildCommandLine
         string rid = hostRid;
         string configuration = "Release";
         bool ci = ciFromEnvironment;
-        bool coverage = false;
+        bool? coverage = null;
         bool dryRun = false;
         string? part = null;
 
@@ -460,6 +466,9 @@ public sealed class BuildCommandLine
                     break;
                 case "--coverage":
                     coverage = true;
+                    break;
+                case "--no-coverage":
+                    coverage = false;
                     break;
                 case "--rid" or "--configuration" or "-c" or "--part":
                     if (i + 1 >= args.Count)

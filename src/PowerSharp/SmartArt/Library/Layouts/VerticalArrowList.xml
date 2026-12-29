@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout VerticalArrowList. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/process/VerticalArrowList.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/vList6">
+  <dgm:title val="Vertical Arrow List"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="process" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="rows">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles/>
+    </dgm:varLst>
+    <dgm:alg type="lin">
+      <dgm:param type="linDir" val="fromT"/>
+    </dgm:alg>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="row" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="row" refType="h"/>
+      <dgm:constr type="h" for="ch" forName="rowGap" refType="h" refFor="ch" refForName="row" fact="0.1"/>
+      <dgm:constr type="primFontSz" for="des" forName="head" op="equ" val="65"/>
+      <dgm:constr type="secFontSz" for="des" forName="arrow" op="equ" val="65"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachRow" axis="ch" ptType="node">
+      <dgm:layoutNode name="row">
+        <dgm:alg type="composite"/>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:choose name="rowPlaces">
+          <dgm:if name="rowPlacesNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="head"/>
+              <dgm:constr type="w" for="ch" forName="head" refType="w" fact="0.4"/>
+              <dgm:constr type="h" for="ch" forName="head" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="arrow" refType="w" fact="0.4"/>
+              <dgm:constr type="w" for="ch" forName="arrow" refType="w" fact="0.6"/>
+              <dgm:constr type="h" for="ch" forName="arrow" refType="h"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="rowPlacesReversed">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="head" refType="w" fact="0.6"/>
+              <dgm:constr type="w" for="ch" forName="head" refType="w" fact="0.4"/>
+              <dgm:constr type="h" for="ch" forName="head" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="arrow"/>
+              <dgm:constr type="w" for="ch" forName="arrow" refType="w" fact="0.6"/>
+              <dgm:constr type="h" for="ch" forName="arrow" refType="h"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="arrow" styleLbl="bgAccFollowNode1">
+          <dgm:varLst>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="stBulletLvl" val="1"/>
+            <dgm:param type="parTxLTRAlign" val="l"/>
+            <dgm:param type="parTxRTLAlign" val="l"/>
+          </dgm:alg>
+          <dgm:choose name="arrowTurn">
+            <dgm:if name="arrowTurnNormal" func="var" arg="dir" op="equ" val="norm">
+              <dgm:shape type="rightArrow">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.75"/>
+                  <dgm:adj idx="2" val="0.5"/>
+                </dgm:adjLst>
+              </dgm:shape>
+            </dgm:if>
+            <dgm:else name="arrowTurnReversed">
+              <dgm:shape type="rightArrow" rot="180">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.75"/>
+                  <dgm:adj idx="2" val="0.5"/>
+                </dgm:adjLst>
+              </dgm:shape>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:presOf axis="des" ptType="node"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="secFontSz" fact="0.05"/>
+            <dgm:constr type="tMarg" refType="secFontSz" fact="0.05"/>
+            <dgm:constr type="rMarg" refType="secFontSz" fact="0.05"/>
+            <dgm:constr type="bMarg" refType="secFontSz" fact="0.05"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="secFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="head" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx"/>
+          <dgm:shape type="roundRect"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="self"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.15"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.15"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:layoutNode>
+      <dgm:forEach name="eachRowGap" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="rowGap">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

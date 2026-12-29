@@ -345,9 +345,10 @@ public sealed class FlatOpcWriterTests
     [DataRow("<!DOCTYPE a [<!ENTITY e \"x\">]><a>&e;</a>", DisplayName = "a document type declaration")]
     [DataRow("<a>\u0001</a>", DisplayName = "a character that XML forbids")]
     [DataRow("<?xml version=\"1.0\"?><!-- only a comment -->", DisplayName = "no root element")]
+    [DataRow("<?xml version=\"1.0\u0080\" encoding=\"ISO8859-1\"?><a/>", DisplayName = "a declaration that the framework fails on")]
     public void Write_XmlTypedPartThatIsNotOneXmlDocument_IsBinaryDataWithEveryByteAndNoDiagnostic(string content)
     {
-        byte[] bytes = Encoding.UTF8.GetBytes(content);
+        byte[] bytes = Encoding.Latin1.GetBytes(content);
         using var run = new Run(new OpcBuilder().AddPart("/ppt/data.xml", "application/xml", bytes).Build());
         using OpcPackage package = run.Open();
         var sink = new CollectingDiagnosticsSink();

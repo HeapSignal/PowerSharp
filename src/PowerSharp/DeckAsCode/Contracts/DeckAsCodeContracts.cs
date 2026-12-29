@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.DeckAsCode;
 
@@ -79,7 +80,7 @@ internal sealed class PageDocumentContract
 {
     public required int SchemaVersion { get; init; }
 
-    public required CodePageKind Kind { get; init; }
+    public required EnumText<CodePageKind> Kind { get; init; }
 
     public required uint Id { get; init; }
 
@@ -135,7 +136,7 @@ internal sealed class PartContract
 /// <summary>A shape. Lengths are in EMU, of which 12,700 are a point.</summary>
 internal sealed class ShapeContract
 {
-    public required CodeShapeKind Kind { get; init; }
+    public required EnumText<CodeShapeKind> Kind { get; init; }
 
     public uint? Id { get; set; }
 
@@ -198,9 +199,9 @@ internal sealed class RunContract
     public string? Markup { get; set; }
 }
 
-internal sealed class CodePageKindConverter() : JsonStringEnumConverter<CodePageKind>(System.Text.Json.JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class CodePageKindConverter() : RequiredEnumTextConverter<CodePageKind>(System.Text.Json.JsonNamingPolicy.CamelCase);
 
-internal sealed class CodeShapeKindConverter() : JsonStringEnumConverter<CodeShapeKind>(System.Text.Json.JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class CodeShapeKindConverter() : RequiredEnumTextConverter<CodeShapeKind>(System.Text.Json.JsonNamingPolicy.CamelCase);
 
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,

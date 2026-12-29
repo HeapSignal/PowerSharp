@@ -1,8 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Numerics;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Raster;
+using PowerSharp.Rendering.Scene;
+using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Fonts;
@@ -49,16 +52,44 @@ public sealed class ConvertToShapesVisualTests
     private static void AssertSame(Presentation deck, DiagramShape frame, ISmartArtLayoutService? service, string name)
     {
         RgbaImage diagram = RenderedDiagram.Render(deck);
-        _ = frame.ConvertToShapes(service);
+        ShapeGroup group = frame.ConvertToShapes(service);
         RgbaImage shapes = RenderedDiagram.Render(deck);
 
-        // A slide on which nothing was drawn would pass every comparison.
-        byte[] first = [.. diagram.Pixels.AsSpan(0, 4)];
-        int drawn = Enumerable.Range(0, diagram.Pixels.Length / 4).Count(i => !diagram.Pixels.AsSpan(4 * i, 4).SequenceEqual(first));
-        Assert.IsGreaterThan(diagram.Pixels.Length / 4 / 20, drawn, "The diagram was not drawn.");
+        // A slide on which nothing was drawn would pass every comparison. A share of the slide says little: some layouts are thin lines and small circles.
+        VectorShape[] texts = [.. group.Shapes.OfType<VectorShape>().Where(static shape => shape.TextBody is { } body && !string.IsNullOrWhiteSpace(body.GetPlainText()))];
+        Assert.IsNotEmpty(texts);
+        foreach (VectorShape shape in texts)
+        {
+            Assert.IsTrue(ShowsSomething(diagram, deck, shape), $"The picture of the diagram has one color where '{shape.TextBody!.GetPlainText()}' is.");
+        }
 
         double ssim = Ssim.Compute(diagram, shapes);
         Assert.IsGreaterThanOrEqualTo(LeastSsim, ssim, name);
+    }
+
+    // Whether the box around a shape has more than one color, as it has when the text in it was drawn.
+    private static bool ShowsSomething(RgbaImage picture, Presentation deck, VectorShape shape)
+    {
+        Matrix3x2 toSlide = SlideSpaceTransforms.Instance.GetShapeTransform(shape, out SizeF size);
+        Vector2[] corners = [.. new Vector2[] { new(0, 0), new(size.Width, 0), new(0, size.Height), new(size.Width, size.Height) }.Select(corner => Vector2.Transform(corner, toSlide))];
+        double scale = picture.Width / (deck.DeckSize.Width.Emu / (double)Length.EmuPerPoint);
+        int left = Math.Clamp((int)(corners.Min(static corner => corner.X) * scale), 0, picture.Width - 1);
+        int right = Math.Clamp((int)(corners.Max(static corner => corner.X) * scale), left, picture.Width - 1);
+        int top = Math.Clamp((int)(corners.Min(static corner => corner.Y) * scale), 0, picture.Height - 1);
+        int bottom = Math.Clamp((int)(corners.Max(static corner => corner.Y) * scale), top, picture.Height - 1);
+        int first = 4 * ((top * picture.Width) + left);
+        for (int y = top; y <= bottom; y++)
+        {
+            for (int x = left; x <= right; x++)
+            {
+                if (!picture.Pixels.AsSpan(4 * ((y * picture.Width) + x), 4).SequenceEqual(picture.Pixels.AsSpan(first, 4)))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static DiagramShape Frame(Presentation deck)

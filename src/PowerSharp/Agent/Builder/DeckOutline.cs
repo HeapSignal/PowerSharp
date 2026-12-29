@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Charts;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Builder;
 
@@ -238,8 +239,8 @@ public sealed record OutlineSeries
     public IReadOnlyList<double?> Values { get => field ?? []; init; }
 }
 
-internal sealed class SlideKindConverter() : JsonStringEnumConverter<SlideKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class SlideKindConverter() : EnumNameConverter<SlideKind>(JsonNamingPolicy.CamelCase);
 
-internal sealed class PictureFitConverter() : JsonStringEnumConverter<PictureFit>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class PictureFitConverter() : EnumNameConverter<PictureFit>(JsonNamingPolicy.CamelCase);
 
-internal sealed class OutlineChartTypeConverter() : JsonStringEnumConverter<ChartVariant>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class OutlineChartTypeConverter() : EnumNameConverter<ChartVariant>(JsonNamingPolicy.CamelCase);

@@ -339,6 +339,15 @@ public sealed class EmfPlusTests
         AssertPainted(Line(Pen(0x20 | 0x80 | 0x100, 5, 5, 1f, 2, 1f, 2f)), [41, 50, 44, 50], [31, 50, 39, 50, 46, 50]);
     }
 
+    /// <summary>A pattern of the smallest numbers, whose shortest dash is 0, is no pattern: the line is solid.</summary>
+    [TestMethod]
+    [DataRow(0f, 1e-45f)]
+    [DataRow(1e-45f, 0f)]
+    public void DashesTooSmallForAFloat_AreNotDrawn(float dash, float gap)
+    {
+        AssertPainted(Line(Pen(0x20 | 0x100, 3, 5, 2, dash, gap)), [31, 50, 50, 50, 69, 50], []);
+    }
+
     [TestMethod]
     public void InsetAndCompoundPens()
     {

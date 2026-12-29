@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Diagnostics;
 using System.Globalization;
 using PowerSharp.Primitives.Geometry;
 
@@ -14,6 +15,9 @@ internal static class NiceNumbers
 
     // How near a quotient must be to a whole number to count as one, relative to its size.
     private const double WholeTolerance = 1e-10;
+
+    // Room for a sign, 17 digits, a point and an exponent, twice over.
+    private const int MaxDigits = 48;
 
     /// <summary>Gets the smallest m × 10^k that is at least <paramref name="step"/>, with m from <paramref name="mantissas"/>.</summary>
     /// <param name="step">The raw step, finite and greater than zero.</param>
@@ -87,7 +91,8 @@ internal static class NiceNumbers
     internal static double Round15(double value)
     {
         // The largest finite numbers round up to infinity; they stay as they are.
-        double rounded = double.Parse(value.ToString("E14", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+        Span<char> digits = stackalloc char[MaxDigits];
+        double rounded = double.Parse(Format15(value, digits), CultureInfo.InvariantCulture);
         return double.IsFinite(rounded) ? rounded + 0.0 : value;
     }
 
@@ -116,13 +121,23 @@ internal static class NiceNumbers
         }
 
         // A decimal has 28 places, so a smaller number would lose digits.
+        Span<char> digits = stackalloc char[MaxDigits];
         return size is >= 1e-12 and < 1e27
-            && decimal.TryParse(value.ToString("E14", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out exact);
+            && decimal.TryParse(Format15(value, digits), NumberStyles.Float, CultureInfo.InvariantCulture, out exact);
+    }
+
+    // Each axis rounds dozens of numbers, so none of them becomes a string (NFR-CHR-005).
+    private static ReadOnlySpan<char> Format15(double value, Span<char> digits)
+    {
+        return value.TryFormat(digits, out int length, "E14", CultureInfo.InvariantCulture) ? digits[..length] : throw new UnreachableException();
     }
 
     private static double Scale(double mantissa, int exponent)
     {
-        return double.Parse(string.Create(CultureInfo.InvariantCulture, $"{mantissa}E{exponent}"), CultureInfo.InvariantCulture);
+        Span<char> digits = stackalloc char[MaxDigits];
+        return digits.TryWrite(CultureInfo.InvariantCulture, $"{mantissa}E{exponent}", out int length)
+            ? double.Parse(digits[..length], CultureInfo.InvariantCulture)
+            : throw new UnreachableException();
     }
 
     private static bool IsWhole(double quotient, double nearest)

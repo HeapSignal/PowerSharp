@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.Media;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Media;
@@ -78,7 +79,7 @@ public sealed record AddMediaOperation() : DeckOperation("addMedia")
     public bool? AllowLocalLink { get; init; }
 }
 
-internal sealed class AddMediaKindConverter() : JsonStringEnumConverter<AddMediaKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class AddMediaKindConverter() : EnumNameConverter<AddMediaKind>(JsonNamingPolicy.CamelCase);
 
 internal static class AddMediaOperations
 {

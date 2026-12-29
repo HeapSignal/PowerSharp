@@ -14,13 +14,13 @@ internal static class ThreeDResolution
             GroupFormat group => group.Scene3D,
             _ => null,
         },
-        static query => query.StyleEffect?.Scene,
+        static entries => entries.Effect?.Scene,
         null);
 
     private static readonly ResolutionChain<FormatQuery, Shape3D?> s_shape = FormatResolver.ReferenceChain<Shape3D?>(
         "Shape3D",
         static format => (format as ShapeFormat)?.Shape3D,
-        static query => query.StyleEffect?.Shape3D,
+        static entries => entries.Effect?.Shape3D,
         null);
 
     internal static EffectiveValue<Scene3D?> ResolveScene(FormatQuery query)
@@ -35,11 +35,11 @@ internal static class ThreeDResolution
 
     internal static EffectiveExplanation ExplainScene(FormatQuery query)
     {
-        return s_scene.Explain(query);
+        return FormatResolver.Explain(s_scene, query);
     }
 
     internal static EffectiveExplanation ExplainShape(FormatQuery query)
     {
-        return s_shape.Explain(query);
+        return FormatResolver.Explain(s_shape, query);
     }
 }

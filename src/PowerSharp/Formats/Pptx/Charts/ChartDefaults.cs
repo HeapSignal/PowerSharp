@@ -10,9 +10,6 @@ namespace PowerSharp.Formats.Pptx.Charts;
 /// </summary>
 internal static class ChartDefaults
 {
-    /// <summary><c>c:date1904</c> absent: the 1900 date system.</summary>
-    public const bool Date1904 = false;
-
     /// <summary><c>c:style</c> absent: style 2.</summary>
     public const int Style = 2;
 
@@ -20,7 +17,7 @@ internal static class ChartDefaults
     public const BlanksDisplay EmptyCellsAs = BlanksDisplay.Zero;
 
     /// <summary>
-    /// What a <c>CT_Boolean</c> without <c>val</c> means, and also an absent element whose default is that of the type (<c>c:roundedCorners</c>, <c>c:autoTitleDeleted</c>,
+    /// What a <c>CT_Boolean</c> without <c>val</c> means, and also an absent element whose default is that of the type (<c>c:date1904</c>, <c>c:roundedCorners</c>, <c>c:autoTitleDeleted</c>,
     /// <c>c:plotVisOnly</c>, <c>c:showDLblsOverMax</c>): true, except in documents of Office 2007.
     /// </summary>
     /// <param name="isOffice2007">Whether <c>AppVersion</c> of the document is 12.x.</param>

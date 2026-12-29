@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Graphics.Paths;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Imaging.Tests.Metafiles;
@@ -229,6 +230,55 @@ public sealed class EmfDrawingTests
     public void FlattenPath_KeepsTheShape()
     {
         AssertPoints(Filled().Record(59).Record(42, 10, 10, 90, 90).Record(60).Record(65).Bounded(62), [50, 11, 78, 78, 22, 22], [80, 80]);
+    }
+
+    /// <summary>An outline has more points than its path, so the outline of an outline of an outline fills the memory after a few records (found by the fuzzer).</summary>
+    [TestMethod]
+    [DataRow(0, 3)]
+    [DataRow(0, 1)]
+    [DataRow(1, 0)]
+    public void WidenPath_AgainAndAgain_StopsAtALimit(int style, int width)
+    {
+        EmfBuilder builder = Filled().Pen(2, style, width, Blue).Record(59).Record(42, 10, 10, 90, 90).Record(60);
+        for (int i = 0; i < 500; i++)
+        {
+            _ = builder.Record(66);
+        }
+
+        using var image = new MetafileSampler(builder.Bounded(62).Rectangle(0, 0, 20, 20).ToArray());
+
+        Assert.AreEqual("PS1416", string.Join(" ", image.Codes));
+        Assert.AreNotEqual("FFFFFF", image.At(10, 10), "What follows is drawn.");
+    }
+
+    /// <summary>A pen with a pattern is drawn as its outline, and so are lines beside each other.</summary>
+    [TestMethod]
+    public void OutlinesOfManyDashes_StopAtALimit()
+    {
+        // A geometric pen of dashes with a hatch, in a space that is not uniform.
+        EmfBuilder builder = Filled().Record(95, 2, 0, 0, 0, 0, 0x10001, 3, 2, Blue, 4, 0).Select(2).Record(35, 1f, 0f, 0f, 2f, 0f, 0f);
+        for (int i = 0; i < 100; i++)
+        {
+            _ = builder.Record(27, 0, i).Record(54, 6_000_000, i);
+        }
+
+        using var image = new MetafileSampler(builder.NoPen().Rectangle(0, 60, 20, 80).ToArray());
+
+        Assert.AreEqual("PS1416", string.Join(" ", image.Codes));
+        Assert.AreNotEqual("FFFFFF", image.At(10, 140), "What follows is drawn.");
+    }
+
+    [TestMethod]
+    public void FlattenPath_OfManyLargeCurves_KeepsTheCurves()
+    {
+        const int Curves = 3000;
+        int[] points = [.. Enumerable.Range(0, Curves).SelectMany(static i => (int[])[1_000_000_000, 0, -1_000_000_000, 0, 10, i % 100])];
+        byte[] data = Filled().Record(59).Bounded(2, (Curves * 3) + 1, 0, 0, points).Record(60).Record(65).Bounded(62).ToArray();
+
+        using var image = new MetafileSampler(data);
+
+        Assert.AreEqual("PS1416", string.Join(" ", image.Codes));
+        Assert.IsTrue(image.Image.Content.Resources.Paths.AsSpan()[0].Verbs.Contains(PathVerb.CubicTo));
     }
 
     [TestMethod]

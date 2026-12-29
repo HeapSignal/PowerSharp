@@ -525,10 +525,9 @@ internal sealed class OdfShapeWriter
 
     private Fill FillOf(Shape shape, EffectiveShapeFormat format)
     {
-        if (shape is VectorShape { FillsLikeBackground: true } && shape.Tree?.Parent is SlideBase page)
+        if (shape is VectorShape && format.Fill.Source == SourceLevel.Background)
         {
             _services.Losses.Report(DiagnosticDescriptors.GradientApproximatedOnSave, "fill.slideBackground");
-            return page.GetEffectiveBackground().Fill.Value;
         }
 
         return format.Fill.Value;

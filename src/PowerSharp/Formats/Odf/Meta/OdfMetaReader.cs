@@ -11,6 +11,7 @@ using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Operations;
 using PowerSharp.Security;
 using PowerSharp.Shapes;
 
@@ -32,7 +33,12 @@ internal sealed class OdfMetaReader
     private const string KeywordSeparator = "; ";
     private const string PartName = "meta.xml";
 
-    private readonly OdfPartContext _part;
+    private readonly OperationScope _scope;
+    private readonly OdfPreservationCapture _capture;
+    private readonly StyleNameMemory _names;
+    private readonly string? _partName;
+    private readonly SecuritySettings? _labels;
+    private readonly OdfDocumentContent? _content;
     private readonly PresentationMetadata _properties;
 
     /// <summary>Initializes the reader.</summary>
@@ -42,9 +48,34 @@ internal sealed class OdfMetaReader
     public OdfMetaReader(OdfReadContext document, OdfPartContext? part = null)
     {
         ArgumentNullException.ThrowIfNull(document);
-        _part = part ?? new OdfPartContext(document, OdfStyleSource.Styles, PartName);
+        part ??= new OdfPartContext(document, OdfStyleSource.Styles, PartName);
+        _scope = part.Scope;
+        _capture = part.Capture;
+        _names = part.Names;
+        _partName = part.PartName;
+        _labels = document.Presentation.RecordedSecurity;
+        _content = document.Content;
         _properties = document.Presentation.Properties;
     }
+
+    /// <summary>Initializes a reader that fills new properties, for a caller without a presentation.</summary>
+    /// <param name="scope">The operation.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="scope"/> is <see langword="null"/>.</exception>
+    public OdfMetaReader(OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+        _scope = scope;
+        _capture = new OdfPreservationCapture(scope, new OdpLoadOptions(), PartName);
+        _names = new StyleNameMemory(scope, PartName);
+        _partName = PartName;
+        _properties = new PresentationMetadata();
+    }
+
+    /// <summary>Gets the properties that are filled.</summary>
+    public PresentationMetadata Properties => _properties;
+
+    /// <summary>Gets whether the element has been read.</summary>
+    public bool IsRead { get; private set; }
 
     /// <summary>Gets the producer that <c>meta:generator</c> names.</summary>
     public OdfGenerator Generator { get; private set; } = OdfGenerator.Unknown;
@@ -59,14 +90,19 @@ internal sealed class OdfMetaReader
     public void Read(XmlReader reader)
     {
         ArgumentNullException.ThrowIfNull(reader);
-        _properties.Custom.MaxCount = _part.Scope.Limits.MaxCustomProperties;
+        _properties.Custom.MaxCount = _scope.Limits.MaxCustomProperties;
         OdfXmlWalk.ReadChildren(reader, ReadChild);
-        _ = MsipPropertyMapper.Read(_part.Document.Presentation.RecordedSecurity, _properties.Custom, labelInfoPartExists: false, _part.Scope.Diagnostics);
+        if (_labels is not null)
+        {
+            _ = MsipPropertyMapper.Read(_labels, _properties.Custom, labelInfoPartExists: false, _scope.Diagnostics);
+        }
+
+        IsRead = true;
     }
 
     private void ReadChild(XmlReader child)
     {
-        _part.Scope.Cancellation.ThrowIfCancellationRequested();
+        _scope.Cancellation.ThrowIfCancellationRequested();
         CoreProperties core = _properties.Core;
         ExtendedProperties extended = _properties.Extended;
         switch (OdfNamespaces.Identify(child.NamespaceURI), child.LocalName)
@@ -105,8 +141,8 @@ internal sealed class OdfMetaReader
                 core.Revision = Text(child).Trim();
                 break;
             case (OdfNamespace.Meta, "editing-duration"):
-                DiagnosticLocation? location = _part.Locate(child);
-                if (OdfDuration.TryRead(Text(child), _part.Scope, "meta:editing-duration", location, out TimeSpan duration))
+                DiagnosticLocation? location = Locate(child);
+                if (OdfDuration.TryRead(Text(child), _scope, "meta:editing-duration", location, out TimeSpan duration))
                 {
                     extended.TotalEditingTime = duration;
                 }
@@ -122,20 +158,30 @@ internal sealed class OdfMetaReader
                 ReadUserDefined(child);
                 break;
             default:
-                _part.Capture.CaptureElement(child, core, PreservedAnchor.PartLevel);
+                _capture.CaptureElement(child, core, PreservedAnchor.PartLevel);
                 break;
         }
     }
 
+    private DiagnosticLocation? Locate(XmlReader reader)
+    {
+        if (reader is IXmlLineInfo info && info.HasLineInfo())
+        {
+            return new DiagnosticLocation(PartName: _partName, Line: info.LineNumber, Column: info.LinePosition);
+        }
+
+        return _partName is null ? null : new DiagnosticLocation(PartName: _partName);
+    }
+
     private string Text(XmlReader child)
     {
-        return OdfXmlWalk.ReadText(child, _part);
+        return OdfXmlWalk.ReadText(child, _scope, Locate(child));
     }
 
     private DateTimeOffset? Date(XmlReader child, string name)
     {
-        DiagnosticLocation? location = _part.Locate(child);
-        return OdfDateTime.TryRead(Text(child), _part.Scope, name, location, out OdfDateTime value) ? value.ToLocalFields() : null;
+        DiagnosticLocation? location = Locate(child);
+        return OdfDateTime.TryRead(Text(child), _scope, name, location, out OdfDateTime value) ? value.ToLocalFields() : null;
     }
 
     private void ReadKeyword(XmlReader child, CoreProperties core)
@@ -159,7 +205,7 @@ internal sealed class OdfMetaReader
         if (!string.IsNullOrEmpty(name))
         {
             extended.Template = name;
-            Template = new OdfTemplateLink(name, address, OdfDocumentContent.GetExternalTarget(_part.Document.Content, address));
+            Template = new OdfTemplateLink(name, address, OdfDocumentContent.GetExternalTarget(_content, address));
         }
 
         child.Skip();
@@ -186,26 +232,26 @@ internal sealed class OdfMetaReader
         string? name = OdfNamespaces.GetAttribute(child, OdfNamespace.Meta, "name");
         if (string.IsNullOrEmpty(name) || name.Length > CustomPropertyList.MaxNameLength)
         {
-            _part.Capture.CaptureElement(child, _properties.Core, PreservedAnchor.PartLevel);
+            _capture.CaptureElement(child, _properties.Core, PreservedAnchor.PartLevel);
             return;
         }
 
         if (_properties.Custom.Contains(name))
         {
             var holder = new VectorShape();
-            _part.Capture.CaptureElement(child, holder, PreservedAnchor.PartLevel);
-            _properties.Custom.PreserveDuplicate(holder.Preserved[0], _part.Scope.Diagnostics);
+            _capture.CaptureElement(child, holder, PreservedAnchor.PartLevel);
+            _properties.Custom.PreserveDuplicate(holder.Preserved[0], _scope.Diagnostics);
             return;
         }
 
-        DiagnosticLocation? location = _part.Locate(child);
+        DiagnosticLocation? location = Locate(child);
         string type = OdfNamespaces.GetAttribute(child, OdfNamespace.Meta, "value-type")?.Trim() ?? "string";
         string text = Text(child);
         PropertyValue? value = Convert(type, text, location);
         CustomProperty property = _properties.Custom.AddLoaded(name, value ?? PropertyValue.From(text), pid: null, linkTarget: null);
         if (value is not null && type is "percentage" or "currency" or "time")
         {
-            _ = _part.Names.Record(property, OdfNamespace.Meta, "value-type", type);
+            _ = _names.Record(property, OdfNamespace.Meta, "value-type", type);
         }
     }
 
@@ -225,7 +271,7 @@ internal sealed class OdfMetaReader
             case "time" when OdfDuration.TryParse(text, out _):
                 return PropertyValue.From(text.Trim());
             default:
-                OdfValueSupport.ReportInvalid(_part.Scope, "meta:user-defined", location);
+                OdfValueSupport.ReportInvalid(_scope, "meta:user-defined", location);
                 return null;
         }
     }

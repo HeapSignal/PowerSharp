@@ -9,6 +9,7 @@ using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Shapes;
@@ -227,5 +228,5 @@ internal static class SetShapeHyperlinkApplier
         };
     }
 }
-internal sealed class HyperlinkEventConverter() : JsonStringEnumConverter<HyperlinkEvent>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class HyperlinkEventConverter() : EnumNameConverter<HyperlinkEvent>(JsonNamingPolicy.CamelCase);
 

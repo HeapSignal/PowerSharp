@@ -9,7 +9,7 @@ using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Charts;
 
-/// <summary>The budgets of the drawings of charts: commands, the light layout of labels and the time of a picture; the benchmark reports the allocated bytes (T17.28.02, T17.29.04, NFR-CHR-005, NFR-CHR-007).</summary>
+/// <summary>The budgets of the drawings of charts: commands, allocated bytes and the time of a picture (T17.28.02, T17.29.04, NFR-CHR-005, NFR-CHR-007).</summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("NFR-CHR-005")]
@@ -35,16 +35,16 @@ public sealed class ChartBudgetTests
         Assert.IsLessThan(40.0, best.Milliseconds);
     }
 
-    // Some 75 labels laid out in full take 690 KB with their page, and light ones 290,288 bytes (2026-12-28). This guards the light layout; the budget of NFR-CHR-005 (262,144 bytes) is not met yet, and the nightly
-    // benchmark reports it.
+    // Some 75 labels laid out in full take 690 KB with their page; light ones, with room for what is counted before, 249 KB (2026-12-29). The bytes hardly depend on the load of the machine, so one measurement is enough.
     [TestMethod]
     [Timeout(60_000)]
-    public void TypicalChart_LaysOutItsLabelsLightly()
+    public void TypicalChart_AllocatesLessThan256Kilobytes()
     {
         BudgetResult typical = ChartLayoutBenchmarks.Typical(runs: 20);
 
         TestContext.WriteLine(typical.ToString());
-        Assert.IsLessThan(300 * 1024L, typical.Bytes);
+        Assert.AreEqual(256 * 1024L, typical.BudgetBytes);
+        Assert.IsLessThanOrEqualTo(typical.BudgetBytes, typical.Bytes);
     }
 
     // The workbook stands at the start of the file, where looking for the format could read it (T16.29.06).

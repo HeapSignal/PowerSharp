@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Diffing;
 
@@ -133,9 +134,9 @@ internal sealed class DeckDiffContract
 /// <summary>The JSON of a <see cref="DiffChange"/>.</summary>
 internal sealed class DiffChangeContract
 {
-    public required DiffChangeKind Kind { get; init; }
+    public required EnumText<DiffChangeKind> Kind { get; init; }
 
-    public required DiffElementKind Element { get; init; }
+    public required EnumText<DiffElementKind> Element { get; init; }
 
     public string? BeforeRef { get; init; }
 
@@ -160,9 +161,9 @@ internal sealed class DiffSlideContract
     public string? Title { get; init; }
 }
 
-internal sealed class DiffChangeKindConverter() : JsonStringEnumConverter<DiffChangeKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class DiffChangeKindConverter() : RequiredEnumTextConverter<DiffChangeKind>(JsonNamingPolicy.CamelCase);
 
-internal sealed class DiffElementKindConverter() : JsonStringEnumConverter<DiffElementKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class DiffElementKindConverter() : RequiredEnumTextConverter<DiffElementKind>(JsonNamingPolicy.CamelCase);
 
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,

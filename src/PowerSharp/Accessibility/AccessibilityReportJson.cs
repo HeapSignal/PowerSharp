@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Accessibility;
 
@@ -16,7 +17,7 @@ internal sealed class AccessibilityReportJson
     internal const string SchemaName = "accessibility-report";
 
     [JsonConverter(typeof(AccessibilityStandardConverter))]
-    public required AccessibilityStandard Standard { get; init; }
+    public required EnumText<AccessibilityStandard> Standard { get; init; }
 
     public required string Edition { get; init; }
 
@@ -107,7 +108,7 @@ internal sealed class AccessibilityCriterionJson
     public required string Level { get; init; }
 
     [JsonConverter(typeof(AccessibilityStatusConverter))]
-    public required AccessibilityStatus Status { get; init; }
+    public required EnumText<AccessibilityStatus> Status { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Reason { get; init; }
@@ -116,6 +117,6 @@ internal sealed class AccessibilityCriterionJson
     public IReadOnlyList<LintFindingJson>? Findings { get; init; }
 }
 
-internal sealed class AccessibilityStandardConverter() : JsonStringEnumConverter<AccessibilityStandard>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class AccessibilityStandardConverter() : RequiredEnumTextConverter<AccessibilityStandard>(JsonNamingPolicy.CamelCase);
 
-internal sealed class AccessibilityStatusConverter() : JsonStringEnumConverter<AccessibilityStatus>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class AccessibilityStatusConverter() : RequiredEnumTextConverter<AccessibilityStatus>(JsonNamingPolicy.CamelCase);

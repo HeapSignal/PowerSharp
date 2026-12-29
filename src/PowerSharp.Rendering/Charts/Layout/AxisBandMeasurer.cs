@@ -67,10 +67,10 @@ internal sealed class AxisBandMeasurer
                     BubbleScale = group.Options is BubbleGroupOptions bubbles ? bubbles.Scale : 0,
                 })],
                 GetCategoryAxis(AxisRole.PrimaryCategory, inner) ?? new CategoryAxisInput(GetAutomatic(isHorizontal: true)),
-                GetValueAxis(AxisRole.PrimaryValue) ?? GetAutomatic(isHorizontal: false),
+                GetValueAxis(AxisRole.PrimaryValue, inner) ?? GetAutomatic(isHorizontal: false),
                 GetCategoryAxis(AxisRole.SecondaryCategory, inner),
-                GetValueAxis(AxisRole.SecondaryValue),
-                _input.FindAxis(AxisRole.Series) is { } depth ? new AxisInput(depth.Options, GetExtent(depth, 0), depth.IsDeleted) : null,
+                GetValueAxis(AxisRole.SecondaryValue, inner),
+                _input.FindAxis(AxisRole.Series) is { } depth ? new AxisInput(depth.Options, GetExtent(depth, inner, 0), depth.IsDeleted) : null,
                 new DateSerialCalendar(_input.Date1904),
                 _input.Groups.Any(static group => group.Kind == ChartGroupKind.Radar)),
             _parameters.AxisScaling,
@@ -255,7 +255,7 @@ internal sealed class AxisBandMeasurer
 
         double[] ticks = mapper.GetTickValues();
         ValueTickLabeler labeler = GetLabeler(axis);
-        (string, string)? ends = ticks.Length > 0 && scale.DisplayUnitDivisor != 1 && axis.IsHorizontal ? (labeler.GetLabel(ticks[0]), labeler.GetLabel(ticks[^1])) : null;
+        (string, string)? ends = ticks.Length > 0 && axis.IsHorizontal && axis.Kind == AxisKind.Value ? labeler.GetEndTexts(scale.Minimum, scale.Maximum) : null;
         return _labels.Measure(axis, mapper, labeler.GetLabels(ticks, scale), ticks, [], along, most, ends);
     }
 
@@ -351,10 +351,10 @@ internal sealed class AxisBandMeasurer
         return _text.MeasureLabel("0", style).TextHeight;
     }
 
-    private AxisInput? GetValueAxis(AxisRole role)
+    private AxisInput? GetValueAxis(AxisRole role, ChartRect inner)
     {
         return _input.FindAxis(role) is { } axis
-            ? new AxisInput(axis.Options, GetExtent(axis, GetLineHeight(axis.Text), ValueLength ?? (axis.IsHorizontal ? _outer.Width : _outer.Height)), axis.IsDeleted)
+            ? new AxisInput(axis.Options, GetExtent(axis, inner, GetLineHeight(axis.Text), ValueLength ?? (axis.IsHorizontal ? _outer.Width : _outer.Height)), axis.IsDeleted)
             : null;
     }
 
@@ -367,7 +367,7 @@ internal sealed class AxisBandMeasurer
 
         bool isDate = axis.Kind == AxisKind.Date && !_input.CategoryNumbers.IsEmpty;
         double length = isDate
-            ? axis.IsHorizontal ? inner.Width : inner.Height
+            ? axis.IsHorizontal ? FitSize?.Width ?? inner.Width : FitSize?.Height ?? inner.Height
             : axis.IsHorizontal ? _outer.Width : _outer.Height;
         double extent = GetLineHeight(axis.Text);
         if (isDate && axis.IsHorizontal)
@@ -377,15 +377,16 @@ internal sealed class AxisBandMeasurer
         }
 
         CategoryScaleKind kind = isDate ? CategoryScaleKind.Date : axis.Kind == AxisKind.Value ? CategoryScaleKind.Value : CategoryScaleKind.Text;
-        return new CategoryAxisInput(new AxisInput(axis.Options, GetExtent(axis, extent, length), axis.IsDeleted), kind, isDate ? _input.CategoryNumbers : default, axis.Role == AxisRole.PrimaryCategory ? _input.ExtraCategories.Before + _input.ExtraCategories.After : 0);
+        return new CategoryAxisInput(new AxisInput(axis.Options, GetExtent(axis, inner, extent, length), axis.IsDeleted), kind, isDate ? _input.CategoryNumbers : default, axis.Role == AxisRole.PrimaryCategory ? _input.ExtraCategories.Before + _input.ExtraCategories.After : 0);
     }
 
-    private AxisExtent GetExtent(ChartAxisInput axis, double labelExtent, double length = 0)
+    private AxisExtent GetExtent(ChartAxisInput axis, ChartRect inner, double labelExtent, double length = 0)
     {
         ValueTickLabeler labeler = GetLabeler(axis);
         return new AxisExtent(length, labelExtent, axis.IsHorizontal, axis.Text.Size)
         {
-            LabelWidth = value => GetWidth(labeler.GetLabel(value, axis.Options.DisplayUnitDivisor), axis.Text),
+            LabelWidth = value => GetWidth(labeler.GetMeasuredText(value, axis.Options.DisplayUnitDivisor).TrimStart('-'), axis.Text),
+            LineLength = axis.IsHorizontal && ValueLength is null ? inner.Width : null,
         };
     }
 

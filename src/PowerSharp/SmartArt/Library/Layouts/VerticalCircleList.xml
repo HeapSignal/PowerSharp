@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout VerticalCircleList. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/list/VerticalCircleList.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2008/layout/VerticalCircleList">
+  <dgm:title val="Vertical Circle List"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="list" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="circles">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="circlesSide">
+      <dgm:if name="circlesSideNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromT"/>
+          <dgm:param type="nodeHorzAlign" val="l"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="circlesSideReversed">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromT"/>
+          <dgm:param type="nodeHorzAlign" val="r"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="plain" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="plain" refType="w" fact="0.164"/>
+      <dgm:constr type="w" for="ch" forName="full" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="full" refType="w" fact="0.9087"/>
+      <dgm:constr type="h" for="ch" forName="overlap" refType="w" fact="-0.0890163"/>
+      <dgm:constr type="primFontSz" for="des" forName="label" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="ringLabel" refType="primFontSz" refFor="des" refForName="label" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="note" refType="primFontSz" refFor="des" refForName="ringLabel" op="equ" fact="0.78"/>
+      <dgm:constr type="primFontSz" for="des" forName="deepNote" refType="primFontSz" refFor="des" refForName="note" op="equ"/>
+      <dgm:constr type="h" for="des" forName="bead" refType="primFontSz" refFor="des" refForName="note" fact="0.14"/>
+      <dgm:constr type="h" for="des" forName="deepBead" refType="primFontSz" refFor="des" refForName="note" fact="0.14"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachCircle" axis="ch" ptType="node">
+      <dgm:choose name="circleKind">
+        <dgm:if name="circleHasNotes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+          <dgm:layoutNode name="full">
+            <dgm:alg type="composite"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:choose name="fullPlaces">
+              <dgm:if name="fullPlacesNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="ring" refType="w" fact="0"/>
+                  <dgm:constr type="w" for="ch" forName="ring" refType="w" fact="0.9087"/>
+                  <dgm:constr type="h" for="ch" forName="ring" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="ringDot" refType="w" fact="0.043"/>
+                  <dgm:constr type="w" for="ch" forName="ringDot" refType="w" fact="0.16352"/>
+                  <dgm:constr type="t" for="ch" forName="ringDot" refType="w" fact="0.03826"/>
+                  <dgm:constr type="h" for="ch" forName="ringDot" refType="w" fact="0.16352"/>
+                  <dgm:constr type="l" for="ch" forName="ringLabel" refType="w" fact="0.125"/>
+                  <dgm:constr type="w" for="ch" forName="ringLabel" refType="w" fact="0.875"/>
+                  <dgm:constr type="t" for="ch" forName="ringLabel" refType="w" fact="0.03826"/>
+                  <dgm:constr type="h" for="ch" forName="ringLabel" refType="w" fact="0.16352"/>
+                  <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.125"/>
+                  <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.875"/>
+                  <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.20178"/>
+                  <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.6"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="fullPlacesReversed">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="ring" refType="w" fact="0.0913"/>
+                  <dgm:constr type="w" for="ch" forName="ring" refType="w" fact="0.9087"/>
+                  <dgm:constr type="h" for="ch" forName="ring" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="ringDot" refType="w" fact="0.79348"/>
+                  <dgm:constr type="w" for="ch" forName="ringDot" refType="w" fact="0.16352"/>
+                  <dgm:constr type="t" for="ch" forName="ringDot" refType="w" fact="0.03826"/>
+                  <dgm:constr type="h" for="ch" forName="ringDot" refType="w" fact="0.16352"/>
+                  <dgm:constr type="l" for="ch" forName="ringLabel" refType="w" fact="0"/>
+                  <dgm:constr type="w" for="ch" forName="ringLabel" refType="w" fact="0.875"/>
+                  <dgm:constr type="t" for="ch" forName="ringLabel" refType="w" fact="0.03826"/>
+                  <dgm:constr type="h" for="ch" forName="ringLabel" refType="w" fact="0.16352"/>
+                  <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0"/>
+                  <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.875"/>
+                  <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.20178"/>
+                  <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.6"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+            <dgm:ruleLst/>
+            <dgm:layoutNode name="ring" styleLbl="vennNode1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="ringDot" styleLbl="vennNode1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="ringLabel" styleLbl="revTx">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:choose name="ringLabelText">
+                <dgm:if name="ringLabelTextNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="ringLabelTextReversed">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="r"/>
+                    <dgm:param type="shpTxLTRAlignCh" val="r"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="notes">
+              <dgm:alg type="lin">
+                <dgm:param type="linDir" val="fromT"/>
+                <dgm:param type="vertAlign" val="t"/>
+              </dgm:alg>
+              <dgm:shape><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst>
+                <dgm:constr type="w" for="ch" forName="note" refType="w"/>
+                <dgm:constr type="w" for="ch" forName="deepNote" refType="w"/>
+                <dgm:constr type="w" for="ch" forName="bead" refType="w"/>
+                <dgm:constr type="w" for="ch" forName="deepBead" refType="w"/>
+              </dgm:constrLst>
+              <dgm:ruleLst/>
+              <dgm:forEach name="eachNote" axis="ch" ptType="node">
+                <dgm:choose name="noteBead">
+                  <dgm:if name="noteIsFirst" axis="self" ptType="node" func="pos" op="equ" val="1"/>
+                  <dgm:else name="noteFollows">
+                    <dgm:layoutNode name="bead">
+                      <dgm:alg type="composite"/>
+                      <dgm:shape><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:choose name="beadSide">
+                        <dgm:if name="beadSideNormal" func="var" arg="dir" op="equ" val="norm">
+                          <dgm:constrLst>
+                            <dgm:constr type="l" for="ch" forName="beadBox"/>
+                            <dgm:constr type="w" for="ch" forName="beadBox" refType="w"/>
+                            <dgm:constr type="h" for="ch" forName="beadBox" refType="h"/>
+                            <dgm:constr type="l" for="ch" forName="beadDot" refType="w" fact="0"/>
+                            <dgm:constr type="w" for="ch" forName="beadDot" refType="h"/>
+                            <dgm:constr type="h" for="ch" forName="beadDot" refType="h"/>
+                          </dgm:constrLst>
+                        </dgm:if>
+                        <dgm:else name="beadSideReversed">
+                          <dgm:constrLst>
+                            <dgm:constr type="l" for="ch" forName="beadBox"/>
+                            <dgm:constr type="w" for="ch" forName="beadBox" refType="w"/>
+                            <dgm:constr type="h" for="ch" forName="beadBox" refType="h"/>
+                            <dgm:constr type="r" for="ch" forName="beadDot" refType="w"/>
+                            <dgm:constr type="w" for="ch" forName="beadDot" refType="h"/>
+                            <dgm:constr type="h" for="ch" forName="beadDot" refType="h"/>
+                          </dgm:constrLst>
+                        </dgm:else>
+                      </dgm:choose>
+                      <dgm:ruleLst/>
+                      <dgm:layoutNode name="beadBox">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                      <dgm:layoutNode name="beadDot" styleLbl="vennNode1">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:layoutNode>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:layoutNode name="note" styleLbl="revTx">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:choose name="noteText">
+                    <dgm:if name="noteTextNormal" func="var" arg="dir" op="equ" val="norm">
+                      <dgm:alg type="tx">
+                        <dgm:param type="parTxLTRAlign" val="l"/>
+                      </dgm:alg>
+                    </dgm:if>
+                    <dgm:else name="noteTextReversed">
+                      <dgm:alg type="tx">
+                        <dgm:param type="parTxLTRAlign" val="r"/>
+                        <dgm:param type="shpTxLTRAlignCh" val="r"/>
+                      </dgm:alg>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="self"/>
+                  <dgm:choose name="noteMargins">
+                    <dgm:if name="noteMarginsNormal" func="var" arg="dir" op="equ" val="norm">
+                      <dgm:constrLst>
+                        <dgm:constr type="h" refType="primFontSz" fact="0.465"/>
+                        <dgm:constr type="lMarg"/>
+                        <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+                        <dgm:constr type="rMarg"/>
+                        <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                      </dgm:constrLst>
+                    </dgm:if>
+                    <dgm:else name="noteMarginsReversed">
+                      <dgm:constrLst>
+                        <dgm:constr type="h" refType="primFontSz" fact="0.465"/>
+                        <dgm:constr type="lMarg"/>
+                        <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+                        <dgm:constr type="rMarg"/>
+                        <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                      </dgm:constrLst>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:ruleLst>
+                    <dgm:rule type="h" val="INF" fact="NaN" max="NaN"/>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+                <dgm:forEach name="eachDeepNote" axis="des" ptType="node">
+                  <dgm:layoutNode name="deepBead">
+                    <dgm:alg type="composite"/>
+                    <dgm:shape><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:choose name="deepBeadSide">
+                      <dgm:if name="deepBeadSideNormal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:constrLst>
+                          <dgm:constr type="l" for="ch" forName="deepBeadBox"/>
+                          <dgm:constr type="w" for="ch" forName="deepBeadBox" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="deepBeadBox" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="deepBeadDot" refType="w" fact="0.1323"/>
+                          <dgm:constr type="w" for="ch" forName="deepBeadDot" refType="h"/>
+                          <dgm:constr type="h" for="ch" forName="deepBeadDot" refType="h"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="deepBeadSideReversed">
+                        <dgm:constrLst>
+                          <dgm:constr type="l" for="ch" forName="deepBeadBox"/>
+                          <dgm:constr type="w" for="ch" forName="deepBeadBox" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="deepBeadBox" refType="h"/>
+                          <dgm:constr type="r" for="ch" forName="deepBeadDot" refType="w" fact="0.8677"/>
+                          <dgm:constr type="w" for="ch" forName="deepBeadDot" refType="h"/>
+                          <dgm:constr type="h" for="ch" forName="deepBeadDot" refType="h"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:ruleLst/>
+                    <dgm:layoutNode name="deepBeadBox">
+                      <dgm:alg type="sp"/>
+                      <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst/>
+                      <dgm:ruleLst/>
+                    </dgm:layoutNode>
+                    <dgm:layoutNode name="deepBeadDot" styleLbl="vennNode1">
+                      <dgm:alg type="sp"/>
+                      <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst/>
+                      <dgm:ruleLst/>
+                    </dgm:layoutNode>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="deepNote" styleLbl="revTx">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:choose name="deepNoteText">
+                      <dgm:if name="deepNoteTextNormal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="tx">
+                          <dgm:param type="parTxLTRAlign" val="l"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="deepNoteTextReversed">
+                        <dgm:alg type="tx">
+                          <dgm:param type="parTxLTRAlign" val="r"/>
+                          <dgm:param type="shpTxLTRAlignCh" val="r"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:choose name="deepNoteMargins">
+                      <dgm:if name="deepNoteMarginsNormal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="primFontSz" fact="0.465"/>
+                          <dgm:constr type="lMarg" refType="w" fact="0.3750237"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+                          <dgm:constr type="rMarg"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="deepNoteMarginsReversed">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="primFontSz" fact="0.465"/>
+                          <dgm:constr type="lMarg"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+                          <dgm:constr type="rMarg" refType="w" fact="0.3750237"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:ruleLst>
+                      <dgm:rule type="h" val="INF" fact="NaN" max="NaN"/>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+              </dgm:forEach>
+            </dgm:layoutNode>
+          </dgm:layoutNode>
+          <dgm:choose name="nextKind">
+            <dgm:if name="nextHasNotes" axis="followSib ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="1">
+              <dgm:forEach name="eachOverlap" axis="followSib" ptType="sibTrans" cnt="1">
+                <dgm:layoutNode name="overlap">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:forEach>
+            </dgm:if>
+            <dgm:else name="nextHasNone"/>
+          </dgm:choose>
+        </dgm:if>
+        <dgm:else name="circleHasNone">
+          <dgm:layoutNode name="plain">
+            <dgm:alg type="composite"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:choose name="plainPlaces">
+              <dgm:if name="plainPlacesNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="plainBox"/>
+                  <dgm:constr type="w" for="ch" forName="plainBox" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="plainBox" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="dot" refType="w" fact="0.043"/>
+                  <dgm:constr type="w" for="ch" forName="dot" refType="w" fact="0.164"/>
+                  <dgm:constr type="h" for="ch" forName="dot" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="label" refType="w" fact="0.125"/>
+                  <dgm:constr type="w" for="ch" forName="label" refType="w" fact="0.875"/>
+                  <dgm:constr type="h" for="ch" forName="label" refType="h"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="plainPlacesReversed">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="plainBox"/>
+                  <dgm:constr type="w" for="ch" forName="plainBox" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="plainBox" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="dot" refType="w" fact="0.793"/>
+                  <dgm:constr type="w" for="ch" forName="dot" refType="w" fact="0.164"/>
+                  <dgm:constr type="h" for="ch" forName="dot" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="label" refType="w" fact="0"/>
+                  <dgm:constr type="w" for="ch" forName="label" refType="w" fact="0.875"/>
+                  <dgm:constr type="h" for="ch" forName="label" refType="h"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+            <dgm:ruleLst/>
+            <dgm:layoutNode name="plainBox">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="dot" styleLbl="vennNode1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="label" styleLbl="revTx">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:choose name="labelText">
+                <dgm:if name="labelTextNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="labelTextReversed">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="r"/>
+                    <dgm:param type="shpTxLTRAlignCh" val="r"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:layoutNode>
+        </dgm:else>
+      </dgm:choose>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

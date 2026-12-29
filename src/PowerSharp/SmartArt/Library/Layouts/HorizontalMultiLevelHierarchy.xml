@@ -1,0 +1,498 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout HorizontalMultiLevelHierarchy. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/hierarchy/HorizontalMultiLevelHierarchy.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2008/layout/HorizontalMultiLevelHierarchy">
+  <dgm:title val="Horizontal Multi-Level Hierarchy"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="hierarchy" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="trunk">
+    <dgm:varLst>
+      <dgm:chPref val="1"/>
+      <dgm:dir/>
+      <dgm:animOne val="branch"/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="trunkFlow">
+      <dgm:if name="trunkFlowNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="hierChild">
+          <dgm:param type="linDir" val="fromT"/>
+          <dgm:param type="chAlign" val="l"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="trunkFlowOther">
+        <dgm:alg type="hierChild">
+          <dgm:param type="linDir" val="fromT"/>
+          <dgm:param type="chAlign" val="r"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="h" for="des" forName="spine" refType="h"/>
+      <dgm:constr type="w" for="des" forName="spine" refType="h" refFor="des" refForName="spine" fact="0.19"/>
+      <dgm:constr type="h" for="des" forName="plate2" refType="h" refFor="des" refForName="spine" fact="0.19"/>
+      <dgm:constr type="w" for="des" forName="plate2" refType="h" refFor="des" refForName="spine" fact="0.6232"/>
+      <dgm:constr type="h" for="des" forName="plate3" refType="h" refFor="des" refForName="spine" fact="0.19"/>
+      <dgm:constr type="w" for="des" forName="plate3" refType="h" refFor="des" refForName="spine" fact="0.6232"/>
+      <dgm:constr type="h" for="des" forName="plate4" refType="h" refFor="des" refForName="spine" fact="0.19"/>
+      <dgm:constr type="w" for="des" forName="plate4" refType="h" refFor="des" refForName="spine" fact="0.6232"/>
+      <dgm:constr type="sibSp" for="des" forName="twigs0" refType="h" refFor="des" refForName="spine" fact="0.0475"/>
+      <dgm:constr type="sp" for="des" forName="branch0" refType="h" refFor="des" refForName="spine" fact="0.12464"/>
+      <dgm:constr type="sibSp" for="des" forName="twigs2" refType="h" refFor="des" refForName="spine" fact="0.0475"/>
+      <dgm:constr type="sp" for="des" forName="branch2" refType="h" refFor="des" refForName="spine" fact="0.12464"/>
+      <dgm:constr type="sibSp" for="des" forName="twigs3" refType="h" refFor="des" refForName="spine" fact="0.0475"/>
+      <dgm:constr type="sp" for="des" forName="branch3" refType="h" refFor="des" refForName="spine" fact="0.12464"/>
+      <dgm:constr type="sibSp" for="des" forName="twigs4" refType="h" refFor="des" refForName="spine" fact="0.0475"/>
+      <dgm:constr type="sp" for="des" forName="branch4" refType="h" refFor="des" refForName="spine" fact="0.12464"/>
+      <dgm:constr type="sibSp" refType="h" refFor="des" refForName="spine" fact="0.0475"/>
+      <dgm:constr type="primFontSz" for="des" forName="spine" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="plate2" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="plate3" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="plate4" op="equ" val="65"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachSpine" axis="ch" ptType="node">
+      <dgm:layoutNode name="branch0">
+        <dgm:choose name="branchSide0">
+          <dgm:if name="branchSide0Normal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="hierRoot">
+              <dgm:param type="hierAlign" val="lCtrCh"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="branchSide0Other">
+            <dgm:alg type="hierRoot">
+              <dgm:param type="hierAlign" val="rCtrCh"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:shape>
+          <dgm:adjLst/>
+        </dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="spine" styleLbl="node0">
+          <dgm:alg type="tx">
+            <dgm:param type="autoTxRot" val="grav"/>
+          </dgm:alg>
+          <dgm:choose name="spineTurn">
+            <dgm:if name="spineTurnNormal" func="var" arg="dir" op="equ" val="norm">
+              <dgm:shape type="rect" rot="270">
+                <dgm:adjLst/>
+              </dgm:shape>
+            </dgm:if>
+            <dgm:else name="spineTurnOther">
+              <dgm:shape type="rect" rot="90">
+                <dgm:adjLst/>
+              </dgm:shape>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:presOf axis="self"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="twigs0">
+          <dgm:choose name="twigsFlow0">
+            <dgm:if name="twigsFlow0Normal" func="var" arg="dir" op="equ" val="norm">
+              <dgm:alg type="hierChild">
+                <dgm:param type="linDir" val="fromT"/>
+                <dgm:param type="chAlign" val="l"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:else name="twigsFlow0Other">
+              <dgm:alg type="hierChild">
+                <dgm:param type="linDir" val="fromT"/>
+                <dgm:param type="chAlign" val="r"/>
+              </dgm:alg>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:shape>
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+          <dgm:forEach name="eachTwig" axis="ch" ptType="node">
+            <dgm:forEach name="eachTwigLine" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+              <dgm:choose name="boughLevel">
+                <dgm:if name="boughLevel2" axis="self" func="depth" op="equ" val="2">
+                  <dgm:layoutNode name="bough2" styleLbl="parChTrans1D2">
+                    <dgm:choose name="bough2Side">
+                      <dgm:if name="bough2SideNormal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="connRout" val="bend"/>
+                          <dgm:param type="begPts" val="midR"/>
+                          <dgm:param type="endPts" val="midL"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="bough2SideOther">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="connRout" val="bend"/>
+                          <dgm:param type="begPts" val="midL"/>
+                          <dgm:param type="endPts" val="midR"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="conn" zOrderOff="-9999">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="connDist"/>
+                      <dgm:constr type="h" val="5"/>
+                      <dgm:constr type="begPad"/>
+                      <dgm:constr type="endPad"/>
+                      <dgm:constr type="w" for="ch" forName="boughText2" refType="connDist" fact="0.05"/>
+                      <dgm:constr type="h" for="ch" forName="boughText2" refType="connDist" fact="0.05"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                    <dgm:layoutNode name="boughText2">
+                      <dgm:alg type="tx">
+                        <dgm:param type="autoTxRot" val="grav"/>
+                      </dgm:alg>
+                      <dgm:shape type="conn" hideGeom="1">
+                        <dgm:adjLst/>
+                      </dgm:shape>
+                      <dgm:presOf axis="self"/>
+                      <dgm:constrLst>
+                        <dgm:constr type="lMarg" val="1"/>
+                        <dgm:constr type="rMarg" val="1"/>
+                        <dgm:constr type="tMarg"/>
+                        <dgm:constr type="bMarg"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst>
+                        <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                      </dgm:ruleLst>
+                    </dgm:layoutNode>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="boughLevel3" axis="self" func="depth" op="equ" val="3">
+                  <dgm:layoutNode name="bough3" styleLbl="parChTrans1D3">
+                    <dgm:choose name="bough3Side">
+                      <dgm:if name="bough3SideNormal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="connRout" val="bend"/>
+                          <dgm:param type="begPts" val="midR"/>
+                          <dgm:param type="endPts" val="midL"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="bough3SideOther">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="connRout" val="bend"/>
+                          <dgm:param type="begPts" val="midL"/>
+                          <dgm:param type="endPts" val="midR"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="conn" zOrderOff="-9999">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="connDist"/>
+                      <dgm:constr type="h" val="5"/>
+                      <dgm:constr type="begPad"/>
+                      <dgm:constr type="endPad"/>
+                      <dgm:constr type="w" for="ch" forName="boughText3" refType="connDist" fact="0.05"/>
+                      <dgm:constr type="h" for="ch" forName="boughText3" refType="connDist" fact="0.05"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                    <dgm:layoutNode name="boughText3">
+                      <dgm:alg type="tx">
+                        <dgm:param type="autoTxRot" val="grav"/>
+                      </dgm:alg>
+                      <dgm:shape type="conn" hideGeom="1">
+                        <dgm:adjLst/>
+                      </dgm:shape>
+                      <dgm:presOf axis="self"/>
+                      <dgm:constrLst>
+                        <dgm:constr type="lMarg" val="1"/>
+                        <dgm:constr type="rMarg" val="1"/>
+                        <dgm:constr type="tMarg"/>
+                        <dgm:constr type="bMarg"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst>
+                        <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                      </dgm:ruleLst>
+                    </dgm:layoutNode>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:else name="boughLevelOther">
+                  <dgm:layoutNode name="bough4" styleLbl="parChTrans1D4">
+                    <dgm:choose name="bough4Side">
+                      <dgm:if name="bough4SideNormal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="connRout" val="bend"/>
+                          <dgm:param type="begPts" val="midR"/>
+                          <dgm:param type="endPts" val="midL"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="bough4SideOther">
+                        <dgm:alg type="conn">
+                          <dgm:param type="dim" val="1D"/>
+                          <dgm:param type="begSty" val="noArr"/>
+                          <dgm:param type="endSty" val="noArr"/>
+                          <dgm:param type="connRout" val="bend"/>
+                          <dgm:param type="begPts" val="midL"/>
+                          <dgm:param type="endPts" val="midR"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape type="conn" zOrderOff="-9999">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="connDist"/>
+                      <dgm:constr type="h" val="5"/>
+                      <dgm:constr type="begPad"/>
+                      <dgm:constr type="endPad"/>
+                      <dgm:constr type="w" for="ch" forName="boughText4" refType="connDist" fact="0.05"/>
+                      <dgm:constr type="h" for="ch" forName="boughText4" refType="connDist" fact="0.05"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                    <dgm:layoutNode name="boughText4">
+                      <dgm:alg type="tx">
+                        <dgm:param type="autoTxRot" val="grav"/>
+                      </dgm:alg>
+                      <dgm:shape type="conn" hideGeom="1">
+                        <dgm:adjLst/>
+                      </dgm:shape>
+                      <dgm:presOf axis="self"/>
+                      <dgm:constrLst>
+                        <dgm:constr type="lMarg" val="1"/>
+                        <dgm:constr type="rMarg" val="1"/>
+                        <dgm:constr type="tMarg"/>
+                        <dgm:constr type="bMarg"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst>
+                        <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                      </dgm:ruleLst>
+                    </dgm:layoutNode>
+                  </dgm:layoutNode>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:forEach>
+            <dgm:choose name="eachTwigLevel">
+              <dgm:if name="eachTwigLevel2" axis="self" func="depth" op="equ" val="2">
+                <dgm:layoutNode name="branch2">
+                  <dgm:choose name="branchSide2">
+                    <dgm:if name="branchSide2Normal" func="var" arg="dir" op="equ" val="norm">
+                      <dgm:alg type="hierRoot">
+                        <dgm:param type="hierAlign" val="lCtrCh"/>
+                      </dgm:alg>
+                    </dgm:if>
+                    <dgm:else name="branchSide2Other">
+                      <dgm:alg type="hierRoot">
+                        <dgm:param type="hierAlign" val="rCtrCh"/>
+                      </dgm:alg>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:shape>
+                    <dgm:adjLst/>
+                  </dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                  <dgm:layoutNode name="plate2" styleLbl="node2">
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="rect">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="twigs2">
+                    <dgm:choose name="twigsFlow2">
+                      <dgm:if name="twigsFlow2Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="hierChild">
+                          <dgm:param type="linDir" val="fromT"/>
+                          <dgm:param type="chAlign" val="l"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="twigsFlow2Other">
+                        <dgm:alg type="hierChild">
+                          <dgm:param type="linDir" val="fromT"/>
+                          <dgm:param type="chAlign" val="r"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape>
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                    <dgm:forEach name="eachTwigOfLevel2" ref="eachTwig"/>
+                  </dgm:layoutNode>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:if name="eachTwigLevel3" axis="self" func="depth" op="equ" val="3">
+                <dgm:layoutNode name="branch3">
+                  <dgm:choose name="branchSide3">
+                    <dgm:if name="branchSide3Normal" func="var" arg="dir" op="equ" val="norm">
+                      <dgm:alg type="hierRoot">
+                        <dgm:param type="hierAlign" val="lCtrCh"/>
+                      </dgm:alg>
+                    </dgm:if>
+                    <dgm:else name="branchSide3Other">
+                      <dgm:alg type="hierRoot">
+                        <dgm:param type="hierAlign" val="rCtrCh"/>
+                      </dgm:alg>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:shape>
+                    <dgm:adjLst/>
+                  </dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                  <dgm:layoutNode name="plate3" styleLbl="node3">
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="rect">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="twigs3">
+                    <dgm:choose name="twigsFlow3">
+                      <dgm:if name="twigsFlow3Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="hierChild">
+                          <dgm:param type="linDir" val="fromT"/>
+                          <dgm:param type="chAlign" val="l"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="twigsFlow3Other">
+                        <dgm:alg type="hierChild">
+                          <dgm:param type="linDir" val="fromT"/>
+                          <dgm:param type="chAlign" val="r"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape>
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                    <dgm:forEach name="eachTwigOfLevel3" ref="eachTwig"/>
+                  </dgm:layoutNode>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="eachTwigLevelOther">
+                <dgm:layoutNode name="branch4">
+                  <dgm:choose name="branchSide4">
+                    <dgm:if name="branchSide4Normal" func="var" arg="dir" op="equ" val="norm">
+                      <dgm:alg type="hierRoot">
+                        <dgm:param type="hierAlign" val="lCtrCh"/>
+                      </dgm:alg>
+                    </dgm:if>
+                    <dgm:else name="branchSide4Other">
+                      <dgm:alg type="hierRoot">
+                        <dgm:param type="hierAlign" val="rCtrCh"/>
+                      </dgm:alg>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:shape>
+                    <dgm:adjLst/>
+                  </dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                  <dgm:layoutNode name="plate4" styleLbl="node4">
+                    <dgm:alg type="tx"/>
+                    <dgm:shape type="rect">
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="twigs4">
+                    <dgm:choose name="twigsFlow4">
+                      <dgm:if name="twigsFlow4Normal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:alg type="hierChild">
+                          <dgm:param type="linDir" val="fromT"/>
+                          <dgm:param type="chAlign" val="l"/>
+                        </dgm:alg>
+                      </dgm:if>
+                      <dgm:else name="twigsFlow4Other">
+                        <dgm:alg type="hierChild">
+                          <dgm:param type="linDir" val="fromT"/>
+                          <dgm:param type="chAlign" val="r"/>
+                        </dgm:alg>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:shape>
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                    <dgm:forEach name="eachTwigOfLevel4" ref="eachTwig"/>
+                  </dgm:layoutNode>
+                </dgm:layoutNode>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:forEach>
+        </dgm:layoutNode>
+      </dgm:layoutNode>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

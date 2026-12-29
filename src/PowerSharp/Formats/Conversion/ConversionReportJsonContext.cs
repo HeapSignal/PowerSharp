@@ -2,6 +2,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Formats.Conversion;
 
@@ -33,10 +34,10 @@ namespace PowerSharp.Formats.Conversion;
 internal sealed partial class ConversionReportJsonContext : JsonSerializerContext
 {
     /// <summary>Writes a <see cref="DocumentFormat"/> as its camelCase name.</summary>
-    internal sealed class FormatConverter : JsonStringEnumConverter<DocumentFormat>
+    internal sealed class FormatConverter : EnumNameConverter<DocumentFormat>
     {
         public FormatConverter()
-            : base(JsonNamingPolicy.CamelCase, allowIntegerValues: false)
+            : base(JsonNamingPolicy.CamelCase)
         {
         }
     }

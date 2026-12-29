@@ -4,13 +4,13 @@ using System;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.Json.Schema;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Charts;
 using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Export.Requests;
 using PowerSharp.Rendering.Raster.Contracts;
 using PowerSharp.Rendering.Tests.Charts;
+using PowerSharp.Rendering.Tests.Raster.Contracts;
 using PowerSharp.Rendering.Vision;
 using PowerSharp.Testing;
 
@@ -133,7 +133,7 @@ public sealed class VisionChartOptionsTests
     [TestMethod]
     public void Schemas_ListTheThreeMembers()
     {
-        foreach (JsonNode schema in new[] { RasterJsonContext.Default.VisionOptionsContract.GetJsonSchemaAsNode(), ExportJsonContext.Default.ExportRequest.GetJsonSchemaAsNode() })
+        foreach (JsonNode schema in new[] { ContractSchemas.Export(RasterJsonContext.Default.VisionOptionsContract), ContractSchemas.Export(ExportJsonContext.Default.ExportRequest) })
         {
             JsonObject members = schema["properties"]!["charts"]!["properties"]!.AsObject();
 

@@ -38,10 +38,12 @@ internal static class LinearAlgorithm
         {
             LayoutItem child = item.Children[i];
             (double width, double height) = pass.SizeOf(child, slot, scaleX, scaleY, cuts: !isUniform);
-            if (child.Children.Count > 0 && !SpaceAlgorithm.IsGap(child) && child.Algorithm != AlgorithmType.Text && !pass.Solver.IsSet(child, isRow ? ConstraintType.Height : ConstraintType.Width))
+            bool isContainer = child.Children.Count > 0 && !SpaceAlgorithm.IsGap(child) && child.Algorithm != AlgorithmType.Text;
+            if (isContainer)
             {
-                // A container without a thickness of its own has all the room across the flow.
-                (width, height) = isRow ? (width, slot.Height) : (slot.Width, height);
+                // A container without a size of its own has all the room.
+                width = pass.Solver.IsSet(child, ConstraintType.Width) ? width : slot.Width;
+                height = pass.Solver.IsSet(child, ConstraintType.Height) ? height : slot.Height;
             }
 
             LayoutBlock block;
@@ -50,6 +52,7 @@ internal static class LinearAlgorithm
             {
                 // The text can have all of its place, and needs less of it when it got smaller.
                 width = Math.Min(pass.SizeOf(child, slot, 1, 1).Width, place);
+                (child.ScaleX, child.ScaleY) = (item.ScaleX * scaleX, item.ScaleY * scaleY);
                 block = pass.Arrange(child, new LayoutSlot(width, height, place, slot.Height, probe));
             }
             else if (scale < 1 && grown[i] > 0)
@@ -68,6 +71,8 @@ internal static class LinearAlgorithm
                 bool grew = isRow
                     ? block.GrewWider || pass.Solver.Store.TryGetShared(child, ConstraintType.Width, out _)
                     : block.GrewHigher || pass.Solver.Store.TryGetShared(child, ConstraintType.Height, out _);
+                // A container without a length of its own is as long as what is in it, and shrinks from there.
+                grew |= isContainer && !isUniform && !pass.Solver.IsSet(child, isRow ? ConstraintType.Width : ConstraintType.Height);
                 grown[i] = !grew ? 0 : isRow ? block.Width : block.Height;
             }
 

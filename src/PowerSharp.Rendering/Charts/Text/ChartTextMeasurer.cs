@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
@@ -83,6 +84,10 @@ internal sealed class ChartTextMeasurer
 {
     // A chart with more labels mostly repeats their texts, or shows few of them.
     private const int MaxReserved = 256;
+
+    // The control characters below the space, and the ends of lines and paragraphs of Unicode.
+    private static readonly SearchValues<char> s_breaks = SearchValues.Create(
+        "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\u0008\u0009\u000A\u000B\u000C\u000D\u000E\u000F\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001A\u001B\u001C\u001D\u001E\u001F\u0085\u2028\u2029");
 
     private readonly ModelNode _owner;
     private readonly TextLayoutInputBuilder _inputs;
@@ -261,7 +266,7 @@ internal sealed class ChartTextMeasurer
     // A control character can end a paragraph or a line.
     private static bool IsLine(ChartTextInput text)
     {
-        return !text.IsRich && text.Text.Length > 0 && !text.Text.AsSpan().ContainsAnyInRange('\0', '\u001F') && !text.Text.AsSpan().ContainsAny('\u0085', '\u2028', '\u2029');
+        return !text.IsRich && text.Text.Length > 0 && !text.Text.AsSpan().ContainsAny(s_breaks);
     }
 
     /// <summary>Makes the body of a text, on a shape of its own.</summary>
@@ -347,8 +352,9 @@ internal sealed class ChartTextMeasurer
 
         var min = new Vector2(float.PositiveInfinity);
         var max = new Vector2(float.NegativeInfinity);
-        foreach (LayoutLine line in layout.Lines)
+        for (int i = 0; i < layout.Lines.Count; i++)
         {
+            LayoutLine line = layout.Lines[i];
             var a = Vector2.Transform(new Vector2(line.Bounds.Left, line.Bounds.Top), layout.FrameTransform);
             var b = Vector2.Transform(new Vector2(line.Bounds.Right, line.Bounds.Bottom), layout.FrameTransform);
             min = Vector2.Min(min, Vector2.Min(a, b));

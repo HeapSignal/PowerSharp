@@ -145,7 +145,7 @@ public sealed class PdfVisualTests
 
     private ViewerReport Report(string what, PdfViewer viewer)
     {
-        string root = TestContext.TestRunResultsDirectory ?? Path.GetTempPath();
+        string root = TestOutput.Folder(TestContext);
         return new ViewerReport($"{what}: PDF in {viewer} against the managed rasterizer", Path.Combine(root, "visual-pdf", $"{TestContext.TestName}-{viewer}"));
     }
 }

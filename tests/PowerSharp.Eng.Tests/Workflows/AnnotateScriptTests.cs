@@ -67,6 +67,25 @@ public sealed class AnnotateScriptTests
     }
 
     [TestMethod]
+    public void AStepOfTheBuildThatFailsWithoutErrorLines_ShowsTheEndOfTheOutput()
+    {
+        (_, string output, _) = Run("seq 1 40; echo \"Build.cs test: step 'build' failed (exit code 1)\"; exit 1");
+
+        Assert.EndsWith("::error title=Exit code 1::" + string.Join("%0A", Enumerable.Range(17, 24)) + "%0ABuild.cs test: step 'build' failed (exit code 1)\n", output);
+    }
+
+    [TestMethod]
+    [DataRow("MSBUILD : error : The child node ended.")]
+    [DataRow("Out of memory.")]
+    [DataRow("System.OutOfMemoryException: Exception of type 'System.OutOfMemoryException' was thrown.")]
+    public void AnErrorWithoutACode_IsShown(string line)
+    {
+        (_, string output, _) = Run("echo \"" + line + "\"; seq 1 40; echo \"Build.cs test: step 'build' failed (exit code 1)\"; exit 1");
+
+        Assert.EndsWith("::error title=Exit code 1::" + line + "%0ABuild.cs test: step 'build' failed (exit code 1)\n", output);
+    }
+
+    [TestMethod]
     public void AReportOfASanitizer_IsShownWithItsProgramAndPlaces_WithoutTheStandardLibrary()
     {
         const string Script = """

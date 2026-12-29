@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "metafile-emfplus",
+  "kind": "UnexpectedException",
+  "signature": "9611dd69ea5b2523",
+  "exception": "System.ArgumentException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 1,
+  "firstSeen": "2026-12-29T13:00:01.4042480Z",
+  "lastSeen": "2026-12-29T13:00:01.4042480Z",
+  "message": "Unexpected System.ArgumentException: DashArray[0] is 0; it must be a finite value greater than 0 (FR-DLS-013). (Parameter \u0027dashArray\u0027)"
+}

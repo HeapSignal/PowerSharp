@@ -26,15 +26,19 @@ BeginElement "slide:256/shape:5"
         paint2 = Solid rgba(0.004 0 0 1)
         FillPath path4 paint2 NonZero
       PopTransform
+      PushClip path3 NonZero antialias
+        PushTransform [1 0 0 1 100 50]
+          path5 = M 210 230 L 161.926 230 M 210 230 L 258.074 230 M 161.926 227.75 L 161.926 232.25 M 258.074 227.75 L 258.074 232.25 M 250 150 L 201.926 150 M 250 150 L 298.074 150 M 201.926 147.75 L 201.926 152.25 M 298.074 147.75 L 298.074 152.25 M 370 70 L 321.926 70 M 370 70 L 418.074 70 M 321.926 67.75 L 321.926 72.25 M 418.074 67.75 L 418.074 72.25
+          stroke1 = width 1 join Round miterLimit 8
+          paint3 = Solid rgba(0.0354 0 0 1)
+          StrokePath path5 stroke1 paint3
+        PopTransform
+      PopClip
     PopClip
     PushClip path3 NonZero antialias
     PopClip
     PushClip path3 NonZero antialias
       PushTransform [1 0 0 1 100 50]
-        path5 = M 210 230 L 161.926 230 M 210 230 L 258.074 230 M 161.926 227.75 L 161.926 232.25 M 258.074 227.75 L 258.074 232.25 M 250 150 L 201.926 150 M 250 150 L 298.074 150 M 201.926 147.75 L 201.926 152.25 M 298.074 147.75 L 298.074 152.25 M 370 70 L 321.926 70 M 370 70 L 418.074 70 M 321.926 67.75 L 321.926 72.25 M 418.074 67.75 L 418.074 72.25
-        stroke1 = width 1 join Round miterLimit 8
-        paint3 = Solid rgba(0.0354 0 0 1)
-        StrokePath path5 stroke1 paint3
       PopTransform
     PopClip
     PushTransform [1 0 0 1 100 50]

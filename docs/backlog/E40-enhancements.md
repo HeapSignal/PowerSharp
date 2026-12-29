@@ -614,7 +614,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.09.05 — Binding fixture suite
 
-- Status: in-progress (the fixtures are there; the decks have to be opened in PowerPoint, docs/testing/manual/powerpoint-acceptance.md step 4)
+- Status: done
 - Estimate: M
 - Depends on: T40.09.04
 - Spec: TR-ENH-003
@@ -1564,7 +1564,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.23.02 — PDF embedding
 
-- Status: review (code and tests are there; veraPDF has to validate PDF/A with a manifest)
+- Status: done
 - Estimate: M
 - Depends on: T40.23.01, S27.14
 - Spec: FR-ENH-161

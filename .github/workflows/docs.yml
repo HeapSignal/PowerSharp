@@ -1,5 +1,5 @@
-# The `docs` workflow (story S35.16): the documentation checks of powersharp-doc-checks (tools/DocChecks). The documentation
-# site itself (T35.16.04) is not built here yet.
+# The `docs` workflow (story S35.16): the documentation checks of powersharp-doc-checks (tools/DocChecks), and the documentation
+# site of powersharp-docs-site (tools/DocsSite), in _docs.yml.
 #
 # Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): read-only repository access, every third-party
 # action pinned to a full commit SHA with the release in a comment, no secrets, no privileged pull request trigger.
@@ -67,3 +67,14 @@ jobs:
           path: artifacts/docs/
           if-no-files-found: warn
           retention-days: 14
+
+  # T35.16.04, NFR-NFR-263: a link, picture or place of the documentation site that leads nowhere fails it. The site is an artifact of the run.
+  site:
+    uses: ./.github/workflows/_docs.yml
+    permissions:
+      # The jobs that publish do not run here; a called workflow still has to be given what they name.
+      contents: write
+      # See above.
+      pages: write
+      # See above.
+      id-token: write

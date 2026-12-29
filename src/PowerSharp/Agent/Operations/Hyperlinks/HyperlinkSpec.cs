@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Hyperlinks;
 
@@ -66,7 +67,7 @@ public enum HyperlinkKind
     None,
 }
 
-internal sealed class HyperlinkKindConverter() : JsonStringEnumConverter<HyperlinkKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class HyperlinkKindConverter() : EnumNameConverter<HyperlinkKind>(JsonNamingPolicy.CamelCase);
 
 /// <summary>Which color a hyperlink text takes.</summary>
 [JsonConverter(typeof(HyperlinkColorConverter))]
@@ -79,7 +80,7 @@ public enum HyperlinkColor
     Text,
 }
 
-internal sealed class HyperlinkColorConverter() : JsonStringEnumConverter<HyperlinkColor>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class HyperlinkColorConverter() : EnumNameConverter<HyperlinkColor>(JsonNamingPolicy.CamelCase);
 
 /// <summary>Where a link leads (spec 07 section 12.3). <c>action</c> may be left out when only <c>url</c> or only <c>slide</c> is given.</summary>
 public sealed record HyperlinkSpec

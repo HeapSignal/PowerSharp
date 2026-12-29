@@ -13,6 +13,7 @@ mod scene;
 mod support;
 
 use core::ptr;
+use core::sync::atomic::AtomicI32;
 
 use powersharp_render::abi_types::{
     PS_ERR_CANCELLED, PS_ERR_UNSUPPORTED, PS_FORMAT_RGBA8_PREMUL, PS_ISLAND_INCLUDE_BACKDROP,
@@ -319,9 +320,9 @@ fn a_cancelled_page_and_sub_lists_beyond_the_limit_are_not_drawn() {
     let mut file = file(false);
     let (inner, leaf) = ([draw_list(1)], [fill_path(0, 0)]);
     file.streams(&[draw_list(0)], &[&inner, &leaf]);
-    let cancelled = 1;
+    let cancelled = AtomicI32::new(1);
     let callbacks = PsCallbacks {
-        cancel_flag: &cancelled,
+        cancel_flag: cancelled.as_ptr(),
         ..calls::callbacks()
     };
     let limited = |max_layer_depth| {

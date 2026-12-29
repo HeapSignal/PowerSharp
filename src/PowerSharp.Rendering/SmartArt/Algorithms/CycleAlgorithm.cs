@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.SmartArt.Constraints;
 using PowerSharp.SmartArt;
@@ -41,6 +42,7 @@ internal static class CycleAlgorithm
         start = double.IsFinite(start) ? start % 360 : 0;
         double span = Reversal.OfCycle(item);
 
+        int around = item.Children.Count(static child => child.Algorithm != AlgorithmType.Connector) - (hasCenter ? 1 : 0);
         LayoutBlock? center = null;
         var ring = new List<LayoutBlock>();
         foreach (LayoutItem child in item.Children)
@@ -51,6 +53,7 @@ internal static class CycleAlgorithm
             }
 
             (double width, double height) = pass.SizeOf(child, slot, scale, scale, cuts: false);
+            child.PathTurn = turns && (!hasCenter || center is not null) ? GetAngle(ring.Count, around, start, span) : 0;
             LayoutBlock block = pass.ArrangeChild(child, width, height, slot, probe);
             if (hasCenter && center is null)
             {
@@ -94,7 +97,9 @@ internal static class CycleAlgorithm
 
         double spacing = pass.Solver.IsSet(item, ConstraintType.SiblingSpacing) ? pass.Solver.Get(item, ConstraintType.SiblingSpacing) * scale : 0;
         double centerSpacing = center is not null && pass.Solver.IsSet(item, ConstraintType.Spacing) ? pass.Solver.Get(item, ConstraintType.Spacing) * scale : 0;
-        fits = fits && !HasOverlap(pass, placed) && (centerSpacing <= 0 || HasCenterSpacing(placed, centerSpacing)) && (spacing <= 0 || HasSpacing(placed, center is null ? 0 : 1, Math.Abs(span) >= 360, spacing));
+
+        // Shapes with a negative distance overlap by at most that much.
+        fits = fits && !HasOverlap(pass, placed, center is null ? 0 : 1, spacing < 0, centerSpacing < 0) && (centerSpacing == 0 || HasCenterSpacing(placed, centerSpacing)) && (spacing == 0 || HasSpacing(placed, center is null ? 0 : 1, Math.Abs(span) >= 360, spacing));
         var bounds = BlockBounds.Of(placed);
         double moveX = Alignment.Horizontal(item, slot.Width, bounds.Width) - bounds.Left;
         double moveY = Alignment.Vertical(item, slot.Height, bounds.Height) - bounds.Top;
@@ -104,7 +109,7 @@ internal static class CycleAlgorithm
         }
 
         pass.Solver.Ring = (item, radius * 2);
-        ConnectorAlgorithm.Add(pass, item, placed, isRing: true, (moveX, moveY), connector => SizeOfConnector(pass, connector, slot, scale));
+        ConnectorAlgorithm.Add(pass, item, placed, isRing: true, (moveX, moveY), connector => SizeOfConnector(pass, connector, slot, scale), scale);
         pass.Solver.Ring = null;
         return new LayoutBlock(item, bounds.Left + moveX, bounds.Top + moveY, bounds.Width, bounds.Height, placed) { Fits = fits };
     }
@@ -149,14 +154,21 @@ internal static class CycleAlgorithm
         }
     }
 
-    private static bool HasOverlap(LayoutPass pass, List<PlacedBlock> placed)
+    // Whether two shapes overlap that have no distance of their own that allows it.
+    private static bool HasOverlap(LayoutPass pass, List<PlacedBlock> placed, int first, bool ringMay, bool centerMay)
     {
         for (int i = 0; i < placed.Count; i++)
         {
+            if (i < first ? centerMay : ringMay)
+            {
+                continue;
+            }
+
             for (int j = i + 1; j < placed.Count && pass.Solver.Count(); j++)
             {
                 if (Math.Abs(placed[i].CenterX - placed[j].CenterX) < ((placed[i].Block.Width + placed[j].Block.Width) / 2) - LayoutPass.Tolerance
-                    && Math.Abs(placed[i].CenterY - placed[j].CenterY) < ((placed[i].Block.Height + placed[j].Block.Height) / 2) - LayoutPass.Tolerance)
+                    && Math.Abs(placed[i].CenterY - placed[j].CenterY) < ((placed[i].Block.Height + placed[j].Block.Height) / 2) - LayoutPass.Tolerance
+                    && !(IsEllipse(placed[i].Block) && IsEllipse(placed[j].Block) && IsApart(placed[i], placed[j], 0)))
                 {
                     return true;
                 }
@@ -202,12 +214,18 @@ internal static class CycleAlgorithm
         return distance > 0 && distance * (1 - Reach(one.Block, x, y) - Reach(other.Block, x, y)) >= spacing - LayoutPass.Tolerance;
     }
 
+    // The corners of the boxes of two ellipses may overlap.
+    private static bool IsEllipse(LayoutBlock block)
+    {
+        return block.Item.Instance.Shape?.Type == "ellipse";
+    }
+
     // The part of a line from the center of a shape that is in the shape.
     private static double Reach(LayoutBlock block, double x, double y)
     {
         double across = block.Width > 0 ? Math.Abs(x) * 2 / block.Width : double.PositiveInfinity;
         double down = block.Height > 0 ? Math.Abs(y) * 2 / block.Height : double.PositiveInfinity;
-        double size = block.Item.Instance.Shape?.Type == "ellipse" ? Math.Sqrt((across * across) + (down * down)) : Math.Max(across, down);
+        double size = IsEllipse(block) ? Math.Sqrt((across * across) + (down * down)) : Math.Max(across, down);
         return size > 0 ? 1 / size : 0;
     }
 

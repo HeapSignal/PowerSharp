@@ -43,7 +43,7 @@ internal sealed class XpsConsumerRenderers
     {
         using var folder = new TestTempDirectory();
         string input = Path.Combine(folder.Path, variant == XpsVariant.OpenXps ? "file.oxps" : "file.xps");
-        await File.WriteAllBytesAsync(input, package, ct);
+        await File.WriteAllBytesAsync(input, MuPdfXps.Recognizable(package), ct);
         string resolution = dpi.ToString(CultureInfo.InvariantCulture);
         _ = await _program.RunAsync(["draw", "-q", "-r", resolution, "-c", "rgb", "-o", Path.Combine(folder.Path, "page-%d.png"), input], ct);
         Assert.HasCount(pages, Directory.GetFiles(folder.Path, "*.png"), "MuPDF drew another number of pages.");

@@ -104,6 +104,26 @@ internal sealed class LayoutBlock
     /// <summary>Gets the geometry when the layout decides all of it, as for connectors, or <see langword="null"/>.</summary>
     internal ShapeGeometry? Geometry { get; init; }
 
+    /// <summary>Gets the block with other children in the same place.</summary>
+    internal LayoutBlock With(IReadOnlyList<PlacedBlock> children)
+    {
+        return new LayoutBlock(Item, X, Y, Width, Height, children)
+        {
+            Fits = Fits,
+            IsScaled = IsScaled,
+            Slack = Slack,
+            OverflowPt = OverflowPt,
+            PrimaryPt = PrimaryPt,
+            SecondaryPt = SecondaryPt,
+            Margins = Margins,
+            GrewHigher = GrewHigher,
+            GrewWider = GrewWider,
+            GreatestWidth = GreatestWidth,
+            Adjustments = Adjustments,
+            Geometry = Geometry,
+        };
+    }
+
     /// <summary>Enumerates the block and those in it.</summary>
     internal IEnumerable<LayoutBlock> SelfAndDescendants()
     {

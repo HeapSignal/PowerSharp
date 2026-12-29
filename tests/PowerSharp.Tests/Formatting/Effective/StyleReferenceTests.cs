@@ -40,7 +40,7 @@ public sealed class StyleReferenceTests
     [TestMethod]
     [DataRow(0)]
     [DataRow(1000)]
-    public void ZeroAndTheNoFillIndex_GiveNoStyle(int index)
+    public void ZeroAndTheNoFillIndex_DeclareNoFill(int index)
     {
         var deck = new FormatDeck();
         deck.Slide.Style = FormatDeck.Style(0, index, 0);
@@ -48,7 +48,7 @@ public sealed class StyleReferenceTests
         EffectiveValue<Fill> fill = deck.Slide.GetEffectiveFormat().Fill;
 
         Assert.AreEqual(Fill.None, fill.Value);
-        Assert.AreEqual(SourceLevel.BuiltInDefault, fill.Source);
+        Assert.AreEqual(SourceLevel.ShapeStyle, fill.Source);
         Assert.IsFalse(deck.Pages.Sink.Diagnostics.Any(static d => d.Code.ToString() == "PS1006"));
     }
 
@@ -90,6 +90,40 @@ public sealed class StyleReferenceTests
         var fill = (SolidFill)deck.Slide.GetEffectiveFormat().Fill.Value;
 
         Assert.AreEqual(FormatDeck.Blue.Darker(Ratio.FromPercent(25)), fill.Color);
+    }
+
+    // Measured with PowerPoint 16.118.1 for macOS (corpus/formatting/inheritance): "layout 1, nothing: body 14" and "layout 1, own style".
+    [TestMethod]
+    public void AStyle_WinsOverWhatTheNextPlaceholdersDeclare()
+    {
+        var deck = new FormatDeck();
+        deck.Master.Format.Fill = Fill.Solid(FormatDeck.Red);
+        deck.Master.Format.Line = new LineProperties(new Length(76_200), fill: Fill.Solid(FormatDeck.Red));
+        deck.Layout.Style = FormatDeck.Style(2, 2, 2);
+
+        EffectiveShapeFormat format = deck.Slide.GetEffectiveFormat();
+
+        Assert.AreEqual((SourceLevel.ShapeStyle, SourceLevel.ShapeStyle), (format.Fill.Source, format.Line.Width.Source));
+        Assert.AreEqual(new Length(25_400), format.Line.Width.Value);
+
+        deck.Layout.Format.Fill = Fill.Solid(FormatDeck.Green);
+        Assert.AreEqual(Fill.Solid(FormatDeck.Green), deck.Slide.GetEffectiveFormat().Fill.Value);
+    }
+
+    // "layout 4, nothing: body 13" has no line, and "layout 4, own line color: body 13" has the width and the dashes of the master's style.
+    [TestMethod]
+    public void IndexZero_TakesTheLineAwayAndLeavesItsOtherProperties()
+    {
+        var deck = new FormatDeck();
+        deck.Master.Style = FormatDeck.Style(2, 2, 2);
+        deck.Layout.Style = FormatDeck.Style(0, 0, 0);
+
+        EffectiveShapeFormat none = deck.Slide.GetEffectiveFormat();
+        Assert.AreEqual((Fill.None, false, (EffectProperties)EffectList.Empty), (none.Fill.Value, none.Line.IsVisible, none.Effects.Value));
+
+        deck.Slide.Format.Line = new LineProperties(fill: Fill.Solid(FormatDeck.Red));
+        EffectiveLine line = deck.Slide.GetEffectiveFormat().Line;
+        Assert.AreEqual((true, new Length(25_400), (LineDash)LineDash.Preset(PresetLineDash.Dash)), (line.IsVisible, line.Width.Value, line.Dash.Value));
     }
 
     [TestMethod]

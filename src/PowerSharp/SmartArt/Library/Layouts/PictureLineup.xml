@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout PictureLineup. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/picture/PictureLineup.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2008/layout/PictureLineup">
+  <dgm:title val="Picture Lineup"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="picture" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="row">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="rowDirection">
+      <dgm:if name="rowDirectionNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromL"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="rowDirectionReversed">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromR"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="column" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="column" refType="h"/>
+      <dgm:constr type="w" for="ch" forName="columnGap" refType="w" fact="0.0001"/>
+      <dgm:constr type="primFontSz" for="des" forName="caption" op="equ" val="65"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachColumn" axis="ch" ptType="node">
+      <dgm:layoutNode name="column">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="0.5"/>
+        </dgm:alg>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:choose name="sides">
+          <dgm:if name="sidesNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="1"/>
+              <dgm:constr type="h" for="ch" forName="photo" refType="h" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="rail" refType="w" fact="0.0001"/>
+              <dgm:constr type="h" for="ch" forName="rail" refType="h" fact="1"/>
+              <dgm:constr type="t" for="ch" forName="caption" refType="h" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="caption" refType="w" fact="1"/>
+              <dgm:constr type="h" for="ch" forName="caption" refType="h" fact="0.5"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="sidesReversed">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="1"/>
+              <dgm:constr type="h" for="ch" forName="photo" refType="h" fact="0.5"/>
+              <dgm:constr type="l" for="ch" forName="rail" refType="w" fact="0.9999"/>
+              <dgm:constr type="w" for="ch" forName="rail" refType="w" fact="0.0001"/>
+              <dgm:constr type="h" for="ch" forName="rail" refType="h" fact="1"/>
+              <dgm:constr type="t" for="ch" forName="caption" refType="h" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="caption" refType="w" fact="1"/>
+              <dgm:constr type="h" for="ch" forName="caption" refType="h" fact="0.5"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="photo" styleLbl="alignNode1">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="rect" r:blip="" blipPhldr="1"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="rail" styleLbl="parChTrans1D1">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="caption" styleLbl="revTx">
+          <dgm:varLst>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="parTxLTRAlign" val="l"/>
+            <dgm:param type="txAnchorVert" val="t"/>
+          </dgm:alg>
+          <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="desOrSelf" ptType="node"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:layoutNode>
+      <dgm:forEach name="eachColumnGap" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="columnGap">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

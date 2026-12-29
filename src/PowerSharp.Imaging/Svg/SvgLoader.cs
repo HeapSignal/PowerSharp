@@ -259,9 +259,22 @@ internal sealed class SvgLoader
         return Finish();
     }
 
+    // The framework fails with an ArgumentException for some damaged declarations and encodings, which are XML errors as the others are.
+    private static bool ReadNode(XmlReader reader)
+    {
+        try
+        {
+            return reader.Read();
+        }
+        catch (ArgumentException exception)
+        {
+            throw new XmlException("The XML reader failed with " + exception.GetType().Name + ".", exception);
+        }
+    }
+
     private void ReadNodes(XmlReader reader)
     {
-        while (reader.Read())
+        while (ReadNode(reader))
         {
             _checkpoint.Tick();
             switch (reader.NodeType)

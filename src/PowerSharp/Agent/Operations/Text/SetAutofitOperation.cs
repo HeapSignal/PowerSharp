@@ -9,6 +9,7 @@ using System.Threading;
 using PowerSharp.Formats;
 using PowerSharp.Primitives;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Text;
 
@@ -48,7 +49,7 @@ public sealed record SetAutofitOperation() : DeckOperation("setAutofit")
     public bool OverrideLocks { get; init; }
 }
 
-internal sealed class AutofitModeConverter() : JsonStringEnumConverter<AutofitModeJson>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class AutofitModeConverter() : EnumNameConverter<AutofitModeJson>(JsonNamingPolicy.CamelCase);
 
 internal static class SetAutofitOperations
 {

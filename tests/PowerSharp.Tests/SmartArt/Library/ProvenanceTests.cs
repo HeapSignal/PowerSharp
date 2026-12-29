@@ -32,7 +32,7 @@ public sealed partial class ProvenanceTests
         }).Select(static path => "PowerSharp.SmartArt." + path.Replace('/', '.')).Order(StringComparer.Ordinal)];
 
         Assert.AreSequenceEqual(listed, Resources.Select(static row => (string)row[0]).ToArray());
-        Assert.HasCount(83, listed);
+        Assert.HasCount(160, listed);
     }
 
     [TestMethod]

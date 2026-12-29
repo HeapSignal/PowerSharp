@@ -858,7 +858,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.11.05 — Forced SIMD path and equivalence
 
-- Status: review (green runs of the jobs checks and parity with the test of each level)
+- Status: done
 - Estimate: M
 - Depends on: T26.11.03, T26.11.04, T26.04.07
 - Spec: FR-NAT-152, FR-NAT-151, FR-NAT-243, FR-NAT-022
@@ -906,7 +906,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.12.01 — Desktop and server targets
 
-- Status: review (first run of the jobs build for Windows)
+- Status: review (win-x64, win-x86, win-arm64, linux-x64 and osx-x64 are green in native run 52275568086; linux-arm64, linux-arm, both musl and osx-arm64 are missing)
 - Estimate: M
 - Depends on: T26.01.06, T02.07.04
 - Spec: FR-NAT-120, FR-NAT-126
@@ -916,7 +916,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.12.02 — glibc 2.17 floor and static musl
 
-- Status: review (first run of the jobs build for glibc, musl and linux-arm, and of the load check in Alpine)
+- Status: review (linux-x64 is green in native run 52275568086; both musl jobs, linux-arm and linux-arm64 were not)
 - Estimate: S
 - Depends on: T26.12.01
 - Spec: FR-NAT-121
@@ -926,7 +926,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.12.03 — Android ABIs with 16 KB pages
 
-- Status: review (first run of the Android emulator)
+- Status: review (the job build (android) is green in native run 52275568086; the emulator test was skipped)
 - Estimate: M
 - Depends on: T26.12.01, T02.07.05
 - Spec: FR-NAT-122, FR-NAT-126
@@ -1055,7 +1055,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.14.03 — Nightly fuzz job
 
-- Status: review (first night of the five fuzz jobs, and a branch with a planted panic)
+- Status: review (four of five fuzz jobs are green in native run 52275568086, render_commands is red; missing is also a branch with a planted panic)
 - Estimate: S
 - Depends on: T26.14.01
 - Spec: TR-NAT-005
@@ -1119,12 +1119,12 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.15.01 — Gate xtask
 
-- Status: todo
+- Status: review (needs a run on the reference computer with the parity report of the same commit)
 - Estimate: M
 - Depends on: T26.10.05, T26.13.01, T35.01.01, T35.01.02, T35.05.01
 - Spec: FR-NAT-190, FR-NAT-191
 - Files: native/xtask/src/gate.rs, native/xtask/src/stats.rs
-- Done when: `cargo xtask gate --rid <rid>` builds the native asset, runs the chapter 35 render benchmark suite with the managed and the native backend on the RID's reference runner (3 warm-ups and 15 timed renders per page at the suite resolution), computes t_m(p) and t_n(p) as medians and the speedup exp(mean over p of ln(t_m(p) ÷ t_n(p))) of spec 26 §6.4, reads the parity result of the same commit and RID from the parity job, and sets the decision to `enabled` only when the speedup is at least 1.5 and parity passed.
+- Done when: `cargo xtask gate --rid <rid>` builds the native asset, runs the chapter 35 render benchmark suite with the managed and the native backend on the RID's reference runner (3 warm-ups and 15 timed renders per page at the suite resolution), computes t_m(p) and t_n(p) as medians and the speedup exp(mean over p of ln(t_m(p) ÷ t_n(p))) of spec 26 §6.4, reads the parity result of the same commit and RID from the parity job, and sets the decision to `enabled` only when the speedup is at least 1.5 and parity passed. `--parity <file>` names the report; without it `artifacts/parity/parity-report.json` counts.
 - Tests: Unit tests in native/xtask/src/stats.rs (medians of odd and even counts; the geometric mean against hand-computed values; decisions at speedups 1.49, 1.50 and 1.51 and with parity failed).
 
 #### T26.15.02 — Gate results and the generated gate table
@@ -1243,7 +1243,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.16.06 — Binary size budget
 
-- Status: review (first run of the size check of the other platforms)
+- Status: review (five of ten platforms reported their size in native run 52275568086; the others did not build)
 - Estimate: S
 - Depends on: T26.12.01
 - Spec: FR-NAT-217, NFR-NAT-007

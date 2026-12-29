@@ -15,6 +15,14 @@
    "result": "`c:roundedCorners` absent, or without `val`: the corners are rounded. This shows as soon as the chart area has a line."
   },
   {
+   "id": "date-system",
+   "rows": "SR-CHM-022, table 5.14.1",
+   "fixtures": [
+    "date-system-*"
+   ],
+   "result": "`c:date1904` absent, or without `val`: the numbers of dates count from 1904. 43009 is 2021-10-02 then, and 2017-10-01 only with `val=\"0\"`. The date system of an embedded workbook has no effect. From PowerPoint 16.118.1 for macOS on 2026-12-29."
+  },
+  {
    "id": "auto-title-deleted",
    "rows": "table 5.3.2, table 5.14.1, section 6.7",
    "fixtures": [
@@ -417,7 +425,7 @@
     "theme-structure-*",
     "plain-structure-*"
    ],
-   "result": "Chart area, plot area, gridlines and axes have the colors of section 6.2. Rows 1 to 4 have no chart area fill and no line."
+   "result": "Chart area, plot area, gridlines and axes have the colors of section 6.2. Rows 1 to 4 have no chart area fill and no line. PowerPoint 16.118.1 for macOS differs in three places: axes and major gridlines of row 6 have `tx1` (with `c14:style`, `tx1 tint 75`), and the plot area of styles 35 and 36 has the accent itself."
   },
   {
    "id": "walls",
@@ -436,7 +444,7 @@
     "theme-extras-*",
     "plain-extras-*"
    ],
-   "result": "Up and down bars, high-low lines, drop lines, error bars, trendlines and the data table have the colors of section 6.2."
+   "result": "Up and down bars, high-low lines, drop lines, error bars, trendlines and the data table have the colors of section 6.2. In style 35, PowerPoint 16.118.1 for macOS draws error bars in `tx1`."
   },
   {
    "id": "scatter-style",
@@ -898,6 +906,10 @@
   { "id": "position-bubble-l", "deck": "pos-bubble-l", "sha256": "c149f103b562e1b68b0386b2e491dddb1e7da5266e81e7c985edf92bebf2bd67" },
   { "id": "position-bubble-outEnd", "deck": "pos-bubble-outEnd", "sha256": "481cd01828e10e3daf74ffa545bdf9d87aac8041b3a8800445a38be675b07856" },
   { "id": "position-bubble-r", "deck": "pos-bubble-r", "sha256": "f9e6879e4ed06609d36fecfd33780bc89abcc7ef7c940ec260cae704269335b9" },
-  { "id": "position-bubble-t", "deck": "pos-bubble-t", "sha256": "ff7b329982041301007b328fb48e7295870c93eda4ea023a7555b3aa5359ce4f" }
+  { "id": "position-bubble-t", "deck": "pos-bubble-t", "sha256": "ff7b329982041301007b328fb48e7295870c93eda4ea023a7555b3aa5359ce4f" },
+  { "id": "date-system-absent", "deck": "dates", "sha256": "3ba2e76a2ed48eb082afda4bb2ead81d362595612715608755380c6ffd60d1bf" },
+  { "id": "date-system-no-val", "deck": "dates", "sha256": "656d45da364fd6c71566336e0eeecebf72854fe4c4b1eadbb4ea740c31b0a7a3" },
+  { "id": "date-system-false", "deck": "dates", "sha256": "e3da24977cc5a6fa0fbdfdda3d87f3bb475b3a4539c6b95123c8342fa0866802" },
+  { "id": "date-system-true", "deck": "dates", "sha256": "fa0613ab7f34af1c2b76f7e1b2592c525eebfd75bdd96042dc03335b1675f7d4" }
  ]
 }

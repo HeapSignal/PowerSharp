@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Shapes;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Rendering;
@@ -25,7 +26,7 @@ public sealed record SetBlackWhiteModeOperation() : DeckOperation("setBlackWhite
     public required GrayscaleMode? Mode { get; init; }
 }
 
-internal sealed class BlackWhiteModeConverter() : JsonStringEnumConverter<GrayscaleMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class BlackWhiteModeConverter() : EnumNameConverter<GrayscaleMode>(JsonNamingPolicy.CamelCase);
 
 internal static class BlackWhiteModeOperations
 {

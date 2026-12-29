@@ -9,6 +9,7 @@ using System.Text.Json.Serialization.Metadata;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -230,14 +231,14 @@ internal static class ApplyResultJson
     }
 }
 
-internal sealed class ApplyStatusConverter() : JsonStringEnumConverter<ApplyStatus>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ApplyStatusConverter() : RequiredEnumTextConverter<ApplyStatus>(JsonNamingPolicy.CamelCase);
 
-internal sealed class OperationStatusConverter() : JsonStringEnumConverter<OperationStatus>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class OperationStatusConverter() : RequiredEnumTextConverter<OperationStatus>(JsonNamingPolicy.CamelCase);
 
 internal sealed class ApplyResultContract
 {
     [JsonConverter(typeof(ApplyStatusConverter))]
-    public required ApplyStatus Status { get; init; }
+    public required EnumText<ApplyStatus> Status { get; init; }
 
     public required bool IsDryRun { get; init; }
 
@@ -280,7 +281,7 @@ internal sealed class OperationResultContract
     public string? Id { get; init; }
 
     [JsonConverter(typeof(OperationStatusConverter))]
-    public required OperationStatus Status { get; init; }
+    public required EnumText<OperationStatus> Status { get; init; }
 
     public required IReadOnlyList<ElementRef> Created { get; init; }
 
@@ -300,7 +301,7 @@ internal sealed class OperationDiagnosticContract
     public required string Code { get; init; }
 
     [JsonConverter(typeof(LintJsonContext.SeverityConverter))]
-    public required DiagnosticSeverity Severity { get; init; }
+    public required EnumText<DiagnosticSeverity> Severity { get; init; }
 
     public required string Message { get; init; }
 

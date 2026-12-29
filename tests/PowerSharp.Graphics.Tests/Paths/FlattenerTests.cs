@@ -44,6 +44,20 @@ public sealed class FlattenerTests
     }
 
     [TestMethod]
+    public void CountPoints_IsTheNumberOfPointsThatAreWritten()
+    {
+        var path = new PathBuilder().MoveTo(new Vector2(3, 4)).LineTo(new Vector2(90, 4)).QuadTo(new Vector2(200, 5), new Vector2(3, 80)).Close()
+            .MoveTo(new Vector2(5, 5)).CubicTo(new Vector2(500, 0), new Vector2(-400, 9), new Vector2(1, 1)).CubicTo(new Vector2(1e9f, 0), new Vector2(0, 1e9f), Vector2.Zero).ToPath();
+        foreach (float tolerance in (float[])[0.01f, 0.25f, 40f])
+        {
+            var points = new ArrayBufferWriter<Vector2>();
+            Flattener.Flatten(path, tolerance, points, new ArrayBufferWriter<FlatSubpath>());
+
+            Assert.AreEqual(points.WrittenCount, Flattener.CountPoints(path, tolerance));
+        }
+    }
+
+    [TestMethod]
     public void SegmentCounts_MatchWangsFormulaOnSeededRandomCurves()
     {
         var random = new Random(24);

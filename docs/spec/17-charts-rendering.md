@@ -235,9 +235,8 @@ public sealed record AxisScalingParameters
     public IReadOnlyList<double> NiceMantissas { get; init; } = [1, 2, 5];
     public int MaxIntervals { get; init; } = 10;
     public int ReservedLabelHeights { get; init; } = 2;               // vertical value axes
-    public double MinHorizontalSpacingEm { get; init; } = 4.2;        // horizontal value axes, down to MaxFractionWidthEm
-    public double HorizontalSpacingPerDigitEm { get; init; } = 0.7;
-    public double HorizontalSpacingOffsetEm { get; init; } = -0.1;
+    public double MinHorizontalSpacingEm { get; init; } = 4.17;       // horizontal value axes, down to MaxFractionWidthEm
+    public double HorizontalSpacingPerDigitEm { get; init; } = 0.695;
     public double HorizontalMarginEm { get; init; } = 1.5;
     public double MaxFractionWidthEm { get; init; } = 1.39;
     public int MinorDivisions { get; init; } = 5;
@@ -690,7 +689,7 @@ Each is a named parameter; calibration tasks in E17 compare layouts against the 
 | `NiceMantissas` | AxisScaling | 1, 2, 5 | 6.3.3 |
 | `MaxIntervals` | AxisScaling | 10 | 6.3.3 |
 | `ReservedLabelHeights` | AxisScaling | 2 | 6.3.3 (vertical value axes) |
-| `MinHorizontalSpacingEm`, `HorizontalSpacingPerDigitEm`, `HorizontalSpacingOffsetEm` | AxisScaling | 4.2 em, 0.7 em, −0.1 em | 6.3.3 (horizontal value axes) |
+| `MinHorizontalSpacingEm`, `HorizontalSpacingPerDigitEm` | AxisScaling | 4.17 em, 0.695 em | 6.3.3 (horizontal value axes) |
 | `HorizontalMarginEm`, `MaxFractionWidthEm` | AxisScaling | 1.5 em, 1.39 em | 6.3.3 (label collisions) |
 | `MinorDivisions` | AxisScaling | 5 | 6.3.3 |
 | `MinDateSpacingEm`, `MinDateLabelEm` | AxisScaling | 1.34 em, 1.15 em | 6.3.6 |
@@ -836,12 +835,12 @@ A fixed bound replaces the data bound and the target on its side, and the headro
 
 #### 6.3.3 Major and minor units
 
-1. Interval budget N, at least 1: floor(L / h) − `ReservedLabelHeights` for vertical axes; floor(L / S) for horizontal value axes, where S = max(`MinHorizontalSpacingEm`, `HorizontalSpacingPerDigitEm` × d + `HorizontalSpacingOffsetEm`) × em and d is the number of integer digits of the target with the larger magnitude.
+1. Interval budget N, at least 1: floor(L / h) − `ReservedLabelHeights` for vertical axes; floor(L / S) for horizontal value axes, where S = max(`MinHorizontalSpacingEm`, `HorizontalSpacingPerDigitEm` × d) × em and d is the number of integer digits of the target maximum.
 2. Raw step s0 = (tmax − tmin) / min(N, `MaxIntervals`).
 3. Major unit u = smallest m × 10^k ≥ s0 with m in `NiceMantissas` (Heckbert-style nice numbers; k may be negative), or the fixed minor unit if that is larger.
 4. Round the bounds with u once. This may add an interval (−1 to 87 gives −10 to 100 in steps of 10).
 5. Minor unit = u / `MinorDivisions`.
-6. On a horizontal axis with an automatic u: while (L − `HorizontalMarginEm` × em − w / 2) × u / (max − min) < w and u ≤ max − min, double u, where w is the width of the widest label; of a fraction at most `MaxFractionWidthEm` counts. Bounds and minor unit stay.
+6. On a horizontal axis with an automatic u: while l × u / (max − min) < w and u ≤ max − min, double u. l is the length of the axis line, after the ends of its labels have taken their room. w is the width of the widest label, written with all its digits and without a minus sign; of a fraction at most `MaxFractionWidthEm` counts. Bounds and minor unit stay. The ends of a horizontal value axis leave room for half of the label at the low bound as it is shown, and for half of the high bound in `Cell` form without display units.
 7. Tick values are min + i × u computed as (i × mantissa + start) × 10^k in integer arithmetic where possible, then rounded to 15 significant digits.
 
 #### 6.3.4 Degenerate data
@@ -887,7 +886,7 @@ With `maxMin` orientation on B, "first" and "last" are reversed on screen. Categ
 The items, their order, texts and entry indices come from [16]'s `Legend.GetEntries()` ([16] §6.6: point-based, series-based, trendline, surface-band and chartEx rules). The renderer only:
 
 1. drops items flagged `IsDeleted` (counted in `DeletedEntryCount`);
-2. orders the items as PowerPoint 16 does (measured with 58 charts; indices unchanged, TR-CHR-024): series by chart group in the order of the file and in a group by `c:order`; then surface bands, points and the others; then trendlines in the order of their series. These groups are reversed: stacked and percent-stacked columns, areas and lines when the legend flow is vertical; clustered horizontal bars in every flow, unless their category axis is reversed. Stacked horizontal bars are not reversed, and neither a reversed value axis nor reversed categories of columns change anything. Surface bands start with the highest one in a vertical flow and with the lowest one in a horizontal flow. The points of a series with varied colors are never reversed;
+2. orders the items as PowerPoint 16 does (measured with 58 charts; indices unchanged, TR-CHR-024): series by chart group in the order of the file and in a group by `c:order`; then surface bands, points and the others; then trendlines in the order of the groups and of the series in them, never reversed. These groups are reversed: stacked and percent-stacked columns, areas and lines when the legend flow is vertical; clustered horizontal bars in every flow, unless their category axis is reversed. Stacked horizontal bars are not reversed, and neither a reversed value axis nor reversed categories of columns change anything. Surface bands start with the highest one in a vertical flow and with the lowest one in a horizontal flow. The points of a series with varied colors are never reversed;
 3. localizes automatic texts through `ChartStrings`;
 4. draws `Point` items of of-pie charts for the points of both plots (the "Other" slice has no item), `Branch` items with their branch swatch, and the `ColorScale` item as a gradient bar with the text "minimum – maximum" (assumed, not measured).
 
@@ -1265,9 +1264,9 @@ The engine of section 6.2 lays out extended charts with its own parameters (`Cha
 2. 3D only: back wall, side wall, floor (slabs), then wall gridlines.
 3. Inner plot area fill and outline (2D).
 4. Minor gridlines, then major gridlines (2D), per axis in the order category, value, secondary value.
-5. Series, clipped to I (2D) or the projected scene (3D): primary-axis groups before secondary-axis groups; within each, area, surface, bar and column, stock bars and lines, line, radar, scatter, bubble, then chartEx families; series by `c:order`, points by index (provisional order, TR-CHR-024).
+5. Series, clipped to I (2D) or the projected scene (3D): primary-axis groups before secondary-axis groups; within each, area, surface, bar and column, stock bars and lines, line, radar, scatter, bubble, then chartEx families; series by `c:order`, points by index. The error bars of a group are drawn with it: behind lines, points and bubbles, in front of columns (measured on macOS) and of areas (assumed).
 6. Drop lines, hi-low lines, up/down bars, series lines.
-7. Error bars, then trendlines (clipped to I).
+7. Trendlines (clipped to I), in front of the series of all groups.
 8. Axis lines and tick marks, then tick labels and multi-level dividers, axis titles and display-units labels.
 9. Data labels with leader lines and callouts, then trendline labels.
 10. Data table, legend, chart title.
@@ -1522,7 +1521,7 @@ Limits extend the resource limits of [05](05-diagnostics-limits-resources.md) an
 | TR-CHR-003 | Every family renderer MUST have display-list snapshot tests on synthetic charts using the debug serializer of [03] §9. | P0 | M4 | U |
 | TR-CHR-004 | A determinism test MUST render the chart corpus on every Tier 1 RID and compare display-list and PNG hashes. | P0 | M4 | U |
 | TR-CHR-010 | Layout tests MUST compare `ChartLayout` boxes of corpus charts with boxes measured on the reference renders: plot-area edges within 1.5 pt, title and legend boxes within 2 pt. | P0 | M4 | V |
-| TR-CHR-020 | An axis-scaling table of at least 300 cases (signs, magnitudes 1e−6 to 1e12, stacked, percent-stacked, log, date, chart heights 120 to 540 pt) MUST compare computed scales with the minimum, maximum and major unit read from PowerPoint's object model on team-made files. | P0 | M4 | U |
+| TR-CHR-020 | An axis-scaling table of at least 300 cases (signs, magnitudes 1e−6 to 1e12, stacked, percent-stacked, log, date, chart heights 120 to 540 pt) MUST compare computed scales with the minimum, maximum and major unit read from PowerPoint on team-made files: through its object model, or from the labels and lines of the axes in the PDF files that it writes. | P0 | M4 | U |
 | TR-CHR-021 | Corpus files MUST confirm the automatic-title rule, title and legend space reservation, overlay and manual-layout modes. | P0 | M4 | V |
 | TR-CHR-022 | Corpus files MUST confirm of-pie automatic split, Other-slice orientation and secondary plot geometry. | P1 | M4 | V |
 | TR-CHR-023 | Trendline and error-bar tests MUST check coefficients and R² against independently computed reference values (relative error ≤ 1e−9) and equation and R² label text against PowerPoint renders of team-made files. | P0 | M4 | U |
@@ -1642,3 +1641,6 @@ All rules are in the rendering package, use `ChartLayout` (FR-CHR-177), and are 
 15. `LegendItemSource` members `Branch` and `ColorScale`, which this chapter draws, must exist in [16]'s enum. Proposed default: [16] adds them. Decides: E16 owner.
 16. Remaining differences of axis scales from PowerPoint. In `AxisScalingCorpusTests` 542 of 545 readings used to find the rules and 531 of 545 later ones match; every linear vertical axis of a chart that is not stacked does. The rest are horizontal value axes whose labels nearly collide (69 of 80 match), date axes near a change of the unit, and vertical axes whose budget is within rounding of a whole number. What PowerPoint draws for a fixed minimum above a fixed maximum is not measured either. Proposed default: accept. Decides: E17 with the render comparison.
 17. Differences that the calibration of T17.27.06 left, with the numbers in [chart-rendering-calibration.md](../research/chart-rendering-calibration.md): the contents of 3D plot areas stand 0.5 to 1.5 pixels beside those of PowerPoint, so that 3D bars, lines, areas and surfaces miss the median SSIM of 0.95; the plot area of a contour chart with axis titles, the edges and units of some views from above, and series names that PowerPoint stacks letter by letter in a front view follow rules that are not known. Proposed default: accept, with the limits and exceptions of `thresholds.json`. Decides: E17.
+18. Order of the drawing on two axis pairs. PowerPoint 16.118.1 for macOS lets the kind decide before the axis: a line on the primary axes is in front of columns on the secondary ones. It also takes the order of the series from the file instead of `c:order`, and the first axis pair of the file as the primary one instead of the pair of the first group. For the legend, Windows was measured to follow `c:order`, so macOS does not prove the other two for Windows. Proposed default: item 5 of section 6.12 and [16] section 6.5. Decides: a measurement with PowerPoint for Windows.
+19. Six axes of 138 pt with text of 10 pt get wider intervals from PowerPoint for macOS, which counts with a line of 11.500 pt where the font has 11.499 pt. Proposed default: the height of the font. Decides: a measurement with PowerPoint for Windows.
+20. Date axes: PowerPoint for macOS changes from days to months at 15 K + 1 days for units of K = 2 to 7 days, build 20625 for Windows was recorded at 15 K. Proposed default: Windows. Decides: E17.

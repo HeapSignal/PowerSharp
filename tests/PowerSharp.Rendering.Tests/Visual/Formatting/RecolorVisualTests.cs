@@ -5,11 +5,21 @@ using PowerSharp.Imaging;
 using PowerSharp.Pictures;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Imaging;
 using static PowerSharp.Rendering.Tests.Visual.Drawing;
 
 namespace PowerSharp.Rendering.Tests.Visual.Formatting;
 
-/// <summary>Each recolor preset on three pictures (T10.12.03): a landscape of soft tones, all hues with a ramp of grays, and flat fields of strong colors.</summary>
+/// <summary>
+/// Each recolor preset on three pictures (T10.12.03): a landscape of soft tones, all hues with a ramp of grays, and flat fields of strong colors. The first picture of a slide has no
+/// effect; its score is only reported, because it tells what the reference itself loses.
+/// </summary>
+/// <remarks>
+/// PowerPoint for macOS writes a recolored picture into its PDF file as pixels, at 300 dots an inch. The reference are these pictures as they are in the file, taken out by <c>pdfimages -png</c> for
+/// each slide: <c>slide&lt;n&gt;-&lt;number&gt;.png</c>, in the order of the shapes. A drawing of the page is no reference here: Poppler makes every picture a pixel wider and higher, and
+/// that alone takes the flat fields without an effect from an SSIM of 1.000 to 0.925. The frames are 128 by 96 whole pixels at 1280 pixels a slide, so a picture of the reference is
+/// made smaller by the mean of the area of each pixel, and nothing else is done to it.
+/// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Visual)]
 [Requirement("FR-FMT-171")]
@@ -27,7 +37,48 @@ public sealed class RecolorVisualTests
     [Timeout(TestTimeouts.Slow)]
     public void Presets_LookAsInPowerPoint()
     {
-        Fixture.AssertLooksAsInPowerPoint(TestContext);
+        string? reference = VisualFixture.Entries().Single(static entry => entry.Name == Fixture.Name).Reference;
+        Assert.IsNotNull(reference);
+        _ = PowerPointRenders.File(reference + "-reference");
+        using Presentation deck = Fixture.Load();
+        List<string> report = [];
+        List<string> faults = [];
+        for (int page = 1; page <= deck.Slides.Count; page++)
+        {
+            RgbaImage slide = PowerPointRenders.Render(deck.Slides[page - 1]);
+            Shape[] frames = [.. VisualFixture.Shapes(deck, page)];
+            Assert.HasCount(RecolorPresets.Names.Count + 1, frames);
+            for (int i = 0; i < frames.Length; i++)
+            {
+                (int x, int y, int width, int height) = Fixture.Area(deck, frames[i], slide);
+                Assert.AreEqual((Width, Height), (width, height), frames[i].Name);
+                RgbaImage expected = AreaMean.Apply(ExpectedPictures.Decode(PowerPointRenders.ReferenceEntry(reference, FormattableString.Invariant($"slide{page}-{i:000}.png"))), Width, Height);
+                double ssim = Ssim.Compute(expected, slide.Crop(x, y, width, height));
+                string score = FormattableString.Invariant($"{ssim:0.0000} {frames[i].Name}");
+                report.Add(score);
+                if (i > 0 && ssim < Fixture.MinimumSsim)
+                {
+                    faults.Add(score);
+                }
+            }
+        }
+
+        report.Sort(StringComparer.Ordinal);
+        TestContext.WriteLine(string.Join('\n', report));
+        Assert.IsEmpty(faults, string.Join('\n', faults));
+    }
+
+    [TestMethod]
+    public void TheMeanOfAnArea_CountsPartsOfPixels()
+    {
+        RgbaImage image = new(3, 1);
+        (image[0, 0], image[1, 0], image[2, 0]) = ((30, 0, 90, 255), (60, 0, 90, 255), (120, 255, 90, 255));
+
+        RgbaImage half = AreaMean.Apply(image, 2, 1);
+
+        // Each pixel has one and a half of the source.
+        Assert.AreEqual(((byte)40, (byte)0, (byte)90, (byte)255), half[0, 0]);
+        Assert.AreEqual(((byte)100, (byte)170, (byte)90, (byte)255), half[1, 0]);
     }
 
     private static Presentation CreateDeck()
@@ -37,16 +88,19 @@ public sealed class RecolorVisualTests
         {
             ImageReference image = deck.Images.Add(CreatePicture(color)).Reference;
             Slide slide = AddSlide(deck);
-            for (int i = 0; i < RecolorPresets.Names.Count; i++)
+            for (int i = 0; i <= RecolorPresets.Names.Count; i++)
             {
-                string name = RecolorPresets.Names[i];
-                Assert.IsTrue(RecolorPresets.TryGet(name, out IReadOnlyList<ImageEffect>? effects));
+                string name = i == 0 ? "original" : RecolorPresets.Names[i - 1];
                 double x = 24 + (i % Columns * 114);
-                double y = 28 + (i / Columns * 100);
+                double y = 30 + (i / Columns * 102);
                 AddLabel(slide, x, y - 14, 108, name, 7);
-                PictureShape frame = slide.Shapes.Shapes.AddPicture(image, Bounds(x, y, 104, 78), PictureFit.Stretch);
+                PictureShape frame = slide.Shapes.Shapes.AddPicture(image, Bounds(x, y, 96, 72), PictureFit.Stretch);
                 frame.Name = picture + " " + name;
-                frame.Fill = frame.Fill with { Blip = frame.Fill.Blip.WithEffects(effects!) };
+                if (i > 0)
+                {
+                    Assert.IsTrue(RecolorPresets.TryGet(name, out IReadOnlyList<ImageEffect>? effects));
+                    frame.Fill = frame.Fill with { Blip = frame.Fill.Blip.WithEffects(effects!) };
+                }
             }
         }
 

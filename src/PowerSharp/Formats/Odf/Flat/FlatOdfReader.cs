@@ -51,7 +51,8 @@ internal sealed partial class FlatOdfReader
     private const string XlinkNamespace = "http://www.w3.org/1999/xlink";
     private const string LegacyNamespacePrefix = "http://openoffice.org/2000/";
 
-    private static readonly SafeXmlReaderOptions s_xmlOptions = new(XmlDtdPolicy.Ignore) { ReportNonUtfEncoding = false, Base64Element = "binary-data" };
+    /// <summary>Gets the options with which a flat file is read.</summary>
+    internal static SafeXmlReaderOptions XmlOptions { get; } = new(XmlDtdPolicy.Ignore) { ReportNonUtfEncoding = false, Base64Element = "binary-data" };
 
     private static readonly string[] s_partNames = ["styles.xml", "content.xml", "meta.xml", "settings.xml"];
     private static readonly string[] s_rootNames = ["document-styles", "document-content", "document-meta", "document-settings"];
@@ -115,7 +116,7 @@ internal sealed partial class FlatOdfReader
         try
         {
             // The reader looks at the encoding when it is created, so a file in another one fails here already.
-            using XmlReader xml = SafeXml.CreateReader(source, s_xmlOptions, _scope, null);
+            using XmlReader xml = SafeXml.CreateReader(source, XmlOptions, _scope, null);
             if (xml.MoveToContent() != XmlNodeType.Element)
             {
                 ThrowUnsupported("The file has no root element, so it is not a flat OpenDocument file.");

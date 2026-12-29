@@ -1,0 +1,1051 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout CircleArrowProcess. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/process/CircleArrowProcess.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2009/layout/CircleArrowProcess">
+  <dgm:title val="Circle Arrow Process"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="process" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="turns">
+    <dgm:varLst>
+      <dgm:chMax val="7"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="lin">
+      <dgm:param type="linDir" val="fromT"/>
+      <dgm:param type="fallback" val="2D"/>
+    </dgm:alg>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="turnGaps">
+      <dgm:if name="turnGapsNoted" axis="ch ch" ptType="node node" func="cnt" op="gte" val="1">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="turn" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="turnGap" refType="w" refFor="ch" refForName="turn" fact="-0.226500505938"/>
+          <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="des" forName="notes" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="des" forName="notes" refType="primFontSz" refFor="des" refForName="name" op="lte"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="turnGapsPlain">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="turn" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="turnGap" refType="w" refFor="ch" refForName="turn" fact="-0.226500505938"/>
+          <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachTurn" axis="ch" ptType="node" cnt="7">
+      <dgm:layoutNode name="turn">
+        <dgm:alg type="composite"/>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:choose name="turnPlaces">
+          <dgm:if name="turnPlacesNoted" axis="root ch ch" ptType="all node node" func="cnt" op="gte" val="1">
+            <dgm:choose name="notedSide">
+              <dgm:if name="notedSideNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:choose name="notedRows">
+                  <dgm:if name="notedRowsOne" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.6666875"/>
+                      <dgm:constr type="l" for="ch" forName="room"/>
+                      <dgm:constr type="t" for="ch" forName="room"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0"/>
+                      <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.0208125"/>
+                      <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.625"/>
+                      <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.625"/>
+                      <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.13825"/>
+                      <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.248625"/>
+                      <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.34725"/>
+                      <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.1735625"/>
+                      <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.625"/>
+                      <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.2083125"/>
+                      <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.375"/>
+                      <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.25"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="notedRowsFirst" axis="self" ptType="node" func="pos" op="equ" val="1">
+                    <dgm:choose name="notedRowsFirstOf">
+                      <dgm:if name="notedRowsFirstOfTwo" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.128934334558"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.246738030569"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.661500772221"/>
+                          <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.319539862598"/>
+                          <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.213026575065"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="notedRowsFirstOfMore">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.26569739575"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.680460137402"/>
+                          <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.319539862598"/>
+                          <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.213026575065"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="notedRowsLast" axis="self" ptType="node" func="revPos" op="equ" val="1">
+                    <dgm:choose name="notedRowsEndOf">
+                      <dgm:if name="notedRowsEndOfTwo" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.494168397508"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.018959365181"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.036534057624"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.09884433083"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.513607072482"/>
+                          <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.319539862598"/>
+                          <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.213026575065"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:if name="notedRowsEndOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.494168397508"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.185812430101"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.036534057624"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.26569739575"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.680460137402"/>
+                          <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.319539862598"/>
+                          <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.213026575065"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="notedRowsEndEven">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.494168397508"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.037918730362"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.036534057624"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.117803696011"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.319539862598"/>
+                          <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.213026575065"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="notedRowsSeventh" axis="self" ptType="node" func="pos" op="equ" val="7">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.494168397508"/>
+                      <dgm:constr type="l" for="ch" forName="room"/>
+                      <dgm:constr type="t" for="ch" forName="room"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.185812430101"/>
+                      <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.036534057624"/>
+                      <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                      <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                      <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.26569739575"/>
+                      <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                      <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                      <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                      <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.680460137402"/>
+                      <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.159769931299"/>
+                      <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.319539862598"/>
+                      <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.213026575065"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="notedRowsMiddle">
+                    <dgm:choose name="notedRowsMid">
+                      <dgm:if name="notedRowsMidOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.26569739575"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.680460137402"/>
+                          <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.319539862598"/>
+                          <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.213026575065"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="notedRowsMidEven">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.117803696011"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.319539862598"/>
+                          <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.213026575065"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:else name="notedSideReversed">
+                <dgm:choose name="notedRowsBack">
+                  <dgm:if name="notedRowsBackOne" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.6666875"/>
+                      <dgm:constr type="l" for="ch" forName="room"/>
+                      <dgm:constr type="t" for="ch" forName="room"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0"/>
+                      <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.0208125"/>
+                      <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.625"/>
+                      <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.625"/>
+                      <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.13825"/>
+                      <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.248625"/>
+                      <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.34725"/>
+                      <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.1735625"/>
+                      <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.625"/>
+                      <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.2083125"/>
+                      <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.375"/>
+                      <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.25"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="notedRowsBackFirst" axis="self" ptType="node" func="pos" op="equ" val="1">
+                    <dgm:choose name="notedRowsBackFirstOf">
+                      <dgm:if name="notedRowsBackFirstOfTwo" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.018586568674"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.136390264686"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.551153006338"/>
+                          <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.319539862598"/>
+                          <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.213026575065"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="notedRowsBackFirstOfMore">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.117803696011"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.319539862598"/>
+                          <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.213026575065"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="notedRowsBackLast" axis="self" ptType="node" func="revPos" op="equ" val="1">
+                    <dgm:choose name="notedRowsBackEndOf">
+                      <dgm:if name="notedRowsBackEndOfTwo" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.494168397508"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.204398998775"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.036534057624"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.284283964425"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.680460137402"/>
+                          <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.319539862598"/>
+                          <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.213026575065"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:if name="notedRowsBackEndOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.494168397508"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.037918730362"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.036534057624"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.117803696011"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.319539862598"/>
+                          <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.213026575065"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="notedRowsBackEndEven">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.494168397508"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.185812430101"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.036534057624"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.26569739575"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.680460137402"/>
+                          <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.319539862598"/>
+                          <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.213026575065"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="notedRowsBackSeventh" axis="self" ptType="node" func="pos" op="equ" val="7">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.494168397508"/>
+                      <dgm:constr type="l" for="ch" forName="room"/>
+                      <dgm:constr type="t" for="ch" forName="room"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.037918730362"/>
+                      <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.036534057624"/>
+                      <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                      <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                      <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.117803696011"/>
+                      <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                      <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                      <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                      <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.532566437663"/>
+                      <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.159769931299"/>
+                      <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.319539862598"/>
+                      <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.213026575065"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="notedRowsBackMiddle">
+                    <dgm:choose name="notedRowsBackMid">
+                      <dgm:if name="notedRowsBackMidOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.117803696011"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.319539862598"/>
+                          <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.213026575065"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="notedRowsBackMidEven">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.26569739575"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                          <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.680460137402"/>
+                          <dgm:constr type="t" for="ch" forName="notes" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.319539862598"/>
+                          <dgm:constr type="h" for="ch" forName="notes" refType="w" fact="0.213026575065"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:else name="turnPlacesPlain">
+            <dgm:choose name="plainSide">
+              <dgm:if name="plainSideNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:choose name="plainRows">
+                  <dgm:if name="plainRowsOne" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.6666875"/>
+                      <dgm:constr type="l" for="ch" forName="room"/>
+                      <dgm:constr type="t" for="ch" forName="room"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.1875"/>
+                      <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.0208125"/>
+                      <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.625"/>
+                      <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.625"/>
+                      <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.32575"/>
+                      <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.248625"/>
+                      <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.34725"/>
+                      <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.1735625"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="plainRowsFirst" axis="self" ptType="node" func="pos" op="equ" val="1">
+                    <dgm:choose name="plainRowsFirstOf">
+                      <dgm:if name="plainRowsFirstOfTwo" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.288704265857"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.406507961868"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="plainRowsFirstOfMore">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.307663631038"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.425467327049"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="plainRowsLast" axis="self" ptType="node" func="revPos" op="equ" val="1">
+                    <dgm:choose name="plainRowsEndOf">
+                      <dgm:if name="plainRowsEndOfTwo" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.494168397508"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.17872929648"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.036534057624"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.258614262129"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:if name="plainRowsEndOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.494168397508"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.3455823614"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.036534057624"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.425467327049"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="plainRowsEndEven">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.494168397508"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.197688661661"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.036534057624"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.27757362731"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="plainRowsSeventh" axis="self" ptType="node" func="pos" op="equ" val="7">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.494168397508"/>
+                      <dgm:constr type="l" for="ch" forName="room"/>
+                      <dgm:constr type="t" for="ch" forName="room"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.3455823614"/>
+                      <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.036534057624"/>
+                      <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                      <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                      <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.425467327049"/>
+                      <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                      <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                      <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="plainRowsMiddle">
+                    <dgm:choose name="plainRowsMid">
+                      <dgm:if name="plainRowsMidOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.307663631038"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.425467327049"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="plainRowsMidEven">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.27757362731"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:else name="plainSideReversed">
+                <dgm:choose name="plainRowsBack">
+                  <dgm:if name="plainRowsBackOne" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.6666875"/>
+                      <dgm:constr type="l" for="ch" forName="room"/>
+                      <dgm:constr type="t" for="ch" forName="room"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.1875"/>
+                      <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.0208125"/>
+                      <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.625"/>
+                      <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.625"/>
+                      <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.32575"/>
+                      <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.248625"/>
+                      <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.34725"/>
+                      <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.1735625"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="plainRowsBackFirst" axis="self" ptType="node" func="pos" op="equ" val="1">
+                    <dgm:choose name="plainRowsBackFirstOf">
+                      <dgm:if name="plainRowsBackFirstOfTwo" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.178356499973"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.296160195984"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="plainRowsBackFirstOfMore">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.27757362731"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="plainRowsBackLast" axis="self" ptType="node" func="revPos" op="equ" val="1">
+                    <dgm:choose name="plainRowsBackEndOf">
+                      <dgm:if name="plainRowsBackEndOfTwo" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.494168397508"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.364168930074"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.036534057624"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.444053895723"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:if name="plainRowsBackEndOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.494168397508"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.197688661661"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.036534057624"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.27757362731"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="plainRowsBackEndEven">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.494168397508"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.3455823614"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.036534057624"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.425467327049"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:if>
+                  <dgm:if name="plainRowsBackSeventh" axis="self" ptType="node" func="pos" op="equ" val="7">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.494168397508"/>
+                      <dgm:constr type="l" for="ch" forName="room"/>
+                      <dgm:constr type="t" for="ch" forName="room"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.197688661661"/>
+                      <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0.036534057624"/>
+                      <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                      <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.457474569953"/>
+                      <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.27757362731"/>
+                      <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                      <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                      <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="plainRowsBackMiddle">
+                    <dgm:choose name="plainRowsBackMid">
+                      <dgm:if name="plainRowsBackMidOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.159769931299"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.27757362731"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="plainRowsBackMidEven">
+                        <dgm:constrLst>
+                          <dgm:constr type="h" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="room"/>
+                          <dgm:constr type="t" for="ch" forName="room"/>
+                          <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                          <dgm:constr type="l" for="ch" forName="arc" refType="w" fact="0.307663631038"/>
+                          <dgm:constr type="t" for="ch" forName="arc" refType="w" fact="0"/>
+                          <dgm:constr type="w" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="h" for="ch" forName="arc" refType="w" fact="0.532566437663"/>
+                          <dgm:constr type="l" for="ch" forName="name" refType="w" fact="0.425467327049"/>
+                          <dgm:constr type="t" for="ch" forName="name" refType="w" fact="0.194120466528"/>
+                          <dgm:constr type="w" for="ch" forName="name" refType="w" fact="0.295893912766"/>
+                          <dgm:constr type="h" for="ch" forName="name" refType="w" fact="0.147893699739"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="room">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="arc" styleLbl="node1">
+          <dgm:alg type="sp"/>
+          <dgm:choose name="arcTurn">
+            <dgm:if name="arcTurnNormal" func="var" arg="dir" op="equ" val="norm">
+              <dgm:choose name="arcFront">
+                <dgm:if name="arcFrontOne" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+                  <dgm:shape type="circularArrow">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.1098"/>
+                      <dgm:adj idx="2" val="19.0387"/>
+                      <dgm:adj idx="3" val="150"/>
+                      <dgm:adj idx="4" val="180"/>
+                      <dgm:adj idx="5" val="0.125"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:if>
+                <dgm:if name="arcFrontFirst" axis="self" ptType="node" func="pos" op="equ" val="1">
+                  <dgm:shape type="circularArrow">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.1098"/>
+                      <dgm:adj idx="2" val="19.0387"/>
+                      <dgm:adj idx="3" val="75"/>
+                      <dgm:adj idx="4" val="180"/>
+                      <dgm:adj idx="5" val="0.125"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:if>
+                <dgm:if name="arcFrontLast" axis="self" ptType="node" func="revPos" op="equ" val="1">
+                  <dgm:choose name="arcFrontEnd">
+                    <dgm:if name="arcFrontEndOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                      <dgm:shape type="blockArc">
+                        <dgm:adjLst>
+                          <dgm:adj idx="1" val="225"/>
+                          <dgm:adj idx="2" val="180"/>
+                          <dgm:adj idx="3" val="0.1274"/>
+                        </dgm:adjLst>
+                      </dgm:shape>
+                    </dgm:if>
+                    <dgm:else name="arcFrontEndEven">
+                      <dgm:shape type="blockArc">
+                        <dgm:adjLst>
+                          <dgm:adj idx="1" val="0"/>
+                          <dgm:adj idx="2" val="315"/>
+                          <dgm:adj idx="3" val="0.1274"/>
+                        </dgm:adjLst>
+                      </dgm:shape>
+                    </dgm:else>
+                  </dgm:choose>
+                </dgm:if>
+                <dgm:if name="arcFrontSeventh" axis="self" ptType="node" func="pos" op="equ" val="7">
+                  <dgm:shape type="blockArc">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="225"/>
+                      <dgm:adj idx="2" val="180"/>
+                      <dgm:adj idx="3" val="0.1274"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:if>
+                <dgm:else name="arcFrontMiddle">
+                  <dgm:choose name="arcFrontMid">
+                    <dgm:if name="arcFrontMidOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                      <dgm:shape type="circularArrow">
+                        <dgm:adjLst>
+                          <dgm:adj idx="1" val="0.1098"/>
+                          <dgm:adj idx="2" val="19.0387"/>
+                          <dgm:adj idx="3" val="75"/>
+                          <dgm:adj idx="4" val="225"/>
+                          <dgm:adj idx="5" val="0.125"/>
+                        </dgm:adjLst>
+                      </dgm:shape>
+                    </dgm:if>
+                    <dgm:else name="arcFrontMidEven">
+                      <dgm:shape type="leftCircularArrow">
+                        <dgm:adjLst>
+                          <dgm:adj idx="1" val="0.1098"/>
+                          <dgm:adj idx="2" val="19.0387"/>
+                          <dgm:adj idx="3" val="105"/>
+                          <dgm:adj idx="4" val="315"/>
+                          <dgm:adj idx="5" val="0.125"/>
+                        </dgm:adjLst>
+                      </dgm:shape>
+                    </dgm:else>
+                  </dgm:choose>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:else name="arcTurnReversed">
+              <dgm:choose name="arcBack">
+                <dgm:if name="arcBackOne" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+                  <dgm:shape type="circularArrow">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.1098"/>
+                      <dgm:adj idx="2" val="19.0387"/>
+                      <dgm:adj idx="3" val="150"/>
+                      <dgm:adj idx="4" val="180"/>
+                      <dgm:adj idx="5" val="0.125"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:if>
+                <dgm:if name="arcBackFirst" axis="self" ptType="node" func="pos" op="equ" val="1">
+                  <dgm:shape type="leftCircularArrow">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.1098"/>
+                      <dgm:adj idx="2" val="19.0387"/>
+                      <dgm:adj idx="3" val="105"/>
+                      <dgm:adj idx="4" val="0"/>
+                      <dgm:adj idx="5" val="0.125"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:if>
+                <dgm:if name="arcBackLast" axis="self" ptType="node" func="revPos" op="equ" val="1">
+                  <dgm:choose name="arcBackEnd">
+                    <dgm:if name="arcBackEndOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                      <dgm:shape type="blockArc">
+                        <dgm:adjLst>
+                          <dgm:adj idx="1" val="0"/>
+                          <dgm:adj idx="2" val="315"/>
+                          <dgm:adj idx="3" val="0.1274"/>
+                        </dgm:adjLst>
+                      </dgm:shape>
+                    </dgm:if>
+                    <dgm:else name="arcBackEndEven">
+                      <dgm:shape type="blockArc">
+                        <dgm:adjLst>
+                          <dgm:adj idx="1" val="225"/>
+                          <dgm:adj idx="2" val="180"/>
+                          <dgm:adj idx="3" val="0.1274"/>
+                        </dgm:adjLst>
+                      </dgm:shape>
+                    </dgm:else>
+                  </dgm:choose>
+                </dgm:if>
+                <dgm:if name="arcBackSeventh" axis="self" ptType="node" func="pos" op="equ" val="7">
+                  <dgm:shape type="blockArc">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0"/>
+                      <dgm:adj idx="2" val="315"/>
+                      <dgm:adj idx="3" val="0.1274"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                </dgm:if>
+                <dgm:else name="arcBackMiddle">
+                  <dgm:choose name="arcBackMid">
+                    <dgm:if name="arcBackMidOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                      <dgm:shape type="leftCircularArrow">
+                        <dgm:adjLst>
+                          <dgm:adj idx="1" val="0.1098"/>
+                          <dgm:adj idx="2" val="19.0387"/>
+                          <dgm:adj idx="3" val="105"/>
+                          <dgm:adj idx="4" val="315"/>
+                          <dgm:adj idx="5" val="0.125"/>
+                        </dgm:adjLst>
+                      </dgm:shape>
+                    </dgm:if>
+                    <dgm:else name="arcBackMidEven">
+                      <dgm:shape type="circularArrow">
+                        <dgm:adjLst>
+                          <dgm:adj idx="1" val="0.1098"/>
+                          <dgm:adj idx="2" val="19.0387"/>
+                          <dgm:adj idx="3" val="75"/>
+                          <dgm:adj idx="4" val="225"/>
+                          <dgm:adj idx="5" val="0.125"/>
+                        </dgm:adjLst>
+                      </dgm:shape>
+                    </dgm:else>
+                  </dgm:choose>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:choose name="notesOf">
+          <dgm:if name="notesSome" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+            <dgm:layoutNode name="notes" styleLbl="revTx">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="stBulletLvl" val="1"/>
+                <dgm:param type="txAnchorVertCh" val="mid"/>
+              </dgm:alg>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="des" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="secFontSz" refType="primFontSz" fact="0.78"/>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:else name="notesNone"/>
+        </dgm:choose>
+        <dgm:layoutNode name="name" styleLbl="revTx">
+          <dgm:varLst>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx"/>
+          <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="self"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:layoutNode>
+      <dgm:choose name="afterTurn">
+        <dgm:if name="afterTurnEnd" axis="self" ptType="node" func="pos" op="gte" val="7"/>
+        <dgm:else name="afterTurnMore">
+          <dgm:forEach name="eachTurnGap" axis="followSib" ptType="sibTrans" cnt="1">
+            <dgm:layoutNode name="turnGap">
+              <dgm:alg type="sp"/>
+              <dgm:shape><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:else>
+      </dgm:choose>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

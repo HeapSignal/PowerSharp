@@ -208,7 +208,7 @@ internal sealed class PptPresentationLoader
         {
             // The list of the signatures says what the file had, also when the load left out content; only a complete one can be written again.
             BlobId signed = Keep(file);
-            _presentation.RecordedSecurity.Signatures.FileSignatures = BinarySignatures.CreateVerifier(_presentation.Blobs, signed, _options);
+            _presentation.RecordedSecurity.Signatures.SignedFile = new SignedFile(IsOdf: false, _presentation.Blobs, signed, _options);
             source = isComplete ? source with { SignedFile = signed } : source;
         }
 

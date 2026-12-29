@@ -622,7 +622,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.10.04 — ConvertToSmartArt
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T15.10.02, T18.01.03, T18.01.06
 - Spec: FR-MED-153
@@ -1148,7 +1148,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.18.05 — convertLegacyDiagram
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T15.10.04
 - Spec: FR-MED-418, TR-MED-011
@@ -1356,7 +1356,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.22.01 — Visual reference decks
 
-- Status: todo
+- Status: in-progress (two of the decks are there; the others, the manifest test and the README are missing)
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-MED-009

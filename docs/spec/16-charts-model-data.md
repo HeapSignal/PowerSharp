@@ -1467,7 +1467,7 @@ The engine evaluates the formula subset of section 6.11: ECMA-376-1:2016 §18.17
 | FR-CHM-363 | Scientific notation (`E+`, `E-`, `e+` or `e-` followed by digit placeholders) MUST show the exponent with at least as many digits as it has placeholders. A plus sign MUST appear only for `E+` and `e+`. The mantissa MUST follow the rules of section 6.13. When the integer placeholders include `#` or `?`, the exponent MUST be a multiple of their count, as in engineering codes such as `##0.0E+0`. | P1 | M4 | U |
 | FR-CHM-364 | Fraction codes MUST show an optional whole part and the fraction closest to the value whose denominator fits its placeholders, chosen by the best-rational-approximation algorithm of section 6.13. Examples are `# ?/?`, `# ??/??` and `?/???`, and fixed denominators such as `# ?/8` and `?/100`. Zero fractions and zero whole parts MUST be laid out as that section states (observed Excel behaviour, verified by a TR row in section 10). | P1 | M4 | U |
 | FR-CHM-365 | Date and time sections MUST support: `y`, `yy` and `yyyy`; `m` to `mmmmm`; `d` to `dddd`; `h` and `hh`; `m` and `mm` as minutes after an hour token or before a seconds token; `s` and `ss`; fractional seconds `.0` to `.000`; `AM/PM`, `am/pm`, `A/P` and `a/p` (12-hour clock); and elapsed `[h]`, `[m]` and `[s]` in any repetition. Names and designators MUST come from `NumberFormatCulture`, and serials MUST be read in `NumberFormatContext.DateSystem` (section 6.14). Values MUST be rounded to the smallest displayed unit, with carry, by section 6.13. A serial outside the date system MUST set `Overflow`. | P0 | M4 | U |
-| FR-CHM-366 | `General` MUST format numbers in the two modes of `NumberFormatContext.GeneralMode`. `Chart` mode (the default) shows at most 10 significant digits. `Cell` mode applies Excel's 11-character rule for a cell of standard width. Each mode switches to scientific notation by the parameters of section 6.13; the digit thresholds are observed behaviour, verified by a TR row in section 10. Text MUST display unchanged, booleans as `TRUE` and `FALSE`, and errors as their literals. | P0 | M4 | U |
+| FR-CHM-366 | `General` MUST format numbers in the three modes of `NumberFormatContext.GeneralMode`. `Chart` (the default) and `Cell` have 11 characters, `Axis` has 9 with the minus sign. Each mode switches to scientific notation by the parameters of section 6.13; the widths are observed behaviour, verified by a TR row in section 10. Text MUST display unchanged, booleans as `TRUE` and `FALSE`, and errors as their literals. | P0 | M4 | U |
 | FR-CHM-367 | Before display, a number MUST be rounded to 15 significant digits and then, half away from zero, to the displayed precision. Rounding MUST use decimal digit arithmetic, never binary scaling. The section MUST be chosen from the unrounded value. Negative zero MUST display as zero. A negative value that rounds to zero MUST keep its minus sign, as Excel shows it (observed Excel behaviour, verified by a TR row in section 10). | P0 | M4 | U |
 | FR-CHM-368 | `BuiltInNumberFormats.GetCode` MUST return the codes of the built-in table of section 6.13 (ECMA-376-1:2016 §18.8, element `numFmt`). IDs 0 to 4, 9 to 13, 15 to 21, 37 to 40 and 45 to 49 MUST return fixed codes. IDs 5 to 8, 14, 22 and 41 to 44 MUST return culture codes from `NumberFormatCulture`. The culture-reserved IDs 27 to 36 and 50 to 81 MUST return codes only when the culture defines them. Every other ID MUST return null. | P0 | M4 | U |
 | FR-CHM-369 | Formatting MUST be culture-invariant by default (constraint C7 of [00](00-overview.md)). `NumberFormatCulture.Invariant` (en-US conventions, short date `m/d/yyyy`) MUST be the default of every option that holds a culture. The engine MUST NOT read the host culture or time zone. `NumberFormatCulture.FromCultureInfo` MUST be the only member that reads a `CultureInfo`. `NumberFormatter.Format` MUST be pure and safe for concurrent use. | P0 | M4 | U |
@@ -1663,7 +1663,7 @@ The prefix in `Requires` is the one declared on the `mc:Choice` element. The rea
 
 | Element or attribute | Model member | Default and notes |
 |---|---|---|
-| `c:date1904@val` | `Chart.Date1904` | Absent: false (1900 date system). Always written. Agreement with the workbook date system: section 5.13 |
+| `c:date1904@val` | `Chart.Date1904` | Absent, or without `val`: true (1904 date system; measured, PowerPoint 16.118.1 for macOS). Absent in a file of Office 2007 (AppVersion 12): false; this is the rule of SR-CHM-130, and a test deck that only claimed that version showed 1904 on macOS. Always written. Agreement with the workbook date system: section 5.13 |
 | `c:lang@val` (`ST_TextLanguageID`) | `Chart.EditingLanguage` | Absent: null. Text kept verbatim |
 | `c:roundedCorners@val` | `Chart.RoundedCorners` | Absent: true (observed Office behaviour, table 5.14.1). Always written |
 | `mc:AlternateContent/mc:Choice[@Requires="c14"]/c14:style@val` | `Chart.Style` (`Number` = `val` − 100) | 101..148. Written by Office 2010 and later |
@@ -1721,7 +1721,7 @@ The prefix in `Requires` is the one declared on the `mc:Choice` element. The rea
 |---|---|---|---|---|
 | SR-CHM-020 | `c:chartSpace` MUST map its children as table 5.3.1 states and the writer MUST write them in the schema order `c:date1904`, `c:lang`, `c:roundedCorners`, the style block (SR-CHM-021), `c:clrMapOvr`, `c:pivotSource`, `c:protection`, `c:chart`, `c:spPr`, `c:txPr`, `c:externalData`, `c:printSettings`, `c:userShapes`, `c:extLst`; `c:pivotSource` and `c:printSettings` MUST be preserved verbatim at their positions with the relationship reference in `c:legacyDrawingHF` remapped. | P0 | M4 | R, C |
 | SR-CHM-021 | The reader MUST take `Chart.Style` from `c14:style@val` minus 100 when an understood `mc:Choice` requiring `c14` holds it, otherwise from `c:style@val` (alone or in `mc:Fallback`), otherwise `ChartStyle.Default` (2), and MUST replace a value outside 1..48 (101..148 for `c14:style`) by 2 with PS1618; the writer MUST write `mc:AlternateContent` with `mc:Choice Requires="c14"` (the `c14` namespace declared on the `mc:Choice` element) holding `c14:style val` = `Number` + 100 and `mc:Fallback` holding `c:style val` = `Number`, as Office 2010 and later write it, for a new chart and for a chart read with `c14:style`; a chart read without `c14:style` MUST get `c:style` alone, when it was read or `Number` is not 2, because PowerPoint formats a chart without `c14:style` differently (measured with PowerPoint 16.0: adding the block changed the title size and the axis lines of all 36 charts of the corpus). | P0 | M4 | R, U |
-| SR-CHM-022 | `c:date1904` MUST map to `Chart.Date1904` and always be written; `c:lang@val` MUST be kept verbatim in `EditingLanguage` and written when not null; `c:roundedCorners` MUST map to `RoundedCorners`, read as true when absent and always written; `c:clrMapOvr` MUST map to `ColorMapOverride` through [08](08-themes-styles.md); `c:protection` children MUST map to `ChartProtection`, absent children read as false and every child written explicitly. | P0 | M4 | R, U |
+| SR-CHM-022 | `c:date1904` MUST map to `Chart.Date1904`, read as true when absent except in a file of Office 2007, and always be written; `c:lang@val` MUST be kept verbatim in `EditingLanguage` and written when not null; `c:roundedCorners` MUST map to `RoundedCorners`, read as true when absent and always written; `c:clrMapOvr` MUST map to `ColorMapOverride` through [08](08-themes-styles.md); `c:protection` children MUST map to `ChartProtection`, absent children read as false and every child written explicitly. | P0 | M4 | R, U |
 | SR-CHM-023 | `c:chart` MUST map its children as table 5.3.2 states and the writer MUST write them in the schema order `c:title`, `c:autoTitleDeleted`, `c:pivotFmts`, `c:view3D`, `c:floor`, `c:sideWall`, `c:backWall`, `c:plotArea`, `c:legend`, `c:plotVisOnly`, `c:dispBlanksAs`, `c:showDLblsOverMax`, `c:extLst`; `c:autoTitleDeleted`, `c:plotVisOnly` and `c:dispBlanksAs` MUST always be written with their effective values, and `c:pivotFmts` MUST be preserved verbatim. | P0 | M4 | R, C |
 | SR-CHM-024 | `c:view3D` children MUST map to `View3D` with the ranges of table 5.3.3, values outside them clamped with PS1602; `c:floor`, `c:sideWall` and `c:backWall` MUST map to `ChartSurface`, with `c:thickness@val` read in both forms of `ST_Thickness` and written as SR-CHM-032 states; the writer MUST write `c:view3D` and the three surfaces when they were read or have a declared member, and MUST NOT invent them for 2D charts. | P0 | M4 | R, U |
 | SR-CHM-025 | Structural repairs: a chart part without `c:chartSpace/c:chart` MUST be handled as SR-CHM-002; a `c:chart` without `c:plotArea`, or a plot area without a chart group, MUST load with an empty `PlotArea` and `Chart.Type = Unknown` and be reported with PS1602; such a chart MUST be written verbatim while unchanged, and the writer MUST NOT emit a `c:plotArea` without a chart group: an edit that adds a series MUST first create the group of the requested chart type (section 4.15). | P0 | M4 | U, R |
@@ -1851,7 +1851,7 @@ The prefix in `Requires` is the one declared on the `mc:Choice` element. The rea
 |---|---|---|---|---|
 | SR-CHM-030 | `c:plotArea` MUST map `c:layout` to `PlotArea.Layout`, chart-group elements to `PlotArea.Groups` and `c:valAx`, `c:catAx`, `c:dateAx` and `c:serAx` to `PlotArea.Axes`, each in file order, then `c:dTable`, `c:spPr` and `c:extLst`; the writer MUST write every group before every axis, each in model order (file order for loaded charts), as the schema requires. | P0 | M4 | R, C |
 | SR-CHM-031 | Each chart-group element MUST map to the `ChartGroup` subclass of table 5.4.2 with the children, defaults and ranges of table 5.4.3, and MUST be written with the children in the order of table 5.4.2; a child the element's schema does not allow (for example `c:overlap` in `c:bar3DChart` or `c:dLbls` in `c:surfaceChart`) MUST be preserved without being mapped. | P0 | M4 | R, C |
-| SR-CHM-032 | Values of the simple types that are unions of an integer and a percentage form (`ST_GapAmount`, `ST_Overlap`, `ST_HoleSize`, `ST_SecondPieSize`, `ST_BubbleScale`, `ST_HPercent`, `ST_DepthPercent`, `ST_LblOffset`, `ST_Thickness`) MUST be read in both forms (`150` and `150%`) in a file of either class, and MUST be written in the integer form in both classes. The Strict schema of ISO/IEC 29500-1 has only the percentage form, but PowerPoint for macOS 16.118.1 offers to repair a Strict file that has it and opens the same file with integers (section 6.9 of [21](21-pptx-io.md); D-188); values outside the element's range MUST be clamped to it with PS1602. | P0 | M4 | U, R |
+| SR-CHM-032 | Values of the simple types that are unions of an integer and a percentage form (`ST_GapAmount`, `ST_Overlap`, `ST_HoleSize`, `ST_SecondPieSize`, `ST_BubbleScale`, `ST_HPercent`, `ST_DepthPercent`, `ST_LblOffset`, `ST_Thickness`) MUST be read in both forms (`150` and `150%`) in a file of either class, and MUST be written in the integer form in both classes. The Strict schema of ISO/IEC 29500-1:2016 has only the percentage form, but PowerPoint for macOS 16.118.1 offers to repair a Strict file that has it and opens the same file with integers (section 6.9 of [21](21-pptx-io.md); D-188); values outside the element's range MUST be clamped to it with PS1602. | P0 | M4 | U, R |
 | SR-CHM-033 | `c:axId` elements MUST map, in order, to `ChartGroup.Axes` by matching `ChartAxis.Id`; a group MUST reference 2 axes (2D groups with axes), 2 or 3 (`c:bar3DChart`, `c:area3DChart`, `c:surfaceChart`), 3 (`c:line3DChart`, `c:surface3DChart`) or none (pie family); an ID that names no axis, a wrong count, or an axis pair of the wrong kinds MUST be reported with PS1604 (except a third `c:axId val="0"` where the third axis is optional: Office writes it in 3D groups without a series axis, and it is ignored without a report) and repaired as section 6.5 states, and the writer MUST write the IDs of `ChartGroup.Axes` in order. | P0 | M4 | U, R |
 | SR-CHM-034 | Each `c:ser` MUST map to `DataSeries` with the children of its series type in the order of table 5.4.4 and the members of table 5.4.5; children that the series type does not allow MUST be preserved without being mapped, series MUST keep their file order within the group, and a `c:stockChart` with fewer than 3 or more than 4 series MUST load with PS1602. | P0 | M4 | R, U |
 | SR-CHM-035 | `c:idx` and `c:order` MUST map to `DataSeries.Index` and `Order` and be written unchanged; a series index already used in the chart (filtered series included) MUST be replaced by the smallest unused index, and an order value already used by the largest order plus one, each with PS1603; repairs MUST be applied in document order so that the result is deterministic. | P0 | M4 | U |
@@ -2673,7 +2673,7 @@ In the Writer column, "Always" means the element is written in every owner that 
 
 | Element | `val` default | Office, element absent | Reader default | Writer |
 |---|---|---|---|---|
-| `c:date1904` | true | 1900 date system | false | Always |
+| `c:date1904` | true | 1904 date system (Office 2007: 1900) | true | Always |
 | `c:roundedCorners` | true | rounded corners | true | Always |
 | `c:style`, `c14:style` | none | style 2 | 2 | New chart: both; a chart that was read: the forms it had (SR-CHM-021) |
 | `c:autoTitleDeleted` | true | deleted: no automatic title | true | Always |
@@ -2785,7 +2785,7 @@ The resolver returns `EffectiveShapeFormat` and `EffectiveRunProperties`. Each c
 
 ### 6.2 Automatic colors and formatting
 
-PowerPoint's automatic chart formatting is not published by a standard. The rules below were measured in charts that the team wrote and PowerPoint drew ([notes](../notes/chart-observations.md)): all 48 styles, 1 to 60 series and three themes, within 2 of 255 per channel. Those of extended charts are provisional. Every constant lives in the internal `AutomaticChartFormatting` table, so calibration does not change code.
+PowerPoint's automatic chart formatting is not published by a standard. The rules below were measured in charts that the team wrote and PowerPoint drew ([notes](../notes/chart-observations.md)): all 48 styles, 1 to 60 series and three themes, within 2 of 255 per channel. Those of extended charts were confirmed for the seven layouts other than region maps with charts that PowerSharp writes; sunburst rings all have the color of their branch, without a lighter shade for each level. Every constant lives in the internal `AutomaticChartFormatting` table, so calibration does not change code.
 
 **Color index.** The index k is the series `c:idx`. When the effective `VaryColors` is true and the chart has exactly one plotted series, or the group belongs to the pie family, k is the point index.
 
@@ -2837,6 +2837,8 @@ The monochrome columns use R(accent, k, n). Columns 1 and 2 vary the color of ea
 | High-low, drop, series and leader lines, error bars, trendlines | `tx1` | `tx1` (columns 1, 2) or `tx1 shade 25` | `bg1` |
 
   In a file of Office 2007, and in every chart that has `c14:style` (measured in PowerPoint 16.0 build 20625), axis lines and major gridlines are `tx1 tint 75` in rows 1–5.
+
+  PowerPoint 16.118.1 for macOS differs in these places, which PowerSharp does not follow (`corpus/charts/calibration/README.md`): axis lines and major gridlines of row 6 are `tx1`, or `tx1 tint 75` with `c14:style`; the plot area of styles 35 and 36 is the accent without a tint; error bars of style 35 are `tx1`; the value axis of an extended chart has the line of its category axis. 1,328 of 1,350 places agree within 2 of 255, among them all 48 styles, 1 to 60 series and seven extended layouts.
 - **Up and down bars** take fill and effect of the row in these colors, with the first theme line in `tx1` in rows 1 and 2, in `tx1` or `accent shade 25` in row 5, and none in the others:
 
 | Columns | Up | Down |
@@ -2847,7 +2849,7 @@ The monochrome columns use R(accent, k, n). Columns 1 and 2 vary the color of ea
 
   In row 5 the up bars are `bg1`.
 - **Extended charts:**
-  - Treemap and sunburst: the color index is the top-level branch index, and descendants use the branch color (sunburst rings lighten by `lumMod 80000 lumOff 20000` per level, provisional).
+  - Treemap and sunburst: the color index is the top-level branch index, and descendants use the branch color.
   - Waterfall: Increase `accent1`, Decrease `accent2`, Total `accent3` (observed, verified by TR-CHM-009).
   - Histogram: `accent1`. The Pareto line `accent2`.
   - Funnel: `accent1`, or per point when varied.
@@ -2862,6 +2864,7 @@ The monochrome columns use R(accent, k, n). Columns 1 and 2 vary the color of ea
 | Axis titles, display-unit labels | Theme minor font | 10 pt | yes | as above |
 | Tick labels, legend, data labels, data table, trendline labels | Theme minor font | 10 pt | no | as above |
 
+- The fonts, weights and colors of 77 texts were confirmed with PowerPoint 16.118.1 for macOS, which draws the text of classic charts in whole points: 8.4 pt as 8 pt.
 - These defaults apply only when neither the element nor its chain declares the property (section 6.1). They describe PowerPoint's behaviour for files without explicit text formatting (observed behaviour, verified by TR-CHM-010). A chart-space size reaches all text; chart titles are 1.2 times as large ([17] §6.2.1).
 - Rich text whose first paragraph has no `a:defRPr` takes nothing from the chart: it is 18 pt, regular, in Arial (measured). PowerSharp therefore writes an empty `a:defRPr` with the rich text that it creates.
 - `Chart.SetTextProperties(RunProperties properties, bool clearOverrides = false)` gives the declared properties to the chart-space `txPr`. With `clearOverrides`, the titles, labels, axes, the legend and the data table lose their own values of these properties.
@@ -3737,18 +3740,17 @@ Rules 5 to 7 are observed Excel behaviour, verified by a TR row in section 10.
 
 #### 6.13.7 General
 
-Both modes first round to 15 significant digits (section 6.13.8). Let e = ⌊log10 x⌋ for the rounded absolute value x. Zero formats as `0`. A negative value is preceded by a minus sign that the width does not count.
+All modes first round to 15 significant digits (section 6.13.8). Zero formats as `0`.
 
-| Parameter | `Chart` mode | `Cell` mode |
-|---|---|---|
-| Used by | Chart labels and axes ([17](17-charts-rendering.md)), DeckView summaries | `TEXT(value, "General")`, string caches, the workbook view of [31](31-import.md) |
-| Significant digits | At most 10 | As many as the width allows |
-| Width | No limit | 11 characters |
-| Fixed notation | When −5 ≤ e ≤ 9 | When the fixed form fits the width and shows at least as many significant digits as the scientific form |
-| Scientific notation | Otherwise. The mantissa has at most 6 significant digits; the exponent has at least two digits, as in `1.23457E+10` | Otherwise. The mantissa has as many significant digits as fit the width, at most 6; the exponent has at least two digits, as in `1.23457E+11` or `1E-10` |
-| Trailing zeros | Removed, together with a decimal point that nothing follows | Removed, together with a decimal point that nothing follows |
+| Parameter | `Chart` | `Axis` | `Cell` |
+|---|---|---|---|
+| Used by | Data labels, trendline labels, DeckView summaries | Labels of value axes ([17](17-charts-rendering.md)) | `TEXT(value, "General")`, string caches, the workbook view of [31](31-import.md) |
+| Width W | 11 characters | 9 characters | 11 characters |
+| Minus sign | Not counted | Counted | Not counted |
 
-The digit counts, the exponent range and the width are observed behaviour, verified by a TR row in section 10. That row calibrates the `Cell` column against Excel cells of standard width, and the `Chart` column against PowerPoint chart labels.
+The scientific form has as many mantissa digits as fit, W − 5, and one fewer with an exponent of three digits; the exponent has at least two digits. The fixed form has as many decimals as fit. It is used when its integer digits fit W and, for a value below 1, when it shows at least as many significant digits as the scientific form would. Trailing zeros and a decimal point that nothing follows are removed.
+
+`Cell` was measured with cells of Excel 16. `Chart` (86 values) and `Axis` (170 texts) were measured with PowerPoint 16.118.1 for macOS (`corpus/charts/numfmt/README.md`).
 
 `Cell` mode examples: 1/3 gives `0.333333333`; 12345678901 gives `12345678901`; 123456789012 gives `1.23457E+11`; 0.000012345678 gives `1.23457E-05`; 0.00001 gives `0.00001`.
 
@@ -4197,7 +4199,7 @@ Every exception derives from `PowerSharpException` ([01](01-architecture.md) §1
 | TR-CHM-010 | Chart text default fixtures MUST confirm the font, size, weight and color defaults of section 6.3 against PowerPoint renders. | P1 | M4 | V |
 | TR-CHM-011 | A formula conformance suite of team-created workbooks with Excel-computed expected values MUST cover every supported function with at least three cases, including error cases, plus operator precedence and coercion. | P0 | M4 | U |
 | TR-CHM-012 | Recalculation tests MUST cover dependency ordering, incremental updates, circular references with both settings, volatile functions with a fixed `TimeProvider`, and determinism. | P0 | M4 | U |
-| TR-CHM-013 | A number-format conformance suite of at least 2,000 (code, value) pairs with Excel-produced expected text MUST cover sections, conditions, colors, dates in both date systems, elapsed times, fractions, scientific notation, and General in chart and cell modes. | P0 | M4 | U |
+| TR-CHM-013 | A number-format conformance suite of at least 2,000 (code, value) pairs with Excel-produced expected text MUST cover sections, conditions, colors, dates in both date systems, elapsed times, fractions, scientific notation, and General in chart, axis and cell modes. | P0 | M4 | U |
 | TR-CHM-014 | Workbooks written by PowerSharp MUST open in Excel and in PowerPoint's chart data editor without repair, and their XML MUST match golden files. | P0 | M4 | C, M |
 | TR-CHM-015 | Cache-refresh fixtures (hidden cells, blanks, errors, multi-level categories, extended dimensions) MUST match the caches PowerPoint writes after editing the same data. | P1 | M4 | R |
 | TR-CHM-016 | Data API scenarios (add, insert, remove and move series; categories; switch row and column; set data range; literal-only charts) MUST produce charts equivalent to those PowerPoint produces for the same edits. | P0 | M4 | R |
@@ -4374,7 +4376,7 @@ Every threshold is configurable through `LintOptions` ([38] §7). Findings carry
 
 1. **Hidden cells.** Resolved by T16.23.01: the indices are compacted (section 6.15).
 2. **Error cells in caches.** Resolved by T16.23.01: `#N/A` is kept as text, other errors are written as 0 (section 6.15).
-3. **Automatic formatting constants.** The tables of section 6.2 (variations, marker cycle, row treatments) were provisional. Resolved by T16.16.01 for classic charts: section 6.2 has the measured rules. Those of extended charts are open.
+3. **Automatic formatting constants.** The tables of section 6.2 (variations, marker cycle, row treatments) were provisional. Resolved by T16.16.01 for classic charts: section 6.2 has the measured rules. Closed for seven extended layouts too; region maps are open.
 4. **Title size scaling.** Does a chart-space text size scale titles proportionally? Resolved by measurement in PowerPoint 16.0 build 20625: yes, chart titles by 1.2 and axis titles by 1, except rich titles whose first paragraph has no `a:defRPr`, which are 18 pt ([17] §6.2.1).
 5. **Style parts for new charts.** Write `cs:` parts for new charts by default? Proposed: yes (`WriteStyleParts` true). Decided by API review. For extended charts there is no choice (SR-CHM-092): PowerPoint needs both parts.
 6. **DataTable binding.** If trim analysis reports warnings for `System.Data.DataTable`, does the adapter ship in an optional package? Proposed: yes. Decided by API review and E02.
@@ -4384,7 +4386,7 @@ Every threshold is configurable through `LintOptions` ([38] §7). Findings carry
 10. **`c:legendEntry@idx` semantics** when `c:idx` and `c:order` differ. Resolved by T16.16.01: it is the position in the order of `c:order`.
 11. **Editing Xlsb or legacy BIFF workbooks.** Proposed: recover a new Xlsx from caches and replace the original, with PS1608. Owner decides whether replacing an unreadable workbook is acceptable. Tracked as D-101.
 12. **Hierarchical point indices.** How do treemap and sunburst parent-level formats and labels index in `cx:`? Resolved by measurement in PowerPoint 16.0 build 20625: by the number of the node, parents before children (SR-CHM-106).
-13. **General format thresholds.** The exact significant digits and exponent switch of the chart "General" rule. Calibrated by E16 and E17.
+13. **General format thresholds.** Closed by measurement (section 6.13.7). One value differs: PowerPoint draws 4.9E-324 as 0.
 14. **Grammar extension.** The ref steps of §12.2 (`axis:secondaryCategory`, `legendEntry:`, `trendline:`, `errorBars:`, `plotArea`, `dataTable`, `floor`, `backWall`, `sideWall`, `upBars`, `downBars`, `workbook`, `sheet:`, worksheet `cell:`) need to be added to the [38] grammar. Resolved (lead, 2026-11-07): all of them are in [38](38-ai-agent-interface.md) §4.1 (FR-AIX-210).
 15. **Summary languages.** Which alt-text template languages beyond English ship in 1.0? Owner decides. Tracked as D-102.
 16. **`NumberFormatter.Format(ChartValue …)` and the layering of `PowerSharp.Spreadsheet`.** `ChartValue` is a chart type (`PowerSharp.Charts`), but IR-CHM-003 says the workbook and formula engine in `PowerSharp.Spreadsheet` must not depend on `PowerSharp.Charts`. Proposed: move the `ChartValue` overload to an extension member in `PowerSharp.Charts` that calls the `double` overload. Decides: E16.

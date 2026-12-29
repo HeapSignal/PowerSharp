@@ -174,6 +174,55 @@ public static class Stroker
         }
     }
 
+    /// <summary>Strokes a path in its own (user) space and maps the outline into target space, unless the outline is larger than the caller can use.</summary>
+    /// <remarks>
+    /// The size of an outline has no bound that the size of the path gives: a dash of a long line, a join of a wide pen and a curve of large numbers have thousands of points each. A caller whose path comes
+    /// from a file, or that strokes an outline again, needs a limit of its own. The work and the memory stay in proportion to it.
+    /// </remarks>
+    /// <param name="path">The path whose centerline is stroked.</param>
+    /// <param name="style">The stroke style, in user space; its width must be positive.</param>
+    /// <param name="transform">The transform from user space to target space.</param>
+    /// <param name="tolerance">The largest accepted distance between the outline and the exact stroke boundary, in target space.</param>
+    /// <param name="maxPoints">The largest number of points of the outline, of the flattened path and of dashes.</param>
+    /// <param name="outline">The outline, to be filled with <see cref="FillRule.NonZero"/>.</param>
+    /// <param name="computed">The number of points of the outline that were computed, also when an exception ends the call.</param>
+    /// <returns><see langword="false"/> when a limit is exceeded.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="path"/> or <paramref name="style"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="style"/> is a hairline, <paramref name="transform"/> is not finite, or the outline overflows the <see cref="float"/> range.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="tolerance"/> is not positive and finite.</exception>
+    internal static bool TryStroke(Path path, StrokeStyle style, Matrix3x2 transform, float tolerance, int maxPoints, out Path outline, out int computed)
+    {
+        outline = Path.Empty;
+        computed = 0;
+        ArgumentNullException.ThrowIfNull(path);
+        Validate(style, transform, tolerance);
+        _ = Geometry(style, transform, tolerance, out float flatteningTolerance);
+        if (Flattener.CountPoints(path, flatteningTolerance) > maxPoints)
+        {
+            return false;
+        }
+
+        var scratch = StrokerScratch.Rent();
+        try
+        {
+            ArrayBufferWriter<Vector2> points = scratch.OutlinePoints;
+            ArrayBufferWriter<FlatSubpath> contours = scratch.OutlineContours;
+            _ = StrokePathCore(path, style, transform, tolerance, null, points, contours, scratch, maxPoints, maxPoints);
+            if (scratch.Sink.IsFull || (style.IsDashed && scratch.Dashes.WrittenCount > maxPoints))
+            {
+                return false;
+            }
+
+            outline = ToPath(points.WrittenSpan, contours.WrittenSpan);
+            return true;
+        }
+        finally
+        {
+            computed = scratch.OutlinePoints.WrittenCount;
+            StrokerScratch.Return(scratch);
+        }
+    }
+
     /// <summary>
     /// Strokes a path in its own space like <see cref="Stroke(Path, StrokeStyle, Matrix3x2, float, IBufferWriter{Vector2}, IBufferWriter{FlatSubpath})"/>, and leaves out the dashes of a long path
     /// that cannot reach a rectangle, so that the outline of a path much longer than the picture stays small (FR-RAS-381).
@@ -357,7 +406,8 @@ public static class Stroker
         IBufferWriter<Vector2> points,
         IBufferWriter<FlatSubpath> contours,
         StrokerScratch scratch,
-        int maxDashes = int.MaxValue)
+        int maxDashes = int.MaxValue,
+        int maxPoints = int.MaxValue)
     {
         StrokeGeometry geometry = Geometry(style, transform, tolerance, out float flatteningTolerance);
         ArrayBufferWriter<Vector2> centerline = scratch.Centerline;
@@ -366,7 +416,7 @@ public static class Stroker
         var corners = new CornerSet(StrokeCorners.Collect(path, geometry, scratch));
 
         OutlineSink sink = scratch.Sink;
-        sink.Begin(points, contours, transform);
+        sink.Begin(points, contours, transform, maxPoints);
         bool leftOut = false;
         if (style.IsDashed)
         {
@@ -375,7 +425,7 @@ public static class Stroker
 
             // The outline of a dash reaches half the width from its centerline, and further at a miter or at the corner of a square cap.
             DashClip? reached = clip?.Grow((geometry.HalfWidth * Math.Max(style.MiterLimit, 1.5)) + tolerance);
-            leftOut = Dasher.Dash(centerline.WrittenSpan, subpaths.WrittenSpan, style.DashArray, style.DashOffset, reached, dashPoints, dashes);
+            leftOut = Dasher.Dash(centerline.WrittenSpan, subpaths.WrittenSpan, style.DashArray, style.DashOffset, reached, dashPoints, dashes, maxDashes);
             if (dashes.WrittenCount <= maxDashes)
             {
                 StrokeDashRuns(dashPoints.WrittenSpan, dashes.WrittenSpan, style, geometry, corners, sink, scratch);
@@ -401,6 +451,11 @@ public static class Stroker
     {
         foreach (FlatSubpath subpath in subpaths)
         {
+            if (sink.IsFull)
+            {
+                return;
+            }
+
             StrokeRun(flatPoints.Slice(subpath.Start, subpath.Count), subpath.IsClosed, cap, cap, cap, geometry, corners, sink, scratch);
         }
     }
@@ -418,6 +473,11 @@ public static class Stroker
         bool capsOnDashes = style.CapsOnDashes;
         foreach (DashRun dash in dashes)
         {
+            if (sink.IsFull)
+            {
+                return;
+            }
+
             bool startCapped = dash.HasStartCap(capsOnDashes);
             bool endCapped = dash.HasEndCap(capsOnDashes);
             StrokeCap startCap = startCapped ? cap : StrokeCap.Flat;
@@ -498,7 +558,7 @@ public static class Stroker
         Vector2 vertex = At(pts, 1, reverse);
         double length0 = Direction(first, vertex, out double d0x, out double d0y);
         sink.Add(first.X + (-d0y * h), first.Y + (d0x * h));
-        for (int k = 1; k < count - 1; k++)
+        for (int k = 1; k < count - 1 && !sink.IsFull; k++)
         {
             Vector2 next = At(pts, k + 1, reverse);
             double length1 = Direction(vertex, next, out double d1x, out double d1y);
@@ -518,7 +578,7 @@ public static class Stroker
         int count = pts.Length;
         Vector2 vertex = At(pts, 0, reverse);
         double length0 = Direction(At(pts, count - 1, reverse), vertex, out double d0x, out double d0y);
-        for (int k = 0; k < count; k++)
+        for (int k = 0; k < count && !sink.IsFull; k++)
         {
             Vector2 next = At(pts, k + 1 == count ? 0 : k + 1, reverse);
             double length1 = Direction(vertex, next, out double d1x, out double d1y);
@@ -640,16 +700,21 @@ internal sealed class OutlineSink
     private Vector2[] _contour = new Vector2[256];
     private int _count;
     private int _written;
+    private int _limit = int.MaxValue;
     private bool _overflow;
 
     /// <summary>Gets the capacity of the contour buffer.</summary>
     internal int Capacity => _contour.Length;
 
+    /// <summary>Gets a value that tells whether the outline has more points than the limit; what is added then is dropped. It holds until the next <see cref="Begin"/>.</summary>
+    internal bool IsFull { get; private set; }
+
     /// <summary>Starts writing an outline.</summary>
     /// <param name="points">Receives the points.</param>
     /// <param name="contours">Receives the contours.</param>
     /// <param name="transform">The transform from user space to target space.</param>
-    internal void Begin(IBufferWriter<Vector2> points, IBufferWriter<FlatSubpath> contours, Matrix3x2 transform)
+    /// <param name="limit">The largest number of points.</param>
+    internal void Begin(IBufferWriter<Vector2> points, IBufferWriter<FlatSubpath> contours, Matrix3x2 transform, int limit = int.MaxValue)
     {
         _points = points;
         _contours = contours;
@@ -657,6 +722,8 @@ internal sealed class OutlineSink
         _identity = transform.IsIdentity;
         _count = 0;
         _written = 0;
+        _limit = limit;
+        IsFull = false;
         _overflow = false;
     }
 
@@ -697,6 +764,12 @@ internal sealed class OutlineSink
 
         if (_count != 0 && _contour[_count - 1] == point)
         {
+            return;
+        }
+
+        if (_count >= _limit - _written)
+        {
+            IsFull = true;
             return;
         }
 

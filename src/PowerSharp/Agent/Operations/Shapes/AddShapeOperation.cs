@@ -9,6 +9,7 @@ using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Arrangement;
 using PowerSharp.Shapes.Geometry;
@@ -134,9 +135,9 @@ public sealed record AddShapeOperation() : DeckOperation("addShape")
     public SnapJson? Snap { get; init; }
 }
 
-internal sealed class AddShapeKindConverter() : JsonStringEnumConverter<AddShapeKind>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class AddShapeKindConverter() : EnumNameConverter<AddShapeKind>(JsonNamingPolicy.CamelCase);
 
-internal sealed class AddShapeRoutingConverter() : JsonStringEnumConverter<AddShapeRouting>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class AddShapeRoutingConverter() : EnumNameConverter<AddShapeRouting>(JsonNamingPolicy.CamelCase);
 
 internal static class AddShapeOperations
 {

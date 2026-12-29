@@ -35,6 +35,7 @@ internal static class CompositeAlgorithm
         var placed = new List<PlacedBlock>(item.Children.Count);
         foreach (LayoutItem child in item.Children)
         {
+            (child.ScaleX, child.ScaleY) = (item.ScaleX, item.ScaleY);
             (double x, double width) = Solve(
                 pass, child, box.Width, ConstraintType.Left, ConstraintType.Right, ConstraintType.CenterX, ConstraintType.Width,
                 ConstraintType.LeftOffset, ConstraintType.CenterXOffset, ConstraintType.WidthOffset);
@@ -71,6 +72,7 @@ internal static class CompositeAlgorithm
                 double y = (old.ContentTop - bounds.Top) * scaleY;
                 double width = Math.Max(0, Math.Min(old.Block.Width * scaleX, box.Width - keepX - x));
                 double height = Math.Max(0, Math.Min(old.Block.Height * scaleY, box.Height - keepY - y));
+                (old.Block.Item.ScaleX, old.Block.Item.ScaleY) = (item.ScaleX * scaleX, item.ScaleY * scaleY);
                 LayoutBlock block = pass.Arrange(old.Block.Item, new LayoutSlot(width, height, width, height, probe));
                 block.GrewHigher = old.Block.GrewHigher;
                 block.GrewWider = old.Block.GrewWider;
@@ -117,7 +119,7 @@ internal static class CompositeAlgorithm
 
         double? Find(ConstraintType type)
         {
-            return pass.Solver.IsSet(child, type) ? pass.Solver.Get(child, type) : null;
+            return pass.Solver.IsSet(child, type) ? pass.Solver.Get(child, type) * pass.GetInheritedScale(child, child.Parent!, type, isWidth: sizeType == ConstraintType.Width) : null;
         }
     }
 

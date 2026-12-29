@@ -12,9 +12,8 @@
     {"record": "AxisScaling", "name": "NiceMantissas", "value": [1, 2, 5], "clause": "spec 17 section 6.3.3", "evidence": "observed"},
     {"record": "AxisScaling", "name": "MaxIntervals", "value": 10, "clause": "spec 17 section 6.3.3", "evidence": "observed"},
     {"record": "AxisScaling", "name": "ReservedLabelHeights", "value": 2, "clause": "spec 17 section 6.3.3", "evidence": "observed"},
-    {"record": "AxisScaling", "name": "MinHorizontalSpacingEm", "value": 4.2, "clause": "spec 17 section 6.3.3", "evidence": "observed"},
-    {"record": "AxisScaling", "name": "HorizontalSpacingPerDigitEm", "value": 0.7, "clause": "spec 17 section 6.3.3", "evidence": "observed"},
-    {"record": "AxisScaling", "name": "HorizontalSpacingOffsetEm", "value": -0.1, "clause": "spec 17 section 6.3.3", "evidence": "observed"},
+    {"record": "AxisScaling", "name": "MinHorizontalSpacingEm", "value": 4.17, "clause": "spec 17 section 6.3.3", "evidence": "observed"},
+    {"record": "AxisScaling", "name": "HorizontalSpacingPerDigitEm", "value": 0.695, "clause": "spec 17 section 6.3.3", "evidence": "observed"},
     {"record": "AxisScaling", "name": "HorizontalMarginEm", "value": 1.5, "clause": "spec 17 section 6.3.3", "evidence": "observed"},
     {"record": "AxisScaling", "name": "MaxFractionWidthEm", "value": 1.39, "clause": "spec 17 section 6.3.3", "evidence": "observed"},
     {"record": "AxisScaling", "name": "MinorDivisions", "value": 5, "clause": "spec 17 section 6.3.3", "evidence": "observed"},
@@ -117,7 +116,7 @@
     {"record": "ExtendedLayout", "name": "LabelOffsetGapLineHeights", "value": 0, "clause": "spec 17 section 6.11.8", "evidence": "observed"}
   ],
   "absentElements": [
-    {"element": "c:date1904", "owner": "chart space", "absent": "false", "clause": "spec 16 table 5.14.1", "standard": "ECMA-376-1:2016 21.2.2.38", "observation": null},
+    {"element": "c:date1904", "owner": "chart space", "absent": "true", "clause": "spec 16 table 5.14.1", "standard": "ECMA-376-1:2016 21.2.2.38", "observation": "date-system"},
     {"element": "c:roundedCorners", "owner": "chart space", "absent": "true", "clause": "spec 16 table 5.14.1", "standard": "ECMA-376-1:2016 21.2.2.159", "observation": "roundedcorners"},
     {"element": "c:autoTitleDeleted", "owner": "chart", "absent": "true", "clause": "spec 16 table 5.14.1", "standard": "[MS-OI29500] 2.1.1431 (Part 1, 21.2.2.7)", "observation": "auto-title-deleted"},
     {"element": "c:plotVisOnly", "owner": "chart", "absent": "true", "clause": "spec 16 table 5.14.1", "standard": "ECMA-376-1:2016 21.2.2.146", "observation": "plot-visible-only"},

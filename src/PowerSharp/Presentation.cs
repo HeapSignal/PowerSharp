@@ -17,19 +17,12 @@ namespace PowerSharp;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The entry points (<c>Create</c>, <c>Load</c>, <c>Save</c>, <c>Inspect</c>) and disposal are in
-/// <c>Presentation.EntryPoints.cs</c> (T01.09.02). The presentation is the single root of the pages (FR-DOM-001): it owns
-/// the slides, the masters (which own their layouts), the notes master and the handout master, and indexes the slides,
-/// layouts and masters by ID for <see cref="FindById"/>, and allocates the IDs of new pages from the ID spaces of INV-DOM-2
-/// (T07.01.03). It holds the slide size, the notes size and the first slide number (T07.01.04). The other members of spec 07
-/// section 3.4 (changing the slide size with scaling, sections, comments, properties, custom XML, view and show settings)
-/// are added by the document-model tasks of E07.
+/// <c>Create</c>, <c>Load</c> and <c>Save</c> are the way in and out. The presentation is the single root of the pages (FR-DOM-001): it
+/// owns the slides, the masters (which own their layouts), the notes master and the handout master, finds them by ID with
+/// <see cref="FindById"/>, and gives new pages their IDs (INV-DOM-2). It also holds the slide size, the notes size and the first slide
+/// number.
 /// </para>
-/// <para>
-/// The page collections and slots are never <see langword="null"/> and have no public mutators yet: the format readers
-/// attach the pages they read through internal members, and the typed <c>Add…</c>, <c>Insert…</c>, <c>Remove…</c>,
-/// <c>Move…</c> and <c>Ensure…</c> methods follow with E07 (T07.09.01, T07.09.02, T07.10.02, T07.10.03, T07.11.03).
-/// </para>
+/// <para>The collections of pages are never <see langword="null"/>. Dispose of the presentation when you are done with it.</para>
 /// </remarks>
 public sealed partial class Presentation
 {

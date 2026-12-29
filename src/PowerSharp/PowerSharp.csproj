@@ -8,6 +8,7 @@
   <!-- Small tables for value types (T35.08.05), internal to each assembly. -->
   <ItemGroup>
     <Compile Include="..\PowerSharp.Primitives\Collections\*.cs" LinkBase="Collections" />
+    <Compile Include="..\PowerSharp.Primitives\Serialization\EnumNameConverter.cs" LinkBase="Serialization" />
   </ItemGroup>
 
   <ItemGroup>

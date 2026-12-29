@@ -1,7 +1,7 @@
 // The local build entry point (T02.03.06, FR-PLT-028). CI calls this script too, so a local run and a CI job use the
 // same commands and settings.
 //
-//   dotnet run tools/Build/Build.cs -- <command> [--rid <rid>] [--configuration <c>] [--coverage] [--ci] [--dry-run]
+//   dotnet run tools/Build/Build.cs -- <command> [--rid <rid>] [--configuration <c>] [--coverage|--no-coverage] [--ci] [--dry-run]
 //
 // Commands: restore, format, build, test, layering, spec, audit, pack, package, aot (alias smoke), all.
 // With --ci (or CI=true) the test step runs through powersharp-flaky, which retries failed tests once and writes

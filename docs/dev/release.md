@@ -30,6 +30,7 @@ To see that a failure stops the publication, start a dry run with `fail-validati
 | Environment `release` | Secret `NUGET_API_KEY` | Only without trusted publishing: a key for new versions of `PowerSharp.*` |
 | Environment `release` | Secrets `SIGNING_CERTIFICATE`, `SIGNING_CERTIFICATE_PASSWORD` | The certificate for packages and Windows files, PKCS #12 in Base64 (D-005) |
 | Environment `release` | Secrets `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_NOTARY_KEY`, `APPLE_NOTARY_KEY_ID`, `APPLE_NOTARY_ISSUER` | Developer ID and notary service |
+| Repository | Settings, Pages, source "GitHub Actions", and variable `DOCS_PAGES` = `true` | The [documentation site](../site/README.md) of the version is deployed. Without it the site is only an artifact of the run |
 | Repository | Variable `R1_RUNNER` | `true` when the [reference computer](../perf/r1-runbook.md) exists. A stable release is refused without it |
 
 While D-005 is open or a certificate is missing, the files stay unsigned; the notes and the summary say so.

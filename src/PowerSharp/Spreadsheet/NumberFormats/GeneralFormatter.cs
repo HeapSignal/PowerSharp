@@ -7,16 +7,15 @@ namespace PowerSharp.Spreadsheet;
 /// <summary>
 /// The <c>General</c> number format (spec 16 section 6.13.7, FR-CHM-366). Text shows unchanged, booleans as <c>TRUE</c> and
 /// <c>FALSE</c> and errors as their literals. Numbers are rounded to 15 significant digits (<see cref="DecimalDigits"/>) and then
-/// shown by one of two modes. <see cref="GeneralFormatMode.Chart"/> keeps at most 10 significant digits and shows fixed notation for
-/// exponents from −5 to 9. <see cref="GeneralFormatMode.Cell"/> follows Excel's 11-character rule for a cell of standard width: fixed
-/// notation when it fits and shows at least as many significant digits as the scientific form. Both modes switch to scientific
-/// notation with at most 6 mantissa digits and an exponent of at least two digits, and both remove trailing zeros. The thresholds
-/// are calibrated against Excel cells and PowerPoint chart labels (open question 13 of spec 16).
+/// shown in fixed notation when that fits the width of the mode with as many of their digits as the scientific form shows,
+/// which has as many mantissa digits as fit and an exponent of at least two digits. Trailing zeros are removed. The width is 11
+/// characters for <see cref="GeneralFormatMode.Cell"/>, a cell of standard width, and for <see cref="GeneralFormatMode.Chart"/>,
+/// and 9 characters for <see cref="GeneralFormatMode.Axis"/>. It was measured with cells of Excel 16 and with the data labels and
+/// axes of PowerPoint 16.118.1 for macOS (corpus/charts/numfmt/README.md).
 /// </summary>
 /// <remarks>
-/// Decisions where the chapter is silent: the exponent is read after rounding to the mode's digits, so 9,999,999,999.5 in Chart mode
-/// rounds to 10,000,000,000 and shows as <c>1E+10</c>, as the value 10,000,000,000 itself does; a number that is not finite
-/// (which no workbook can hold) shows as <c>#NUM!</c>. The minus sign is not counted by the width of Cell mode.
+/// Where the chapter is silent: a number that is not finite (which no workbook can hold) shows as <c>#NUM!</c>. A minus sign counts
+/// for the width of an axis, but not for that of a cell or of a data label.
 /// </remarks>
 internal static class GeneralFormatter
 {
@@ -27,10 +26,10 @@ internal static class GeneralFormatter
     internal const string NotFinite = "#NUM!";
 
     private const int CellWidth = 11;
-    private const int ChartDigits = 10;
-    private const int ChartLowestFixedExponent = -5;
-    private const int ChartHighestFixedExponent = 9;
-    private const int ScientificDigits = 6;
+    private const int AxisWidth = 9;
+
+    // The characters of the scientific form that are not mantissa digits: the point, E, the sign and two digits of the exponent.
+    private const int ScientificOverhead = 5;
 
     /// <summary>Formats a number.</summary>
     /// <param name="value">The number.</param>
@@ -93,7 +92,7 @@ internal static class GeneralFormatter
 
     private static int Write(double value, GeneralFormatMode mode, Span<char> buffer)
     {
-        if (mode is not (GeneralFormatMode.Chart or GeneralFormatMode.Cell))
+        if (mode is not (GeneralFormatMode.Chart or GeneralFormatMode.Cell or GeneralFormatMode.Axis))
         {
             throw new ArgumentOutOfRangeException(nameof(mode), mode, "The General mode is not defined.");
         }
@@ -117,46 +116,31 @@ internal static class GeneralFormatter
             buffer[length++] = '-';
         }
 
-        return length + (mode == GeneralFormatMode.Chart ? WriteChart(digits, buffer[length..]) : WriteCell(digits, buffer[length..]));
+        return length + WriteFitted(digits, mode == GeneralFormatMode.Axis ? AxisWidth - length : CellWidth, buffer[length..]);
     }
 
-    private static int WriteChart(DecimalDigits digits, Span<char> buffer)
+    private static int WriteFitted(DecimalDigits digits, int width, Span<char> buffer)
     {
-        DecimalDigits rounded = digits.RoundToSignificant(ChartDigits);
-        if (rounded.Exponent >= ChartLowestFixedExponent && rounded.Exponent <= ChartHighestFixedExponent)
-        {
-            return WriteFixed(rounded, buffer);
-        }
-
-        return WriteScientific(digits.RoundToSignificant(ScientificDigits), buffer);
-    }
-
-    private static int WriteCell(DecimalDigits digits, Span<char> buffer)
-    {
-        // The scientific form: six mantissa digits, fewer when a three-digit exponent leaves no room for them in the width.
-        DecimalDigits scientific = digits.RoundToSignificant(ScientificDigits);
+        // The scientific form: the mantissa digits that the width leaves, one fewer with a three-digit exponent.
+        int mantissa = width - ScientificOverhead;
+        DecimalDigits scientific = digits.RoundToSignificant(mantissa);
         if (Math.Abs(scientific.Exponent) >= 100)
         {
-            scientific = digits.RoundToSignificant(ScientificDigits - 1);
+            scientific = digits.RoundToSignificant(--mantissa);
         }
 
-        // The fixed form: all the places that the width leaves, below the integer digits.
+        // The fixed form: all the places that the width leaves, below the integer digits. A value below 1 needs room for as many of its digits as the mantissa would show.
         int integerDigits = digits.Exponent + 1;
-        int decimals = integerDigits > 0 ? Math.Max(0, CellWidth - integerDigits - 1) : CellWidth - 2;
-        bool fits = integerDigits <= CellWidth;
+        int decimals = integerDigits > 0 ? Math.Max(0, width - integerDigits - 1) : width - 2;
+        bool fits = integerDigits <= width && (integerDigits > 0 || decimals + integerDigits >= Math.Min(mantissa, digits.TrimmedDigitCount));
         DecimalDigits fixedForm = default;
         if (fits)
         {
             fixedForm = digits.RoundToDecimals(decimals);
-            fits = !fixedForm.IsZero && fixedForm.Exponent + 1 <= CellWidth;
+            fits = !fixedForm.IsZero && fixedForm.Exponent + 1 <= width;
         }
 
-        if (fits && fixedForm.TrimmedDigitCount >= scientific.TrimmedDigitCount)
-        {
-            return WriteFixed(fixedForm, buffer);
-        }
-
-        return WriteScientific(scientific, buffer);
+        return fits ? WriteFixed(fixedForm, buffer) : WriteScientific(scientific, buffer);
     }
 
     private static int WriteFixed(DecimalDigits digits, Span<char> buffer)

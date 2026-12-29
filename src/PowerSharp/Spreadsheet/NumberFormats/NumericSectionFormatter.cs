@@ -33,11 +33,11 @@ internal static class NumericSectionFormatter
             case NumberFormatSectionKind.Literal:
             case NumberFormatSectionKind.General:
                 WriteSign(negative, ref writer);
-                WriteGeneralAndLiterals(section, magnitude, context, ref writer);
+                WriteGeneralAndLiterals(section, magnitude, context, ref writer, hasSign: negative);
                 break;
             case NumberFormatSectionKind.Text:
                 // A number in a text section: the @ shows the number as General does, with its sign.
-                WriteGeneralAndLiterals(section, magnitude, context, ref writer, negative);
+                WriteGeneralAndLiterals(section, magnitude, context, ref writer, signInside: negative, hasSign: negative);
                 break;
             case NumberFormatSectionKind.Scientific:
                 WriteSign(negative, ref writer);
@@ -55,7 +55,7 @@ internal static class NumericSectionFormatter
             default:
                 // Every kind has a case above; the General text is the defensive answer to a kind added later.
                 WriteSign(negative, ref writer);
-                WriteGeneral(magnitude, negative: false, context, ref writer);
+                WriteGeneral(magnitude, negative: false, context, ref writer, hasSign: negative);
                 break;
         }
     }
@@ -65,13 +65,16 @@ internal static class NumericSectionFormatter
     /// <param name="negative">Whether to write a minus sign.</param>
     /// <param name="context">The context.</param>
     /// <param name="writer">The destination.</param>
-    public static void WriteGeneral(double magnitude, bool negative, NumberFormatContext context, ref CharWriter writer)
+    /// <param name="hasSign">Whether a minus sign is already written, which takes a character of the width of an axis.</param>
+    public static void WriteGeneral(double magnitude, bool negative, NumberFormatContext context, ref CharWriter writer, bool hasSign = false)
     {
         Span<char> buffer = stackalloc char[GeneralFormatter.MaxLength];
-        GeneralFormatter.TryFormat(magnitude, context.GeneralMode, buffer, out int length);
+        GeneralFormatter.TryFormat(negative || hasSign ? -magnitude : magnitude, context.GeneralMode, buffer, out int length);
         WriteSign(negative, ref writer);
         string separator = context.Culture.DecimalSeparator;
-        for (int i = 0; i < length; i++)
+
+        // The formatter gets the sign for the width and writes one, unless the value is zero.
+        for (int i = length > 0 && buffer[0] == '-' ? 1 : 0; i < length; i++)
         {
             if (buffer[i] == '.')
             {
@@ -92,7 +95,7 @@ internal static class NumericSectionFormatter
         }
     }
 
-    private static void WriteGeneralAndLiterals(NumberFormatSection section, double magnitude, NumberFormatContext context, ref CharWriter writer, bool signInside = false)
+    private static void WriteGeneralAndLiterals(NumberFormatSection section, double magnitude, NumberFormatContext context, ref CharWriter writer, bool signInside = false, bool hasSign = false)
     {
         foreach (NumberFormatToken token in section.Tokens)
         {
@@ -100,7 +103,7 @@ internal static class NumericSectionFormatter
             {
                 case NumberFormatTokenKind.General:
                 case NumberFormatTokenKind.TextValue:
-                    WriteGeneral(magnitude, signInside, context, ref writer);
+                    WriteGeneral(magnitude, signInside, context, ref writer, hasSign);
                     break;
                 default:
                     WriteLiteralToken(token, ref writer);

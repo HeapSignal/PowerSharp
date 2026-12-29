@@ -78,7 +78,7 @@ internal static class LinearAxisScaler
     internal static double GetSpacing(AxisExtent extent, AxisScalingParameters parameters, int integerDigits)
     {
         return extent.IsHorizontal
-            ? extent.FontSize * Math.Max(parameters.MinHorizontalSpacingEm, (parameters.HorizontalSpacingPerDigitEm * integerDigits) + parameters.HorizontalSpacingOffsetEm)
+            ? extent.FontSize * Math.Max(parameters.MinHorizontalSpacingEm, parameters.HorizontalSpacingPerDigitEm * integerDigits)
             : extent.LabelExtent;
     }
 
@@ -175,9 +175,10 @@ internal static class LinearAxisScaler
         return new DataRange(minimum, maximum);
     }
 
+    // Only the upper end counts: an axis from -9,000,000,000 to 0 has the room of one digit.
     private static int IntegerDigits(DataRange target)
     {
-        double size = Math.Max(Math.Abs(target.Minimum), Math.Abs(target.Maximum));
+        double size = Math.Abs(target.Maximum);
         return size < 10 ? 1 : (int)Math.Floor(DeterministicMath.Log10(size) + 1e-12) + 1;
     }
 
@@ -195,7 +196,7 @@ internal static class LinearAxisScaler
             widest = Math.Max(widest, Math.Min(measure(tick), measure(Math.Truncate(tick)) + (parameters.MaxFractionWidthEm * extent.FontSize)));
         }
 
-        double room = extent.Length - (parameters.HorizontalMarginEm * extent.FontSize) - (widest / 2);
+        double room = extent.LineLength ?? (extent.Length - (parameters.HorizontalMarginEm * extent.FontSize) - (widest / 2));
         double share = major / (bounds.Maximum - bounds.Minimum);
 
         // Beyond one interval there is only the label of the minimum left.

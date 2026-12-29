@@ -29,17 +29,21 @@ BeginElement "slide:256/shape:5"
         paint3 = Solid rgba(0.0078 0 0 1)
         FillPath path5 paint3 NonZero
       PopTransform
+      PushClip path3 NonZero antialias
+        PushTransform [1 0 0 1 100 50]
+          path6 = M 97.6191 102 L 97.6191 114 M 97.6191 102 L 97.6191 90 M 95.3691 114 L 99.8691 114 M 95.3691 90 L 99.8691 90 M 230.9524 210 L 230.9524 195 M 230.9524 210 L 230.9524 225 M 228.7024 195 L 233.2024 195 M 228.7024 225 L 233.2024 225 M 364.2856 54 L 364.2856 78 M 364.2856 54 L 364.2856 30 M 362.0356 78 L 366.5356 78 M 362.0356 30 L 366.5356 30
+          stroke1 = width 1 join Round miterLimit 8
+          paint4 = Solid rgba(0.0354 0 0 1)
+          StrokePath path6 stroke1 paint4
+          path7 = M 135.7144 102 L 135.7144 135.9412 M 135.7144 102 L 135.7144 68.0588 M 133.4644 135.9412 L 137.9644 135.9412 M 133.4644 68.0588 L 137.9644 68.0588 M 269.0476 102 L 269.0476 135.9412 M 269.0476 102 L 269.0476 68.0588 M 266.7976 135.9412 L 271.2976 135.9412 M 266.7976 68.0588 L 271.2976 68.0588
+          StrokePath path7 stroke1 paint4
+        PopTransform
+      PopClip
     PopClip
     PushClip path3 NonZero antialias
     PopClip
     PushClip path3 NonZero antialias
       PushTransform [1 0 0 1 100 50]
-        path6 = M 97.6191 102 L 97.6191 114 M 97.6191 102 L 97.6191 90 M 95.3691 114 L 99.8691 114 M 95.3691 90 L 99.8691 90 M 230.9524 210 L 230.9524 195 M 230.9524 210 L 230.9524 225 M 228.7024 195 L 233.2024 195 M 228.7024 225 L 233.2024 225 M 364.2856 54 L 364.2856 78 M 364.2856 54 L 364.2856 30 M 362.0356 78 L 366.5356 78 M 362.0356 30 L 366.5356 30
-        stroke1 = width 1 join Round miterLimit 8
-        paint4 = Solid rgba(0.0354 0 0 1)
-        StrokePath path6 stroke1 paint4
-        path7 = M 135.7144 102 L 135.7144 135.9412 M 135.7144 102 L 135.7144 68.0588 M 133.4644 135.9412 L 137.9644 135.9412 M 133.4644 68.0588 L 137.9644 68.0588 M 269.0476 102 L 269.0476 135.9412 M 269.0476 102 L 269.0476 68.0588 M 266.7976 135.9412 L 271.2976 135.9412 M 266.7976 68.0588 L 271.2976 68.0588
-        StrokePath path7 stroke1 paint4
       PopTransform
     PopClip
     PushTransform [1 0 0 1 100 50]

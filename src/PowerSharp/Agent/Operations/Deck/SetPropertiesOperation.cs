@@ -11,6 +11,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Deck;
 
@@ -54,7 +55,7 @@ public enum CustomPropertyType
 }
 
 /// <summary>Writes <see cref="CustomPropertyType"/> as its camel-case name.</summary>
-internal sealed class CustomPropertyTypeConverter() : JsonStringEnumConverter<CustomPropertyType>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class CustomPropertyTypeConverter() : EnumNameConverter<CustomPropertyType>(JsonNamingPolicy.CamelCase);
 
 /// <summary>
 /// The value of a custom property. In JSON it is a string, a number or a Boolean value, whose type follows from the value, or an object with <c>type</c> and <c>value</c>.

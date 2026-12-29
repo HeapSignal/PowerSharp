@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.Pictures;
+using PowerSharp.Serialization;
 
 #pragma warning disable PSR003 // Crop insets are fractions of the image and scales are percent, not lengths.
 
@@ -387,18 +388,18 @@ internal sealed class AspectRatioJsonConverter : JsonConverter<AspectRatioJson>
     }
 }
 
-internal sealed class CropModeConverter() : JsonStringEnumConverter<CropMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class CropModeConverter() : EnumNameConverter<CropMode>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ScalePictureResetConverter() : JsonStringEnumConverter<ScalePictureReset>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ScalePictureResetConverter() : EnumNameConverter<ScalePictureReset>(JsonNamingPolicy.CamelCase);
 
-internal sealed class PictureFitConverter() : JsonStringEnumConverter<PictureFit>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class PictureFitConverter() : EnumNameConverter<PictureFit>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ReplaceImageFitConverter() : JsonStringEnumConverter<ReplaceImageFit>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class ReplaceImageFitConverter() : EnumNameConverter<ReplaceImageFit>(JsonNamingPolicy.CamelCase);
 
-internal sealed class ImageOrientationModeConverter : JsonStringEnumConverter<ImageOrientationMode>
+internal sealed class ImageOrientationModeConverter : EnumNameConverter<ImageOrientationMode>
 {
     public ImageOrientationModeConverter()
-        : base(OrientationNames.Instance, allowIntegerValues: false)
+        : base(OrientationNames.Instance)
     {
     }
 

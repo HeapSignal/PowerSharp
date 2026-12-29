@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout PyramidList. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/pyramid/PyramidList.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/pyramid2">
+  <dgm:title val="Pyramid List"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="pyramid" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="hill">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="composite"/>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="turn">
+      <dgm:if name="turnNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:constrLst>
+          <dgm:constr type="h" for="ch" forName="slope" refType="h"/>
+          <dgm:constr type="w" for="ch" forName="slope" refType="h"/>
+          <dgm:constr type="w" for="ch" forName="slope" refType="w" op="lte" fact="0.8696"/>
+          <dgm:constr type="t" for="ch" forName="slope"/>
+          <dgm:constr type="h" for="ch" forName="steps" refType="h" fact="0.8"/>
+          <dgm:constr type="t" for="ch" forName="steps" refType="h" fact="0.1"/>
+          <dgm:constr type="w" for="ch" forName="steps" refType="w" refFor="ch" refForName="slope" fact="0.65"/>
+          <dgm:constr type="l" for="ch" forName="slope"/>
+          <dgm:constr type="l" for="ch" forName="steps" refType="w" refFor="ch" refForName="slope" fact="0.5"/>
+          <dgm:constr type="primFontSz" for="des" forName="step" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="turnOther">
+        <dgm:constrLst>
+          <dgm:constr type="h" for="ch" forName="slope" refType="h"/>
+          <dgm:constr type="w" for="ch" forName="slope" refType="h"/>
+          <dgm:constr type="w" for="ch" forName="slope" refType="w" op="lte" fact="0.8696"/>
+          <dgm:constr type="t" for="ch" forName="slope"/>
+          <dgm:constr type="h" for="ch" forName="steps" refType="h" fact="0.8"/>
+          <dgm:constr type="t" for="ch" forName="steps" refType="h" fact="0.1"/>
+          <dgm:constr type="w" for="ch" forName="steps" refType="w" refFor="ch" refForName="slope" fact="0.65"/>
+          <dgm:constr type="l" for="ch" forName="steps"/>
+          <dgm:constr type="l" for="ch" forName="slope" refType="w" refFor="ch" refForName="slope" fact="0.15"/>
+          <dgm:constr type="primFontSz" for="des" forName="step" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:choose name="filled">
+      <dgm:if name="filledYes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+        <dgm:layoutNode name="slope" styleLbl="node1">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="triangle">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="steps">
+          <dgm:alg type="lin">
+            <dgm:param type="linDir" val="fromT"/>
+          </dgm:alg>
+          <dgm:shape>
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst>
+            <dgm:constr type="h" for="ch" forName="stepGap" refType="h" refFor="ch" refForName="step" fact="0.125"/>
+            <dgm:constr type="w" for="ch" forName="step" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="step" refType="h"/>
+          </dgm:constrLst>
+          <dgm:ruleLst/>
+          <dgm:forEach name="eachStep" axis="ch" ptType="node">
+            <dgm:layoutNode name="step" styleLbl="fgAcc1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="roundRect">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="desOrSelf" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="stepGap">
+              <dgm:alg type="sp"/>
+              <dgm:shape>
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:layoutNode>
+      </dgm:if>
+    </dgm:choose>
+  </dgm:layoutNode>
+</dgm:layoutDef>

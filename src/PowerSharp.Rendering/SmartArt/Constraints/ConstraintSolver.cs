@@ -26,6 +26,7 @@ internal sealed class ConstraintSolver
 
     private readonly HashSet<(int Item, ConstraintType Type)> _open = [];
     private readonly Dictionary<ConstraintBinding, LayoutItem?> _references = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<ConstraintBinding, (ConstraintBinding Binding, int Depth)> _declared = new(ReferenceEqualityComparer.Instance);
     private readonly List<ConstraintBinding> _groups = [];
     private readonly Dictionary<(int Item, ConstraintType Type), LayoutItem> _leaders = [];
     private readonly long _limit;
@@ -38,14 +39,30 @@ internal sealed class ConstraintSolver
     {
         _limit = maxEvaluations;
         var fonts = new List<ConstraintBinding>();
+        var latest = new Dictionary<(LayoutItem Declarer, ConstraintRelationship For, string Name, ElementTypeFilter Filter, ConstraintType Type), ConstraintBinding>();
         foreach (ConstraintBinding binding in ConstraintCollector.Collect(root, Count))
         {
+            Constraint constraint = binding.Constraint;
+            if (latest.TryGetValue((binding.Declarer, constraint.ReferenceFor, constraint.ReferenceForName ?? string.Empty, constraint.ReferencePointType, constraint.ReferenceType), out ConstraintBinding? declared))
+            {
+                int depth = _declared.TryGetValue(declared, out (ConstraintBinding Binding, int Depth) next) ? next.Depth + 1 : 1;
+                if (depth <= MaxChain)
+                {
+                    _declared.Add(binding, (declared, depth));
+                }
+            }
+
+            if (constraint.Operator is not (BoolOperator.GreaterThanOrEqual or BoolOperator.LessThanOrEqual))
+            {
+                latest[(binding.Declarer, constraint.For, constraint.ForName ?? string.Empty, constraint.PointType, constraint.Type)] = binding;
+            }
+
             foreach (LayoutItem target in binding.Targets)
             {
                 Store.Add(target, binding);
             }
 
-            if (binding.Constraint.Operator == BoolOperator.Equal && binding.Targets.Count > 0 && IsFontSize(binding.Constraint.Type))
+            if (binding.Constraint.Operator == BoolOperator.Equal && IsFontSize(binding.Constraint.Type))
             {
                 fonts.Add(binding);
             }
@@ -181,7 +198,7 @@ internal sealed class ConstraintSolver
         double greatest = double.PositiveInfinity;
         foreach (ConstraintBinding bound in Store.GetBounds(item, type))
         {
-            greatest = bound.Constraint.Operator == BoolOperator.LessThanOrEqual ? Math.Min(greatest, Evaluate(bound, item)) : greatest;
+            greatest = bound.Constraint.Operator == BoolOperator.LessThanOrEqual && HasReference(bound) ? Math.Min(greatest, Evaluate(bound, item)) : greatest;
         }
 
         return greatest;
@@ -194,8 +211,12 @@ internal sealed class ConstraintSolver
         foreach (ConstraintBinding binding in bindings.OrderBy(static binding => binding.Constraint.ReferenceType == ConstraintType.None ? 0 : 1))
         {
             Constraint constraint = binding.Constraint;
-            int found = constraint.ReferenceType == constraint.Type && constraint.ReferenceFor != ConstraintRelationship.Self && FindReference(binding) is { } reference
-                ? groups.FindIndex(group => group.Declarer == binding.Declarer && group.Constraint.Type == constraint.Type && group.Targets.Contains(reference))
+            bool refers = constraint.ReferenceType == constraint.Type && constraint.ReferenceFor != ConstraintRelationship.Self;
+            LayoutItem? reference = refers ? FindReference(binding) : null;
+            int found = !refers ? -1
+                : reference is not null ? groups.FindIndex(group => group.Declarer == binding.Declarer && group.Constraint.Type == constraint.Type && group.Targets.Contains(reference))
+                // No item has the name, so the group is that of the constraint before this one that names it.
+                : _declared.TryGetValue(binding, out (ConstraintBinding Binding, int Depth) declared) ? groups.FindIndex(group => ReferenceEquals(group.Constraint, declared.Binding.Constraint) && group.Declarer == binding.Declarer)
                 : -1;
             if (found < 0)
             {
@@ -203,11 +224,28 @@ internal sealed class ConstraintSolver
             }
             else
             {
-                groups[found] = groups[found] with { Targets = [.. groups[found].Targets.Union(binding.Targets)] };
+                ConstraintBinding group = groups[found];
+                double part = (reference is null ? 1 : group.GetPart(reference)) * constraint.Factor;
+                groups[found] = group with
+                {
+                    Targets = [.. group.Targets.Union(binding.Targets)],
+                    Parts = part is 1 or not > 0 ? group.Parts : AddParts(group, binding.Targets.Except(group.Targets), part),
+                };
             }
         }
 
         _groups.AddRange(groups.Where(static group => group.Targets.Count > 1));
+    }
+
+    private static Dictionary<LayoutItem, double> AddParts(ConstraintBinding group, IEnumerable<LayoutItem> targets, double part)
+    {
+        var parts = new Dictionary<LayoutItem, double>(group.Parts ?? new Dictionary<LayoutItem, double>());
+        foreach (LayoutItem target in targets)
+        {
+            parts[target] = part;
+        }
+
+        return parts;
     }
 
     private double Compute(LayoutItem item, ConstraintType type)
@@ -217,6 +255,12 @@ internal sealed class ConstraintSolver
             : GetDefault(item, type, inCycle: false);
         foreach (ConstraintBinding bound in Store.GetBounds(item, type))
         {
+            // PowerPoint leaves out a bound that refers to a name that no item has.
+            if (!HasReference(bound))
+            {
+                continue;
+            }
+
             double limit = Evaluate(bound, item);
             value = bound.Constraint.Operator == BoolOperator.LessThanOrEqual ? Math.Min(value, limit) : Math.Max(value, limit);
         }
@@ -240,7 +284,15 @@ internal sealed class ConstraintSolver
         return constraint.ReferenceType == ConstraintType.None ? LayoutUnits.Bound(constraint.Value)
             : constraint.ReferenceType != ConstraintType.Unknown && FindReference(binding) is { } reference && (reference != target || constraint.ReferenceType != constraint.Type)
                 ? LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * Get(reference, constraint.ReferenceType, asDeclared: reference != binding.Declarer))
+            // No item has the name, so what the constraints before this one say about the name counts.
+            : _declared.TryGetValue(binding, out (ConstraintBinding Binding, int Depth) declared) && FindReference(binding) is null
+                ? LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * Evaluate(declared.Binding, target))
             : LayoutUnits.Bound(constraint.Value);
+    }
+
+    private bool HasReference(ConstraintBinding binding)
+    {
+        return binding.Constraint.ReferenceType == ConstraintType.None || FindReference(binding) is not null;
     }
 
     // The first match counts, as in PowerPoint.
@@ -292,6 +344,10 @@ internal sealed class ConstraintSolver
             ConstraintType.LeftMargin or ConstraintType.TopMargin or ConstraintType.RightMargin or ConstraintType.BottomMargin
                 => Get(item, ConstraintType.PrimaryFontSize) * DefaultMarginFactor,
             ConstraintType.Height when item is { Algorithm: AlgorithmType.Connector, Parent: { Algorithm: AlgorithmType.Composite } container } => Get(container, type),
+            ConstraintType.Left when IsSet(item, ConstraintType.Width) => GetStart(item, ConstraintType.Right, ConstraintType.CenterX, ConstraintType.Width),
+            ConstraintType.Top when IsSet(item, ConstraintType.Height) => GetStart(item, ConstraintType.Bottom, ConstraintType.CenterY, ConstraintType.Height),
+            ConstraintType.Width when IsSet(item, ConstraintType.Left) && IsSet(item, ConstraintType.Right) => Get(item, ConstraintType.Right) - Get(item, ConstraintType.Left),
+            ConstraintType.Height when IsSet(item, ConstraintType.Top) && IsSet(item, ConstraintType.Bottom) => Get(item, ConstraintType.Bottom) - Get(item, ConstraintType.Top),
             ConstraintType.Width or ConstraintType.Height => item.Algorithm is AlgorithmType.Space or AlgorithmType.Connector ? 0
                 : item.Parent is { Algorithm: AlgorithmType.Composite or AlgorithmType.Unknown } parent ? Get(parent, type) : DefaultSize,
             ConstraintType.Right => Get(item, ConstraintType.Left) + Get(item, ConstraintType.Width),
@@ -302,5 +358,13 @@ internal sealed class ConstraintSolver
             ConstraintType.EndPadding => Get(item, ConstraintType.ConnectorDistance) * DefaultEndPadding,
             _ => 0,
         };
+    }
+
+    // The edge at the start of an item that has a size and either its other edge or its center; an item without them begins at the corner.
+    private double GetStart(LayoutItem item, ConstraintType end, ConstraintType center, ConstraintType size)
+    {
+        return IsSet(item, end) ? Get(item, end) - Get(item, size)
+            : IsSet(item, center) ? Get(item, center) - (Get(item, size) / 2)
+            : 0;
     }
 }

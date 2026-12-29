@@ -64,7 +64,7 @@ internal enum AxisRangeKind
 /// <summary>The room that an axis has.</summary>
 /// <param name="Length">
 /// The length in points. For a value axis it is that of the plot area with its axis labels, so the chart area less its margins, title and legend: PowerPoint chooses the units before it knows the size of the labels.
-/// For a date axis it is the length of the axis itself.
+/// For a date axis it is the length of the axis before the ends of its labels take room.
 /// </param>
 /// <param name="LabelExtent">The size of a tick label along the axis in points: the line height for a vertical axis, the width of the widest line of a label for a horizontal date axis. A horizontal value axis does not use it.</param>
 /// <param name="IsHorizontal">Whether the axis runs from left to right.</param>
@@ -73,6 +73,9 @@ internal readonly record struct AxisExtent(double Length, double LabelExtent, bo
 {
     /// <summary>Gets the function that measures the label of a value in points, or <see langword="null"/>. A horizontal value axis doubles its unit until the labels do not collide.</summary>
     internal Func<double, double>? LabelWidth { get; init; }
+
+    /// <summary>Gets the length of the line of a horizontal value axis in points, which decides whether its labels collide, or <see langword="null"/> while it is not known.</summary>
+    internal double? LineLength { get; init; }
 }
 
 /// <summary>The resolved scale of an axis (spec 17 section 3.3).</summary>

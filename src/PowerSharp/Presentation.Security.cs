@@ -38,6 +38,7 @@ public sealed partial class Presentation
             {
                 signatures.Signer = PackageSigner.Instance;
                 signatures.VbaSignatures = options => _vbaProjectReader is { } reader ? VbaSignatureVerifier.Verify(reader, options) : [];
+                signatures.FileSignatures = FileSignatures.Instance;
                 signatures.PackageSignatures = static (package, options, scope) => SignatureVerifier.Verify(package, options, scope);
             }
 

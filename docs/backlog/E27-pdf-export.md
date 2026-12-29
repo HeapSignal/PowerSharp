@@ -1074,7 +1074,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.15.06 — veraPDF CI job for PDF/A-1 to PDF/A-3
 
-- Status: review (needs a green night of the job veraPDF)
+- Status: review (the built decks conform in every profile, 29 December; no deck of the corpus was validated, the runner has none, D-093)
 - Estimate: M
 - Depends on: T27.15.03, T27.15.05
 - Spec: TR-PDF-020, TR-PDF-030
@@ -1156,7 +1156,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.16.07 — PDF/UA-1 conformance job
 
-- Status: todo
+- Status: review (the deck of each checkpoint passes veraPDF, 29 December; the conformance corpus is not on the runner, D-093)
 - Estimate: M
 - Depends on: T27.16.05, T27.16.06
 - Spec: TR-PDF-020, TR-PDF-021
@@ -1228,7 +1228,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.17.06 — veraPDF job for PDF 2.0 profiles
 
-- Status: review (needs a green night of the job veraPDF)
+- Status: done
 - Estimate: S
 - Depends on: T27.17.03, T27.17.04, T27.17.05
 - Spec: TR-PDF-020
@@ -1506,7 +1506,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.21.06 — Signature validation suite
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T27.21.05
 - Spec: TR-PDF-027, FR-PDF-469
@@ -1663,7 +1663,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.24.01 — Conformance viewer harness
 
-- Status: review (font step repaired, needs a night)
+- Status: review (the job export-viewers was red on 29 December: no page was compared)
 - Estimate: M
 - Depends on: none
 - Spec: TR-PDF-010, RR-PDF-001
@@ -1725,7 +1725,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.25.01 — Export benchmarks
 
-- Status: review (font step repaired, needs a night)
+- Status: review (the budgets passed on 29 December; the comparison with the previous night was skipped after another budget failed, repaired, needs a night)
 - Estimate: M
 - Depends on: none
 - Spec: TR-PDF-028, NFR-PDF-001, NFR-PDF-004..007
@@ -1797,7 +1797,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.26.02 — Samples
 
-- Status: review (samples and expected output are there; veraPDF has to validate their files)
+- Status: review (the job verapdf validates the files of the samples now; needs a night)
 - Estimate: S
 - Depends on: none
 - Spec: IR-PDF-001

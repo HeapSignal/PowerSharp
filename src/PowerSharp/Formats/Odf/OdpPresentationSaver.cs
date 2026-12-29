@@ -7,12 +7,12 @@ using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf.Crypto;
-using PowerSharp.Formats.Odf.Signatures;
 using PowerSharp.Formats.Odf.Writer;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security;
+using PowerSharp.Security.Signatures;
 
 namespace PowerSharp.Formats.Odf;
 
@@ -55,11 +55,12 @@ internal static class OdpPresentationSaver
                 RefuseFlat(save.Diagnostics);
             }
 
-            OdfSigner.RequireSignable(requests, format, encrypts, save.Diagnostics);
+            IFileSignatures? signer = requests.Count > 0 ? presentation.ExistingSecurity!.Signatures.RequireFileSigner() : null;
+            signer?.RequireSignableOdf(requests, format, encrypts, save.Diagnostics);
             OdfConversionPlan plan = OdfConversionPlanner.PlanForSave(presentation, options, format, save);
-            if (requests.Count > 0)
+            if (signer is not null)
             {
-                OdfSigner.Run(package => plan.Write(package, null), requests, presentation.Blobs, stream, save);
+                signer.SignOdf(package => plan.Write(package, null), requests, presentation.Blobs, stream, save);
             }
             else if (!encrypts)
             {

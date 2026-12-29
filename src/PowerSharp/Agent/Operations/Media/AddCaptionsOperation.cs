@@ -5,6 +5,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Media;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Media;
 
@@ -38,7 +39,7 @@ public sealed record AddCaptionsOperation() : DeckOperation("addCaptions")
     public string? Language { get; init; }
 }
 
-internal sealed class CaptionFileFormatConverter() : JsonStringEnumConverter<CaptionFileFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class CaptionFileFormatConverter() : EnumNameConverter<CaptionFileFormat>(JsonNamingPolicy.CamelCase);
 
 internal static class AddCaptionsOperations
 {

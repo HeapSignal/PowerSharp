@@ -20,7 +20,7 @@ public sealed class SoakRunTests
     [TestMethod]
     public void FlatRun_Passes()
     {
-        SoakResult result = Soak.Run(["a", "b"], static deck => deck, s_short, measure: Flat);
+        SoakResult result = Soak.Run(["a", "b"], static deck => deck, s_short with { Duration = TimeSpan.FromSeconds(2) }, measure: Flat);
 
         Assert.IsTrue(result.Passed, string.Join('\n', result.Verdict.Problems.Concat(result.Failures)));
         Assert.IsGreaterThan(10, result.Samples.Count);

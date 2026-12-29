@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout CounterbalanceArrows. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/relationship/CounterbalanceArrows.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/arrow3">
+  <dgm:title val="Counterbalance Arrows"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="relationship" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="lever">
+    <dgm:varLst>
+      <dgm:chMax val="2"/>
+      <dgm:chPref val="2"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="composite"/>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="pair">
+      <dgm:if name="pairYes" axis="ch" ptType="node" func="cnt" op="gte" val="2">
+        <dgm:choose name="pairTurn">
+          <dgm:if name="pairTurnNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="sink" refType="w" fact="0.12"/>
+              <dgm:constr type="t" for="ch" forName="sink" refType="h" fact="0.05"/>
+              <dgm:constr type="w" for="ch" forName="sink" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="sink" refType="h" fact="0.4"/>
+              <dgm:constr type="l" for="ch" forName="sinkText" refType="w" fact="0.53"/>
+              <dgm:constr type="t" for="ch" forName="sinkText"/>
+              <dgm:constr type="w" for="ch" forName="sinkText" refType="w" fact="0.32"/>
+              <dgm:constr type="h" for="ch" forName="sinkText" refType="h" fact="0.42"/>
+              <dgm:constr type="l" for="ch" forName="lift" refType="w" fact="0.58"/>
+              <dgm:constr type="t" for="ch" forName="lift" refType="h" fact="0.55"/>
+              <dgm:constr type="w" for="ch" forName="lift" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="lift" refType="h" fact="0.4"/>
+              <dgm:constr type="l" for="ch" forName="liftText" refType="w" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="liftText" refType="h" fact="0.58"/>
+              <dgm:constr type="w" for="ch" forName="liftText" refType="w" fact="0.32"/>
+              <dgm:constr type="h" for="ch" forName="liftText" refType="h" fact="0.42"/>
+              <dgm:constr type="ctrX" for="ch" forName="beam" refType="w" fact="0.5"/>
+              <dgm:constr type="ctrY" for="ch" forName="beam" refType="h" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="beam" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="beam" refType="w" fact="0.2"/>
+              <dgm:constr type="h" for="ch" forName="beam" refType="h" op="gte" fact="0.2"/>
+              <dgm:constr type="h" for="ch" forName="beam" refType="h" op="lte" fact="0.4"/>
+              <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="pairTurnOther">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="sink" refType="w" fact="0.58"/>
+              <dgm:constr type="t" for="ch" forName="sink" refType="h" fact="0.05"/>
+              <dgm:constr type="w" for="ch" forName="sink" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="sink" refType="h" fact="0.4"/>
+              <dgm:constr type="l" for="ch" forName="sinkText" refType="w" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="sinkText"/>
+              <dgm:constr type="w" for="ch" forName="sinkText" refType="w" fact="0.32"/>
+              <dgm:constr type="h" for="ch" forName="sinkText" refType="h" fact="0.42"/>
+              <dgm:constr type="l" for="ch" forName="lift" refType="w" fact="0.12"/>
+              <dgm:constr type="t" for="ch" forName="lift" refType="h" fact="0.55"/>
+              <dgm:constr type="w" for="ch" forName="lift" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="lift" refType="h" fact="0.4"/>
+              <dgm:constr type="l" for="ch" forName="liftText" refType="w" fact="0.53"/>
+              <dgm:constr type="t" for="ch" forName="liftText" refType="h" fact="0.58"/>
+              <dgm:constr type="w" for="ch" forName="liftText" refType="w" fact="0.32"/>
+              <dgm:constr type="h" for="ch" forName="liftText" refType="h" fact="0.42"/>
+              <dgm:constr type="ctrX" for="ch" forName="beam" refType="w" fact="0.5"/>
+              <dgm:constr type="ctrY" for="ch" forName="beam" refType="h" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="beam" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="beam" refType="w" fact="0.2"/>
+              <dgm:constr type="h" for="ch" forName="beam" refType="h" op="gte" fact="0.2"/>
+              <dgm:constr type="h" for="ch" forName="beam" refType="h" op="lte" fact="0.4"/>
+              <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:else name="pairOther">
+        <dgm:choose name="loneTurn">
+          <dgm:if name="loneTurnNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="ground"/>
+              <dgm:constr type="t" for="ch" forName="ground"/>
+              <dgm:constr type="w" for="ch" forName="ground" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="ground" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="sink" refType="w" fact="0.04"/>
+              <dgm:constr type="t" for="ch" forName="sink" refType="h" fact="0.05"/>
+              <dgm:constr type="w" for="ch" forName="sink" refType="w" fact="0.4"/>
+              <dgm:constr type="h" for="ch" forName="sink" refType="h" fact="0.8"/>
+              <dgm:constr type="l" for="ch" forName="sinkText" refType="w" fact="0.5"/>
+              <dgm:constr type="t" for="ch" forName="sinkText"/>
+              <dgm:constr type="w" for="ch" forName="sinkText" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="sinkText" refType="h"/>
+              <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="loneTurnOther">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="ground"/>
+              <dgm:constr type="t" for="ch" forName="ground"/>
+              <dgm:constr type="w" for="ch" forName="ground" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="ground" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="sink" refType="w" fact="0.56"/>
+              <dgm:constr type="t" for="ch" forName="sink" refType="h" fact="0.05"/>
+              <dgm:constr type="w" for="ch" forName="sink" refType="w" fact="0.4"/>
+              <dgm:constr type="h" for="ch" forName="sink" refType="h" fact="0.8"/>
+              <dgm:constr type="l" for="ch" forName="sinkText"/>
+              <dgm:constr type="t" for="ch" forName="sinkText"/>
+              <dgm:constr type="w" for="ch" forName="sinkText" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="sinkText" refType="h"/>
+              <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:choose name="bar">
+      <dgm:if name="barYes" axis="ch" ptType="node" func="cnt" op="gte" val="2">
+        <dgm:layoutNode name="beam" styleLbl="fgShp">
+          <dgm:alg type="sp"/>
+          <dgm:choose name="beamTilt">
+            <dgm:if name="beamTiltNormal" func="var" arg="dir" op="equ" val="norm">
+              <dgm:shape type="mathMinus" rot="-5">
+                <dgm:adjLst/>
+              </dgm:shape>
+            </dgm:if>
+            <dgm:else name="beamTiltOther">
+              <dgm:shape type="mathMinus" rot="5">
+                <dgm:adjLst/>
+              </dgm:shape>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:if>
+    </dgm:choose>
+    <dgm:choose name="loneGround">
+      <dgm:if name="loneGroundYes" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+        <dgm:layoutNode name="ground">
+          <dgm:alg type="sp"/>
+          <dgm:shape>
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:if>
+    </dgm:choose>
+    <dgm:choose name="first">
+      <dgm:if name="firstYes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+        <dgm:layoutNode name="sink" styleLbl="node1">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="downArrow">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="sinkText" styleLbl="revTx">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="txAnchorVertCh" val="mid"/>
+          </dgm:alg>
+          <dgm:shape type="rect">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+          <dgm:constrLst/>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:if>
+    </dgm:choose>
+    <dgm:choose name="second">
+      <dgm:if name="secondYes" axis="ch" ptType="node" func="cnt" op="gte" val="2">
+        <dgm:layoutNode name="lift" styleLbl="node1">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="upArrow">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="liftText" styleLbl="revTx">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="txAnchorVertCh" val="mid"/>
+          </dgm:alg>
+          <dgm:shape type="rect">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+          <dgm:constrLst/>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:if>
+    </dgm:choose>
+  </dgm:layoutNode>
+</dgm:layoutDef>

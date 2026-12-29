@@ -144,7 +144,7 @@ public sealed class WebVisualTests
 
     private string Output(BrowserEngine engine)
     {
-        return Directory.CreateDirectory(Path.Combine(TestContext.TestRunResultsDirectory ?? Path.GetTempPath(), "visual-web", TestContext.TestName + "-" + engine)).FullName;
+        return Directory.CreateDirectory(Path.Combine(TestOutput.Folder(TestContext), "visual-web", TestContext.TestName + "-" + engine)).FullName;
     }
 
     // Shapes with fills and lines, texts, and the figures and the table of the accessibility deck.

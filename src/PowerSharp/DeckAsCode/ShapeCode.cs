@@ -217,7 +217,7 @@ internal sealed class ShapeCode(IDictionary<string, string> scope)
             }
         }
 
-        if (shape.Kind is CodeShapeKind.Frame or CodeShapeKind.Group)
+        if (shape.Kind.Value is CodeShapeKind.Frame or CodeShapeKind.Group)
         {
             return;
         }

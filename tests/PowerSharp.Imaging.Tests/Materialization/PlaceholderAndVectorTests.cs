@@ -12,6 +12,7 @@ using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Imaging.Tests.Materialization;
@@ -65,6 +66,59 @@ public sealed class PlaceholderAndVectorTests
 
             Assert.IsTrue(drawn);
         }
+    }
+
+    /// <summary>The gray of each pixel is the share of its 16 samples that lie in a piece of the icon, each sample tested on its own here.</summary>
+    [TestMethod]
+    [Requirement("RR-IMG-040")]
+    [DataRow(3, 3)]
+    [DataRow(16, 16)]
+    [DataRow(41, 23)]
+    [DataRow(150, 333)]
+    public void ThePlaceholder_HasTheIconOfEverySample(int width, int height)
+    {
+        using var budget = new ResourceBudget(ResourceLimits.Untrusted, new DiagnosticsReporter(DiagnosticsSinks.Null), CancellationToken.None);
+        double side = Math.Min(width, height) / 4.0;
+
+        using MaterializedImage result = MissingImagePlaceholder.Create(new Size2I(width, height), budget);
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                int inside = 0;
+                for (int i = 0; i < 16; i++)
+                {
+                    inside += IsInIcon((x + (((i % 4) + 0.5) / 4) - ((width - side) / 2)) / side, (y + (((i / 4) + 0.5) / 4) - ((height - side) / 2)) / side) ? 1 : 0;
+                }
+
+                double coverage = x == 0 || y == 0 || x == width - 1 || y == height - 1 ? 1 : inside / 16.0;
+                byte gray = (byte)Math.Round(0xF2 + ((0xA6 - 0xF2) * coverage), MidpointRounding.ToEven);
+                CollectionAssert.AreEqual(new byte[] { gray, gray, gray, 255 }, result.Pixels.Slice((y * result.Stride) + (x * 4), 4).ToArray(), $"{x},{y}");
+            }
+        }
+    }
+
+    // The even-odd rule, edge by edge.
+    private static bool IsInIcon(double x, double y)
+    {
+        foreach ((int first, int count) in MissingImagePlaceholder.Pieces)
+        {
+            bool isInside = false;
+            for (int i = 0; i < count; i++)
+            {
+                System.Numerics.Vector2 a = MissingImagePlaceholder.Icon[first + i];
+                System.Numerics.Vector2 b = MissingImagePlaceholder.Icon[first + ((i + count - 1) % count)];
+                isInside ^= a.Y > y != b.Y > y && x < ((b.X - a.X) * (y - a.Y) / (b.Y - a.Y)) + a.X;
+            }
+
+            if (isInside)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     [TestMethod]

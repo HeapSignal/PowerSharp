@@ -1772,7 +1772,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.25.04 — Autofit constants
 
-- Status: todo
+- Status: in-progress (three constants are measured; `AutofitSteps` needs a deck whose text a person made shrink in PowerPoint)
 - Estimate: M
 - Depends on: T12.25.01, T12.10.04
 - Spec: FR-LYT-263, FR-LYT-264, TR-LYT-007

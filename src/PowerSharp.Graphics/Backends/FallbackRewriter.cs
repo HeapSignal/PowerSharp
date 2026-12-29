@@ -79,6 +79,9 @@ public static class FallbackRewriter
     /// <summary>The most tiles that a pattern or tiled image paint is expanded into; a paint that needs more is drawn as a raster island.</summary>
     public const int MaxPatternTiles = 10_000;
 
+    // The most points of the outline of a stroke whose paint is drawn as tiles inside it.
+    private const int MaxStrokeOutlinePoints = 1_000_000;
+
     /// <summary>Rewrites the page of a plan for the backend it was planned for.</summary>
     /// <param name="plan">The plan, from <see cref="FallbackPlanner.Plan"/>.</param>
     /// <param name="options">The resolution of islands, the limits and the diagnostics, or <see langword="null"/> for <see cref="PlannerOptions.Default"/>.</param>
@@ -1136,7 +1139,22 @@ public static class FallbackRewriter
                     return false;
                 }
 
-                strokeOutline = Stroker.Stroke(geometry, style, Flattener.UserSpaceTolerance(transform, Flattener.DefaultTolerance));
+                Path outline;
+                try
+                {
+                    if (!Stroker.TryStroke(geometry, style, Matrix3x2.Identity, Flattener.UserSpaceTolerance(transform, Flattener.DefaultTolerance), MaxStrokeOutlinePoints, out outline, out _))
+                    {
+                        // The clip of the tiles would have millions of points; a picture has pixels only.
+                        return false;
+                    }
+                }
+                catch (ArgumentException)
+                {
+                    // The style and the tolerance are valid, so the outline is beyond the range of a float.
+                    return false;
+                }
+
+                strokeOutline = outline;
                 coverBox = strokeOutline.Bounds;
             }
 

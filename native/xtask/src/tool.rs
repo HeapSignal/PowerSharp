@@ -14,8 +14,6 @@ use crate::json::{self, Json};
 pub const EXIT_FAILURE: u8 = 1;
 /// Exit status of a command line that could not be parsed.
 pub const EXIT_USAGE: u8 = 2;
-/// Exit status of a command that exists but has no implementation yet.
-pub const EXIT_NOT_IMPLEMENTED: u8 = 3;
 
 /// Why a command stopped: the message goes to standard error and `code` becomes the exit status.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -31,14 +29,6 @@ impl Failure {
     pub fn new(message: impl Into<String>) -> Self {
         Self {
             code: EXIT_FAILURE,
-            message: message.into(),
-        }
-    }
-
-    /// A command that is not implemented yet (exit status 3).
-    pub fn not_implemented(message: impl Into<String>) -> Self {
-        Self {
-            code: EXIT_NOT_IMPLEMENTED,
             message: message.into(),
         }
     }
@@ -368,7 +358,6 @@ mod tests {
     #[test]
     fn failures_carry_their_exit_codes() {
         assert_eq!(Failure::new("x").code, EXIT_FAILURE);
-        assert_eq!(Failure::not_implemented("x").code, EXIT_NOT_IMPLEMENTED);
         assert_eq!(EXIT_USAGE, 2);
     }
 

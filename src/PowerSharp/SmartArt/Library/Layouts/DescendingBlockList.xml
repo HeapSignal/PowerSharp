@@ -1,0 +1,2373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout DescendingBlockList. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/list/DescendingBlockList.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2009/3/layout/BlockDescendingList">
+  <dgm:title val="Descending Block List"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="list" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="stairs">
+    <dgm:varLst>
+      <dgm:chMax val="7"/>
+      <dgm:chPref val="7"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+    </dgm:varLst>
+    <dgm:alg type="composite"/>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="fullSteps" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="fullSteps" refType="h"/>
+      <dgm:constr type="w" for="ch" forName="plainSteps" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="plainSteps" refType="h"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:choose name="stairsKind">
+      <dgm:if name="stairsHaveNotes" axis="ch ch" ptType="node node" func="cnt" op="gte" val="1">
+        <dgm:layoutNode name="fullSteps">
+          <dgm:choose name="fullShape">
+            <dgm:if name="fullShape1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+              <dgm:alg type="composite">
+                <dgm:param type="ar" val="0.44304"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="fullShape2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+              <dgm:alg type="composite">
+                <dgm:param type="ar" val="0.92717"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="fullShape3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+              <dgm:alg type="composite">
+                <dgm:param type="ar" val="1.4097"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="fullShape4" axis="ch" ptType="node" func="cnt" op="equ" val="4">
+              <dgm:alg type="composite">
+                <dgm:param type="ar" val="1.8305"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="fullShape5" axis="ch" ptType="node" func="cnt" op="equ" val="5">
+              <dgm:alg type="composite">
+                <dgm:param type="ar" val="2.0125"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="fullShape6" axis="ch" ptType="node" func="cnt" op="equ" val="6">
+              <dgm:alg type="composite">
+                <dgm:param type="ar" val="2.39234"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:else name="fullShape7">
+              <dgm:alg type="composite">
+                <dgm:param type="ar" val="2.7874"/>
+              </dgm:alg>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:choose name="fullPlaces">
+            <dgm:if name="fullPlaces1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+              <dgm:choose name="fullSide1">
+                <dgm:if name="fullSide1Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="fullBox"/>
+                    <dgm:constr type="t" for="ch" forName="fullBox"/>
+                    <dgm:constr type="w" for="ch" forName="fullBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="fullBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock1" refType="w" fact="0.0551488"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock1" refType="w" fact="0.8897012"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock1" refType="h" fact="0.9951998"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle1" refType="w" fact="0.6938513"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle1" refType="w" fact="0.2313222"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle1" refType="h" fact="0.7799998"/>
+                    <dgm:constr type="l" for="ch" forName="notes1" refType="w" fact="0.0551488"/>
+                    <dgm:constr type="t" for="ch" forName="notes1"/>
+                    <dgm:constr type="w" for="ch" forName="notes1" refType="w" fact="0.6316878"/>
+                    <dgm:constr type="h" for="ch" forName="notes1" refType="h"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="fullSide1Reversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="fullBox"/>
+                    <dgm:constr type="t" for="ch" forName="fullBox"/>
+                    <dgm:constr type="w" for="ch" forName="fullBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="fullBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock1" refType="w" fact="0.0551499"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock1" refType="w" fact="0.8897012"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock1" refType="h" fact="0.9951998"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle1" refType="w" fact="0.6938524"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle1" refType="w" fact="0.2313222"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle1" refType="h" fact="0.7799998"/>
+                    <dgm:constr type="l" for="ch" forName="notes1" refType="w" fact="0.0551499"/>
+                    <dgm:constr type="t" for="ch" forName="notes1"/>
+                    <dgm:constr type="w" for="ch" forName="notes1" refType="w" fact="0.6316878"/>
+                    <dgm:constr type="h" for="ch" forName="notes1" refType="h"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="fullPlaces2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+              <dgm:choose name="fullSide2">
+                <dgm:if name="fullSide2Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="fullBox"/>
+                    <dgm:constr type="t" for="ch" forName="fullBox"/>
+                    <dgm:constr type="w" for="ch" forName="fullBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="fullBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock1" refType="w" fact="0.0551469"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock1" refType="w" fact="0.425185"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock1" refType="h" fact="0.9951998"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle1" refType="w" fact="0.3666602"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle1" refType="w" fact="0.110548"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle1" refType="h" fact="0.7799998"/>
+                    <dgm:constr type="l" for="ch" forName="notes1" refType="w" fact="0.0551469"/>
+                    <dgm:constr type="t" for="ch" forName="notes1"/>
+                    <dgm:constr type="w" for="ch" forName="notes1" refType="w" fact="0.3018812"/>
+                    <dgm:constr type="h" for="ch" forName="notes1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock2" refType="w" fact="0.5196676"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock2" refType="h" fact="0.1191998"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock2" refType="w" fact="0.425185"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock2" refType="h" fact="0.876"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle2" refType="w" fact="0.8311809"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle2" refType="h" fact="0.1192"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle2" refType="w" fact="0.110548"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle2" refType="h" fact="0.7799998"/>
+                    <dgm:constr type="l" for="ch" forName="notes2" refType="w" fact="0.5196676"/>
+                    <dgm:constr type="t" for="ch" forName="notes2" refType="h" fact="0.1191998"/>
+                    <dgm:constr type="w" for="ch" forName="notes2" refType="w" fact="0.3018812"/>
+                    <dgm:constr type="h" for="ch" forName="notes2" refType="h" fact="0.8808"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="fullSide2Reversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="fullBox"/>
+                    <dgm:constr type="t" for="ch" forName="fullBox"/>
+                    <dgm:constr type="w" for="ch" forName="fullBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="fullBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock1" refType="w" fact="0.5196682"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock1" refType="w" fact="0.425185"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock1" refType="h" fact="0.9951998"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle1" refType="w" fact="0.8311815"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle1" refType="w" fact="0.110548"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle1" refType="h" fact="0.7799998"/>
+                    <dgm:constr type="l" for="ch" forName="notes1" refType="w" fact="0.5196682"/>
+                    <dgm:constr type="t" for="ch" forName="notes1"/>
+                    <dgm:constr type="w" for="ch" forName="notes1" refType="w" fact="0.3018812"/>
+                    <dgm:constr type="h" for="ch" forName="notes1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock2" refType="w" fact="0.0551474"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock2" refType="h" fact="0.1191998"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock2" refType="w" fact="0.425185"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock2" refType="h" fact="0.876"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle2" refType="w" fact="0.3666607"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle2" refType="h" fact="0.1192"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle2" refType="w" fact="0.110548"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle2" refType="h" fact="0.7799998"/>
+                    <dgm:constr type="l" for="ch" forName="notes2" refType="w" fact="0.0551474"/>
+                    <dgm:constr type="t" for="ch" forName="notes2" refType="h" fact="0.1191998"/>
+                    <dgm:constr type="w" for="ch" forName="notes2" refType="w" fact="0.3018812"/>
+                    <dgm:constr type="h" for="ch" forName="notes2" refType="h" fact="0.8808"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="fullPlaces3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+              <dgm:choose name="fullSide3">
+                <dgm:if name="fullSide3Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="fullBox"/>
+                    <dgm:constr type="t" for="ch" forName="fullBox"/>
+                    <dgm:constr type="w" for="ch" forName="fullBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="fullBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock1" refType="w" fact="0.05515"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock1" refType="w" fact="0.2796"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock1" refType="h" fact="0.9951998"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle1" refType="w" fact="0.2551499"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle1" refType="w" fact="0.0726958"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle1" refType="h" fact="0.8956799"/>
+                    <dgm:constr type="l" for="ch" forName="notes1" refType="w" fact="0.05515"/>
+                    <dgm:constr type="t" for="ch" forName="notes1"/>
+                    <dgm:constr type="w" for="ch" forName="notes1" refType="w" fact="0.1985159"/>
+                    <dgm:constr type="h" for="ch" forName="notes1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock2" refType="w" fact="0.3606498"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock2" refType="h" fact="0.1191998"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock2" refType="w" fact="0.2796"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock2" refType="h" fact="0.876"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle2" refType="w" fact="0.5606499"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle2" refType="h" fact="0.1191999"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle2" refType="w" fact="0.0726958"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle2" refType="h" fact="0.7883999"/>
+                    <dgm:constr type="l" for="ch" forName="notes2" refType="w" fact="0.3606498"/>
+                    <dgm:constr type="t" for="ch" forName="notes2" refType="h" fact="0.1191998"/>
+                    <dgm:constr type="w" for="ch" forName="notes2" refType="w" fact="0.1985159"/>
+                    <dgm:constr type="h" for="ch" forName="notes2" refType="h" fact="0.8808"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock3" refType="w" fact="0.6652499"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock3" refType="w" fact="0.2796"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock3" refType="h" fact="0.7498999"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle3" refType="w" fact="0.86525"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle3" refType="w" fact="0.0726958"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle3" refType="h" fact="0.6749099"/>
+                    <dgm:constr type="l" for="ch" forName="notes3" refType="w" fact="0.6652499"/>
+                    <dgm:constr type="t" for="ch" forName="notes3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="notes3" refType="w" fact="0.198516"/>
+                    <dgm:constr type="h" for="ch" forName="notes3" refType="h" fact="0.7543002"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="fullSide3Reversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="fullBox"/>
+                    <dgm:constr type="t" for="ch" forName="fullBox"/>
+                    <dgm:constr type="w" for="ch" forName="fullBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="fullBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock1" refType="w" fact="0.6652501"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock1" refType="w" fact="0.2796"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock1" refType="h" fact="0.9951998"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle1" refType="w" fact="0.8652499"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle1" refType="w" fact="0.0726958"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle1" refType="h" fact="0.8956799"/>
+                    <dgm:constr type="l" for="ch" forName="notes1" refType="w" fact="0.6652501"/>
+                    <dgm:constr type="t" for="ch" forName="notes1"/>
+                    <dgm:constr type="w" for="ch" forName="notes1" refType="w" fact="0.1985159"/>
+                    <dgm:constr type="h" for="ch" forName="notes1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock2" refType="w" fact="0.3597502"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock2" refType="h" fact="0.1191998"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock2" refType="w" fact="0.2796"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock2" refType="h" fact="0.876"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle2" refType="w" fact="0.5597503"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle2" refType="h" fact="0.1191999"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle2" refType="w" fact="0.0726958"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle2" refType="h" fact="0.7883999"/>
+                    <dgm:constr type="l" for="ch" forName="notes2" refType="w" fact="0.3597502"/>
+                    <dgm:constr type="t" for="ch" forName="notes2" refType="h" fact="0.1191998"/>
+                    <dgm:constr type="w" for="ch" forName="notes2" refType="w" fact="0.1985159"/>
+                    <dgm:constr type="h" for="ch" forName="notes2" refType="h" fact="0.8808"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock3" refType="w" fact="0.0551502"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock3" refType="w" fact="0.2796"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock3" refType="h" fact="0.7498999"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle3" refType="w" fact="0.2551503"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle3" refType="w" fact="0.0726958"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle3" refType="h" fact="0.6749099"/>
+                    <dgm:constr type="l" for="ch" forName="notes3" refType="w" fact="0.0551502"/>
+                    <dgm:constr type="t" for="ch" forName="notes3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="notes3" refType="w" fact="0.198516"/>
+                    <dgm:constr type="h" for="ch" forName="notes3" refType="h" fact="0.7543002"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="fullPlaces4" axis="ch" ptType="node" func="cnt" op="equ" val="4">
+              <dgm:choose name="fullSide4">
+                <dgm:if name="fullSide4Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="fullBox"/>
+                    <dgm:constr type="t" for="ch" forName="fullBox"/>
+                    <dgm:constr type="w" for="ch" forName="fullBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="fullBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock1" refType="w" fact="0.0421609"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock1" refType="w" fact="0.2152999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock1" refType="h" fact="0.9951997"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle1" refType="w" fact="0.2021611"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle1" refType="w" fact="0.0559779"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle1" refType="h" fact="0.8956798"/>
+                    <dgm:constr type="l" for="ch" forName="notes1" refType="w" fact="0.0421609"/>
+                    <dgm:constr type="t" for="ch" forName="notes1"/>
+                    <dgm:constr type="w" for="ch" forName="notes1" refType="w" fact="0.1528629"/>
+                    <dgm:constr type="h" for="ch" forName="notes1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock2" refType="w" fact="0.277461"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock2" refType="h" fact="0.1191999"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock2" refType="w" fact="0.2152999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock2" refType="h" fact="0.8759999"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle2" refType="w" fact="0.437461"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle2" refType="h" fact="0.1191999"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle2" refType="w" fact="0.0559779"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle2" refType="h" fact="0.7883998"/>
+                    <dgm:constr type="l" for="ch" forName="notes2" refType="w" fact="0.277461"/>
+                    <dgm:constr type="t" for="ch" forName="notes2" refType="h" fact="0.1191999"/>
+                    <dgm:constr type="w" for="ch" forName="notes2" refType="w" fact="0.1528629"/>
+                    <dgm:constr type="h" for="ch" forName="notes2" refType="h" fact="0.8759999"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock3" refType="w" fact="0.5120609"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock3" refType="h" fact="0.2456999"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock3" refType="w" fact="0.2152999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock3" refType="h" fact="0.7494999"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle3" refType="w" fact="0.6720609"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle3" refType="h" fact="0.2456999"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle3" refType="w" fact="0.0559779"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle3" refType="h" fact="0.6745497"/>
+                    <dgm:constr type="l" for="ch" forName="notes3" refType="w" fact="0.5120609"/>
+                    <dgm:constr type="t" for="ch" forName="notes3" refType="h" fact="0.2456999"/>
+                    <dgm:constr type="w" for="ch" forName="notes3" refType="w" fact="0.1528629"/>
+                    <dgm:constr type="h" for="ch" forName="notes3" refType="h" fact="0.7494999"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock4" refType="w" fact="0.7418609"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock4" refType="h" fact="0.3696"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock4" refType="w" fact="0.2152999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock4" refType="h" fact="0.6255997"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle4" refType="w" fact="0.9018611"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle4" refType="h" fact="0.3695997"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle4" refType="w" fact="0.0559779"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle4" refType="h" fact="0.5630399"/>
+                    <dgm:constr type="l" for="ch" forName="notes4" refType="w" fact="0.7418609"/>
+                    <dgm:constr type="t" for="ch" forName="notes4" refType="h" fact="0.3696"/>
+                    <dgm:constr type="w" for="ch" forName="notes4" refType="w" fact="0.1528629"/>
+                    <dgm:constr type="h" for="ch" forName="notes4" refType="h" fact="0.6255997"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle4" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes4" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes4" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="fullSide4Reversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="fullBox"/>
+                    <dgm:constr type="t" for="ch" forName="fullBox"/>
+                    <dgm:constr type="w" for="ch" forName="fullBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="fullBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock1" refType="w" fact="0.7425392"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock1" refType="w" fact="0.2152999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock1" refType="h" fact="0.9951997"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle1" refType="w" fact="0.9025394"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle1" refType="w" fact="0.0559779"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle1" refType="h" fact="0.8956798"/>
+                    <dgm:constr type="l" for="ch" forName="notes1" refType="w" fact="0.7425392"/>
+                    <dgm:constr type="t" for="ch" forName="notes1"/>
+                    <dgm:constr type="w" for="ch" forName="notes1" refType="w" fact="0.1528629"/>
+                    <dgm:constr type="h" for="ch" forName="notes1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock2" refType="w" fact="0.5072392"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock2" refType="h" fact="0.1191999"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock2" refType="w" fact="0.2152999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock2" refType="h" fact="0.8759999"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle2" refType="w" fact="0.6672392"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle2" refType="h" fact="0.1191999"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle2" refType="w" fact="0.0559779"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle2" refType="h" fact="0.7883998"/>
+                    <dgm:constr type="l" for="ch" forName="notes2" refType="w" fact="0.5072392"/>
+                    <dgm:constr type="t" for="ch" forName="notes2" refType="h" fact="0.1191999"/>
+                    <dgm:constr type="w" for="ch" forName="notes2" refType="w" fact="0.1528629"/>
+                    <dgm:constr type="h" for="ch" forName="notes2" refType="h" fact="0.8759999"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock3" refType="w" fact="0.2726393"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock3" refType="h" fact="0.2456999"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock3" refType="w" fact="0.2152999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock3" refType="h" fact="0.7494999"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle3" refType="w" fact="0.4326393"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle3" refType="h" fact="0.2456999"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle3" refType="w" fact="0.0559779"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle3" refType="h" fact="0.6745497"/>
+                    <dgm:constr type="l" for="ch" forName="notes3" refType="w" fact="0.2726393"/>
+                    <dgm:constr type="t" for="ch" forName="notes3" refType="h" fact="0.2456999"/>
+                    <dgm:constr type="w" for="ch" forName="notes3" refType="w" fact="0.1528629"/>
+                    <dgm:constr type="h" for="ch" forName="notes3" refType="h" fact="0.7494999"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock4" refType="w" fact="0.0428392"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock4" refType="h" fact="0.3696"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock4" refType="w" fact="0.2152999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock4" refType="h" fact="0.6255997"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle4" refType="w" fact="0.2028394"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle4" refType="h" fact="0.3695997"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle4" refType="w" fact="0.0559779"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle4" refType="h" fact="0.5630399"/>
+                    <dgm:constr type="l" for="ch" forName="notes4" refType="w" fact="0.0428392"/>
+                    <dgm:constr type="t" for="ch" forName="notes4" refType="h" fact="0.3696"/>
+                    <dgm:constr type="w" for="ch" forName="notes4" refType="w" fact="0.1528629"/>
+                    <dgm:constr type="h" for="ch" forName="notes4" refType="h" fact="0.6255997"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle4" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes4" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes4" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="fullPlaces5" axis="ch" ptType="node" func="cnt" op="equ" val="5">
+              <dgm:choose name="fullSide5">
+                <dgm:if name="fullSide5Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="fullBox"/>
+                    <dgm:constr type="t" for="ch" forName="fullBox"/>
+                    <dgm:constr type="w" for="ch" forName="fullBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="fullBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock1" refType="w" fact="0.0280999"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock1" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock1" refType="h" fact="0.9951992"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle1" refType="w" fact="0.1531"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle1" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle1" refType="h" fact="0.8956792"/>
+                    <dgm:constr type="l" for="ch" forName="notes1" refType="w" fact="0.0280999"/>
+                    <dgm:constr type="t" for="ch" forName="notes1"/>
+                    <dgm:constr type="w" for="ch" forName="notes1" refType="w" fact="0.1248889"/>
+                    <dgm:constr type="h" for="ch" forName="notes1" refType="h" fact="0.9999993"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock2" refType="w" fact="0.2200999"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock2" refType="h" fact="0.1196001"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock2" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock2" refType="h" fact="0.8759992"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle2" refType="w" fact="0.3451"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle2" refType="h" fact="0.1195999"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle2" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle2" refType="h" fact="0.7883994"/>
+                    <dgm:constr type="l" for="ch" forName="notes2" refType="w" fact="0.2200999"/>
+                    <dgm:constr type="t" for="ch" forName="notes2" refType="h" fact="0.1192"/>
+                    <dgm:constr type="w" for="ch" forName="notes2" refType="w" fact="0.1248889"/>
+                    <dgm:constr type="h" for="ch" forName="notes2" refType="h" fact="0.8759992"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock3" refType="w" fact="0.4120999"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock3" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock3" refType="h" fact="0.7498995"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle3" refType="w" fact="0.5370999"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle3" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle3" refType="h" fact="0.6749095"/>
+                    <dgm:constr type="l" for="ch" forName="notes3" refType="w" fact="0.4120999"/>
+                    <dgm:constr type="t" for="ch" forName="notes3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="notes3" refType="w" fact="0.1248889"/>
+                    <dgm:constr type="h" for="ch" forName="notes3" refType="h" fact="0.7498995"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock4" refType="w" fact="0.604"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock4" refType="h" fact="0.3738999"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock4" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock4" refType="h" fact="0.6216994"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle4" refType="w" fact="0.7289998"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle4" refType="h" fact="0.3738999"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle4" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle4" refType="h" fact="0.5595295"/>
+                    <dgm:constr type="l" for="ch" forName="notes4" refType="w" fact="0.604"/>
+                    <dgm:constr type="t" for="ch" forName="notes4" refType="h" fact="0.3738999"/>
+                    <dgm:constr type="w" for="ch" forName="notes4" refType="w" fact="0.1248889"/>
+                    <dgm:constr type="h" for="ch" forName="notes4" refType="h" fact="0.6216994"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock5" refType="w" fact="0.796"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock5" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock5" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock5" refType="h" fact="0.4955996"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle5" refType="w" fact="0.9209999"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle5" refType="h" fact="0.4999998"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle5" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle5" refType="h" fact="0.4460395"/>
+                    <dgm:constr type="l" for="ch" forName="notes5" refType="w" fact="0.796"/>
+                    <dgm:constr type="t" for="ch" forName="notes5" refType="h" fact="0.5000997"/>
+                    <dgm:constr type="w" for="ch" forName="notes5" refType="w" fact="0.1248889"/>
+                    <dgm:constr type="h" for="ch" forName="notes5" refType="h" fact="0.4955996"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle4" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle5" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes4" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes5" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes4" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes5" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="fullSide5Reversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="fullBox"/>
+                    <dgm:constr type="t" for="ch" forName="fullBox"/>
+                    <dgm:constr type="w" for="ch" forName="fullBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="fullBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock1" refType="w" fact="0.7960002"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock1" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock1" refType="h" fact="0.9951992"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle1" refType="w" fact="0.9210002"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle1" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle1" refType="h" fact="0.8956792"/>
+                    <dgm:constr type="l" for="ch" forName="notes1" refType="w" fact="0.7960002"/>
+                    <dgm:constr type="t" for="ch" forName="notes1"/>
+                    <dgm:constr type="w" for="ch" forName="notes1" refType="w" fact="0.1248889"/>
+                    <dgm:constr type="h" for="ch" forName="notes1" refType="h" fact="0.9999993"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock2" refType="w" fact="0.6040002"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock2" refType="h" fact="0.1196001"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock2" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock2" refType="h" fact="0.8759992"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle2" refType="w" fact="0.7290002"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle2" refType="h" fact="0.1195999"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle2" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle2" refType="h" fact="0.7883994"/>
+                    <dgm:constr type="l" for="ch" forName="notes2" refType="w" fact="0.6040002"/>
+                    <dgm:constr type="t" for="ch" forName="notes2" refType="h" fact="0.1192"/>
+                    <dgm:constr type="w" for="ch" forName="notes2" refType="w" fact="0.1248889"/>
+                    <dgm:constr type="h" for="ch" forName="notes2" refType="h" fact="0.8759992"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock3" refType="w" fact="0.4120002"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock3" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock3" refType="h" fact="0.7498995"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle3" refType="w" fact="0.5370002"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle3" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle3" refType="h" fact="0.6749095"/>
+                    <dgm:constr type="l" for="ch" forName="notes3" refType="w" fact="0.4120002"/>
+                    <dgm:constr type="t" for="ch" forName="notes3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="notes3" refType="w" fact="0.1248889"/>
+                    <dgm:constr type="h" for="ch" forName="notes3" refType="h" fact="0.7498995"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock4" refType="w" fact="0.2201001"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock4" refType="h" fact="0.3738999"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock4" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock4" refType="h" fact="0.6216994"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle4" refType="w" fact="0.3450999"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle4" refType="h" fact="0.3738999"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle4" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle4" refType="h" fact="0.5595295"/>
+                    <dgm:constr type="l" for="ch" forName="notes4" refType="w" fact="0.2201001"/>
+                    <dgm:constr type="t" for="ch" forName="notes4" refType="h" fact="0.3738999"/>
+                    <dgm:constr type="w" for="ch" forName="notes4" refType="w" fact="0.1248889"/>
+                    <dgm:constr type="h" for="ch" forName="notes4" refType="h" fact="0.6216994"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock5" refType="w" fact="0.0281001"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock5" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock5" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock5" refType="h" fact="0.4955996"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle5" refType="w" fact="0.1531"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle5" refType="h" fact="0.4999998"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle5" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle5" refType="h" fact="0.4460395"/>
+                    <dgm:constr type="l" for="ch" forName="notes5" refType="w" fact="0.0281001"/>
+                    <dgm:constr type="t" for="ch" forName="notes5" refType="h" fact="0.5000997"/>
+                    <dgm:constr type="w" for="ch" forName="notes5" refType="w" fact="0.1248889"/>
+                    <dgm:constr type="h" for="ch" forName="notes5" refType="h" fact="0.4955996"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle4" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle5" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes4" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes5" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes4" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes5" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="fullPlaces6" axis="ch" ptType="node" func="cnt" op="equ" val="6">
+              <dgm:choose name="fullSide6">
+                <dgm:if name="fullSide6Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="fullBox"/>
+                    <dgm:constr type="t" for="ch" forName="fullBox"/>
+                    <dgm:constr type="w" for="ch" forName="fullBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="fullBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock1" refType="w" fact="0.0237"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock1" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle1" refType="w" fact="0.1292711"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle1" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle1" refType="h" fact="0.9"/>
+                    <dgm:constr type="l" for="ch" forName="notes1" refType="w" fact="0.0237"/>
+                    <dgm:constr type="t" for="ch" forName="notes1"/>
+                    <dgm:constr type="w" for="ch" forName="notes1" refType="w" fact="0.103313"/>
+                    <dgm:constr type="h" for="ch" forName="notes1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock2" refType="w" fact="0.18472"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock2" refType="h" fact="0.1"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock2" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock2" refType="h" fact="0.9"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle2" refType="w" fact="0.2902911"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle2" refType="h" fact="0.1"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle2" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle2" refType="h" fact="0.81"/>
+                    <dgm:constr type="l" for="ch" forName="notes2" refType="w" fact="0.18472"/>
+                    <dgm:constr type="t" for="ch" forName="notes2" refType="h" fact="0.1"/>
+                    <dgm:constr type="w" for="ch" forName="notes2" refType="w" fact="0.103313"/>
+                    <dgm:constr type="h" for="ch" forName="notes2" refType="h" fact="0.9"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock3" refType="w" fact="0.34574"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock3" refType="h" fact="0.2"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock3" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock3" refType="h" fact="0.8"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle3" refType="w" fact="0.4513111"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle3" refType="h" fact="0.2"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle3" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle3" refType="h" fact="0.72"/>
+                    <dgm:constr type="l" for="ch" forName="notes3" refType="w" fact="0.34574"/>
+                    <dgm:constr type="t" for="ch" forName="notes3" refType="h" fact="0.2"/>
+                    <dgm:constr type="w" for="ch" forName="notes3" refType="w" fact="0.103313"/>
+                    <dgm:constr type="h" for="ch" forName="notes3" refType="h" fact="0.8"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock4" refType="w" fact="0.50676"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock4" refType="h" fact="0.3"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock4" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock4" refType="h" fact="0.7"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle4" refType="w" fact="0.6123311"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle4" refType="h" fact="0.3"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle4" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle4" refType="h" fact="0.63"/>
+                    <dgm:constr type="l" for="ch" forName="notes4" refType="w" fact="0.50676"/>
+                    <dgm:constr type="t" for="ch" forName="notes4" refType="h" fact="0.3"/>
+                    <dgm:constr type="w" for="ch" forName="notes4" refType="w" fact="0.103313"/>
+                    <dgm:constr type="h" for="ch" forName="notes4" refType="h" fact="0.7"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock5" refType="w" fact="0.66778"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock5" refType="h" fact="0.4"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock5" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock5" refType="h" fact="0.6"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle5" refType="w" fact="0.7733511"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle5" refType="h" fact="0.4"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle5" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle5" refType="h" fact="0.54"/>
+                    <dgm:constr type="l" for="ch" forName="notes5" refType="w" fact="0.66778"/>
+                    <dgm:constr type="t" for="ch" forName="notes5" refType="h" fact="0.4"/>
+                    <dgm:constr type="w" for="ch" forName="notes5" refType="w" fact="0.103313"/>
+                    <dgm:constr type="h" for="ch" forName="notes5" refType="h" fact="0.6"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock6" refType="w" fact="0.8288"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock6" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock6" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock6" refType="h" fact="0.5"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle6" refType="w" fact="0.9343711"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle6" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle6" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle6" refType="h" fact="0.45"/>
+                    <dgm:constr type="l" for="ch" forName="notes6" refType="w" fact="0.8288"/>
+                    <dgm:constr type="t" for="ch" forName="notes6" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="notes6" refType="w" fact="0.103313"/>
+                    <dgm:constr type="h" for="ch" forName="notes6" refType="h" fact="0.5"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle4" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle5" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle6" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes4" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes5" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes6" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes4" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes5" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes6" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="fullSide6Reversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="fullBox"/>
+                    <dgm:constr type="t" for="ch" forName="fullBox"/>
+                    <dgm:constr type="w" for="ch" forName="fullBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="fullBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock1" refType="w" fact="0.82871"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock1" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle1" refType="w" fact="0.9342811"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle1" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle1" refType="h" fact="0.9"/>
+                    <dgm:constr type="l" for="ch" forName="notes1" refType="w" fact="0.82871"/>
+                    <dgm:constr type="t" for="ch" forName="notes1"/>
+                    <dgm:constr type="w" for="ch" forName="notes1" refType="w" fact="0.103313"/>
+                    <dgm:constr type="h" for="ch" forName="notes1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock2" refType="w" fact="0.66769"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock2" refType="h" fact="0.1"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock2" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock2" refType="h" fact="0.9"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle2" refType="w" fact="0.7732611"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle2" refType="h" fact="0.1"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle2" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle2" refType="h" fact="0.81"/>
+                    <dgm:constr type="l" for="ch" forName="notes2" refType="w" fact="0.66769"/>
+                    <dgm:constr type="t" for="ch" forName="notes2" refType="h" fact="0.1"/>
+                    <dgm:constr type="w" for="ch" forName="notes2" refType="w" fact="0.103313"/>
+                    <dgm:constr type="h" for="ch" forName="notes2" refType="h" fact="0.9"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock3" refType="w" fact="0.50667"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock3" refType="h" fact="0.2"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock3" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock3" refType="h" fact="0.8"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle3" refType="w" fact="0.6122411"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle3" refType="h" fact="0.2"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle3" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle3" refType="h" fact="0.72"/>
+                    <dgm:constr type="l" for="ch" forName="notes3" refType="w" fact="0.50667"/>
+                    <dgm:constr type="t" for="ch" forName="notes3" refType="h" fact="0.2"/>
+                    <dgm:constr type="w" for="ch" forName="notes3" refType="w" fact="0.103313"/>
+                    <dgm:constr type="h" for="ch" forName="notes3" refType="h" fact="0.8"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock4" refType="w" fact="0.34565"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock4" refType="h" fact="0.3"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock4" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock4" refType="h" fact="0.7"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle4" refType="w" fact="0.4512211"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle4" refType="h" fact="0.3"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle4" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle4" refType="h" fact="0.63"/>
+                    <dgm:constr type="l" for="ch" forName="notes4" refType="w" fact="0.34565"/>
+                    <dgm:constr type="t" for="ch" forName="notes4" refType="h" fact="0.3"/>
+                    <dgm:constr type="w" for="ch" forName="notes4" refType="w" fact="0.103313"/>
+                    <dgm:constr type="h" for="ch" forName="notes4" refType="h" fact="0.7"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock5" refType="w" fact="0.18463"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock5" refType="h" fact="0.4"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock5" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock5" refType="h" fact="0.6"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle5" refType="w" fact="0.2902011"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle5" refType="h" fact="0.4"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle5" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle5" refType="h" fact="0.54"/>
+                    <dgm:constr type="l" for="ch" forName="notes5" refType="w" fact="0.18463"/>
+                    <dgm:constr type="t" for="ch" forName="notes5" refType="h" fact="0.4"/>
+                    <dgm:constr type="w" for="ch" forName="notes5" refType="w" fact="0.103313"/>
+                    <dgm:constr type="h" for="ch" forName="notes5" refType="h" fact="0.6"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock6" refType="w" fact="0.02361"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock6" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock6" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock6" refType="h" fact="0.5"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle6" refType="w" fact="0.1291811"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle6" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle6" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle6" refType="h" fact="0.45"/>
+                    <dgm:constr type="l" for="ch" forName="notes6" refType="w" fact="0.02361"/>
+                    <dgm:constr type="t" for="ch" forName="notes6" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="notes6" refType="w" fact="0.103313"/>
+                    <dgm:constr type="h" for="ch" forName="notes6" refType="h" fact="0.5"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle4" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle5" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle6" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes4" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes5" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes6" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes4" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes5" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes6" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:else name="fullPlaces7">
+              <dgm:choose name="fullSide7">
+                <dgm:if name="fullSide7Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="fullBox"/>
+                    <dgm:constr type="t" for="ch" forName="fullBox"/>
+                    <dgm:constr type="w" for="ch" forName="fullBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="fullBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock1" refType="w" fact="0.0202498"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock1" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle1" refType="w" fact="0.10905"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle1" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle1" refType="h" fact="0.8999997"/>
+                    <dgm:constr type="l" for="ch" forName="notes1" refType="w" fact="0.0202498"/>
+                    <dgm:constr type="t" for="ch" forName="notes1"/>
+                    <dgm:constr type="w" for="ch" forName="notes1" refType="w" fact="0.0888299"/>
+                    <dgm:constr type="h" for="ch" forName="notes1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock2" refType="w" fact="0.1587498"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock2" refType="h" fact="0.0832996"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock2" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock2" refType="h" fact="0.9165001"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle2" refType="w" fact="0.2475499"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle2" refType="h" fact="0.0832996"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle2" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle2" refType="h" fact="0.8248497"/>
+                    <dgm:constr type="l" for="ch" forName="notes2" refType="w" fact="0.1587498"/>
+                    <dgm:constr type="t" for="ch" forName="notes2" refType="h" fact="0.0832996"/>
+                    <dgm:constr type="w" for="ch" forName="notes2" refType="w" fact="0.0888299"/>
+                    <dgm:constr type="h" for="ch" forName="notes2" refType="h" fact="0.9165001"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock3" refType="w" fact="0.2972498"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock3" refType="h" fact="0.1665998"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock3" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock3" refType="h" fact="0.8332"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle3" refType="w" fact="0.3860799"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle3" refType="h" fact="0.1665998"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle3" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle3" refType="h" fact="0.7498797"/>
+                    <dgm:constr type="l" for="ch" forName="notes3" refType="w" fact="0.2972498"/>
+                    <dgm:constr type="t" for="ch" forName="notes3" refType="h" fact="0.1665998"/>
+                    <dgm:constr type="w" for="ch" forName="notes3" refType="w" fact="0.0888299"/>
+                    <dgm:constr type="h" for="ch" forName="notes3" refType="h" fact="0.8332"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock4" refType="w" fact="0.4357498"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock4" refType="h" fact="0.2498999"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock4" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock4" refType="h" fact="0.7498999"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle4" refType="w" fact="0.5245499"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle4" refType="h" fact="0.2498999"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle4" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle4" refType="h" fact="0.6749098"/>
+                    <dgm:constr type="l" for="ch" forName="notes4" refType="w" fact="0.4357498"/>
+                    <dgm:constr type="t" for="ch" forName="notes4" refType="h" fact="0.2498999"/>
+                    <dgm:constr type="w" for="ch" forName="notes4" refType="w" fact="0.0888299"/>
+                    <dgm:constr type="h" for="ch" forName="notes4" refType="h" fact="0.7498999"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock5" refType="w" fact="0.5741499"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock5" refType="h" fact="0.3332"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock5" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock5" refType="h" fact="0.6665998"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle5" refType="w" fact="0.66295"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle5" refType="h" fact="0.3331995"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle5" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle5" refType="h" fact="0.5999399"/>
+                    <dgm:constr type="l" for="ch" forName="notes5" refType="w" fact="0.5741499"/>
+                    <dgm:constr type="t" for="ch" forName="notes5" refType="h" fact="0.3332"/>
+                    <dgm:constr type="w" for="ch" forName="notes5" refType="w" fact="0.0888299"/>
+                    <dgm:constr type="h" for="ch" forName="notes5" refType="h" fact="0.6665998"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock6" refType="w" fact="0.7140499"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock6" refType="h" fact="0.4164996"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock6" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock6" refType="h" fact="0.5832996"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle6" refType="w" fact="0.8028799"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle6" refType="h" fact="0.4164996"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle6" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle6" refType="h" fact="0.52497"/>
+                    <dgm:constr type="l" for="ch" forName="notes6" refType="w" fact="0.7140499"/>
+                    <dgm:constr type="t" for="ch" forName="notes6" refType="h" fact="0.4164996"/>
+                    <dgm:constr type="w" for="ch" forName="notes6" refType="w" fact="0.0888299"/>
+                    <dgm:constr type="h" for="ch" forName="notes6" refType="h" fact="0.5832996"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock7" refType="w" fact="0.8528499"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock7" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock7" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock7" refType="h" fact="0.5"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle7" refType="w" fact="0.9416799"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle7" refType="h" fact="0.4999998"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle7" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle7" refType="h" fact="0.4499996"/>
+                    <dgm:constr type="l" for="ch" forName="notes7" refType="w" fact="0.8528499"/>
+                    <dgm:constr type="t" for="ch" forName="notes7" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="notes7" refType="w" fact="0.0888299"/>
+                    <dgm:constr type="h" for="ch" forName="notes7" refType="h" fact="0.5"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle4" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle5" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle6" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle7" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes4" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes5" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes6" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes7" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes4" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes5" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes6" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes7" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="fullSide7Reversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="fullBox"/>
+                    <dgm:constr type="t" for="ch" forName="fullBox"/>
+                    <dgm:constr type="w" for="ch" forName="fullBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="fullBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock1" refType="w" fact="0.8528502"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock1" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle1" refType="w" fact="0.9416504"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle1" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle1" refType="h" fact="0.8999997"/>
+                    <dgm:constr type="l" for="ch" forName="notes1" refType="w" fact="0.8528502"/>
+                    <dgm:constr type="t" for="ch" forName="notes1"/>
+                    <dgm:constr type="w" for="ch" forName="notes1" refType="w" fact="0.0888299"/>
+                    <dgm:constr type="h" for="ch" forName="notes1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock2" refType="w" fact="0.7143502"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock2" refType="h" fact="0.0832996"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock2" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock2" refType="h" fact="0.9165001"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle2" refType="w" fact="0.8031503"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle2" refType="h" fact="0.0832996"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle2" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle2" refType="h" fact="0.8248497"/>
+                    <dgm:constr type="l" for="ch" forName="notes2" refType="w" fact="0.7143502"/>
+                    <dgm:constr type="t" for="ch" forName="notes2" refType="h" fact="0.0832996"/>
+                    <dgm:constr type="w" for="ch" forName="notes2" refType="w" fact="0.0888299"/>
+                    <dgm:constr type="h" for="ch" forName="notes2" refType="h" fact="0.9165001"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock3" refType="w" fact="0.5758502"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock3" refType="h" fact="0.1665998"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock3" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock3" refType="h" fact="0.8332"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle3" refType="w" fact="0.6646803"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle3" refType="h" fact="0.1665998"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle3" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle3" refType="h" fact="0.7498797"/>
+                    <dgm:constr type="l" for="ch" forName="notes3" refType="w" fact="0.5758502"/>
+                    <dgm:constr type="t" for="ch" forName="notes3" refType="h" fact="0.1665998"/>
+                    <dgm:constr type="w" for="ch" forName="notes3" refType="w" fact="0.0888299"/>
+                    <dgm:constr type="h" for="ch" forName="notes3" refType="h" fact="0.8332"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock4" refType="w" fact="0.4373502"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock4" refType="h" fact="0.2498999"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock4" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock4" refType="h" fact="0.7498999"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle4" refType="w" fact="0.5261503"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle4" refType="h" fact="0.2498999"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle4" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle4" refType="h" fact="0.6749098"/>
+                    <dgm:constr type="l" for="ch" forName="notes4" refType="w" fact="0.4373502"/>
+                    <dgm:constr type="t" for="ch" forName="notes4" refType="h" fact="0.2498999"/>
+                    <dgm:constr type="w" for="ch" forName="notes4" refType="w" fact="0.0888299"/>
+                    <dgm:constr type="h" for="ch" forName="notes4" refType="h" fact="0.7498999"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock5" refType="w" fact="0.2989501"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock5" refType="h" fact="0.3332"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock5" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock5" refType="h" fact="0.6665998"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle5" refType="w" fact="0.3877502"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle5" refType="h" fact="0.3331995"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle5" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle5" refType="h" fact="0.5999399"/>
+                    <dgm:constr type="l" for="ch" forName="notes5" refType="w" fact="0.2989501"/>
+                    <dgm:constr type="t" for="ch" forName="notes5" refType="h" fact="0.3332"/>
+                    <dgm:constr type="w" for="ch" forName="notes5" refType="w" fact="0.0888299"/>
+                    <dgm:constr type="h" for="ch" forName="notes5" refType="h" fact="0.6665998"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock6" refType="w" fact="0.1590502"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock6" refType="h" fact="0.4164996"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock6" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock6" refType="h" fact="0.5832996"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle6" refType="w" fact="0.2478802"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle6" refType="h" fact="0.4164996"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle6" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle6" refType="h" fact="0.52497"/>
+                    <dgm:constr type="l" for="ch" forName="notes6" refType="w" fact="0.1590502"/>
+                    <dgm:constr type="t" for="ch" forName="notes6" refType="h" fact="0.4164996"/>
+                    <dgm:constr type="w" for="ch" forName="notes6" refType="w" fact="0.0888299"/>
+                    <dgm:constr type="h" for="ch" forName="notes6" refType="h" fact="0.5832996"/>
+                    <dgm:constr type="l" for="ch" forName="fullBlock7" refType="w" fact="0.0202502"/>
+                    <dgm:constr type="t" for="ch" forName="fullBlock7" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="fullBlock7" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="fullBlock7" refType="h" fact="0.5"/>
+                    <dgm:constr type="l" for="ch" forName="fullTitle7" refType="w" fact="0.1090801"/>
+                    <dgm:constr type="t" for="ch" forName="fullTitle7" refType="h" fact="0.4999998"/>
+                    <dgm:constr type="w" for="ch" forName="fullTitle7" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="fullTitle7" refType="h" fact="0.4499996"/>
+                    <dgm:constr type="l" for="ch" forName="notes7" refType="w" fact="0.0202502"/>
+                    <dgm:constr type="t" for="ch" forName="notes7" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="notes7" refType="w" fact="0.0888299"/>
+                    <dgm:constr type="h" for="ch" forName="notes7" refType="h" fact="0.5"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle4" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle5" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle6" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="fullTitle7" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes4" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes5" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes6" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes7" refType="primFontSz" refFor="ch" refForName="notes1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes1" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes2" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes3" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes4" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes5" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes6" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="notes7" refType="primFontSz" refFor="ch" refForName="fullTitle1" op="lte"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:ruleLst/>
+          <dgm:layoutNode name="fullBox">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:forEach name="fullEach3" axis="ch" ptType="node" st="3" cnt="1">
+            <dgm:layoutNode name="fullBlock3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="fullTitle3" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="r"/>
+                <dgm:param type="txAnchorVert" val="mid"/>
+                <dgm:param type="autoTxRot" val="none"/>
+              </dgm:alg>
+              <dgm:shape type="rect" rot="270" hideGeom="1"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.45"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+          <dgm:forEach name="fullEach2" axis="ch" ptType="node" st="2" cnt="1">
+            <dgm:layoutNode name="fullBlock2" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="fullTitle2" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="r"/>
+                <dgm:param type="txAnchorVert" val="mid"/>
+                <dgm:param type="autoTxRot" val="none"/>
+              </dgm:alg>
+              <dgm:shape type="rect" rot="270" hideGeom="1"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.45"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+          <dgm:forEach name="fullEach4" axis="ch" ptType="node" st="4" cnt="1">
+            <dgm:layoutNode name="fullBlock4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="fullTitle4" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="r"/>
+                <dgm:param type="txAnchorVert" val="mid"/>
+                <dgm:param type="autoTxRot" val="none"/>
+              </dgm:alg>
+              <dgm:shape type="rect" rot="270" hideGeom="1"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.45"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+          <dgm:forEach name="fullEach1" axis="ch" ptType="node" st="1" cnt="1">
+            <dgm:layoutNode name="fullBlock1" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="fullTitle1" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="r"/>
+                <dgm:param type="txAnchorVert" val="mid"/>
+                <dgm:param type="autoTxRot" val="none"/>
+              </dgm:alg>
+              <dgm:shape type="rect" rot="270" hideGeom="1"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.45"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+          <dgm:forEach name="fullEach5" axis="ch" ptType="node" st="5" cnt="1">
+            <dgm:layoutNode name="fullBlock5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="fullTitle5" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="r"/>
+                <dgm:param type="txAnchorVert" val="mid"/>
+                <dgm:param type="autoTxRot" val="none"/>
+              </dgm:alg>
+              <dgm:shape type="rect" rot="270" hideGeom="1"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.45"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+          <dgm:forEach name="eachNotes1" axis="ch" ptType="node" st="1" cnt="1">
+            <dgm:choose name="notesOf1">
+              <dgm:if name="notesSome1" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                <dgm:layoutNode name="notes1" styleLbl="node1">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                    <dgm:param type="txAnchorVert" val="t"/>
+                  </dgm:alg>
+                  <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="des" ptType="node"/>
+                  <dgm:constrLst>
+                    <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                  </dgm:constrLst>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="notesNone1"/>
+            </dgm:choose>
+          </dgm:forEach>
+          <dgm:forEach name="fullEach6" axis="ch" ptType="node" st="6" cnt="1">
+            <dgm:layoutNode name="fullBlock6" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="fullTitle6" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="r"/>
+                <dgm:param type="txAnchorVert" val="mid"/>
+                <dgm:param type="autoTxRot" val="none"/>
+              </dgm:alg>
+              <dgm:shape type="rect" rot="270" hideGeom="1"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+          <dgm:forEach name="eachNotes2" axis="ch" ptType="node" st="2" cnt="1">
+            <dgm:choose name="notesOf2">
+              <dgm:if name="notesSome2" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                <dgm:layoutNode name="notes2" styleLbl="node2">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                    <dgm:param type="txAnchorVert" val="t"/>
+                  </dgm:alg>
+                  <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="des" ptType="node"/>
+                  <dgm:constrLst>
+                    <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                  </dgm:constrLst>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="notesNone2"/>
+            </dgm:choose>
+          </dgm:forEach>
+          <dgm:forEach name="fullEach7" axis="ch" ptType="node" st="7" cnt="1">
+            <dgm:layoutNode name="fullBlock7" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="fullTitle7" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="r"/>
+                <dgm:param type="txAnchorVert" val="mid"/>
+                <dgm:param type="autoTxRot" val="none"/>
+              </dgm:alg>
+              <dgm:shape type="rect" rot="270" hideGeom="1"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+          <dgm:forEach name="eachNotes3" axis="ch" ptType="node" st="3" cnt="1">
+            <dgm:choose name="notesOf3">
+              <dgm:if name="notesSome3" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                <dgm:layoutNode name="notes3" styleLbl="node2">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                    <dgm:param type="txAnchorVert" val="t"/>
+                  </dgm:alg>
+                  <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="des" ptType="node"/>
+                  <dgm:constrLst>
+                    <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                  </dgm:constrLst>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="notesNone3"/>
+            </dgm:choose>
+          </dgm:forEach>
+          <dgm:forEach name="eachNotes4" axis="ch" ptType="node" st="4" cnt="1">
+            <dgm:choose name="notesOf4">
+              <dgm:if name="notesSome4" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                <dgm:layoutNode name="notes4" styleLbl="node2">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                    <dgm:param type="txAnchorVert" val="t"/>
+                  </dgm:alg>
+                  <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="des" ptType="node"/>
+                  <dgm:constrLst>
+                    <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                  </dgm:constrLst>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="notesNone4"/>
+            </dgm:choose>
+          </dgm:forEach>
+          <dgm:forEach name="eachNotes5" axis="ch" ptType="node" st="5" cnt="1">
+            <dgm:choose name="notesOf5">
+              <dgm:if name="notesSome5" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                <dgm:layoutNode name="notes5" styleLbl="node2">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                    <dgm:param type="txAnchorVert" val="t"/>
+                  </dgm:alg>
+                  <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="des" ptType="node"/>
+                  <dgm:constrLst>
+                    <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                  </dgm:constrLst>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="notesNone5"/>
+            </dgm:choose>
+          </dgm:forEach>
+          <dgm:forEach name="eachNotes6" axis="ch" ptType="node" st="6" cnt="1">
+            <dgm:choose name="notesOf6">
+              <dgm:if name="notesSome6" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                <dgm:layoutNode name="notes6" styleLbl="node2">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                    <dgm:param type="txAnchorVert" val="t"/>
+                  </dgm:alg>
+                  <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="des" ptType="node"/>
+                  <dgm:constrLst>
+                    <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                  </dgm:constrLst>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="notesNone6"/>
+            </dgm:choose>
+          </dgm:forEach>
+          <dgm:forEach name="eachNotes7" axis="ch" ptType="node" st="7" cnt="1">
+            <dgm:choose name="notesOf7">
+              <dgm:if name="notesSome7" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                <dgm:layoutNode name="notes7" styleLbl="node2">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                    <dgm:param type="txAnchorVert" val="t"/>
+                  </dgm:alg>
+                  <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="des" ptType="node"/>
+                  <dgm:constrLst>
+                    <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                  </dgm:constrLst>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="notesNone7"/>
+            </dgm:choose>
+          </dgm:forEach>
+        </dgm:layoutNode>
+      </dgm:if>
+      <dgm:else name="stairsHaveNone">
+        <dgm:layoutNode name="plainSteps">
+          <dgm:choose name="plainShape">
+            <dgm:if name="plainShape1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+              <dgm:alg type="composite">
+                <dgm:param type="ar" val="0.44304"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="plainShape2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+              <dgm:alg type="composite">
+                <dgm:param type="ar" val="0.92717"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="plainShape3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+              <dgm:alg type="composite">
+                <dgm:param type="ar" val="1.4097"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="plainShape4" axis="ch" ptType="node" func="cnt" op="equ" val="4">
+              <dgm:alg type="composite">
+                <dgm:param type="ar" val="1.8305"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="plainShape5" axis="ch" ptType="node" func="cnt" op="equ" val="5">
+              <dgm:alg type="composite">
+                <dgm:param type="ar" val="2.0125"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="plainShape6" axis="ch" ptType="node" func="cnt" op="equ" val="6">
+              <dgm:alg type="composite">
+                <dgm:param type="ar" val="2.39234"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:else name="plainShape7">
+              <dgm:alg type="composite">
+                <dgm:param type="ar" val="2.7874"/>
+              </dgm:alg>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:choose name="plainPlaces">
+            <dgm:if name="plainPlaces1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+              <dgm:choose name="plainSide1">
+                <dgm:if name="plainSide1Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="plainBox"/>
+                    <dgm:constr type="t" for="ch" forName="plainBox"/>
+                    <dgm:constr type="w" for="ch" forName="plainBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="plainBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock1" refType="w" fact="0.0551488"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock1" refType="w" fact="0.8897012"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock1" refType="h" fact="0.9951998"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle1" refType="w" fact="0.6938513"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle1" refType="w" fact="0.2313222"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle1" refType="h" fact="0.7799998"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle1" op="equ" val="65"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="plainSide1Reversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="plainBox"/>
+                    <dgm:constr type="t" for="ch" forName="plainBox"/>
+                    <dgm:constr type="w" for="ch" forName="plainBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="plainBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock1" refType="w" fact="0.0551499"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock1" refType="w" fact="0.8897012"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock1" refType="h" fact="0.9951998"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle1" refType="w" fact="0.6938524"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle1" refType="w" fact="0.2313222"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle1" refType="h" fact="0.7799998"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle1" op="equ" val="65"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="plainPlaces2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+              <dgm:choose name="plainSide2">
+                <dgm:if name="plainSide2Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="plainBox"/>
+                    <dgm:constr type="t" for="ch" forName="plainBox"/>
+                    <dgm:constr type="w" for="ch" forName="plainBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="plainBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock1" refType="w" fact="0.0551469"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock1" refType="w" fact="0.425185"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock1" refType="h" fact="0.9951998"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle1" refType="w" fact="0.3666602"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle1" refType="w" fact="0.110548"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle1" refType="h" fact="0.7799998"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock2" refType="w" fact="0.5196676"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock2" refType="h" fact="0.1191998"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock2" refType="w" fact="0.425185"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock2" refType="h" fact="0.876"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle2" refType="w" fact="0.8311809"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle2" refType="h" fact="0.1192"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle2" refType="w" fact="0.110548"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle2" refType="h" fact="0.7799998"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle2" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="plainSide2Reversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="plainBox"/>
+                    <dgm:constr type="t" for="ch" forName="plainBox"/>
+                    <dgm:constr type="w" for="ch" forName="plainBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="plainBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock1" refType="w" fact="0.5196682"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock1" refType="w" fact="0.425185"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock1" refType="h" fact="0.9951998"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle1" refType="w" fact="0.8311815"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle1" refType="w" fact="0.110548"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle1" refType="h" fact="0.7799998"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock2" refType="w" fact="0.0551474"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock2" refType="h" fact="0.1191998"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock2" refType="w" fact="0.425185"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock2" refType="h" fact="0.876"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle2" refType="w" fact="0.3666607"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle2" refType="h" fact="0.1192"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle2" refType="w" fact="0.110548"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle2" refType="h" fact="0.7799998"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle2" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="plainPlaces3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+              <dgm:choose name="plainSide3">
+                <dgm:if name="plainSide3Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="plainBox"/>
+                    <dgm:constr type="t" for="ch" forName="plainBox"/>
+                    <dgm:constr type="w" for="ch" forName="plainBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="plainBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock1" refType="w" fact="0.05515"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock1" refType="w" fact="0.2796"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock1" refType="h" fact="0.9951998"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle1" refType="w" fact="0.2551499"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle1" refType="w" fact="0.0726958"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle1" refType="h" fact="0.8956799"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock2" refType="w" fact="0.3606498"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock2" refType="h" fact="0.1191998"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock2" refType="w" fact="0.2796"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock2" refType="h" fact="0.876"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle2" refType="w" fact="0.5606499"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle2" refType="h" fact="0.1191999"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle2" refType="w" fact="0.0726958"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle2" refType="h" fact="0.7883999"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock3" refType="w" fact="0.6652499"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock3" refType="w" fact="0.2796"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock3" refType="h" fact="0.7498999"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle3" refType="w" fact="0.86525"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle3" refType="w" fact="0.0726958"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle3" refType="h" fact="0.6749099"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle2" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle3" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="plainSide3Reversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="plainBox"/>
+                    <dgm:constr type="t" for="ch" forName="plainBox"/>
+                    <dgm:constr type="w" for="ch" forName="plainBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="plainBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock1" refType="w" fact="0.6652501"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock1" refType="w" fact="0.2796"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock1" refType="h" fact="0.9951998"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle1" refType="w" fact="0.8652499"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle1" refType="w" fact="0.0726958"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle1" refType="h" fact="0.8956799"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock2" refType="w" fact="0.3597502"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock2" refType="h" fact="0.1191998"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock2" refType="w" fact="0.2796"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock2" refType="h" fact="0.876"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle2" refType="w" fact="0.5597503"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle2" refType="h" fact="0.1191999"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle2" refType="w" fact="0.0726958"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle2" refType="h" fact="0.7883999"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock3" refType="w" fact="0.0551502"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock3" refType="w" fact="0.2796"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock3" refType="h" fact="0.7498999"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle3" refType="w" fact="0.2551503"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle3" refType="w" fact="0.0726958"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle3" refType="h" fact="0.6749099"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle2" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle3" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="plainPlaces4" axis="ch" ptType="node" func="cnt" op="equ" val="4">
+              <dgm:choose name="plainSide4">
+                <dgm:if name="plainSide4Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="plainBox"/>
+                    <dgm:constr type="t" for="ch" forName="plainBox"/>
+                    <dgm:constr type="w" for="ch" forName="plainBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="plainBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock1" refType="w" fact="0.0421609"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock1" refType="w" fact="0.2152999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock1" refType="h" fact="0.9951997"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle1" refType="w" fact="0.2021611"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle1" refType="w" fact="0.0559779"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle1" refType="h" fact="0.8956798"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock2" refType="w" fact="0.277461"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock2" refType="h" fact="0.1191999"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock2" refType="w" fact="0.2152999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock2" refType="h" fact="0.8759999"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle2" refType="w" fact="0.437461"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle2" refType="h" fact="0.1191999"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle2" refType="w" fact="0.0559779"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle2" refType="h" fact="0.7883998"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock3" refType="w" fact="0.5120609"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock3" refType="h" fact="0.2456999"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock3" refType="w" fact="0.2152999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock3" refType="h" fact="0.7494999"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle3" refType="w" fact="0.6720609"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle3" refType="h" fact="0.2456999"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle3" refType="w" fact="0.0559779"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle3" refType="h" fact="0.6745497"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock4" refType="w" fact="0.7418609"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock4" refType="h" fact="0.3696"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock4" refType="w" fact="0.2152999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock4" refType="h" fact="0.6255997"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle4" refType="w" fact="0.9018611"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle4" refType="h" fact="0.3695997"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle4" refType="w" fact="0.0559779"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle4" refType="h" fact="0.5630399"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle2" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle3" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle4" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="plainSide4Reversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="plainBox"/>
+                    <dgm:constr type="t" for="ch" forName="plainBox"/>
+                    <dgm:constr type="w" for="ch" forName="plainBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="plainBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock1" refType="w" fact="0.7425392"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock1" refType="w" fact="0.2152999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock1" refType="h" fact="0.9951997"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle1" refType="w" fact="0.9025394"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle1" refType="w" fact="0.0559779"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle1" refType="h" fact="0.8956798"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock2" refType="w" fact="0.5072392"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock2" refType="h" fact="0.1191999"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock2" refType="w" fact="0.2152999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock2" refType="h" fact="0.8759999"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle2" refType="w" fact="0.6672392"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle2" refType="h" fact="0.1191999"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle2" refType="w" fact="0.0559779"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle2" refType="h" fact="0.7883998"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock3" refType="w" fact="0.2726393"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock3" refType="h" fact="0.2456999"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock3" refType="w" fact="0.2152999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock3" refType="h" fact="0.7494999"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle3" refType="w" fact="0.4326393"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle3" refType="h" fact="0.2456999"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle3" refType="w" fact="0.0559779"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle3" refType="h" fact="0.6745497"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock4" refType="w" fact="0.0428392"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock4" refType="h" fact="0.3696"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock4" refType="w" fact="0.2152999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock4" refType="h" fact="0.6255997"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle4" refType="w" fact="0.2028394"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle4" refType="h" fact="0.3695997"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle4" refType="w" fact="0.0559779"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle4" refType="h" fact="0.5630399"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle2" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle3" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle4" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="plainPlaces5" axis="ch" ptType="node" func="cnt" op="equ" val="5">
+              <dgm:choose name="plainSide5">
+                <dgm:if name="plainSide5Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="plainBox"/>
+                    <dgm:constr type="t" for="ch" forName="plainBox"/>
+                    <dgm:constr type="w" for="ch" forName="plainBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="plainBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock1" refType="w" fact="0.0280999"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock1" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock1" refType="h" fact="0.9951992"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle1" refType="w" fact="0.1531"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle1" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle1" refType="h" fact="0.8956792"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock2" refType="w" fact="0.2200999"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock2" refType="h" fact="0.1196001"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock2" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock2" refType="h" fact="0.8759992"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle2" refType="w" fact="0.3451"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle2" refType="h" fact="0.1195999"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle2" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle2" refType="h" fact="0.7883994"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock3" refType="w" fact="0.4120999"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock3" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock3" refType="h" fact="0.7498995"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle3" refType="w" fact="0.5370999"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle3" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle3" refType="h" fact="0.6749095"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock4" refType="w" fact="0.604"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock4" refType="h" fact="0.3738999"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock4" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock4" refType="h" fact="0.6216994"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle4" refType="w" fact="0.7289998"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle4" refType="h" fact="0.3738999"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle4" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle4" refType="h" fact="0.5595295"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock5" refType="w" fact="0.796"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock5" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock5" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock5" refType="h" fact="0.4955996"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle5" refType="w" fact="0.9209999"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle5" refType="h" fact="0.4999998"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle5" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle5" refType="h" fact="0.4460395"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle2" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle3" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle4" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle5" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="plainSide5Reversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="plainBox"/>
+                    <dgm:constr type="t" for="ch" forName="plainBox"/>
+                    <dgm:constr type="w" for="ch" forName="plainBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="plainBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock1" refType="w" fact="0.7960002"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock1" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock1" refType="h" fact="0.9951992"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle1" refType="w" fact="0.9210002"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle1" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle1" refType="h" fact="0.8956792"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock2" refType="w" fact="0.6040002"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock2" refType="h" fact="0.1196001"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock2" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock2" refType="h" fact="0.8759992"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle2" refType="w" fact="0.7290002"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle2" refType="h" fact="0.1195999"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle2" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle2" refType="h" fact="0.7883994"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock3" refType="w" fact="0.4120002"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock3" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock3" refType="h" fact="0.7498995"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle3" refType="w" fact="0.5370002"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle3" refType="h" fact="0.2456998"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle3" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle3" refType="h" fact="0.6749095"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock4" refType="w" fact="0.2201001"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock4" refType="h" fact="0.3738999"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock4" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock4" refType="h" fact="0.6216994"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle4" refType="w" fact="0.3450999"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle4" refType="h" fact="0.3738999"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle4" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle4" refType="h" fact="0.5595295"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock5" refType="w" fact="0.0281001"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock5" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock5" refType="w" fact="0.1758999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock5" refType="h" fact="0.4955996"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle5" refType="w" fact="0.1531"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle5" refType="h" fact="0.4999998"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle5" refType="w" fact="0.0457339"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle5" refType="h" fact="0.4460395"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle2" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle3" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle4" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle5" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="plainPlaces6" axis="ch" ptType="node" func="cnt" op="equ" val="6">
+              <dgm:choose name="plainSide6">
+                <dgm:if name="plainSide6Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="plainBox"/>
+                    <dgm:constr type="t" for="ch" forName="plainBox"/>
+                    <dgm:constr type="w" for="ch" forName="plainBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="plainBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock1" refType="w" fact="0.0237"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock1" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle1" refType="w" fact="0.1292711"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle1" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle1" refType="h" fact="0.9"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock2" refType="w" fact="0.18472"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock2" refType="h" fact="0.1"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock2" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock2" refType="h" fact="0.9"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle2" refType="w" fact="0.2902911"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle2" refType="h" fact="0.1"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle2" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle2" refType="h" fact="0.81"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock3" refType="w" fact="0.34574"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock3" refType="h" fact="0.2"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock3" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock3" refType="h" fact="0.8"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle3" refType="w" fact="0.4513111"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle3" refType="h" fact="0.2"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle3" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle3" refType="h" fact="0.72"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock4" refType="w" fact="0.50676"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock4" refType="h" fact="0.3"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock4" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock4" refType="h" fact="0.7"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle4" refType="w" fact="0.6123311"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle4" refType="h" fact="0.3"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle4" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle4" refType="h" fact="0.63"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock5" refType="w" fact="0.66778"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock5" refType="h" fact="0.4"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock5" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock5" refType="h" fact="0.6"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle5" refType="w" fact="0.7733511"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle5" refType="h" fact="0.4"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle5" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle5" refType="h" fact="0.54"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock6" refType="w" fact="0.8288"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock6" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock6" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock6" refType="h" fact="0.5"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle6" refType="w" fact="0.9343711"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle6" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle6" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle6" refType="h" fact="0.45"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle2" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle3" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle4" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle5" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle6" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="plainSide6Reversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="plainBox"/>
+                    <dgm:constr type="t" for="ch" forName="plainBox"/>
+                    <dgm:constr type="w" for="ch" forName="plainBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="plainBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock1" refType="w" fact="0.82871"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock1" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle1" refType="w" fact="0.9342811"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle1" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle1" refType="h" fact="0.9"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock2" refType="w" fact="0.66769"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock2" refType="h" fact="0.1"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock2" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock2" refType="h" fact="0.9"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle2" refType="w" fact="0.7732611"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle2" refType="h" fact="0.1"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle2" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle2" refType="h" fact="0.81"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock3" refType="w" fact="0.50667"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock3" refType="h" fact="0.2"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock3" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock3" refType="h" fact="0.8"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle3" refType="w" fact="0.6122411"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle3" refType="h" fact="0.2"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle3" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle3" refType="h" fact="0.72"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock4" refType="w" fact="0.34565"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock4" refType="h" fact="0.3"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock4" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock4" refType="h" fact="0.7"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle4" refType="w" fact="0.4512211"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle4" refType="h" fact="0.3"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle4" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle4" refType="h" fact="0.63"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock5" refType="w" fact="0.18463"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock5" refType="h" fact="0.4"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock5" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock5" refType="h" fact="0.6"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle5" refType="w" fact="0.2902011"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle5" refType="h" fact="0.4"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle5" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle5" refType="h" fact="0.54"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock6" refType="w" fact="0.02361"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock6" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock6" refType="w" fact="0.14759"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock6" refType="h" fact="0.5"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle6" refType="w" fact="0.1291811"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle6" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle6" refType="w" fact="0.0383734"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle6" refType="h" fact="0.45"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle2" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle3" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle4" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle5" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle6" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:else name="plainPlaces7">
+              <dgm:choose name="plainSide7">
+                <dgm:if name="plainSide7Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="plainBox"/>
+                    <dgm:constr type="t" for="ch" forName="plainBox"/>
+                    <dgm:constr type="w" for="ch" forName="plainBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="plainBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock1" refType="w" fact="0.0202498"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock1" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle1" refType="w" fact="0.10905"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle1" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle1" refType="h" fact="0.8999997"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock2" refType="w" fact="0.1587498"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock2" refType="h" fact="0.0832996"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock2" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock2" refType="h" fact="0.9165001"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle2" refType="w" fact="0.2475499"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle2" refType="h" fact="0.0832996"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle2" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle2" refType="h" fact="0.8248497"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock3" refType="w" fact="0.2972498"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock3" refType="h" fact="0.1665998"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock3" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock3" refType="h" fact="0.8332"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle3" refType="w" fact="0.3860799"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle3" refType="h" fact="0.1665998"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle3" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle3" refType="h" fact="0.7498797"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock4" refType="w" fact="0.4357498"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock4" refType="h" fact="0.2498999"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock4" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock4" refType="h" fact="0.7498999"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle4" refType="w" fact="0.5245499"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle4" refType="h" fact="0.2498999"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle4" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle4" refType="h" fact="0.6749098"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock5" refType="w" fact="0.5741499"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock5" refType="h" fact="0.3332"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock5" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock5" refType="h" fact="0.6665998"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle5" refType="w" fact="0.66295"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle5" refType="h" fact="0.3331995"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle5" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle5" refType="h" fact="0.5999399"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock6" refType="w" fact="0.7140499"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock6" refType="h" fact="0.4164996"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock6" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock6" refType="h" fact="0.5832996"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle6" refType="w" fact="0.8028799"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle6" refType="h" fact="0.4164996"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle6" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle6" refType="h" fact="0.52497"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock7" refType="w" fact="0.8528499"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock7" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock7" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock7" refType="h" fact="0.5"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle7" refType="w" fact="0.9416799"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle7" refType="h" fact="0.4999998"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle7" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle7" refType="h" fact="0.4499996"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle2" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle3" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle4" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle5" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle6" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle7" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="plainSide7Reversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="l" for="ch" forName="plainBox"/>
+                    <dgm:constr type="t" for="ch" forName="plainBox"/>
+                    <dgm:constr type="w" for="ch" forName="plainBox" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="plainBox" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock1" refType="w" fact="0.8528502"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock1"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock1" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock1" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle1" refType="w" fact="0.9416504"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle1"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle1" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle1" refType="h" fact="0.8999997"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock2" refType="w" fact="0.7143502"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock2" refType="h" fact="0.0832996"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock2" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock2" refType="h" fact="0.9165001"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle2" refType="w" fact="0.8031503"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle2" refType="h" fact="0.0832996"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle2" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle2" refType="h" fact="0.8248497"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock3" refType="w" fact="0.5758502"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock3" refType="h" fact="0.1665998"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock3" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock3" refType="h" fact="0.8332"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle3" refType="w" fact="0.6646803"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle3" refType="h" fact="0.1665998"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle3" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle3" refType="h" fact="0.7498797"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock4" refType="w" fact="0.4373502"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock4" refType="h" fact="0.2498999"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock4" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock4" refType="h" fact="0.7498999"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle4" refType="w" fact="0.5261503"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle4" refType="h" fact="0.2498999"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle4" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle4" refType="h" fact="0.6749098"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock5" refType="w" fact="0.2989501"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock5" refType="h" fact="0.3332"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock5" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock5" refType="h" fact="0.6665998"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle5" refType="w" fact="0.3877502"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle5" refType="h" fact="0.3331995"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle5" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle5" refType="h" fact="0.5999399"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock6" refType="w" fact="0.1590502"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock6" refType="h" fact="0.4164996"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock6" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock6" refType="h" fact="0.5832996"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle6" refType="w" fact="0.2478802"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle6" refType="h" fact="0.4164996"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle6" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle6" refType="h" fact="0.52497"/>
+                    <dgm:constr type="l" for="ch" forName="plainBlock7" refType="w" fact="0.0202502"/>
+                    <dgm:constr type="t" for="ch" forName="plainBlock7" refType="h" fact="0.5"/>
+                    <dgm:constr type="w" for="ch" forName="plainBlock7" refType="w" fact="0.1268999"/>
+                    <dgm:constr type="h" for="ch" forName="plainBlock7" refType="h" fact="0.5"/>
+                    <dgm:constr type="l" for="ch" forName="plainTitle7" refType="w" fact="0.1090801"/>
+                    <dgm:constr type="t" for="ch" forName="plainTitle7" refType="h" fact="0.4999998"/>
+                    <dgm:constr type="w" for="ch" forName="plainTitle7" refType="w" fact="0.0329939"/>
+                    <dgm:constr type="h" for="ch" forName="plainTitle7" refType="h" fact="0.4499996"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle1" op="equ" val="65"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle2" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle3" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle4" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle5" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle6" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                    <dgm:constr type="primFontSz" for="ch" forName="plainTitle7" refType="primFontSz" refFor="ch" refForName="plainTitle1" op="equ"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:ruleLst/>
+          <dgm:layoutNode name="plainBox">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:forEach name="plainEach6" axis="ch" ptType="node" st="6" cnt="1">
+            <dgm:layoutNode name="plainBlock6" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="plainTitle6" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="r"/>
+                <dgm:param type="txAnchorVert" val="mid"/>
+                <dgm:param type="autoTxRot" val="none"/>
+              </dgm:alg>
+              <dgm:shape type="rect" rot="270" hideGeom="1"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+          <dgm:forEach name="plainEach7" axis="ch" ptType="node" st="7" cnt="1">
+            <dgm:layoutNode name="plainBlock7" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="plainTitle7" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="r"/>
+                <dgm:param type="txAnchorVert" val="mid"/>
+                <dgm:param type="autoTxRot" val="none"/>
+              </dgm:alg>
+              <dgm:shape type="rect" rot="270" hideGeom="1"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+          <dgm:forEach name="plainEach5" axis="ch" ptType="node" st="5" cnt="1">
+            <dgm:layoutNode name="plainBlock5" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="plainTitle5" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="r"/>
+                <dgm:param type="txAnchorVert" val="mid"/>
+                <dgm:param type="autoTxRot" val="none"/>
+              </dgm:alg>
+              <dgm:shape type="rect" rot="270" hideGeom="1"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.45"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+          <dgm:forEach name="plainEach4" axis="ch" ptType="node" st="4" cnt="1">
+            <dgm:layoutNode name="plainBlock4" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="plainTitle4" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="r"/>
+                <dgm:param type="txAnchorVert" val="mid"/>
+                <dgm:param type="autoTxRot" val="none"/>
+              </dgm:alg>
+              <dgm:shape type="rect" rot="270" hideGeom="1"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.45"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+          <dgm:forEach name="plainEach3" axis="ch" ptType="node" st="3" cnt="1">
+            <dgm:layoutNode name="plainBlock3" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="plainTitle3" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="r"/>
+                <dgm:param type="txAnchorVert" val="mid"/>
+                <dgm:param type="autoTxRot" val="none"/>
+              </dgm:alg>
+              <dgm:shape type="rect" rot="270" hideGeom="1"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.45"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+          <dgm:forEach name="plainEach2" axis="ch" ptType="node" st="2" cnt="1">
+            <dgm:layoutNode name="plainBlock2" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="plainTitle2" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="r"/>
+                <dgm:param type="txAnchorVert" val="mid"/>
+                <dgm:param type="autoTxRot" val="none"/>
+              </dgm:alg>
+              <dgm:shape type="rect" rot="270" hideGeom="1"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.45"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+          <dgm:forEach name="plainEach1" axis="ch" ptType="node" st="1" cnt="1">
+            <dgm:layoutNode name="plainBlock1" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="plainTitle1" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="r"/>
+                <dgm:param type="txAnchorVert" val="mid"/>
+                <dgm:param type="autoTxRot" val="none"/>
+              </dgm:alg>
+              <dgm:shape type="rect" rot="270" hideGeom="1"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.45"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:layoutNode>
+      </dgm:else>
+    </dgm:choose>
+  </dgm:layoutNode>
+</dgm:layoutDef>

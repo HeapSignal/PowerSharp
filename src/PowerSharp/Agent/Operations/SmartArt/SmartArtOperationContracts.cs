@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.AgentInterface.Operations.Text;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.SmartArt;
 
@@ -147,7 +148,7 @@ public sealed record DeleteSmartArtNodeOperation() : DeckOperation("deleteSmartA
     public SmartArtDeleteMode? Mode { get; init; }
 }
 
-internal sealed class SmartArtDeleteModeConverter() : JsonStringEnumConverter<SmartArtDeleteMode>(System.Text.Json.JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class SmartArtDeleteModeConverter() : EnumNameConverter<SmartArtDeleteMode>(System.Text.Json.JsonNamingPolicy.CamelCase);
 
 /// <summary>Moves a node with its subtree (FR-SMA-314).</summary>
 public sealed record MoveSmartArtNodeOperation() : DeckOperation("moveSmartArtNode")
@@ -205,7 +206,7 @@ public enum SmartArtBranch
     Initial,
 }
 
-internal sealed class SmartArtBranchConverter() : JsonStringEnumConverter<SmartArtBranch>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class SmartArtBranchConverter() : EnumNameConverter<SmartArtBranch>(JsonNamingPolicy.CamelCase);
 
 /// <summary>Sets or removes the branch style of a node of an organization chart (FR-SMA-318).</summary>
 public sealed record SetOrgChartBranchOperation() : DeckOperation("setOrgChartBranch")

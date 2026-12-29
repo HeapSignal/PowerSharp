@@ -42,7 +42,7 @@ internal sealed class LintTool(ToolsetOptions options) : Tool<LintArguments>(s_d
             {
                 Scope = ResolveRefs(deck.Presentation, arguments.Scope, "/scope"),
                 Limits = Session.Options.Limits,
-                TargetFormats = arguments.TargetFormats,
+                TargetFormats = arguments.TargetFormats is { } formats ? [.. formats.Select(static format => format.Value)] : null,
             };
             if (arguments.RuleSet is { } profile)
             {

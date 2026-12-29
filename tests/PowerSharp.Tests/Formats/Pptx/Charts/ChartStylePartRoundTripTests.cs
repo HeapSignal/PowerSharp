@@ -57,6 +57,23 @@ public sealed class ChartStylePartRoundTripTests
         Assert.IsNotNull(point.ShapeProperties!.Fill);
     }
 
+    // The framework fails with an ArgumentException for this declaration, and not with an XmlException (found by the fuzzer).
+    [TestMethod]
+    public void AStylePartWithADamagedDeclarationIsLeftOut()
+    {
+        byte[] content = System.Text.Encoding.Latin1.GetBytes("<?xml version=\"1.0\u0080\" encoding=\"ISO8859-1\"?>" + StyleDecks.Style);
+        var deck = new ChartDeck
+        {
+            More = (builder, slide, chart) =>
+            {
+                _ = builder.AddPart("/ppt/charts/style1.xml", "application/vnd.ms-office.chartstyle+xml", content);
+                _ = chart.AddRelationship(StyleDecks.StyleRelationship, "style1.xml", id: "rId1");
+            },
+        };
+
+        Assert.IsNull(deck.LoadChart().StylePart);
+    }
+
     [TestMethod]
     public void AChangedNumberIsWrittenAndTheRestStays()
     {

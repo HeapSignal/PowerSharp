@@ -242,7 +242,7 @@ public sealed class SvgVisualTests
 
     private string Output(BrowserEngine engine)
     {
-        string root = TestContext.TestRunResultsDirectory ?? Path.GetTempPath();
+        string root = TestOutput.Folder(TestContext);
         return Directory.CreateDirectory(Path.Combine(root, "visual-svg", FormattableString.Invariant($"{TestContext.TestName}-{engine}"))).FullName;
     }
 

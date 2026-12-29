@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Diffing;
 
@@ -82,7 +83,7 @@ internal sealed class MergeReportContract
 /// <summary>The JSON of a <see cref="MergeConflict"/>.</summary>
 internal sealed class MergeConflictContract
 {
-    public required DiffElementKind Element { get; init; }
+    public required EnumText<DiffElementKind> Element { get; init; }
 
     public required string Property { get; init; }
 
@@ -98,7 +99,7 @@ internal sealed class MergeConflictContract
 
     public required JsonElement TheirsValue { get; init; }
 
-    public required MergeResolution Resolution { get; init; }
+    public required EnumText<MergeResolution> Resolution { get; init; }
 
     public required bool Unsupported { get; init; }
 }
@@ -111,7 +112,7 @@ internal sealed class RemappedRefContract
     public required string MergedRef { get; init; }
 }
 
-internal sealed class MergeResolutionConverter() : JsonStringEnumConverter<MergeResolution>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class MergeResolutionConverter() : RequiredEnumTextConverter<MergeResolution>(JsonNamingPolicy.CamelCase);
 
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,

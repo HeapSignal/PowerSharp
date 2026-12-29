@@ -10,11 +10,10 @@
 //! | `test --miri` | the tests of the crates with `unsafe` code under Miri; a nightly toolchain |
 //! | `fuzz --target <name> --seconds <n>` | a campaign of one fuzz target (`native/fuzz`) with the counters of the compiler |
 //! | `pack --artifacts <dir> --out <dir>` | puts the libraries, the notices and the SBOM together for the .NET package |
-//! | `gate --rid <rid>` | exits 3 until S26.15 |
+//! | `gate --rid <rid> [--parity <file>]` | times both backends with the render suite of the benchmarks and decides whether the core is on by default (spec 26 section 6.4) |
 //! | `repro-check --rid <rid>` | builds twice in two folders and compares every file |
 //!
-//! Exit status: 0 success, 1 a check or command failed, 2 usage error (unknown command, missing or unknown argument),
-//! 3 command not implemented yet.
+//! Exit status: 0 success, 1 a check or command failed, 2 usage error (unknown command, missing or unknown argument).
 //!
 //! xtask is a build tool, so it may start processes and read files and the environment (`xtask/clippy.toml` lifts the
 //! bans of the core crates). It never downloads anything and never runs `rustup`: a missing Rust target or tool is
@@ -43,6 +42,7 @@ mod sha256;
 mod simd_scan;
 mod size;
 mod source;
+mod stats;
 mod test;
 mod tool;
 mod unsafe_report;
@@ -59,7 +59,7 @@ fn run(command: Command) -> Outcome {
         Command::Fuzz(options) => fuzz::run(&options),
         Command::RunOnAndroid { program, arguments } => android::run_program(&program, &arguments),
         Command::Pack { artifacts, out } => pack::run(&artifacts, &out),
-        Command::Gate { rid } => gate::run(rid),
+        Command::Gate { rid, parity } => gate::run(rid, parity),
         Command::ReproCheck { rid } => repro::run(rid),
         Command::Help => {
             println!("{}", cli::USAGE);

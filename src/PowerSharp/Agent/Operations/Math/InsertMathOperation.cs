@@ -7,6 +7,7 @@ using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.Equations;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 using PowerSharp.Tables;
 
@@ -59,7 +60,7 @@ public sealed record InsertMathOperation() : DeckOperation("insertMath")
     public bool OverrideLocks { get; init; }
 }
 
-internal sealed class MathJustificationConverter() : JsonStringEnumConverter<EquationJustification>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class MathJustificationConverter() : EnumNameConverter<EquationJustification>(JsonNamingPolicy.CamelCase);
 
 internal static class InsertMathOperations
 {

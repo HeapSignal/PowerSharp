@@ -1,0 +1,625 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout IncreasingCircleProcess. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/process/IncreasingCircleProcess.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2008/layout/IncreasingCircleProcess">
+  <dgm:title val="Increasing Circle Process"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="list" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="dialRow">
+    <dgm:varLst>
+      <dgm:chMax val="7"/>
+      <dgm:chPref val="7"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="dialDirection">
+      <dgm:if name="dialDirectionNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="lin">
+          <dgm:param type="vertAlign" val="t"/>
+          <dgm:param type="nodeVertAlign" val="t"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="dialDirectionReversed">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromR"/>
+          <dgm:param type="vertAlign" val="t"/>
+          <dgm:param type="nodeVertAlign" val="t"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="dialStep" refType="h" fact="0.8"/>
+      <dgm:constr type="h" for="ch" forName="dialStep" refType="h"/>
+      <dgm:constr type="w" for="ch" forName="dialStep" refType="w" op="lte" fact="1"/>
+      <dgm:constr type="w" for="ch" forName="dialGap" refType="h" fact="0.04"/>
+      <dgm:constr type="primFontSz" for="des" forName="stepHead" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="stepBody" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="stepBody" refType="primFontSz" refFor="des" refForName="stepHead" op="lte"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachDialStep" axis="ch" ptType="node" cnt="7">
+      <dgm:layoutNode name="dialStep">
+        <dgm:alg type="composite"/>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:choose name="dialSide">
+          <dgm:if name="dialSideNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="dial" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="dial" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="dial" refType="w" fact="0.24"/>
+              <dgm:constr type="h" for="ch" forName="dial" refType="w" fact="0.24"/>
+              <dgm:constr type="l" for="ch" forName="dialLevel" refType="w" fact="0.024"/>
+              <dgm:constr type="t" for="ch" forName="dialLevel" refType="w" fact="0.024"/>
+              <dgm:constr type="w" for="ch" forName="dialLevel" refType="w" fact="0.192"/>
+              <dgm:constr type="h" for="ch" forName="dialLevel" refType="w" fact="0.192"/>
+              <dgm:constr type="l" for="ch" forName="stepHead" refType="w" fact="0.29"/>
+              <dgm:constr type="t" for="ch" forName="stepHead" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="stepHead" refType="w" fact="0.71"/>
+              <dgm:constr type="h" for="ch" forName="stepHead" refType="w" fact="0.24"/>
+              <dgm:constr type="l" for="ch" forName="stepBody" refType="w" fact="0.29"/>
+              <dgm:constr type="t" for="ch" forName="stepBody" refType="w" fact="0.24"/>
+              <dgm:constr type="w" for="ch" forName="stepBody" refType="w" fact="0.71"/>
+              <dgm:constr type="h" for="ch" forName="stepBody" refType="w" fact="1.01"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="dialSideReversed">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="dial" refType="w" fact="0.76"/>
+              <dgm:constr type="t" for="ch" forName="dial" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="dial" refType="w" fact="0.24"/>
+              <dgm:constr type="h" for="ch" forName="dial" refType="w" fact="0.24"/>
+              <dgm:constr type="l" for="ch" forName="dialLevel" refType="w" fact="0.784"/>
+              <dgm:constr type="t" for="ch" forName="dialLevel" refType="w" fact="0.024"/>
+              <dgm:constr type="w" for="ch" forName="dialLevel" refType="w" fact="0.192"/>
+              <dgm:constr type="h" for="ch" forName="dialLevel" refType="w" fact="0.192"/>
+              <dgm:constr type="l" for="ch" forName="stepHead" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="stepHead" refType="w" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="stepHead" refType="w" fact="0.71"/>
+              <dgm:constr type="h" for="ch" forName="stepHead" refType="w" fact="0.24"/>
+              <dgm:constr type="l" for="ch" forName="stepBody" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="stepBody" refType="w" fact="0.24"/>
+              <dgm:constr type="w" for="ch" forName="stepBody" refType="w" fact="0.71"/>
+              <dgm:constr type="h" for="ch" forName="stepBody" refType="w" fact="1.01"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="room">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="dial" styleLbl="bgShp">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="dialLevel">
+          <dgm:alg type="composite"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+          <dgm:choose name="dialCount">
+            <dgm:if name="dialCount1" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+              <dgm:layoutNode name="level1of1" styleLbl="alignNode1">
+                <dgm:alg type="sp"/>
+                <dgm:shape type="chord">
+                  <dgm:adjLst>
+                    <dgm:adj idx="1" val="270.0"/>
+                    <dgm:adj idx="2" val="270.0"/>
+                  </dgm:adjLst>
+                </dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:if>
+            <dgm:if name="dialCount2" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+              <dgm:choose name="levelsOf2">
+                <dgm:if name="levelIs1of2" axis="self" ptType="node" func="pos" op="equ" val="1">
+                  <dgm:layoutNode name="level1of2" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="0.0"/>
+                        <dgm:adj idx="2" val="180.0"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:else name="levelIs2of2">
+                  <dgm:layoutNode name="level2of2" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="270.0"/>
+                        <dgm:adj idx="2" val="270.0"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="dialCount3" axis="par ch" ptType="all node" func="cnt" op="equ" val="3">
+              <dgm:choose name="levelsOf3">
+                <dgm:if name="levelIs1of3" axis="self" ptType="node" func="pos" op="equ" val="1">
+                  <dgm:layoutNode name="level1of3" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="19.4712"/>
+                        <dgm:adj idx="2" val="160.5288"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="levelIs2of3" axis="self" ptType="node" func="pos" op="equ" val="2">
+                  <dgm:layoutNode name="level2of3" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="340.5288"/>
+                        <dgm:adj idx="2" val="199.4712"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:else name="levelIs3of3">
+                  <dgm:layoutNode name="level3of3" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="270.0"/>
+                        <dgm:adj idx="2" val="270.0"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="dialCount4" axis="par ch" ptType="all node" func="cnt" op="equ" val="4">
+              <dgm:choose name="levelsOf4">
+                <dgm:if name="levelIs1of4" axis="self" ptType="node" func="pos" op="equ" val="1">
+                  <dgm:layoutNode name="level1of4" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="30.0"/>
+                        <dgm:adj idx="2" val="150.0"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="levelIs2of4" axis="self" ptType="node" func="pos" op="equ" val="2">
+                  <dgm:layoutNode name="level2of4" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="0.0"/>
+                        <dgm:adj idx="2" val="180.0"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="levelIs3of4" axis="self" ptType="node" func="pos" op="equ" val="3">
+                  <dgm:layoutNode name="level3of4" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="330.0"/>
+                        <dgm:adj idx="2" val="210.0"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:else name="levelIs4of4">
+                  <dgm:layoutNode name="level4of4" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="270.0"/>
+                        <dgm:adj idx="2" val="270.0"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="dialCount5" axis="par ch" ptType="all node" func="cnt" op="equ" val="5">
+              <dgm:choose name="levelsOf5">
+                <dgm:if name="levelIs1of5" axis="self" ptType="node" func="pos" op="equ" val="1">
+                  <dgm:layoutNode name="level1of5" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="38.8699"/>
+                        <dgm:adj idx="2" val="143.1301"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="levelIs2of5" axis="self" ptType="node" func="pos" op="equ" val="2">
+                  <dgm:layoutNode name="level2of5" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="11.537"/>
+                        <dgm:adj idx="2" val="168.463"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="levelIs3of5" axis="self" ptType="node" func="pos" op="equ" val="3">
+                  <dgm:layoutNode name="level3of5" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="348.463"/>
+                        <dgm:adj idx="2" val="191.537"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="levelIs4of5" axis="self" ptType="node" func="pos" op="equ" val="4">
+                  <dgm:layoutNode name="level4of5" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="321.1301"/>
+                        <dgm:adj idx="2" val="216.8699"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:else name="levelIs5of5">
+                  <dgm:layoutNode name="level5of5" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="270.0"/>
+                        <dgm:adj idx="2" val="270.0"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:if name="dialCount6" axis="par ch" ptType="all node" func="cnt" op="equ" val="6">
+              <dgm:choose name="levelsOf6">
+                <dgm:if name="levelIs1of6" axis="self" ptType="node" func="pos" op="equ" val="1">
+                  <dgm:layoutNode name="level1of6" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="41.8103"/>
+                        <dgm:adj idx="2" val="138.1897"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="levelIs2of6" axis="self" ptType="node" func="pos" op="equ" val="2">
+                  <dgm:layoutNode name="level2of6" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="19.4712"/>
+                        <dgm:adj idx="2" val="160.5288"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="levelIs3of6" axis="self" ptType="node" func="pos" op="equ" val="3">
+                  <dgm:layoutNode name="level3of6" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="0.0"/>
+                        <dgm:adj idx="2" val="180.0"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="levelIs4of6" axis="self" ptType="node" func="pos" op="equ" val="4">
+                  <dgm:layoutNode name="level4of6" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="340.5288"/>
+                        <dgm:adj idx="2" val="199.4712"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="levelIs5of6" axis="self" ptType="node" func="pos" op="equ" val="5">
+                  <dgm:layoutNode name="level5of6" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="318.1897"/>
+                        <dgm:adj idx="2" val="221.8103"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:else name="levelIs6of6">
+                  <dgm:layoutNode name="level6of6" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="270.0"/>
+                        <dgm:adj idx="2" val="270.0"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:else name="dialCount7">
+              <dgm:choose name="levelsOf7">
+                <dgm:if name="levelIs1of7" axis="self" ptType="node" func="pos" op="equ" val="1">
+                  <dgm:layoutNode name="level1of7" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="45.5847"/>
+                        <dgm:adj idx="2" val="134.4153"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="levelIs2of7" axis="self" ptType="node" func="pos" op="equ" val="2">
+                  <dgm:layoutNode name="level2of7" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="25.3769"/>
+                        <dgm:adj idx="2" val="154.6231"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="levelIs3of7" axis="self" ptType="node" func="pos" op="equ" val="3">
+                  <dgm:layoutNode name="level3of7" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="8.2133"/>
+                        <dgm:adj idx="2" val="171.7867"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="levelIs4of7" axis="self" ptType="node" func="pos" op="equ" val="4">
+                  <dgm:layoutNode name="level4of7" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="351.7867"/>
+                        <dgm:adj idx="2" val="188.2133"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="levelIs5of7" axis="self" ptType="node" func="pos" op="equ" val="5">
+                  <dgm:layoutNode name="level5of7" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="334.6231"/>
+                        <dgm:adj idx="2" val="205.3769"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:if name="levelIs6of7" axis="self" ptType="node" func="pos" op="equ" val="6">
+                  <dgm:layoutNode name="level6of7" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="314.4153"/>
+                        <dgm:adj idx="2" val="225.5847"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:else name="levelIs7of7">
+                  <dgm:layoutNode name="level7of7" styleLbl="alignNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="chord">
+                      <dgm:adjLst>
+                        <dgm:adj idx="1" val="270.0"/>
+                        <dgm:adj idx="2" val="270.0"/>
+                      </dgm:adjLst>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:else>
+          </dgm:choose>
+        </dgm:layoutNode>
+        <dgm:choose name="stepBodyKind">
+          <dgm:if name="stepBodyShown" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+            <dgm:layoutNode name="stepBody" styleLbl="revTx">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:choose name="stepBodySide">
+                <dgm:if name="stepBodySideNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="l"/>
+                    <dgm:param type="shpTxLTRAlignCh" val="l"/>
+                    <dgm:param type="stBulletLvl" val="2"/>
+                    <dgm:param type="txAnchorVert" val="t"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="stepBodySideReversed">
+                  <dgm:alg type="tx">
+                    <dgm:param type="parTxLTRAlign" val="r"/>
+                    <dgm:param type="shpTxLTRAlignCh" val="r"/>
+                    <dgm:param type="stBulletLvl" val="2"/>
+                    <dgm:param type="txAnchorVert" val="t"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="des" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.2"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.2"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.2"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.2"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:else name="stepBodyNone"/>
+        </dgm:choose>
+        <dgm:layoutNode name="stepHead" styleLbl="revTx">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:choose name="stepHeadSide">
+            <dgm:if name="stepHeadSideNormal" func="var" arg="dir" op="equ" val="norm">
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="l"/>
+                <dgm:param type="shpTxLTRAlignCh" val="l"/>
+                <dgm:param type="txAnchorVert" val="b"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:else name="stepHeadSideReversed">
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="r"/>
+                <dgm:param type="shpTxLTRAlignCh" val="r"/>
+                <dgm:param type="txAnchorVert" val="b"/>
+              </dgm:alg>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="self" ptType="node"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.2"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.2"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.2"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.2"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:layoutNode>
+      <dgm:forEach name="eachDialGap" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="dialGap">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

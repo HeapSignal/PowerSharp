@@ -14,6 +14,7 @@ using PowerSharp.Binding;
 using PowerSharp.Enhancements;
 using PowerSharp.Formats;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -127,9 +128,9 @@ internal sealed record BindTemplateHost(BindOptions Options, bool IsTyped)
     public ApplyOptions ApplyOptions => new(ReturnDiff: false, Lint: false) { Layout = Options.Layout };
 }
 
-internal sealed class UnresolvedPolicyConverter() : JsonStringEnumConverter<UnresolvedPolicy>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class UnresolvedPolicyConverter() : EnumNameConverter<UnresolvedPolicy>(JsonNamingPolicy.CamelCase);
 
-internal sealed class BindingPictureFitConverter() : JsonStringEnumConverter<BindingPictureFit>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class BindingPictureFitConverter() : EnumNameConverter<BindingPictureFit>(JsonNamingPolicy.CamelCase);
 
 /// <summary>The operations of template binding.</summary>
 internal sealed class BindingOperationModule : IOperationModule

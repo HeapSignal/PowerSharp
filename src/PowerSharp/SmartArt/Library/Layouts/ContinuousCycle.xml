@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout ContinuousCycle. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/cycle/ContinuousCycle.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/cycle3">
+  <dgm:title val="Continuous Cycle"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="cycle" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="loopFrame">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="composite"/>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst/>
+    <dgm:ruleLst/>
+    <dgm:choose name="loopKind">
+      <dgm:if name="loopOfTwo" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+        <dgm:layoutNode name="pair">
+          <dgm:alg type="composite">
+            <dgm:param type="ar" val="0.9"/>
+          </dgm:alg>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst>
+            <dgm:constr type="l" for="ch" forName="pairFirst" refType="w" fact="0.1"/>
+            <dgm:constr type="t" for="ch" forName="pairFirst" refType="h" fact="0.0"/>
+            <dgm:constr type="w" for="ch" forName="pairFirst" refType="w" fact="0.8"/>
+            <dgm:constr type="h" for="ch" forName="pairFirst" refType="h" fact="0.36"/>
+            <dgm:constr type="l" for="ch" forName="pairSecond" refType="w" fact="0.1"/>
+            <dgm:constr type="t" for="ch" forName="pairSecond" refType="h" fact="0.64"/>
+            <dgm:constr type="w" for="ch" forName="pairSecond" refType="w" fact="0.8"/>
+            <dgm:constr type="h" for="ch" forName="pairSecond" refType="h" fact="0.36"/>
+            <dgm:constr type="diam" for="ch" forName="pairFirstArrow" refType="w" op="equ" fact="-1.07"/>
+            <dgm:constr type="h" for="ch" forName="pairFirstArrow" refType="w" op="equ" fact="0.14980000000000002"/>
+            <dgm:constr type="stemThick" for="ch" forName="pairFirstArrow" refType="w" op="equ" fact="0.06420000000000001"/>
+            <dgm:constr type="hArH" for="ch" forName="pairFirstArrow" refType="w" op="equ" fact="0.10700000000000001"/>
+            <dgm:constr type="wArH" for="ch" forName="pairFirstArrow" refType="w" op="equ" fact="0.053500000000000006"/>
+            <dgm:constr type="begPad" for="ch" forName="pairFirstArrow" refType="w" refFor="ch" refForName="pairFirst" op="equ" fact="-0.2"/>
+            <dgm:constr type="endPad" for="ch" forName="pairFirstArrow" refType="w" refFor="ch" refForName="pairFirst" op="equ" fact="0.05"/>
+            <dgm:constr type="diam" for="ch" forName="pairFirstArrowBack" refType="w" op="equ" fact="1.07"/>
+            <dgm:constr type="h" for="ch" forName="pairFirstArrowBack" refType="w" op="equ" fact="0.14980000000000002"/>
+            <dgm:constr type="stemThick" for="ch" forName="pairFirstArrowBack" refType="w" op="equ" fact="0.06420000000000001"/>
+            <dgm:constr type="hArH" for="ch" forName="pairFirstArrowBack" refType="w" op="equ" fact="0.10700000000000001"/>
+            <dgm:constr type="wArH" for="ch" forName="pairFirstArrowBack" refType="w" op="equ" fact="0.053500000000000006"/>
+            <dgm:constr type="begPad" for="ch" forName="pairFirstArrowBack" refType="w" refFor="ch" refForName="pairFirst" op="equ" fact="-0.2"/>
+            <dgm:constr type="endPad" for="ch" forName="pairFirstArrowBack" refType="w" refFor="ch" refForName="pairFirst" op="equ" fact="0.05"/>
+            <dgm:constr type="primFontSz" for="ch" forName="pairFirst" op="equ" val="65"/>
+            <dgm:constr type="primFontSz" for="ch" forName="pairSecond" refType="primFontSz" refFor="ch" refForName="pairFirst" op="equ"/>
+          </dgm:constrLst>
+          <dgm:ruleLst/>
+          <dgm:forEach name="eachPairFirst" axis="ch" ptType="node" cnt="1">
+            <dgm:layoutNode name="pairFirst" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="roundRect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="desOrSelf" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="h" refType="w" fact="0.5"/>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:forEach name="pairFirstAround" axis="followSib" ptType="sibTrans" cnt="1">
+              <dgm:choose name="pairFirstArrowTurn">
+                <dgm:if name="pairFirstArrowNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:layoutNode name="pairFirstArrow" styleLbl="bgShp">
+                    <dgm:alg type="conn">
+                      <dgm:param type="connRout" val="longCurve"/>
+                      <dgm:param type="begPts" val="midR"/>
+                      <dgm:param type="endPts" val="midL"/>
+                      <dgm:param type="srcNode" val="pairFirst"/>
+                      <dgm:param type="dstNode" val="pairFirst"/>
+                    </dgm:alg>
+                    <dgm:shape type="conn" zOrderOff="-2"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="begPad" refType="w" fact="-0.2"/>
+                      <dgm:constr type="endPad" refType="w" fact="0.05"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:else name="pairFirstArrowReversed">
+                  <dgm:layoutNode name="pairFirstArrowBack" styleLbl="bgShp">
+                    <dgm:alg type="conn">
+                      <dgm:param type="connRout" val="longCurve"/>
+                      <dgm:param type="begPts" val="midL"/>
+                      <dgm:param type="endPts" val="midR"/>
+                      <dgm:param type="srcNode" val="pairFirst"/>
+                      <dgm:param type="dstNode" val="pairFirst"/>
+                    </dgm:alg>
+                    <dgm:shape type="conn" zOrderOff="-2"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="begPad" refType="w" fact="-0.2"/>
+                      <dgm:constr type="endPad" refType="w" fact="0.05"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:forEach>
+          </dgm:forEach>
+          <dgm:forEach name="eachPairSecond" axis="ch" ptType="node" st="2" cnt="1">
+            <dgm:layoutNode name="pairSecond" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="roundRect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="desOrSelf" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="h" refType="w" fact="0.5"/>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:layoutNode>
+      </dgm:if>
+      <dgm:else name="loopOfOthers">
+        <dgm:layoutNode name="loopRing">
+          <dgm:choose name="loopTurn">
+            <dgm:if name="loopTurnNormal" func="var" arg="dir" op="equ" val="norm">
+              <dgm:alg type="cycle">
+                <dgm:param type="stAng" val="0"/>
+                <dgm:param type="spanAng" val="360"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:else name="loopTurnReversed">
+              <dgm:alg type="cycle">
+                <dgm:param type="stAng" val="0"/>
+                <dgm:param type="spanAng" val="-360"/>
+              </dgm:alg>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:choose name="loopSizes">
+            <dgm:if name="loopOfThree" axis="ch" ptType="node" func="cnt" op="lte" val="3">
+              <dgm:constrLst>
+                <dgm:constr type="w" for="ch" forName="loopFirst" refType="w"/>
+                <dgm:constr type="w" for="ch" forName="loopStop" refType="w"/>
+                <dgm:constr type="sibSp" val="15"/>
+                <dgm:constr type="primFontSz" for="ch" forName="loopFirst" op="equ" val="65"/>
+                <dgm:constr type="primFontSz" for="ch" forName="loopStop" refType="primFontSz" refFor="ch" refForName="loopFirst" op="equ"/>
+                <dgm:constr type="diam" for="ch" forName="loopFirstArrow" refType="diam" op="equ" fact="-1.01"/>
+                <dgm:constr type="h" for="ch" forName="loopFirstArrow" refType="diam" op="equ" fact="0.135"/>
+                <dgm:constr type="stemThick" for="ch" forName="loopFirstArrow" refType="diam" op="equ" fact="0.065"/>
+                <dgm:constr type="hArH" for="ch" forName="loopFirstArrow" refType="diam" op="equ" fact="0.1"/>
+                <dgm:constr type="wArH" for="ch" forName="loopFirstArrow" refType="diam" op="equ" fact="0.05"/>
+                <dgm:constr type="begPad" for="ch" forName="loopFirstArrow" refType="w" refFor="ch" refForName="loopFirst" op="equ" fact="-0.2"/>
+                <dgm:constr type="endPad" for="ch" forName="loopFirstArrow" refType="w" refFor="ch" refForName="loopFirst" op="equ" fact="0.05"/>
+                <dgm:constr type="diam" for="ch" forName="loopFirstArrowBack" refType="diam" op="equ" fact="1.01"/>
+                <dgm:constr type="h" for="ch" forName="loopFirstArrowBack" refType="diam" op="equ" fact="0.135"/>
+                <dgm:constr type="stemThick" for="ch" forName="loopFirstArrowBack" refType="diam" op="equ" fact="0.065"/>
+                <dgm:constr type="hArH" for="ch" forName="loopFirstArrowBack" refType="diam" op="equ" fact="0.1"/>
+                <dgm:constr type="wArH" for="ch" forName="loopFirstArrowBack" refType="diam" op="equ" fact="0.05"/>
+                <dgm:constr type="begPad" for="ch" forName="loopFirstArrowBack" refType="w" refFor="ch" refForName="loopFirst" op="equ" fact="-0.2"/>
+                <dgm:constr type="endPad" for="ch" forName="loopFirstArrowBack" refType="w" refFor="ch" refForName="loopFirst" op="equ" fact="0.05"/>
+              </dgm:constrLst>
+            </dgm:if>
+            <dgm:if name="loopOfFour" axis="ch" ptType="node" func="cnt" op="equ" val="4">
+              <dgm:constrLst>
+                <dgm:constr type="w" for="ch" forName="loopFirst" refType="w"/>
+                <dgm:constr type="w" for="ch" forName="loopStop" refType="w"/>
+                <dgm:constr type="sibSp" val="15"/>
+                <dgm:constr type="primFontSz" for="ch" forName="loopFirst" op="equ" val="65"/>
+                <dgm:constr type="primFontSz" for="ch" forName="loopStop" refType="primFontSz" refFor="ch" refForName="loopFirst" op="equ"/>
+                <dgm:constr type="diam" for="ch" forName="loopFirstArrow" refType="diam" op="equ" fact="-1.26"/>
+                <dgm:constr type="h" for="ch" forName="loopFirstArrow" refType="diam" op="equ" fact="0.135"/>
+                <dgm:constr type="stemThick" for="ch" forName="loopFirstArrow" refType="diam" op="equ" fact="0.065"/>
+                <dgm:constr type="hArH" for="ch" forName="loopFirstArrow" refType="diam" op="equ" fact="0.1"/>
+                <dgm:constr type="wArH" for="ch" forName="loopFirstArrow" refType="diam" op="equ" fact="0.05"/>
+                <dgm:constr type="begPad" for="ch" forName="loopFirstArrow" refType="w" refFor="ch" refForName="loopFirst" op="equ" fact="-0.2"/>
+                <dgm:constr type="endPad" for="ch" forName="loopFirstArrow" refType="w" refFor="ch" refForName="loopFirst" op="equ" fact="0.05"/>
+                <dgm:constr type="diam" for="ch" forName="loopFirstArrowBack" refType="diam" op="equ" fact="1.26"/>
+                <dgm:constr type="h" for="ch" forName="loopFirstArrowBack" refType="diam" op="equ" fact="0.135"/>
+                <dgm:constr type="stemThick" for="ch" forName="loopFirstArrowBack" refType="diam" op="equ" fact="0.065"/>
+                <dgm:constr type="hArH" for="ch" forName="loopFirstArrowBack" refType="diam" op="equ" fact="0.1"/>
+                <dgm:constr type="wArH" for="ch" forName="loopFirstArrowBack" refType="diam" op="equ" fact="0.05"/>
+                <dgm:constr type="begPad" for="ch" forName="loopFirstArrowBack" refType="w" refFor="ch" refForName="loopFirst" op="equ" fact="-0.2"/>
+                <dgm:constr type="endPad" for="ch" forName="loopFirstArrowBack" refType="w" refFor="ch" refForName="loopFirst" op="equ" fact="0.05"/>
+              </dgm:constrLst>
+            </dgm:if>
+            <dgm:else name="loopOfMore">
+              <dgm:constrLst>
+                <dgm:constr type="w" for="ch" forName="loopFirst" refType="w"/>
+                <dgm:constr type="w" for="ch" forName="loopStop" refType="w"/>
+                <dgm:constr type="sibSp" val="15"/>
+                <dgm:constr type="primFontSz" for="ch" forName="loopFirst" op="equ" val="65"/>
+                <dgm:constr type="primFontSz" for="ch" forName="loopStop" refType="primFontSz" refFor="ch" refForName="loopFirst" op="equ"/>
+                <dgm:constr type="diam" for="ch" forName="loopFirstArrow" refType="diam" op="equ" fact="-1.04"/>
+                <dgm:constr type="h" for="ch" forName="loopFirstArrow" refType="diam" op="equ" fact="0.135"/>
+                <dgm:constr type="stemThick" for="ch" forName="loopFirstArrow" refType="diam" op="equ" fact="0.065"/>
+                <dgm:constr type="hArH" for="ch" forName="loopFirstArrow" refType="diam" op="equ" fact="0.1"/>
+                <dgm:constr type="wArH" for="ch" forName="loopFirstArrow" refType="diam" op="equ" fact="0.05"/>
+                <dgm:constr type="begPad" for="ch" forName="loopFirstArrow" refType="w" refFor="ch" refForName="loopFirst" op="equ" fact="-0.2"/>
+                <dgm:constr type="endPad" for="ch" forName="loopFirstArrow" refType="w" refFor="ch" refForName="loopFirst" op="equ" fact="0.05"/>
+                <dgm:constr type="diam" for="ch" forName="loopFirstArrowBack" refType="diam" op="equ" fact="1.04"/>
+                <dgm:constr type="h" for="ch" forName="loopFirstArrowBack" refType="diam" op="equ" fact="0.135"/>
+                <dgm:constr type="stemThick" for="ch" forName="loopFirstArrowBack" refType="diam" op="equ" fact="0.065"/>
+                <dgm:constr type="hArH" for="ch" forName="loopFirstArrowBack" refType="diam" op="equ" fact="0.1"/>
+                <dgm:constr type="wArH" for="ch" forName="loopFirstArrowBack" refType="diam" op="equ" fact="0.05"/>
+                <dgm:constr type="begPad" for="ch" forName="loopFirstArrowBack" refType="w" refFor="ch" refForName="loopFirst" op="equ" fact="-0.2"/>
+                <dgm:constr type="endPad" for="ch" forName="loopFirstArrowBack" refType="w" refFor="ch" refForName="loopFirst" op="equ" fact="0.05"/>
+              </dgm:constrLst>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:ruleLst/>
+          <dgm:forEach name="eachFirstStop" axis="ch" ptType="node" cnt="1">
+            <dgm:layoutNode name="loopFirst" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="roundRect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="desOrSelf" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="h" refType="w" fact="0.5"/>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:choose name="arrowNeeded">
+              <dgm:if name="arrowOfRing" axis="par ch" ptType="doc node" func="cnt" op="gt" val="1">
+                <dgm:forEach name="loopFirstAround" axis="followSib" ptType="sibTrans" cnt="1">
+                  <dgm:choose name="loopFirstArrowTurn">
+                    <dgm:if name="loopFirstArrowNormal" func="var" arg="dir" op="equ" val="norm">
+                      <dgm:layoutNode name="loopFirstArrow" styleLbl="bgShp">
+                        <dgm:alg type="conn">
+                          <dgm:param type="connRout" val="longCurve"/>
+                          <dgm:param type="begPts" val="midR"/>
+                          <dgm:param type="endPts" val="midL"/>
+                          <dgm:param type="srcNode" val="loopFirst"/>
+                          <dgm:param type="dstNode" val="loopFirst"/>
+                        </dgm:alg>
+                        <dgm:shape type="conn" zOrderOff="-2"><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf axis="self"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="begPad" refType="w" fact="-0.2"/>
+                          <dgm:constr type="endPad" refType="w" fact="0.05"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                    <dgm:else name="loopFirstArrowReversed">
+                      <dgm:layoutNode name="loopFirstArrowBack" styleLbl="bgShp">
+                        <dgm:alg type="conn">
+                          <dgm:param type="connRout" val="longCurve"/>
+                          <dgm:param type="begPts" val="midL"/>
+                          <dgm:param type="endPts" val="midR"/>
+                          <dgm:param type="srcNode" val="loopFirst"/>
+                          <dgm:param type="dstNode" val="loopFirst"/>
+                        </dgm:alg>
+                        <dgm:shape type="conn" zOrderOff="-2"><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf axis="self"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="begPad" refType="w" fact="-0.2"/>
+                          <dgm:constr type="endPad" refType="w" fact="0.05"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:else>
+                  </dgm:choose>
+                </dgm:forEach>
+              </dgm:if>
+              <dgm:else name="noArrow"/>
+            </dgm:choose>
+          </dgm:forEach>
+          <dgm:forEach name="eachLaterStop" axis="ch" ptType="node" st="2">
+            <dgm:layoutNode name="loopStop" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="roundRect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="desOrSelf" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="h" refType="w" fact="0.5"/>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:layoutNode>
+      </dgm:else>
+    </dgm:choose>
+  </dgm:layoutNode>
+</dgm:layoutDef>

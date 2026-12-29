@@ -3,6 +3,7 @@
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Rendering.Export;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Export.Xps.Requests;
 
@@ -46,16 +47,16 @@ internal sealed record XpsExportRequest
 internal sealed record XpsFontsRequest
 {
     /// <summary>Gets whether a font is written whole or with the used characters.</summary>
-    public XpsFontEmbedding? Embedding { get; init; }
+    public EnumText<XpsFontEmbedding>? Embedding { get; init; }
 
     /// <summary>Gets a value indicating whether fonts are obfuscated.</summary>
     public bool? Obfuscate { get; init; }
 
     /// <summary>Gets what happens to text in a font that may not be embedded.</summary>
-    public RestrictedFontHandling? Restricted { get; init; }
+    public EnumText<RestrictedFontHandling>? Restricted { get; init; }
 
     /// <summary>Gets how a bold style that a font lacks is made.</summary>
-    public XpsSyntheticBold? SyntheticBold { get; init; }
+    public EnumText<XpsSyntheticBold>? SyntheticBold { get; init; }
 }
 
 /// <summary>The member <c>xps.images</c>; see <see cref="XpsImageOptions"/>.</summary>
@@ -89,7 +90,7 @@ internal sealed record XpsThumbnailRequest
     public int? MaxLongEdge { get; init; }
 
     /// <summary>Gets the format.</summary>
-    public ThumbnailFormat? Format { get; init; }
+    public EnumText<ThumbnailFormat>? Format { get; init; }
 }
 
 /// <summary>The source-generated metadata of <see cref="XpsExportRequest"/>.</summary>
@@ -99,8 +100,8 @@ internal sealed record XpsThumbnailRequest
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     Converters =
     [
-        typeof(ExportRequestJson.Names<XpsFontEmbedding>), typeof(ExportRequestJson.Names<RestrictedFontHandling>), typeof(ExportRequestJson.Names<XpsSyntheticBold>),
-        typeof(ExportRequestJson.Names<ThumbnailFormat>),
+        typeof(ExportRequestJson.Texts<XpsFontEmbedding>), typeof(ExportRequestJson.Texts<RestrictedFontHandling>), typeof(ExportRequestJson.Texts<XpsSyntheticBold>),
+        typeof(ExportRequestJson.Texts<ThumbnailFormat>),
     ])]
 [JsonSerializable(typeof(XpsExportRequest))]
 internal sealed partial class XpsExportRequestJsonContext : JsonSerializerContext;

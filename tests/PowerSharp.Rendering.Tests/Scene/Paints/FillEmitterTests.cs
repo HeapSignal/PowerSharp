@@ -187,6 +187,7 @@ public sealed class FillEmitterTests
         using var scene = new TestSceneEnvironment(slides: 1);
         scene.Presentation.Slides[0].Background.Properties = new BackgroundProperties(s_gradient);
         VectorShape shape = AddBox(scene, Fill.None);
+        shape.Format.Fill = null;
         shape.FillsLikeBackground = true;
 
         ScenePage page = scene.BuildSlide(0);

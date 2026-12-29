@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using PowerSharp.Conformance.Corpora;
+using PowerSharp.Conformance.PowerPoint;
 using PowerSharp.Conformance.RoundTrip;
 using PowerSharp.Testing;
 using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
@@ -32,6 +33,7 @@ public sealed class PptRoundTripTests
     {
         byte[] first = Rewrite(Input(id));
 
+        PowerPointDecks.Write("ppt/from-ppt", id + ".ppt", first);
         IReadOnlyList<RecordDifference> differences = RecordTreeComparer.Compare(first, Rewrite(first));
 
         Report(id + "-twice", differences);

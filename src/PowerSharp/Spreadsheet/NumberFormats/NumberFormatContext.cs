@@ -8,7 +8,7 @@ namespace PowerSharp.Spreadsheet;
 /// </summary>
 /// <param name="Culture">The culture of the output: separators, names and designators.</param>
 /// <param name="DateSystem">The date system of the workbook.</param>
-/// <param name="GeneralMode">How <c>General</c> shows numbers: <see cref="GeneralFormatMode.Chart"/> (at most 10 significant digits) or <see cref="GeneralFormatMode.Cell"/> (the 11-character rule).</param>
+/// <param name="GeneralMode">How <c>General</c> shows numbers: <see cref="GeneralFormatMode.Chart"/> and <see cref="GeneralFormatMode.Cell"/> (the 11-character rule) or <see cref="GeneralFormatMode.Axis"/> (9 characters).</param>
 public sealed record NumberFormatContext(
     NumberFormatCulture Culture,
     DateSystem DateSystem = DateSystem.Excel1900,

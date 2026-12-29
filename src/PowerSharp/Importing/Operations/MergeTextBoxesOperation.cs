@@ -10,6 +10,7 @@ using PowerSharp.Accessibility;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Importing;
@@ -26,7 +27,7 @@ public enum TextBoxOrder
 }
 
 /// <summary>Writes <see cref="TextBoxOrder"/> as its camel-case name.</summary>
-internal sealed class TextBoxOrderConverter() : JsonStringEnumConverter<TextBoxOrder>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class TextBoxOrderConverter() : EnumNameConverter<TextBoxOrder>(JsonNamingPolicy.CamelCase);
 
 /// <summary>
 /// Joins text boxes of a slide (<c>mergeTextBoxes</c>, spec 31 section 12.3, FR-IMP-475), such as the lines of an imported page. The first one in the order gets the paragraphs of the

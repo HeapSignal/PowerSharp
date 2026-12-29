@@ -366,7 +366,35 @@ internal sealed class OdfStyleIndex
         return new DiagnosticLocation(PartName: part);
     }
 
-    private void ReadContainer(XmlReader reader, OdfStyleSource source, string containerName, OdfStyleKind containerKind)
+    /// <summary>
+    /// Reads the wanted children of <c>office:styles</c> or <c>office:automatic-styles</c> when the reader is on one of them, and moves the reader behind it: for a caller that needs a few of the styles only.
+    /// </summary>
+    /// <param name="reader">The reader, on any node.</param>
+    /// <param name="source">The file the part is.</param>
+    /// <param name="isWanted">Tells for the child the reader is on whether it is read; it does not move the reader.</param>
+    /// <returns><see langword="true"/> when the element was one of the two and has been read; <see langword="false"/> when the reader is on something else and has not moved.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="source"/> is not a member of <see cref="OdfStyleSource"/>.</exception>
+    public bool TryReadStyles(XmlReader reader, OdfStyleSource source, Func<XmlReader, bool> isWanted)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        ArgumentNullException.ThrowIfNull(isWanted);
+        if (OdfNamespaces.IsElement(reader, OdfNamespace.Office, "styles"))
+        {
+            ReadContainer(reader, source, "styles", OdfStyleKind.Common, isWanted);
+            return true;
+        }
+
+        if (OdfNamespaces.IsElement(reader, OdfNamespace.Office, "automatic-styles"))
+        {
+            ReadContainer(reader, source, "automatic-styles", OdfStyleKind.Automatic, isWanted);
+            return true;
+        }
+
+        return false;
+    }
+
+    private void ReadContainer(XmlReader reader, OdfStyleSource source, string containerName, OdfStyleKind containerKind, Func<XmlReader, bool>? isWanted = null)
     {
         ArgumentNullException.ThrowIfNull(reader);
         _ = IndexOf(source);
@@ -387,7 +415,7 @@ internal sealed class OdfStyleIndex
         while (!reader.EOF && reader.Depth > depth)
         {
             _scope.Cancellation.ThrowIfCancellationRequested();
-            if (reader.NodeType != XmlNodeType.Element)
+            if (reader.NodeType != XmlNodeType.Element || isWanted?.Invoke(reader) == false)
             {
                 reader.Skip();
             }

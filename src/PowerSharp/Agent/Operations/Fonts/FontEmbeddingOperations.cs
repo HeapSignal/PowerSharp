@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using PowerSharp.Formats;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Fonts;
 
@@ -46,7 +47,7 @@ public sealed record SetFontEmbeddingOperation() : DeckOperation("setFontEmbeddi
 /// <summary>Leaves only the used characters in the embedded fonts (spec 12 section 12.3, FR-LYT-453). It needs the layout services of the rendering package.</summary>
 public sealed record CompressEmbeddedFontsOperation() : DeckOperation("compressEmbeddedFonts");
 
-internal sealed class FontEmbeddingScopeConverter() : JsonStringEnumConverter<FontEmbeddingScope>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+internal sealed class FontEmbeddingScopeConverter() : EnumNameConverter<FontEmbeddingScope>(JsonNamingPolicy.CamelCase);
 
 internal static class FontEmbeddingOperations
 {

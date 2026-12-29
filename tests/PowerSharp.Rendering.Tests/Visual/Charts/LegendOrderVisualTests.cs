@@ -2,7 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 using PowerSharp.Charts;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Charts;
@@ -10,12 +13,13 @@ using PowerSharp.Rendering.Tests.Charts.Visual;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Imaging;
+using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
 
 namespace PowerSharp.Rendering.Tests.Visual.Charts;
 
 /// <summary>
 /// The order of the entries of a legend and of the drawing in PowerPoint's pictures of combinations and stacked charts (T17.09.04): at the bottom in the deck <c>charts-default</c>, at the top in <c>charts-axes</c> and at the
-/// right in <c>charts-labels</c>.
+/// right in <c>charts-labels</c>. The decks <c>legend-order</c> and <c>drawing-order</c> have trendlines and series that lie over each other; PowerPoint for macOS drew them (<c>corpus/charts/legend-order/README.md</c>).
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Visual)]
@@ -28,6 +32,9 @@ public sealed class LegendOrderVisualTests
 
     // How far the red, green and blue of a pixel may be from the color of a series together.
     private const int Tolerance = 24;
+
+    // Entries whose tops are nearer than this are in one row, in points.
+    private const double RowTolerance = 6;
 
     private static readonly string[] s_solids = ["3D", "Cylinder", "Cone", "Pyramid"];
 
@@ -120,7 +127,67 @@ public sealed class LegendOrderVisualTests
         Assert.IsGreaterThan(8, charts);
     }
 
-    // The measure of the test above finds a line that goes behind a column.
+    // Trendlines, combinations and stacked charts with the legend at the right, at the top and at the bottom: the texts in the order in which they are read.
+    [TestMethod]
+    [Timeout(120_000, CooperativeCancellation = true)]
+    public void TheEntriesOfTheOrderDeck_AreReadAsInPowerPoint()
+    {
+        using Presentation deck = PowerPointRenders.Deck("legend-order");
+        int compared = 0;
+        List<string> faults = [];
+        foreach (JsonElement item in Cases("legend-order"))
+        {
+            LegendLayout legend = GetFrame(deck, item).GetActualLayout().Legend!;
+            string[] ours = [.. legend.Entries.OrderBy(static entry => Math.Round(entry.Bounds.Y.ToPoints() / RowTolerance)).ThenBy(static entry => entry.Bounds.X.ToPoints()).Select(static entry => entry.Text.Text)];
+            // Where PowerPoint for Windows was measured with another order than PowerPoint for macOS, "ours" is that of Windows.
+            string[] theirs = [.. item.GetProperty(item.TryGetProperty("ours", out _) ? "ours" : "entries").EnumerateArray().Select(static entry => entry.GetString()!)];
+            if (!ours.SequenceEqual(theirs))
+            {
+                faults.Add($"{item.GetProperty("id").GetString()}: {string.Join(' ', ours)} instead of {string.Join(' ', theirs)}");
+            }
+
+            compared++;
+        }
+
+        Assert.IsEmpty(faults, string.Join('\n', faults));
+        Assert.AreEqual(36, compared);
+    }
+
+    // Places where several series, error bars, trendlines, drop lines or axes meet: the color that is in front.
+    [TestMethod]
+    [Timeout(120_000, CooperativeCancellation = true)]
+    public void TheDrawingOrder_IsThatOfPowerPoint()
+    {
+        using Presentation deck = PowerPointRenders.Deck("drawing-order");
+        int compared = 0;
+        List<string> faults = [];
+        foreach (JsonElement item in Cases("drawing-order"))
+        {
+            int slide = item.GetProperty("slide").GetInt32();
+            RgbaImage expected = PowerPointRenders.Reference("drawing-order", slide);
+            RgbaImage actual = PowerPointRenders.Render(deck.Slides[slide - 1]);
+            foreach (JsonElement place in item.GetProperty("places").EnumerateArray())
+            {
+                (int x, int y) = (ToPixel(place.GetProperty("x").GetDouble()), ToPixel(place.GetProperty("y").GetDouble()));
+                (int, int, int) theirs = Color(place.GetProperty("color"));
+
+                // "ours" is what PowerSharp has in front where it follows PowerPoint for Windows, or where only PowerPoint for macOS was measured and the spec leaves the question open.
+                (int, int, int) front = place.TryGetProperty("ours", out JsonElement own) ? Color(own) : theirs;
+                Assert.IsLessThanOrEqualTo(Tolerance, Distance(theirs, Pixel(expected, x, y)), $"The manifest and the picture differ: {item}");
+                if (Distance(front, Pixel(actual, x, y)) > Tolerance)
+                {
+                    faults.Add($"{item.GetProperty("id").GetString()} ({x}, {y}): {Pixel(actual, x, y)} instead of {front}");
+                }
+
+                compared++;
+            }
+        }
+
+        Assert.IsEmpty(faults, string.Join('\n', faults));
+        Assert.IsGreaterThanOrEqualTo(20, compared);
+    }
+
+    // The measure of the test of the series finds a line that goes behind a column.
     [TestMethod]
     public void FindSwapped_ALineBehindAColumn_IsFound()
     {
@@ -133,6 +200,29 @@ public sealed class LegendOrderVisualTests
         Assert.IsNotEmpty(FindSwapped(behind, over, Width));
         Assert.IsEmpty(FindSwapped(over, over, Width));
         Assert.IsEmpty(FindSwapped(over, shifted, Width));
+    }
+
+    private static IEnumerable<JsonElement> Cases(string deckName)
+    {
+        using var manifest = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(CorpusApi.Default.RepositoryRoot, "corpus", "charts", "legend-order", "manifest.json")));
+        return [.. manifest.RootElement.GetProperty("cases").EnumerateArray().Where(item => item.GetProperty("deck").GetString() == deckName).Select(static item => item.Clone())];
+    }
+
+    private static ChartShape GetFrame(Presentation deck, JsonElement item)
+    {
+        return deck.Slides[item.GetProperty("slide").GetInt32() - 1].Shapes.Shapes.OfType<ChartShape>().Single();
+    }
+
+    private static (int R, int G, int B) Color(JsonElement value)
+    {
+        int color = int.Parse(value.GetString()!, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        return (color >> 16, (color >> 8) & 255, color & 255);
+    }
+
+    private static (int R, int G, int B) Pixel(RgbaImage image, int x, int y)
+    {
+        ReadOnlySpan<byte> pixel = image.Pixels.AsSpan(4 * ((y * image.Width) + x), 3);
+        return (pixel[0], pixel[1], pixel[2]);
     }
 
     private static IEnumerable<ChartCorpusSlide> Find(Presentation deck, string deckName)

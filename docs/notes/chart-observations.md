@@ -2,7 +2,7 @@
 
 What PowerPoint does with charts where no standard says it ([spec 16](../spec/16-charts-model-data.md) sections 5 and 6, TR-CHM-007). Chapter 16 states the rules; this file says how each was found.
 
-**Build.** Every result is from PowerPoint 16.0 build 20625 (Office Home & Business 2019 retail, 32-bit), on 2026-12-22.
+**Build.** Every result is from PowerPoint 16.0 build 20625 (Office Home & Business 2019 retail, 32-bit), on 2026-12-22, except where a row names another version. The rows from PowerPoint for macOS were read in the PDF files that it writes.
 
 **Fixtures.** [corpus/charts/observations](../../corpus/charts/observations/README.md) has the script that writes the charts, and a manifest with every fixture and every statement. In the tables, `*` stands for any text in the name of a fixture.
 
@@ -13,6 +13,7 @@ What PowerPoint does with charts where no standard says it ([spec 16](../spec/16
 | Statement | Fixtures | Observed | Rows |
 |---|---|---|---|
 | `roundedcorners` | `rounded-corners`, `rounded-line-*` | `c:roundedCorners` absent, or without `val`: the corners are rounded. This shows as soon as the chart area has a line. | SR-CHM-022, table 5.14.1 |
+| `date-system` | `date-system-*` | `c:date1904` absent, or without `val`: the numbers of dates count from 1904. 43009 is 2021-10-02 then, and 2017-10-01 only with `val="0"`. The date system of an embedded workbook has no effect. From PowerPoint 16.118.1 for macOS on 2026-12-29. | SR-CHM-022, table 5.14.1 |
 | `auto-title-deleted` | `auto-title-one-series`, `auto-title-three-series`, `auto-title-kept-*` | `c:autoTitleDeleted` absent: the automatic title is deleted, also with one series. With `val="0"`, one series shows its name as the title and three series show none. | table 5.3.2, table 5.14.1, section 6.7 |
 | `title-without-text` | `title-without-text-*` | A title without `c:tx` shows the name of the only series, and "Chart Title" for several series. An axis title without text shows "Axis Title". | section 6.7 |
 | `vary-colors` | `vary-colors-*` | `c:varyColors` absent counts as true: the points of a single series vary, for bars and lines as for pies. Three bar series do not vary. | FR-CHM-026, section 6.2 |
@@ -79,9 +80,9 @@ What PowerPoint does with charts where no standard says it ([spec 16](../spec/16
 | `rows` | `style-*-3`, `theme-bar-*`, `theme-pie-*`, `plain-gray-*` | The rows take fill, line and effect from the format scheme of the theme: row 1 fill 1; row 2 fill 1, a line in `lt1` and effect 1; row 3 fill 3 and effect 2; rows 4 and 6 fill 3 and effect 3; row 5 fill 1 and a line in the color with `shade 50000`. | section 6.2 |
 | `lines` | `line-1`, `line-2`, `line-3`, `line-10`, `line-18`, `line-26`, `line-34`, `line-42`, `theme-line-*` | The width of a series line is the first line of the theme times 3 (row 1), 7 (row 4) or 5 (the other rows). | section 6.2 |
 | `markers` | `markers-*` | The symbols are diamond, square, triangle, x, star, circle, plus, dot and dash. An automatic size is twice the width of the line plus 3 pt, without the fraction (2.25 pt gives 7); a marker that declares a symbol and no size has 5 pt. | section 6.2 |
-| `structure` | `structure-*`, `theme-structure-*`, `plain-structure-*` | Chart area, plot area, gridlines and axes have the colors of section 6.2. Rows 1 to 4 have no chart area fill and no line. | section 6.2 |
+| `structure` | `structure-*`, `theme-structure-*`, `plain-structure-*` | Chart area, plot area, gridlines and axes have the colors of section 6.2. Rows 1 to 4 have no chart area fill and no line. PowerPoint 16.118.1 for macOS differs in three places: axes and major gridlines of row 6 have `tx1` (with `c14:style`, `tx1 tint 75`), and the plot area of styles 35 and 36 has the accent itself. | section 6.2 |
 | `walls` | `walls-*`, `theme-walls-*`, `plain-walls-*` | Walls and floor have no fill in rows 1 to 4, and the fill of the plot area in rows 5 and 6. | section 6.2 |
-| `extras` | `theme-extras-*`, `plain-extras-*` | Up and down bars, high-low lines, drop lines, error bars, trendlines and the data table have the colors of section 6.2. | section 6.2 |
+| `extras` | `theme-extras-*`, `plain-extras-*` | Up and down bars, high-low lines, drop lines, error bars, trendlines and the data table have the colors of section 6.2. In style 35, PowerPoint 16.118.1 for macOS draws error bars in `tx1`. | section 6.2 |
 | `scatter-style` | `scatter-*` | `c:scatterStyle` does not decide what shows: `lineMarker`, `marker`, `line`, `smooth` and `smoothMarker` all draw what the series say. A file with `none` does not open. | section 6.4 |
 | `radar-style` | `radar-*` | `marker` and `standard` both draw the automatic markers of the series. | section 6.4 |
 

@@ -21,7 +21,8 @@ public sealed class NumberFormatConformanceTests
         ["sections"] = 150,
         ["conditions"] = 100,
         ["colors"] = 50,
-        ["general-chart"] = 30,
+        ["general-chart"] = 86,
+        ["general-axis"] = 170,
         ["general-cell"] = 30,
         ["scientific"] = 130,
         ["fractions"] = 150,
@@ -52,7 +53,7 @@ public sealed class NumberFormatConformanceTests
     {
         var code = NumberFormatCode.Parse(pair.Code);
         NumberFormatCulture culture = pair.Culture == "Invariant" ? NumberFormatCulture.Invariant : NumberFormatCulture.FromLanguageTag(pair.Culture);
-        var context = new NumberFormatContext(culture, pair.DateSystem, pair.Mode == "Cell" ? GeneralFormatMode.Cell : GeneralFormatMode.Chart);
+        var context = new NumberFormatContext(culture, pair.DateSystem, Enum.Parse<GeneralFormatMode>(pair.Mode));
         if (pair.Value.Kind == FormatPairValueKind.Number)
         {
             return NumberFormatter.Format(pair.Value.Number, code, context).Text;
