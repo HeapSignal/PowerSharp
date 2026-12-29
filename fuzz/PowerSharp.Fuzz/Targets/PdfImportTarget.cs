@@ -83,6 +83,7 @@ internal sealed class PdfImportTarget : IFuzzTarget
         DetectBackground = 4096,
         ResizeSlides = 8192,
         JpegPictures = 16384,
+        RebuildFonts = 32768,
     }
 
     /// <inheritdoc />
@@ -211,6 +212,7 @@ internal sealed class PdfImportTarget : IFuzzTarget
             RecordProvenance = Has(Switches.RecordProvenance),
             DetectBackground = Has(Switches.DetectBackground),
             ResizeSlides = Has(Switches.ResizeSlides),
+            RebuildFonts = Has(Switches.RebuildFonts),
             Picture = new PagePictureOptions(36, Has(Switches.JpegPictures) ? PagePictureFormat.Jpeg : PagePictureFormat.Png, MaxPixels: 10_000),
             MaxShapesPerSlide = MaxShapes,
             Limits = s_limits,

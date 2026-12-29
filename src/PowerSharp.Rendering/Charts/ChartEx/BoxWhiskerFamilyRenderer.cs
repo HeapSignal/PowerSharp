@@ -175,21 +175,6 @@ internal sealed class BoxWhiskerFamilyRenderer : ChartFamilyRenderer
         }
     }
 
-    /// <summary>A label that begins beside a place, whatever its width.</summary>
-    /// <param name="Point">The place.</param>
-    private sealed record BesideLabelAnchor(ChartPlace Point) : DataLabelAnchor(false)
-    {
-        internal override ChartPlace GetMiddle(DataLabelPosition? position, double width, double height, double gap)
-        {
-            return new ChartPlace(Point.X + ((width - DataLabelPlacer.SidePadding) / 2), Point.Y);
-        }
-
-        internal override ChartPlace GetLeaderStart(ChartRect box)
-        {
-            return Point;
-        }
-    }
-
     private sealed class BoxLocator(ImmutableArray<PlottedSeries> series, GroupAxes axes, BoxCluster cluster) : ChartPointLocator
     {
         internal override DataLabelAnchor? GetAnchor(int index, int point)
@@ -203,7 +188,7 @@ internal sealed class BoxWhiskerFamilyRenderer : ChartFamilyRenderer
             BoxMark mark = marks[point];
             double beside = mark.Kind switch { BoxMarkKind.Box => 0.5, BoxMarkKind.Whisker => CapShare / 2, _ => 0 };
             Vector2 place = axes.ToPoint(axes.CategoryAt(mark.Category, cluster.Start + (index * cluster.Step) + (cluster.Width * (0.5 + beside))), axes.ValueAt(mark.Value));
-            return new BesideLabelAnchor(new ChartPlace(place.X, place.Y));
+            return new BesideLabelAnchor(new ChartPlace(place.X, place.Y)).ToAnchor();
         }
     }
 }

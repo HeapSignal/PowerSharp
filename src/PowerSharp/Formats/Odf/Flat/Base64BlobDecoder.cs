@@ -5,6 +5,7 @@ using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Xml;
+using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -116,19 +117,21 @@ internal static class Base64BlobDecoder
     private sealed class ContentStream : Stream
     {
         private const int CharChunk = 8192;
+        private const int ByteChunk = 65_536;
 
         private readonly XmlReader _reader;
         private readonly OperationScope _scope;
         private readonly long _maxBytes;
         private readonly LimitId _limit;
         private readonly char[] _chars = ArrayPool<char>.Shared.Rent(CharChunk);
-        private readonly byte[] _bytes = ArrayPool<byte>.Shared.Rent(CharChunk);
+        private readonly byte[] _bytes = ArrayPool<byte>.Shared.Rent(ByteChunk);
         private readonly byte[] _prefix = new byte[PrefixLength];
         private Base64Decoder _decoder;
         private CancellationCheckpoint _checkpoint;
         private string? _text;
         private int _textPosition;
         private bool _inText;
+        private bool _pastTap;
         private int _bytesPosition;
         private int _bytesLength;
         private int _prefixLength;
@@ -241,9 +244,25 @@ internal static class Base64BlobDecoder
         private void Fill()
         {
             _checkpoint.Tick();
-            int count = NextChars();
             _bytesPosition = 0;
             _bytesLength = 0;
+            if (!_pastTap)
+            {
+                if (SafeXml.ReadBase64(_reader, ref _decoder, _bytes, out bool isValid) is { } taken)
+                {
+                    if (!isValid)
+                    {
+                        throw new InvalidDataException("The text is not base64.");
+                    }
+
+                    Accept(taken);
+                    return;
+                }
+
+                _pastTap = true;
+            }
+
+            int count = NextChars();
             if (count == 0)
             {
                 _ended = true;
@@ -262,6 +281,12 @@ internal static class Base64BlobDecoder
                 throw new InvalidDataException("The text is not base64.");
             }
 
+            Accept(written);
+        }
+
+        // Counts the bytes that were decoded into the buffer and keeps the first ones.
+        private void Accept(int written)
+        {
             Total += written;
             if (Total > _maxBytes)
             {

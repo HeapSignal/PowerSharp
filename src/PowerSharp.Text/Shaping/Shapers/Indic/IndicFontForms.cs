@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using PowerSharp.Text.Fonts;
 using PowerSharp.Text.Fonts.OpenType;
@@ -112,9 +113,11 @@ internal sealed class IndicFontForms : IIndicFontForms
         SfntTag.Make("taml"), SfntTag.Make("telu"), SfntTag.Make("knda"), SfntTag.Make("mlym"),
     ];
 
+    private const int MaxAnswers = 1024;
+
     private readonly FontFace _face;
     private readonly FeaturePlan _plan;
-    private readonly Dictionary<(uint Feature, ushort First, ushort Second, ushort Third), bool> _cache = [];
+    private readonly ConcurrentDictionary<(uint Feature, ushort First, ushort Second, ushort Third), bool> _cache = new();
 
     /// <summary>Initializes the forms of a face under a plan.</summary>
     /// <param name="face">The face.</param>
@@ -193,7 +196,12 @@ internal sealed class IndicFontForms : IIndicFontForms
             result = buffer.Count == 1 && !buffer.LimitExceeded;
         }
 
-        _cache[(feature, first, second, third)] = result;
+        // Far more than the consonants of a script; past it, a damaged font only costs time.
+        if (_cache.Count < MaxAnswers)
+        {
+            _cache[(feature, first, second, third)] = result;
+        }
+
         return result;
     }
 }

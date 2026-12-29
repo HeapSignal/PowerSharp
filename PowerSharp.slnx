@@ -93,12 +93,18 @@
     <Project Path="benchmarks/PowerSharp.Benchmarks/PowerSharp.Benchmarks.csproj" />
     <Project Path="benchmarks/PowerSharp.Startup/PowerSharp.Startup.csproj" />
   </Folder>
+  <Folder Name="/eval/">
+    <Project Path="eval/PowerSharp.Eval.Tests/PowerSharp.Eval.Tests.csproj" />
+    <Project Path="eval/PowerSharp.Eval/PowerSharp.Eval.csproj" />
+  </Folder>
   <Folder Name="/fuzz/">
     <Project Path="fuzz/PowerSharp.Fuzz.Tests/PowerSharp.Fuzz.Tests.csproj" />
     <Project Path="fuzz/PowerSharp.Fuzz/PowerSharp.Fuzz.csproj" />
   </Folder>
   <Folder Name="/samples/">
+    <Project Path="samples/PowerSharp.Samples.Localization/PowerSharp.Samples.Localization.csproj" />
     <Project Path="samples/Agents/AgentLoop/AgentLoop.csproj" />
+    <Project Path="samples/Agents/CustomTransport/CustomTransport.csproj" />
     <Project Path="samples/Agents/DeckAgent/DeckAgent.csproj" />
     <Project Path="samples/Ai/AiFeatures/AiFeatures.csproj" />
     <Project Path="samples/Ai/FunctionCalling/FunctionCalling.csproj" />

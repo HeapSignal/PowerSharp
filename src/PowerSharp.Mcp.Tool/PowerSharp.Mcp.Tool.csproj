@@ -9,6 +9,8 @@
     <ToolCommandName>powersharp-mcp</ToolCommandName>
     <!-- Nothing here depends on the culture of the machine, and small container images have no ICU. -->
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- No XML that the server reads is fetched from a network. With the switch off, the native program has no HTTP client for it. -->
+    <XmlResolverIsNetworkingEnabledByDefault>false</XmlResolverIsNetworkingEnabledByDefault>
   </PropertyGroup>
 
   <!-- The schema that the file of the option "config" is checked against. -->

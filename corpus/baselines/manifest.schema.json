@@ -45,7 +45,8 @@
         "date": { "type": "string", "format": "date" },
         "fontsSha256": { "description": "The list of the installed font files, a text file in the corpus store.", "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "bundledFontsOnly": { "description": "Whether only the bundled test fonts were installed beside those of the system and of PowerPoint (FR-TST-172).", "type": "boolean" },
-        "colorProfile": { "description": "The name of the color profile in the exported files; absent for sRGB.", "$ref": "#/$defs/text" }
+        "colorProfile": { "description": "The name of the color profile in the exported files; absent for sRGB.", "$ref": "#/$defs/text" },
+        "drawnBy": { "description": "The program and its version that drew the pictures from a PDF file of PowerPoint; absent when PowerPoint wrote the pictures.", "$ref": "#/$defs/text" }
       }
     },
     "settings": {

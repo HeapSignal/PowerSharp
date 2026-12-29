@@ -356,7 +356,7 @@ internal static class LineReader
             throw new ArgumentException("The reader must be on the start tag of a line element.", nameof(reader));
         }
 
-        var values = new PptxValueReader(context, reader);
+        PptxValueReader values = reader.GetValues(context);
         var details = new LineReadDetails.Builder { Host = blipHost };
         Length? width = values.TryReadCoordinate("w", CoordinateType.LineWidth, out Length declaredWidth) ? declaredWidth : null;
         LineCap? cap = ReadCap(context, reader, details);

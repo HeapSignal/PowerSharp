@@ -225,6 +225,14 @@ internal sealed record ChartRenderInput
 
     internal ChartAxisInput? FindAxis(AxisRole role)
     {
-        return Axes.FirstOrDefault(axis => axis.Role == role);
+        foreach (ChartAxisInput axis in Axes)
+        {
+            if (axis.Role == role)
+            {
+                return axis;
+            }
+        }
+
+        return null;
     }
 }

@@ -231,6 +231,20 @@ internal sealed class WorkspaceLoader
         return true;
     }
 
+    /// <summary>Saves the workspace of any principal that is idle for the longest time and lets it go.</summary>
+    /// <returns>Whether there was one.</returns>
+    internal ValueTask<bool> UnloadIdleAsync(CancellationToken cancellationToken)
+    {
+        Workspace[] candidates;
+        lock (_lock)
+        {
+            ObjectDisposedException.ThrowIf(_closed, typeof(AgentHost));
+            candidates = [.. _owners.Values.SelectMany(static owner => owner.Workspaces.Values).Where(IsFree).OrderBy(static workspace => workspace.LastUsed)];
+        }
+
+        return FreeOneAsync(candidates, cancellationToken);
+    }
+
     /// <summary>Notes that a workspace was in use until now.</summary>
     internal void Touch(Workspace workspace)
     {

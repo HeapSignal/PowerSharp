@@ -106,15 +106,11 @@ public static class FormatDetector
                     seekable = true;
                 }
 
-                while (length < MaxPrefixBytes)
+                // The directory at the end tells what an archive is: of an input that can seek, no more than the signature is read here (NFR-CHM-002: a part that stands at the start is not read).
+                ReadPrefix(input, buffer, ref length, seekable ? MediaSignatures.ZipLocalHeader.Length : MaxPrefixBytes);
+                if (seekable && !buffer.AsSpan(0, length).SequenceEqual(MediaSignatures.ZipLocalHeader))
                 {
-                    int read = input.Read(buffer, length, MaxPrefixBytes - length);
-                    if (read <= 0)
-                    {
-                        break;
-                    }
-
-                    length += read;
+                    ReadPrefix(input, buffer, ref length, MaxPrefixBytes);
                 }
             }
             catch (Exception exception) when (exception is IOException or NotSupportedException or ObjectDisposedException or UnauthorizedAccessException)
@@ -148,6 +144,25 @@ public static class FormatDetector
             {
                 ArrayPool<byte>.Shared.Return(buffer);
             }
+        }
+    }
+
+    /// <summary>Reads on to the end of the prefix or of the input.</summary>
+    /// <param name="input">The input.</param>
+    /// <param name="buffer">The prefix.</param>
+    /// <param name="length">How much of it is there, also after an input that fails on the way.</param>
+    /// <param name="end">How much of it is wanted.</param>
+    internal static void ReadPrefix(Stream input, byte[] buffer, ref int length, int end)
+    {
+        while (length < end)
+        {
+            int read = input.Read(buffer, length, end - length);
+            if (read <= 0)
+            {
+                break;
+            }
+
+            length += read;
         }
     }
 

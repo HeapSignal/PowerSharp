@@ -66,11 +66,40 @@ public static class ZipPatcher
         ProgressScope? progress,
         OperationScope scope)
     {
+        Rewrite(source, output, replaced, added, addAfterPrefix, [], options, progress, scope);
+    }
+
+    /// <summary>Copies <paramref name="source"/> to <paramref name="output"/> with the given items replaced, added and left out.</summary>
+    /// <param name="source">The archive: readable and seekable. It is not closed.</param>
+    /// <param name="output">The writable stream that receives the copy. It is not closed.</param>
+    /// <param name="replaced">New content by item name, as for the other overloads.</param>
+    /// <param name="added">New items, as for the other overloads.</param>
+    /// <param name="addAfterPrefix">The start of an item name that the new items follow.</param>
+    /// <param name="removed">The names of the items that the copy does not have, compared ignoring case. A name that the source does not have is ignored.</param>
+    /// <param name="options">The options of the archive; the content of copied entries is not compressed again.</param>
+    /// <param name="progress">The phase that counts the bytes written, or <see langword="null"/> to begin a phase of the whole operation.</param>
+    /// <param name="scope">The operation: limits, diagnostics and cancellation.</param>
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="progress"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="options"/> are invalid.</exception>
+    /// <exception cref="CorruptDocumentException">The archive is damaged beyond recovery, or the CRC-32 of a copied entry differs from its data.</exception>
+    /// <exception cref="ResourceLimitExceededException">A limit is exceeded (PS0511).</exception>
+    public static void Rewrite(
+        Stream source,
+        Stream output,
+        IReadOnlyDictionary<string, ReadOnlyMemory<byte>> replaced,
+        IReadOnlyList<KeyValuePair<string, ReadOnlyMemory<byte>>> added,
+        string addAfterPrefix,
+        IReadOnlyCollection<string> removed,
+        ZipWriteOptions options,
+        ProgressScope? progress,
+        OperationScope scope)
+    {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(replaced);
         ArgumentNullException.ThrowIfNull(added);
         ArgumentNullException.ThrowIfNull(addAfterPrefix);
+        ArgumentNullException.ThrowIfNull(removed);
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(scope);
         var replacements = new Dictionary<string, ReadOnlyMemory<byte>>(replaced, StringComparer.OrdinalIgnoreCase);
@@ -89,12 +118,17 @@ public static class ZipPatcher
         }
 
         var written = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var left = new HashSet<string>(removed, StringComparer.OrdinalIgnoreCase);
         for (int i = 0; i < directory.Entries.Length; i++)
         {
             ZipEntryInfo entry = directory.Entries[i];
             int piece = entry.Name.IndexOf("/[", StringComparison.Ordinal);
             string item = piece > 0 && entry.Name.EndsWith(".piece", StringComparison.OrdinalIgnoreCase) ? entry.Name[..piece] : entry.Name;
-            if (validity.Entries[i].Disposition == ZipEntryDisposition.Folder)
+            if (left.Contains(item))
+            {
+                // The copy does not have it.
+            }
+            else if (validity.Entries[i].Disposition == ZipEntryDisposition.Folder)
             {
                 using Stream folder = writer.CreateEntry(entry.Name, EntryCompression.Store);
             }

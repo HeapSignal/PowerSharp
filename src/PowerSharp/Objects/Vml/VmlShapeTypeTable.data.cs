@@ -2,6 +2,7 @@
 
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using PowerSharp.Collections;
 using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Objects.Vml;
@@ -9,7 +10,7 @@ namespace PowerSharp.Objects.Vml;
 /// <summary>The preset shapes of the <c>o:spt</c> shape types of VML, matched by the team from the MSOSPT values of [MS-ODRAW] section 2.4.24. A shape type that is not listed is drawn from its path.</summary>
 internal static class VmlShapeTypeTable
 {
-    private static readonly FrozenDictionary<int, PresetShape> s_presets = new Dictionary<int, PresetShape>
+    private static readonly KeyTable<int, PresetShape> s_presets = new(40)
     {
         [1] = PresetShape.Rectangle,
         [2] = PresetShape.RoundRectangle,
@@ -49,7 +50,7 @@ internal static class VmlShapeTypeTable
         [183] = PresetShape.Sun,
         [184] = PresetShape.Moon,
         [202] = PresetShape.Rectangle,
-    }.ToFrozenDictionary();
+    };
 
     /// <summary>Gets the preset of a shape type.</summary>
     /// <param name="shapeType">The <c>o:spt</c> value.</param>

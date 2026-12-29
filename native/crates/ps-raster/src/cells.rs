@@ -20,6 +20,9 @@ use crate::sweep::RasterError;
 /// The end of a list of nodes.
 const NONE: u32 = u32::MAX;
 
+/// The most pixels of a buffer that gets a table of its cells: 4 MB.
+const MOST_TABLE_PIXELS: usize = 1 << 20;
+
 /// The sums of one pixel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Cell {
@@ -46,6 +49,11 @@ pub struct CellBuffer {
     nodes: Buffer<Node>,
     /// The node that was used last and its row: an edge walks its cells in order.
     last: Option<(u32, i32)>,
+    /// The nodes that were passed in the lists since the last reset.
+    passed: usize,
+    /// The node of each pixel, once the lists cost more than this table: an outline with a million edges on a few rows passed a hundred
+    /// nodes for each cell. Empty before that.
+    table: Buffer<u32>,
 }
 
 impl Default for CellBuffer {
@@ -72,6 +80,8 @@ impl CellBuffer {
             heads: Buffer::new(),
             nodes: Buffer::new(),
             last: None,
+            passed: 0,
+            table: Buffer::new(),
         }
     }
 
@@ -97,6 +107,7 @@ impl CellBuffer {
     pub fn release(&mut self, budget: &Budget) {
         self.heads.release(budget);
         self.nodes.release(budget);
+        self.table.release(budget);
         *self = Self::new();
     }
 
@@ -109,6 +120,8 @@ impl CellBuffer {
         self.bounds = Self::new().bounds;
         self.nodes.clear();
         self.last = None;
+        self.passed = 0;
+        self.table.clear();
         let Some(bounds) = bounds else {
             self.heads.clear();
             return Ok(());
@@ -125,6 +138,55 @@ impl CellBuffer {
         usize::try_from(row)
             .ok()
             .filter(|&row| row < self.heads.len())
+    }
+
+    /// The pixels of a row of the bounds.
+    fn width(&self) -> usize {
+        usize::try_from(i64::from(self.bounds.right) - i64::from(self.bounds.left)).unwrap_or(0)
+    }
+
+    /// The place of a pixel of the bounds in the table; `None` before there is one.
+    fn place(&self, head: usize, column: i32) -> Option<usize> {
+        if self.table.is_empty() {
+            return None;
+        }
+        let column = usize::try_from(i64::from(column) - i64::from(self.bounds.left)).ok()?;
+        head.checked_mul(self.width())?.checked_add(column)
+    }
+
+    /// Makes the table when the lists have cost more than it does. Without the memory for it the lists go on.
+    fn make_table(&mut self, budget: &Budget) {
+        let Some(pixels) = self.width().checked_mul(self.heads.len()) else {
+            return;
+        };
+        if !self.table.is_empty()
+            || pixels > MOST_TABLE_PIXELS
+            || self.passed <= pixels.saturating_mul(4)
+        {
+            return;
+        }
+        if self.table.fill(budget, pixels, NONE).is_err() {
+            // The next try is as far away as the first one was.
+            self.table.clear();
+            self.passed = 0;
+            return;
+        }
+        for row in 0..self.heads.len() {
+            let mut next = self.heads.get(row).copied().unwrap_or(NONE);
+            while let Some(node) = self.nodes.get(index(next)).copied() {
+                self.note(row, node.cell.column, next);
+                next = node.next;
+            }
+        }
+    }
+
+    /// Enters a node into the table, if there is one.
+    fn note(&mut self, head: usize, column: i32, node: u32) {
+        if let Some(place) = self.place(head, column)
+            && let Some(entry) = self.table.get_mut(place)
+        {
+            *entry = node;
+        }
     }
 
     /// Adds to the cell of a pixel. A row outside the bounds and a column right of them are ignored; a column left of them
@@ -153,6 +215,17 @@ impl CellBuffer {
             (column, area)
         };
 
+        self.make_table(budget);
+        if let Some(place) = self.place(head, column)
+            && let Some(&known) = self.table.get(place)
+            && let Some(node) = self.nodes.get_mut(index(known))
+        {
+            node.cell.cover = node.cell.cover.wrapping_add(cover);
+            node.cell.area = node.cell.area.wrapping_add(area);
+            self.last = Some((known, row));
+            return Ok(());
+        }
+
         let mut previous = NONE;
         let mut current = self.heads.get(head).copied().unwrap_or(NONE);
         if let Some((last, last_row)) = self.last
@@ -174,6 +247,7 @@ impl CellBuffer {
             }
             previous = current;
             current = node.next;
+            self.passed = self.passed.saturating_add(1);
         }
 
         let added = u32::try_from(self.nodes.len())
@@ -194,6 +268,7 @@ impl CellBuffer {
         } else if let Some(head) = self.heads.get_mut(head) {
             *head = added;
         }
+        self.note(head, column, added);
         self.last = Some((added, row));
         Ok(())
     }

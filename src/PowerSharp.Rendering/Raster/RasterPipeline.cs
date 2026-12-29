@@ -57,6 +57,7 @@ internal static class RasterPipeline
             PixelFormatCompatibility.Report(budget.Diagnostics, options.Format, options.PixelFormat, format, location);
 
             ConvertedPixels pixels;
+            var report = new RasterDrawReport();
             using (IRasterSurface surface = engine.RentSurface(size.Width, size.Height, budget))
             {
                 policy.Begin(surface);
@@ -70,15 +71,18 @@ internal static class RasterPipeline
                         Antialias = options.Antialias,
                         InterpolationOverride = options.InterpolationOverride,
                         SkipBackgroundArtifacts = policy.SkipBackgroundArtifacts,
+                        Report = report,
                     },
                     ct);
                 drawn?.Invoke(surface);
                 pixels = PostProcessor.Run(surface, options, format, policy, size, backend.Budget, budget.Diagnostics, location, ct);
             }
 
-            PowerSharpTelemetry.AddPagesRendered(1, RasterBackendTelemetry.Token(engine.Kind));
+            BackendUse use = report.IsManaged ? new BackendUse(RasterBackendKind.Managed, report.Fallback) : new BackendUse(engine.Kind);
+            backend.Usage?.Add(use);
+            PowerSharpTelemetry.AddPagesRendered(1, RasterBackendTelemetry.Token(use.Kind));
             PowerSharpTelemetry.RecordOperationDuration(PowerSharpTelemetry.SpanNames.RenderPage, timer);
-            return new RenderedImage(pixels, format, size.Dpi, options, presentationVersion, engine.Kind, backend.Diagnostics);
+            return new RenderedImage(pixels, format, size.Dpi, options, presentationVersion, use, backend.Diagnostics);
         }
         catch (Exception exception)
         {

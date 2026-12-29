@@ -39,6 +39,8 @@ namespace PowerSharp.Text.Shaping;
 /// </remarks>
 internal static class NormalizationStage
 {
+    private const int FirstDecomposable = 0x00C0;
+    private const int FirstExtender = 0x0300;
     private const int HangulSyllableFirst = 0xAC00;
     private const int HangulSyllableLast = 0xD7A3;
 
@@ -58,6 +60,19 @@ internal static class NormalizationStage
             int position = 0;
             while (position < item.Length)
             {
+                // Two characters below U+0300 are two clusters unless they are a line break, and below U+00C0 none has a decomposition.
+                char first = item[position];
+                if (first < FirstDecomposable && (position + 1 == item.Length || (item[position + 1] < FirstExtender && first != '\r')))
+                {
+                    if (!buffer.TryAdd(first, itemStart + position))
+                    {
+                        return false;
+                    }
+
+                    position++;
+                    continue;
+                }
+
                 int end = GraphemeEnumerator.NextBoundary(item, position);
                 if (!AddCluster(buffer, work, item[position..end], itemStart + position))
                 {
@@ -153,7 +168,7 @@ internal static class NormalizationStage
     private static bool HasCanonicalDecomposition(int codePoint)
     {
         // No code point below U+00C0 has a canonical decomposition.
-        return codePoint >= 0x00C0
+        return codePoint >= FirstDecomposable
             && ((codePoint is >= HangulSyllableFirst and <= HangulSyllableLast) || UnicodeTables.GetDecompositionType(codePoint) == UcdDecompositionType.Canonical);
     }
 

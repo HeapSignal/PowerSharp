@@ -28,6 +28,7 @@ public sealed class ReferenceRenderTests
         Assert.AreEqual(Cli.Success, code, output + error);
         // One PowerPoint for both files.
         Assert.AreEqual("start, open slides=2, export slide, close, open slides=1, export slide, close, end", string.Join(", ", session.Calls));
+        CollectionAssert.AreEqual((string[])[Path.Combine(fixture.Output, "work")], session.Folders.ToArray());
         var store = BaselineStore.Open(fixture.Output);
         BaselineEntry entry = store.Find(new VisualPage("team/a", "slide", 2)).Truth!;
         Assert.AreEqual(("powerpoint", "16.0", "100"), (entry.Renderer, entry.RendererVersion, entry.RendererBuild));
@@ -77,6 +78,43 @@ public sealed class ReferenceRenderTests
         Assert.AreEqual(ReferenceProvenance.MacOS, mac.Provenance!.Platform);
         Assert.AreNotEqual(windows.Sha256, mac.Sha256);
         Assert.IsEmpty(store.Manifests["team"].Validate("team", committed: true));
+    }
+
+    // PowerPoint for macOS writes PDF files only, and another program may have controlled it.
+    [TestMethod]
+    [Requirement("FR-TST-170")]
+    public void PdfFolder_GivesBaselinesOfMacOS_WithoutPowerPoint()
+    {
+        using ReferenceFixture fixture = new ReferenceFixture().With("a", "x").With("b", "y");
+        string folder = Path.Combine(fixture.Root, "pdf");
+        _ = Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, PdfFolderInfo.FileName), """{ "version": "16.118.1", "build": "26121929", "osVersion": "27.3.1", "date": "2026-12-28" }""");
+        File.WriteAllText(Path.Combine(folder, Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData("x"u8)) + ".pdf"), "2");
+        FakePowerPoint session = new();
+
+        (int code, string output, _) = fixture.Tool(session, "render", "--query", "format:pptx", "--notes", "--pdf", "pdf", "--record");
+
+        Assert.AreEqual(Cli.Failed, code, output);
+        Assert.IsEmpty(session.Calls);
+        StringAssert.Contains(output, "failed  team/b: The folder has no PDF file");
+        StringAssert.Contains(output, "note  team/a: The PDF files of PowerPoint for macOS have no notes pages.");
+        var store = BaselineStore.Open(fixture.Root);
+        BaselineEntry entry = store.Find(new VisualPage("team/a", "slide", 2), ReferenceProvenance.MacOS).Truth!;
+        Assert.AreEqual(("16.118.1", "26121929"), (entry.RendererVersion, entry.RendererBuild));
+        Assert.AreEqual(new VisualSettings(1920, 192, "color"), entry.Settings);
+        Assert.AreEqual((ReferenceProvenance.MacOS, "27.3.1", "2026-12-28", "pdftoppm 26.08.0"), (entry.Provenance!.Platform, entry.Provenance.OsVersion, entry.Provenance.Date, entry.Provenance.DrawnBy));
+        Assert.IsEmpty(store.Manifests["team"].Validate("team", committed: true));
+    }
+
+    [TestMethod]
+    public void PdfFolder_WithoutItsDescription_StopsAtTheStart()
+    {
+        using ReferenceFixture fixture = new ReferenceFixture().With("a", "x");
+
+        (int code, _, string error) = fixture.Tool(new FakePowerPoint(), "render", "--id", "team/a", "--pdf", "pdf");
+
+        Assert.AreEqual(Cli.NeedsPerson, code);
+        StringAssert.Contains(error, PdfFolderInfo.FileName);
     }
 
     [TestMethod]

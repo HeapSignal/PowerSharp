@@ -597,7 +597,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.12.03 — Determinism and text extraction
 
-- Status: review (text extraction with MuPDF in the nightly job export-viewers and equal hashes of the platforms)
+- Status: review (both XPS packages are equal on three platforms; missing are osx-arm64 on GitHub and the text extraction of the nightly job export-viewers)
 - Estimate: S
 - Depends on: T28.06.02
 - Spec: TR-XPS-004, TR-XPS-005
@@ -681,7 +681,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.14.02 — XPS sample
 
-- Status: review (the sample is there; the validation needs the schemas of XPS)
+- Status: done
 - Estimate: XS
 - Depends on: none
 - Spec: IR-XPS-001

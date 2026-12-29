@@ -79,6 +79,13 @@ internal sealed class FixtureDeck
         return this;
     }
 
+    /// <summary>Adds a part that has relationships of its own.</summary>
+    public FixtureDeck Add(OpcPart part)
+    {
+        _builder.AddPart(part);
+        return this;
+    }
+
     /// <summary>Adds a part.</summary>
     public FixtureDeck Add(string name, string contentType, byte[] content)
     {

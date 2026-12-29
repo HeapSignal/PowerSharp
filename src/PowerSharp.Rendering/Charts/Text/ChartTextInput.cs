@@ -226,6 +226,9 @@ internal sealed class ChartTextInput
 
     internal ChartTextStyle Style { get; }
 
+    /// <summary>Gets or sets the first layout on lines without an end, which only its measurer uses (NFR-CHR-005). Several threads can lay out a text, each with a measurer of its own.</summary>
+    internal ChartTextBlock? Block { get; set; }
+
     /// <summary>Gets or sets a value indicating whether the text is the title of the chart or of an axis, whose lines are higher.</summary>
     internal bool IsTitle { get; set; }
 

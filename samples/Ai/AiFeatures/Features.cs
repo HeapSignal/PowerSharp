@@ -55,6 +55,9 @@ internal static class Features
         {
             Client = client,
             Density = ContentDensity.Brief,
+
+            // Whether the linter asks for a second round depends on the fonts of the computer.
+            MaxReviewRounds = 1,
             ApproveOutline = static (outline, cancellationToken) =>
             {
                 Print($"outline: {string.Join(", ", outline.Slides.Select(static slide => slide.Title))}");

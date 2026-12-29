@@ -10,6 +10,7 @@ using PowerSharp.Import.Pdf.Document;
 using PowerSharp.Import.Pdf.Fonts;
 using PowerSharp.Import.Pdf.Text;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Text.Layout;
 
 namespace PowerSharp.Import.Pdf.Conversion.Picture;
 
@@ -25,8 +26,6 @@ internal sealed class GlyphRunAdapter(MarkWriter writer, DisplayListBuilder buil
 {
     private const double IdentityTolerance = 1e-5;
     private const double MaxSize = 1e6;
-    private const float SyntheticBoldWidth = 1f / 24;
-    private const float SyntheticObliqueAngle = 0.2443461f;
 
     /// <summary>Writes a mark that is not of a Type 3 font.</summary>
     /// <param name="mark">The mark.</param>
@@ -110,7 +109,7 @@ internal sealed class GlyphRunAdapter(MarkWriter writer, DisplayListBuilder buil
 
         var start = new PointF((float)origin.X, (float)origin.Y);
         SyntheticStyle style = mark.Font.Substitute is { } substitute
-            ? new SyntheticStyle(substitute.IsSyntheticBold ? (float)size * SyntheticBoldWidth : 0, substitute.IsSyntheticItalic ? SyntheticObliqueAngle : 0)
+            ? SyntheticStyles.Create(substitute.IsSyntheticBold, substitute.IsSyntheticItalic)
             : SyntheticStyle.None;
         return !start.IsFinite
             ? null

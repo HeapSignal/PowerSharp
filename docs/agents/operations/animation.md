@@ -17,6 +17,8 @@ Start with `animateIntent` when the request says what is meant ("show the bullet
 
 Adds an effect to a shape, a paragraph, a series or point of a chart, or a node of a SmartArt graphic. `textBuild`, `chartBuild` and `smartArtBuild` let the parts of the target come in one after the other; `replace` removes the effects of the same class from the target first.
 
+With the trigger `afterPrevious` every step of a build comes by itself; otherwise the steps after the first wait for a click. `chartBackground` says when the axes, the gridlines and the legend of a chart come that builds up: in a step of their own (`ownStep`, the default), `withFirst` part, or `none` when they are there from the start.
+
 ```json
 { "op": "setAnimation", "target": "@title", "effect": "fly", "class": "entrance", "direction": "left", "trigger": "afterPrevious", "durationMs": 700 }
 ```
@@ -151,12 +153,12 @@ Animates by what is meant. The target is a slide or a shape. `pacing` is `onClic
 
 | Intent | What it does |
 |---|---|
-| `introduceTitle` | the title fades in |
+| `introduceTitle` | the title floats in as the slide starts |
 | `revealBulletsOneByOne` | the paragraphs of a text come in one after the other |
 | `fadeEverythingIn` | all shapes fade in |
 | `emphasizeShape` | a shape that is there draws attention |
 | `focusThenDim` | parts come in and are dimmed when the next one comes |
-| `buildChartBySeries`, `buildChartByCategory` | a chart builds up |
+| `buildChartBySeries`, `buildChartByCategory` | a chart builds up, its background with the first part |
 | `sequenceSmartArtNodes` | the nodes of a SmartArt graphic come in |
 
 ```json

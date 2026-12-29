@@ -902,6 +902,11 @@ internal sealed partial class PdfPageEmitter
             Tags?.BeginContent();
         }
 
+        if (state is null)
+        {
+            _content.UseOpaqueFill();
+        }
+
         bool clipped = layer.ClipPathId is not null;
         if (layer.ClipPathId is { } clipPath)
         {

@@ -38,7 +38,8 @@ internal sealed class MediaPlayerWriter
         foreach (MediaItem item in items.Where(static item => item.Source is not null))
         {
             bool isVideo = item.Frame.MediaKind == MediaKind.Video;
-            _ = writer.StartElement(isVideo ? "video" : "audio").Attribute("class", isVideo ? "ps-player" : "ps-player ps-audio");
+            _ = writer.StartElement(isVideo ? "video" : "audio");
+            _session.ShapeAttributes.Write(writer, item.Reference, isVideo ? "ps-player" : "ps-player ps-audio");
             _session.WriteStyleAttribute(writer, isVideo ? LinkOverlayWriter.GetPosition(ToOverlay(item, string.Empty)) : GetSoundPosition(item));
             _ = writer.BooleanAttribute("controls").Attribute("preload", "metadata").Attribute("aria-label", item.Name).Attribute("data-ref", item.Reference);
             if (item.Frame.Playback.Loop)

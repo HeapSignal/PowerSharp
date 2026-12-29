@@ -1188,7 +1188,7 @@ Envelope (shared by all formats):
 | `includeHidden` | boolean | | false | |
 | `layout` | object | `kind`: `slides`, `notes`, `handout`; `handout`: `{ slidesPerPage: 1, 2, 3, 4, 6 or 9, order: "horizontal" or "vertical", frameSlides, slideNumbers }`; `notes`: `{ position: "none", "full" or "truncated" }`; `comments`: `{ position: "none", "bottom" or "right", includeNoAuthor }` (semantics in [24](24-scene-construction.md)) | `{ kind: "slides" }` | `PSA3805` |
 | `slideFrame` | boolean | | false | |
-| `output` | object | `{ target: string resolved by the host, overwrite: boolean }` | required unless `dryRun` | `PSA2704` |
+| `output` | object | `{ kind: "file" (default), target: string resolved by the host, overwrite: boolean }` or, for Markdown only, `{ kind: "inline" }` | required unless `dryRun`. `inline` takes no `target` and no `overwrite`; the result has `text` (at most 1 MiB, else `PSA2709`) and `filesLeftOut` in place of the files | `PSA2704`, `PSA2709` |
 | `ifMatchVersion` | integer | deck version from a previous read | none | `PSA3801` |
 | `dryRun` | boolean | | false | |
 | `pdf` | object | PDF parameters below | `{}` | `PSA3805`, `PSA3806`, `PSA2703` |

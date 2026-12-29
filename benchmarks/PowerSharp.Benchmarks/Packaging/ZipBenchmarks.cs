@@ -59,6 +59,27 @@ internal static class ZipBenchmarks
             writer.Finish();
         }, "NFR-PKG-003");
 
+        // The copy alone: FR-PKG-061 asks for one check of the CRC, which inflates the entry, unless it was read to its end before.
+        yield return Micro.Of("pkg.zip.rawcopy.verified.64MB", "packaging", () =>
+        {
+            OperationScope scope = Scope();
+            var reader = ZipPackageReader.Open(new MemoryStream(one.Value), scope);
+            using (Stream part = reader.OpenEntry(reader.Entries[0]))
+            {
+                part.CopyTo(Stream.Null, 81920);
+            }
+
+            return Tuple.Create(reader, scope, new MemoryStream(PartBytes));
+        }, static state =>
+        {
+            state.Item3.SetLength(0);
+            using OperationScope scope = Scope();
+            using var writer = new DeterministicZipWriter(state.Item3, ZipWriteOptions.Default, scope);
+            using RawZipEntry raw = state.Item1.OpenRawEntry(state.Item1.Entries[0]);
+            writer.CopyRawEntry(raw);
+            writer.Finish();
+        }, "NFR-PKG-003");
+
         yield return Micro.Of("pkg.zip.write.buffered.64MB", "packaging", () => content.Value, static data =>
         {
             using OperationScope scope = Scope();

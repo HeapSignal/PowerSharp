@@ -69,6 +69,33 @@ public sealed class CellTextMeasurerTests
         }
     }
 
+    // T13.17.02: a layout that keeps no text of a cell finds the same boxes as the one that keeps all, whatever makes a cell depend on the height of its row.
+    [TestMethod]
+    [TestProperty("Requirement", "NFR-TBL-003")]
+    public void A_layout_without_its_texts_has_the_same_cells()
+    {
+        using var deck = new TableTestDeck();
+        Table table = deck.Add([64.4, 40, 90, 30, 50], [.. Enumerable.Range(0, 30).Select(static row => row % 4 == 0 ? 90.0 : 10 + (row / 7.0))]);
+        VerticalTextKind[] directions = [VerticalTextKind.Horizontal, VerticalTextKind.Vertical, VerticalTextKind.Vertical270];
+        for (int i = 0; i < 150; i++)
+        {
+            TableCell cell = TableTestDeck.Write(table[i / 5, i % 5], (i % 6) switch { 0 => string.Empty, 1 => $"{i}.{i}", 2 => "aa aaaa a" + new string('a', i % 9), 3 => "a", 4 => "aaaaaaaaaaaa\naa", _ => "aa aa" }, 8 + (i % 7));
+            cell.Format.Anchor = (i % 8) switch { 0 => TextAnchor.Center, 1 => TextAnchor.Bottom, _ => TextAnchor.Top };
+            cell.Format.Vertical = directions[i % 11 == 0 ? i % 3 : 0];
+        }
+
+        _ = table.MergeCells(new TableRange(3, 1, 2, 2));
+        _ = table.MergeCells(new TableRange(10, 0, 4, 1));
+
+        TableLayout expected = TableLayoutEngine.Build(table, CellTextMeasurer.Create(deck.Fonts), default).Layout;
+        TableLayout actual = TableLayoutEngine.Measure(table, CellTextMeasurer.Create(deck.Fonts), default);
+
+        CollectionAssert.AreEqual(expected.Cells.ToArray(), actual.Cells.ToArray());
+        CollectionAssert.AreEqual(expected.RowOffsets.ToArray(), actual.RowOffsets.ToArray());
+        Assert.AreEqual(expected.Size, actual.Size);
+        Assert.Contains(static cell => cell.Bounds.Height.ToPoints() > 40, actual.Cells);
+    }
+
     [TestMethod]
     public void An_empty_cell_has_one_line_of_its_paragraph_mark()
     {

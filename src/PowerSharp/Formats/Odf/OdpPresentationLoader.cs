@@ -119,18 +119,18 @@ internal sealed class OdpPresentationLoader
             presentation.SourceFormat = actual;
             if (opened is { Password: { } password, Encryption: { } encryption })
             {
-                presentation.Security.RecordLoaded(encryption, password);
+                presentation.RecordedSecurity.RecordLoaded(encryption, password);
             }
             else if (opened?.Encryption is not null)
             {
                 // Without a password an OpenPGP key opened it. The file does not prove for whom it was encrypted, so only the fact is kept.
-                presentation.Security.RecordOpenPgp();
+                presentation.RecordedSecurity.RecordOpenPgp();
             }
 
             BlobId? signed = opened?.KeepSigned(blobs, scope.Cancellation);
             if (signed is { } archive)
             {
-                presentation.Security.Signatures.FileSignatures = OdfSignatureReader.CreateVerifier(blobs, archive, options);
+                presentation.RecordedSecurity.Signatures.FileSignatures = OdfSignatureReader.CreateVerifier(blobs, archive, options);
             }
 
             new OdpPresentationLoader(options, scope, presentation, actual, parts) { _signed = signed, _isEncrypted = opened?.Encryption is not null }.Run();
@@ -216,7 +216,7 @@ internal sealed class OdpPresentationLoader
         {
             if (property.Name.StartsWith("MSIP_Label_", StringComparison.OrdinalIgnoreCase))
             {
-                _ = BinaryLabelMapper.Apply(_presentation.Security, properties.Custom, _scope.Diagnostics);
+                _ = BinaryLabelMapper.Apply(_presentation.RecordedSecurity, properties.Custom, _scope.Diagnostics);
                 return;
             }
         }

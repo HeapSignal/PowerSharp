@@ -4,6 +4,7 @@ using System.Collections.Concurrent;
 using System.IO.Compression;
 using System.Xml.Linq;
 using PowerSharp.Eng.Tests.Support;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Eng.Tests.Packaging;
 
@@ -92,6 +93,8 @@ public sealed class PackageMetadataTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void PackableProject_ImportsTheSharedPackagingProps()
     {
         using var repository = new PackableRepository();
@@ -116,6 +119,8 @@ public sealed class PackageMetadataTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void RepositoryUrl_CanBeSetOnTheCommandLine()
     {
         using var repository = new PackableRepository();
@@ -146,6 +151,8 @@ public sealed class PackageMetadataTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void Check_WithCompleteMetadata_Passes()
     {
         using var repository = new PackableRepository();
@@ -158,6 +165,8 @@ public sealed class PackageMetadataTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void Check_WithoutPackageTags_ReportsPspack001()
     {
         using var repository = new PackableRepository();
@@ -171,6 +180,8 @@ public sealed class PackageMetadataTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void Check_WithTheSdkPlaceholderDescription_CountsAsMissing()
     {
         using var repository = new PackableRepository();
@@ -183,6 +194,8 @@ public sealed class PackageMetadataTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     [DataRow("PackageProjectUrl")]
     [DataRow("RepositoryUrl")]
     [DataRow("Authors")]
@@ -201,6 +214,8 @@ public sealed class PackageMetadataTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void Check_WithAnotherLicenseExpression_ReportsPspack001()
     {
         using var repository = new PackableRepository();
@@ -213,6 +228,8 @@ public sealed class PackageMetadataTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void Check_WithoutTheProjectReadme_ReportsPspack002()
     {
         using var repository = new PackableRepository();
@@ -226,6 +243,8 @@ public sealed class PackageMetadataTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     [DataRow("icon", "missing icon file eng/package-icon.png")]
     [DataRow("license", "missing LICENSE at the repository root")]
     [DataRow("notices", "missing THIRD-PARTY-NOTICES.md at the repository root")]

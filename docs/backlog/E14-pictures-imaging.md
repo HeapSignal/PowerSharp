@@ -1801,7 +1801,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.25.04 — PowerPoint open test
 
-- Status: todo
+- Status: in-progress (PowerPoint for macOS opened decks with raster and SVG pictures; the Windows runner and linked pictures are missing)
 - Estimate: S
 - Milestone: M2
 - Depends on: T14.25.02
@@ -1854,7 +1854,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.26.03 — SVG visual and security suites
 
-- Status: in-progress (26 hostile files pass; 3 of 38 SVG files open; the W3C suite is missing)
+- Status: in-progress (a pattern tile of 17.2 pixels is drawn 17 wide)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-012..013
@@ -1959,7 +1959,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.28.02 — Processing, materializer and interpreter benchmarks
 
-- Status: in-progress (EMF and SVG are within budget; the materializer was not measured since its benchmark uses the cache)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: NFR-IMG-005..006, NFR-IMG-009, TR-IMG-020

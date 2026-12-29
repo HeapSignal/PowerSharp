@@ -46,6 +46,13 @@ public sealed class ServerlessSampleTests
         Assert.AreEqual(2, Run("a.pptx", "a.pdf", "more"));
     }
 
+    // The measurement of the cold start waits for this answer (T40.33.03).
+    [TestMethod]
+    public void Handler_SaysThatItIsReady()
+    {
+        Assert.AreEqual(0, Run("--ready"));
+    }
+
     private static int Run(params string[] arguments)
     {
         MethodInfo entry = Assembly.Load("PowerSharp.Samples.Serverless").EntryPoint!;

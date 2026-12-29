@@ -614,7 +614,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.09.05 — Binding fixture suite
 
-- Status: todo
+- Status: in-progress (the fixtures are there; the decks have to be opened in PowerPoint, docs/testing/manual/powerpoint-acceptance.md step 4)
 - Estimate: M
 - Depends on: T40.09.04
 - Spec: TR-ENH-003
@@ -1584,7 +1584,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.23.04 — PPTX provenance part
 
-- Status: review (code and tests are there; PowerPoint has to open a signed deck. T40.23.06 moves the manifest to the place that the standard defines)
+- Status: done
 - Priority: P2
 - Estimate: M
 - Depends on: S21.02, S21.03
@@ -1605,7 +1605,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.23.06 — Manifests of PPTX where the standard puts them
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.23.04
 - Spec: FR-ENH-162, FR-ENH-164
@@ -2256,14 +2256,14 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Spec: FR-ENH-320..322, TR-ENH-019
 - Story: As a web or cloud developer, I want working samples and measured profiles for running PowerSharp in the browser and in serverless containers, so that I can ship client-side conversion and fast-starting functions.
 - Acceptance criteria:
-  1. A Blazor WebAssembly sample loads a PPTX, renders a slide and exports PDF entirely client-side.
+  1. A browser sample (.NET WebAssembly SDK) loads a PPTX, renders a slide and exports PDF entirely client-side.
   2. A NativeAOT container sample converts PPTX to PDF with cold start under 300 ms on linux-x64.
   3. Trimming profiles document measured sizes for core, core plus rendering, and the full set.
   4. Both samples run in CI.
 
-#### T40.33.01 — Blazor WebAssembly sample
+#### T40.33.01 — Browser WebAssembly sample
 
-- Status: in-progress (the sample works without Blazor; D-183)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-320
@@ -2283,7 +2283,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.33.03 — Cold-start measurement
 
-- Status: todo
+- Status: review (the measurement works on osx-arm64; linux-x64 waits for the weekly run)
 - Estimate: S
 - Depends on: T40.33.02, T35.02.03
 - Spec: FR-ENH-321
@@ -2293,7 +2293,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.33.04 — Trimming profiles documentation
 
-- Status: todo
+- Status: review (sizes measured on osx-arm64; to compare with the nightly numbers of linux-x64)
 - Estimate: S
 - Depends on: T02.09.04
 - Spec: FR-ENH-322
@@ -2303,12 +2303,12 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.33.05 — Samples in CI
 
-- Status: todo
+- Status: review (the steps are in weekly.yml; waits for the weekly run)
 - Estimate: S
 - Depends on: T40.33.01, T40.33.03
 - Spec: TR-ENH-019
 - Files: .github/workflows/weekly.yml, samples/PowerSharp.Samples.BrowserWasm/e2e/run-headless.mjs
-- Done when: The weekly workflow publishes the Blazor sample and drives it in headless Chromium (open a fixture PPTX, wait for thumbnails, trigger PDF export, check the downloaded PDF header), and runs the serverless cold-start measurement.
+- Done when: The weekly workflow publishes the browser sample and drives it in headless Chromium (open a fixture PPTX, wait for thumbnails, trigger PDF export, check the downloaded PDF header), and runs the serverless cold-start measurement.
 - Tests: A dispatched weekly run is green (link recorded).
 
 ### S40.34 — Content-addressed render cache
@@ -2717,7 +2717,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.39.04 — Brand kits, slide resizing and localization guides
 
-- Status: todo
+- Status: done
 - Milestone: M4
 - Estimate: S
 - Depends on: T40.16.05, T40.18.04, T40.19.06

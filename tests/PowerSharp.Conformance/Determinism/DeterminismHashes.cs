@@ -28,11 +28,14 @@ internal static class DeterminismHashes
     ];
 
     /// <summary>Gives the lines of an input.</summary>
-    internal static List<string> Lines(string input, byte[] data)
+    /// <param name="input">The name of the input.</param>
+    /// <param name="data">The input.</param>
+    /// <param name="subjects">The subjects; those of <see cref="Subjects"/>, whose input is a deck, by default.</param>
+    internal static List<string> Lines(string input, byte[] data, params DeterminismSubject[] subjects)
     {
         List<string> lines = ["fonts\t" + input + "\t" + DeterminismFonts.Name];
         Add("input", data);
-        foreach (DeterminismSubject subject in Subjects)
+        foreach (DeterminismSubject subject in subjects is [] ? Subjects : subjects)
         {
             Add(subject.Name, subject.Produce([.. data]));
         }
@@ -57,6 +60,13 @@ internal static class DeterminismHashes
         {
             return subject + "\t" + input + "\t" + Convert.ToHexString(SHA256.HashData(output));
         }
+    }
+
+    /// <summary>Gives the lines of a deck that the test makes itself, without those of the subjects: the making is what is compared.</summary>
+    internal static IEnumerable<string> InputLines(string input, byte[] data)
+    {
+        string hash = Convert.ToHexString(SHA256.HashData(DeflateNeutral.Unpack(data) ?? data));
+        return DeflateNeutral.Parts(data).Select(part => "input" + Part + part.Name + "\t" + input + "\t" + Convert.ToHexString(SHA256.HashData(part.Data))).Prepend("input" + Unpacked + "\t" + input + "\t" + hash);
     }
 
     /// <summary>All subjects as one, so that a child process runs them together.</summary>

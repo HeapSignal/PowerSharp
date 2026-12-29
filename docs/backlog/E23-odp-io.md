@@ -1450,7 +1450,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.25.02 — Canonical round-trip comparison
 
-- Status: todo
+- Status: in-progress (the suite is there; every file still differs, open-differences.json has the counts and more of them fail)
 - Estimate: M
 - Depends on: T23.25.01
 - Spec: TR-ODP-002
@@ -1490,11 +1490,11 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.25.06 — Visual regression
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T23.25.01
 - Spec: TR-ODP-008, RR-ODP-001, RR-ODP-002, RR-ODP-003, RR-ODP-004, RR-ODP-005
-- Files: tests/PowerSharp.Rendering.Tests/Visual/Odf/OdpVisualTests.cs
+- Files: tests/PowerSharp.Conformance/External/OdpVisualTests.cs
 - Done when: Corpus renders are compared with LibreOffice references and LibreOffice renders of PowerSharp output at the thresholds of RR-ODP-004 and RR-ODP-005.
 - Tests: The suite itself with SSIM reports.
 
@@ -1522,7 +1522,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.26.02 — Benchmarks
 
-- Status: todo
+- Status: review (written; the first green nightly benchmark job has to show it)
 - Estimate: S
 - Depends on: T23.25.01
 - Spec: NFR-ODP-001, NFR-ODP-002, NFR-ODP-003, NFR-ODP-004
@@ -1559,3 +1559,13 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 - Files: src/PowerSharp/Formats/Odf/Writer/, src/PowerSharp/Formats/Ppt/Writer/, tests/PowerSharp.Tests/Formats/Odf/
 - Done when: Ink without a stored picture is drawn when the file is saved and written as a picture with the same frame, reported as `PS2359` in ODP and `PS2261` in PPT; without a drawing service it is left out and reported, as today.
 - Tests: Ink made by code is a picture in the saved ODP and PPT files and looks as in the rendered slide; the entries `omitted` of corpus/compat/manifest.json are gone for ink.
+
+#### T23.26.06 — Inspect ODP, OTP and FODP
+
+- Status: todo
+- Estimate: M
+- Depends on: T23.26.03
+- Spec: FR-DOM-305, FR-DOM-306
+- Files: src/PowerSharp/Formats/Odf/OdfInspector.cs, src/PowerSharp/Formats/InspectorTable.cs, tests/PowerSharp.Tests/Formats/Odf/OdfInspectorTests.cs
+- Done when: `Presentation.Inspect` and `ReadProperties` give the same facts as a load for all three formats (slide count, slide size, macros, signatures, encryption, the properties of `meta.xml`), without building the model and with the behavior of the other inspectors for encrypted files; the pending entry of `InspectorTable` is gone.
+- Tests: The facts of the ODF corpus from `Inspect` equal those of the loaded presentation; an encrypted file gives its flags without a password.

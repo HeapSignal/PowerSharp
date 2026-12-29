@@ -1,0 +1,5 @@
+{
+  "name": "hosted",
+  "prompts": "standard",
+  "thresholds": { "schemaValidity": 0.95, "lintCleanRate": 0.8, "overflowRate": 0.1, "runIdIntegrity": 0.98, "rubricScore": 0.8, "completed": 0.95 }
+}

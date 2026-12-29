@@ -220,6 +220,9 @@ internal sealed class ShapingCache
     // Clusters are relative to the start of the item, so that the same word is found wherever it stands. The arrays are never changed.
     private sealed record Entry(ushort[] GlyphIds, int[] Clusters, GlyphPosition[] Positions, GlyphFlags[] Flags)
     {
+        // Threads that ask at the same time make equal results.
+        private ShapedText? _whole;
+
         public static Entry Of(ShapedText shaped)
         {
             int[] clusters = shaped.Clusters.ToArray();
@@ -235,7 +238,13 @@ internal sealed class ShapingCache
         {
             if (start == 0)
             {
-                return new ShapedText(face, start, length, request.Direction, request.Vertical, GlyphIds, Clusters, Positions, Flags);
+                // Most texts are asked for as a whole, again and again: they share one result, as nothing of it can be changed.
+                if (_whole is { } whole && ReferenceEquals(whole.Face, face) && whole.TextLength == length && whole.Direction == request.Direction && whole.IsVertical == request.Vertical)
+                {
+                    return whole;
+                }
+
+                return _whole = new ShapedText(face, start, length, request.Direction, request.Vertical, GlyphIds, Clusters, Positions, Flags);
             }
 
             int[] clusters = new int[Clusters.Length];

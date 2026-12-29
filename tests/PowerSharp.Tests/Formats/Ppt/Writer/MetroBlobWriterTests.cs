@@ -100,6 +100,31 @@ public sealed class MetroBlobWriterTests
         Assert.IsNull(FindBlob(WrittenPpt.Write(presentation)));
     }
 
+    /// <summary>PowerPoint for macOS makes a tiled picture of a pattern, also in files of its own, when this property is missing.</summary>
+    [TestMethod]
+    [Requirement("FR-PPT-333")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Pattern_HasOne(bool ofTheLine)
+    {
+        using Presentation presentation = Create(out VectorShape shape);
+        Fill pattern = Fill.Pattern(PresetPattern.DiagonalCross, ColorSpec.FromHex("336699"), ColorSpec.FromHex("FFFFFF"));
+        if (ofTheLine)
+        {
+            shape.Format.Line = new LineProperties { Fill = pattern };
+        }
+        else
+        {
+            shape.Format.Fill = pattern;
+        }
+
+        var written = WrittenPpt.Write(presentation);
+
+        Assert.IsNotNull(FindBlob(written));
+        var again = (VectorShape)written.Presentation.Slides[0].Shapes.Shapes[0];
+        Assert.AreEqual(pattern, ofTheLine ? again.Format.Line?.Fill : again.Format.Fill);
+    }
+
     [TestMethod]
     [Requirement("FR-PPT-333")]
     public void TextAndPresetsWithoutABinaryForm_ComeBack()
@@ -145,6 +170,32 @@ public sealed class MetroBlobWriterTests
 
         CollectionAssert.AreEqual(FindBlob(first), again);
         CollectionAssert.AreNotEqual(again, changed);
+    }
+
+    /// <summary>PowerPoint ignores the package without this part, and takes a package with empty checksums (measured).</summary>
+    [TestMethod]
+    [Requirement("FR-PPT-333")]
+    public void Package_HasARevisionWithoutChecksums()
+    {
+        using Presentation presentation = Create(out VectorShape shape);
+        shape.Format.Effects = new EffectList(SoftEdge: new SoftEdge(new Length(63_500)));
+
+        byte[] blob = WrittenPpt.Write(presentation).Slides.SelectMany(FindBlobs).Single();
+
+        using var package = new ZipArchive(new MemoryStream(blob), ZipArchiveMode.Read);
+        System.Xml.Linq.XElement revision = Read("drs/downrev.xml");
+        CollectionAssert.AreEqual(
+            new[] { "shapeCheckSum=", "textCheckSum=", "shapeId=" + shape.Id, "ver=1" },
+            revision.Attributes().Where(static attribute => !attribute.IsNamespaceDeclaration).Select(static attribute => attribute.Name.LocalName + "=" + attribute.Value).ToArray());
+        Assert.AreEqual(
+            "drs/downrev.xml|drs/shapexml.xml",
+            string.Join('|', Read("_rels/.rels").Elements().Select(static relationship => relationship.Attribute("Target")!.Value.TrimStart('/')).Order(StringComparer.Ordinal)));
+
+        System.Xml.Linq.XElement Read(string name)
+        {
+            using Stream input = package.GetEntry(name)!.Open();
+            return System.Xml.Linq.XElement.Load(input);
+        }
     }
 
     [TestMethod]

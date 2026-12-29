@@ -1795,3 +1795,10 @@ static PowerSharp.Text.Layout.LayoutCompatibility.PowerPointChartTitles.get -> P
 [PSEXP003]PowerSharp.Text.Layout.JustificationQuality.Standard = 0 -> PowerSharp.Text.Layout.JustificationQuality
 [PSEXP003]PowerSharp.Text.Layout.TextLayoutOptions.Justification.get -> PowerSharp.Text.Layout.JustificationQuality
 [PSEXP003]PowerSharp.Text.Layout.TextLayoutOptions.Justification.init -> void
+[PSEXP004]PowerSharp.Text.Layout.CjkTypography
+[PSEXP004]PowerSharp.Text.Layout.CjkTypography.Clreq = 2 -> PowerSharp.Text.Layout.CjkTypography
+[PSEXP004]PowerSharp.Text.Layout.CjkTypography.Jlreq = 1 -> PowerSharp.Text.Layout.CjkTypography
+[PSEXP004]PowerSharp.Text.Layout.CjkTypography.Klreq = 3 -> PowerSharp.Text.Layout.CjkTypography
+[PSEXP004]PowerSharp.Text.Layout.CjkTypography.PowerPointCompatible = 0 -> PowerSharp.Text.Layout.CjkTypography
+[PSEXP004]PowerSharp.Text.Layout.TextLayoutOptions.CjkTypography.get -> PowerSharp.Text.Layout.CjkTypography
+[PSEXP004]PowerSharp.Text.Layout.TextLayoutOptions.CjkTypography.init -> void

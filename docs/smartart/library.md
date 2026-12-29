@@ -6,7 +6,7 @@ What `SmartArtLibrary.BuiltIn` holds. A layout or style that is not available ha
 
 | Layout | Title | Category | Priority | Available | Thumbnail |
 |---|---|---|---|---|---|
-| AccentProcess | Accent Process | Process | P1 | no |  |
+| AccentProcess | Accent Process | Process | P1 | yes | ![AccentProcess](thumbnails/layout-AccentProcess.png) |
 | AccentedPicture | Accented Picture | Picture | P2 | no |  |
 | AlternatingFlow | Alternating Flow | Process | P2 | no |  |
 | AlternatingHexagons | Alternating Hexagons | List | P2 | no |  |
@@ -15,18 +15,18 @@ What `SmartArtLibrary.BuiltIn` holds. A layout or style that is not available ha
 | ArrowRibbon | Arrow Ribbon | Relationship | P2 | no |  |
 | AscendingPictureAccentProcess | Ascending Picture Accent Process | Process | P2 | no |  |
 | Balance | Balance | Relationship | P2 | no |  |
-| BasicBendingProcess | Basic Bending Process | Process | P1 | no |  |
+| BasicBendingProcess | Basic Bending Process | Process | P1 | yes | ![BasicBendingProcess](thumbnails/layout-BasicBendingProcess.png) |
 | BasicBlockList | Basic Block List | List | P0 | yes | ![BasicBlockList](thumbnails/layout-BasicBlockList.png) |
 | BasicChevronProcess | Basic Chevron Process | Process | P0 | yes | ![BasicChevronProcess](thumbnails/layout-BasicChevronProcess.png) |
-| BasicCycle | Basic Cycle | Cycle | P0 | no |  |
-| BasicMatrix | Basic Matrix | Matrix | P0 | no |  |
+| BasicCycle | Basic Cycle | Cycle | P0 | yes | ![BasicCycle](thumbnails/layout-BasicCycle.png) |
+| BasicMatrix | Basic Matrix | Matrix | P0 | yes | ![BasicMatrix](thumbnails/layout-BasicMatrix.png) |
 | BasicPie | Basic Pie | Relationship | P2 | no |  |
 | BasicProcess | Basic Process | Process | P0 | yes | ![BasicProcess](thumbnails/layout-BasicProcess.png) |
-| BasicPyramid | Basic Pyramid | Pyramid | P0 | no |  |
-| BasicRadial | Basic Radial | Relationship | P1 | no |  |
-| BasicTarget | Basic Target | Relationship | P1 | no |  |
-| BasicTimeline | Basic Timeline | Process | P1 | no |  |
-| BasicVenn | Basic Venn | Relationship | P0 | no |  |
+| BasicPyramid | Basic Pyramid | Pyramid | P0 | yes | ![BasicPyramid](thumbnails/layout-BasicPyramid.png) |
+| BasicRadial | Basic Radial | Relationship | P1 | yes | ![BasicRadial](thumbnails/layout-BasicRadial.png) |
+| BasicTarget | Basic Target | Relationship | P1 | yes | ![BasicTarget](thumbnails/layout-BasicTarget.png) |
+| BasicTimeline | Basic Timeline | Process | P1 | yes | ![BasicTimeline](thumbnails/layout-BasicTimeline.png) |
+| BasicVenn | Basic Venn | Relationship | P0 | yes | ![BasicVenn](thumbnails/layout-BasicVenn.png) |
 | BendingPictureAccentList | Bending Picture Accent List | List | P2 | no |  |
 | BendingPictureBlocks | Bending Picture Blocks | Picture | P2 | no |  |
 | BendingPictureCaption | Bending Picture Caption | Picture | P2 | no |  |
@@ -34,7 +34,7 @@ What `SmartArtLibrary.BuiltIn` holds. A layout or style that is not available ha
 | BendingPictureSemiTransparentText | Bending Picture Semi-Transparent Text | Picture | P2 | no |  |
 | BlockCycle | Block Cycle | Cycle | P2 | no |  |
 | BubblePictureList | Bubble Picture List | Picture | P2 | no |  |
-| CaptionedPictures | Captioned Pictures | Picture | P1 | no |  |
+| CaptionedPictures | Captioned Pictures | Picture | P1 | yes | ![CaptionedPictures](thumbnails/layout-CaptionedPictures.png) |
 | ChevronList | Chevron List | Process | P2 | no |  |
 | CircleAccentTimeline | Circle Accent Timeline | Process | P2 | no |  |
 | CircleArrowProcess | Circle Arrow Process | Process | P2 | no |  |
@@ -44,7 +44,7 @@ What `SmartArtLibrary.BuiltIn` holds. A layout or style that is not available ha
 | CircularPictureCallout | Circular Picture Callout | Picture | P2 | no |  |
 | ClosedChevronProcess | Closed Chevron Process | Process | P2 | no |  |
 | ContinuousArrowProcess | Continuous Arrow Process | Process | P2 | no |  |
-| ContinuousBlockProcess | Continuous Block Process | Process | P1 | no |  |
+| ContinuousBlockProcess | Continuous Block Process | Process | P1 | yes | ![ContinuousBlockProcess](thumbnails/layout-ContinuousBlockProcess.png) |
 | ContinuousCycle | Continuous Cycle | Cycle | P2 | no |  |
 | ContinuousPictureList | Continuous Picture List | List | P2 | no |  |
 | ConvergingArrows | Converging Arrows | Relationship | P2 | no |  |
@@ -64,22 +64,22 @@ What `SmartArtLibrary.BuiltIn` holds. A layout or style that is not available ha
 | GroupedList | Grouped List | List | P2 | no |  |
 | HalfCircleOrganizationChart | Half Circle Organization Chart | Hierarchy | P2 | no |  |
 | HexagonCluster | Hexagon Cluster | Picture | P2 | no |  |
-| Hierarchy | Hierarchy | Hierarchy | P0 | no |  |
-| HierarchyList | Hierarchy List | Hierarchy | P1 | no |  |
-| HorizontalBulletList | Horizontal Bullet List | List | P1 | no |  |
-| HorizontalHierarchy | Horizontal Hierarchy | Hierarchy | P1 | no |  |
+| Hierarchy | Hierarchy | Hierarchy | P0 | yes | ![Hierarchy](thumbnails/layout-Hierarchy.png) |
+| HierarchyList | Hierarchy List | Hierarchy | P1 | yes | ![HierarchyList](thumbnails/layout-HierarchyList.png) |
+| HorizontalBulletList | Horizontal Bullet List | List | P1 | yes | ![HorizontalBulletList](thumbnails/layout-HorizontalBulletList.png) |
+| HorizontalHierarchy | Horizontal Hierarchy | Hierarchy | P1 | yes | ![HorizontalHierarchy](thumbnails/layout-HorizontalHierarchy.png) |
 | HorizontalLabeledHierarchy | Horizontal Labeled Hierarchy | Hierarchy | P2 | no |  |
 | HorizontalMultiLevelHierarchy | Horizontal Multi-Level Hierarchy | Hierarchy | P2 | no |  |
 | HorizontalOrganizationChart | Horizontal Organization Chart | Hierarchy | P2 | no |  |
 | HorizontalPictureList | Horizontal Picture List | List | P2 | no |  |
 | IncreasingArrowsProcess | Increasing Arrows Process | Process | P2 | no |  |
 | IncreasingCircleProcess | Increasing Circle Process | List | P2 | no |  |
-| InvertedPyramid | Inverted Pyramid | Pyramid | P1 | no |  |
+| InvertedPyramid | Inverted Pyramid | Pyramid | P1 | yes | ![InvertedPyramid](thumbnails/layout-InvertedPyramid.png) |
 | LabeledHierarchy | Labeled Hierarchy | Hierarchy | P2 | no |  |
-| LinearVenn | Linear Venn | Relationship | P1 | no |  |
-| LinedList | Lined List | Hierarchy | P1 | no |  |
+| LinearVenn | Linear Venn | Relationship | P1 | yes | ![LinearVenn](thumbnails/layout-LinearVenn.png) |
+| LinedList | Lined List | Hierarchy | P1 | yes | ![LinedList](thumbnails/layout-LinedList.png) |
 | MultidirectionalCycle | Multidirectional Cycle | Cycle | P2 | no |  |
-| NameAndTitleOrganizationChart | Name and Title Organization Chart | Hierarchy | P1 | no |  |
+| NameAndTitleOrganizationChart | Name and Title Organization Chart | Hierarchy | P1 | yes | ![NameAndTitleOrganizationChart](thumbnails/layout-NameAndTitleOrganizationChart.png) |
 | NestedTarget | Nested Target | Relationship | P2 | no |  |
 | NondirectionalCycle | Nondirectional Cycle | Cycle | P2 | no |  |
 | OpposingArrows | Opposing Arrows | Relationship | P2 | no |  |
@@ -89,7 +89,7 @@ What `SmartArtLibrary.BuiltIn` holds. A layout or style that is not available ha
 | PictureAccentBlocks | Picture Accent Blocks | Picture | P2 | no |  |
 | PictureAccentList | Picture Accent List | List | P2 | no |  |
 | PictureAccentProcess | Picture Accent Process | Process | P2 | no |  |
-| PictureCaptionList | Picture Caption List | List | P1 | no |  |
+| PictureCaptionList | Picture Caption List | List | P1 | yes | ![PictureCaptionList](thumbnails/layout-PictureCaptionList.png) |
 | PictureGrid | Picture Grid | Picture | P2 | no |  |
 | PictureLineup | Picture Lineup | Picture | P2 | no |  |
 | PictureOrganizationChart | Picture Organization Chart | Hierarchy | P2 | no |  |
@@ -112,18 +112,18 @@ What `SmartArtLibrary.BuiltIn` holds. A layout or style that is not available ha
 | SnapshotPictureList | Snapshot Picture List | Picture | P2 | no |  |
 | SpiralPicture | Spiral Picture | Picture | P2 | no |  |
 | SquareAccentList | Square Accent List | List | P2 | no |  |
-| StackedList | Stacked List | List | P1 | no |  |
+| StackedList | Stacked List | List | P1 | yes | ![StackedList](thumbnails/layout-StackedList.png) |
 | StackedVenn | Stacked Venn | Relationship | P2 | no |  |
 | StaggeredProcess | Staggered Process | Process | P2 | no |  |
 | StepDownProcess | Step Down Process | Process | P2 | no |  |
-| StepUpProcess | Step Up Process | Process | P1 | no |  |
+| StepUpProcess | Step Up Process | Process | P1 | yes | ![StepUpProcess](thumbnails/layout-StepUpProcess.png) |
 | SubStepProcess | Sub-Step Process | Process | P2 | no |  |
 | TableHierarchy | Table Hierarchy | Hierarchy | P2 | no |  |
-| TableList | Table List | List | P1 | no |  |
+| TableList | Table List | List | P1 | yes | ![TableList](thumbnails/layout-TableList.png) |
 | TargetList | Target List | Relationship | P2 | no |  |
-| TextCycle | Text Cycle | Cycle | P1 | no |  |
+| TextCycle | Text Cycle | Cycle | P1 | yes | ![TextCycle](thumbnails/layout-TextCycle.png) |
 | TitlePictureLineup | Title Picture Lineup | Picture | P2 | no |  |
-| TitledMatrix | Titled Matrix | Matrix | P1 | no |  |
+| TitledMatrix | Titled Matrix | Matrix | P1 | yes | ![TitledMatrix](thumbnails/layout-TitledMatrix.png) |
 | TitledPictureAccentList | Titled Picture Accent List | Picture | P2 | no |  |
 | TitledPictureBlocks | Titled Picture Blocks | Picture | P2 | no |  |
 | TrapezoidList | Trapezoid List | List | P2 | no |  |
@@ -132,7 +132,7 @@ What `SmartArtLibrary.BuiltIn` holds. A layout or style that is not available ha
 | VerticalArrowList | Vertical Arrow List | Process | P2 | no |  |
 | VerticalBendingProcess | Vertical Bending Process | Process | P2 | no |  |
 | VerticalBlockList | Vertical Block List | List | P2 | no |  |
-| VerticalBoxList | Vertical Box List | List | P1 | no |  |
+| VerticalBoxList | Vertical Box List | List | P1 | yes | ![VerticalBoxList](thumbnails/layout-VerticalBoxList.png) |
 | VerticalBulletList | Vertical Bullet List | List | P0 | yes | ![VerticalBulletList](thumbnails/layout-VerticalBulletList.png) |
 | VerticalChevronList | Vertical Chevron List | Process | P2 | no |  |
 | VerticalCircleList | Vertical Circle List | List | P2 | no |  |
@@ -140,7 +140,7 @@ What `SmartArtLibrary.BuiltIn` holds. A layout or style that is not available ha
 | VerticalEquation | Vertical Equation | Relationship | P2 | no |  |
 | VerticalPictureAccentList | Vertical Picture Accent List | List | P2 | no |  |
 | VerticalPictureList | Vertical Picture List | List | P2 | no |  |
-| VerticalProcess | Vertical Process | Process | P1 | no |  |
+| VerticalProcess | Vertical Process | Process | P1 | yes | ![VerticalProcess](thumbnails/layout-VerticalProcess.png) |
 
 ## Color styles
 

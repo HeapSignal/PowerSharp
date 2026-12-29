@@ -7,7 +7,7 @@ using System.Globalization;
 namespace PowerSharp.Formats.Pptx.Charts;
 
 /// <summary>Writes the values of the chart schema, whatever the culture of the process is (SR-CHM-133). The counterpart of <see cref="ChartSimpleTypes"/>.</summary>
-/// <remarks>The unions of an integer and a percentage have the integer form here; <see cref="ConformanceValues"/> gives them the percentage form in Strict output (SR-CHM-032).</remarks>
+/// <remarks>The unions of an integer and a percentage have the integer form in both conformance classes, because PowerPoint refuses the percentage form (SR-CHM-032, <see cref="ConformanceValues"/>).</remarks>
 internal static class ChartValueFormatter
 {
     /// <summary>Writes a boolean.</summary>

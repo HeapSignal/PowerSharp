@@ -19,6 +19,12 @@ namespace PowerSharp.Architecture.Tests;
 /// compiler. A type over a limit is measured again in new contexts of its own, where the static constructors that it triggers count as part of
 /// it, and the smallest values count, so that a garbage collection or the first use of a part of the runtime does not decide.
 /// </summary>
+/// <remarks>
+/// The measurement runs in a process of its own: this assembly, started again with a filter for <see cref="Child_MeasuresTheInitializers"/>. A run that
+/// collects coverage has every method of the libraries instrumented, which makes a cheap initializer cost milliseconds; the child runs what is shipped. A type
+/// that is over a limit is measured in <see cref="Processes"/> processes, and it is a violation when it is over the limits in each of them: another program
+/// can make an initializer slower and never faster.
+/// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("NFR-NFR-134")]
@@ -28,6 +34,9 @@ public sealed class TypeInitializerTests
     private const double MaxMilliseconds = 1.0;
     private const long MaxBytes = 64 * 1024;
     private const int Retries = 6;
+    private const int Processes = 3;
+    private const string EnvRequest = "POWERSHARP_INITIALIZERS_REQUEST";
+    private const string EnvReport = "POWERSHARP_INITIALIZERS_REPORT";
 
     public TestContext TestContext { get; set; } = null!;
 
@@ -36,50 +45,53 @@ public sealed class TypeInitializerTests
     [Timeout(TestTimeouts.Slow)]
     public void TypeInitializers_OfTheLibraries_StayWithinTimeAndAllocationLimits()
     {
-        LayeringManifest manifest = RepositoryReader.ReadManifest();
-        CompiledAssembly[] libraries =
-        [
-            .. RepositoryReader.ReadCompiledAssemblies()
-                .Where(assembly => manifest.Assemblies.TryGetValue(assembly.Name, out AssemblyDefinition? definition) && definition.Kind is "library" or "tool"),
-        ];
-        Assert.IsNotEmpty(libraries, "No compiled assembly was found; see layering-assemblies.txt.");
-        Resolver resolver = new(libraries);
-
-        List<string> violations = [];
-        int audited = 0;
-        foreach (CompiledAssembly library in libraries)
-        {
-            Context shared = new(resolver);
-            try
-            {
-                Assembly assembly = shared.LoadFromAssemblyPath(library.Path);
-                shared.LoadReferences(assembly);
-                foreach (Type type in assembly.GetTypes().Where(static type => type.TypeInitializer is not null).OrderBy(static type => type.MetadataToken))
-                {
-                    audited++;
-                    int token = type.MetadataToken;
-                    Cost best = MeasureClosed(type);
-                    for (int i = 0; i < Retries && best.IsOverTheLimits; i++)
-                    {
-                        Cost next = Measure(resolver, library.Path, token);
-                        best = next with { Milliseconds = Math.Min(best.Milliseconds, next.Milliseconds), Bytes = Math.Min(best.Bytes, next.Bytes) };
-                    }
-
-                    if (best.IsOverTheLimits)
-                    {
-                        violations.Add(string.Create(CultureInfo.InvariantCulture, $"{library.Name}: {best.Type} takes {best.Milliseconds:F2} ms and allocates {best.Bytes} bytes."));
-                    }
-                }
-            }
-            finally
-            {
-                shared.Unload();
-            }
-        }
+        (int audited, string[] violations) = Audit([.. Libraries().Select(static library => new Request(library.Name, null))]);
 
         TestContext.WriteLine($"Audited type initializers: {audited}");
         Assert.IsGreaterThan(100, audited);
         Assert.IsEmpty(violations, Environment.NewLine + string.Join(Environment.NewLine, violations));
+    }
+
+    /// <summary>The counterpart: an initializer that is really slow, or that really allocates, is found in every process.</summary>
+    [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
+    public void PlantedInitializers_AreFound()
+    {
+        string own = typeof(TypeInitializerTests).Assembly.GetName().Name!;
+
+        (int audited, string[] violations) = Audit([.. new[] { typeof(SlowTable), typeof(LargeTable), typeof(SmallTable) }.Select(type => new Request(own, type.FullName!))]);
+
+        Assert.AreEqual(3, audited);
+        Assert.HasCount(2, violations, string.Join(Environment.NewLine, violations));
+        Assert.Contains(typeof(SlowTable).FullName!, violations[0]);
+        Assert.Contains(typeof(LargeTable).FullName!, violations[1]);
+    }
+
+    /// <summary>The child of the audits: a test that does its work only when one of them started the process.</summary>
+    [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
+    public void Child_MeasuresTheInitializers()
+    {
+        if (Environment.GetEnvironmentVariable(EnvRequest) is not { Length: > 0 } request)
+        {
+            Assert.Inconclusive("This test is the child process of the other ones; it runs only when they start it.");
+            return;
+        }
+
+        CompiledAssembly[] libraries = Libraries();
+        Resolver resolver = new(libraries);
+        List<string> report = [];
+        foreach (IGrouping<string, Request> group in File.ReadLines(request).Select(Request.Parse).GroupBy(static item => item.Library))
+        {
+            string path = libraries.FirstOrDefault(library => library.Name == group.Key)?.Path ?? typeof(TypeInitializerTests).Assembly.Location;
+            HashSet<string?> types = [.. group.Select(static item => item.Type)];
+            report.AddRange(MeasureLibrary(resolver, path, type => types.Contains(null) || types.Contains(type.FullName))
+                .Select(cost => string.Create(CultureInfo.InvariantCulture, $"{group.Key}\t{cost.Type}\t{cost.Milliseconds:R}\t{cost.Bytes}")));
+        }
+
+        File.WriteAllLines(Environment.GetEnvironmentVariable(EnvReport)!, report);
     }
 
     [TestMethod]
@@ -94,6 +106,103 @@ public sealed class TypeInitializerTests
         Cost cost = MeasureInitializer(typeof(SmallTable));
 
         Assert.IsLessThanOrEqualTo(MaxBytes, cost.Bytes);
+    }
+
+    private static CompiledAssembly[] Libraries()
+    {
+        LayeringManifest manifest = RepositoryReader.ReadManifest();
+        CompiledAssembly[] libraries =
+        [
+            .. RepositoryReader.ReadCompiledAssemblies()
+                .Where(assembly => manifest.Assemblies.TryGetValue(assembly.Name, out AssemblyDefinition? definition) && definition.Kind is "library" or "tool"),
+        ];
+        Assert.IsNotEmpty(libraries, "No compiled assembly was found; see layering-assemblies.txt.");
+        return libraries;
+    }
+
+    // Measures the types in a process, and those over a limit again in the next one. The smallest values of a type count.
+    private static (int Audited, string[] Violations) Audit(IReadOnlyList<Request> requests)
+    {
+        Dictionary<Request, Cost> best = [];
+        int audited = 0;
+        for (int process = 0; process < Processes && requests.Count > 0; process++)
+        {
+            foreach ((Request type, Cost next) in RunChild(requests))
+            {
+                best[type] = best.TryGetValue(type, out Cost? before) ? before.Min(next) : next;
+            }
+
+            audited = Math.Max(audited, best.Count);
+            requests = [.. best.Where(static entry => entry.Value.IsOverTheLimits).Select(static entry => entry.Key)];
+        }
+
+        return (audited, [.. requests.Select(type => string.Create(CultureInfo.InvariantCulture, $"{type.Library}: {type.Type} takes {best[type].Milliseconds:F2} ms and allocates {best[type].Bytes} bytes."))]);
+    }
+
+    private static List<(Request Type, Cost Cost)> RunChild(IReadOnlyList<Request> requests)
+    {
+        using var directory = new TestTempDirectory();
+        string requestPath = directory.GetPath("request.txt");
+        string reportPath = directory.GetPath("report.txt");
+        File.WriteAllLines(requestPath, requests.Select(static request => request.ToString()));
+        string assembly = typeof(TypeInitializerTests).Assembly.Location;
+        var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = Path.GetDirectoryName(assembly)! };
+        if (Environment.ProcessPath is { } host && string.Equals(Path.GetFileNameWithoutExtension(host), "dotnet", StringComparison.OrdinalIgnoreCase))
+        {
+            start.FileName = host;
+        }
+
+        foreach (string argument in (string[])[assembly, "--filter", "FullyQualifiedName=" + typeof(TypeInitializerTests).FullName + "." + nameof(Child_MeasuresTheInitializers), "--progress", "off", "--no-ansi"])
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        CoverageEnvironment.Remove(start.Environment);
+        start.Environment[EnvRequest] = requestPath;
+        start.Environment[EnvReport] = reportPath;
+        using Process process = Process.Start(start) ?? throw new InvalidOperationException("The child process did not start.");
+        Task<string> output = process.StandardOutput.ReadToEndAsync();
+        Task<string> error = process.StandardError.ReadToEndAsync();
+        if (!process.WaitForExit(TimeSpan.FromSeconds(200)))
+        {
+            process.Kill(entireProcessTree: true);
+        }
+
+        process.WaitForExit();
+        Assert.IsTrue(File.Exists(reportPath), "The child wrote no report.\n" + output.Result + error.Result);
+        return
+        [
+            .. File.ReadLines(reportPath).Select(static line => line.Split('\t'))
+                .Select(static fields => (new Request(fields[0], fields[1]), new Cost(fields[1], double.Parse(fields[2], CultureInfo.InvariantCulture), long.Parse(fields[3], CultureInfo.InvariantCulture)))),
+        ];
+    }
+
+    private static List<Cost> MeasureLibrary(Resolver resolver, string path, Func<Type, bool> isWanted)
+    {
+        List<Cost> costs = [];
+        Context shared = new(resolver);
+        try
+        {
+            Assembly assembly = shared.LoadFromAssemblyPath(path);
+            shared.LoadReferences(assembly);
+            foreach (Type type in assembly.GetTypes().Where(type => type.TypeInitializer is not null && isWanted(type)).OrderBy(static type => type.MetadataToken))
+            {
+                Cost best = MeasureClosed(type);
+                for (int i = 0; i < Retries && best.IsOverTheLimits; i++)
+                {
+                    best = best.Min(Measure(resolver, path, type.MetadataToken));
+                }
+
+                // A generic type is reported by its definition, whichever closed form was measured.
+                costs.Add(best with { Type = type.FullName! });
+            }
+        }
+        finally
+        {
+            shared.Unload();
+        }
+
+        return costs;
     }
 
     private static Cost Measure(Resolver resolver, string path, int token)
@@ -188,6 +297,43 @@ public sealed class TypeInitializerTests
     private sealed record Cost(string Type, double Milliseconds, long Bytes)
     {
         public bool IsOverTheLimits => Milliseconds > MaxMilliseconds || Bytes > MaxBytes;
+
+        public Cost Min(Cost other)
+        {
+            return this with { Milliseconds = Math.Min(Milliseconds, other.Milliseconds), Bytes = Math.Min(Bytes, other.Bytes) };
+        }
+    }
+
+    // A library, or one type of it.
+    private sealed record Request(string Library, string? Type)
+    {
+        public static Request Parse(string line)
+        {
+            string[] fields = line.Split('\t');
+            return new Request(fields[0], fields[1].Length == 0 ? null : fields[1]);
+        }
+
+        public override string ToString()
+        {
+            return Library + "\t" + Type;
+        }
+    }
+
+    // Two milliseconds of work that no compilation and no allocation explains.
+    private static class SlowTable
+    {
+        internal static readonly long Value = Work();
+
+        private static long Work()
+        {
+            long start = Stopwatch.GetTimestamp();
+            while (Stopwatch.GetElapsedTime(start) < TimeSpan.FromMilliseconds(2))
+            {
+                Thread.SpinWait(20);
+            }
+
+            return start;
+        }
     }
 
     private static class LargeTable

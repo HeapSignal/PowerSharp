@@ -9,7 +9,7 @@ declared: Scheme accent1 +1 transforms
 accent1 darker 25%: 2F5597
 accent1 lighter 40%: 8FAADC
 CornflowerBlue preset: 6495ED
-HSL 210 60% 50%: 3380CC
+HSL 210 60% 50%: 337FCC
 accent2 missing: 000000 codes: PS0404
 
 == Contrast ==

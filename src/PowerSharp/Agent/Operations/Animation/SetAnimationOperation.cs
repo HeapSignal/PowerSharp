@@ -23,7 +23,7 @@ public sealed record SetAnimationOperation() : DeckOperation("setAnimation")
     /// <summary>Gets the direction, which is another word for <see cref="Subtype"/>.</summary>
     public string? Direction { get; init; }
 
-    /// <summary>Gets the trigger; <see langword="null"/> is <c>onClick</c>.</summary>
+    /// <summary>Gets the trigger; <see langword="null"/> is <c>onClick</c>. With <c>afterPrevious</c> every step of a build comes by itself; with the others the steps after the first wait for a click.</summary>
     public JsonElement? Trigger { get; init; }
 
     /// <summary>Gets the place in the sequence: an index or <c>end</c>.</summary>
@@ -61,6 +61,9 @@ public sealed record SetAnimationOperation() : DeckOperation("setAnimation")
 
     /// <summary>Gets how a chart builds up.</summary>
     public string? ChartBuild { get; init; }
+
+    /// <summary>Gets when the axes, the gridlines and the legend of a chart that builds up come: <c>ownStep</c> before the first part, <c>withFirst</c> together with it, or <c>none</c>, there from the start.</summary>
+    public string? ChartBackground { get; init; }
 
     /// <summary>Gets how a SmartArt graphic builds up.</summary>
     public string? SmartArtBuild { get; init; }

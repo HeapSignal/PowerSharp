@@ -47,6 +47,9 @@ internal static class TextWarpEngine
             Box = input.Box with
             {
                 VerticalType = LayoutVerticalType.Horizontal,
+
+                // Text along a path is never wrapped: it goes on beyond the width of the box, and is shrunk when the path is too short.
+                Wrap = input.Box.Wrap && paths.Count % 2 == 0,
                 VerticalOverflow = LayoutVerticalOverflow.Overflow,
                 HorizontalOverflow = LayoutHorizontalOverflow.Overflow,
             },
@@ -66,7 +69,7 @@ internal static class TextWarpEngine
             guides[i] = WarpGuide.Create(paths[i]);
         }
 
-        List<Piece> bent = guides.Length % 2 == 0 ? Stretch(pieces, guides, plain, layout) : Bend(pieces, guides, plain, layout);
+        List<Piece> bent = guides.Length % 2 == 0 ? Stretch(pieces, guides, plain, layout) : Bend(pieces, guides, center, plain, layout);
         if (GetBounds(bent) is not { } box)
         {
             page.Texts.Add(new SceneText(element.Ref, body, layout, layout.FrameTransform * placement.RectangleTransform, layout.ContentBounds, TextBodyEmitter.GetLinks(body, layout)) { Projection = projection }.SeenIn(element));
@@ -81,7 +84,7 @@ internal static class TextWarpEngine
         var frame = new TextLineFrame(element, toPage, box) { Baseline = box.Bottom, KeepsEffectLengths = true, ThreeD = threeD };
 
         // The lines of the layout stand for the bent ones, as for the metrics.
-        var links = new TextLinkEmitter(page, text);
+        var links = TextLinkEmitter.Of(page, text);
         if (markers?.Units is not null)
         {
             EmitUnits(bent, frame, markers, links, toBox);
@@ -272,9 +275,10 @@ internal static class TextWarpEngine
     }
 
     /// <summary>Lets the lines follow single paths.</summary>
-    private static List<Piece> Bend(List<Piece> pieces, WarpGuide[] guides, TextLayoutInput input, TextLayout layout)
+    private static List<Piece> Bend(List<Piece> pieces, WarpGuide[] guides, Vector2 center, TextLayoutInput input, TextLayout layout)
     {
         string preset = input.Box.Warp!.Preset;
+        Vector2? ellipse = preset is "textArchUp" or "textArchDown" or "textCircle" ? center : null;
         var bent = new List<Piece>(pieces.Count);
         var places = new LinePlace[layout.Lines.Count];
         float scale = 1;
@@ -297,7 +301,7 @@ internal static class TextWarpEngine
                 (float left, float right) = GetExtent(layout, line);
                 float height = level - GetLevel(layout.Lines[line]);
                 places[line] = new LinePlace(guides[i], level, height, left, right, GetAlignment(input.Paragraphs[layout.Lines[line].ParagraphIndex].Style));
-                double length = guides[i].Offset(height).Length;
+                double length = guides[i].Offset(height, ellipse).Length;
                 if (right - left > length && length > 0)
                 {
                     scale = Math.Min(scale, (float)(length / (right - left)));
@@ -308,7 +312,7 @@ internal static class TextWarpEngine
         foreach (Piece piece in pieces)
         {
             LinePlace place = places[piece.Line];
-            WarpGuide guide = place.Guide.Offset(place.Height * scale);
+            WarpGuide guide = place.Guide.Offset(place.Height * scale, ellipse);
             double width = (place.Right - place.Left) * scale;
             double start = place.Alignment switch
             {

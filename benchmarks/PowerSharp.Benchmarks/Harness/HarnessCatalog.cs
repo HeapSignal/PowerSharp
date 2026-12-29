@@ -3,6 +3,7 @@
 using PowerSharp.Bench;
 using PowerSharp.Benchmarks.Agent;
 using PowerSharp.Benchmarks.Agents;
+using PowerSharp.Benchmarks.Conversion;
 using PowerSharp.Benchmarks.Diagnostics;
 using PowerSharp.Benchmarks.Enhancements;
 using PowerSharp.Benchmarks.Export;
@@ -14,12 +15,14 @@ using PowerSharp.Benchmarks.Load;
 using PowerSharp.Benchmarks.Mcp;
 using PowerSharp.Benchmarks.Memory;
 using PowerSharp.Benchmarks.Native;
+using PowerSharp.Benchmarks.Odf;
 using PowerSharp.Benchmarks.Packaging;
+using PowerSharp.Benchmarks.Ppt;
 using PowerSharp.Benchmarks.Progress;
 using PowerSharp.Benchmarks.Rendering;
 using PowerSharp.Benchmarks.Resources;
 using PowerSharp.Benchmarks.Save;
-using PowerSharp.Benchmarks.Scaling;
+using PowerSharp.Benchmarks.Scene;
 using PowerSharp.Benchmarks.Telemetry;
 using PowerSharp.Benchmarks.Text;
 using PowerSharp.Benchmarks.Values;
@@ -40,6 +43,7 @@ public static class HarnessCatalog
             .. PptxPartBenchmarks.Create(),
             .. EarlierEpicBenchmarks.Create(),
             .. TextBudgetBenchmarks.Create(),
+            .. ThemeBudgetBenchmarks.Create(),
             .. TextBenchmarks.Create(),
             .. PptxLoadBenchmarks.Create(),
             .. EncryptedLoadBenchmarks.Create(),
@@ -47,6 +51,7 @@ public static class HarnessCatalog
             .. LegacyFormatBenchmarks.Create(),
             .. RenderBenchmarks.Create(),
             .. RichContentRenderBenchmarks.Create(),
+            .. RasterBenchmarks.Create(),
             .. NativeCopyBenchmarks.Create(),
             .. ExportBenchmarks.Create(),
             .. WebExportBenchmarks.Create(),
@@ -80,6 +85,9 @@ public static class HarnessCatalog
             .. ImagingBenchmarks.Create(),
             .. MarkdownImportBenchmarks.Create(),
             .. HtmlImportBenchmarks.Create(),
+            .. PdfImportBenchmarks.Create(),
+            .. PdfMemoryBenchmarks.Create(),
+            .. WorkbookBenchmarks.Create(),
             .. XliffScanBenchmarks.Create(),
             .. StateUpdateBenchmarks.Create(),
             .. RunStartBenchmarks.Create(),
@@ -88,8 +96,22 @@ public static class HarnessCatalog
             .. SmartArtBenchmarks.Create(),
             .. TableBenchmarks.Create(),
             .. ChartModelBenchmarks.Create(),
+            .. BudgetResultBenchmarks.Create(),
+            .. PptBenchmarks.Create(),
+            .. OdfBenchmarks.Create(),
+            .. SceneBuildBenchmarks.Create(),
+            .. ThumbnailBenchmarks.Create(),
+            .. PageLayoutBenchmarks.Create(),
+            .. ConversionBenchmarks.Create(),
+            .. MergeBenchmarks.Create(),
+            .. ImageCompressionBenchmarks.Create(),
             .. ModelMemoryBenchmarks.Create(),
-            .. BatchScalingBenchmarks.Create(),
+            .. SceneMemoryBenchmarks.Create(),
+            .. StreamingBenchmarks.Create(),
+            .. SteadyStateBenchmarks.Create(),
+            .. Scaling.BatchScalingBenchmarks.Create(),
+            .. Conversion.BatchScalingBenchmarks.Create(),
+            .. ParallelBuildBenchmarks.Create(),
         ];
     }
 }

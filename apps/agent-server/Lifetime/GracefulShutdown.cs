@@ -3,6 +3,7 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using PowerSharp.AgentServer.Composition;
+using PowerSharp.AgentServer.Hosting;
 using PowerSharp.AgentServer.Http;
 using PowerSharp.AgentServer.Logging;
 
@@ -12,7 +13,7 @@ namespace PowerSharp.AgentServer.Lifetime;
 /// Stops the server in order (FR-AGT-364): no more runs, time for those that go on, then the host, which cancels the rest, ends the event streams and saves the workspaces,
 /// and last the stores, which give the data root free. It works before the web server stops, because that waits for its connections, and event streams never end by themselves.
 /// </summary>
-internal sealed class GracefulShutdown(HostComposition composition, RunLimiter limiter, ServerOptions options, TimeProvider clock, ILogger<GracefulShutdown> logger) : IHostedLifecycleService
+internal sealed class GracefulShutdown(HostComposition composition, MemoryLimit memory, RunLimiter limiter, ServerOptions options, TimeProvider clock, ILogger<GracefulShutdown> logger) : IHostedLifecycleService
 {
     public Task StartingAsync(CancellationToken cancellationToken)
     {
@@ -45,6 +46,7 @@ internal sealed class GracefulShutdown(HostComposition composition, RunLimiter l
 
         try
         {
+            await memory.DisposeAsync();
             await composition.DisposeAsync();
             ServerLog.Stopped(logger);
         }

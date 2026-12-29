@@ -51,7 +51,7 @@ internal sealed partial class FlatOdfReader
     private const string XlinkNamespace = "http://www.w3.org/1999/xlink";
     private const string LegacyNamespacePrefix = "http://openoffice.org/2000/";
 
-    private static readonly SafeXmlReaderOptions s_xmlOptions = new(XmlDtdPolicy.Ignore) { ReportNonUtfEncoding = false };
+    private static readonly SafeXmlReaderOptions s_xmlOptions = new(XmlDtdPolicy.Ignore) { ReportNonUtfEncoding = false, Base64Element = "binary-data" };
 
     private static readonly string[] s_partNames = ["styles.xml", "content.xml", "meta.xml", "settings.xml"];
     private static readonly string[] s_rootNames = ["document-styles", "document-content", "document-meta", "document-settings"];

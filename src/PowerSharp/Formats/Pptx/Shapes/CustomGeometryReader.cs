@@ -369,7 +369,7 @@ internal static class CustomGeometryReader
             _context = context;
             _reader = reader;
             _recorder = recorder;
-            _values = new PptxValueReader(context, reader);
+            _values = reader.GetValues(context);
             _guideLimit = context.Scope.Limits.MaxGeometryGuides;
             _commandLimit = context.Scope.Limits.MaxGeometryPathCommands;
             _pathLimit = context.Scope.Limits.MaxGeometryPaths;

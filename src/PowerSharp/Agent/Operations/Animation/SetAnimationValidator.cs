@@ -80,6 +80,12 @@ internal static class SetAnimationOperations
         int? position = operation.Position is { ValueKind: JsonValueKind.Number } at ? at.GetInt32() : null;
         int before = sequence.Effects.Count;
         var added = new List<AnimationEffect>(Add(sequence, operation, target, key, trigger.Trigger, options));
+        if (trigger.Trigger == EffectTrigger.AfterPrevious)
+        {
+            // A build whose first step comes by itself does not stop at the second one to wait for a click.
+            AnimationEffect.SetTriggers([.. added.Skip(1).Where(static one => one.Trigger == EffectTrigger.OnClick).Select(static one => (one, EffectTrigger.AfterPrevious))]);
+        }
+
         if (position is { } place && place < before)
         {
             for (int i = 0; i < added.Count; i++)
@@ -186,7 +192,13 @@ internal static class SetAnimationOperations
 
             if (operation.ChartBuild is { } chartBuild && chartBuild != "asOne")
             {
-                return sequence.AddEffects(chart, ChartBuildOf(chartBuild)!.Value, key, trigger, options);
+                IReadOnlyList<AnimationEffect> parts = sequence.AddEffects(chart, ChartBuildOf(chartBuild)!.Value, key, trigger, options, operation.ChartBackground != "none");
+                if (operation.ChartBackground == "withFirst" && parts.Count > 1)
+                {
+                    AnimationEffect.SetTriggers([(parts[1], EffectTrigger.WithPrevious)]);
+                }
+
+                return parts;
             }
         }
 
@@ -272,6 +284,18 @@ internal static class SetAnimationOperations
         if (operation.ChartBuild is { } chart && (target.Shape is not ChartShape || (chart != "asOne" && ChartBuildOf(chart) is null)))
         {
             Report(context, TargetCannotTake, "/chartBuild", "A chart build needs a chart as target.", ["asOne", "bySeries", "byCategory", "bySeriesElement", "byCategoryElement"], chart);
+        }
+
+        if (operation.ChartBackground is { } background)
+        {
+            if (background is not ("ownStep" or "withFirst" or "none"))
+            {
+                context.Report(PsaCodes.SchemaViolation, "/chartBackground", "chartBackground is ownStep, withFirst or none.", null, ["ownStep", "withFirst", "none"], background);
+            }
+            else if (operation.ChartBuild is null or "asOne")
+            {
+                context.Report(PsaCodes.SchemaViolation, "/chartBackground", "chartBackground needs a chartBuild in parts.", null, ["bySeries", "byCategory", "bySeriesElement", "byCategoryElement"], operation.ChartBuild);
+            }
         }
 
         if (operation.SmartArtBuild is { } diagram && (target.Shape is not DiagramShape || (diagram != "asOne" && DiagramBuildOf(diagram) is null)))

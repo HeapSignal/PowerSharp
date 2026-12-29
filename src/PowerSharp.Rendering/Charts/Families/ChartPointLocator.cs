@@ -160,10 +160,10 @@ internal sealed class AxisPointLocator(
         {
             System.Numerics.Vector2 position = axes.ToPoint(place.Across, axes.ValueAt(place.Value));
             double radius = getRadius?.Invoke(series, point) ?? (ChartFormatCache.Resolve(group.Series[series], point).Marker?.Size ?? DefaultMarkerSize) / 2;
-            return double.IsNaN(radius) ? null : new PointLabelAnchor(new ChartPlace(position.X, position.Y), radius, axes.IsBeyond(place.Value) || (xValues is not null && axes.IsXBeyond(place.X)));
+            return double.IsNaN(radius) ? null : new PointLabelAnchor(new ChartPlace(position.X, position.Y), radius, axes.IsBeyond(place.Value) || (xValues is not null && axes.IsXBeyond(place.X))).ToAnchor();
         });
-        locator.Shapes = (series, point) => locator.GetAnchor(series, point) is PointLabelAnchor anchor
-            ? ChartPointShape.Around(anchor.Point, getSize?.Invoke(series, point) ?? (ChartFormatCache.Resolve(group.Series[series], point).Marker?.Size ?? 0) / 2.0, anchor.IsBeyondAxis)
+        locator.Shapes = (series, point) => locator.GetAnchor(series, point) is { } anchor
+            ? ChartPointShape.Around(anchor.First, getSize?.Invoke(series, point) ?? (ChartFormatCache.Resolve(group.Series[series], point).Marker?.Size ?? 0) / 2.0, anchor.IsBeyondAxis)
             : null;
         return locator;
 

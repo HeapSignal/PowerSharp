@@ -102,6 +102,12 @@ internal sealed class ElementContext
     /// <summary>Gets or sets a value indicating whether the text is in a picture that is drawn already, so that its glyph runs only keep it searchable.</summary>
     internal bool IsTextInvisible { get; set; }
 
+    /// <summary>Gets a value indicating whether the exact map of a perspective camera brings what is drawn to the page, and not the parallel view that is closest to it.</summary>
+    internal bool IsSeenExactly { get; init; }
+
+    /// <summary>Gets or sets what texts without markers and tags share, see <see cref="TextFlow.Of"/>.</summary>
+    internal TextFlow? PlainText { get; set; }
+
     /// <summary>Gets the canonical ref of the shape.</summary>
     internal string Ref { get; }
 

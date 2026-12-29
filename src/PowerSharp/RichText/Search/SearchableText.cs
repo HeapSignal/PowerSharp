@@ -40,13 +40,21 @@ internal readonly struct SearchableText
         }
 
         int length = 0;
+        bool onlyRuns = true;
         foreach (InlineItem item in paragraph.Items)
         {
+            onlyRuns &= item is Run;
             length += item is Run run ? run.Text.Length : 1;
         }
 
+        var entries = new Entry[paragraph.Items.Count];
+        if (onlyRuns)
+        {
+            return new SearchableText(JoinRuns(paragraph.Items, entries, length), entries, null);
+        }
+
         var builder = new StringBuilder(length);
-        var entries = new List<Entry>(paragraph.Items.Count);
+        int count = 0;
         int agentStart = 0;
         foreach (InlineItem item in paragraph.Items)
         {
@@ -66,11 +74,31 @@ internal readonly struct SearchableText
                 item.AppendAgentText(builder);
             }
 
-            entries.Add(new Entry(item, start, builder.Length - start, agentStart, opaque));
+            entries[count++] = new Entry(item, start, builder.Length - start, agentStart, opaque);
             agentStart += item.AgentLength;
         }
 
-        return new SearchableText(builder.ToString(), [.. entries], null);
+        return new SearchableText(builder.ToString(), entries, null);
+    }
+
+    // The text of runs is known in full, so that it needs no builder.
+    private static string JoinRuns(IReadOnlyList<InlineItem> items, Entry[] entries, int length)
+    {
+        int start = 0;
+        for (int i = 0; i < entries.Length; i++)
+        {
+            int count = ((Run)items[i]).Text.Length;
+            entries[i] = new Entry(items[i], start, count, start, Opaque: false);
+            start += count;
+        }
+
+        return string.Create(length, entries, static (characters, runs) =>
+        {
+            foreach (Entry entry in runs)
+            {
+                ((Run)entry.Item).Text.CopyTo(characters[entry.Start..]);
+            }
+        });
     }
 
     /// <summary>

@@ -478,7 +478,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.08.04 — Package object writer
 
-- Status: todo
+- Status: in-progress (PowerPoint for macOS opened the decks and kept media and objects; a person has to play them, and Windows is missing)
 - Estimate: M
 - Depends on: T15.08.02, T15.07.04
 - Spec: FR-MED-094, FR-MED-115, SR-MED-027
@@ -1334,7 +1334,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.21.04 — PowerPoint interoperability checks
 
-- Status: todo
+- Status: in-progress (PowerPoint for macOS opened the decks and kept objects and zooms; a person has to activate them, and Windows is missing)
 - Estimate: M
 - Depends on: T15.21.02
 - Spec: TR-MED-004, TR-MED-005, TR-MED-006
@@ -1386,7 +1386,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.22.04 — Benchmarks
 
-- Status: todo
+- Status: review (written; the budget has to be shown on a quiet computer)
 - Estimate: S
 - Depends on: T15.06.01, T15.12.03, T15.04.01, T15.13.02, T15.08.01
 - Spec: TR-MED-016, NFR-MED-001, NFR-MED-002, NFR-MED-003, NFR-MED-004, NFR-MED-005, NFR-MED-006

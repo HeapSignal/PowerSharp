@@ -314,8 +314,8 @@ internal sealed class RadarFamilyRenderer : ChartFamilyRenderer
         internal Locator(PlottedRadar plotted, PlottedGroup group)
         {
             _radar = plotted;
-            Shapes = (series, point) => GetAnchor(series, point) is FixedLabelAnchor anchor
-                ? ChartPointShape.Around(anchor.Start, plotted.Options.IsFilled ? 0 : (ChartFormatCache.Resolve(group.Series[series], point).Marker?.Size ?? 0) / 2.0, anchor.IsBeyondAxis)
+            Shapes = (series, point) => GetAnchor(series, point) is { } anchor
+                ? ChartPointShape.Around(anchor.Second, plotted.Options.IsFilled ? 0 : (ChartFormatCache.Resolve(group.Series[series], point).Marker?.Size ?? 0) / 2.0, anchor.IsBeyondAxis)
                 : null;
         }
 
@@ -328,7 +328,7 @@ internal sealed class RadarFamilyRenderer : ChartFamilyRenderer
             }
 
             double fraction = fractions[point];
-            return new FixedLabelAnchor(_radar.Web.GetPlace(point, fraction + LabelDistance), _radar.Web.GetPlace(point, fraction), fraction is < 0 or > 1 + 1e-9);
+            return new FixedLabelAnchor(_radar.Web.GetPlace(point, fraction + LabelDistance), _radar.Web.GetPlace(point, fraction), fraction is < 0 or > 1 + 1e-9).ToAnchor();
         }
     }
 }

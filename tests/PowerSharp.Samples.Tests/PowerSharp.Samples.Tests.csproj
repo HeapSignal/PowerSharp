@@ -13,6 +13,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\samples\XpsExport\XpsExport.csproj" />
+    <ProjectReference Include="..\..\samples\WebExport\Html\Html.csproj" />
+    <ProjectReference Include="..\..\samples\WebExport\Html5\Html5.csproj" />
+    <ProjectReference Include="..\..\samples\WebExport\Templates\Templates.csproj" />
     <ProjectReference Include="..\..\samples\Themes\Rebrand\Rebrand.csproj" />
     <ProjectReference Include="..\..\samples\Math\EquationsFromLatex\EquationsFromLatex.csproj" />
     <ProjectReference Include="..\..\samples\Math\BuilderApi\BuilderApi.csproj" />
@@ -33,6 +36,7 @@
     <ProjectReference Include="..\..\samples\Text\FieldsAndFooters\FieldsAndFooters.csproj" />
     <ProjectReference Include="..\..\samples\Text\FormattingPreservingReplace\FormattingPreservingReplace.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.DeckDiff\PowerSharp.Samples.DeckDiff.csproj" />
+    <ProjectReference Include="..\..\samples\PowerSharp.Samples.Localization\PowerSharp.Samples.Localization.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.DistributedRenderCache\PowerSharp.Samples.DistributedRenderCache.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.MarkdownToDeck\PowerSharp.Samples.MarkdownToDeck.csproj" />
     <ProjectReference Include="..\..\samples\PowerSharp.Samples.Provenance\PowerSharp.Samples.Provenance.csproj" />
@@ -53,6 +57,8 @@
   <!-- The one reader of the code blocks of the guides (T35.16.03). -->
   <ItemGroup>
     <Compile Include="..\..\tools\DocChecks\SnippetExtractor.cs" Link="Shared\SnippetExtractor.cs" />
+    <!-- The rules of HTML of the conformance tests, for the pages of the web samples (T30.29.02). -->
+    <Compile Include="..\PowerSharp.Conformance\Web\HtmlConformance.cs;..\PowerSharp.Conformance\Web\HtmlNode.cs" Link="Shared\%(Filename).cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1164,7 +1164,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.25.02 — Templates, CSS and attributes from requests
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T30.25.01, T30.12.03
 - Spec: FR-WEB-341..343
@@ -1174,12 +1174,12 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.25.03 — Inline Markdown results and SWF refusal
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T30.25.01
 - Spec: FR-WEB-346, FR-WEB-399
 - Files: src/PowerSharp.Export.Web/Requests/InlineMarkdownResult.cs
-- Done when: Markdown with an inline output returns the text up to 1 MiB in the result; `swf` requests fail with `PSA2701` and the hint pointing to HTML5.
+- Done when: Markdown with an inline output returns the text up to 1 MiB in the result; `swf` requests fail with `PSA3701` and the hint pointing to HTML5.
 - Tests: tests/PowerSharp.Export.Web.Tests/Requests/InlineMarkdownResultTests.cs.
 
 ### S30.26 — AI surface: read-only requests and preflight
@@ -1352,7 +1352,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.29.02 — Samples
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: IR-WEB-001, FR-WEB-254

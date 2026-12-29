@@ -17,6 +17,7 @@ using PowerSharp.AgentServer.Api;
 using PowerSharp.AgentServer.Auth;
 using PowerSharp.AgentServer.Composition;
 using PowerSharp.AgentServer.Doors;
+using PowerSharp.AgentServer.Hosting;
 using PowerSharp.AgentServer.Http;
 using PowerSharp.AgentServer.Lifetime;
 using PowerSharp.AgentServer.Logging;
@@ -58,6 +59,7 @@ public static class AgentServerApplication
         _ = builder.Services.AddSingleton<RunLimiter>();
         _ = builder.Services.AddSingleton<ScopePolicy>();
         _ = builder.Services.AddSingleton(CreateComposition);
+        _ = builder.Services.AddSingleton(CreateMemoryLimit);
         _ = builder.Services.AddHostedService<GracefulShutdown>();
         _ = builder.Services.Configure<HostOptions>(host => host.ShutdownTimeout = options.ShutdownTimeout + TimeSpan.FromSeconds(30));
         if (options.Bearer is { } bearer)
@@ -97,6 +99,17 @@ public static class AgentServerApplication
         return HostComposition.Create(
             services.GetRequiredService<ServerOptions>(),
             services.GetService<IServerChatClientFactory>(),
+            services.GetRequiredService<TimeProvider>(),
+            services.GetRequiredService<ILoggerFactory>().CreateLogger(ServerLog.Category));
+    }
+
+    private static MemoryLimit CreateMemoryLimit(IServiceProvider services)
+    {
+        AgentHost host = services.GetRequiredService<HostComposition>().Host;
+        return new MemoryLimit(
+            services.GetRequiredService<ServerOptions>().Limits.MemoryBytes ?? MemoryLimit.Default,
+            MemoryLimit.Measure,
+            host.UnloadIdleWorkspaceAsync,
             services.GetRequiredService<TimeProvider>(),
             services.GetRequiredService<ILoggerFactory>().CreateLogger(ServerLog.Category));
     }

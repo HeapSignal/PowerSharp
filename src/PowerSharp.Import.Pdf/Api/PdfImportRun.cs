@@ -116,7 +116,9 @@ internal sealed class PdfImportRun(Presentation target, PdfReadOptions options, 
 
         string? hash = options.RecordProvenance ? Convert.ToHexStringLower(SHA256.HashData(pdf.Span)) : null;
         using FontProvider? own = options.Fonts == FontOptions.Default ? null : FontProvider.Create(options.Fonts);
-        using var converter = new PageConverter(target, document, options, own ?? PowerSharpTextDefaults.FontProvider, slideOfPage.GetValueOrDefault);
+        IFontProvider provider = own ?? PowerSharpTextDefaults.FontProvider;
+        using var converter = new PageConverter(target, document, options, provider, slideOfPage.GetValueOrDefault);
+        using var ahead = ParallelPageInterpreter.Start(pdf, options, provider, selected, scope.Cancellation);
         using ProgressScope progress = scope.Progress.BeginPhase(ProgressPhase.Importing, 1, slides.Count, ProgressUnit.Pages);
         for (int i = 0; i < slides.Count; i++)
         {
@@ -124,7 +126,7 @@ internal sealed class PdfImportRun(Presentation target, PdfReadOptions options, 
             Slide slide = slides[i];
             Shape[] before = [.. slide.Shapes.Shapes];
             Guard.Aggregator = new ImportDiagnosticAggregator(scope.Diagnostics, PdfReportBuilder.GetUnit(selected[i]));
-            ChosenMode mode = converter.Convert(pages[selected[i]], slide);
+            ChosenMode mode = converter.Convert(pages[selected[i]], slide, ahead?.Take(i));
 
             // Placeholders that got text were replaced.
             int existing = slide.Shapes.Shapes.TakeWhile(shape => before.Contains(shape)).Count();
@@ -137,6 +139,7 @@ internal sealed class PdfImportRun(Presentation target, PdfReadOptions options, 
             progress.Advance(1, Guard.Aggregator.Unit, target.Slides.IndexOf(slide));
         }
 
+        converter.EmbedFonts();
         if (options.OutlinesToSections)
         {
             Guard.Aggregator = whole;

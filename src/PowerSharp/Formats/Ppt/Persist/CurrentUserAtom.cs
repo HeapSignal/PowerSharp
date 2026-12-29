@@ -61,7 +61,8 @@ internal enum CurrentUserParseError
 /// <c>docFinalVersion</c>, <c>majorVersion</c>, <c>minorVersion</c> and a <c>relVersion</c> other than 8 or 9) is read as it is and
 /// reported once as PS2206, the way FR-PPT-014 treats an unexpected record version. The stated <c>recLen</c> is not used to bound the
 /// fields, because a producer that states it wrongly would lose a readable <c>offsetToCurrentEdit</c>; the fields are bounded by the
-/// stream, and a <c>recLen</c> that reaches beyond the stream is clamped and reported as PS2204 by the record reader. A Unicode name that
+/// stream, and a <c>recLen</c> that reaches beyond the stream is clamped and reported as PS2204 by the record reader, except for the
+/// atom without a user name of PowerPoint for macOS, which states four bytes more than it has and lacks nothing. A Unicode name that
 /// the stream holds only in part is dropped with PS2204 (the atom is shorter than its structure), and a stream that ends after
 /// <c>relVersion</c> has no Unicode name, which is not an error. The ANSI name is decoded as code page 1252 (SR-PPT-009).
 /// </para>
@@ -150,7 +151,7 @@ internal sealed record CurrentUserAtom(
         }
 
         // The header is read by the record reader so that an overlong recLen is clamped and reported like every other record (FR-PPT-013).
-        var records = new RecordReader(stream, reporter, PptStreamSet.CurrentUserName);
+        var records = new RecordReader(stream, IsEmptyNameOfPowerPoint(stream) ? new DiagnosticsReporter(DiagnosticsSinks.Null) : reporter, PptStreamSet.CurrentUserName);
         RecordReader.RecordWalk walk = records.Root();
         if (!walk.MoveNext() || walk.Current.Header.Type != (ushort)RecordType.CurrentUserAtom)
         {
@@ -223,6 +224,21 @@ internal sealed record CurrentUserAtom(
         atom = new CurrentUserAtom(token, offsetToCurrentEdit, ansiName, unicodeName, docFinalVersion, majorVersion, minorVersion, relVersion);
         error = CurrentUserParseError.None;
         return true;
+    }
+
+    // PowerPoint for macOS states a recLen of 0x1C for an atom without a user name, whose stream has only the 0x18 bytes of all its fields.
+    private static bool IsEmptyNameOfPowerPoint(ReadOnlySequence<byte> stream)
+    {
+        const int Complete = AnsiUserNameOffset + sizeof(uint);
+        if (stream.Length != Complete)
+        {
+            return false;
+        }
+
+        Span<byte> data = stackalloc byte[Complete];
+        stream.CopyTo(data);
+        return BinaryPrimitives.ReadUInt32LittleEndian(data[sizeof(uint)..]) == Complete - sizeof(uint)
+            && BinaryPrimitives.ReadUInt16LittleEndian(data[UserNameLengthOffset..]) == 0;
     }
 
     private static void ReportUnexpectedValues(

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using PowerSharp.Formats.Pptx.Charts.ChartEx;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
@@ -94,7 +95,7 @@ public readonly record struct ColorScalePosition(ColorScalePositionKind Kind, do
 /// <param name="MaxPosition">The place of the highest stop.</param>
 public sealed record ValueColorScale(ColorSpec Min, ColorSpec? Mid, ColorSpec Max, ColorScalePosition MinPosition, ColorScalePosition? MidPosition, ColorScalePosition MaxPosition);
 
-/// <summary>The outlines of the regions that the application that saved the chart had received from its map service (<c>cx:geoCache</c>). They are kept as they are and never fetched or refreshed.</summary>
+/// <summary>The outlines of the regions that the application that saved the chart had received from its map service (<c>cx:geoCache</c>). They are kept as they are and never fetched or refreshed; <see cref="RegionMapSettings.SetGeometry"/> replaces them.</summary>
 /// <param name="Provider">The identifier of the map service.</param>
 /// <param name="Content">The content of the element as the file has it, in UTF-8: the text of <c>cx:binary</c>, or the markup of any other form.</param>
 /// <param name="IsBinary">Whether the content is that of <c>cx:binary</c>.</param>
@@ -108,6 +109,7 @@ public sealed class RegionMapSettings : ExtendedSeriesSettings
     private RegionMapArea _area;
     private string? _cultureLanguage;
     private string? _cultureRegion;
+    private string? _attribution;
     private ValueColorParts _valueColors;
 
     internal RegionMapSettings()
@@ -133,15 +135,21 @@ public sealed class RegionMapSettings : ExtendedSeriesSettings
         set => SetEnum(ref _regionLabels, value);
     }
 
-    /// <summary>Gets or sets the part of the world that is shown.</summary>
+    /// <summary>Gets or sets the part of the world that is shown. Postal codes, counties, states and countries need their own outlines; give them with <see cref="SetGeometry"/> when the map has others.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value is not a member of <see cref="RegionMapArea"/>.</exception>
+    /// <exception cref="Primitives.Diagnostics.FeatureNotSupportedException">The map has outlines (<see cref="Cache"/>), but not those that the value needs.</exception>
     public RegionMapArea Area
     {
         get => _area;
-        set => SetEnum(ref _area, value);
+        set
+        {
+            ModelProperty.ThrowIfUndefined(value, nameof(value));
+            MapChartGeodataGuard.RequireLevel(this, value);
+            _ = ModelProperty.Set(this, ref _area, value);
+        }
     }
 
-    /// <summary>Gets or sets the language of the names of the regions in the data, for example <c>en-US</c>, or <see langword="null"/>.</summary>
+    /// <summary>Gets or sets the language of the names of the regions in the data, for example <c>en-US</c>, or <see langword="null"/>, which is written as <c>en-US</c>.</summary>
     public string? CultureLanguage
     {
         get => _cultureLanguage;
@@ -156,7 +164,7 @@ public sealed class RegionMapSettings : ExtendedSeriesSettings
     }
 
     /// <summary>Gets the note on the source of the map data, which has to stay with the map, or <see langword="null"/>.</summary>
-    public string? Attribution { get; private set; }
+    public string? Attribution => _attribution;
 
     /// <summary>Gets the outlines of the regions that the file has, or <see langword="null"/>.</summary>
     public GeoCacheBlob? Cache => GeographyCacheMapper.GetCache(this);
@@ -196,9 +204,35 @@ public sealed class RegionMapSettings : ExtendedSeriesSettings
         set => _valueColors = value;
     }
 
+    /// <summary>
+    /// Replaces the outlines of the map (<see cref="Cache"/>) by those of the caller, as one change. Regions that are added to the data later need an outline among them, by their name or by <see cref="RegionGeometry.Id"/>, so give the
+    /// outlines of all regions of the map first.
+    /// </summary>
+    /// <param name="provider">The name of the source of the outlines.</param>
+    /// <param name="area">The part of the world that the map shows then, which also says what kind of regions the outlines are of.</param>
+    /// <param name="regions">The outlines.</param>
+    /// <param name="attribution">The note on the source that has to stay with the map, or <see langword="null"/>.</param>
+    /// <exception cref="ArgumentException"><paramref name="provider"/> is empty, there is no region, a region is <see langword="null"/>, two have the same identifier, or a text has characters that XML cannot hold.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="area"/> is not a member of <see cref="RegionMapArea"/>.</exception>
+    public void SetGeometry(string provider, RegionMapArea area, IReadOnlyList<RegionGeometry> regions, string? attribution = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(provider);
+        ModelProperty.ThrowIfUndefined(area, nameof(area));
+        ArgumentNullException.ThrowIfNull(regions);
+        if (regions.Count == 0)
+        {
+            throw new ArgumentException("A map needs at least one region.", nameof(regions));
+        }
+
+        using var batch = ChangeBatch.Begin(this);
+        GeographyCacheMapper.SetOutlines(this, provider, MapChartGeodataGuard.GetEntityType(area), regions);
+        _ = ModelProperty.Set(this, ref _area, area);
+        _ = ModelProperty.Set(this, ref _attribution, attribution);
+    }
+
     internal void LoadAttribution(string? attribution)
     {
-        Attribution = attribution;
+        _attribution = attribution;
     }
 
     internal override ChartElement Copy(ChartCloner cloner)
@@ -211,7 +245,7 @@ public sealed class RegionMapSettings : ExtendedSeriesSettings
             _cultureLanguage = _cultureLanguage,
             _cultureRegion = _cultureRegion,
             _valueColors = _valueColors,
-            Attribution = Attribution,
+            _attribution = _attribution,
         };
     }
 

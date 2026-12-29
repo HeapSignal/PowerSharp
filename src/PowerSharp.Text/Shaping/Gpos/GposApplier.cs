@@ -135,9 +135,10 @@ internal sealed class GposApplier : ILookupRecursion
             applier.UseHorizontalOrigins(face);
         }
 
-        foreach (FeatureStage stage in plan.PositioningStages)
+        IReadOnlyList<FeatureStage> stages = plan.PositioningStages;
+        for (int i = 0; i < stages.Count; i++)
         {
-            applier.ApplyStage(stage);
+            applier.ApplyStage(stages[i]);
         }
 
         return applier;
@@ -172,8 +173,10 @@ internal sealed class GposApplier : ILookupRecursion
     public void ApplyStage(FeatureStage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        foreach (PlannedLookup lookup in stage.Lookups)
+        IReadOnlyList<PlannedLookup> lookups = stage.Lookups;
+        for (int i = 0; i < lookups.Count; i++)
         {
+            PlannedLookup lookup = lookups[i];
             if (_buffer.LimitExceeded)
             {
                 return;
@@ -197,12 +200,13 @@ internal sealed class GposApplier : ILookupRecursion
         _matcher.LookupMask = mask;
         _matcher.Filter = LookupFlagFilter.For(lookup, _gdef);
         _matcher.NestingLevel = 0;
+        GlyphDigest digest = lookup.GetDigest();
         buffer.Index = 0;
         while (buffer.Index < buffer.Count && !buffer.LimitExceeded)
         {
             int index = buffer.Index;
             ref GlyphInfo current = ref buffer.Current;
-            if ((current.Mask & mask) != 0 && !_matcher.Filter.Ignores(current) && ApplyOnce(lookup))
+            if ((current.Mask & mask) != 0 && digest.MayContain(current.GlyphId) && !_matcher.Filter.Ignores(current) && ApplyOnce(lookup))
             {
                 // Every subtable moves past what it consumed; a context whose nested lookups rewound still moves on.
                 if (buffer.Index <= index)
@@ -331,7 +335,7 @@ internal sealed class GposApplier : ILookupRecursion
             bool applied = subtable switch
             {
                 SinglePositioningSubtable single => ApplySingle(single, glyph),
-                PairPositioningSubtable pair => ApplyPair(pair, glyph),
+                PairPositioningSubtable pair => ApplyPair(pair, coverageIndex, glyph),
                 CursivePositioningSubtable cursive => ApplyCursive(cursive, glyph),
                 MarkAttachmentSubtable mark when mark.LookupType == (int)GposLookupType.MarkToBase => ApplyMarkToBase(mark, coverageIndex),
                 MarkAttachmentSubtable mark => ApplyMarkToMark(mark, coverageIndex),
@@ -361,11 +365,11 @@ internal sealed class GposApplier : ILookupRecursion
         return true;
     }
 
-    private bool ApplyPair(PairPositioningSubtable subtable, ushort glyph)
+    private bool ApplyPair(PairPositioningSubtable subtable, int coverageIndex, ushort glyph)
     {
         int first = _buffer.Index;
         int second = NextGlyph(first, out int examined);
-        if (second < 0 || !subtable.TryGetPair(glyph, _buffer.Info[second].GlyphId, out ValueRecord firstValue, out ValueRecord secondValue))
+        if (second < 0 || !subtable.TryGetPair(coverageIndex, glyph, _buffer.Info[second].GlyphId, out ValueRecord firstValue, out ValueRecord secondValue))
         {
             SafeToBreak.Mark(_buffer, first, examined + 1, false);
             return false;

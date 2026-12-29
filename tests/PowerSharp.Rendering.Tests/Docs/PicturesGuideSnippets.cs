@@ -8,11 +8,13 @@ using System.Text;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Pictures;
+using PowerSharp.Formatting;
 using PowerSharp.Imaging;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Resources;
+using PowerSharp.Rendering.Images;
 using PowerSharp.Rendering.Images.Compression;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
@@ -94,6 +96,10 @@ public sealed class PicturesGuideSnippets
         covering.ResetCrop();
         natural.ResetSize(ResetSizeMode.NaturalSizeFitToSlide);
 
+        // Corrections.
+        covering.SetPictureCorrections(new PictureCorrectionValues(Brightness: new Ratio(20_000), Contrast: new Ratio(-10_000)));
+        PictureCorrectionValues corrections = covering.Fill.Blip.GetPictureCorrections();
+
         // SVG with a fallback.
         var svg = SvgPicture.FromText("<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><circle cx='40' cy='40' r='30' fill='teal'/></svg>");
         SvgImagePair pair = presentation.Images.AddSvg(svg, new AddSvgOptions(Fallback: File.ReadAllBytes(photoPath)));
@@ -125,6 +131,7 @@ public sealed class PicturesGuideSnippets
         Assert.IsTrue(embedded.All(static one => one.IsEmbedded));
         Assert.IsNotNull(inPlaceholder);
         Assert.IsNotNull(vector);
+        Assert.AreEqual(new Ratio(20_000), corrections.Brightness);
         Assert.IsGreaterThanOrEqualTo(0, removed + report.Images.Count);
     }
 }

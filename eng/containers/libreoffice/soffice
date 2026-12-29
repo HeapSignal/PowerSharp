@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+#
+# Runs the LibreOffice of the container like an installed one, so that SOFFICE can name this file. LIBREOFFICE_IMAGE names the image. The temporary folder and the folders in LIBREOFFICE_MOUNTS
+# (separated by colons) are mounted at the same place, so that paths mean the same inside; there is no network. The two variables are those of eng/interop/libreoffice-odf.py.
+set -euo pipefail
+
+mounts=()
+IFS=: read -r -a folders <<< "${TMPDIR:-/tmp}:${LIBREOFFICE_MOUNTS:-}"
+for folder in "${folders[@]}"; do
+  if [ -n "$folder" ]; then mounts+=(-v "$folder:$folder"); fi
+done
+
+exec docker run --rm --init --network none --user "$(id -u):$(id -g)" --workdir "$PWD" -v "$PWD:$PWD" "${mounts[@]}" \
+  -e POWERSHARP_LIBREOFFICE_JOB -e MOZILLA_CERTIFICATE_FOLDER "${LIBREOFFICE_IMAGE:-powersharp-libreoffice:current}" "$@"

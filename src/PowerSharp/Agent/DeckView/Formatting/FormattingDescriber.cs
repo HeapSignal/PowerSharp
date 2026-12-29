@@ -5,6 +5,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Collections;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
@@ -29,18 +30,10 @@ internal static class FormattingDescriber
         return char.ToLowerInvariant(name[0]) + name[1..];
     }
 
-    private static string TokenOf<T>(IReadOnlyDictionary<string, T> tokens, T value)
+    private static string TokenOf<T>(NameTable<T> tokens, T value)
         where T : struct
     {
-        foreach (KeyValuePair<string, T> pair in tokens)
-        {
-            if (EqualityComparer<T>.Default.Equals(pair.Value, value))
-            {
-                return pair.Key;
-            }
-        }
-
-        return CamelCase(value.ToString()!);
+        return tokens.FindName(value) ?? CamelCase(value.ToString()!);
     }
 
     private static DeckViewValue Object(List<KeyValuePair<string, DeckViewValue>> members)

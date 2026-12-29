@@ -61,7 +61,7 @@ internal sealed class Bar3DFamilyRenderer : SpaceFamilyRenderer
             ScenePoint middle = cell.Middle;
             ChartPlace front = space.Projection.Project(bar.Body.IsHorizontal ? new ScenePoint(end, middle.Y, cell.Z1) : new ScenePoint(middle.X, end, cell.Z1));
             ChartPlace top = space.Projection.Project(bar.Body.IsHorizontal ? new ScenePoint(end, middle.Y, middle.Z) : new ScenePoint(middle.X, end, middle.Z));
-            return new SpaceBarLabelAnchor(bar.Body.IsHorizontal ? top : top with { X = front.X }, bar.Body.IsHorizontal, bar.IsBelow);
+            return new SpaceBarLabelAnchor(bar.Body.IsHorizontal ? top : top with { X = front.X }, bar.Body.IsHorizontal, bar.IsBelow).ToAnchor();
         });
         Dictionary<(int, int), int>? order = null;
         locator.Shapes = (series, point) =>
@@ -207,18 +207,16 @@ internal sealed class Bar3DFamilyRenderer : SpaceFamilyRenderer
 /// <param name="End">The middle of the end.</param>
 /// <param name="IsHorizontal">Whether the bar runs to the side.</param>
 /// <param name="IsBelow">Whether it runs towards the smaller values.</param>
-internal sealed record SpaceBarLabelAnchor(ChartPlace End, bool IsHorizontal, bool IsBelow) : DataLabelAnchor(false)
+internal readonly record struct SpaceBarLabelAnchor(ChartPlace End, bool IsHorizontal, bool IsBelow)
 {
-    /// <inheritdoc/>
-    internal override ChartPlace GetMiddle(DataLabelPosition? position, double width, double height, double gap)
+    internal ChartPlace GetMiddle(double width, double height, double gap)
     {
         double away = IsBelow ? -1 : 1;
         return IsHorizontal ? End with { X = End.X + (away * (gap + (width / 2))) } : End with { Y = End.Y - (away * height / 2) };
     }
 
-    /// <inheritdoc/>
-    internal override ChartPlace GetLeaderStart(ChartRect box)
+    internal DataLabelAnchor ToAnchor()
     {
-        return End;
+        return new DataLabelAnchor(DataLabelAnchorKind.SpaceBar) { First = End, IsHorizontal = IsHorizontal, IsBelow = IsBelow };
     }
 }

@@ -20,6 +20,7 @@ namespace PowerSharp.Agents.Tests.Determinism;
 /// every Tier 1 RID, so the same file is compared on each of them (TR-AGT-018). The weekly job, whose legs also have other time zones, compares the hashes with each other
 /// (T36.16.03): when <c>POWERSHARP_DETERMINISM_HASHES</c> names a file, they are added to it. The golden file has the parts of the deck unpacked, because what the Deflate encoder gives
 /// can differ between runtimes (D-034), and the run lays out no text, because the fonts of a machine are its own.
+/// Lint does look at them for the text of slides, so that text has only characters that every machine has; the emoji, which a machine without an emoji font reports, is in a comment.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -116,9 +117,9 @@ public sealed class RunDeterminismTests
                     .Turn(turn => turn.RespondWithContents(
                         new TextContent("I look first."), RunTest.Call("a", "describe_presentation"), RunTest.Call("b", "lint_presentation"), RunTest.Call("c", "find_text", """{"query":"o"}"""), usage))
                     .Turn(turn => turn.RespondWithFunctionCalls(
-                        RunTest.Apply("d", RunTest.SetTitle("slide:256", "Größe 😀"), """{"op":"addSlide","layout":{"type":"titleOnly"},"placeholders":{"title":"Three"}}"""),
+                        RunTest.Apply("d", RunTest.SetTitle("slide:256", "Größe"), """{"op":"addSlide","layout":{"type":"titleOnly"},"placeholders":{"title":"Three"}}"""),
                         RunTest.Call("e", "undo"),
-                        RunTest.Apply("h", """{"op":"addComment","slide":"slide:256","text":"Check this.","author":{"name":"Reviewer"}}"""),
+                        RunTest.Apply("h", """{"op":"addComment","slide":"slide:256","text":"Check this 😀.","author":{"name":"Reviewer"}}"""),
                         RunTest.Apply("f", RunTest.SetTitle("slide:257", "Second")),
                         RunTest.Call("g", "no_such_tool")))
                     .Turn(turn => turn.StreamText("Do", "ne.")),

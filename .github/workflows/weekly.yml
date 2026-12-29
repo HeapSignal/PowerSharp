@@ -51,7 +51,7 @@ jobs:
   browser-wasm:
     name: browser-wasm (headless, no threads)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       PIN: tests/PowerSharp.Smoke.Browser/chrome-for-testing.json
       APP: tests/PowerSharp.Smoke.Browser/bin/Release/net10.0/publish/wwwroot
@@ -107,6 +107,41 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           bash eng/ci/annotate.sh node tests/PowerSharp.Smoke.Browser/run-headless.mjs --app "$APP" --require --fixture --log artifacts/browser-smoke/fixture-console.log 2>&1 | tee artifacts/browser-smoke/fixture.log
+      # T40.33.05, TR-ENH-019: the sample opens a deck, shows its slides and saves a PDF in the page.
+      - name: Drive the browser sample that saves a PDF
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p artifacts/browser-smoke/deck
+          dotnet publish samples/PowerSharp.Samples.BrowserWasm -c Release
+          dotnet run --project samples/PowerSharp.Samples.MarkdownToDeck -c Release -- artifacts/browser-smoke/deck
+          bash eng/ci/annotate.sh node samples/PowerSharp.Samples.BrowserWasm/e2e/run-headless.mjs --deck artifacts/browser-smoke/deck/plan.pptx --picture artifacts/browser-smoke/sample.png
+      # T25.11.03, TR-RAS-013: every conformance scene and the typical slide have the committed hashes, with the vectors of WebAssembly and with the scalar kernels.
+      - name: Compare the surfaces of the browser with the committed hashes
+        if: ${{ !cancelled() }}
+        run: |
+          dotnet publish tests/PowerSharp.Rendering.Wasm.Tests -c Release
+          bash eng/ci/annotate.sh dotnet run tools/WasmHeadlessRunner/WasmHeadlessRunner.cs -- hash
+          bash eng/ci/annotate.sh dotnet run tools/WasmHeadlessRunner/WasmHeadlessRunner.cs -- hash --scalar
+      # T25.20.03, FR-RAS-352: the pixels of the canvas are those of the library outside of a browser.
+      - name: Compare the canvas of the browser sample with the library
+        if: ${{ !cancelled() }}
+        run: |
+          dotnet publish samples/PowerSharp.Samples.BrowserRendering -c Release
+          bash eng/ci/annotate.sh dotnet run tools/WasmHeadlessRunner/WasmHeadlessRunner.cs -- sample --picture artifacts/browser-smoke/canvas.png
+      # T25.11.04, NFR-RAS-010: a trend, not a gate. The store is uploaded with the logs below.
+      - name: Time the typical slide in the browser
+        if: ${{ !cancelled() }}
+        env:
+          POWERSHARP_BENCH_MACHINE: R4
+        run: |
+          dotnet run tools/WasmHeadlessRunner/WasmHeadlessRunner.cs -- time --store artifacts/browser-smoke/trend --branch "$GITHUB_REF_NAME" --summary "$GITHUB_STEP_SUMMARY"
+      # T25.11.03: the same without the vectors of WebAssembly. That runtime has to be linked again, so this is the only step that needs a workload.
+      - name: Compare the surfaces of a runtime without vectors
+        if: ${{ !cancelled() }}
+        run: |
+          dotnet workload install wasm-tools-net10 --skip-manifest-update
+          dotnet publish tests/PowerSharp.Rendering.Wasm.Tests -c Release -p:WasmEnableSIMD=false -o artifacts/wasm-nosimd
+          bash eng/ci/annotate.sh dotnet run tools/WasmHeadlessRunner/WasmHeadlessRunner.cs -- hash --app artifacts/wasm-nosimd/wwwroot
       - name: Report the SMOKE lines
         if: always()
         run: |
@@ -126,6 +161,38 @@ jobs:
           path: artifacts/browser-smoke/
           if-no-files-found: warn
           retention-days: 30
+
+  # T40.33.03, FR-ENH-321: the program of the serverless container is ready in under 300 ms.
+  serverless:
+    name: serverless cold start
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      POWERSHARP_BENCH_MACHINE: R2
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        # global.json pins the SDK (11, D-112); every project still targets net10.0, so the 10 runtime and its browser-wasm pack are used.
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-weekly-serverless-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-weekly-serverless-
+      - name: Publish the handler with NativeAOT
+        run: bash eng/ci/annotate.sh dotnet publish samples/PowerSharp.Samples.Serverless -c Release -r linux-x64 -p:PowerSharpSampleAot=true -o artifacts/serverless
+      - name: Measure the cold start
+        run: |
+          bash eng/ci/annotate.sh dotnet run benchmarks/PowerSharp.Startup/ServerlessColdStart/Program.cs -- artifacts/serverless/PowerSharp.Samples.Serverless \
+            --store artifacts/trend --branch "$GITHUB_REF_NAME" --summary "$GITHUB_STEP_SUMMARY"
 
   # T25.13.03, T25.14.08, T12.23.05: the committed hashes and golden files of pictures, codecs and text on a processor that has less. The legs of ci.yml have whatever vectors their runner
   # offers, so the other kernels run there only where a test can choose them (`ForcedSimdWidth`); here the runtime is told not to use the instruction sets, for all code. The names are those of
@@ -565,7 +632,7 @@ jobs:
   # (ScheduledFailureWorkflowTests).
   report-failures:
     name: report failures
-    needs: [browser-wasm, instruction-sets, determinism, determinism-compare, emulated, android, apple, wasi]
+    needs: [browser-wasm, serverless, instruction-sets, determinism, determinism-compare, emulated, android, apple, wasi]
     if: ${{ !cancelled() && github.event_name == 'schedule' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

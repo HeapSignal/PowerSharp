@@ -65,6 +65,7 @@ PowerSharp.Primitives.Blobs.BlobStoreOptions.Validate() -> void
 PowerSharp.Primitives.Blobs.IBlobSource
 PowerSharp.Primitives.Blobs.IBlobSource.Length.get -> long
 PowerSharp.Primitives.Blobs.IBlobSource.OpenRead() -> System.IO.Stream!
+PowerSharp.Primitives.Blobs.IBlobSource.TryGetId(out PowerSharp.Primitives.Blobs.BlobId id) -> bool
 PowerSharp.Primitives.Blobs.IBlobSource.TryGetMemory(out System.ReadOnlyMemory<byte> memory) -> bool
 PowerSharp.Primitives.Colors.ColorF
 PowerSharp.Primitives.Colors.ColorF.A.get -> float

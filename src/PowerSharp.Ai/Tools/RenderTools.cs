@@ -12,6 +12,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Export;
+using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Vision;
 
 namespace PowerSharp.Ai;
@@ -21,7 +22,18 @@ internal sealed class RenderSlideTool(ToolsetOptions options) : Tool<RenderSlide
 {
     internal const string ImageProperties = """
         "version": { "type": "integer", "description": "The version of the deck that the image shows." },
-        "mediaType": { "type": "string", "description": "The media type of the image." }
+        "mediaType": { "type": "string", "description": "The media type of the image." },
+        "backend": { "type": "string", "enum": ["managed", "native"], "description": "What drew the image. Both give the same picture." },
+        "backendFallback": { "type": "string", "description": "The code that says why the slower one drew it." },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": { "code": { "type": "string" }, "severity": { "type": "string" }, "message": { "type": "string" } },
+            "required": ["code", "severity", "message"]
+          },
+          "description": "Why the native backend was not used."
+        }
         """;
 
     internal const string SizeProperty = """
@@ -64,8 +76,33 @@ internal sealed class RenderSlideTool(ToolsetOptions options) : Tool<RenderSlide
         ToolSchemas.Published(
             "mark-map",
             "\"slide\": { \"type\": \"string\", \"description\": \"Ref of the slide.\" }," + ImageProperties + ",\"scale\": { \"type\": \"number\", \"description\": \"Pixels of the image for each point of the slide.\" }",
-            ["slide", "version", "mediaType", "scale"]),
+            ["slide", "version", "mediaType", "backend", "scale"]),
         ToolAnnotations.Reads));
+
+    /// <summary>Writes what drew an image, and what the native backend reported (FR-NAT-260, FR-NAT-261).</summary>
+    internal static void WriteBackend(Utf8JsonWriter writer, VisionImage image)
+    {
+        writer.WriteString("backend", image.Backend == RasterBackendKind.Native ? "native" : "managed");
+        if (image.BackendFallback is { } code)
+        {
+            writer.WriteString("backendFallback", code.Value);
+        }
+
+        if (image.BackendDiagnostics.Count > 0)
+        {
+            writer.WriteStartArray("warnings");
+            foreach (Diagnostic diagnostic in image.BackendDiagnostics)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("code", diagnostic.Code.Value);
+                writer.WriteString("severity", JsonNamingPolicy.CamelCase.ConvertName(diagnostic.Severity.ToString()));
+                writer.WriteString("message", diagnostic.Message);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+        }
+    }
 
     /// <summary>The pixels that an image may have: those of the profile, more when the caller asks for a longer side, never more than the host allows.</summary>
     internal static long PixelsOf(int? maxLongEdge, ToolsetOptions options)
@@ -95,6 +132,7 @@ internal sealed class RenderSlideTool(ToolsetOptions options) : Tool<RenderSlide
                         MarkScope = arguments.MarkScope,
                         Crop = crop,
                         Render = new RenderOptions { Charts = arguments.Charts?.ToOptions() ?? ChartRenderOptions.Default },
+                        RasterBackend = Options.RasterBackend,
                     },
                     cancellationToken);
             }
@@ -114,6 +152,11 @@ internal sealed class RenderSlideTool(ToolsetOptions options) : Tool<RenderSlide
             root["version"] = image.DeckVersion;
             root["mediaType"] = image.MediaType;
             root["scale"] = image.Scale;
+            foreach ((string name, JsonNode? value) in ToolJson.Read(ToolJson.Write(writer => WriteBackend(writer, image))))
+            {
+                root[name] = value!.DeepClone();
+            }
+
             string result = new ResultBudget(Options.MaxResultTokens, Options.Tokens).Fit(ToolJson.Write(root), TrimmableList.Of("entries", "ref"));
             return new ToolOutcome(result) { Images = [new DataContent(image.Data, image.MediaType)], Deck = deck.Handle, Slide = reference };
         }
@@ -160,7 +203,7 @@ internal sealed class RenderContactSheetTool(ToolsetOptions options)
               }
             }
             """,
-            "\"version\",\"mediaType\",\"width\",\"height\",\"cells\""),
+            "\"version\",\"mediaType\",\"backend\",\"width\",\"height\",\"cells\""),
         ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(RenderContactSheetArguments arguments, JsonElement json, CancellationToken cancellationToken)
@@ -195,6 +238,7 @@ internal sealed class RenderContactSheetTool(ToolsetOptions options)
                         MaxPixels = RenderSlideTool.PixelsOf(arguments.MaxLongEdge, Options),
                         Format = arguments.Format,
                         Render = new RenderOptions { Progress = Progress },
+                        RasterBackend = Options.RasterBackend,
                     },
                     cancellationToken);
             }
@@ -212,6 +256,7 @@ internal sealed class RenderContactSheetTool(ToolsetOptions options)
             {
                 writer.WriteNumber("version", deck.Presentation.Version);
                 writer.WriteString("mediaType", sheet.Image.MediaType);
+                RenderSlideTool.WriteBackend(writer, sheet.Image);
                 writer.WriteNumber("width", sheet.Image.Width);
                 writer.WriteNumber("height", sheet.Image.Height);
                 writer.WriteStartArray("cells");

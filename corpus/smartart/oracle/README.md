@@ -1,6 +1,6 @@
 # Positions of the built-in SmartArt layouts
 
-Where PowerPoint 16.0 build 20625 puts the shapes of its layouts. The definitions in `src/PowerSharp/SmartArt/Library/Layouts` are written from these files, and the engine is checked against them (TR-SMA-005). `tools/SmartArtIdentity/LayoutOracle.cs` writes them; its first lines have the commands.
+Where PowerPoint puts the shapes of its layouts. The field `application` of each file names the version: 16.0 build 20625 for Windows, or 16.118.1 for macOS, which gave the same positions in the case that was measured with both. The definitions in `src/PowerSharp/SmartArt/Library/Layouts` are written from these files, and the engine is checked against them (TR-SMA-005). `tools/SmartArtIdentity/LayoutOracle.cs` writes them; its first lines have the commands.
 
 Each file has the cases of one layout:
 
@@ -18,3 +18,5 @@ Each shape has its style label, geometry, adjust values, box, rotation, text box
 The names that PowerPoint's definitions give their shapes are left out on purpose ([docs/smartart/authoring.md](../../../docs/smartart/authoring.md)).
 
 The fonts are those of the Office theme (Calibri), so font sizes and everything that depends on them hold for a computer that has them.
+
+`BasicVenn` has no reversed cases, and `TitledMatrix` none with children: PowerPoint's own layouts then show the texts of two nodes in most of the shapes, which PowerSharp does not imitate.

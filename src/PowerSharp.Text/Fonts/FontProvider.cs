@@ -213,8 +213,8 @@ public sealed class FontProvider : IFontProvider, IDisposable
 
     /// <summary>
     /// Finds a face that covers every character of a grapheme cluster: among the faces of the index that map all of them, the first
-    /// family in ordinal order of the family name, and in it the face whose flags differ least from the request (the last row of the
-    /// table in chapter 12 section 6.7). The characters that have no glyph of their own (the joiners, the variation selectors and the
+    /// family in ordinal order of the family name, and in it the face whose flags differ least from the request, then the one whose
+    /// weight is nearest to 400, or to 700 for bold text (the last row of the table in chapter 12 section 6.7). The characters that have no glyph of their own (the joiners, the variation selectors and the
     /// tag characters) need no mapping. Symbol fonts take part only for clusters in the private-use range U+F000 to U+F0FF, because
     /// their mapping puts ordinary letters on symbol glyphs. A face that has the characters in colors only comes last, unless the
     /// cluster is an emoji.
@@ -262,24 +262,25 @@ public sealed class FontProvider : IFontProvider, IDisposable
                 end++;
             }
 
-            for (int difference = 0; difference <= 2; difference++)
+            // A family can have many weights without a flag, such as the nine of Hiragino Sans; the thinnest of them is not the regular face.
+            bool bold = request.Bold;
+            bool italic = request.Italic;
+            foreach (FontIndexEntry entry in sorted[start..end]
+                .Where(entry => (symbol || !entry.IsSymbolFont) && entry.Coverage.ContainsAll(codePoints))
+                .OrderBy(entry => Difference(entry, bold, italic))
+                .ThenBy(entry => Math.Abs(entry.Weight - (bold ? 700 : 400))))
             {
-                for (int i = start; i < end; i++)
+                if (OpenFace(entry) is not { } face)
                 {
-                    FontIndexEntry entry = sorted[i];
-                    if (Difference(entry, request.Bold, request.Italic) == difference
-                        && (symbol || !entry.IsSymbolFont)
-                        && entry.Coverage.ContainsAll(codePoints)
-                        && OpenFace(entry) is { } face)
-                    {
-                        if (isEmoji || FontFallback.HasOutlines(face, codePoints))
-                        {
-                            return face;
-                        }
-
-                        colored ??= face;
-                    }
+                    continue;
                 }
+
+                if (isEmoji || FontFallback.HasOutlines(face, codePoints))
+                {
+                    return face;
+                }
+
+                colored ??= face;
             }
 
             start = end;

@@ -28,4 +28,7 @@ One row per PowerPoint build and deck: pass, or what failed.
 
 | Date | PowerPoint build | Deck | Result |
 |---|---|---|---|
-| | | | not run yet |
+| 2026-12-28 | PowerPoint for macOS 16.118.1 | video, audio, ole | Check 1 only, by a script: opened without a question, media and objects kept after saving. Playing and activating not checked |
+| 2026-12-29 | PowerPoint for macOS 16.118.1 | zooms | Check 1 only, by a script: opened without a question; targets, sections and the setting to return kept after saving. Navigating not checked |
+| 2026-12-28 | PowerPoint for macOS 16.118.1 | controls | Not opened: PowerPoint shows a notice for controls |
+| | Windows | all | not run yet |

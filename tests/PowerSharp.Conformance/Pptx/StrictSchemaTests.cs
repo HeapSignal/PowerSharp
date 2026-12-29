@@ -60,8 +60,10 @@ public sealed class StrictSchemaTests
             return;
         }
 
-        SchemaValidationResult result = new SchemaValidator(sets).Validate(new MemoryStream(written));
+        // The schema has a percent string for the percentages of charts, and PowerPoint refuses it.
+        SchemaValidationResult result = new SchemaValidator(sets).Validate(new MemoryStream(StrictChartPercentages.ToSchemaForm(written)));
 
+        Assert.IsEmpty(StrictChartPercentages.FindRefused(written), id);
         Assert.AreEqual(ConformanceClass.Strict, result.Conformance);
         TestContext.WriteLine($"{id}: {result.Findings.Count(finding => known.Contains(SchemaFindingKey.Of(finding)))} errors come from the input.");
         string[] errors = [.. result.Findings.Where(finding => !known.Contains(SchemaFindingKey.Of(finding))).Select(static finding => finding.ToString())];

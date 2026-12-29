@@ -130,7 +130,7 @@ internal static class ContentTypesReader
         }
 
         Func<Stream>? open = stream is { } item ? () => zip.OpenEntry(item) : null;
-        return Read(open, parts, (PartName part, Span<byte> buffer) => ReadHeader(zip, readable, part, buffer), allowRecovery, scope, checkSignatures);
+        return Read(open, parts, (PartName part, Span<byte> buffer) => ReadHeader(zip, readable, part, buffer), allowRecovery, scope, checkSignatures, stream?.UncompressedSize);
     }
 
     /// <summary>Reads the content types of a package whose stream and parts are given.</summary>
@@ -140,6 +140,8 @@ internal static class ContentTypesReader
     /// <param name="allowRecovery">Whether a missing or unreadable stream is recovered by inference (FR-PKG-136).</param>
     /// <param name="scope">The operation scope.</param>
     /// <param name="checkSignatures">Whether <paramref name="readHeader"/> is also called for parts with a declared media type, to check their signature (PS0681); with <see langword="false"/> it is called only for parts without a content type.</param>
+    /// <param name="length">The length that the stream should have, or <see langword="null"/>.</param>
+    /// <param name="isPartial">Whether <paramref name="parts"/> are only some of the parts of the package, so that nothing is said of an override of another one.</param>
     /// <returns>The map and what the stream was.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="parts"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
     /// <exception cref="CorruptDocumentException">The stream is missing or unreadable and <paramref name="allowRecovery"/> is <see langword="false"/> (PS0626).</exception>
@@ -149,7 +151,9 @@ internal static class ContentTypesReader
         PartHeaderReader? readHeader,
         bool allowRecovery,
         OperationScope scope,
-        bool checkSignatures = true)
+        bool checkSignatures = true,
+        long? length = null,
+        bool isPartial = false)
     {
         ArgumentNullException.ThrowIfNull(parts);
         ArgumentNullException.ThrowIfNull(scope);
@@ -160,7 +164,7 @@ internal static class ContentTypesReader
         if (openStream is not null)
         {
             var existing = new HashSet<PartName>(parts);
-            state = TryReadEntries(openStream, existing, defaults, overrides, scope, out XmlException? failure)
+            state = TryReadEntries(openStream, length, isPartial, existing, defaults, overrides, scope, out XmlException? failure)
                 ? ContentTypesStreamState.Read
                 : ContentTypesStreamState.Unreadable;
             if (state == ContentTypesStreamState.Unreadable)
@@ -182,6 +186,8 @@ internal static class ContentTypesReader
 
     private static bool TryReadEntries(
         Func<Stream> openStream,
+        long? length,
+        bool isPartial,
         HashSet<PartName> existing,
         Dictionary<string, string> defaults,
         Dictionary<PartName, string> overrides,
@@ -191,7 +197,7 @@ internal static class ContentTypesReader
         failure = null;
         try
         {
-            using XmlReader reader = SafeXml.CreateReader(openStream, s_xmlOptions, scope, StreamName);
+            using XmlReader reader = SafeXml.CreateReader(openStream, s_xmlOptions, scope, StreamName, length);
             if (reader.MoveToContent() != XmlNodeType.Element || reader.LocalName != "Types" || reader.NamespaceURI != Namespace)
             {
                 return false;
@@ -222,7 +228,7 @@ internal static class ContentTypesReader
                     }
                     else if (reader.LocalName == "Override")
                     {
-                        ReadOverride(reader, lineInfo, existing, overrides, scope);
+                        ReadOverride(reader, lineInfo, existing, isPartial, overrides, scope);
                     }
                 }
 
@@ -279,6 +285,7 @@ internal static class ContentTypesReader
         XmlReader reader,
         IXmlLineInfo? lineInfo,
         HashSet<PartName> existing,
+        bool isPartial,
         Dictionary<PartName, string> overrides,
         OperationScope scope)
     {
@@ -289,16 +296,19 @@ internal static class ContentTypesReader
             return;
         }
 
-        string key = Key("Override", partText, lineInfo);
         if (!PartName.TryParse(partText, out PartName part, out _) || !existing.Contains(part))
         {
-            scope.Diagnostics.Report(DiagnosticDescriptors.OverrideForMissingPart, Location(lineInfo, "/Types/Override"), deduplicationKey: key);
+            if (!isPartial)
+            {
+                scope.Diagnostics.Report(DiagnosticDescriptors.OverrideForMissingPart, Location(lineInfo, "/Types/Override"), deduplicationKey: Key("Override", partText, lineInfo));
+            }
+
             return;
         }
 
         if (!overrides.TryAdd(part, contentType))
         {
-            scope.Diagnostics.Report(DiagnosticDescriptors.DuplicateContentTypeEntry, Location(lineInfo, "/Types/Override"), deduplicationKey: key);
+            scope.Diagnostics.Report(DiagnosticDescriptors.DuplicateContentTypeEntry, Location(lineInfo, "/Types/Override"), deduplicationKey: Key("Override", partText, lineInfo));
         }
     }
 

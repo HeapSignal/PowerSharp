@@ -155,6 +155,29 @@ public sealed class TextWriterTests
         Assert.IsFalse(slide.Has(RecordType.TextRulerAtom));
     }
 
+    /// <summary>PowerPoint gives text outside of placeholders the style of the document environment and other readers the one of the master, so a text states what differs from either.</summary>
+    [TestMethod]
+    [DataRow(18, 13, 13)]
+    [DataRow(18, 13, 18)]
+    [DataRow(18, 13, 20)]
+    public void Write_MasterWithAnotherStyleThanTheDocument_StatesTheSize(int document, int master, int own)
+    {
+        using var presentation = Presentation.Create();
+        presentation.DefaultTextStyle.GetOrCreateLevel(0).DefaultRunProperties.Size = Length.FromPoints(document);
+        presentation.Masters[0].TextStyles.Other.GetOrCreateLevel(0).DefaultRunProperties.Size = Length.FromPoints(master);
+        TextBody body = GetBody(presentation, inPlaceholder: false);
+        body.ListStyle.GetOrCreateLevel(0).DefaultRunProperties.Size = Length.FromPoints(own);
+        _ = Add(body, "Sized");
+
+        var written = WrittenPpt.Write(presentation, new PptSaveOptions { WriteRoundTripRecords = false });
+
+        byte[] style = written.Slides[^1].All.First(static record => record.Type == RecordType.StyleTextPropAtom).Body;
+        byte[] expected = [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 2, 0, (byte)own, 0];
+        CollectionAssert.AreEqual(expected, style, Convert.ToHexString(style));
+        VectorShape read = written.Presentation.Slides[0].Shapes.Shapes.OfType<VectorShape>().Single(static shape => shape.Placeholder is null);
+        Assert.AreEqual(Length.FromPoints(own), read.TextBody!.Paragraphs[0].Runs.Single().GetEffective().Size);
+    }
+
     [TestMethod]
     public void Write_OneBoldRun_StatesOnlyTheBoldFlag()
     {

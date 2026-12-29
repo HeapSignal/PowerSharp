@@ -35,6 +35,7 @@ internal readonly record struct ConnectorPoint(double X, double Y, ConnectorSide
 /// <param name="HeadHeight">The extent of the head across the connector (<c>hArH</c>).</param>
 /// <param name="BendPoint">Which end the elbow of a bend is counted from.</param>
 /// <param name="BendDistance">How far the elbow is from that end.</param>
+/// <param name="Diameter">The circle that a curve follows, negative for counterclockwise, or 0 for one around the two ends.</param>
 internal sealed record ConnectorLook(
     DiagramConnectorRouting Routing,
     DiagramConnectorDimension Dimension,
@@ -46,7 +47,8 @@ internal sealed record ConnectorLook(
     double HeadWidth,
     double HeadHeight,
     DiagramBendPoint BendPoint,
-    double BendDistance);
+    double BendDistance,
+    double Diameter = 0);
 
 /// <summary>The box, the rotation and the geometry of a connector.</summary>
 /// <param name="CenterX">The center of the box.</param>
@@ -122,25 +124,41 @@ internal static class ConnectorRouting
 
         double height = Math.Max(stem, Math.Max(LeastThickness, look.HeadHeight));
         var arrow = PresetGeometry.Create(look.HasBeginArrow ? look.HasEndArrow ? PresetShape.LeftRightArrow : PresetShape.LeftArrow : PresetShape.RightArrow);
-        return new ConnectorRoute(x, y, length, height, degrees, OutputGeometry.Adjust(arrow, [stem / height, Math.Max(LeastThickness, look.HeadWidth) / height]));
+
+        // A head takes at most half of the arrow, and its adjustment counts in the shorter side.
+        double head = Math.Min(Math.Max(LeastThickness, look.HeadWidth), length / 2);
+        double shorter = Math.Min(length, height);
+        return new ConnectorRoute(x, y, length, height, degrees, OutputGeometry.Adjust(arrow, [stem / height, shorter > 0 ? head / shorter : 0.5]));
     }
 
-    // A half circle over the ends: clockwise for curve and counterclockwise for longCurve. The paddings are lengths on the circle.
+    // A half circle over the ends: clockwise for curve and counterclockwise for longCurve; with diam the shorter arc of a circle of that size, counterclockwise
+    // for a negative one. The paddings are lengths on the circle.
     private static ConnectorRoute Curve(ConnectorLook look, ConnectorPoint from, ConnectorPoint to, double beginPadding, double endPadding)
     {
-        double radius = Distance(from, to) / 2;
+        double distance = Distance(from, to);
+        double radius = distance / 2;
         double x = (from.X + to.X) / 2;
         double y = (from.Y + to.Y) / 2;
+        double arc = 180;
+        bool isClockwise = look.Routing == DiagramConnectorRouting.Curve;
+        if (look.Diameter != 0 && distance > 0)
+        {
+            radius = Math.Max(radius, Math.Abs(look.Diameter) / 2);
+            isClockwise = look.Diameter > 0;
+            double off = Math.Sqrt(Math.Max(0, (radius * radius) - (distance * distance / 4))) / distance * (isClockwise ? 1 : -1);
+            (x, y) = (x - ((to.Y - from.Y) * off), y + ((to.X - from.X) * off));
+            arc = double.RadiansToDegrees(2 * DeterministicMath.Asin(Math.Min(1, distance / 2 / radius)));
+        }
+
         if (look.Dimension == DiagramConnectorDimension.Custom || radius <= 0)
         {
             return new ConnectorRoute(x, y, radius * 2, radius * 2, 0, PresetGeometry.Create(PresetShape.Rectangle));
         }
 
-        bool isClockwise = look.Routing == DiagramConnectorRouting.Curve;
         double turn = isClockwise ? 1 : -1;
         double begin = DeterministicMath.Atan2(from.Y - y, from.X - x) * 180 / Math.PI;
         double cut = double.RadiansToDegrees(beginPadding / radius);
-        double sweep = Math.Max(0, 180 - cut - double.RadiansToDegrees(endPadding / radius)) * turn;
+        double sweep = Math.Max(0, arc - cut - double.RadiansToDegrees(endPadding / radius)) * turn;
         double start = Turn(begin + (cut * turn));
         double end = Turn(start + sweep);
         if (look.Dimension == DiagramConnectorDimension.OneDimensional)

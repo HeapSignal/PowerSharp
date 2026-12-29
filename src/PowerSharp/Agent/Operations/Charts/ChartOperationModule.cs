@@ -9,7 +9,7 @@ using System.Threading;
 
 namespace PowerSharp.AgentInterface.Operations.Charts;
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(AddChartOperation))]
 [JsonSerializable(typeof(ApplyChartSummaryOperation))]
 [JsonSerializable(typeof(SetChartDataOperation))]

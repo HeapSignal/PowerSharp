@@ -4,11 +4,14 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
+using System.Text;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
 using PowerSharp.Text.Embedding;
 using PowerSharp.Text.Fonts;
+using PowerSharp.Text.Unicode;
 
 namespace PowerSharp.Rendering.Fonts;
 
@@ -73,7 +76,9 @@ internal static class EmbeddedFontEncoder
         return faces;
     }
 
-    /// <summary>Gets the characters of a typeface that a subset has to have: those of the text, and always the space.</summary>
+    /// <summary>
+    /// Gets the characters of a typeface that a subset has to have: those of the text, those that shaping puts in their place, and always the space.
+    /// </summary>
     internal static ImmutableSortedSet<int> GetCharacters(IReadOnlyDictionary<string, SortedSet<int>> used, string typeface)
     {
         IReadOnlyCollection<int> characters = used.TryGetValue(typeface, out SortedSet<int>? found) ? found : [];
@@ -91,7 +96,41 @@ internal static class EmbeddedFontEncoder
             }
         }
 
+        AddShaped(characters, all);
         return all.ToImmutable();
+    }
+
+    // Shaping takes characters apart when the font has the parts, and puts marks together with their letter when it has the whole. A vowel sign that stands on both sides of a consonant is
+    // drawn on one side of it when the font has no glyphs for its halves.
+    private static void AddShaped(IReadOnlyCollection<int> characters, ImmutableSortedSet<int>.Builder all)
+    {
+        foreach (int character in characters)
+        {
+            if (Rune.IsValid(character))
+            {
+                all.UnionWith(Normalizer.Normalize(char.ConvertFromUtf32(character), UnicodeNormalizationForm.Nfd).EnumerateRunes().Select(static rune => rune.Value));
+            }
+
+            all.UnionWith(character switch
+            {
+                0x0E33 => [0x0E4D, 0x0E32],
+                0x0EB3 => [0x0ECD, 0x0EB2],
+                0x17BE or 0x17BF or 0x17C0 or 0x17C4 or 0x17C5 => [0x17C1],
+                _ => (IReadOnlyList<int>)[],
+            });
+        }
+
+        int[] present = [.. all];
+        foreach (int mark in present.Where(static character => UnicodeData.GetGeneralCategory(character) is UcdGeneralCategory.NonspacingMark or UcdGeneralCategory.SpacingMark))
+        {
+            foreach (int letter in present)
+            {
+                if (Normalizer.TryCompose(letter, mark, out int composite))
+                {
+                    _ = all.Add(composite);
+                }
+            }
+        }
     }
 
     /// <summary>Describes a face for <c>p:font</c>: its PANOSE classification, its pitch and family, and whether it is a symbol font.</summary>
@@ -117,8 +156,9 @@ internal static class EmbeddedFontEncoder
 
     private static byte[] Encode(FontFace face, ReadOnlyMemory<byte> program, IReadOnlySet<int>? characters, DiagnosticsReporter reporter)
     {
-        // CFF2 outlines and fonts of pictures cannot be subset, and fsType can forbid it.
+        // CFF2 outlines and fonts of pictures cannot be subset, a subset has no colors, and fsType can forbid it.
         if (characters is null
+            || face.ColorFormats != ColorGlyphFormats.None
             || face.OutlineFormat is not (FontOutlineFormat.TrueType or FontOutlineFormat.Cff)
             || EmbeddingPolicy.Decide(face.EmbeddingPermissions, EmbeddingTarget.Pptx).Action == EmbeddingAction.EmbedFull)
         {

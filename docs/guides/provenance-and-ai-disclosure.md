@@ -91,7 +91,7 @@ byte[] signedPicture = PngEmbedder.Embed(png, manifest, new X509ProvenanceSigner
 | PNG | `PngEmbedder` | A chunk `caBX` before the image data |
 | JPEG | `JpegEmbedder` | APP11 segments behind those of JFIF and EXIF |
 | PDF | `PdfProvenance.Export` in `PowerSharp.Conversion` | An associated file of the document |
-| PPTX and its variants | `ProvenancePart` | The part `/powersharp/provenance/manifest.c2pa` |
+| PPTX and its variants | `ProvenancePart` | The entry `META-INF/content_credential.c2pa`, as C2PA defines it for ZIP archives |
 | Anything else | `SidecarWriter` | A file next to it with the extension `.c2pa` |
 
 ```csharp
@@ -104,7 +104,7 @@ byte[] sidecar = SidecarWriter.Write(page, pageManifest, signer);
 - The pixels, the pages and the other parts of a package stay as they are. The hash covers every byte of the file but those of the manifest.
 - A file that has a manifest keeps it: the old one becomes an ingredient of the new one. When it is damaged, the call ends with a `FormatException` and nothing is lost.
 - A PDF with a password or with a signature of its own takes no manifest, and neither does PDF/A-1, PDF/A-2 or PDF/A-4 without f. Write a sidecar for these.
-- Programs of others do not look for the part in a PPTX file, because it is one of PowerSharp. Give them the sidecar. PowerPoint keeps the part and shows nothing of it; when it saves the deck, the bytes are others and the manifest is not valid any more.
+- PowerPoint opens a signed PPTX file and shows nothing of the manifest. When it saves the deck, the new file has no manifest. Files of earlier builds have it in a part of PowerSharp, `/powersharp/provenance/manifest.c2pa`; `ProvenanceVerifier` still reads it there.
 
 ### Let an agent sign
 

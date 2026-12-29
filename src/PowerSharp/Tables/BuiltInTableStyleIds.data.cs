@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using PowerSharp.Collections;
 
 namespace PowerSharp.Tables;
 
@@ -92,7 +93,7 @@ internal static class BuiltInTableStyleIds
         (new Guid("46F890A9-2807-4EBB-B81D-B2AA78EC7F39"), "Dark Style 2 - Accent 5/Accent 6"),
     ];
 
-    private static readonly FrozenDictionary<Guid, BuiltInTableStyle> s_byId = CreateIndex();
+    private static readonly KeyTable<Guid, BuiltInTableStyle> s_byId = CreateIndex();
 
     /// <summary>Gets the number of built-in styles.</summary>
     internal static int Count => s_styles.Length;
@@ -123,14 +124,14 @@ internal static class BuiltInTableStyleIds
         return index >= 0;
     }
 
-    private static FrozenDictionary<Guid, BuiltInTableStyle> CreateIndex()
+    private static KeyTable<Guid, BuiltInTableStyle> CreateIndex()
     {
-        var index = new Dictionary<Guid, BuiltInTableStyle>(s_styles.Length);
+        var index = new KeyTable<Guid, BuiltInTableStyle>(s_styles.Length);
         for (int i = 0; i < s_styles.Length; i++)
         {
             index.Add(s_styles[i].Id, (BuiltInTableStyle)i);
         }
 
-        return index.ToFrozenDictionary();
+        return index;
     }
 }

@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using PowerSharp.Imaging;
 using PowerSharp.Imaging.Svg;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Imaging;
@@ -41,8 +42,10 @@ public sealed class SvgVisualTests
         Assert.AreEqual(file.Sha256, Convert.ToHexStringLower(SHA256.HashData(data)), "The file changed after its picture was made; run render.py.");
         RgbaImage expected = ExpectedPictures.Decode(File.ReadAllBytes(PathOf(file.Reference)));
 
-        VectorImage picture = SvgDocument.Load(data, new SvgLoadOptions()).Interpret(new SvgInterpretOptions());
-        using RasterImage raster = new ManagedRasterBackend().Rasterize(picture.Content, new PixelSize(expected.Width, expected.Height), CancellationToken.None);
+        using var blobs = new BlobStore();
+        var backend = new ManagedRasterBackend(RasterBackendOptions.ForImagesOf(blobs));
+        VectorImage picture = SvgDocument.Load(data, new SvgLoadOptions()).Interpret(new SvgInterpretOptions { Blobs = blobs, Rasterizer = backend });
+        using RasterImage raster = backend.Rasterize(picture.Content, new PixelSize(expected.Width, expected.Height), CancellationToken.None);
         RgbaImage actual = Copy(raster);
 
         if (Environment.GetEnvironmentVariable("POWERSHARP_VISUAL_OUT") is { Length: > 0 } folder)

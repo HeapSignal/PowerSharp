@@ -77,7 +77,7 @@ internal sealed class TextShrinker
 
     private static Length GetHeight(Table table, IFontProvider fonts, CancellationToken cancellationToken)
     {
-        return TableLayoutEngine.Build(table, CellTextMeasurer.Create(fonts, cancellationToken: cancellationToken), cancellationToken).Layout.Size.Height;
+        return TableLayoutEngine.Measure(table, CellTextMeasurer.Create(fonts, cancellationToken: cancellationToken), cancellationToken).Size.Height;
     }
 
     private void AddEntries(TextBody body)

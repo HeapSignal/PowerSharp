@@ -10,6 +10,7 @@ use core::ops::RangeInclusive;
 use ps_geom::stroke_cache::StrokeCache;
 use ps_image::mip::Pyramid;
 use ps_paint::GradientTable;
+use ps_paint::pattern::Part;
 use ps_paint::shape::ShapeMap;
 use ps_raster::{Budget, BudgetError, BudgetedBuf, Buffer, ImageRef};
 
@@ -89,6 +90,8 @@ pub(crate) struct TileKey {
     pub(crate) rect: [u32; 4],
     pub(crate) size: [u32; 2],
     pub(crate) flip: [bool; 2],
+    /// What was drawn of it.
+    pub(crate) part: Part,
 }
 
 /// The pixels of a tile.

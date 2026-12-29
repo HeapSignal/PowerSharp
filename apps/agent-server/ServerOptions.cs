@@ -83,6 +83,9 @@ internal sealed record ServerLimits
 
     /// <summary>Gets the most connections at a time, of people who have signed in or not.</summary>
     public int Connections { get; init; } = 1000;
+
+    /// <summary>Gets the memory that the process may use in bytes, or <see langword="null"/> for three quarters of what there is.</summary>
+    public long? MemoryBytes { get; init; }
 }
 
 /// <summary>The checked settings of the server. <see cref="ServerOptionsReader"/> makes them from the configuration.</summary>

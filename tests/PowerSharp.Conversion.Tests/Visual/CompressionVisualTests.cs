@@ -32,8 +32,8 @@ public sealed class CompressionVisualTests
     /// <summary>Gets or sets the context.</summary>
     public TestContext TestContext { get; set; } = null!;
 
-    /// <summary>Gets the files of the corpus that hold a presentation in a package.</summary>
-    public static IEnumerable<string> Files => CorpusApi.Default.Files.Where(static file => file is { IsCached: true, OpensWithoutRepair: true } && file.Format is "pptx" or "pptm" or "ppsx" or "potx").Select(static file => file.Id);
+    /// <summary>Gets the files of the corpus that hold a presentation in a package. One that is not in the cache makes its test inconclusive; without the corpus an empty list would be a failure.</summary>
+    public static IEnumerable<string> Files => CorpusApi.Default.Files.Where(static file => file.OpensWithoutRepair && file.Format is "pptx" or "pptm" or "ppsx" or "potx").Select(static file => file.Id);
 
     [TestMethod]
     [DynamicData(nameof(Files))]

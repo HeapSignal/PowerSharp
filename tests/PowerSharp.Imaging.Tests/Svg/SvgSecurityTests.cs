@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using PowerSharp.Imaging.Svg;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Testing;
@@ -88,7 +89,8 @@ public sealed class SvgSecurityTests
         try
         {
             var document = SvgDocument.Load(data, new SvgLoadOptions { Limits = limits, Diagnostics = sink });
-            _ = document.Interpret(new SvgInterpretOptions { Limits = limits, Diagnostics = sink });
+            using var blobs = new BlobStore();
+            _ = document.Interpret(new SvgInterpretOptions { Limits = limits, Diagnostics = sink, Blobs = blobs });
         }
         catch (ResourceLimitExceededException)
         {

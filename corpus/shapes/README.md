@@ -20,4 +20,14 @@ POWERSHARP_UPDATE_SNAPSHOTS=1 dotnet test --project tests/PowerSharp.Conformance
 
 `ShapeRoundTripTests` and `ShapeSchemaTests` run over the files. A file with `repairs` is damaged on purpose: it is loaded with exactly those diagnostics and needs none after it was saved.
 
+## Repaired shape numbers in PowerPoint
+
+`DuplicateIdConformanceTests` loads and saves the decks `generated/shapes-duplicate-ids-*`, in which two shapes of a slide have one number, and checks that the numbers are different afterwards and that the decks are valid. With `POWERSHARP_POWERPOINT_DECKS=<folder>` it also writes the
+saved decks into the subfolder `repaired-ids`. Open them one by one and record the run here (T09.07.05, SR-SHP-082).
+
+| Date | PowerPoint | Decks | Result |
+|---|---|---|---|
+| 2026-12-29 | 16.118.1 for macOS | `root`, `group`, `connector`, `animation`, `alternate-content` | All opened without a repair question; saved again without a loss |
+| | Windows | | Not run yet |
+
 `connectors/` belongs to another suite.

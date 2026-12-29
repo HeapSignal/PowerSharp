@@ -76,7 +76,8 @@ public sealed record BaselineApproval(string Approver, string Date, string Reaso
 /// <param name="FontsSha256">The SHA-256 of the list of the installed font files, a text file in the store.</param>
 /// <param name="BundledFontsOnly">Whether the computer had no font but the bundled test fonts and those of the operating system and PowerPoint (FR-TST-172).</param>
 /// <param name="ColorProfile">The name of the color profile in the exported files, or <see langword="null"/> when they have none, which means sRGB.</param>
-public sealed record ReferenceProvenance(string Platform, string OsVersion, string Runner, string Date, string FontsSha256, bool BundledFontsOnly, string? ColorProfile = null)
+/// <param name="DrawnBy">The program and its version that drew the pictures from a PDF file of PowerPoint, or <see langword="null"/> when PowerPoint wrote the pictures.</param>
+public sealed record ReferenceProvenance(string Platform, string OsVersion, string Runner, string Date, string FontsSha256, bool BundledFontsOnly, string? ColorProfile = null, string? DrawnBy = null)
 {
     /// <summary>PowerPoint for Windows, the platform of the reference runner (FR-TST-170).</summary>
     public const string Windows = "windows";

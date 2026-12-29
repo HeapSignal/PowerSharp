@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!--
+    Slides on a canvas in the browser, with no server (T25.20.01, T25.20.02, FR-RAS-352). Kind sample (Directory.Build.props). docs/guides/browser-rendering.md walks through it.
+    The program and the page exchange files in the file system that the .NET WebAssembly runtime has in memory, the pixels too, so the sample needs no package, no workload and no
+    unsafe code. It is not part of PowerSharp.slnx: it needs the browser-wasm runtime pack, like samples/PowerSharp.Samples.BrowserWasm.
+    Publish: dotnet publish samples/PowerSharp.Samples.BrowserRendering -c Release
+    Test:    dotnet run tools/WasmHeadlessRunner/WasmHeadlessRunner.cs (see the header of that file)
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.Samples.BrowserRendering</RootNamespace>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <!-- The vector instructions of WebAssembly. The pixels are the same without them, and drawing takes longer. -->
+    <WasmEnableSIMD>true</WasmEnableSIMD>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TrimMode>full</TrimMode>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+    <!-- A plain server of files serves the page; there are no variants that are compressed before. -->
+    <CompressionEnabled>false</CompressionEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+  </ItemGroup>
+
+  <!-- A browser gives a program no fonts, so the sample brings its own: Noto Sans under the SIL Open Font License, with its license. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\tests\PowerSharp.Smoke.Scenarios\Assets\Fonts\NotoSans-Regular.ttf" LogicalName="NotoSans-Regular.ttf" />
+    <EmbeddedResource Include="..\..\tests\PowerSharp.Smoke.Scenarios\Assets\Fonts\OFL.txt" LogicalName="OFL.txt" />
+  </ItemGroup>
+
+</Project>

@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Text;
+using System.Xml;
 using System.Xml.Linq;
 using PowerSharp.Animation;
 using PowerSharp.Formats.Ppt.Records;
@@ -21,6 +23,7 @@ using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.Packaging;
 using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
+using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.RichText;
@@ -234,7 +237,9 @@ internal static class RoundTripWriter
                 shapes.Seams.Element = (services, shape) =>
                     (ReferenceEquals(shape.Parent, layout.Shapes) && PlaceholderDrawing.IsDrawnInContentMaster(shape)) || next?.Invoke(services, shape) == true;
                 var options = new PageWriteOptions { BlipHost = images, HyperlinkHost = hyperlinks, ShapeTree = shapes.ShapeTree };
-                SlideLayoutPartMapper.Write(layout, output, scope, name, options);
+                using var part = new MemoryStream();
+                SlideLayoutPartMapper.Write(layout, part, scope, name, options);
+                CopyWithoutExtensions(part, output, scope, name);
             });
         }
     }
@@ -366,6 +371,27 @@ internal static class RoundTripWriter
         string kind, Presentation presentation, OperationScope scope, Action<Stream, string, RelationshipHyperlinkHost, RelationshipBlipWriteHost> write)
     {
         return CreatePackage(PartName.Parse("/drs/" + kind + "s/" + kind + "1.xml"), ContentTypeBase + kind + "+xml", RelationshipBase + kind, presentation, scope, write);
+    }
+
+    // PowerPoint drops a layout with a p:extLst and makes a blank one in its place (measured with PowerPoint 16 for macOS, FR-PPT-332). An a:extLst and an mc:AlternateContent do no harm.
+    private static void CopyWithoutExtensions(MemoryStream part, Stream output, OperationScope scope, string name)
+    {
+        if (part.GetBuffer().AsSpan(0, (int)part.Length).IndexOf("extLst"u8) < 0)
+        {
+            part.WriteTo(output);
+            return;
+        }
+
+        part.Position = 0;
+        XDocument document;
+        using (XmlReader reader = SafeXml.CreateReader(part, SafeXmlReaderOptions.Default, scope, name))
+        {
+            document = XDocument.Load(reader, System.Xml.Linq.LoadOptions.PreserveWhitespace);
+        }
+
+        document.Descendants(XName.Get("extLst", PptxNames.PresentationMl)).Remove();
+        using var xml = XmlWriter.Create(output, new XmlWriterSettings { Encoding = new UTF8Encoding(false) });
+        document.Save(xml);
     }
 
     private static string AddSound((OpcPackage Package, OpcPart Part) target, Presentation presentation, BlobId sound)

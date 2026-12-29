@@ -64,6 +64,12 @@ public sealed record HtmlExportOptions
     /// <summary>Gets the templates of the pages (FR-WEB-207). A fragment of one slide (<c>Slide.ToHtmlFragment</c>) and the HTML5 export do not use them.</summary>
     public HtmlTemplateSet Templates { get; init; } = HtmlTemplateSet.Default;
 
+    /// <summary>
+    /// Gets the classes and data attributes of single shapes (FR-WEB-342). They are on the element that the semantic layer has for a shape: the heading of a title, the figure of a
+    /// picture or chart, the table, the player, or a <c>div</c> around the paragraphs of a text. Without a semantic layer only titles and players have them.
+    /// </summary>
+    public IReadOnlyList<HtmlShapeAttributes> ShapeAttributes { get; init; } = [];
+
     /// <summary>Gets the hooks of the caller, or <see langword="null"/>.</summary>
     public HtmlHooks? Hooks { get; init; }
 
@@ -98,6 +104,18 @@ public sealed record HtmlExportOptions
         WebOptionsValidation.RequireNotNull(Media, nameof(Media));
         WebOptionsValidation.RequireNotNull(Images, nameof(Images));
         WebOptionsValidation.RequireNotNull(Templates, nameof(Templates));
+        WebOptionsValidation.RequireNotNull(ShapeAttributes, nameof(ShapeAttributes));
+        foreach (HtmlShapeAttributes attributes in ShapeAttributes)
+        {
+            WebOptionsValidation.RequireNotNull(attributes, nameof(ShapeAttributes));
+            attributes.Validate(nameof(ShapeAttributes));
+        }
+
+        if (ShapeAttributes.DistinctBy(static item => item.Ref.ToString()).Count() != ShapeAttributes.Count)
+        {
+            throw new ArgumentException("A shape has more than one entry.", nameof(ShapeAttributes));
+        }
+
         WebOptionsValidation.RequireNotNull(Rendering, nameof(Rendering));
         WebOptionsValidation.RequireNotNull(Runtime, nameof(Runtime));
         WebOptionsValidation.RequireDefined(Notes.Notes, nameof(Notes));

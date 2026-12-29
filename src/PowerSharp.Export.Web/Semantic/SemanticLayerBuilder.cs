@@ -115,7 +115,21 @@ internal sealed class SemanticLayerBuilder
                 }
 
                 IEnumerable<Paragraph> paragraphs = content.Blocks.Skip(i).Take(end - i).Select(item => Resolve(item.Reference)).OfType<Paragraph>();
+                bool hasElement = _session.ShapeAttributes.Has(block.Shape);
+                if (hasElement)
+                {
+                    // The paragraphs are elements of their own, so the attributes of their shape need one around them.
+                    _ = writer.StartElement("div").Attribute("data-ref", block.Shape);
+                    _session.ShapeAttributes.Write(writer, block.Shape);
+                    _ = writer.NewLine();
+                }
+
                 _text.WriteParagraphs(writer, paragraphs, index, (Resolve(block.Shape) as Shape)?.ClickAction);
+                if (hasElement)
+                {
+                    _ = writer.EndElement().NewLine();
+                }
+
                 WriteShapeHook(writer, slide.Entry, block.Shape, isStart: false);
                 i = end;
                 continue;

@@ -116,22 +116,6 @@ internal sealed record ChartRun(ChartRenderInput Input, ChartFrameLayout Layout,
         return null;
     }
 
-    // About as many texts as the layout measures; more than these find room when they come.
-    private static int CountTexts(ChartRenderInput input)
-    {
-        const int Others = 24;
-        int count = Others + Math.Min(input.Categories.Length, Others);
-        foreach (PlottedGroup group in input.Groups)
-        {
-            foreach (PlottedSeries series in group.Series)
-            {
-                count += series.Labels?.Labels.Length ?? 0;
-            }
-        }
-
-        return count;
-    }
-
     /// <summary>Lays out the frame of a chart. The bands of a surface change the input once the scale of the values is known.</summary>
     internal static (ChartRenderInput Input, ChartFrameLayout Layout) LayOutFrame(Chart chart, ChartRenderInput input, SizeF size, ChartTextMeasurer text, ChartRenderSettings settings, CancellationToken ct, ChartLayoutTrace? trace = null)
     {
@@ -139,7 +123,6 @@ internal sealed record ChartRun(ChartRenderInput Input, ChartFrameLayout Layout,
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(text);
         ChartRenderParameters parameters = settings.Parameters.For(input);
-        text.Reserve(CountTexts(input));
         ChartFrameLayout layout = ChartLayoutEngine.Layout(input, size.Width, size.Height, text, parameters, trace, ct);
         SurfaceBands? known = null;
         for (int pass = 0; pass < MaxBandPasses && ChartRenderer.GetBands(input, layout) is { } bands && bands != known; pass++)
@@ -167,7 +150,7 @@ internal sealed record ChartRun(ChartRenderInput Input, ChartFrameLayout Layout,
         foreach (PlottedGroup group in ChartDrawOrder.Sort(input.Groups).Where(static group => group.Renderer is { IsAvailable: true }))
         {
             ct.ThrowIfCancellationRequested();
-            var context = new ChartFamilyContext(input, group, layout, parameters, text) { Trace = trace };
+            var context = new ChartFamilyContext(input, group, layout, parameters, text) { Trace = trace, KeepsAnchors = resolvesLabels };
             var run = new ChartGroupRun(context, group.Renderer!.Layout(context), ChartGroupAnalysis.Create(context, ct));
             if (run.LimitHit is { } hit)
             {

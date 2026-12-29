@@ -248,7 +248,7 @@ public sealed record RasterBackendRegistry                    // immutable value
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-RAS-200 | `PushLayer` MUST redirect drawing to a layer surface; `PopLayer` MUST apply, in order, effects, soft mask, opacity and the blend mode, then composite onto the parent (section 6.6). | P0 | M2 | U |
-| FR-RAS-201 | Isolated layers MUST start transparent; non-isolated layers MUST start with the backdrop and composite per W3C group compositing; a non-isolated Normal layer with opacity 1 and no mask or effects MUST draw straight into the parent. | P0 | M2 | U |
+| FR-RAS-201 | Isolated layers MUST start transparent; non-isolated layers MUST start with the backdrop and composite per W3C group compositing; a non-isolated Normal layer with opacity 1 and no mask or effects MUST draw straight into the parent. Where 16 or more pixels of a row of the content are opaque and nothing is above the content, the content MAY be copied without sampling the layers below; the bytes MUST be the same. | P0 | M2 | U |
 | FR-RAS-202 | The separable blend modes (Multiply, Screen, Overlay, Darken, Lighten, ColorDodge, ColorBurn, HardLight, SoftLight, Difference, Exclusion) MUST follow the W3C Compositing Level 1 formulas on unpremultiplied colours in float32. | P0 | M2 | U |
 | FR-RAS-203 | The non-separable blend modes (Hue, Saturation, Color, Luminosity) MUST use the W3C `Lum`, `ClipColor`, `SetLum`, `Sat` and `SetSat` functions. | P0 | M2 | U |
 | FR-RAS-204 | Blend results MUST be combined with the general W3C formula (backdrop and source alpha) and rounded half up to 8 bits. | P0 | M2 | U |
@@ -316,7 +316,7 @@ public sealed record RasterBackendRegistry                    // immutable value
 | FR-RAS-324 | A CCITT compression with a pixel format other than `Indexed1` MUST convert the page to `Indexed1` with `BlackWhite` and report `PS2507`. | P0 | M2 | U |
 | FR-RAS-325 | `SaveAsTiff` MUST write one TIFF page per output page of the selection and page layout (slides, notes pages or handout pages), in order, through `TiffWriter` (chapter 14 FR-IMG-342), with per-page resolution and PageNumber tags. | P0 | M2 | U |
 | FR-RAS-326 | `SaveAsTiff` MUST render pages one at a time (or in parallel up to `MaxDegreeOfParallelism` while writing in order), never holding more than the in-flight pages in memory. | P0 | M2 | B |
-| FR-RAS-327 | `SaveAsImages` MUST render each selected page and write it to the stream the callback returns, in page order. | P1 | M2 | U |
+| FR-RAS-327 | `SaveAsImages` MUST render each selected page and write it to the stream the callback returns, in page order. The pages of a batch are also encoded at the same time; only their bytes are written, and the diagnostics of the encoder reported, in page order. | P1 | M2 | U |
 | FR-RAS-328 | WebP output MUST use the chapter 14 WebP encoder (lossless for `Rgba32` unless `JpegQuality` below 100 is set explicitly for WebP). Lossy WebP holds one color sample for four pixels (RFC 6386), so its limit of PSNR ≥ 40 dB at quality 90 applies to the luma of every page and to all channels of a page without colored edges. | P2 | M6 | U |
 
 ### 4.15 Platforms and backend selection
@@ -325,7 +325,7 @@ public sealed record RasterBackendRegistry                    // immutable value
 |---|---|---|---|---|
 | FR-RAS-350 | The managed backend MUST run on every RID of 02 §3, never creating threads within a page (01 §8). | P0 | M2 | U |
 | FR-RAS-351 | On browser-wasm the backend MUST run single-threaded with `Vector128` (PackedSimd) or scalar kernels giving identical output. | P0 | M2 | U |
-| FR-RAS-352 | Enhancement: a sample Blazor WebAssembly app MUST render slides in the browser with the managed backend and display them on a canvas, documented as the browser rendering path. | P2 | M6 | M |
+| FR-RAS-352 | Enhancement: a sample app for the browser, built with the .NET WebAssembly SDK, MUST render slides in the browser with the managed backend and display them on a canvas, documented as the browser rendering path. It uses no Blazor package (D-183). | P2 | M6 | M |
 | FR-RAS-353 | The native backend MUST be reachable only through an `IRasterBackendFactory` that the caller passes explicitly in `RasterOptions.BackendOptions` (an immutable `RasterBackendRegistry`), never through static state, reflection or module initializers (01 §7, AP6); `RasterBackendKind.Auto` MUST use it when supplied, available and enabled by the chapter 26 gate, else the managed backend; `Native` MUST use it whenever supplied and available and fall back to managed with `PS2601` otherwise; `Managed` MUST never use native code. | P0 | M2 | U |
 | FR-RAS-354 | Raster outputs MUST be identical within the 03 §7 parity tolerance whichever backend renders them, and byte-identical for the same backend. | P0 | M7 | V |
 

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using PowerSharp.Collections;
 using PowerSharp.RichText;
 
 namespace PowerSharp.Formats.Odf.Tables;
@@ -108,27 +109,27 @@ internal static class UnderlineMap
         new(TextUnderline.WavyDouble, OdfUnderlineStyle.Wave, OdfUnderlineType.Double, OdfUnderlineWidth.Normal, false, "wavyDbl"),
     ];
 
-    private static readonly FrozenDictionary<(OdfUnderlineStyle, OdfUnderlineType, OdfUnderlineWidth), TextUnderline> s_forward = BuildForward();
-    private static readonly FrozenDictionary<TextUnderline, OdfUnderline> s_reverse = BuildReverse();
+    private static readonly KeyTable<(OdfUnderlineStyle, OdfUnderlineType, OdfUnderlineWidth), TextUnderline> s_forward = BuildForward();
+    private static readonly KeyTable<TextUnderline, OdfUnderline> s_reverse = BuildReverse();
 
-    private static readonly FrozenDictionary<string, OdfUnderlineStyle> s_styleTokens = new Dictionary<string, OdfUnderlineStyle>(StringComparer.Ordinal)
-    {
-        ["none"] = OdfUnderlineStyle.None,
-        ["solid"] = OdfUnderlineStyle.Solid,
-        ["dotted"] = OdfUnderlineStyle.Dotted,
-        ["dash"] = OdfUnderlineStyle.Dash,
-        ["long-dash"] = OdfUnderlineStyle.LongDash,
-        ["dot-dash"] = OdfUnderlineStyle.DotDash,
-        ["dot-dot-dash"] = OdfUnderlineStyle.DotDotDash,
-        ["wave"] = OdfUnderlineStyle.Wave,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    private static readonly (string Token, OdfUnderlineStyle Style)[] s_styleTokens =
+    [
+        ("none", OdfUnderlineStyle.None),
+        ("solid", OdfUnderlineStyle.Solid),
+        ("dotted", OdfUnderlineStyle.Dotted),
+        ("dash", OdfUnderlineStyle.Dash),
+        ("long-dash", OdfUnderlineStyle.LongDash),
+        ("dot-dash", OdfUnderlineStyle.DotDash),
+        ("dot-dot-dash", OdfUnderlineStyle.DotDotDash),
+        ("wave", OdfUnderlineStyle.Wave),
+    ];
 
-    private static readonly FrozenDictionary<string, OdfUnderlineType> s_typeTokens = new Dictionary<string, OdfUnderlineType>(StringComparer.Ordinal)
-    {
-        ["none"] = OdfUnderlineType.None,
-        ["single"] = OdfUnderlineType.Single,
-        ["double"] = OdfUnderlineType.Double,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    private static readonly (string Token, OdfUnderlineType Type)[] s_typeTokens =
+    [
+        ("none", OdfUnderlineType.None),
+        ("single", OdfUnderlineType.Single),
+        ("double", OdfUnderlineType.Double),
+    ];
 
     /// <summary>Gets the underline values of the table, in the order of the table: one for each member of <see cref="TextUnderline"/> except <see cref="TextUnderline.Unknown"/>.</summary>
     public static IReadOnlyList<TextUnderline> Values { get; } = [.. Array.ConvertAll(s_rows, static row => row.Value)];
@@ -139,8 +140,10 @@ internal static class UnderlineMap
     /// <returns><see langword="true"/> for one of the eight ODF values.</returns>
     public static bool TryParseStyle(string? token, out OdfUnderlineStyle style)
     {
-        style = OdfUnderlineStyle.None;
-        return token is not null && s_styleTokens.TryGetValue(token.Trim(), out style);
+        string? trimmed = token?.Trim();
+        int index = Array.FindIndex(s_styleTokens, item => item.Token == trimmed);
+        style = index < 0 ? OdfUnderlineStyle.None : s_styleTokens[index].Style;
+        return index >= 0;
     }
 
     /// <summary>Parses the value of <c>style:text-underline-type</c>.</summary>
@@ -149,8 +152,10 @@ internal static class UnderlineMap
     /// <returns><see langword="true"/> for <c>none</c>, <c>single</c> and <c>double</c>.</returns>
     public static bool TryParseType(string? token, out OdfUnderlineType type)
     {
-        type = OdfUnderlineType.None;
-        return token is not null && s_typeTokens.TryGetValue(token.Trim(), out type);
+        string? trimmed = token?.Trim();
+        int index = Array.FindIndex(s_typeTokens, item => item.Token == trimmed);
+        type = index < 0 ? OdfUnderlineType.None : s_typeTokens[index].Type;
+        return index >= 0;
     }
 
     /// <summary>Reduces the value of <c>style:text-underline-width</c> to a weight: <c>bold</c> and <c>thick</c> are bold, every other width is normal.</summary>
@@ -170,11 +175,11 @@ internal static class UnderlineMap
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="style"/> is not a member of the enumeration.</exception>
     public static string StyleToken(OdfUnderlineStyle style)
     {
-        foreach (KeyValuePair<string, OdfUnderlineStyle> pair in s_styleTokens)
+        foreach ((string token, OdfUnderlineStyle known) in s_styleTokens)
         {
-            if (pair.Value == style)
+            if (known == style)
             {
-                return pair.Key;
+                return token;
             }
         }
 
@@ -187,11 +192,11 @@ internal static class UnderlineMap
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="type"/> is not a member of the enumeration.</exception>
     public static string TypeToken(OdfUnderlineType type)
     {
-        foreach (KeyValuePair<string, OdfUnderlineType> pair in s_typeTokens)
+        foreach ((string token, OdfUnderlineType known) in s_typeTokens)
         {
-            if (pair.Value == type)
+            if (known == type)
             {
-                return pair.Key;
+                return token;
             }
         }
 
@@ -315,9 +320,9 @@ internal static class UnderlineMap
         return true;
     }
 
-    private static FrozenDictionary<(OdfUnderlineStyle, OdfUnderlineType, OdfUnderlineWidth), TextUnderline> BuildForward()
+    private static KeyTable<(OdfUnderlineStyle, OdfUnderlineType, OdfUnderlineWidth), TextUnderline> BuildForward()
     {
-        var table = new Dictionary<(OdfUnderlineStyle, OdfUnderlineType, OdfUnderlineWidth), TextUnderline>();
+        var table = new KeyTable<(OdfUnderlineStyle, OdfUnderlineType, OdfUnderlineWidth), TextUnderline>();
         foreach (Row row in s_rows)
         {
             if (!row.WordsOnly)
@@ -326,18 +331,18 @@ internal static class UnderlineMap
             }
         }
 
-        return table.ToFrozenDictionary();
+        return table;
     }
 
-    private static FrozenDictionary<TextUnderline, OdfUnderline> BuildReverse()
+    private static KeyTable<TextUnderline, OdfUnderline> BuildReverse()
     {
-        var table = new Dictionary<TextUnderline, OdfUnderline>();
+        var table = new KeyTable<TextUnderline, OdfUnderline>();
         foreach (Row row in s_rows)
         {
             table.Add(row.Value, new OdfUnderline(row.Style, row.Type, row.Width, row.WordsOnly));
         }
 
-        return table.ToFrozenDictionary();
+        return table;
     }
 
     private readonly record struct Row(TextUnderline Value, OdfUnderlineStyle Style, OdfUnderlineType Type, OdfUnderlineWidth Width, bool WordsOnly, string Token);

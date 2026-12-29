@@ -5,6 +5,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using PowerSharp.Collections;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -53,7 +54,7 @@ internal static class PptxVariants
     ];
 
     private static readonly FrozenDictionary<string, PptxVariant> s_byContentType = BuildByContentType();
-    private static readonly FrozenDictionary<DocumentFormat, PptxVariant> s_byFormat = BuildByFormat();
+    private static readonly KeyTable<DocumentFormat, PptxVariant> s_byFormat = BuildByFormat();
 
     /// <summary>Gets the six variants, in the order of the table of section 5.1.</summary>
     public static ImmutableArray<PptxVariant> All { get; } = [.. s_all];
@@ -113,14 +114,14 @@ internal static class PptxVariants
         return map.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
     }
 
-    private static FrozenDictionary<DocumentFormat, PptxVariant> BuildByFormat()
+    private static KeyTable<DocumentFormat, PptxVariant> BuildByFormat()
     {
-        var map = new Dictionary<DocumentFormat, PptxVariant>(s_all.Length);
+        var map = new KeyTable<DocumentFormat, PptxVariant>(s_all.Length);
         foreach (PptxVariant variant in s_all)
         {
             map.Add(variant.Format, variant);
         }
 
-        return map.ToFrozenDictionary();
+        return map;
     }
 }

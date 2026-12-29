@@ -41,7 +41,7 @@ namespace PowerSharp;
 /// </remarks>
 internal sealed class RepairingDiagnosticsSink : IDiagnosticsSink
 {
-    private static readonly FrozenSet<DiagnosticCode> s_strictCodes = BuildStrictCodes();
+    private static readonly HashSet<DiagnosticCode> s_strictCodes = BuildStrictCodes();
 
     private readonly IDiagnosticsSink _inner;
     private readonly bool _strict;
@@ -203,40 +203,40 @@ internal sealed class RepairingDiagnosticsSink : IDiagnosticsSink
         return diagnostic.Severity >= _innerMinimum && !_innerSuppressed.Contains(diagnostic.Code);
     }
 
-    private static FrozenSet<DiagnosticCode> BuildStrictCodes()
+    private static HashSet<DiagnosticCode> BuildStrictCodes()
     {
-        var codes = new List<DiagnosticCode>();
+        var codes = new HashSet<DiagnosticCode>();
 
         // Spec 07 section 8.1: every warning except PS0717, PS0718 and PS0721 (PS0716, PS0710 and PS0713 are information).
         foreach (int number in (ReadOnlySpan<int>)[701, 702, 703, 704, 705, 706, 707, 708, 709, 711, 712, 714, 715, 719, 720, 722, 723])
         {
-            codes.Add(Code(number));
+            _ = codes.Add(Code(number));
         }
 
         // Spec 08 section 8.1: PS0801 to PS0807 become CorruptDocumentException.
         for (int number = 801; number <= 807; number++)
         {
-            codes.Add(Code(number));
+            _ = codes.Add(Code(number));
         }
 
         // Spec 18 section 8.2: the repairs of the data model of a diagram.
         for (int number = 1802; number <= 1804; number++)
         {
-            codes.Add(Code(number));
+            _ = codes.Add(Code(number));
         }
 
         // Spec 21 section 6.10: the repairs marked "Strict fails".
         for (int number = 2101; number <= 2110; number++)
         {
-            codes.Add(Code(number));
+            _ = codes.Add(Code(number));
         }
 
         for (int number = 2119; number <= 2121; number++)
         {
-            codes.Add(Code(number));
+            _ = codes.Add(Code(number));
         }
 
-        return codes.ToFrozenSet();
+        return codes;
     }
 
     private static DiagnosticCode Code(int number)

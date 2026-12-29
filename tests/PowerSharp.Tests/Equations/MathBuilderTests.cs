@@ -717,7 +717,7 @@ public sealed class MathBuilderTests
             ("Nary without lower", MathBuilder.Nary("\u2211", null, "n", "a"), ["HideSubscript", "Operator"]),
             ("Integral", MathBuilder.Integral("0", "1", "a"), ["Operator"]),
             ("Delimited", MathBuilder.Delimited("(", ")", "a", "b"), ["BeginCharacter", "EndCharacter"]),
-            ("Function", MathBuilder.Function("sin", "x"), []),
+            ("Function", MathBuilder.Function("f", "x"), []), // A longer name is declared upright; MathCatalogueTests has that.
             ("Accent", MathBuilder.Accent("a", "\u0302"), ["Character"]),
             ("Overbar", MathBuilder.Overbar("a"), ["Position"]),
             ("Underbar", MathBuilder.Underbar("a"), []),

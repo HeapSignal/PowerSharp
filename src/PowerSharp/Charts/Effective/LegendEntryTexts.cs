@@ -9,9 +9,11 @@ namespace PowerSharp.Charts;
 internal static class LegendEntryTexts
 {
     /// <summary>Gets how the numbers of a chart are formatted.</summary>
+    private static readonly NumberFormatContext s_date1904 = NumberFormatContext.Default with { DateSystem = DateSystem.Excel1904 };
+
     internal static NumberFormatContext ContextOf(Chart? chart)
     {
-        return NumberFormatContext.Default with { DateSystem = chart?.Date1904 is true ? DateSystem.Excel1904 : DateSystem.Excel1900 };
+        return chart?.Date1904 is true ? s_date1904 : NumberFormatContext.Default;
     }
 
     /// <summary>Gets the name of a category: its number where the series has no categories, and nothing where they do not reach the point.</summary>

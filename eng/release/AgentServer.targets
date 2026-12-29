@@ -1,0 +1,50 @@
+<Project>
+  <!-- One server folder with its SPDX document; eng/release/AgentServerArchive.proj calls the target for each kind. apps/agent-server imports this file. -->
+  <PropertyGroup>
+    <!-- The property is for this project only: the libraries are built once, in their own folders. -->
+    <_GlobalPropertiesToRemoveFromProjectReferences>$(_GlobalPropertiesToRemoveFromProjectReferences);AgentServerArchiveRid</_GlobalPropertiesToRemoveFromProjectReferences>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+    <AllowedReferenceRelatedFileExtensions>.none</AllowedReferenceRelatedFileExtensions>
+    <CopyDebugSymbolFilesFromPackages>false</CopyDebugSymbolFilesFromPackages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Sbom.Targets" PrivateAssets="all" />
+  </ItemGroup>
+
+  <UsingTask TaskName="PowerSharpEmbedSbom" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(PowerSharpEngDir)EmbedSbomTask.cs" />
+    </Task>
+  </UsingTask>
+
+  <Target Name="WriteAgentServerFolder" DependsOnTargets="Publish">
+    <PropertyGroup>
+      <_ServerFolder>$([MSBuild]::NormalizeDirectory('$(PowerSharpRepoRoot)', 'artifacts', 'agent-server', 'drop', '$(AgentServerArchiveRid)'))</_ServerFolder>
+      <_ServerComponents>$([MSBuild]::NormalizeDirectory('$(BaseIntermediateOutputPath)', 'components'))</_ServerComponents>
+      <_ServerSbomTool>$([System.IO.Path]::GetFullPath('$(GenerateSbomTaskAssemblyFilePath)/../../net472/sbom-tool/Microsoft.Sbom.Tool.dll'))</_ServerSbomTool>
+      <_ServerDotnet>$(DOTNET_HOST_PATH)</_ServerDotnet>
+      <_ServerDotnet Condition="'$(_ServerDotnet)' == ''">dotnet</_ServerDotnet>
+      <_ServerWeb>$([MSBuild]::EnsureTrailingSlash('$(AgentServerWebRoot)'))</_ServerWeb>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ServerFile Include="$(PublishDir)**/*" Exclude="$(PublishDir)**/*.pdb" />
+      <!-- The SBOM of the web app goes into that of the archive. -->
+      <_ServerWebFile Include="$(_ServerWeb)**/*" Exclude="$(_ServerWeb)sbom.cdx.json" />
+      <_ServerAssets Include="$(ProjectAssetsFile)" Project="$(MSBuildProjectName)" />
+      <_ServerAssets Condition="'%(_MSBuildProjectReferenceExistent.ReferenceOutputAssembly)' != 'false'" Include="@(_MSBuildProjectReferenceExistent->'%(RootDir)%(Directory)obj/project.assets.json')" Project="%(Filename)" />
+    </ItemGroup>
+    <RemoveDir Directories="$(_ServerFolder);$(_ServerComponents)" />
+    <Copy SourceFiles="@(_ServerFile)" DestinationFiles="@(_ServerFile->'$(_ServerFolder)%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(_ServerWebFile)" DestinationFiles="@(_ServerWebFile->'$(_ServerFolder)wwwroot/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="$(PowerSharpRepoRoot)LICENSE;$(PowerSharpRepoRoot)THIRD-PARTY-NOTICES.md" DestinationFolder="$(_ServerFolder)" />
+    <Copy SourceFiles="@(_ServerAssets)" DestinationFiles="@(_ServerAssets->'$(_ServerComponents)%(Project)/project.assets.json')" />
+
+    <!-- See _PowerSharpWriteMcpBinary in eng/McpBinaries.targets, which makes the SBOM of the other programs in the same way. The driver sets SOURCE_DATE_EPOCH. -->
+    <Exec Command="&quot;$(_ServerDotnet)&quot; &quot;$(_ServerSbomTool)&quot; generate -b &quot;$(_ServerFolder.TrimEnd('/\'))&quot; -bc &quot;$(_ServerComponents.TrimEnd('/\'))&quot; -pn &quot;powersharp-agent-server-$(AgentServerArchiveRid)&quot; -pv &quot;$(PackageVersion.Split('+')[0])&quot; -ps &quot;$(Authors)&quot; -nsb &quot;http://spdx.org/spdxdocs/powersharp-agent-server-$(AgentServerArchiveRid)&quot; -mi SPDX:2.2 -D true -V Warning"
+          StandardOutputImportance="low"
+          Timeout="600000" />
+    <PowerSharpEmbedSbom OutputPath="$([MSBuild]::NormalizePath('$(_ServerFolder)', '..', '$(AgentServerArchiveRid).spdx.json'))" ManifestFolder="$(_ServerFolder)" Timestamp="$(SOURCE_DATE_EPOCH)" />
+    <RemoveDir Directories="$(_ServerFolder)_manifest" />
+  </Target>
+</Project>

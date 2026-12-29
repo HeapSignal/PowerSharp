@@ -4,6 +4,7 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Globalization;
+using PowerSharp.Collections;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Primitives;
@@ -25,6 +26,11 @@ namespace PowerSharp.Formats.Pptx;
 /// <b>Units.</b> DrawingML and PresentationML count 1/1,000 percent, charts count whole percent. The integers of <c>dgm:prSet</c> are read as 1/1,000 percent.
 /// </para>
 /// <para>
+/// <b>Charts are the exception.</b> The Strict schema has only the percent string (<c>150%</c>) for the whole percentages of charts, but PowerPoint offers to repair a Strict file that has it and
+/// opens the same file with the integer (<c>150</c>). So the integer is written in every class, and the percent string of a file that is read becomes one
+/// (docs/testing/manual/strict-output.md).
+/// </para>
+/// <para>
 /// <b>Extensions.</b> [MS-ODRAWXML] and [MS-PPTX] give attributes of their own elements the percentage types of DrawingML, so these follow the class too. Attributes with the shared type
 /// <c>ST_PositiveFixedPercentage</c> are percent strings in every class and need no row.
 /// </para>
@@ -43,7 +49,7 @@ internal static class ConformanceValues
     private const string SummaryZoom = "http://schemas.microsoft.com/office/powerpoint/2016/summaryzoom";
     private const int EmuPerHundredthPoint = 127;
 
-    private static readonly Lazy<FrozenDictionary<(string NamespaceUri, string Element, string Attribute), ValueKind>> s_table = new(BuildTable);
+    private static readonly Lazy<KeyTable<(string NamespaceUri, string Element, string Attribute), ValueKind>> s_table = new(BuildTable);
 
     private enum ValueKind
     {
@@ -56,7 +62,7 @@ internal static class ConformanceValues
         // The same, but the Strict type takes no decimals (ST_TextBulletSizePercent).
         BulletPercentage,
 
-        // An integer of whole percent.
+        // An integer of whole percent in every class, because PowerPoint refuses the percent string of the Strict schema.
         WholePercentage,
 
         OnOff,
@@ -91,7 +97,7 @@ internal static class ConformanceValues
             ValueKind.Percentage => isStrict ? ToPercentString(value, 1, PercentageType.Percentage) : ToInteger(value, 1000),
             ValueKind.FixedPercentage => isStrict ? ToPercentString(value, 1, PercentageType.FixedPercentage) : ToInteger(value, 1000),
             ValueKind.BulletPercentage => isStrict ? ToPercentString(value, 1000, PercentageType.Percentage) : ToInteger(value, 1000),
-            ValueKind.WholePercentage => isStrict ? ToWholePercentString(value) : ToInteger(value, 1),
+            ValueKind.WholePercentage => ToInteger(value, 1),
             ValueKind.OnOff => isStrict ? ToBoolean(value) : value,
             ValueKind.GraphicDataUri => isStrict ? GraphicDataUriTable.ToStrictUri(value) : GraphicDataUriTable.ToTransitionalUri(value),
 
@@ -118,11 +124,6 @@ internal static class ConformanceValues
         }
 
         return text[..written].ToString();
-    }
-
-    private static string ToWholePercentString(string value)
-    {
-        return TryParseInteger(value, out int percent) ? percent.ToString(CultureInfo.InvariantCulture) + "%" : value;
     }
 
     private static bool TryParseInteger(string value, out int number)
@@ -165,9 +166,9 @@ internal static class ConformanceValues
         return length.HasValue ? ((long)decimal.Round((decimal)length.Value.Emu / emuPerUnit, MidpointRounding.AwayFromZero)).ToString(CultureInfo.InvariantCulture) : value;
     }
 
-    private static FrozenDictionary<(string NamespaceUri, string Element, string Attribute), ValueKind> BuildTable()
+    private static KeyTable<(string NamespaceUri, string Element, string Attribute), ValueKind> BuildTable()
     {
-        var table = new Dictionary<(string NamespaceUri, string Element, string Attribute), ValueKind>();
+        var table = new KeyTable<(string NamespaceUri, string Element, string Attribute), ValueKind>(512);
 
         Add(ValueKind.FixedPercentage, DrawingMl, "a", "alphaRepl");
         Add(ValueKind.Percentage, DrawingMl, "amt", "alphaModFix");
@@ -251,7 +252,7 @@ internal static class ConformanceValues
         Add(ValueKind.Length, PresentationMl, "pos", "guide");
         Add(ValueKind.TextLength, DrawingMl, "spc", "defRPr endParaRPr rPr");
         Add(ValueKind.TextLength, ChartStyle, "spc", "defRPr");
-        return table.ToFrozenDictionary();
+        return table;
 
         void Add(ValueKind kind, string namespaceUri, string attributes, string elements)
         {

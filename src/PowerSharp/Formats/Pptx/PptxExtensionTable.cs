@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Runtime.InteropServices;
+using PowerSharp.Collections;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -178,7 +180,7 @@ internal sealed class PptxExtensionRow
 internal sealed class PptxExtensionTable
 {
     private readonly FrozenDictionary<string, PptxExtensionRow[]> _byUri;
-    private readonly FrozenDictionary<PptxExtensionParent, ImmutableArray<PptxExtensionRow>> _byParent;
+    private readonly KeyTable<PptxExtensionParent, PptxExtensionRow[]> _byParent;
 
     /// <summary>Initializes a table over rows.</summary>
     /// <param name="rows">The rows, in table order.</param>
@@ -231,13 +233,13 @@ internal sealed class PptxExtensionTable
         }
 
         _byUri = uris.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
-        var parents = new Dictionary<PptxExtensionParent, ImmutableArray<PptxExtensionRow>>(byParent.Count);
+        var parents = new KeyTable<PptxExtensionParent, PptxExtensionRow[]>(byParent.Count);
         foreach (KeyValuePair<PptxExtensionParent, List<PptxExtensionRow>> pair in byParent)
         {
             parents.Add(pair.Key, [.. pair.Value]);
         }
 
-        _byParent = parents.ToFrozenDictionary();
+        _byParent = parents;
     }
 
     /// <summary>Gets the rows of the table, in the order they were given.</summary>
@@ -277,8 +279,8 @@ internal sealed class PptxExtensionTable
     /// <returns>The rows; empty when the table lists none for the parent.</returns>
     public ImmutableArray<PptxExtensionRow> GetRows(string parentNamespace, string parentLocalName)
     {
-        return _byParent.TryGetValue(new PptxExtensionParent(parentNamespace, parentLocalName), out ImmutableArray<PptxExtensionRow> rows)
-            ? rows
+        return _byParent.TryGetValue(new PptxExtensionParent(parentNamespace, parentLocalName), out PptxExtensionRow[]? rows)
+            ? ImmutableCollectionsMarshal.AsImmutableArray(rows)
             : [];
     }
 

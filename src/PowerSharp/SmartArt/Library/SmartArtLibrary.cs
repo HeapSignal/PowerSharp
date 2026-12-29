@@ -165,7 +165,7 @@ public sealed partial class SmartArtLibrary
 
     private static JsonDocument OpenTable(string name)
     {
-        using Stream stream = typeof(SmartArtLibrary).Assembly.GetManifestResourceStream(ResourcePrefix + name) ?? throw new InvalidOperationException("The embedded resource " + ResourcePrefix + name + " is missing.");
+        using Stream stream = EmbeddedResources.Open(ResourcePrefix + name);
         return JsonDocument.Parse(stream);
     }
 

@@ -65,6 +65,35 @@ public sealed class TiffDecoderTests
     }
 
     [TestMethod]
+    [DataRow(32773)]
+    [DataRow(8)]
+    public void FillOrderTwo_TurnsThePackedBytesRound(int compression)
+    {
+        // Three pixels of 8 bits, or six of 4 bits: only the packed bytes are turned round, not the samples too.
+        byte[] samples = [0x10, 0x9C, 0xF3];
+        byte[] packed = [2, .. samples];
+        if (compression == 8)
+        {
+            using var stream = new MemoryStream();
+            using (var zlib = new System.IO.Compression.ZLibStream(stream, System.IO.Compression.CompressionLevel.Optimal, leaveOpen: true))
+            {
+                zlib.Write(samples);
+            }
+
+            packed = stream.ToArray();
+        }
+
+        byte[] turned = [.. packed.Select(static value => (byte)Enumerable.Range(0, 8).Sum(bit => ((value >> bit) & 1) << (7 - bit)))];
+        byte[] data = File(false, false, [turned], [(256, [3]), (257, [1]), (258, [8]), (259, [compression]), (262, [1]), (266, [2])]);
+        using var image = RasterImage.Decode(data);
+        AssertRows(image, [.. samples.Select(static value => (int)value)]);
+
+        data = File(false, false, [turned], [(256, [6]), (257, [1]), (258, [4]), (259, [compression]), (262, [1]), (266, [2])]);
+        using var narrow = RasterImage.Decode(data);
+        AssertRows(narrow, [17, 0, 153, 204, 255, 51]);
+    }
+
+    [TestMethod]
     public void Palette_ScalesTheColourMap()
     {
         // Two bits: four reds, four greens, four blues.

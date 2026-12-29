@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Text;
 using System.Threading;
+using PowerSharp.Resources;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -17,8 +18,8 @@ namespace PowerSharp.AgentInterface.Operations;
 /// </summary>
 /// <remarks>
 /// A document name is the path of the file below <c>schemas/agent</c> without <c>.schema.json</c>, with <c>/</c> separators. Names never
-/// contain a dot, so the mapping to resource names is reversible. The members read manifest resources only, which trimming and NativeAOT
-/// keep, and are safe to use from any thread.
+/// contain a dot, so the mapping to resource names is reversible. The members read manifest resources only (compressed, see
+/// <see cref="EmbeddedResources"/>), which trimming and NativeAOT keep, and are safe to use from any thread.
 /// </remarks>
 internal static class AgentSchemas
 {
@@ -48,7 +49,7 @@ internal static class AgentSchemas
     /// <returns><see langword="true"/> when the document is embedded.</returns>
     internal static bool TryGetText(string name, [NotNullWhen(true)] out string? text)
     {
-        using Stream? stream = typeof(AgentSchemas).Assembly.GetManifestResourceStream(GetResourceName(name));
+        using Stream? stream = EmbeddedResources.TryOpen(GetResourceName(name));
         if (stream is null)
         {
             text = null;
@@ -63,7 +64,7 @@ internal static class AgentSchemas
     private static string[] ReadNames()
     {
         var names = new List<string>();
-        foreach (string resource in typeof(AgentSchemas).Assembly.GetManifestResourceNames())
+        foreach (string resource in EmbeddedResources.Names())
         {
             if (resource.StartsWith(ResourcePrefix, StringComparison.Ordinal) && resource.EndsWith(ResourceSuffix, StringComparison.Ordinal)
                 && resource.Length > ResourcePrefix.Length + ResourceSuffix.Length)

@@ -736,7 +736,7 @@
 
 #### T34.12.02 — Conversion matrix
 
-- Status: in-progress (the matrix passes without known issues; veraPDF was not run)
+- Status: review (the matrix passes without known issues; veraPDF needs a green night of the job `verapdf`)
 - Estimate: M
 - Depends on: T34.01.04, S36.05
 - Spec: TR-LOW-002, RR-LOW-001, RR-LOW-002
@@ -746,7 +746,7 @@
 
 #### T34.12.03 — Merge acceptance
 
-- Status: in-progress (the check in PowerPoint and its record in docs/testing/manual/merge.md are missing)
+- Status: done
 - Estimate: S
 - Depends on: T34.03.05
 - Spec: TR-LOW-003
@@ -808,7 +808,7 @@
 
 #### T34.13.01 — Benchmarks
 
-- Status: todo
+- Status: review (written; the first green nightly benchmark job has to show it)
 - Estimate: S
 - Depends on: T34.02.02, T34.07.06, T34.03.05
 - Spec: NFR-LOW-001, NFR-LOW-003, NFR-LOW-004, TR-LOW-009
@@ -850,7 +850,7 @@
 
 #### T34.14.01 — NativeAOT CLI binaries
 
-- Status: todo
+- Status: in-progress (written without linux-arm; needs a dry run on GitHub)
 - Estimate: M
 - Depends on: T02.08.01
 - Spec: FR-LOW-159
@@ -860,7 +860,7 @@
 
 #### T34.14.02 — Batch scaling benchmark
 
-- Status: todo
+- Status: review (written; needs the numbers of a quiet run)
 - Estimate: S
 - Depends on: T34.02.06
 - Spec: NFR-LOW-002
@@ -870,7 +870,7 @@
 
 #### T34.14.03 — Startup and compression throughput
 
-- Status: todo
+- Status: review (written; needs the numbers of a quiet run)
 - Estimate: S
 - Depends on: T34.14.01, T34.04.04
 - Spec: NFR-LOW-005, NFR-LOW-006

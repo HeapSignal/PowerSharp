@@ -277,7 +277,7 @@ internal static class FillReader
             throw new ArgumentException("The reader must be on the start tag of a DrawingML fill element.", nameof(reader));
         }
 
-        var values = new PptxValueReader(context, reader);
+        PptxValueReader values = reader.GetValues(context);
         var details = new FillReadDetails.Builder { Host = blipHost };
         Fill? fill = reader.LocalName switch
         {

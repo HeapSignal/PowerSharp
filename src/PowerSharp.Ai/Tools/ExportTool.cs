@@ -35,10 +35,10 @@ internal sealed class ExportTool(ToolsetOptions options) : PowerSharpToolFunctio
               "type": "object",
               "description": "Where the file goes. Needed unless dryRun is set.",
               "properties": {
-                "target": { "type": "string", "minLength": 1, "maxLength": 4096, "description": "Name of the file, at a place that the host allows." },
+                "kind": { "type": "string", "enum": ["file", "inline"], "default": "file", "description": "inline returns the text of markdown in the result, at most 1 MiB, and writes no file." },
+                "target": { "type": "string", "minLength": 1, "maxLength": 4096, "description": "Name of the file, at a place that the host allows. Needed unless kind is inline." },
                 "overwrite": { "type": "boolean", "default": false, "description": "Whether a file that exists is replaced." }
               },
-              "required": ["target"],
               "additionalProperties": false
             },
             "slides": {
@@ -86,18 +86,25 @@ internal sealed class ExportTool(ToolsetOptions options) : PowerSharpToolFunctio
               "type": "object",
               "description": "The file.",
               "properties": {
-                "target": { "type": "string", "description": "The target as given." },
+                "target": { "type": "string", "description": "The target as given; an inline output has none." },
                 "mediaType": { "type": "string" },
                 "sha256": { "type": "string", "description": "The digest of the file." },
                 "link": { "type": "string", "description": "The address where the file can be read." }
               },
-              "required": ["target", "mediaType"]
+              "required": ["mediaType"]
             },
+            "text": { "type": "string", "description": "The Markdown of an inline output." },
+            "filesLeftOut": { "type": "integer", "description": "How many pictures the text of an inline output names that were not written." },
             "compliance": { "type": "string", "description": "The standard that a PDF file follows." },
             "adjustments": { "type": "array", "items": { "type": "object" }, "description": "Options that the standard changed." },
             "diagnostics": { "type": "array", "items": { "type": "object" }, "description": "What could not be written exactly." },
             "diagnosticsOmitted": { "type": "integer", "description": "How many more diagnostics there are." },
             "statistics": { "type": "object", "description": "What is in a PDF file." },
+            "backends": {
+              "type": "object",
+              "description": "How many pages of an image format each raster backend drew.",
+              "properties": { "native": { "type": "integer" }, "managed": { "type": "integer" } }
+            },
             "preflight": { "type": "array", "items": { "type": "object" }, "description": "What the checks before the export found, with suggestedOps." }
             """,
             "\"format\",\"written\",\"pageCount\",\"bytesWritten\",\"adjustments\",\"diagnostics\",\"preflight\""),
@@ -112,9 +119,10 @@ internal sealed class ExportTool(ToolsetOptions options) : PowerSharpToolFunctio
         DeckHandle deck = ResolveDeck(DeckOf(arguments));
         JsonElement request = Rebuild(arguments, overwrite: null, version: null);
         var outputs = new RecordingOutputs(Options.ExportHost!.Outputs);
-        ExportHostServices host = Options.ExportHost with { Outputs = outputs, Progress = Progress ?? Options.ExportHost.Progress };
-        bool writes = !IsTrue(arguments, "dryRun");
+        ExportHostServices host = Options.ExportHost with { Outputs = outputs, Progress = Progress ?? Options.ExportHost.Progress, RasterBackend = Options.ExportHost.RasterBackend ?? Options.RasterBackend };
         bool overwrites = arguments.TryGetProperty("output", out JsonElement output) && IsTrue(output, "overwrite");
+        bool isInline = output.ValueKind == JsonValueKind.Object && output.TryGetProperty("kind", out JsonElement kind) && kind.ValueKind == JsonValueKind.String && kind.ValueEquals("inline");
+        bool writes = !isInline && !IsTrue(arguments, "dryRun");
         if (writes && (overwrites || (Approval is not null && Options.ApprovalScope == ApprovalScope.EveryChange)))
         {
             // Nobody is asked about a request that would fail. What is approved is the version that was checked, and only a file that was there then is replaced.

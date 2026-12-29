@@ -415,7 +415,7 @@ internal sealed class NonVisualPropertiesReader
     private static void ReadCreationId(PptxReadContext context, PptxPartReader reader, object owner)
     {
         if (owner is Shape shape && MoveToExtensionChild(reader, A16, "creationId")
-            && new PptxValueReader(context, reader).TryReadGuid("id", out Guid id, required: true))
+            && reader.GetValues(context).TryReadGuid("id", out Guid id, required: true))
         {
             shape.CreationId = id;
         }
@@ -426,7 +426,7 @@ internal sealed class NonVisualPropertiesReader
     {
         if (owner is Shape shape && MoveToExtensionChild(reader, Adec, "decorative"))
         {
-            _ = new PptxValueReader(context, reader).TryReadBoolean("val", out bool decorative);
+            _ = reader.GetValues(context).TryReadBoolean("val", out bool decorative);
             shape.DeclaredDecorative = decorative;
         }
     }
@@ -506,7 +506,7 @@ internal sealed class NonVisualPropertiesReader
             _shape = shape;
             _propertiesName = propertiesName;
             _containerNamespace = reader.NamespaceURI;
-            _values = new PptxValueReader(services.Context, reader);
+            _values = reader.GetValues(services.Context);
             _content = shape.Preserved;
             _ranges = new PayloadRanges(_content);
         }

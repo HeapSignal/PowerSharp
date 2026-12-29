@@ -21,12 +21,17 @@ public sealed class FuzzRegressionTests
         return new RegressionCorpus(root);
     }
 
-    [TestMethod]
-    [Requirement("FR-TST-215")]
-    public void RegressionInputs_EveryInputPassesTheOracleForItsTarget()
-    {
-        RegressionReport report = OpenCorpus().Run(TargetRegistry.CreateDefault());
+    /// <summary>The targets that have inputs, one test each, so that the time limit is that of one target. The other test finds a folder that is no target.</summary>
+    public static IEnumerable<string> Targets => OpenCorpus().Scan().Inputs.Select(static input => input.Target).Distinct(StringComparer.Ordinal);
 
+    [TestMethod]
+    [DynamicData(nameof(Targets))]
+    [Requirement("FR-TST-215")]
+    public void RegressionInputs_EveryInputPassesTheOracleForItsTarget(string target)
+    {
+        RegressionReport report = OpenCorpus().Run(TargetRegistry.CreateDefault(), target);
+
+        Assert.IsNotEmpty(report.Results);
         Assert.IsTrue(report.Succeeded, "A fixed fuzz finding came back, or fuzz/regressions does not follow its layout (fuzz/regressions/README.md):\n" + report.Describe());
     }
 

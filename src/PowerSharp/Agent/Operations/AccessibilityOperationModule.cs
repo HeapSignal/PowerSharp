@@ -46,7 +46,7 @@ internal sealed class AccessibilityOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(FixReadingOrderOperation))]
 [JsonSerializable(typeof(FixTableHeadersOperation))]
 [JsonSerializable(typeof(FixContrastOperation))]

@@ -64,6 +64,18 @@ public sealed class MetroBlobReaderTests
         Assert.AreEqual(793750, shape.DeclaredTransform!.Offset!.Value.X.Emu);
     }
 
+    /// <summary>The DrawingML that PowerPoint writes has only the first 1,500 characters of a long alternative text.</summary>
+    [TestMethod]
+    public void Load_AlternativeText_IsThatOfTheBinaryShape()
+    {
+        string description = new('d', 1530);
+        using Presentation presentation = Load(Metro("Hello"), Green, "Hello", out _, description: description);
+
+        Shape shape = presentation.Slides[0].Shapes.Shapes.Single();
+        Assert.AreEqual("Glowing", shape.Name, "The shape is that of the DrawingML.");
+        Assert.AreEqual(description, shape.AltText);
+    }
+
     [TestMethod]
     public void Load_ChangedFill_FallsBackToTheBinaryShape()
     {
@@ -112,6 +124,19 @@ public sealed class MetroBlobReaderTests
         Run run = Assert.IsInstanceOfType<Run>(shape.TextBody!.Paragraphs[0].Items[0]);
         Assert.AreEqual("Hello", run.Text);
         Assert.IsTrue(run.Properties.Bold, "The formatting is that of the DrawingML.");
+        CollectionAssert.DoesNotContain(codes, "PS2211");
+    }
+
+    /// <summary>PowerPoint writes a space where the binary text has a line break. The reader refused such a file.</summary>
+    [TestMethod]
+    public void Load_StandInTextWithLineBreaks_HasTheBreaksOfTheBinaryText()
+    {
+        using Presentation presentation = Load(Metro(" _ _ "), Green, "\va\vb\v", out string[] codes);
+
+        VectorShape shape = Assert.IsInstanceOfType<VectorShape>(presentation.Slides[0].Shapes.Shapes.Single());
+        string[] items = [.. shape.TextBody!.Paragraphs.Single().Items.Select(static item => item is Run run ? run.Text : item.GetType().Name)];
+        Assert.AreEqual("LineBreak|a|LineBreak|b|LineBreak", string.Join('|', items));
+        Assert.IsTrue(shape.TextBody.Paragraphs[0].Runs.All(static run => run.Properties.Bold == true), "The formatting is that of the DrawingML.");
         CollectionAssert.DoesNotContain(codes, "PS2211");
     }
 
@@ -198,14 +223,16 @@ public sealed class MetroBlobReaderTests
     }
 
     // The colors of the binary format have red in the lowest byte.
-    private static Presentation Load(byte[] metro, int fill, string text, out string[] codes, int left = 400, int right = 1200)
+    private static Presentation Load(byte[] metro, int fill, string text, out string[] codes, int left = 400, int right = 1200, string? description = null)
     {
         byte[] shape = DrawingFixture.ShapeRecord(
             1,
             ShapeId,
             DrawingFixture.HaveAnchorFlag | DrawingFixture.HaveTypeFlag,
             [(0x0181, fill), (0x01BF, 0x00100010), (0x01FF, 0x00080000)],
-            DrawingFixture.Table(0xF122, (0x03A9, metro)),
+            description is null
+                ? DrawingFixture.Table(0xF122, (0x03A9, metro))
+                : DrawingFixture.Table(0xF122, (0x0381, System.Text.Encoding.Unicode.GetBytes(description + '\0')), (0x03A9, metro)),
             DrawingFixture.Anchor(left, 200, right, 600),
             PptRecords.Container(0xF00D, 0, PptText.Header(4), PptText.Bytes(text)));
         var deck = new RoundTripDeck();

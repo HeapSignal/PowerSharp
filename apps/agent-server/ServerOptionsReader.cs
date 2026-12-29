@@ -15,6 +15,8 @@ internal sealed class ServerOptionsReader
 {
     internal const string DefaultAddress = "http://127.0.0.1:5180";
 
+    private const long SmallestMemory = 256L << 20;
+
     private readonly Dictionary<string, string> _values = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _known = new(StringComparer.OrdinalIgnoreCase);
 
@@ -187,6 +189,14 @@ internal sealed class ServerOptionsReader
             RequestsPerMinute = (int)Number("Limits:RequestsPerMinute", defaults.RequestsPerMinute, 1, 1_000_000),
             WorkspacesPerPrincipal = (int)Number("Limits:WorkspacesPerPrincipal", defaults.WorkspacesPerPrincipal, 1, 100_000),
             Connections = (int)Number("Limits:Connections", defaults.Connections, 1, 100_000),
+
+            // Less than the smallest value is what the server needs without any deck. 0 is the default.
+            MemoryBytes = Number("Limits:MemoryBytes", 0, 0, 1L << 44) switch
+            {
+                0 => null,
+                < SmallestMemory => throw new ServerConfigurationException("'Limits:MemoryBytes' needs 268435456 (256 MiB) or more, or 0 for three quarters of the memory."),
+                long bytes => bytes,
+            },
         };
     }
 

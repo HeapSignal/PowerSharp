@@ -1,10 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using PowerSharp.Collections;
 
 namespace PowerSharp.Primitives.Colors;
 
@@ -596,28 +596,24 @@ public static partial class ColorText
     // The lookup tables, built on first use; the keys are the names without separators.
     private static class LiteralNames
     {
-        private static readonly FrozenDictionary<string, ThemeColorName> s_slots = CreateSlots();
-        private static readonly FrozenDictionary<string, NamedColor> s_presets = CreatePresets();
-        private static readonly FrozenDictionary<string, WindowsColor> s_systems = CreateSystems();
+        public static readonly NameTable<ThemeColorName> Slots = CreateSlots();
+        public static readonly NameTable<NamedColor> Presets = CreatePresets();
+        public static readonly NameTable<WindowsColor> Systems = CreateSystems();
 
-        public static readonly FrozenDictionary<string, ThemeColorName>.AlternateLookup<ReadOnlySpan<char>> Slots = s_slots.GetAlternateLookup<ReadOnlySpan<char>>();
-        public static readonly FrozenDictionary<string, NamedColor>.AlternateLookup<ReadOnlySpan<char>> Presets = s_presets.GetAlternateLookup<ReadOnlySpan<char>>();
-        public static readonly FrozenDictionary<string, WindowsColor>.AlternateLookup<ReadOnlySpan<char>> Systems = s_systems.GetAlternateLookup<ReadOnlySpan<char>>();
-
-        private static FrozenDictionary<string, ThemeColorName> CreateSlots()
+        private static NameTable<ThemeColorName> CreateSlots()
         {
-            var slots = new Dictionary<string, ThemeColorName>(StringComparer.OrdinalIgnoreCase);
+            var slots = new NameTable<ThemeColorName>(StringComparer.OrdinalIgnoreCase);
             foreach ((string name, ThemeColorName color) in s_schemes)
             {
                 slots.Add(name, color);
             }
 
-            return slots.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+            return slots;
         }
 
-        private static FrozenDictionary<string, NamedColor> CreatePresets()
+        private static NameTable<NamedColor> CreatePresets()
         {
-            var presets = new Dictionary<string, NamedColor>(StringComparer.OrdinalIgnoreCase);
+            var presets = new NameTable<NamedColor>(StringComparer.OrdinalIgnoreCase);
             foreach (NamedColor color in Enum.GetValues<NamedColor>())
             {
                 if (color != NamedColor.Unknown)
@@ -626,12 +622,12 @@ public static partial class ColorText
                 }
             }
 
-            return presets.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+            return presets;
         }
 
-        private static FrozenDictionary<string, WindowsColor> CreateSystems()
+        private static NameTable<WindowsColor> CreateSystems()
         {
-            var systems = new Dictionary<string, WindowsColor>(StringComparer.OrdinalIgnoreCase);
+            var systems = new NameTable<WindowsColor>(StringComparer.OrdinalIgnoreCase);
             foreach (WindowsColor color in Enum.GetValues<WindowsColor>())
             {
                 if (color != WindowsColor.Unknown)
@@ -640,7 +636,7 @@ public static partial class ColorText
                 }
             }
 
-            return systems.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+            return systems;
         }
     }
 

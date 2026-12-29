@@ -72,6 +72,36 @@ public sealed class SaveAsImagesTests
         }
     }
 
+    /// <summary>NFR-NFR-121: pages that render at the same time are also encoded at the same time, with the same bytes and reports as one after the other.</summary>
+    [TestMethod]
+    [DataRow(RasterFormat.Png)]
+    [DataRow(RasterFormat.Bmp)]
+    [DataRow(RasterFormat.Jpeg)]
+    [DataRow(RasterFormat.Gif)]
+    [DataRow(RasterFormat.Tiff)]
+    public void PagesInParallel_GiveTheFilesAndDiagnosticsOfOneAfterTheOther(RasterFormat format)
+    {
+        using var scene = new TestSceneEnvironment(slides: 5);
+        for (int i = 0; i < 5; i++)
+        {
+            _ = TestSceneEnvironment.AddBox(scene.Presentation.Slides[i].Shapes.Shapes, "box", x: 50 * i);
+        }
+
+        (string[] Files, string[] Codes) Run(int parallelism)
+        {
+            var sink = new CollectingDiagnosticsSink();
+            (_, List<MemoryStream> streams) = Save(scene, new RasterOptions { Format = format }, new RenderOptions { MaxDegreeOfParallelism = parallelism, Diagnostics = sink });
+            return ([.. streams.Select(static stream => Convert.ToHexString(stream.ToArray()))], [.. sink.Diagnostics.Select(static diagnostic => diagnostic.Code.Value)]);
+        }
+
+        (string[] files, string[] codes) = Run(1);
+        (string[] parallelFiles, string[] parallelCodes) = Run(4);
+
+        Assert.HasCount(5, files);
+        CollectionAssert.AreEqual(files, parallelFiles);
+        CollectionAssert.AreEqual(codes, parallelCodes);
+    }
+
     [TestMethod]
     public void TheFormat_IsHonoured()
     {

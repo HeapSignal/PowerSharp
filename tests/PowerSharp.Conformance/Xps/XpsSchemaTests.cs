@@ -29,6 +29,20 @@ public sealed class XpsSchemaTests
             .Select(static file => file.Id);
     }
 
+    // Compiling the schemas can take longer than a test on a slow machine, so that it does not count in the time of the first one.
+    [ClassInitialize]
+    public static void CompileSchemas(TestContext context)
+    {
+        try
+        {
+            _ = XpsValidation.RequireSchemas(openXps: true);
+        }
+        catch (AssertInconclusiveException)
+        {
+            // Each test that needs the schemas says so.
+        }
+    }
+
     /// <summary>Every deck of the corpus in both variants.</summary>
     public static IEnumerable<(string Id, XpsVariant Variant)> Exports()
     {

@@ -563,15 +563,20 @@ public sealed class PartNameTests
         var warm = PartName.Parse(text);
         _ = PartName.TryParse(text, out _, out _);
 
-        long before = GC.GetAllocatedBytesForCurrentThread();
+        // The runtime can allocate on this thread once, when it replaces a method by a better compiled one. Code that allocates does so in each round.
         PartName name = default;
-        for (int i = 0; i < 1000; i++)
+        long allocated = long.MaxValue;
+        for (int round = 0; round < 10 && allocated != 0; round++)
         {
-            name = PartName.Parse(text);
-            _ = PartName.TryParse(text, out name, out _);
-        }
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++)
+            {
+                name = PartName.Parse(text);
+                _ = PartName.TryParse(text, out name, out _);
+            }
 
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            allocated = Math.Min(allocated, GC.GetAllocatedBytesForCurrentThread() - before);
+        }
 
         Assert.AreEqual(0L, allocated);
         Assert.AreEqual(warm, name);

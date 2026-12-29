@@ -517,7 +517,7 @@ internal sealed class LatexWriter
 
     private bool IsFunctionRun(EquationArgument argument, out string name)
     {
-        if (argument.Nodes is [EquationRun run] && run.DeclaredProperties.NormalText is null && run.DeclaredProperties.Style is null && run.DeclaredProperties.Script is null
+        if (argument.Nodes is [EquationRun run] && MathFunctionNameStyle.IsPlainName(run)
             && !HasColor(run) && run.DeclaredProperties.IsAlignmentPoint != true && LatexStructureMapper.IsFunctionName(run.Text))
         {
             name = run.Text;
@@ -545,7 +545,7 @@ internal sealed class LatexWriter
             if (@base is not null && @base.Nodes is [EquationRun])
             {
                 _out.Append('*');
-                Braced(@base);
+                BracedName(@base);
                 if (lower is not null)
                 {
                     Script('_', lower);
@@ -558,11 +558,28 @@ internal sealed class LatexWriter
             }
             else
             {
-                Braced(function.Name);
+                BracedName(function.Name);
             }
         }
 
         Braced(function.Base);
+    }
+
+    // The name inside \operatorname, which sets it upright: a run of several letters that is only that needs no \mathrm.
+    private void BracedName(EquationArgument name)
+    {
+        if (name.Nodes is [EquationRun run] && run.DeclaredProperties.Style == MathStyle.Plain && MathFunctionNameStyle.IsPlainName(run) && run.Text.Length > 1)
+        {
+            EquationRun plain = run.Clone();
+            plain.Properties.Style = null;
+            CheckSize(name);
+            _out.Append('{');
+            LatexRunWriter.Write(plain, _out, _unicode, _losses, _colors);
+            _out.Append('}');
+            return;
+        }
+
+        Braced(name);
     }
 
     // \sin, \sin^{2}, \lim_{x}: a known name, plain, with scripts or with limits.

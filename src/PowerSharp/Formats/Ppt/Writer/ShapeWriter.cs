@@ -120,7 +120,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
                 TextBoxPropertyWriter.Write(properties, cellFormat);
                 format.WriteFill(properties, TableGroupWriter.GetFill(cell, cellFormat));
                 properties.SetBoolean(PropertyIds.LineBooleans, 3, false);
-                text = context.Text.Create(cell.TextBody ?? new TextBody(), PptTextType.Other, context.GetStyles(page), page.Page.Kind);
+                text = context.Text.Create(cell.TextBody ?? new TextBody(), PptTextType.Other, context.GetStyles(page), context.Defaults, page.Page.Kind);
             }
             else
             {
@@ -257,7 +257,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
             MetroBlobWriter.Write(properties, described, context);
         }
 
-        PptShapeText? text = body is null ? null : context.Text.Create(body, textType, context.GetStyles(page), kind);
+        PptShapeText? text = body is null ? null : context.Text.Create(body, textType, context.GetStyles(page), context.Defaults, kind);
         writer.BeginContainer((ushort)RecordType.OfficeArtSpContainer);
         if (group is not null)
         {

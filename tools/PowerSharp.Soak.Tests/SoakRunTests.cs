@@ -80,6 +80,32 @@ public sealed class SoakRunTests
     }
 
     [TestMethod]
+    public async Task AgentServer_WithAFewWorkspaces_DoesItsRuns()
+    {
+        string folder = Directory.CreateTempSubdirectory("powersharp-soak-").FullName;
+        try
+        {
+            string path = Path.Combine(folder, "deck.pptx");
+            File.WriteAllBytes(path, CorpusGenerator.Generate(SizeClass.XS, DocumentFormat.Pptx));
+            await using AgentServerLoad load = await AgentServerLoad.StartAsync([path], folder, new AgentServerLoadSettings(6, 3, 8L << 30));
+
+            // Ten rounds have each kind in them: with a slow subscriber, and with a client that goes away.
+            for (int i = 0; i < 4; i++)
+            {
+                _ = await Task.WhenAll(Enumerable.Range(0, 3).Select(_ => Task.Run(() => load.Work("agent server"))));
+            }
+
+            Assert.IsEmpty(await load.CheckAsync([]));
+            Assert.AreEqual(3, load.MostRuns);
+            Assert.IsGreaterThan(0, load.SlowEvents);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [TestMethod]
     public void Measure_SeesThisProcess()
     {
         SoakSample sample = Soak.Measure(TimeSpan.FromSeconds(1), 7);

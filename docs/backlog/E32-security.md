@@ -507,7 +507,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.06.07 — PowerPoint interoperability
 
-- Status: todo
+- Status: in-progress (PowerPoint for macOS opened RSA and ECDSA signed decks; what it says about the signature and a deck that PowerPoint signed are missing)
 - Estimate: S
 - Depends on: T32.06.05
 - Spec: FR-SEC-148, TR-SEC-004
@@ -985,7 +985,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.15.03 — Negative and attack tests
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T32.15.01
 - Spec: TR-SEC-003, TR-SEC-005

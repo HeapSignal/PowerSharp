@@ -10,11 +10,12 @@ namespace PowerSharp.Soak;
 
 /// <summary>
 /// <c>powersharp-soak [--duration &lt;24h|30m|90s&gt;] [--decks &lt;dir&gt;] [--workers &lt;n&gt;] [--out &lt;dir&gt;]</c>. Exit codes: 0 the run passed, 1 it did not, 2 usage error.
+/// With <c>--load agent-server [--memory-limit &lt;MB&gt;]</c> the agent server is what works, with 200 workspaces and 50 runs at a time (<see cref="AgentServerLoad"/>).
 /// Without <c>--decks</c> the decks are those of the size classes XS, S and M (spec 35 section 3.3), which are generated first.
 /// </summary>
 internal static class SoakCli
 {
-    private const string Usage = "usage: powersharp-soak [--duration <24h|30m|90s>] [--decks <dir>] [--workers <n>] [--out <dir>]";
+    private const string Usage = "usage: powersharp-soak [--duration <24h|30m|90s>] [--decks <dir>] [--workers <n>] [--out <dir>] [--load agent-server [--memory-limit <MB>]]";
 
     private static readonly string[] s_extensions = [".pptx", ".pptm", ".ppsx", ".potx", ".ppt", ".odp"];
 
@@ -24,6 +25,8 @@ internal static class SoakCli
         string? decks = null;
         string folder = Path.Combine("artifacts", "soak");
         int? workers = null;
+        AgentServerLoadSettings? load = null;
+        long? memoryLimit = null;
         for (int i = 0; i < args.Count; i += 2)
         {
             string? value = i + 1 < args.Count ? args[i + 1] : null;
@@ -41,15 +44,28 @@ internal static class SoakCli
                 case "--out" when value is not null:
                     folder = value;
                     break;
+                case "--load" when value == "agent-server":
+                    load = AgentServerLoadSettings.Default;
+                    break;
+                case "--memory-limit" when int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int megabytes) && megabytes >= 256:
+                    memoryLimit = (long)megabytes << 20;
+                    break;
                 default:
                     error.WriteLine(Usage);
                     return 2;
             }
         }
 
+        if (load is null ? memoryLimit is not null : workers is not null)
+        {
+            error.WriteLine(Usage);
+            return 2;
+        }
+
+        load = load is null ? null : load with { MemoryBytes = memoryLimit ?? load.MemoryBytes };
         _ = Directory.CreateDirectory(folder);
         string[] files = decks is null
-            ? Generate(Path.Combine(folder, "decks"))
+            ? Generate(Path.Combine(folder, "decks"), load is null ? [SizeClass.XS, SizeClass.S, SizeClass.M] : [SizeClass.XS, SizeClass.S], load is null)
             : [.. Directory.EnumerateFiles(decks, "*", SearchOption.AllDirectories).Where(static file => s_extensions.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase)).Order(StringComparer.Ordinal)];
         if (files.Length == 0)
         {
@@ -58,10 +74,12 @@ internal static class SoakCli
         }
 
         var settings = SoakSettings.For(duration);
-        settings = settings with { Workers = workers ?? settings.Workers };
+        settings = settings with { Workers = load?.Runs ?? workers ?? settings.Workers };
         output.WriteLine(FormattableString.Invariant($"soak: {files.Length} decks, {settings.Workers} workers, {duration}, warm-up {settings.WarmUp}, a sample each {settings.Interval}"));
         LoadAssemblies();
-        SoakResult result = Soak.Run(files, Soak.Process, settings, sample => output.WriteLine(Line(sample)));
+        SoakResult result = load is null
+            ? Soak.Run(files, Soak.Process, settings, sample => output.WriteLine(Line(sample)))
+            : RunAgentServerAsync(files, folder, load, settings, sample => output.WriteLine(Line(sample))).GetAwaiter().GetResult();
         Write(folder, settings, result);
         foreach (string failure in result.Failures)
         {
@@ -75,6 +93,14 @@ internal static class SoakCli
 
         output.Write(Summary(result));
         return result.Passed ? 0 : 1;
+    }
+
+    /// <summary>Puts the load on the agent server for the time of the settings.</summary>
+    internal static async Task<SoakResult> RunAgentServerAsync(IReadOnlyList<string> files, string folder, AgentServerLoadSettings load, SoakSettings settings, Action<SoakSample>? sampled = null)
+    {
+        await using AgentServerLoad server = await AgentServerLoad.StartAsync(files, folder, load);
+        SoakResult result = Soak.Run(["agent server"], server.Work, settings, sampled);
+        return result with { Failures = [.. result.Failures, .. await server.CheckAsync(result.Samples)] };
     }
 
     // Everything the program can use, before the clock starts: an assembly holds a descriptor from the moment it is loaded, and some are loaded only when code is compiled again, much later.
@@ -139,13 +165,13 @@ internal static class SoakCli
             $"{sample.Elapsed:hh\\:mm\\:ss} working set {sample.WorkingSet / Megabyte} MB, heap {sample.ManagedHeap / Megabyte} MB, {sample.Handles} handles, {sample.Threads} threads, {sample.Rounds} decks");
     }
 
-    private static string[] Generate(string folder)
+    private static string[] Generate(string folder, SizeClass[] sizes, bool allFormats)
     {
         _ = Directory.CreateDirectory(folder);
         List<string> files = [];
-        foreach (SizeClass size in (SizeClass[])[SizeClass.XS, SizeClass.S, SizeClass.M])
+        foreach (SizeClass size in sizes)
         {
-            foreach ((DocumentFormat format, string extension) in ((DocumentFormat, string)[])[(DocumentFormat.Pptx, ".pptx"), (DocumentFormat.Ppt, ".ppt"), (DocumentFormat.Odp, ".odp")])
+            foreach ((DocumentFormat format, string extension) in (((DocumentFormat, string)[])[(DocumentFormat.Pptx, ".pptx"), (DocumentFormat.Ppt, ".ppt"), (DocumentFormat.Odp, ".odp")])[..(allFormats ? 3 : 1)])
             {
                 string file = Path.Combine(folder, size + extension);
                 File.WriteAllBytes(file, CorpusGenerator.Generate(size, format));

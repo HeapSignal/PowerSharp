@@ -1,0 +1,324 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System.Globalization;
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Xml;
+using System.Xml.Linq;
+
+namespace PowerSharp.Conformance.Odf;
+
+/// <summary>A difference between two OpenDocument files in canonical form.</summary>
+/// <param name="Path">The file in the package and the elements down to the place.</param>
+/// <param name="Kind"><c>missing</c>, <c>added</c> or <c>changed</c>.</param>
+/// <param name="Name">The element, or the element and the attribute.</param>
+/// <param name="Detail">The values.</param>
+public sealed record OdfDifference(string Path, string Kind, string Name, string Detail)
+{
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        return Kind + " " + Path + " " + Name + ": " + Detail;
+    }
+}
+
+/// <summary>
+/// Compares two OpenDocument presentations in a canonical form (T23.25.02, TR-ODP-002). An automatic style has no name of its own: every reference to it is replaced by a hash of what the style says, with the
+/// styles that it refers to, so renamed, shared and unused automatic styles make no difference. Neither do the order of attributes, prefixes, white space between elements, the unit of a length and an
+/// <c>xml:id</c> as long as the same elements refer to each other. The files of the package are compared by their content wherever they are referred to, because their names are free as well.
+/// </summary>
+internal static partial class CanonicalOdfComparer
+{
+    private static readonly XNamespace s_office = "urn:oasis:names:tc:opendocument:xmlns:office:1.0";
+    private static readonly XNamespace s_style = "urn:oasis:names:tc:opendocument:xmlns:style:1.0";
+    private static readonly XNamespace s_xlink = "http://www.w3.org/1999/xlink";
+    private static readonly string[] s_parts = ["content.xml", "styles.xml"];
+
+    /// <summary>Compares two files.</summary>
+    /// <param name="expected">The source, a package or a flat file.</param>
+    /// <param name="actual">What was written, in the same form.</param>
+    /// <returns>The differences in the order of the source.</returns>
+    public static IReadOnlyList<OdfDifference> Compare(byte[] expected, byte[] actual)
+    {
+        var differences = new List<OdfDifference>();
+        Dictionary<string, XElement> left = Read(expected);
+        Dictionary<string, XElement> right = Read(actual);
+        foreach (string part in left.Keys.Union(right.Keys).Order(StringComparer.Ordinal))
+        {
+            if (left.TryGetValue(part, out XElement? first) && right.TryGetValue(part, out XElement? second))
+            {
+                Compare(first, second, part, differences);
+            }
+            else
+            {
+                differences.Add(new OdfDifference(part, left.ContainsKey(part) ? "missing" : "added", part, "file"));
+            }
+        }
+
+        return differences;
+    }
+
+    private static Dictionary<string, XElement> Read(byte[] file)
+    {
+        if (!file.AsSpan().StartsWith("PK"u8))
+        {
+            using var flat = XmlReader.Create(new MemoryStream(file, writable: false), Settings());
+            return new Dictionary<string, XElement>(StringComparer.Ordinal) { ["flat.xml"] = Canonicalize(XElement.Load(flat), static _ => null) };
+        }
+
+        using var zip = new ZipArchive(new MemoryStream(file, writable: false));
+        var hashes = zip.Entries.Where(static entry => entry.Length > 0).ToDictionary(static entry => entry.FullName, Hash, StringComparer.Ordinal);
+        var parts = new Dictionary<string, XElement>(StringComparer.Ordinal);
+        foreach (string name in s_parts)
+        {
+            if (zip.GetEntry(name) is { } entry)
+            {
+                using Stream stream = entry.Open();
+                using var reader = XmlReader.Create(stream, Settings());
+                parts.Add(name, Canonicalize(XElement.Load(reader, System.Xml.Linq.LoadOptions.PreserveWhitespace), hashes.GetValueOrDefault));
+            }
+        }
+
+        return parts;
+
+        static string Hash(ZipArchiveEntry entry)
+        {
+            using Stream stream = entry.Open();
+            return "#" + Convert.ToHexString(SHA256.HashData(stream).AsSpan(0, 8));
+        }
+    }
+
+    private static XmlReaderSettings Settings()
+    {
+        return new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, IgnoreComments = true, IgnoreProcessingInstructions = true };
+    }
+
+    private static XElement Canonicalize(XElement root, Func<string, string?> file)
+    {
+        // White space between elements says nothing where an element has only elements.
+        foreach (XText text in root.DescendantNodes().OfType<XText>().Where(static text => string.IsNullOrWhiteSpace(text.Value) && !text.Parent!.Nodes().OfType<XText>().Any(static node => !string.IsNullOrWhiteSpace(node.Value))
+            && text.Parent.Name.NamespaceName != "urn:oasis:names:tc:opendocument:xmlns:text:1.0").ToArray())
+        {
+            text.Remove();
+        }
+
+        root.DescendantsAndSelf().Attributes().Where(static attribute => attribute.IsNamespaceDeclaration).Remove();
+        var identifiers = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (XAttribute identifier in root.Descendants().Attributes().Where(static attribute => attribute.Name.LocalName == "id").ToArray())
+        {
+            _ = identifiers.TryAdd(identifier.Value, string.Create(CultureInfo.InvariantCulture, $"id-{identifiers.Count + 1}"));
+        }
+
+        foreach (XAttribute attribute in root.Descendants().Attributes().ToArray())
+        {
+            attribute.Value = attribute.Name == s_xlink + "href" ? file(attribute.Value.StartsWith("./", StringComparison.Ordinal) ? attribute.Value[2..] : attribute.Value) ?? attribute.Value
+                : attribute.Name.LocalName is "id" or "targetElement" or "control" ? identifiers.GetValueOrDefault(attribute.Value, attribute.Value)
+                : LengthPattern().Replace(attribute.Value, Length);
+        }
+
+        InlineStyles(root);
+        foreach (XElement element in root.DescendantsAndSelf())
+        {
+            element.ReplaceAttributes(element.Attributes().OrderBy(static attribute => attribute.Name.ToString(), StringComparer.Ordinal).ToArray());
+        }
+
+        return root;
+    }
+
+    // Two styles with the same family and content are one. A style can refer to a list style, a data style or a page layout, so the names settle from the inside out.
+    private static void InlineStyles(XElement root)
+    {
+        if (root.Element(s_office + "automatic-styles") is not { } automatic)
+        {
+            return;
+        }
+
+        var styles = new Dictionary<(string Family, string Name), XElement>();
+        foreach (XElement style in automatic.Elements())
+        {
+            if ((string?)style.Attribute(s_style + "name") is { } name)
+            {
+                _ = styles.TryAdd((Family(style), name), style);
+            }
+        }
+
+        var hashes = new Dictionary<XElement, string>();
+        foreach (XElement style in styles.Values)
+        {
+            _ = Hash(style);
+        }
+
+        // The references outside of the automatic styles; the styles themselves go, because what refers to them now says what they are.
+        foreach (XElement element in root.Descendants().Where(element => !element.Ancestors().Contains(automatic)).ToArray())
+        {
+            Resolve(element);
+        }
+
+        automatic.Remove();
+
+        string Hash(XElement style)
+        {
+            if (hashes.TryGetValue(style, out string? known))
+            {
+                return known;
+            }
+
+            hashes[style] = "(cycle)";
+            foreach (XElement element in style.DescendantsAndSelf())
+            {
+                Resolve(element);
+            }
+
+            var copy = new XElement(style);
+            copy.SetAttributeValue(s_style + "name", null);
+            foreach (XElement element in copy.DescendantsAndSelf())
+            {
+                element.ReplaceAttributes(element.Attributes().OrderBy(static attribute => attribute.Name.ToString(), StringComparer.Ordinal).ToArray());
+            }
+
+            // The text of the style itself instead of a hash, so that a difference can be read.
+            StringBuilder text = new();
+            foreach (XElement element in copy.DescendantsAndSelf())
+            {
+                text.Append(element.Name.LocalName).Append('(').AppendJoin(' ', element.Attributes().Select(static attribute => attribute.Name.LocalName + "=" + attribute.Value)).Append(')');
+            }
+
+            return hashes[style] = "{" + text + "}";
+        }
+
+        void Resolve(XElement element)
+        {
+            foreach (XAttribute attribute in element.Attributes().ToArray())
+            {
+                string[] families = attribute.Name.LocalName switch
+                {
+                    "style-name" => ["style", "list-style", "page-layout"],
+                    "text-style-name" or "parent-style-name" or "default-cell-style-name" => ["style"],
+                    "list-style-name" => ["list-style"],
+                    "page-layout-name" => ["page-layout"],
+                    "data-style-name" => ["number"],
+                    _ => [],
+                };
+                foreach (string family in families)
+                {
+                    XElement? style = styles.FirstOrDefault(pair => pair.Key.Name == attribute.Value && pair.Key.Family.StartsWith(family, StringComparison.Ordinal) && Fits(element, attribute, pair.Key.Family)).Value;
+                    if (style is not null)
+                    {
+                        attribute.Value = Hash(style);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    // The family that a reference means, where a name can stand for several styles.
+    private static bool Fits(XElement element, XAttribute attribute, string family)
+    {
+        if (!family.StartsWith("style:", StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        string wanted = (attribute.Name.Namespace.NamespaceName, attribute.Name.LocalName, element.Name.LocalName) switch
+        {
+            (_, "text-style-name", _) => "paragraph",
+            (_, "default-cell-style-name", _) or (_, _, "table-cell" or "covered-table-cell") => "table-cell",
+            (_, _, "table-row") => "table-row",
+            (_, _, "table-column") => "table-column",
+            (_, _, "table") => "table",
+            (_, _, "p" or "h") => "paragraph",
+            (_, _, "span" or "a" or "list-level-style-bullet" or "list-level-style-number") => "text",
+            (_, _, "page" or "master-page" or "handout-master" or "notes") when attribute.Name.Namespace.NamespaceName.EndsWith(":drawing:1.0", StringComparison.Ordinal) => "drawing-page",
+            _ => string.Empty,
+        };
+        return wanted.Length == 0 || family == "style:" + wanted;
+    }
+
+    private static string Family(XElement style)
+    {
+        return style.Name.LocalName switch
+        {
+            "style" => "style:" + (string?)style.Attribute(s_style + "family"),
+            "list-style" or "page-layout" => style.Name.LocalName,
+            _ => "number",
+        };
+    }
+
+    // A length in hundredths of a millimetre, the unit that LibreOffice counts in.
+    private static string Length(Match match)
+    {
+        double value = double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
+        double scale = match.Groups[2].Value switch { "cm" => 1000, "mm" => 100, "in" => 2540, "pt" => 2540 / 72.0, "pc" => 2540 / 6.0, _ => 2540 / 96.0 };
+        return Math.Round(value * scale).ToString(CultureInfo.InvariantCulture) + "hmm";
+    }
+
+    private static void Compare(XElement expected, XElement actual, string path, List<OdfDifference> differences)
+    {
+        string name = Name(expected);
+        foreach (XName attribute in expected.Attributes().Concat(actual.Attributes()).Select(static attribute => attribute.Name).Distinct())
+        {
+            string? first = (string?)expected.Attribute(attribute);
+            string? second = (string?)actual.Attribute(attribute);
+            if (first != second)
+            {
+                differences.Add(new OdfDifference(path, first is null ? "added" : second is null ? "missing" : "changed", name + "@" + attribute.LocalName, (first ?? "none") + " and " + (second ?? "none")));
+            }
+        }
+
+        string text = string.Concat(expected.Nodes().OfType<XText>().Select(static node => node.Value));
+        string other = string.Concat(actual.Nodes().OfType<XText>().Select(static node => node.Value));
+        if (text != other)
+        {
+            differences.Add(new OdfDifference(path, "changed", name, text + " and " + other));
+        }
+
+        XElement[] left = [.. expected.Elements()];
+        XElement[] right = [.. actual.Elements()];
+        int[,] length = new int[left.Length + 1, right.Length + 1];
+        for (int i = left.Length - 1; i >= 0; i--)
+        {
+            for (int j = right.Length - 1; j >= 0; j--)
+            {
+                length[i, j] = Key(left[i]) == Key(right[j]) ? length[i + 1, j + 1] + 1 : Math.Max(length[i + 1, j], length[i, j + 1]);
+            }
+        }
+
+        for (int i = 0, j = 0; i < left.Length || j < right.Length;)
+        {
+            if (i < left.Length && j < right.Length && Key(left[i]) == Key(right[j]))
+            {
+                Compare(left[i], right[j], string.Create(CultureInfo.InvariantCulture, $"{path}/{Name(left[i])}[{i}]"), differences);
+                i++;
+                j++;
+            }
+            else if (j == right.Length || (i < left.Length && length[i + 1, j] >= length[i, j + 1]))
+            {
+                differences.Add(new OdfDifference(path, "missing", Name(left[i]), Key(left[i])));
+                i++;
+            }
+            else
+            {
+                differences.Add(new OdfDifference(path, "added", Name(right[j]), Key(right[j])));
+                j++;
+            }
+        }
+    }
+
+    // Named things are matched by their name, everything else by its kind.
+    private static string Key(XElement element)
+    {
+        string? name = element.Name.Namespace == s_style || element.Name.LocalName is "master-page" or "decl" ? (string?)element.Attributes().FirstOrDefault(static attribute => attribute.Name.LocalName == "name") : null;
+        return element.Name.LocalName + (name is null ? string.Empty : " " + name);
+    }
+
+    private static string Name(XElement element)
+    {
+        return element.Name.LocalName;
+    }
+
+    [GeneratedRegex(@"(?<![\w.#-])(-?\d+(?:\.\d+)?)(cm|mm|in|pt|pc|px)\b")]
+    private static partial Regex LengthPattern();
+}

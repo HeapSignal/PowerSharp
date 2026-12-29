@@ -104,6 +104,6 @@ internal sealed class FrameRenderer : IDisposable
             }
         }
 
-        return new RenderedImage(new ConvertedPixels(frame, default, null), image.Format, image.Dpi, _dispatch.Raster, image.PresentationVersion, image.Backend, _dispatch.BackendOptions.Diagnostics);
+        return new RenderedImage(new ConvertedPixels(frame, default, null), image.Format, image.Dpi, _dispatch.Raster, image.PresentationVersion, image.Use, _dispatch.BackendOptions.Diagnostics);
     }
 }

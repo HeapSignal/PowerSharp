@@ -36,6 +36,8 @@ public sealed class CancellationLatencyTests
     private const double BudgetMilliseconds = 100;
     private const int Retries = 6;
 
+    private static readonly TimeSpan s_shortest = TimeSpan.FromMilliseconds(50);
+
     private static readonly Lazy<byte[]> s_pdf = new(static () =>
     {
         using var output = new MemoryStream();
@@ -168,13 +170,81 @@ public sealed class CancellationLatencyTests
         return new ConvertOptions { Rendering = ReliabilityDecks.Render(), Raster = new RasterOptions { MaxLongEdge = 640 } };
     }
 
+    // A gap of 400 ms in the middle of a run: the retries are for a busy computer and must not hide it.
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    public void FindSlow_OperationThatDoesNotLookAtTheToken_IsFound()
+    {
+        List<string> slow = FindSlow(static token =>
+        {
+            Work(50, token);
+            Thread.Sleep(400);
+            token.ThrowIfCancellationRequested();
+            Work(50, token);
+        });
+        Assert.IsNotEmpty(slow);
+    }
+
+    // The first runs are slower than the later ones, and one of them hesitates once. A retry at the old time would come after the end of the run and measure nothing.
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    public void FindSlow_OperationThatGetsFasterAndHesitatesOnce_IsNotReported()
+    {
+        int runs = 0;
+        List<string> slow = FindSlow(token =>
+        {
+            int run = ++runs;
+            Work(run <= 2 ? 400 : 40, token);
+            if (run is 3 or 4)
+            {
+                Thread.Sleep(600);
+                token.ThrowIfCancellationRequested();
+            }
+
+            Work(run <= 2 ? 400 : 40, token);
+        });
+        Assert.IsEmpty(slow, string.Join('\n', slow));
+        Assert.IsGreaterThan(4, runs);
+    }
+
+    private static void Work(int milliseconds, CancellationToken token)
+    {
+        long started = Stopwatch.GetTimestamp();
+        while (Stopwatch.GetElapsedTime(started).TotalMilliseconds < milliseconds)
+        {
+            token.ThrowIfCancellationRequested();
+            Thread.Sleep(1);
+        }
+    }
+
     private static void Measure(Action<CancellationToken> operation)
+    {
+        List<string> slow = FindSlow(operation);
+        Assert.IsEmpty(slow, string.Join('\n', slow));
+    }
+
+    private static List<string> FindSlow(Action<CancellationToken> operation)
     {
         // Once for the code that is compiled on first use, once for the length of the run.
         operation(CancellationToken.None);
         long started = Stopwatch.GetTimestamp();
         operation(CancellationToken.None);
         TimeSpan duration = Stopwatch.GetElapsedTime(started);
+        if (duration < s_shortest)
+        {
+            // A thread does not wake up within a run of a millisecond, so a short operation is done again and again.
+            Action<CancellationToken> once = operation;
+            int times = (int)Math.Ceiling(s_shortest / duration);
+            operation = token =>
+            {
+                for (int i = 0; i < times; i++)
+                {
+                    once(token);
+                }
+            };
+            duration *= times;
+        }
+
 
         int points = ReliabilityDecks.IsNightly ? 60 : 8;
         TimeSpan budget = ReliabilityDecks.IsNightly ? TimeSpan.FromSeconds(60) : TimeSpan.FromSeconds(6);
@@ -185,11 +255,12 @@ public sealed class CancellationLatencyTests
         started = Stopwatch.GetTimestamp();
         for (int point = 0; point < points && (cancelled == 0 || Stopwatch.GetElapsedTime(started) < budget); point++)
         {
-            TimeSpan delay = duration * random.NextDouble() * 0.95;
-            double? latency = Cancel(operation, delay);
+            // The runs get faster while code is compiled again. A request that came after the end of a run measured nothing, so the next one is as far into the shorter run.
+            double share = random.NextDouble() * 0.95;
+            double? latency = Cancel(operation, share, ref duration);
             for (int retry = 0; retry < Retries && latency >= BudgetMilliseconds; retry++)
             {
-                latency = Min(latency, Cancel(operation, delay));
+                latency = Min(latency, Cancel(operation, share, ref duration));
             }
 
             if (latency is not { } milliseconds)
@@ -201,13 +272,13 @@ public sealed class CancellationLatencyTests
             longest = Math.Max(longest, milliseconds);
             if (milliseconds >= BudgetMilliseconds)
             {
-                slow.Add(string.Create(CultureInfo.InvariantCulture, $"{milliseconds:F0} ms at {delay.TotalMilliseconds:F0} of {duration.TotalMilliseconds:F0} ms"));
+                slow.Add(string.Create(CultureInfo.InvariantCulture, $"{milliseconds:F0} ms at {(duration * share).TotalMilliseconds:F0} of {duration.TotalMilliseconds:F0} ms"));
             }
         }
 
         Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"run {duration.TotalMilliseconds:F0} ms, {cancelled} cancelled, longest {longest:F1} ms"));
-        Assert.IsEmpty(slow, string.Join('\n', slow));
         Assert.IsGreaterThan(0, cancelled, "No run was cancelled.");
+        return slow;
     }
 
     private static double? Min(double? left, double? right)
@@ -215,9 +286,10 @@ public sealed class CancellationLatencyTests
         return right is { } value && value < left ? value : left;
     }
 
-    // Gets the time from the request to the exception, or nothing when the run ended before.
-    private static double? Cancel(Action<CancellationToken> operation, TimeSpan delay)
+    // Gets the time from the request to the exception, or nothing when the run ended before. Then the duration is the one of that run.
+    private static double? Cancel(Action<CancellationToken> operation, double share, ref TimeSpan duration)
     {
+        TimeSpan delay = duration * share;
         using var source = new CancellationTokenSource();
         long requested = 0;
 
@@ -230,9 +302,12 @@ public sealed class CancellationLatencyTests
         });
         canceller.Start();
         double? latency = null;
+        long started = Stopwatch.GetTimestamp();
         try
         {
             operation(source.Token);
+            TimeSpan elapsed = Stopwatch.GetElapsedTime(started);
+            duration = elapsed < duration ? elapsed : duration;
         }
         catch (OperationCanceledException)
         {

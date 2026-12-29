@@ -82,10 +82,9 @@ internal sealed class DibHeader
         }
 
         int size = BinaryPrimitives.ReadInt32LittleEndian(dib);
-        if (size is not (12 or 40 or 52 or 56 or 108 or 124))
+        if (size is not (12 or 16 or 40 or 52 or 56 or 64 or 108 or 124))
         {
-            unsupported = size is 16 or 64;
-            return unsupported ? "The OS/2 2.x bitmap header is not decoded." : "The bitmap header has an unknown size.";
+            return "The bitmap header has an unknown size.";
         }
 
         if (dib.Length < size)
@@ -108,8 +107,24 @@ internal sealed class DibHeader
                 PaletteOffset = size,
             };
         }
+        else if (size == 16)
+        {
+            // The short OS/2 2.x header ends after the bit count, and what it leaves out is 0.
+            int bits = BinaryPrimitives.ReadUInt16LittleEndian(dib[14..]);
+            result = new DibHeader
+            {
+                Size = size,
+                Width = BinaryPrimitives.ReadUInt32LittleEndian(dib[4..]),
+                Height = BinaryPrimitives.ReadUInt32LittleEndian(dib[8..]),
+                BitCount = bits,
+                ColourCount = bits is > 0 and <= 8 ? 1 << bits : 0,
+                ColourEntryBytes = 4,
+                PaletteOffset = size,
+            };
+        }
         else
         {
+            // The first 40 bytes of the OS/2 2.x header are those of BITMAPINFOHEADER; the units, the halftoning and the identifier that follow do not change the pixels.
             long height = BinaryPrimitives.ReadInt32LittleEndian(dib[8..]);
             int bits = BinaryPrimitives.ReadUInt16LittleEndian(dib[14..]);
             uint used = BinaryPrimitives.ReadUInt32LittleEndian(dib[32..]);
@@ -149,6 +164,13 @@ internal sealed class DibHeader
         if (!jpegOrPng && result.BitCount is not (1 or 2 or 4 or 8 or 16 or 24 or 32))
         {
             return "The bit count of the bitmap is not defined.";
+        }
+
+        if (size == 64 && result.Compression is not (DibCompression.Rgb or DibCompression.Rle8 or DibCompression.Rle4))
+        {
+            // In the OS/2 header 3 is a Huffman coding of 1-bit pixels and 4 a run-length coding of 24-bit pixels.
+            unsupported = true;
+            return "The compression of the OS/2 bitmap is not decoded.";
         }
 
         bool fields = result.Compression == DibCompression.BitFields;

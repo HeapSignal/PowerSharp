@@ -100,7 +100,7 @@ internal sealed class DocumentOperationModule : IOperationModule
 }
 
 /// <summary>The serialization metadata of the slide operations.</summary>
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(AddSlideOperation))]
 [JsonSerializable(typeof(DuplicateSlideOperation))]
 [JsonSerializable(typeof(DeleteSlideOperation))]
@@ -117,7 +117,7 @@ internal sealed class DocumentOperationModule : IOperationModule
 internal sealed partial class SlideOperationJsonContext : JsonSerializerContext;
 
 /// <summary>The serialization metadata of the section operations.</summary>
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(AddSectionOperation))]
 [JsonSerializable(typeof(RenameSectionOperation))]
 [JsonSerializable(typeof(DeleteSectionOperation))]

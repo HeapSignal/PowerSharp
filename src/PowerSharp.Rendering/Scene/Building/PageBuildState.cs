@@ -8,6 +8,7 @@ using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Imaging;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Equations;
@@ -15,6 +16,7 @@ using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Text.Layout;
+using PowerSharp.Themes;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -54,6 +56,9 @@ internal sealed class PageBuildState
     internal SceneComponents Components { get; }
 
     internal DisplayListBuilder Builder { get; }
+
+    /// <summary>Gets or sets the last color of a text with its paint, see <see cref="RunPaintMapper"/>.</summary>
+    internal (ColorSpec Color, EffectiveTheme Theme, PaintId Paint)? LastTextPaint { get; set; }
 
     internal SceneBudget Budget { get; }
 

@@ -114,6 +114,7 @@ internal sealed partial class PptxPresentationLoader
         _context = new PptxReadContext(scope, _workers > 0 ? new PptxNameTable(isConcurrent: true) : null, conformance: source.Package.Conformance)
         {
             UnlistedLinkKept = () => presentation.NoteExternalResourceGap(ExternalResourceGaps.UnrecordedExternalRelationships),
+            PartRepaired = part => _content.Tracker?.MarkDirty(part),
         };
         _lateDiagramReads = new SmartArt.LatePartReads(source.Scope, source.Package.Conformance);
         _diagramClaims = new SmartArt.DiagramPartClaims(page => _content.Tracker!.MarkDirty(page));
@@ -205,7 +206,7 @@ internal sealed partial class PptxPresentationLoader
                 {
                     if (encryption is not null)
                     {
-                        presentation.Security.RecordLoaded(encryption.Encryption, encryption.Password);
+                        presentation.RecordedSecurity.RecordLoaded(encryption.Encryption, encryption.Password);
                     }
                 }
 
@@ -897,8 +898,8 @@ internal sealed partial class PptxPresentationLoader
     // The label metadata part, and then the custom properties that older versions keep the labels in (FR-SEC-182).
     private void ReadLabels(PackageRepairResult parts)
     {
-        _content.Labels = LabelInfoWiring.Read(_context, parts.Parts, _presentation.Security, _content.Tracker, _report);
-        _ = MsipPropertyMapper.Read(_presentation.Security, _presentation.Properties.Custom, labelInfoPartExists: _content.Labels is not null, _scope.Diagnostics);
+        _content.Labels = LabelInfoWiring.Read(_context, parts.Parts, _presentation.RecordedSecurity, _content.Tracker, _report);
+        _ = MsipPropertyMapper.Read(_presentation.RecordedSecurity, _presentation.Properties.Custom, labelInfoPartExists: _content.Labels is not null, _scope.Diagnostics);
     }
 
     // The first part of a kind that a package relationship leads to, when its XML is sound.

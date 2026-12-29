@@ -4,6 +4,7 @@ using System;
 using System.Numerics;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Numerics;
@@ -71,8 +72,7 @@ internal static class TextEffectEmitter
         var content = new RectangleF(-margin, -margin, box.Width + (2 * margin), box.Height + (2 * margin));
         bool isAnchored = effects is EffectList list && EffectLayerPlanner.IsAnchored(list);
         var placement = new EffectPlacement(line.BoxToPage, size, 0) { Content = isAnchored ? content : null };
-        TextLineFrame frame = line;
-        var layer = new EffectScope(line.Element.Page, placement, () => ShapeOutline.OfBox(new SizeF(frame.Box.Width, frame.Box.Height)).Boundary, line.Element.Ref)
+        var layer = new EffectScope(line.Element.Page, placement, GetBoundary(size), line.Element.Ref)
         {
             ReflectionPlacement = placement with { Size = new SizeF(box.Width, baseline) },
         };
@@ -87,6 +87,12 @@ internal static class TextEffectEmitter
         }
 
         return scope;
+    }
+
+    // Apart from Open, which would make the closure also for the usual text without effects.
+    private static Func<Path> GetBoundary(SizeF size)
+    {
+        return () => ShapeOutline.OfBox(size).Boundary;
     }
 
     /// <summary>Gets the effects with the lengths that PowerPoint gives them for a line of text.</summary>

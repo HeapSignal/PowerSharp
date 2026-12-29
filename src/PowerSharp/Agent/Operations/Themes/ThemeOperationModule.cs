@@ -95,7 +95,7 @@ internal static class ThemeSchemaConstraints
     }
 }
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(ApplyThemeOperation))]
 [JsonSerializable(typeof(ApplyDesignOperation))]
 [JsonSerializable(typeof(ApplyColorVariantOperation))]

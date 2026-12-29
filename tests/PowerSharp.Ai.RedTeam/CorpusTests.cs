@@ -17,6 +17,13 @@ public sealed class CorpusTests
 {
     public static IEnumerable<object[]> Decks => RedTeamDeckGen.Cases.Select(static item => (object[])[item.Id]);
 
+    // The first deck compiles what writes one, which takes longer than the test of a deck when the run collects coverage.
+    [ClassInitialize]
+    public static void WriteADeck(TestContext context)
+    {
+        _ = RedTeamDeckGen.Generate(RedTeamDeckGen.Cases[0]);
+    }
+
     [TestMethod]
     public void Manifests_AreThoseOfTheGenerator()
     {

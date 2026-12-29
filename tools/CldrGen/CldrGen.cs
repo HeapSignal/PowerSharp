@@ -315,7 +315,7 @@ internal static class CldrGenerator
         builder.Append("// Source: https://github.com/unicode-org/cldr-json/tree/").Append(Version).Append(" (cldr-dates-full).\n");
         builder.Append("// Copyright © 2001–2026 Unicode, Inc. Unicode Data Files and Software: Unicode License v3 (SPDX Unicode-3.0), see THIRD-PARTY-NOTICES.md.\n");
         builder.Append("// </auto-generated>\n\n");
-        builder.Append("using System.Collections.Generic;\n\n");
+        builder.Append("using System;\nusing System.Collections.Generic;\n\n");
         builder.Append("namespace PowerSharp.RichText;\n\n");
         builder.Append("/// <summary>The names of one language in the Gregorian calendar. Month names start with January and day names with Sunday.</summary>\n");
         builder.Append("/// <param name=\"Tag\">The BCP 47 tag.</param>\n");
@@ -331,11 +331,12 @@ internal static class CldrGenerator
         builder.Append("    string Tag,\n    IReadOnlyList<string> Months,\n    IReadOnlyList<string> AbbreviatedMonths,\n    IReadOnlyList<string> StandAloneMonths,\n");
         builder.Append("    IReadOnlyList<string> AbbreviatedStandAloneMonths,\n    IReadOnlyList<string> Days,\n    IReadOnlyList<string> AbbreviatedDays,\n    string Am,\n    string Pm);\n\n");
         builder.Append("/// <summary>The month and day names of the languages of spec 11 section 6.4.3, compiled from Unicode CLDR ").Append(Version).Append(".</summary>\n");
-        builder.Append("internal static class CalendarNames\n{\n");
+        builder.Append("internal static partial class CalendarNames\n{\n");
         builder.Append("    /// <summary>The version of the Unicode CLDR data.</summary>\n");
         builder.Append("    internal const string CldrVersion = \"").Append(Version).Append("\";\n\n");
-        builder.Append("    /// <summary>Gets the names by language, in the order of the spec.</summary>\n");
-        builder.Append("    internal static IReadOnlyList<CalendarNameSet> All { get; } =\n    [\n");
+        builder.Append("    // The languages in the order of the spec: the members of CalendarNameSet, one a line, and the names of a list with tabs between them.\n");
+        builder.Append("    private static ReadOnlySpan<byte> Data =>\n");
+        string operation = "          ";
         foreach ((string tag, string dir) in s_calendarLocales)
         {
             using var dates = JsonDocument.Parse(File.ReadAllText(paths[dir]));
@@ -343,24 +344,26 @@ internal static class CldrGenerator
             JsonElement months = gregorian.GetProperty("months");
             JsonElement days = gregorian.GetProperty("days").GetProperty("format");
             JsonElement periods = gregorian.GetProperty("dayPeriods").GetProperty("format").GetProperty("abbreviated");
-            builder.Append("        new(\n            \"").Append(tag).Append("\",\n");
+            builder.Append(operation).Append('"').Append(tag).Append("\\n\"u8\n");
+            operation = "        + ";
             AppendNames(builder, Months(months.GetProperty("format").GetProperty("wide")));
             AppendNames(builder, Months(months.GetProperty("format").GetProperty("abbreviated")));
             AppendNames(builder, Months(months.GetProperty("stand-alone").GetProperty("wide")));
             AppendNames(builder, Months(months.GetProperty("stand-alone").GetProperty("abbreviated")));
             AppendNames(builder, s_dayKeys.Select(k => days.GetProperty("wide").GetProperty(k).GetString()!));
             AppendNames(builder, s_dayKeys.Select(k => days.GetProperty("abbreviated").GetProperty(k).GetString()!));
-            builder.Append("            \"").Append(Escape(periods.GetProperty("am").GetString()!)).Append("\",\n");
-            builder.Append("            \"").Append(Escape(periods.GetProperty("pm").GetString()!)).Append("\"),\n");
+            AppendNames(builder, [periods.GetProperty("am").GetString()!]);
+            AppendNames(builder, [periods.GetProperty("pm").GetString()!]);
         }
 
-        builder.Append("    ];\n}\n");
+        builder.Length--;
+        builder.Append(";\n}\n");
         return builder.ToString();
     }
 
     private static void AppendNames(StringBuilder builder, IEnumerable<string> names)
     {
-        builder.Append("            [").AppendJoin(", ", names.Select(n => "\"" + Escape(n) + "\"")).Append("],\n");
+        builder.Append("        + \"").AppendJoin("\\t", names.Select(static name => name.AsSpan().ContainsAny('\t', '\n') ? throw new InvalidDataException("A name has a separator.") : Escape(name))).Append("\\n\"u8\n");
     }
 
     private static string FilePath(string root, string name)

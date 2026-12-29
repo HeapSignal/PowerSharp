@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.IO.Compression;
+using PowerSharp.Conformance.PowerPoint;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
@@ -46,9 +47,17 @@ public sealed class StrictAcceptanceTests
             presentation.Save(output, format, new SaveOptions { Pptx = new PptxSaveOptions { Conformance = OoxmlConformance.Strict } });
         }
 
-        SchemaValidationResult result = validator.Validate(new MemoryStream(output.ToArray()));
+        PowerPointDecks.Write("strict", id + "." + format.ToString().ToLowerInvariant(), output.ToArray());
+
+        // The schema has a percent string for the percentages of charts, and PowerPoint refuses it. A part of a Strict file that nobody changed is copied as it is.
+        SchemaValidationResult result = validator.Validate(new MemoryStream(StrictChartPercentages.ToSchemaForm(output.ToArray())));
         string[] errors = [.. result.Findings.Where(finding => !known.Contains(SchemaFindingKey.Of(finding))).Select(static finding => finding.ToString())];
         using Presentation loaded = Load(output.ToArray(), out string[] repairs);
+
+        if (StrictChartPercentages.FindRefused(input).Count == 0)
+        {
+            Assert.IsEmpty(StrictChartPercentages.FindRefused(output.ToArray()), id);
+        }
 
         Assert.AreEqual(ConformanceClass.Strict, result.Conformance, id);
         Assert.IsEmpty(errors, $"{id}: {errors.Length} schema errors that the input does not have:\n{string.Join('\n', errors.Take(15))}");

@@ -13,7 +13,7 @@ namespace PowerSharp.Rendering.Export.Requests;
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     Converters =
     [
-        typeof(ExportRequestJson.Names<ExportLayoutKind>), typeof(ExportRequestJson.Names<ExportHandoutOrder>),
+        typeof(ExportRequestJson.Names<ExportLayoutKind>), typeof(ExportRequestJson.Names<ExportOutputKind>), typeof(ExportRequestJson.Names<ExportHandoutOrder>),
         typeof(ExportRequestJson.Names<ExportNotesPosition>), typeof(ExportRequestJson.Names<ExportCommentsPosition>),
         typeof(ExportRequestJson.Names<HiddenDataTableMode>),
     ])]

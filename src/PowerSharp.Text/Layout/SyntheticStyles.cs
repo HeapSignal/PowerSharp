@@ -26,11 +26,14 @@ internal readonly record struct SyntheticSelection(VariationCoordinates Coordina
     /// <returns>The widened advance in points.</returns>
     internal float Widen(float advancePt, float sizePt)
     {
-        return advancePt == 0f ? advancePt : advancePt + MathF.CopySign(Style.BoldWidth * sizePt, advancePt);
+        return SyntheticStyles.Widen(Style, advancePt, sizePt);
     }
 }
 
-/// <summary>Synthetic bold and oblique of layout (spec 12 sections 4.11 and 6.21, T12.12.04).</summary>
+/// <summary>
+/// Synthetic bold and oblique of layout (spec 12 sections 4.11 and 6.21, T12.12.04). The text of SVG pictures, metafiles and imported PDF pages uses the same ones, so that text looks the
+/// same before and after a conversion.
+/// </summary>
 internal static class SyntheticStyles
 {
     /// <summary>
@@ -44,6 +47,25 @@ internal static class SyntheticStyles
     /// Not measured on Windows.
     /// </summary>
     internal const float ObliqueAngleDegrees = 18.77f;
+
+    /// <summary>Gets the style that draws an upright face of normal weight as bold or italic.</summary>
+    /// <param name="bold">Whether the bold is imitated.</param>
+    /// <param name="italic">Whether the italic is imitated.</param>
+    /// <returns>The style.</returns>
+    internal static SyntheticStyle Create(bool bold, bool italic)
+    {
+        return new SyntheticStyle(bold ? BoldStrength : 0f, italic ? ObliqueAngleDegrees * (MathF.PI / 180f) : 0f);
+    }
+
+    /// <summary>Widens an advance by the stroke strength of a style at a size, away from zero (FR-LYT-295). A zero advance stays zero.</summary>
+    /// <param name="style">The style.</param>
+    /// <param name="advance">The advance, in the unit of the size.</param>
+    /// <param name="size">The em size of the run.</param>
+    /// <returns>The widened advance.</returns>
+    internal static float Widen(SyntheticStyle style, float advance, float size)
+    {
+        return advance == 0f ? advance : advance + MathF.CopySign(style.BoldWidth * size, advance);
+    }
 
     /// <summary>
     /// Decides how a face that lacks a style is given it: a variable face uses its <c>wght</c>, <c>ital</c> or <c>slnt</c> axis, anything
@@ -74,7 +96,7 @@ internal static class SyntheticStyles
             italic &= !applied.ItalicApplied;
         }
 
-        var style = new SyntheticStyle(bold ? BoldStrength : 0f, italic ? ObliqueAngleDegrees * (MathF.PI / 180f) : 0f);
+        SyntheticStyle style = Create(bold, italic);
         if (!style.IsNone && reporter is not null && reporter.IsEnabled(DiagnosticDescriptors.SyntheticBoldOrItalicUsed))
         {
             // The key is that of FontResolver, so that the resolver and layout report one synthesis once.

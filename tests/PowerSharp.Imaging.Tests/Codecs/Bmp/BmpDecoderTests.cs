@@ -41,6 +41,7 @@ public sealed class BmpDecoderTests
     [DataRow(40)]
     [DataRow(52)]
     [DataRow(56)]
+    [DataRow(64)]
     [DataRow(108)]
     [DataRow(124)]
     public void EveryHeaderVersion_Decodes(int headerSize)
@@ -51,6 +52,29 @@ public sealed class BmpDecoderTests
             using RasterImage image = DecodeDib(data);
             AssertPixels(image, [[0, 0, 255, 255, 255, 255], [255, 0, 0, 0, 255, 0]]);
         }
+    }
+
+    [TestMethod]
+    public void TheShortOs2Header_HasColoursOfFourBytes()
+    {
+        // 3 x 2, 4 bits: the header ends after the bit count, and 16 colours of four bytes follow.
+        byte[] dib = [16, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 1, 0, 4, 0, .. s_blackWhiteRed, .. new byte[52], 0x21, 0x00, 0, 0, 0x01, 0x20, 0, 0];
+        using RasterImage image = DecodeDib(dib);
+
+        AssertPixels(image, [[0, 0, 0, 255, 255, 255, 255, 0, 0], [255, 0, 0, 255, 255, 255, 0, 0, 0]]);
+    }
+
+    [TestMethod]
+    [DataRow(3, 1)]
+    [DataRow(4, 24)]
+    public void TheCompressionsOfOs2_AreNotSupported(int compression, int bits)
+    {
+        // 3 and 4 are bit fields and a JPEG file in the other headers.
+        var sink = new List<Diagnostic>();
+        byte[] dib = Dib(2, 2, bits, compression, 64, [], new byte[32]);
+
+        Assert.ThrowsExactly<ImageDecodeException>(() => DecodeDib(dib, sink));
+        Assert.AreEqual("PS1404", sink.Single().Code.ToString());
     }
 
     [TestMethod]

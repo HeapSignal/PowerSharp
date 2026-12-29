@@ -17,6 +17,7 @@ using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.Packaging.Mce;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
@@ -1242,6 +1243,11 @@ internal static class CommonSlideDataMapper
                     ShapeTreeReadResult shapes = new ShapeTreeReader(_context, reader, _recorder!, _preserver, _options.ShapeSeams).Read(_page.Shapes);
                     _shapeExtensions = shapes.ExtensionLists;
                     _shapesDeclaringBackgroundFill = shapes.DeclaredBackgroundFill;
+                    if (shapes.HasRenumberedShapes && reader.PartName is { } name)
+                    {
+                        _context.PartRepaired?.Invoke(PartName.Parse(name));
+                    }
+
                     _lastSlot = slot;
                     return;
                 case PptxNames.CustDataLst when _options.CustomerData is { } scope && !_customerDataSeen:

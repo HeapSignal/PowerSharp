@@ -125,7 +125,7 @@ internal sealed class BodyLayouter
         int overflowing = excess > 0
             ? lines[Math.Min(lines.Count - 1, fitting)].ParagraphIndex
             : excessWidth > 0 ? lines.Find(static line => Overflow.GetExcessWidth(line.Line) > 0)!.ParagraphIndex : -1;
-        LayoutTrace trace = CreateTrace(lines, overflowing);
+        LayoutTrace trace = CreateTrace(lines, overflowing, all.HeightPt);
         if (box.VerticalOverflow != LayoutVerticalOverflow.Overflow && excess > 0)
         {
             ColumnFill visible = ColumnLayout.Fill(lines, _grid.Count, _height);
@@ -194,7 +194,7 @@ internal sealed class BodyLayouter
         return (-start, (float)_area.HeightPt + end);
     }
 
-    private LayoutTrace CreateTrace(List<FlowLine> lines, int overflowing)
+    private LayoutTrace CreateTrace(List<FlowLine> lines, int overflowing, double blockHeight)
     {
         var bullets = new List<(int, ItemizedParagraph)>();
         foreach (FlowLine line in lines)
@@ -206,7 +206,7 @@ internal sealed class BodyLayouter
         }
 
         bool horizontal = VerticalLayout.IsHorizontal(_input.Box.VerticalType);
-        return new LayoutTrace(Array.ConvertAll(_itemized, static paragraph => paragraph!), bullets, new SizeF((float)(horizontal ? _area.WidthPt : _area.HeightPt), (float)_height), overflowing, _trials);
+        return new LayoutTrace(Array.ConvertAll(_itemized, static paragraph => paragraph!), bullets, new SizeF((float)(horizontal ? _area.WidthPt : _area.HeightPt), (float)_height), overflowing, _trials) { BlockHeightPt = blockHeight };
     }
 
     /// <summary>Finds the font scale and the reduction of changed text with normal autofit.</summary>
@@ -366,6 +366,9 @@ internal sealed class BodyLayouter
         {
             BreakWords = _options.BreakWords,
             IsOptimal = _options.IsOptimalLineBreaking,
+#pragma warning disable PSEXP004 // The library reads its own experimental option.
+            Punctuation = PunctuationAdjustment.Create(itemized, _options.CjkTypography, _fontScale),
+#pragma warning restore PSEXP004
         };
         LineBreakOpportunities opportunities = _opportunities[index] ??= LineBreakOpportunities.Create(itemized, _input.Kinsoku, _profile.LineBreakBehavior);
         return breaker.Break(_shaper.Shape(itemized, _fontScale), opportunities, settings);

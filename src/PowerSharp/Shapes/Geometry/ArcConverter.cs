@@ -28,8 +28,9 @@ namespace PowerSharp.Shapes.Geometry;
 /// a quarter turn also take the exact sine and cosine.
 /// </para>
 /// <para>
-/// <b>Degenerate arcs.</b> With both radii 0 nothing is emitted (step 1 of section 6.7). With one radius 0 the arc is a line to the
-/// computed end point, which on a degenerate ellipse is the start point (step 5). A swing that gives a parametric sweep of less
+/// <b>Degenerate arcs.</b> With both radii 0 nothing is emitted (step 1 of section 6.7). With one radius 0 the ellipse is
+/// a line, and the arc goes along it: to each end that the swing passes and then to the computed end point (step 5), as the arcs
+/// of ever smaller radii do. PowerPoint strokes shapes without width or height so (RR-SHP-007). A swing that gives a parametric sweep of less
 /// than 1e-9 of a quarter turn emits nothing. An operand that is not finite emits a line to a point that is not finite, so that
 /// the path evaluator drops the path (FR-SHP-139).
 /// </para>
@@ -103,6 +104,7 @@ internal static class ArcConverter
 
         if (wR == 0.0 || hR == 0.0)
         {
+            AppendEnds(segments, cx, cy, wR, hR, start, swing);
             segments.Add(new EvaluatedSegment(SegmentKind.LineTo, ex, ey, 0, 0, 0, 0));
             return (ex, ey);
         }
@@ -158,7 +160,7 @@ internal static class ArcConverter
 
     /// <summary>
     /// Gets the point of the ellipse with radii <paramref name="wR"/> and <paramref name="hR"/>, centred at the origin, in the
-    /// geometric direction <paramref name="units"/> (60,000ths of a degree); the origin when the ellipse is degenerate in that direction.
+    /// geometric direction <paramref name="units"/> (60,000ths of a degree); on an ellipse without width or height its end in the directions along it and the origin in the others.
     /// </summary>
     internal static (double X, double Y) EllipsePoint(double wR, double hR, double units)
     {
@@ -169,11 +171,27 @@ internal static class ArcConverter
         double r = Math.Sqrt((a * a) + (b * b));
         if (r == 0.0)
         {
-            return (0.0, 0.0);
+            // An ellipse without width still reaches its height straight up and down, and one without height its width to the sides.
+            return ((wR * cos) + 0.0, (hR * sin) + 0.0);
         }
 
         double product = wR * hR;
         return ((product * cos / r) + 0.0, (product * sin / r) + 0.0);
+    }
+
+    // The ends of an ellipse without width lie at a quarter and three quarters of a turn, those of one without height at none and a half.
+    private static void AppendEnds(List<EvaluatedSegment> segments, double cx, double cy, double wR, double hR, double start, double swing)
+    {
+        double first = wR == 0.0 ? HalfTurnUnits / 2.0 : 0.0;
+        double low = Math.Min(start, start + swing);
+        double high = Math.Max(start, start + swing);
+        int from = (int)Math.Floor((low - first) / HalfTurnUnits) + 1;
+        int to = (int)Math.Ceiling((high - first) / HalfTurnUnits) - 1;
+        for (int i = 0; i <= to - from; i++)
+        {
+            (double x, double y) = EllipsePoint(wR, hR, Normalize(first + ((swing < 0.0 ? to - i : from + i) * HalfTurnUnits)));
+            segments.Add(new EvaluatedSegment(SegmentKind.LineTo, cx + x, cy + y, 0, 0, 0, 0));
+        }
     }
 
     // Drops full turns beyond MaxFullTurns two at a time, so the parity of the turn count is kept.

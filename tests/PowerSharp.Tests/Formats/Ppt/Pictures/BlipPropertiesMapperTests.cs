@@ -38,6 +38,8 @@ public sealed class BlipPropertiesMapperTests
     [DataRow(0, 0x8000, 0, -50000)]
     [DataRow(0, 0x20000, 0, 50000)]
     [DataRow(0x7FFFFFFF, 0, 100000, -100000)]
+    [DataRow(-9830, 26214, -30000, -60000, DisplayName = "whole percents, as PowerPoint reads them")]
+    [DataRow(500, 0x11111, 1526, 6250, DisplayName = "numbers between whole percents stay exact")]
     public void BrightnessAndContrast_AreALuminance(int brightness, int contrast, int bright, int contrasted)
     {
         Assert.AreEqual(new LuminanceEffect(new Ratio(bright), new Ratio(contrasted)), Map((0x0109, brightness), (0x0108, contrast)).Blip.Effects.Single());
@@ -93,8 +95,8 @@ public sealed class BlipPropertiesMapperTests
     [DataRow(100, 0x7FFFFFFF)]
     public void ContrastPoints_AreTheOnesOfPowerPoint(int percent, int stored)
     {
-        // The values that PowerPoint writes into a .ppt file for the contrast of a picture; one unit of rounding is allowed.
-        Assert.AreEqual(percent * 1000, ContrastCurve.ToModel(stored).Units, 1);
+        // The values that PowerPoint writes into a .ppt file for the contrast of a picture.
+        Assert.AreEqual(percent * 1000, ContrastCurve.ToModel(stored).Units);
         Assert.IsLessThanOrEqualTo(1, Math.Abs(ContrastCurve.FromModel(new Ratio(percent * 1000)) - (long)stored));
     }
 

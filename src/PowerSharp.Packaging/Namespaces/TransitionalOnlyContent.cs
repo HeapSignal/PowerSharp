@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using PowerSharp.Collections;
 
 namespace PowerSharp.Packaging.Namespaces;
 
@@ -64,14 +65,16 @@ public sealed class TransitionalOnlyContent
     /// <summary>The content type of a VML drawing part.</summary>
     public const string VmlDrawingContentType = "application/vnd.openxmlformats-officedocument.vmlDrawing";
 
+    private static readonly KeyTable<(string Namespace, string LocalName), string> s_noElements = new(0);
+
     private readonly FrozenDictionary<string, string> _namespaces;
-    private readonly FrozenDictionary<(string Namespace, string LocalName), string> _elements;
+    private readonly KeyTable<(string Namespace, string LocalName), string> _elements;
     private readonly FrozenDictionary<string, string> _relationshipTypes;
     private readonly FrozenDictionary<string, string> _contentTypes;
 
     private TransitionalOnlyContent(
         FrozenDictionary<string, string> namespaces,
-        FrozenDictionary<(string Namespace, string LocalName), string> elements,
+        KeyTable<(string Namespace, string LocalName), string> elements,
         FrozenDictionary<string, string> relationshipTypes,
         FrozenDictionary<string, string> contentTypes)
     {
@@ -87,7 +90,7 @@ public sealed class TransitionalOnlyContent
     /// <summary>Gets a registry without entries, the starting point for a writer that decides for itself what Strict cannot express.</summary>
     public static TransitionalOnlyContent Empty { get; } = new(
         FrozenDictionary<string, string>.Empty,
-        FrozenDictionary<(string Namespace, string LocalName), string>.Empty,
+        s_noElements,
         FrozenDictionary<string, string>.Empty,
         FrozenDictionary<string, string>.Empty);
 
@@ -169,7 +172,7 @@ public sealed class TransitionalOnlyContent
         ValidateName(kind, nameof(kind));
         ValidateName(namespaceUri, nameof(namespaceUri));
         ValidateName(localName, nameof(localName));
-        FrozenDictionary<(string Namespace, string LocalName), string>? elements = Add(_elements, (namespaceUri, localName), kind);
+        KeyTable<(string Namespace, string LocalName), string>? elements = Add(_elements, (namespaceUri, localName), kind);
         return elements is null ? this : new TransitionalOnlyContent(_namespaces, elements, _relationshipTypes, _contentTypes);
     }
 
@@ -223,7 +226,7 @@ public sealed class TransitionalOnlyContent
         };
         return new TransitionalOnlyContent(
             namespaces.ToFrozenDictionary(StringComparer.Ordinal),
-            new Dictionary<(string Namespace, string LocalName), string>().ToFrozenDictionary(),
+            s_noElements,
             relationshipTypes.ToFrozenDictionary(StringComparer.Ordinal),
             contentTypes.ToFrozenDictionary(StringComparer.Ordinal));
     }
@@ -240,8 +243,8 @@ public sealed class TransitionalOnlyContent
         return copy.ToFrozenDictionary(StringComparer.Ordinal);
     }
 
-    private static FrozenDictionary<(string Namespace, string LocalName), string>? Add(
-        FrozenDictionary<(string Namespace, string LocalName), string> table,
+    private static KeyTable<(string Namespace, string LocalName), string>? Add(
+        KeyTable<(string Namespace, string LocalName), string> table,
         (string Namespace, string LocalName) key,
         string kind)
     {
@@ -250,8 +253,13 @@ public sealed class TransitionalOnlyContent
             return null;
         }
 
-        var copy = new Dictionary<(string Namespace, string LocalName), string>(table) { [key] = kind };
-        return copy.ToFrozenDictionary();
+        var copy = new KeyTable<(string Namespace, string LocalName), string>(table.Count + 1) { [key] = kind };
+        foreach ((string Namespace, string LocalName) known in table.Keys)
+        {
+            _ = copy.TryAdd(known, table[known]);
+        }
+
+        return copy;
     }
 
     private static void ValidateName(string value, string parameterName)

@@ -43,8 +43,11 @@ internal static class WebRequestMapper
     /// <param name="notes">Where notes and comments are when the member does not say it.</param>
     /// <param name="needsFiles">Whether the request asks for files beside the page or for several pages, so that one stream cannot take them.</param>
     /// <param name="errors">Gets the errors.</param>
+    /// <param name="presentation">The presentation, whose shapes the refs of <c>shapeAttributes</c> name; without it the refs are only read.</param>
+    /// <param name="positions">The exported slides, from 1; all when it is <see langword="null"/>.</param>
     /// <returns>The options; of no use when there are errors.</returns>
-    public static HtmlExportOptions MapHtml(JsonElement? json, HtmlNotesOptions notes, out bool needsFiles, ICollection<OpError> errors)
+    public static HtmlExportOptions MapHtml(
+        JsonElement? json, HtmlNotesOptions notes, out bool needsFiles, ICollection<OpError> errors, Presentation? presentation = null, IReadOnlyList<int>? positions = null)
     {
         needsFiles = false;
         var defaults = new HtmlExportOptions { Notes = notes };
@@ -78,6 +81,8 @@ internal static class WebRequestMapper
             Images = Pictures(json, read.Images, "/html/images", check),
             Css = read.Css,
             Templates = Templates(read.Templates, defaults.Templates, static (set, key, text) => set.With(key, text), "/html/templates", check, errors),
+            ShapeAttributes = WebRequestValidator.ShapeAttributes(
+                presentation, positions, read.ShapeAttributes, read.SemanticLayer ?? defaults.SemanticLayer, "/html/shapeAttributes", check, errors),
         };
     }
 
@@ -271,6 +276,12 @@ internal static class WebRequestMapper
     {
         if (json is not { } element)
         {
+            return null;
+        }
+
+        if (WebRequestValidator.FindCode(element, pointer) is { } code)
+        {
+            errors.Add(code);
             return null;
         }
 

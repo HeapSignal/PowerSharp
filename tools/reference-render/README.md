@@ -27,9 +27,10 @@ A picture is stored with its pixels only. The files that PowerPoint writes can n
 | | Windows | macOS |
 |---|---|---|
 | Control | COM, through `WindowsSession.ps1` in Windows PowerShell | AppleScript, through `osascript` |
+| Pictures | PNG files of PowerPoint | a PDF file of PowerPoint, drawn by `pdftoppm` of Poppler, which has to be installed. Saving as PNG, JPG or GIF by script reported success and wrote nothing (16.118.1); it would make a folder, which macOS may have refused, so this is not settled. The entry names Poppler (`drawnBy`) |
 | Read-only | `Presentations.Open2007` with `ReadOnly` | the copy is write-protected, and the report says when PowerPoint did not honor it |
 | File that needs a repair | PowerPoint refuses it | PowerPoint asks; the run ends after the time limit and a person has to look |
-| Width | PowerPoint exports the width asked for | the scripting dictionary has no width; pictures of another width are refused |
+| Width | PowerPoint exports the width asked for | Poppler draws the width asked for. Gradients, shadows, glows and soft edges can be pictures in the PDF file, with a resolution of their own |
 | Notes pages | exported | not available |
 | Handouts | only as PDF, so not available | not available |
 | Formats | PPTX, PPTM, POTX, POTM, PPSX, PPSM, PPT | PPTX and PPT |
@@ -37,7 +38,17 @@ A picture is stored with its pixels only. The files that PowerPoint writes can n
 
 The two draw the same slide differently. Every entry therefore names the platform, a page can have a baseline of each, and the visual harness compares with one platform only: Windows, unless `VisualHarnessOptions.TruthPlatform` says otherwise. The thresholds of FR-TST-144 are for Windows.
 
-On macOS the owner of the computer must allow the program that starts the tool to control PowerPoint (System Settings, Privacy & Security, Automation). When PowerPoint may not write to the output folder, it asks for access; the tool waits for its time and ends.
+On macOS the owner of the computer must allow the program that starts the tool to control PowerPoint (System Settings, Privacy & Security, Automation). macOS also asks once for each new folder that PowerPoint uses, also for a new one in a folder that was allowed. The copies and the PDF files therefore lie directly in `<out>/work`: allow that folder at the first run, and keep `--out`. While the question is open the tool waits for its time and ends.
+
+### PDF files that exist
+
+When another program controls PowerPoint, or PowerPoint may use only a folder outside of the repository, make the PDF files there and give the tool the folder:
+
+```bash
+dotnet run --project tools/reference-render -c Release -- render --query "feature:charts-axes" --pdf <dir>
+```
+
+The folder has `<SHA-256 of the corpus file>.pdf` for each file, and `powerpoint.json` with what wrote them, for example `{ "version": "16.118.1", "build": "26121929", "osVersion": "27.3.1", "date": "2026-12-28" }`. PowerPoint is not started, and the entries are those of macOS.
 
 ## A new build of PowerPoint
 

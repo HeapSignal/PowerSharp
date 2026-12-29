@@ -69,6 +69,9 @@ internal readonly record struct LineBreakSettings(LineAreas Areas, bool Wrap, bo
     /// <summary>Gets a value indicating whether the lines of a paragraph are chosen together (<see cref="OptimalLineBreaker"/>) instead of one after the other.</summary>
     internal bool IsOptimal { get; init; }
 
+    /// <summary>Gets the spacing of East Asian text, or <see langword="null"/> when every cluster keeps its advance.</summary>
+    internal PunctuationAdjustment? Punctuation { get; init; }
+
     /// <summary>Creates the settings of a paragraph.</summary>
     internal static LineBreakSettings Create(LayoutParagraphStyle style, float columnWidth, bool wrap, TextLayoutOptions? options = null, ILineTabs? tabs = null)
     {
@@ -135,6 +138,14 @@ internal sealed record BrokenLine
 
     /// <summary>Gets the widths of the tabs of the line, in text order.</summary>
     public IReadOnlyList<LineTab> Tabs { get; init; } = [];
+
+    /// <summary>Gets the blank of an opening bracket that lies before the start of the line, in points.</summary>
+    public float StartBlankPt { get; init; }
+
+    /// <summary>
+    /// Gets what <see cref="PunctuationAdjustment"/> adds behind each cluster of the content, in points, or <see langword="null"/> for nothing. The width of the line has it.
+    /// </summary>
+    public float[]? SpacesPt { get; init; }
 }
 
 /// <summary>Glyphs of one shaped piece that stand on one line.</summary>
@@ -416,7 +427,7 @@ internal sealed class LineBreaker
                 }
 
                 Pen next = pen;
-                Advance(ref next, cluster);
+                AdvanceTo(ref next, first, i);
                 if (cluster.Kind is LayoutClusterKind.Space or LayoutClusterKind.Break)
                 {
                     pen = next;
@@ -424,7 +435,7 @@ internal sealed class LineBreaker
                     continue;
                 }
 
-                if (!Fits(next.Position, area))
+                if (!Fits(next.Position - GetBlankAfter(cluster), area))
                 {
                     if (CanHang(first, i))
                     {
@@ -445,7 +456,7 @@ internal sealed class LineBreaker
                 }
 
                 pen = next;
-                content = pen.Position;
+                content = Fits(pen.Position, area) ? pen.Position : pen.Position - GetBlankAfter(cluster);
                 spaces += spacesAtEnd;
                 spacesAtEnd = 0;
             }
@@ -499,8 +510,8 @@ internal sealed class LineBreaker
                 }
 
                 Pen next = pen;
-                Advance(ref next, cluster);
-                if (!_settings.Wrap || cluster.Kind is LayoutClusterKind.Space or LayoutClusterKind.Break || Fits(next.Position, area))
+                AdvanceTo(ref next, first, i);
+                if (!_settings.Wrap || cluster.Kind is LayoutClusterKind.Space or LayoutClusterKind.Break || Fits(next.Position - GetBlankAfter(cluster), area))
                 {
                     pen = next;
                     continue;
@@ -624,11 +635,18 @@ internal sealed class LineBreaker
         {
             var pen = new Pen(area.StartPt);
             float content = area.StartPt;
+            LayoutCluster? previous = null;
             for (int i = first; i < from + head.Count; i++)
             {
                 LayoutCluster cluster = i < from ? _clusters[i] : head[i - from];
+                if (_settings.Punctuation is not null)
+                {
+                    AddSpace(ref pen, previous, cluster);
+                }
+
                 Advance(ref pen, cluster);
-                content = cluster.Kind == LayoutClusterKind.Space ? content : pen.Position;
+                content = cluster.Kind == LayoutClusterKind.Space ? content : pen.Position - GetBlankAfter(cluster);
+                previous = cluster;
             }
 
             return Fits(content, area);
@@ -664,6 +682,7 @@ internal sealed class LineBreaker
             }
 
             List<LineTab>? tabs = null;
+            float[]? spaces = null;
             var pen = new Pen(area.StartPt);
             int tab = -1;
             for (int i = first; i < contentEnd; i++)
@@ -674,10 +693,25 @@ internal sealed class LineBreaker
                     tab = i;
                 }
 
-                Advance(ref pen, _clusters[i]);
+                AdvanceTo(ref pen, first, i);
+                if (_settings.Punctuation is { } punctuation && i > first && punctuation.GetSpace(_clusters[i - 1], _clusters[i]) is var space and not 0)
+                {
+                    spaces ??= new float[contentEnd - first];
+                    spaces[i - 1 - first] = space;
+                }
             }
 
             AddTab(ref tabs, tab, pen);
+            float blank = 0;
+            if (_settings.Wrap && !end.Hangs && contentEnd > first && !Fits(pen.Position, area) && GetBlankAfter(_clusters[contentEnd - 1]) is var last and > 0)
+            {
+                // The mark fits and its blank does not: the line ends with the mark.
+                blank = last;
+                spaces ??= new float[contentEnd - first];
+                spaces[^1] = -blank;
+            }
+
+            float startBlank = contentEnd > first && _settings.Punctuation is { } adjustment ? adjustment.GetBlankBefore(_clusters[first]) : 0;
             LineHyphen? hyphen = end.Reason == LineEndReason.Opportunity && EndsWithSoftHyphen(end.Cluster) ? GetHyphen(end.Cluster) : null;
             if (end.Reason == LineEndReason.Emergency && end.Cluster < _clusters.Count && _clusters[end.Cluster - 1].Kind == LayoutClusterKind.Text)
             {
@@ -694,11 +728,15 @@ internal sealed class LineBreaker
                 ContentEndCluster = contentEnd,
                 EndCluster = end.Cluster,
                 Area = area,
-                WidthPt = pen.Position - area.StartPt + (hyphen?.AdvancePt ?? 0),
+                WidthPt = pen.Position - area.StartPt - blank + (hyphen?.AdvancePt ?? 0),
                 OverhangPt = end.Hangs ? Math.Max(0, pen.Position - area.EndPt) : 0,
                 Reason = end.Reason,
                 Hyphen = hyphen,
                 Tabs = tabs is null ? [] : tabs,
+                StartBlankPt = startBlank,
+
+                // The width has the blank at the start; a line that has one also has the list, by which the ellipsis knows it.
+                SpacesPt = spaces ?? (startBlank > 0 ? new float[contentEnd - first] : null),
             });
         }
 
@@ -708,6 +746,28 @@ internal sealed class LineBreaker
             {
                 tabs ??= [];
                 tabs.Add(new LineTab(cluster, pen.TabAdvance));
+            }
+        }
+
+        /// <summary>Moves the pen over a cluster of a line that starts at the cluster <paramref name="first"/>.</summary>
+        private void AdvanceTo(ref Pen pen, int first, int index)
+        {
+            if (_settings.Punctuation is not null)
+            {
+                AddSpace(ref pen, index > first ? _clusters[index - 1] : null, _clusters[index]);
+            }
+
+            Advance(ref pen, _clusters[index]);
+        }
+
+        /// <summary>Adds the space between two clusters, or takes the blank before the first one of a line.</summary>
+        private void AddSpace(ref Pen pen, LayoutCluster? previous, LayoutCluster cluster)
+        {
+            PunctuationAdjustment punctuation = _settings.Punctuation!;
+            float space = previous is { } before ? punctuation.GetSpace(before, cluster) : -punctuation.GetBlankBefore(cluster);
+            if (space != 0)
+            {
+                pen.Add(space, default);
             }
         }
 
@@ -729,6 +789,11 @@ internal sealed class LineBreaker
             return size > 0
                 ? new LineTabStop(((float)Math.Floor((position + WidthTolerance) / size) + 1) * size, LayoutTabAlignment.Left)
                 : new LineTabStop(position, LayoutTabAlignment.Left);
+        }
+
+        private float GetBlankAfter(in LayoutCluster cluster)
+        {
+            return _settings.Punctuation is { } punctuation ? punctuation.GetBlankAfter(cluster) : 0;
         }
 
         private static bool Fits(float position, LineArea area)

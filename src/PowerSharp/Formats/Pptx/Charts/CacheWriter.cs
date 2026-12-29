@@ -107,6 +107,21 @@ internal static class CacheWriter
     {
         ChartXmlWriter writer = children.Writer;
         bool hasKept = kept is { KeptChildren.Count: > 0 };
+        if (hasKept && children.HasKeptContent)
+        {
+            // Content between the points stays between them, so each point is a child of its own.
+            for (int i = 0; i < count; i++)
+            {
+                int index = i;
+                if (kept!.KeptChildren.ContainsKey(ChartReadContext.GetPointKey(index, level)) || getPoint(index).GetText() is not null)
+                {
+                    children.Add("pt", () => AddPoint(index));
+                }
+            }
+
+            return;
+        }
+
         children.Add("pt", () =>
         {
             // Only the points with kept content have something to plan.
@@ -123,25 +138,29 @@ internal static class CacheWriter
 
             for (int i = 0; i < count; i++)
             {
-                int index = i;
-                KeptChartContent? rest = kept!.KeptChildren.GetValueOrDefault(ChartReadContext.GetPointKey(index, level));
-                if (writer.IsPlanning && rest is null)
-                {
-                    continue;
-                }
-
-                CachedPoint point = getPoint(index);
-                string? text = point.GetText();
-                if (rest is not null)
-                {
-                    writer.WriteElement("pt", rest, null, s_point, text is null ? null : own => own.Content("v", text), xml => WriteAttributes(xml, index, point.FormatCode));
-                }
-                else if (text is not null)
-                {
-                    WritePoint(writer.Xml, index, text, point.FormatCode);
-                }
+                AddPoint(i);
             }
         });
+
+        void AddPoint(int index)
+        {
+            KeptChartContent? rest = kept!.KeptChildren.GetValueOrDefault(ChartReadContext.GetPointKey(index, level));
+            if (writer.IsPlanning && rest is null)
+            {
+                return;
+            }
+
+            CachedPoint point = getPoint(index);
+            string? text = point.GetText();
+            if (rest is not null)
+            {
+                writer.WriteElement("pt", rest, null, s_point, text is null ? null : own => own.Content("v", text), xml => WriteAttributes(xml, index, point.FormatCode));
+            }
+            else if (text is not null)
+            {
+                WritePoint(writer.Xml, index, text, point.FormatCode);
+            }
+        }
     }
 
     private static void WritePoint(PptxXmlWriter xml, int index, string text, string? formatCode)

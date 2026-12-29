@@ -225,7 +225,9 @@ public static class ColorResolver
             double hue = value.Hue.Normalize().Degrees;
             double saturation = ClampBase(value.Saturation.ToFraction());
             double luminance = ClampBase(value.Luminance.ToFraction());
-            return RunningColor.FromHsl(hue, saturation, luminance, 1.0).Clamped();
+
+            // PowerPoint keeps this color in units of linear light too, also without transforms (section 6.10).
+            return RunningColor.FromHsl(hue, saturation, luminance, 1.0).Clamped().ToLinearUnits();
         }
 
         private RunningColor SchemeBase(ColorSpec spec, int depth, out bool fromSlot)
@@ -295,31 +297,48 @@ public static class ColorResolver
 
             Span<ColorTransform> transforms = count <= 32 ? stackalloc ColorTransform[32] : new ColorTransform[count];
             transforms = transforms[..count];
+            bool changesColor = false;
             for (int i = 0; i < count; i++)
             {
                 ColorTransform transform = list[i];
                 transforms[i] = transform;
+                changesColor |= !AlphaTransforms.IsAlphaKind(transform.Kind);
                 if (!transform.IsInSchemaRange)
                 {
                     Raise(DiagnosticDescriptors.ColorValueOutOfRange);
                 }
             }
 
+            // PowerPoint keeps colors in units of linear light: the list starts and ends with them, and the steps between are not rounded (spec 04 section 6.10).
+            RunningColor unrounded = start;
+            if (changesColor)
+            {
+                start = start.ToLinearUnits();
+            }
+
             if (_steps is null)
             {
-                return TransformEngine.Apply(start, transforms);
+                return Round(TransformEngine.Apply(start, transforms), changesColor);
             }
 
-            // Explain: the color after each step is the engine's result for the prefix up to that step; the last prefix is the whole
-            // list, so the final color is exactly the one Resolve computes.
-            RunningColor result = start;
+            // Explain: the engine keeps the color after each step, so that the last one is exactly the color that Resolve computes.
+            var results = new RunningColor[count];
+            TransformEngine.Apply(start, transforms, results);
+            bool changed = false;
             for (int i = 0; i < count; i++)
             {
-                result = TransformEngine.Apply(start, transforms[..(i + 1)]);
-                _steps.Add(new ColorResolutionStep(depth, transforms[i], result.ToColorF()));
+                // A step is the color of the list up to it, and a list that changes only alpha rounds nothing.
+                changed |= !AlphaTransforms.IsAlphaKind(transforms[i].Kind);
+                RunningColor step = changed ? results[i].ToLinearUnits() : TransformEngine.Apply(unrounded, transforms[..(i + 1)]);
+                _steps.Add(new ColorResolutionStep(depth, transforms[i], step.ToColorF()));
             }
 
-            return result;
+            return Round(results[^1], changesColor);
+        }
+
+        private static RunningColor Round(RunningColor color, bool changesColor)
+        {
+            return changesColor ? color.ToLinearUnits() : color;
         }
 
         // Clamps a base component to [0, 1] and reports PS0403 when that changed it (FR-CORE-199).

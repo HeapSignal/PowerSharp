@@ -19,7 +19,8 @@ namespace PowerSharp.Import.Pdf.Fonts;
 /// <summary>A font program of a PDF file, loaded by the font engine.</summary>
 /// <param name="face">The face.</param>
 /// <param name="builtInEncoding">The encoding of a Type 1 program; that of a CFF program is read from the face.</param>
-internal sealed class EmbeddedProgram(FontFace face, SimpleEncoding? builtInEncoding)
+/// <param name="isBare">Whether the file has a Type 1 or CFF program, whose tables around the outlines are made here.</param>
+internal sealed class EmbeddedProgram(FontFace face, SimpleEncoding? builtInEncoding, bool isBare = false)
 {
     private readonly SimpleEncoding? _builtInEncoding = builtInEncoding;
     private CffTable? _cff;
@@ -31,6 +32,9 @@ internal sealed class EmbeddedProgram(FontFace face, SimpleEncoding? builtInEnco
 
     /// <summary>Gets a value that tells whether the glyphs are Type 1 or CFF outlines, which simple fonts choose by name.</summary>
     public bool HasNamedOutlines => Face.OutlineFormat == FontOutlineFormat.Cff && !Cff.IsCidKeyed;
+
+    /// <summary>Gets a value that tells whether the file has no <c>OS/2</c> and no other table of its own, so that they say nothing about the font.</summary>
+    public bool IsBare { get; } = isBare;
 
     /// <summary>Gets the records of the <c>cmap</c> table; none when the program has no usable one.</summary>
     public IReadOnlyList<CmapEncodingRecord> CmapRecords => _cmapRecords ??= ReadCmapRecords();
@@ -203,7 +207,7 @@ internal sealed class EmbeddedPrograms(PdfObjectStore store, PdfStreamDecoder de
     {
         try
         {
-            return new EmbeddedProgram(FontFace.LoadCff(data, s_options), encoding);
+            return new EmbeddedProgram(FontFace.LoadCff(data, s_options), encoding, isBare: true);
         }
         catch (CorruptDocumentException)
         {

@@ -2,6 +2,7 @@
 
 using System.Text.RegularExpressions;
 using PowerSharp.Eng.Tests.Support;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Eng.Tests.Repository;
 
@@ -211,6 +212,8 @@ public sealed partial class ApiGatesTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void LibraryUnderSrc_WithoutPublicApiFiles_FailsThePolicyCheck()
     {
         using var repository = new SyntheticRepository();

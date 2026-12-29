@@ -9,6 +9,7 @@ using System.Runtime.CompilerServices;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Writer;
 using PowerSharp.Packaging.Opc;
+using PowerSharp.Primitives.Operations;
 using PowerSharp.Security.Signatures;
 
 namespace PowerSharp.Security;
@@ -39,6 +40,9 @@ public sealed class SignatureList : IReadOnlyList<DocumentSignature>
 
     /// <summary>Gets what the document was loaded from, or nothing for a new presentation.</summary>
     internal Func<PptxSourcePackage?>? Source { get; set; }
+
+    /// <summary>Gets what verifies the signatures of the loaded package. The presentation sets it when a caller reads its settings, so that a program that never does carries no certificate chains.</summary>
+    internal Func<OpcPackage, VerificationOptions?, OperationScope, IReadOnlyList<DocumentSignature>>? PackageSignatures { get; set; }
 
     /// <summary>Gets what verifies the signatures of the loaded VBA project (FR-SEC-174, FR-VBA-127).</summary>
     internal Func<VerificationOptions?, IReadOnlyList<VbaSignatureResult>>? VbaSignatures { get; set; }
@@ -171,7 +175,10 @@ public sealed class SignatureList : IReadOnlyList<DocumentSignature>
         var results = new List<DocumentSignature>();
         if (!IsCleared && Source?.Invoke() is { } source)
         {
-            foreach (DocumentSignature signature in SignatureVerifier.Verify(source.Package, options, source.Scope))
+            // Without the check a caller would take a signed document for an unsigned one.
+            Func<OpcPackage, VerificationOptions?, OperationScope, IReadOnlyList<DocumentSignature>> verifyPackage = PackageSignatures
+                ?? throw new InvalidOperationException("The settings of the presentation were not read through Presentation.Security, so nothing can verify its signatures.");
+            foreach (DocumentSignature signature in verifyPackage(source.Package, options, source.Scope))
             {
                 if (signature.Part is not { } part || !Removals.Parts.Contains(part))
                 {

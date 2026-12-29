@@ -83,6 +83,11 @@ impl<'a> LayerStack<'a> {
         }
     }
 
+    /// Whether a layer has a surface of its own.
+    pub(crate) fn has_surface(&self) -> bool {
+        !self.surfaces.is_empty()
+    }
+
     /// The pixels of the surface that is drawn on.
     pub(crate) fn pixels(&self, base: &SurfaceMut<'_>) -> PixelBox {
         match self.surfaces.last() {

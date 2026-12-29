@@ -51,21 +51,51 @@ public static class RasterExportExtensions
         ct.ThrowIfCancellationRequested();
         using var export = new RasterDispatch(presentation, raster, render ?? new RenderOptions());
         IReadOnlyList<PageRef> selected = export.Session.ListPages(pages ?? PageSelection.AllSlides, ct);
+        // Pages that render at the same time are also encoded at the same time: the file of a PNG takes longer than its pixels.
+        bool isAhead = PageScheduler.EffectiveDegree(export.Session.Options.MaxDegreeOfParallelism, selected.Count) > 1;
         PageScheduler.Run(
             selected.Count,
             export.Session.Options.MaxDegreeOfParallelism,
-            index => export.Render(selected[index], ct),
-            (index, image) =>
+            index =>
             {
-                using (image)
+                RenderedImage image = export.Render(selected[index], ct);
+                try
+                {
+                    if (!isAhead)
+                    {
+                        return (Image: image, File: (EncodedPage?)null);
+                    }
+
+                    // The pixels are not needed any more once the file exists.
+                    EncodedPage file = image.EncodePage(raster.Format);
+                    image.Dispose();
+                    return (Image: image, File: file);
+                }
+                catch
+                {
+                    image.Dispose();
+                    throw;
+                }
+            },
+            (index, page) =>
+            {
+                using (page.Image)
                 {
                     Stream stream = output(selected[index])
                         ?? throw new InvalidOperationException(FormattableString.Invariant($"No stream was given for page {selected[index].Index}."));
-                    image.Save(stream, raster.Format);
+                    if (page.File is { } file)
+                    {
+                        page.Image.Write(file, stream);
+                    }
+                    else
+                    {
+                        page.Image.Save(stream, raster.Format);
+                    }
+
                     stream.Flush();
                 }
             },
-            static image => image.Dispose(),
+            static page => page.Image.Dispose(),
             ct);
     }
 

@@ -70,7 +70,7 @@ internal sealed class AnimationOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(SetAnimationOperation))]
 [JsonSerializable(typeof(RemoveAnimationOperation))]
 [JsonSerializable(typeof(MoveAnimationOperation))]

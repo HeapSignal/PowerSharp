@@ -334,7 +334,10 @@ public static class MediaSniffer
 namespace PowerSharp.Packaging.Xml;
 
 public enum XmlDtdPolicy { Prohibit, Ignore }
-public sealed record SafeXmlReaderOptions(XmlDtdPolicy Dtd = XmlDtdPolicy.Prohibit, bool RecoverInvalidCharacters = true);
+public sealed record SafeXmlReaderOptions(XmlDtdPolicy Dtd = XmlDtdPolicy.Prohibit, bool RecoverInvalidCharacters = true)
+{
+    public string? Base64Element { get; init; }       // an element whose text is base64; ReadBase64 gives its bytes without a string for each piece
+}
 public sealed record SafeXmlWriterOptions(bool WriteDeclaration = true, bool Standalone = true);
 public static class SafeXml
 {
@@ -977,7 +980,7 @@ Security rules: DTDs and external entities are never processed (FR-PKG-440); ent
 |---|---|---|---|---|
 | NFR-PKG-001 | The pre-scan of a 100,000-entry central directory MUST take under 100 ms and under 64 MB. | P1 | M1 | B |
 | NFR-PKG-002 | Reading Deflate entries MUST sustain at least 300 MB/s of decompressed output per core on the reference runner of chapter 35. | P2 | M2 | B |
-| NFR-PKG-003 | Verbatim copy of unchanged parts MUST run at disk speed (at least 1 GB/s from memory) and allocate under 1 MB per package. | P1 | M1 | B |
+| NFR-PKG-003 | Verbatim copy of unchanged parts MUST run at disk speed (at least 1 GB/s from memory) once the CRC of the entry was verified (the first copy has to inflate the entry for FR-PKG-061, at about 0.4 GB/s) and allocate under 1 MB per package. | P1 | M1 | B |
 | NFR-PKG-004 | Writing in `Buffered` mode MUST keep memory within the blob budget plus 2 MB regardless of part sizes. | P0 | M1 | B |
 | NFR-PKG-005 | The MCE reader MUST add under 10% to XML read time for parts without MCE markup and under 25% for parts with it. | P1 | M1 | B |
 | NFR-PKG-006 | Opening a 1 GB compound file MUST read only the header, FAT, DIFAT, directory and mini FAT, and complete in under 50 ms. | P1 | M1 | B |

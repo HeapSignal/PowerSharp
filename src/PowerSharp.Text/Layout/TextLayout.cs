@@ -57,6 +57,22 @@ public sealed record PositionedBullet(int ParagraphIndex, int LineIndex, Rectang
 /// <param name="Right">The right edge.</param>
 public readonly record struct TextClusterBox(int Start, int Length, float Left, float Right);
 
+/// <summary>Where a text that starts at the top of its area keeps its lines when the height of the text rectangle changes (NFR-TBL-003).</summary>
+/// <param name="Box">The settings of the text.</param>
+/// <param name="BlockHeightPt">The height of the lines.</param>
+/// <param name="TopPt">Where they start.</param>
+internal readonly record struct ResizeLimits(TextBoxSettings Box, double BlockHeightPt, float TopPt)
+{
+    /// <summary>Tells whether the lines stay where they are in a rectangle of the same width, and fit.</summary>
+    /// <param name="textRectangle">The rectangle.</param>
+    internal bool Allow(SizeF textRectangle)
+    {
+        // The decision of BodyLayouter. A row of a table is as high as the text of one of its cells, so that many texts end at the edge.
+        var area = TextArea.Get(textRectangle, Box);
+        return BlockHeightPt - area.HeightPt <= ColumnLayout.Tolerance && TopPt == (float)area.TopPt;
+    }
+}
+
 /// <summary>
 /// The positions of the text of a body (chapter 12 section 3.4). All positions are in points in the frame of the layout: the origin is the corner
 /// of the text area inside the insets where the first line of text at the top starts, x runs along the lines to the right and y from line to
@@ -65,9 +81,8 @@ public readonly record struct TextClusterBox(int Start, int Length, float Left, 
 /// <remarks>The object does not change and can be used from several threads.</remarks>
 public sealed partial class TextLayout
 {
-    private readonly LineContent[]? _content;
-    private readonly LayoutTrace? _trace;
-    private readonly OverflowInfo? _overflow;
+    // What a light layout shares with that of the text it was made after.
+    private readonly CommonParts _common;
 
     // A light layout (LineLayouter) has only what a drawing needs. The rest comes from the full layout of the same text.
     private readonly LineLayouter? _source;
@@ -76,17 +91,10 @@ public sealed partial class TextLayout
 
     internal TextLayout(LayoutLine[] lines, LineContent[] content, PositionedGlyphRun[] runs, PositionedBullet[] bullets, PositionedInlineObject[] objects, LayoutColumn[] columns, RectangleF bounds, Matrix3x2 frameTransform, OverflowInfo overflow, AutofitResult? autofit, LayoutTrace trace)
     {
-        _content = content;
+        _common = new CommonParts(content, Array.AsReadOnly(bullets), Array.AsReadOnly(objects), Array.AsReadOnly(columns), frameTransform, overflow, autofit, trace);
         Lines = Array.AsReadOnly(lines);
         GlyphRuns = Array.AsReadOnly(runs);
-        Bullets = Array.AsReadOnly(bullets);
-        InlineObjects = Array.AsReadOnly(objects);
-        Columns = Array.AsReadOnly(columns);
         ContentBounds = bounds;
-        FrameTransform = frameTransform;
-        _overflow = overflow;
-        Autofit = autofit;
-        _trace = trace;
     }
 
     /// <summary>Initializes the light layout of a text on one line.</summary>
@@ -97,21 +105,16 @@ public sealed partial class TextLayout
     /// <param name="run">Its glyphs.</param>
     internal TextLayout(LineLayouter source, string text, TextLayout pattern, LayoutLine line, PositionedGlyphRun run)
     {
-        _overflow = pattern.Overflow;
+        _common = pattern._common;
         _source = source;
         _text = text;
         Lines = new SingleList<LayoutLine>(line);
         GlyphRuns = new SingleList<PositionedGlyphRun>(run);
-        Bullets = pattern.Bullets;
-        InlineObjects = pattern.InlineObjects;
-        Columns = pattern.Columns;
         ContentBounds = new RectangleF(line.Bounds.Left, pattern.ContentBounds.Y, line.Bounds.Right - line.Bounds.Left, pattern.ContentBounds.Height);
-        FrameTransform = pattern.FrameTransform;
-        FrameEdges = pattern.FrameEdges;
     }
 
     /// <summary>Gets the columns with lines, in reading order.</summary>
-    public IReadOnlyList<LayoutColumn> Columns { get; }
+    public IReadOnlyList<LayoutColumn> Columns => _common.Columns;
 
     /// <summary>Gets the lines in reading order: column by column, and from line to line. Lines that <see cref="Overflow"/> counts as hidden are not in it.</summary>
     public IReadOnlyList<LayoutLine> Lines { get; }
@@ -120,10 +123,10 @@ public sealed partial class TextLayout
     public IReadOnlyList<PositionedGlyphRun> GlyphRuns { get; }
 
     /// <summary>Gets the bullets from top to bottom.</summary>
-    public IReadOnlyList<PositionedBullet> Bullets { get; }
+    public IReadOnlyList<PositionedBullet> Bullets => _common.Bullets;
 
     /// <summary>Gets the inline objects, line by line from left to right.</summary>
-    public IReadOnlyList<PositionedInlineObject> InlineObjects { get; }
+    public IReadOnlyList<PositionedInlineObject> InlineObjects => _common.InlineObjects;
 
     /// <summary>
     /// Gets the box of the text: from the leftmost to the rightmost content, and from the top of the first line to the end of the last one, which
@@ -135,16 +138,16 @@ public sealed partial class TextLayout
     /// Gets the matrix from the frame of the layout to points from the top left corner of the text rectangle of the shape: the insets and the
     /// direction of the text, the rotation of the body and, for upright text, the one that cancels the rotation of the shape. The place of the rectangle in the shape and the transform of the shape come after it.
     /// </summary>
-    public Matrix3x2 FrameTransform { get; }
+    public Matrix3x2 FrameTransform => _common.FrameTransform;
 
     /// <summary>Gets whether the text fits its area, and what is hidden or clipped.</summary>
-    public OverflowInfo Overflow => HasOverflow ? _overflow! : Full.Overflow;
+    public OverflowInfo Overflow => HasOverflow ? _common.Overflow : Full.Overflow;
 
     /// <summary>Gets what the autofit of the body gave, or <see langword="null"/> when it has none.</summary>
-    public AutofitResult? Autofit { get; }
+    public AutofitResult? Autofit => _common.Autofit;
 
     /// <summary>Gets what the layout was made from.</summary>
-    internal LayoutTrace Trace => _trace ?? Full.Trace;
+    internal LayoutTrace Trace => IsLight ? Full.Trace : _common.Trace;
 
     /// <summary>Gets a value indicating whether the layout is a light one, whose text has no decoration.</summary>
     internal bool IsLight => _source is not null;
@@ -153,27 +156,25 @@ public sealed partial class TextLayout
     internal bool HasOverflow => _source is not { Wraps: false };
 
     /// <summary>Gets <see cref="OverflowInfo.ExcessHeightPt"/>, which light layouts always know: their line is as high as that of the first text.</summary>
-    internal float ExcessHeightPt => _overflow!.ExcessHeightPt;
+    internal float ExcessHeightPt => _common.Overflow.ExcessHeightPt;
 
     /// <summary>Gets <see cref="OverflowInfo.HiddenLineCount"/>, which light layouts always know: no line of theirs is hidden.</summary>
-    internal int HiddenLineCount => _overflow!.HiddenLineCount;
+    internal int HiddenLineCount => _common.Overflow.HiddenLineCount;
 
-    private LineContent[] Content => _content ?? Full.Content;
+    private LineContent[] Content => IsLight ? Full.Content : _common.Content;
 
     // The same lines in an area of another height.
     private TextLayout(TextLayout source, SizeF area, OverflowInfo overflow)
     {
-        _content = source.Content;
         Lines = source.Lines;
         GlyphRuns = source.GlyphRuns;
-        Bullets = source.Bullets;
-        InlineObjects = source.InlineObjects;
-        Columns = [.. source.Columns.Select(column => column with { Bounds = new RectangleF(column.Bounds.X, column.Bounds.Y, column.Bounds.Width, area.Height) })];
         ContentBounds = source.ContentBounds;
-        FrameTransform = source.FrameTransform;
-        FrameEdges = source.FrameEdges;
-        _overflow = overflow;
-        _trace = source.Trace with { Available = area, FirstOverflowParagraph = -1 };
+        _common = source._common with
+        {
+            Columns = [.. source.Columns.Select(column => column with { Bounds = new RectangleF(column.Bounds.X, column.Bounds.Y, column.Bounds.Width, area.Height) })],
+            Overflow = overflow,
+            Trace = source.Trace with { Available = area, FirstOverflowParagraph = -1 },
+        };
     }
 
     /// <summary>
@@ -184,19 +185,23 @@ public sealed partial class TextLayout
     /// <returns>The layout, or <see langword="null"/> when the text has to be laid out.</returns>
     internal TextLayout? TryResize(TextLayoutInput input)
     {
-        TextBoxSettings box = input.Box;
-        if (IsLight
-            || box is not { Anchor: LayoutAnchor.Top, AnchorCenter: false, ColumnCount: <= 1, VerticalType: LayoutVerticalType.Horizontal, Upright: false, RotationDegrees: 0, Autofit.Kind: LayoutAutofitKind.None, VerticalOverflow: LayoutVerticalOverflow.Overflow, HorizontalOverflow: LayoutHorizontalOverflow.Overflow }
-            || Overflow is not { ExcessWidthPt: 0, HiddenLineCount: 0, ClipRectangle: null })
+        if (GetResizeLimits(input.Box) is not { } limits || !limits.Allow(input.TextRectangle))
         {
             return null;
         }
 
-        // Near the edge the layout decides, which knows the height of the lines more exactly.
-        const double Margin = 0.1;
-        var area = TextArea.Get(input.TextRectangle, box);
-        return ContentBounds.Height + Margin < area.HeightPt && FrameTransform.M32 == (float)area.TopPt
-            ? new TextLayout(this, new SizeF((float)area.WidthPt, (float)area.HeightPt), Overflow with { Fits = true, ExcessHeightPt = 0 })
+        var area = TextArea.Get(input.TextRectangle, input.Box);
+        return new TextLayout(this, new SizeF((float)area.WidthPt, (float)area.HeightPt), Overflow with { Fits = true, ExcessHeightPt = 0 });
+    }
+
+    /// <summary>Gets the rectangles in which the lines of this layout stay where they are, whatever their height, or <see langword="null"/> when there are none.</summary>
+    /// <param name="box">The settings of this layout.</param>
+    internal ResizeLimits? GetResizeLimits(TextBoxSettings box)
+    {
+        return !IsLight
+            && box is { Anchor: LayoutAnchor.Top, AnchorCenter: false, ColumnCount: <= 1, VerticalType: LayoutVerticalType.Horizontal, Upright: false, RotationDegrees: 0, Autofit.Kind: LayoutAutofitKind.None, VerticalOverflow: LayoutVerticalOverflow.Overflow, HorizontalOverflow: LayoutHorizontalOverflow.Overflow }
+            && Overflow is { ExcessWidthPt: 0, HiddenLineCount: 0, ClipRectangle: null }
+            ? new ResizeLimits(box, Trace.BlockHeightPt, FrameTransform.M32)
             : null;
     }
 
@@ -217,7 +222,11 @@ public sealed partial class TextLayout
     }
 
     /// <summary>Gets where the text rectangle starts and ends along the lines, in the frame of the layout, whose origin is the text area.</summary>
-    internal (float Start, float End) FrameEdges { get; init; } = (float.NegativeInfinity, float.PositiveInfinity);
+    internal (float Start, float End) FrameEdges
+    {
+        get => _common.FrameEdges;
+        init => _common = _common with { FrameEdges = value };
+    }
 
     /// <summary>Gets the boxes that a range of text covers, for selections and highlights.</summary>
     /// <param name="paragraph">The index of the paragraph.</param>
@@ -319,6 +328,20 @@ public sealed partial class TextLayout
             && item is { Kind: LayoutItemKind.Text, Level: 0, Face: not null, Origin: FallbackOrigin.Primary, Orientation: LayoutItemOrientation.Horizontal, SyntheticBold: false, SyntheticItalic: false, UsesSmallCapsFeature: false, SizeScale: 1, Mapped: null }
             ? (item, style, line.Area)
             : null;
+    }
+
+    /// <summary>All but the lines and their glyphs.</summary>
+    private sealed record CommonParts(
+        LineContent[] Content,
+        IReadOnlyList<PositionedBullet> Bullets,
+        IReadOnlyList<PositionedInlineObject> InlineObjects,
+        IReadOnlyList<LayoutColumn> Columns,
+        Matrix3x2 FrameTransform,
+        OverflowInfo Overflow,
+        AutofitResult? Autofit,
+        LayoutTrace Trace)
+    {
+        internal (float Start, float End) FrameEdges { get; init; } = (float.NegativeInfinity, float.PositiveInfinity);
     }
 
     /// <summary>What a line was made of.</summary>

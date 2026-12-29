@@ -8,10 +8,10 @@ using System.Security.Cryptography;
 namespace PowerSharp.Bench;
 
 /// <summary>
-/// The start-up scenarios (FR-NFR-026, NFR-NFR-130 to NFR-NFR-133): publishes programs and times each in fresh processes, from the start of the
+/// The start-up scenarios (FR-NFR-026, NFR-NFR-130 to NFR-NFR-133, NFR-LOW-005): publishes programs and times each in fresh processes, from the start of the
 /// process to the point that counts. Four programs: benchmarks/PowerSharp.Startup as a JIT and as a NativeAOT app, which prints the marker line after its
 /// first load or render; <c>powersharp-mcp</c> as a .NET tool and as its native binary, which answers <c>server/discover</c>; and <c>powersharp</c>
-/// as a native binary, which converts a deck and ends.
+/// as a native binary, which converts a deck and ends. <c>powersharp inspect</c> is timed up to its first line, on the JIT too (T34.14.03).
 /// </summary>
 public static class StartupPublisher
 {
@@ -39,6 +39,8 @@ public static class StartupPublisher
         Describe("startup.discover.jit", needsDeck: false, "NFR-NFR-132"),
         Describe("startup.discover.aot", needsDeck: false, "NFR-NFR-132"),
         Describe("startup.convert.aot", needsDeck: true, "NFR-NFR-133"),
+        Describe("startup.inspect.jit", needsDeck: true, "NFR-LOW-005"),
+        Describe("startup.inspect.aot", needsDeck: true, "NFR-LOW-005"),
     ];
 
     /// <summary>
@@ -76,6 +78,7 @@ public static class StartupPublisher
             ["publish", McpProject, "-c", "Release", "-o", mcp],
             ["msbuild", McpProject, "-t:PublishMcpBinary", "-p:Configuration=Release", "-p:McpRuntimeIdentifier=" + rid],
             PublishArguments(CliProject, rid, nativeAot: true, cli),
+            ["build", CliProject, "-c", "Release"],
         ];
         foreach (IReadOnlyList<string> command in commands)
         {
@@ -100,6 +103,8 @@ public static class StartupPublisher
             {
                 ("discover", "jit") => ("dotnet", (string[])[Path.Combine(mcp, "PowerSharp.Mcp.Tool.dll"), "--allow-root", root], new ColdStop("{", Discover)),
                 ("discover", _) => (Path.GetFullPath(Path.Combine("artifacts", "mcp-binaries", rid, "powersharp-mcp" + suffix)), ["--allow-root", root], new ColdStop("{", Discover)),
+                ("inspect", "jit") => ("dotnet", [Path.GetFullPath(Path.Combine("src", "PowerSharp.Cli", "bin", "Release", "net10.0", "PowerSharp.Cli.dll")), "inspect", deck], ColdStop.AtFirstLine),
+                ("inspect", _) => (Path.Combine(cli, "PowerSharp.Cli" + suffix), ["inspect", deck], ColdStop.AtFirstLine),
                 ("convert", _) => (Path.Combine(cli, "PowerSharp.Cli" + suffix), ["convert", deck, "-o", converted], ColdStop.AtExit),
                 (var action, var mode) => (Path.Combine(app, mode, "PowerSharp.Startup" + suffix), NeedsDeck(scenario) ? [action, deck] : [action], ColdStop.AtMarker),
             };

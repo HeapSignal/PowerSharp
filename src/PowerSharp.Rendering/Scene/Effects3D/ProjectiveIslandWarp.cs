@@ -48,7 +48,7 @@ internal static class ProjectiveIslandWarp
         }
 
         PageBuildState own = page.Detach();
-        var content = new ElementContext(own, element.Shape, element.Ref, element.Transform, element.Size);
+        var content = new ElementContext(own, element.Shape, element.Ref, element.Transform, element.Size) { IsSeenExactly = true };
         draw(content, emitter);
         bool isIncomplete = own.Builder.IsCommandBudgetSpent;
         DisplayList list = own.Builder.Build();
@@ -104,7 +104,7 @@ internal static class ProjectiveIslandWarp
         }
 
         Matrix3x2 mirror = AffineCameraProjector.GetMirror(element.Shape, element.Size);
-        float height = element.Format.Shape3D.Value?.Z is { } z ? (float)z.ToPoints() : 0;
+        float height = AffineCameraProjector.GetSeen(element.Format, element.Size)?.Z is { } z ? (float)z.ToPoints() : 0;
         return ProjectiveMap.OfCamera(CameraTransform.Create(scene.Camera), element.Size, height) is { } view
             ? ProjectiveMap.FromAffine(toBox * mirror).Then(view).Then(ProjectiveMap.FromAffine(mirror * element.Transform))
             : null;

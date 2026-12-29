@@ -100,6 +100,12 @@ public sealed partial record VisionRenderOptions
     /// <summary>Gets how the slide is drawn. An overlay of these options is drawn below the marks.</summary>
     public RenderOptions Render { get; init; } = new();
 
+    /// <summary>
+    /// Gets the raster backends that draw the image, or <see langword="null"/> for the managed one alone. With the factory of the native core in
+    /// <see cref="RasterBackendOptions.Backends"/> the core draws what it can, with the same pixels within the tolerance of spec 03 section 7 (FR-NAT-260).
+    /// </summary>
+    public RasterBackendOptions? RasterBackend { get; init; }
+
     /// <summary>Gets options with the budget of a named profile (FR-AIX-176).</summary>
     /// <param name="name">One of <see cref="VisionProfiles.Names"/>.</param>
     /// <returns>The options.</returns>
@@ -122,7 +128,7 @@ public sealed partial record VisionRenderOptions
     }
 
     /// <summary>Returns the options as compact JSON without the members that have their default; equal options give the same text.</summary>
-    /// <remarks>Of <see cref="Render"/> the page layout, the hidden slides, the color mode and ink are written, and what <see cref="VisionChartOptions"/> has of charts as the member <c>charts</c>; <c>AnimationPosition</c> is left out.</remarks>
+    /// <remarks>Of <see cref="Render"/> the page layout, the hidden slides, the color mode and ink are written, and what <see cref="VisionChartOptions"/> has of charts as the member <c>charts</c>; <c>AnimationPosition</c> and <see cref="RasterBackend"/> are left out.</remarks>
     /// <returns>The JSON text.</returns>
     public string ToJson()
     {

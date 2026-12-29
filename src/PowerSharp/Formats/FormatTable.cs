@@ -18,12 +18,12 @@ namespace PowerSharp.Formats;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The built-in table, <see cref="BuiltIn"/>, is two static arrays that name every reader and writer of the core
-/// assembly directly; nothing is discovered by reflection, so the table is NativeAOT and trimming safe. A format epic
-/// registers its reader and writer in those arrays: <see cref="PptxFormat"/> serves the PPTX family (E21, spec 21),
-/// <see cref="PptFormat"/> the binary formats (E22) and <see cref="OdfFormat"/> the OpenDocument formats (E23). An
-/// entry point of a format whose stages have not landed throws <see cref="FeatureNotSupportedException"/> when it is
-/// asked to read or write.
+/// The built-in table, <see cref="BuiltIn"/>, names every reader and writer of the core assembly directly; nothing is
+/// discovered by reflection, so the table is NativeAOT and trimming safe. A format epic registers its reader and writer in
+/// <c>CreateBuiltIn</c>: <see cref="PptxFormat"/> serves the PPTX family (E21, spec 21),
+/// <see cref="PptFormat"/> the binary formats (E22) and <see cref="OdfFormat"/> the OpenDocument formats (E23). A program
+/// leaves the last two out with the switches of <see cref="FormatFeatures"/>. An entry point of a format whose stages have
+/// not landed throws <see cref="FeatureNotSupportedException"/> when it is asked to read or write.
 /// </para>
 /// <para>
 /// A format that no entry lists, such as <see cref="DocumentFormat.Unknown"/> or <see cref="DocumentFormat.Ppt95"/>,
@@ -34,10 +34,6 @@ namespace PowerSharp.Formats;
 /// </remarks>
 internal sealed class FormatTable
 {
-    private static readonly IPresentationReader[] s_builtInReaders = [PptxFormat.Instance, PptFormat.Instance, OdfFormat.Instance];
-
-    private static readonly IPresentationWriter[] s_builtInWriters = [PptxFormat.Instance, PptFormat.Instance, OdfFormat.Instance];
-
     // The file extensions of the native formats (spec 00 section 5, spec 21 FR-PPTX-003, spec 22, spec 23).
     private static readonly (string Extension, DocumentFormat Format)[] s_extensions =
     [
@@ -73,7 +69,7 @@ internal sealed class FormatTable
     }
 
     /// <summary>Gets the table of the readers and writers built into the core assembly.</summary>
-    internal static FormatTable BuiltIn { get; } = new(s_builtInReaders, s_builtInWriters);
+    internal static FormatTable BuiltIn { get; } = CreateBuiltIn();
 
     /// <summary>Gets the readers of the table, in lookup order.</summary>
     internal IReadOnlyList<IPresentationReader> Readers => _readers;
@@ -154,7 +150,32 @@ internal sealed class FormatTable
                 : FormattableString.Invariant($"PowerSharp cannot write the format {format}: {item.Name} is out of scope"));
         }
 
+        if (FormatFeatures.SwitchThatLeavesOut(format) is { } name)
+        {
+            return FormattableString.Invariant($"PowerSharp cannot {verb} the format {format}: the switch {name} leaves it out of this program.");
+        }
+
         return FormattableString.Invariant($"PowerSharp cannot {verb} the format {format}: no {role} is registered for it.");
+    }
+
+    // One test for each format, so that a program that switches one off contains no reference to it.
+    internal static FormatTable CreateBuiltIn()
+    {
+        List<IPresentationReader> readers = [PptxFormat.Instance];
+        List<IPresentationWriter> writers = [PptxFormat.Instance];
+        if (FormatFeatures.IsPptSupported)
+        {
+            readers.Add(PptFormat.Instance);
+            writers.Add(PptFormat.Instance);
+        }
+
+        if (FormatFeatures.IsOdfSupported)
+        {
+            readers.Add(OdfFormat.Instance);
+            writers.Add(OdfFormat.Instance);
+        }
+
+        return new FormatTable(readers, writers);
     }
 
     private static bool Lists(IReadOnlyList<DocumentFormat> formats, DocumentFormat format)

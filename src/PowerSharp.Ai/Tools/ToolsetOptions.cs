@@ -9,6 +9,7 @@ using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Ai.Export;
 using PowerSharp.Primitives;
+using PowerSharp.Rendering.Raster;
 
 namespace PowerSharp.Ai;
 
@@ -121,6 +122,12 @@ public sealed record ToolsetOptions : OptionsBase
 
     /// <summary>Gets where exports may write and where their secrets come from. <see cref="Exporter"/> needs it.</summary>
     public ExportHostServices? ExportHost { get; init; }
+
+    /// <summary>
+    /// Gets the raster backends for <c>render_slide</c>, <c>render_contact_sheet</c> and, unless <see cref="ExportHostServices.RasterBackend"/> has its own,
+    /// <c>export_presentation</c>, or <see langword="null"/> (the default) for the managed one alone. The results name the backend that drew (FR-NAT-260).
+    /// </summary>
+    public RasterBackendOptions? RasterBackend { get; init; }
 
     /// <inheritdoc/>
     public override void Validate()

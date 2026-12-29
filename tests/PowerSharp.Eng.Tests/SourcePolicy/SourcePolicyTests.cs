@@ -2,6 +2,7 @@
 
 using PowerSharp.Eng.SourcePolicy;
 using PowerSharp.Eng.Tests.Support;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Eng.Tests.SourcePolicy;
 
@@ -607,6 +608,8 @@ public sealed class SourcePolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void Command_ChecksSrcByDefaultFromTheCurrentDirectory()
     {
         using var tree = TempTree.WithPolicy();
@@ -619,6 +622,8 @@ public sealed class SourcePolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void Command_RunAsAProcess_ReturnsZeroForAMissingSrcAndOneForFindings()
     {
         using var tree = TempTree.WithPolicy();

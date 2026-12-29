@@ -73,6 +73,9 @@ internal sealed record ReferenceReport
     /// <summary>Gets the version of the operating system.</summary>
     public string? OsVersion { get; init; }
 
+    /// <summary>Gets the program that drew the pictures from the PDF files of PowerPoint, or <see langword="null"/> when PowerPoint wrote pictures.</summary>
+    public string? DrawnBy { get; init; }
+
     /// <summary>Gets the version of the runner image, or <c>manual</c>.</summary>
     public required string Runner { get; init; }
 
@@ -163,6 +166,7 @@ internal sealed class ReferenceRender(CorpusCatalog catalog, BaselineStore basel
             Version = info?.Version,
             Build = info?.Build,
             OsVersion = info?.OsVersion,
+            DrawnBy = info?.DrawnBy,
             Runner = options.Runner,
             MissingFonts = fonts.Missing(bundled),
             AddedFonts = fonts.Added.Count,
@@ -214,9 +218,10 @@ internal sealed class ReferenceRender(CorpusCatalog catalog, BaselineStore basel
             session.Platform,
             info.OsVersion,
             options.Runner,
-            time.GetUtcNow().UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            info.Date ?? time.GetUtcNow().UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             baselines.PutFontList(fonts.Text),
-            fonts.Added.Count == 0);
+            fonts.Added.Count == 0,
+            DrawnBy: info.DrawnBy);
         List<ReferencePage> pages = [];
         bool masked = true;
         foreach ((VisualPage page, ExportedPicture picture) in pictures)

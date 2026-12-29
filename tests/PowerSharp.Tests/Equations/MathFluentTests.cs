@@ -155,14 +155,14 @@ public sealed class MathFluentTests
     // ---- Functions ----
 
     [TestMethod]
-    public void AsArgumentOf_ApplyTheNamedFunction_WithTheNameAsOneUnstyledRun()
+    public void AsArgumentOf_ApplyTheNamedFunction_WithTheNameAsOneUprightRun()
     {
         EquationFunction sin = MathBuilder.Text("x").AsArgumentOf(EquationFunctionName.Sin);
 
         Assert.AreEqual(
-            "<m:func><m:fName><m:r><m:t>sin</m:t></m:r></m:fName><m:e>" + X + "</m:e></m:func>",
+            "<m:func><m:fName><m:r><m:rPr><m:sty m:val=\"p\"/></m:rPr><m:t>sin</m:t></m:r></m:fName><m:e>" + X + "</m:e></m:func>",
             MathOmmlSketch.Write(sin));
-        Assert.IsNull(((EquationRun)sin.Name.Nodes.Single()).Properties.Style);
+        Assert.AreEqual(MathStyle.Plain, ((EquationRun)sin.Name.Nodes.Single()).Properties.Style);
         Assert.AreEqual(
             "<m:func><m:fName><m:r><m:t>f</m:t></m:r></m:fName><m:e>" + X + "</m:e></m:func>",
             MathOmmlSketch.Write(MathBuilder.Text("x").AsArgumentOf("f")));
@@ -170,7 +170,7 @@ public sealed class MathFluentTests
             "<m:func><m:fName>" + A + "</m:fName><m:e>" + X + "</m:e></m:func>",
             MathOmmlSketch.Write(MathBuilder.Zone(MathBuilder.Text("x")).AsArgumentOf(MathBuilder.Text("a"))));
         Assert.AreEqual(
-            "<m:func><m:fName><m:r><m:t>Pr</m:t></m:r></m:fName><m:e>" + X + "</m:e></m:func>",
+            "<m:func><m:fName><m:r><m:rPr><m:sty m:val=\"p\"/></m:rPr><m:t>Pr</m:t></m:r></m:fName><m:e>" + X + "</m:e></m:func>",
             MathOmmlSketch.Write(MathBuilder.Zone(MathBuilder.Text("x")).AsArgumentOf(EquationFunctionName.Pr)));
     }
 
@@ -178,7 +178,7 @@ public sealed class MathFluentTests
     public void AsArgumentOf_WithALimit_PutsTheBaseOfLogInASubscript_AndTheOthersBelowTheName()
     {
         Assert.AreEqual(
-            "<m:func><m:fName><m:sSub><m:e><m:r><m:t>log</m:t></m:r></m:e><m:sub>" + Two + "</m:sub></m:sSub></m:fName><m:e>" + X + "</m:e></m:func>",
+            "<m:func><m:fName><m:sSub><m:e><m:r><m:rPr><m:sty m:val=\"p\"/></m:rPr><m:t>log</m:t></m:r></m:e><m:sub>" + Two + "</m:sub></m:sSub></m:fName><m:e>" + X + "</m:e></m:func>",
             MathOmmlSketch.Write(MathBuilder.Text("x").AsArgumentOf(EquationFunctionName.Log, "2")));
 
         (EquationFunctionName Name, string Text)[] below =
@@ -191,7 +191,7 @@ public sealed class MathFluentTests
         ];
         foreach ((EquationFunctionName name, string text) in below)
         {
-            string expected = "<m:func><m:fName><m:limLow><m:e><m:r><m:t>" + text + "</m:t></m:r></m:e><m:lim>" + A + "</m:lim></m:limLow></m:fName><m:e>"
+            string expected = "<m:func><m:fName><m:limLow><m:e><m:r><m:rPr><m:sty m:val=\"p\"/></m:rPr><m:t>" + text + "</m:t></m:r></m:e><m:lim>" + A + "</m:lim></m:limLow></m:fName><m:e>"
                 + X + "</m:e></m:func>";
             Assert.AreEqual(expected, MathOmmlSketch.Write(MathBuilder.Text("x").AsArgumentOf(name, "a")), text);
             Assert.AreEqual(expected, MathOmmlSketch.Write(MathBuilder.Zone(MathBuilder.Text("x")).AsArgumentOf(name, "a")), text);

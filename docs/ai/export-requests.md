@@ -31,7 +31,8 @@ From the schema `export-request 1.0`. A member that is left out keeps its defaul
 | `charts.resolveLabelCollisions` | boolean | Whether data labels of charts that cover each other move to a free place; the default is false. |
 | `charts.dataTable` | `off`, `auto`, `always` | When a tagged file has the data of each chart as a table for screen readers: auto, the default, in a tagged PDF; always; or off. Images have none. |
 | `output` | object | Where the file goes. Needed unless dryRun is set. |
-| `output.target` (required) | string | The name of the file. The host decides whether and where it is written. |
+| `output.kind` | `file`, `inline` | Whether a file is written, the default, or the text comes in the result (inline): only for markdown, and at most 1 MiB. |
+| `output.target` | string | The name of the file, which every output but an inline one needs. The host decides whether and where it is written. |
 | `output.overwrite` | boolean | Whether a file that exists is replaced; the default is false. |
 | `ifMatchVersion` | integer | Export only when the deck still has this version. |
 | `dryRun` | boolean | Whether to check the request and count the pages without writing. |

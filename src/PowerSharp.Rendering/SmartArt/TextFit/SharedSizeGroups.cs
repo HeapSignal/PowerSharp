@@ -15,7 +15,7 @@ namespace PowerSharp.Rendering.SmartArt.TextFit;
 internal static class SharedSizeGroups
 {
     // Text that shares a size can change the heights that another group shares, and the other way round.
-    private const int Rounds = 4;
+    private const int Rounds = 6;
 
     /// <summary>Lays children out and gives those that share a size (<c>op="equ"</c>) the least font size and the greatest grown height or width of their group.</summary>
     internal static LayoutBlock Arrange(ConstraintSolver solver, LayoutItem item, Func<LayoutBlock> place)
@@ -36,13 +36,22 @@ internal static class SharedSizeGroups
             }
 
             bool changed = false;
-            foreach (ConstraintBinding group in groups)
+            bool hasSmallerText = false;
+            foreach (ConstraintBinding group in groups.OrderBy(static group => ConstraintSolver.IsFontSize(group.Constraint.Type) ? 0 : 1))
             {
+                if (hasSmallerText && !ConstraintSolver.IsFontSize(group.Constraint.Type))
+                {
+                    // The smaller text needs less room than the text that made this group grow. The next round measures it.
+                    SetShared(solver, group, null);
+                    continue;
+                }
+
                 LayoutBlock[] members = [.. group.Targets.Select(blocks.GetValueOrDefault).OfType<LayoutBlock>()];
                 if (FindShared(group.Constraint.Type, members) is { } shared)
                 {
                     SetShared(solver, group, shared);
                     changed = true;
+                    hasSmallerText |= ConstraintSolver.IsFontSize(group.Constraint.Type);
                 }
             }
 

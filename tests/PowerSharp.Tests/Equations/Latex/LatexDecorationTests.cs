@@ -179,7 +179,7 @@ public sealed class LatexDecorationTests
     {
         Check(
             @"\sin\left( x \right)",
-            Tag("m:func", Tag("m:fName", R("sin")) + Tag("m:e", Delimiters("(", null, ")", R("x")))));
+            Tag("m:func", Tag("m:fName", "<m:r><m:rPr><m:sty m:val=\"p\"/></m:rPr><m:t>sin</m:t></m:r>") + Tag("m:e", Delimiters("(", null, ")", R("x")))));
         Check(
             @"\sum \left( x \right) = 1",
             Tag(

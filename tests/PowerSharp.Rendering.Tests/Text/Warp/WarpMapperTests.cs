@@ -6,8 +6,10 @@ using System.Linq;
 using System.Numerics;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene.Warp;
 using PowerSharp.Rendering.Tests.Scene.Testing;
+using PowerSharp.Rendering.Text.Warp;
 using PowerSharp.RichText;
 using PowerSharp.Testing;
 using Path = PowerSharp.Graphics.Paths.Path;
@@ -114,6 +116,32 @@ public sealed class WarpMapperTests
         {
             Assert.AreEqual(part, guide.GetAt(part).Point.X, 0.01f);
         }
+    }
+
+    /// <summary>
+    /// The second line of an arch follows the ellipse whose radii are longer by the distance of the lines. The curve that is everywhere as far away lies up to 2.3 pt away here:
+    /// both have the same points at the ends and in the middle.
+    /// </summary>
+    [TestMethod]
+    [Requirement("FR-LYT-282")]
+    public void OtherLines_FollowAnEllipseWithLongerRadii()
+    {
+        const float Distance = 40;
+        var center = new Vector2(200, 100);
+        Assert.IsTrue(WarpPresets.TryEvaluate("textArchDown", [], new SizeF(400, 200), out IReadOnlyList<Path> paths));
+
+        // The text stands on the inner side of this path, so the line below is at a negative distance.
+        var guide = WarpGuide.Create(paths[0]);
+        WarpGuide outer = guide.Offset(-Distance, center);
+
+        for (int i = 0; i <= 20; i++)
+        {
+            Vector2 point = (outer.GetAt(outer.Length * i / 20).Point - center) / new Vector2(200 + Distance, 100 + Distance);
+            Assert.AreEqual(1, point.Length(), 0.001f);
+        }
+
+        Assert.AreEqual(100 + Distance, outer.GetAt(outer.Length / 2).Point.Y - center.Y, 0.05f);
+        Assert.IsGreaterThan(outer.Length + 1, guide.Offset(-Distance).Length);
     }
 
     /// <summary>A bent straight edge is within 0.02 pt of the exact curve wherever it is looked at.</summary>

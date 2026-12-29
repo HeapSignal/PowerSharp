@@ -8,6 +8,7 @@ using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Rendering.Raster.Backends;
 
 namespace PowerSharp.Rendering.Raster;
 
@@ -81,4 +82,7 @@ public sealed record RasterDrawParameters
 
     // Leaves glyph runs out, so that the pixels under the text remain (the layout measurement of the lint rules).
     internal bool SkipGlyphs { get; init; }
+
+    // Hears whether the managed rasterizer drew the page for the engine.
+    internal RasterDrawReport? Report { get; init; }
 }

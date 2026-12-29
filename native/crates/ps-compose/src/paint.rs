@@ -16,7 +16,7 @@ use ps_image::{ImageLevel, Sampling};
 use ps_paint::image_paint::{ImagePaint, ImageShader, TileMode};
 use ps_paint::linear::{LinearGradient, LinearShader};
 use ps_paint::lut::{Interpolation as Colors, LAST_INDEX, Stop};
-use ps_paint::pattern::{Layout, PatternShader, draw_image};
+use ps_paint::pattern::{Layout, Part, PatternShader, draw_image};
 use ps_paint::radial::{Circle, Radial, RadialGradient, RadialShader};
 use ps_paint::rect::{RectGradient, RectShader};
 use ps_paint::shape::{Placement, ShapeMap, ShapeShader, bounds_of, place};
@@ -28,6 +28,9 @@ use crate::caches::{Caches, ImageKey, TileKey, TilePixels};
 use crate::executor::{ExecuteError, Executor, entry};
 use crate::image_cmd::DrawnImageShader;
 use crate::sizes;
+
+/// The most pixels of an image tile that is always drawn whole, as in the managed `TileCoverage`.
+const WHOLE_PIXELS: u64 = 1 << 20;
 
 /// The colors of a gradient.
 #[derive(Debug, Clone, Copy)]
@@ -174,6 +177,18 @@ fn tile_mode(mode: ImageTileMode) -> TileMode {
     }
 }
 
+/// Whether every pixel in a box of a surface is transparent. Only these are read: memory that nothing was drawn on stays untouched.
+fn is_transparent(surface: &SurfaceMut<'_>, part: &PixelBox) -> bool {
+    let place = |value: i32| usize::try_from(value).unwrap_or(0);
+    let (left, right) = (place(part.left), place(part.right));
+    (part.top..part.bottom).all(|row| {
+        let row = u32::try_from(row).ok().and_then(|row| surface.row(row));
+        let (pixels, _) = row.unwrap_or_default().as_chunks::<4>();
+        let pixels = pixels.get(left..right).unwrap_or(pixels);
+        pixels.iter().all(|&[_, _, _, alpha]| alpha == 0)
+    })
+}
+
 /// `None` for a color that changes nothing.
 fn color(color: PixelColor) -> Option<Prepared<'static>> {
     (!color.is_transparent()).then_some(Prepared::Solid(color))
@@ -268,7 +283,10 @@ impl<'a> Executor<'a, '_, '_> {
                 &gradient,
                 (&space, &used.pixels),
             ),
-            PaintSource::Pattern { tile, rect } => self.pattern(tile, &sizes::area(rect), space),
+            PaintSource::Pattern { tile, rect } => {
+                let pixels = self.shown(place);
+                self.pattern(tile, &sizes::area(rect), space, &pixels)
+            }
             PaintSource::Image { .. } => self.image_paint(paint, &space, place, &used),
             PaintSource::Sweep {
                 center,
@@ -373,6 +391,7 @@ impl<'a> Executor<'a, '_, '_> {
         tile: Tile,
         rect: &Rect,
         space: PaintSpace,
+        surface: &PixelBox,
     ) -> Result<Option<Prepared<'a>>, ExecuteError> {
         let layout = Layout::new(rect, space);
         if !sizes::is_tile_small(&layout) {
@@ -382,17 +401,19 @@ impl<'a> Executor<'a, '_, '_> {
             Tile::SubList(sub_list) => (false, sub_list),
             Tile::Image(image) => (true, image),
         };
+        let part = Self::tile_part(tile, &layout, surface);
         let key = TileKey {
             is_image,
             content,
             rect: [rect.x, rect.y, rect.width, rect.height].map(f32::to_bits),
             size: [layout.width, layout.height],
             flip: [layout.flip_x, layout.flip_y],
+            part,
         };
         let index = match self.caches.tiles.find(&key) {
             Some(index) => index,
             None => {
-                let Some(tile) = self.draw_tile(tile, &layout)? else {
+                let Some(tile) = self.draw_tile(tile, &layout, &part)? else {
                     return Ok(None);
                 };
                 self.caches.before_tile(tile.pixels.len())?;
@@ -407,11 +428,34 @@ impl<'a> Executor<'a, '_, '_> {
         Ok((!is_empty).then_some(Prepared::Pattern(layout, index)))
     }
 
-    /// The pixels of a tile; `None` when its content does not exist.
+    /// The pixels of a place that something may show. Those of a layer are cut already, and an effect can carry any others.
+    fn shown(&self, place: Place) -> PixelBox {
+        match place {
+            Place::Pixels(pixels) => pixels,
+            _ if self.layers.has_surface() => self.layers.pixels(self.target),
+            _ => self.wanted,
+        }
+    }
+
+    /// The pixels of a tile that are drawn so that those in a box of the target can be painted: all of them, unless the tile is a large
+    /// image and less than half of it is enough. A sub-list is always drawn whole: in parts, the golden page
+    /// `composite-groups-isolation` got other pixels.
+    fn tile_part(tile: Tile, layout: &Layout, pixels: &PixelBox) -> Part {
+        if matches!(tile, Tile::Image(_)) && layout.pixels() > WHOLE_PIXELS {
+            let part = layout.read_for(pixels);
+            if part.pixels() <= layout.pixels() / 2 {
+                return part;
+            }
+        }
+        layout.whole()
+    }
+
+    /// The pixels of a part of a tile; `None` when its content does not exist. The others are transparent.
     fn draw_tile(
         &mut self,
         tile: Tile,
         layout: &Layout,
+        part: &Part,
     ) -> Result<Option<TilePixels<'a>>, ExecuteError> {
         let (width, height) = (layout.width, layout.height);
         let mut pixels = self.execution.budget.alloc_surface(width, height)?;
@@ -427,11 +471,12 @@ impl<'a> Executor<'a, '_, '_> {
                     return Ok(None);
                 };
                 let image = self.image(sizes::tile_image(image, layout))?;
-                draw_image(&image, layout, &mut target, self.execution.cancel)?;
+                for pixels in part.boxes() {
+                    draw_image(&image, layout, &pixels, &mut target, self.execution.cancel)?;
+                }
             }
         }
-        let (bytes, _) = pixels.as_chunks::<4>();
-        let is_empty = bytes.iter().all(|&[_, _, _, alpha]| alpha == 0);
+        let is_empty = part.boxes().all(|part| is_transparent(&target, &part));
         Ok(Some(TilePixels {
             pixels,
             size: [width, height],

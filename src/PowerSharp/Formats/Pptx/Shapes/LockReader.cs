@@ -236,7 +236,7 @@ internal static class LockReader
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(reader);
-        var values = new PptxValueReader(context, reader);
+        PptxValueReader values = reader.GetValues(context);
         ShapeLockFlags flags = ShapeLockFlags.None;
         foreach ((string name, ShapeLockFlags flag) in GetAttributes(owner))
         {

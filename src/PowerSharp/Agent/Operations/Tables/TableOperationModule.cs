@@ -84,7 +84,7 @@ internal sealed class TableAutoFitModeConverter() : JsonStringEnumConverter<Tabl
 
 internal sealed class TableFitModeConverter() : JsonStringEnumConverter<TableFitMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(AddTableOperation))]
 [JsonSerializable(typeof(SetCellsOperation))]
 [JsonSerializable(typeof(SetTableStyleOperation))]

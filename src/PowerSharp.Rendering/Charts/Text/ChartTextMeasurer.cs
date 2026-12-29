@@ -81,10 +81,15 @@ internal sealed record ChartTextBlock(ChartTextMeasurer Owner, ChartTextInput In
 /// </summary>
 internal sealed class ChartTextMeasurer
 {
+    // A chart with more labels mostly repeats their texts, or shows few of them.
+    private const int MaxReserved = 256;
+
     private readonly ModelNode _owner;
     private readonly TextLayoutInputBuilder _inputs;
     private readonly Func<TextLayoutInput, bool, TextLayout> _layOut;
     private readonly EffectiveTheme? _theme;
+
+    // Most texts are laid out in one way only, which the text keeps itself (ChartTextInput.Block): these are the others.
     private readonly Dictionary<(ChartTextInput Text, double Width, double? Rotation), ChartTextBlock> _blocks = [];
 
     // The input of a text on one line, for each formatting: the resolution of the formatting costs more than the layout of a label.
@@ -162,12 +167,19 @@ internal sealed class ChartTextMeasurer
     internal ChartTextBlock Measure(ChartTextInput text, double maxWidth = double.PositiveInfinity, double? rotationDegrees = null)
     {
         ArgumentNullException.ThrowIfNull(text);
+        bool wraps = double.IsFinite(maxWidth);
+        double rotation = rotationDegrees ?? text.RotationDegrees;
+        ChartTextBlock? first = text.Block;
+        if (!wraps && first is not null && first.Owner == this && first.RotationDegrees == rotation)
+        {
+            return first;
+        }
+
         if (_blocks.TryGetValue((text, maxWidth, rotationDegrees), out ChartTextBlock? known))
         {
             return known;
         }
 
-        bool wraps = double.IsFinite(maxWidth);
         TextBoxSettings box;
         TextLayout layout;
         if (!wraps && _getLight is not null && IsLine(text) && GetLight(text) is { Layouts: { } layouts } light)
@@ -180,8 +192,16 @@ internal sealed class ChartTextMeasurer
             (box, layout) = (input.Box, _layOut(input, text.IsTitle));
         }
 
-        var block = new ChartTextBlock(this, text, box, layout, GetBounds(layout), wraps) { RotationDegrees = rotationDegrees ?? text.RotationDegrees };
-        _blocks.Add((text, maxWidth, rotationDegrees), block);
+        var block = new ChartTextBlock(this, text, box, layout, GetBounds(layout), wraps) { RotationDegrees = rotation };
+        if (!wraps && first?.Owner != this)
+        {
+            text.Block = block;
+        }
+        else
+        {
+            _blocks.Add((text, maxWidth, rotationDegrees), block);
+        }
+
         return block;
     }
 
@@ -198,10 +218,14 @@ internal sealed class ChartTextMeasurer
         return known;
     }
 
-    /// <summary>Makes room for a number of texts at once.</summary>
-    internal void Reserve(int count)
+    /// <summary>Makes room for the layouts of a number of texts with one formatting.</summary>
+    internal void Reserve(ChartTextInput text, int count)
     {
-        _ = _blocks.EnsureCapacity(count);
+        ArgumentNullException.ThrowIfNull(text);
+        if (_getLight is not null && IsLine(text))
+        {
+            GetLight(text).Layouts?.Reserve(Math.Min(count, MaxReserved));
+        }
     }
 
     private ChartTextStyle GetShared(ChartTextStyle style)

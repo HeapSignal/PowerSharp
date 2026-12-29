@@ -9,6 +9,7 @@ using System.Linq;
 using System.Threading;
 using System.Xml;
 using System.Xml.Linq;
+using PowerSharp.Collections;
 using PowerSharp.Formats.Pptx.Parts;
 
 namespace PowerSharp.Defaults;
@@ -23,10 +24,10 @@ internal static class LayoutTemplates
     private const long DefaultHeight = 6_858_000;
     private const string PresentationNamespace = "http://schemas.openxmlformats.org/presentationml/2006/main";
 
-    private static readonly Lazy<FrozenDictionary<SlideLayoutKind, byte[]>> s_templates = new(Read, LazyThreadSafetyMode.ExecutionAndPublication);
+    private static readonly Lazy<KeyTable<SlideLayoutKind, byte[]>> s_templates = new(Read, LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>Gets the layout types that have a template: all of the schema.</summary>
-    internal static IReadOnlyCollection<SlideLayoutKind> Types => s_templates.Value.Keys;
+    internal static ReadOnlySpan<SlideLayoutKind> Types => s_templates.Value.Keys;
 
     /// <summary>Opens the template of a layout type.</summary>
     /// <param name="type">The type; <see cref="SlideLayoutKind.Unknown"/> has none.</param>
@@ -82,13 +83,19 @@ internal static class LayoutTemplates
         }
     }
 
-    private static FrozenDictionary<SlideLayoutKind, byte[]> Read()
+    private static KeyTable<SlideLayoutKind, byte[]> Read()
     {
         XNamespace p = PresentationNamespace;
         IEnumerable<XElement> layouts = Enumerable.Range(1, DefaultTemplate.LayoutCount)
             .Select(static n => Load(string.Create(CultureInfo.InvariantCulture, $"slideLayout{n}.xml")))
             .Concat(Load("layout-types.xml").Elements(p + "sldLayout"));
-        return layouts.ToFrozenDictionary(static layout => SlideLayoutTypeTokens.Parse((string)layout.Attribute("type")!), Write);
+        var templates = new KeyTable<SlideLayoutKind, byte[]>(40);
+        foreach (XElement layout in layouts)
+        {
+            templates.Add(SlideLayoutTypeTokens.Parse((string)layout.Attribute("type")!), Write(layout));
+        }
+
+        return templates;
     }
 
     private static XElement Load(string part)

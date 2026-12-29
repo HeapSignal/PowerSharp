@@ -61,12 +61,12 @@ public sealed class C15FilteredSeriesTests
     [TestMethod]
     public void TheFormula_ComesFromTheExtensionOfTheReference()
     {
-        // PowerPoint writes the list before the cache; the schema has it after.
+        // PowerPoint writes the list before the cache, where the formula of others is. The schema has it after, but it wants a formula too, so no order is valid.
         Chart chart = Load("barChart", Extension("Bar", 1, "<c:val><c:numRef>" + FormulaExtension + "<c:numCache>" + Cache + "</c:numCache></c:numRef></c:val>"));
         DataSeries series = chart.PlotArea.Groups[0].FilteredSeries.Single();
         Assert.AreEqual(("Sheet1!$C$2", 1), (series.Values.Formula, series.Values.PointCount));
 
-        string expected = "<c:val><c:numRef><c:numCache>" + Cache + "</c:numCache>" + FormulaExtension + "</c:numRef></c:val>";
+        string expected = "<c:val><c:numRef>" + FormulaExtension + "<c:numCache>" + Cache + "</c:numCache></c:numRef></c:val>";
         Assert.AreEqual(expected, ChartWriting.Element(ChartWriting.Write(chart), "val"));
 
         series.SetFiltered(false);
@@ -89,7 +89,7 @@ public sealed class C15FilteredSeriesTests
         Assert.AreEqual("0", Indices(chart.Series));
         string xml = ChartWriting.Write(chart);
         Assert.AreEqual(1, xml.Split("<c:ser>").Length - 1);
-        Assert.AreEqual("<c15:ser><c:idx val=\"1\"/><c:order val=\"1\"/><c:val><c:numRef><c:numCache>" + Cache + "</c:numCache>" + FormulaExtension + "</c:numRef></c:val><c:smooth val=\"1\"/></c15:ser>", ChartWriting.Element(xml, "filteredLineSeries")["<c15:filteredLineSeries>".Length..^"</c15:filteredLineSeries>".Length]);
+        Assert.AreEqual("<c15:ser><c:idx val=\"1\"/><c:order val=\"1\"/><c:val><c:numRef>" + FormulaExtension + "<c:numCache>" + Cache + "</c:numCache></c:numRef></c:val><c:smooth val=\"1\"/></c15:ser>", ChartWriting.Element(xml, "filteredLineSeries")["<c15:filteredLineSeries>".Length..^"</c15:filteredLineSeries>".Length]);
     }
 
     [TestMethod]

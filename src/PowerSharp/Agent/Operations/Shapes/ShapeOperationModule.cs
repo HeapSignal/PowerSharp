@@ -202,7 +202,7 @@ internal sealed class BoundsKindConverter() : JsonStringEnumConverter<BoundsKind
 
 internal sealed class DistributeDirectionConverter() : JsonStringEnumConverter<DistributeDirection>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(AddShapeOperation))]
 [JsonSerializable(typeof(DuplicateShapeOperation))]
 [JsonSerializable(typeof(SetZOrderOperation))]

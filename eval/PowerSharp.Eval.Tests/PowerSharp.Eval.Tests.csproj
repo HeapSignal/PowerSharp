@@ -1,0 +1,14 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!-- Tests of the evaluation and the evaluation run itself (T39.19.01 to T39.19.03). -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Eval.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\tests\PowerSharp.Tests\Diagnostics\RepositoryFiles.cs" Link="Shared\RepositoryFiles.cs" />
+    <ProjectReference Include="..\PowerSharp.Eval\PowerSharp.Eval.csproj" />
+    <ProjectReference Include="..\..\tests\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+  </ItemGroup>
+
+</Project>

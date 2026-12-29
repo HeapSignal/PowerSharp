@@ -1,0 +1,35 @@
+{
+  "format": "powersharp.eval-dataset",
+  "version": 1,
+  "tasks": [
+    {
+      "id": "generate-shop-plan", "kind": "generation", "license": "MIT", "source": "Written for this project.",
+      "input": { "prompt": "Make three slides for the board: we want to open a second shop in spring and train four people. The lease costs 2,400 a month.", "language": "en-US" },
+      "rubric": [ { "contains": "second shop", "points": 2 }, { "contains": "2,400", "points": 2 }, { "contains": "four people", "points": 1 }, { "excludes": "lorem ipsum", "points": 1 } ]
+    },
+    {
+      "id": "generate-water-lesson", "kind": "generation", "license": "MIT", "source": "Written for this project.",
+      "input": { "prompt": "Erkläre in zwei Folien den Wasserkreislauf für eine vierte Klasse.", "language": "de-DE" },
+      "rubric": [ { "contains": "Verdunstung", "points": 2 }, { "contains": "Regen", "points": 1 }, { "excludes": "evaporation", "points": 1 } ]
+    },
+    {
+      "id": "alt-text-chart-photo", "kind": "altText", "license": "MIT", "source": "Written for this project; the picture is one pixel that the runner makes.",
+      "input": { "slides": [ [ "Sales grew by 12 percent in the second quarter" ] ], "language": "en-US" },
+      "rubric": [ { "contains": "sales", "points": 2 }, { "excludes": "image of", "points": 1 }, { "excludes": "picture of", "points": 1 } ]
+    },
+    {
+      "id": "translate-quarter", "kind": "translation", "license": "MIT", "source": "Written for this project.",
+      "input": { "slides": [ [ "Quarterly report", "Sales grew by 12 percent" ], [ "Next steps", "We open a second shop" ], [ "Questions", "Write to us by Friday" ] ], "language": "de-DE" },
+      "rubric": [ { "contains": "Quartalsbericht", "points": 1 }, { "contains": "12", "points": 2 }, { "contains": "Nächste Schritte", "points": 1 }, { "excludes": "Sales", "points": 1 } ]
+    }
+  ],
+  "recordings": [
+    { "task": "generate-shop-plan", "profile": "hosted", "path": "scripted/generate-shop-plan.hosted.json", "license": "MIT", "scripted": true },
+    { "task": "generate-water-lesson", "profile": "hosted", "path": "scripted/generate-water-lesson.hosted.json", "license": "MIT", "scripted": true },
+    { "task": "alt-text-chart-photo", "profile": "hosted", "path": "scripted/alt-text-chart-photo.hosted.json", "license": "MIT", "scripted": true },
+    { "task": "translate-quarter", "profile": "hosted", "path": "scripted/translate-quarter.hosted.json", "license": "MIT", "scripted": true },
+    { "task": "generate-shop-plan", "profile": "local-small", "path": "scripted/generate-shop-plan.local-small.json", "license": "MIT", "scripted": true },
+    { "task": "alt-text-chart-photo", "profile": "local-small", "path": "scripted/alt-text-chart-photo.local-small.json", "license": "MIT", "scripted": true },
+    { "task": "translate-quarter", "profile": "local-small", "path": "scripted/translate-quarter.local-small.json", "license": "MIT", "scripted": true }
+  ]
+}

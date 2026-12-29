@@ -240,6 +240,20 @@
           "PowerSharp.Rendering": "[0.1.0-dev, )"
         }
       },
+      "html": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Export.Web": "[0.1.0-dev, )"
+        }
+      },
+      "html5": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Export.Web": "[0.1.0-dev, )"
+        }
+      },
       "httpresolver": {
         "type": "Project",
         "dependencies": {
@@ -282,6 +296,14 @@
           "PowerSharp.Imaging": "[0.1.0-dev, )",
           "PowerSharp.Rendering": "[0.1.0-dev, )",
           "PowerSharp.Text": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.export.web": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Export.Svg": "[0.1.0-dev, )",
+          "PowerSharp.Export.Xps": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
         }
       },
       "powersharp.export.xps": {
@@ -353,6 +375,13 @@
         }
       },
       "powersharp.samples.distributedrendercache": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.samples.localization": {
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )",
@@ -460,6 +489,13 @@
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )",
           "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
+      "templates": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Export.Web": "[0.1.0-dev, )"
         }
       },
       "xpsexport": {

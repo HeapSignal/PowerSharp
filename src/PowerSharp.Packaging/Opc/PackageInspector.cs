@@ -82,7 +82,12 @@ public static class PackageInspector
         PackageInfo info;
         try
         {
-            info = scope.Run(s => InspectCore(seekableSource, effective, s));
+            info = scope.Run(s =>
+            {
+                PackageInfo inspected = InspectCore(seekableSource, effective, s, out OpcPackage? package);
+                package?.Dispose();
+                return inspected;
+            });
         }
         finally
         {
@@ -117,6 +122,25 @@ public static class PackageInspector
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
     public static PackageInfo InspectWithin(Stream seekableSource, OperationScope scope, string? sourceName, ZipRecoveryMode recovery)
     {
+        PackageInfo info = InspectWithin(seekableSource, scope, sourceName, recovery, out OpcPackage? package);
+        package?.Dispose();
+        return info;
+    }
+
+    /// <summary>
+    /// Inspects within an operation of the caller and hands over the package that was opened for it, so that a caller that needs more of the package does not read its directory and its relationships again (NFR-PPTX-004).
+    /// </summary>
+    /// <param name="seekableSource">The document, readable and seekable; its position is restored.</param>
+    /// <param name="scope">The operation; its limits, diagnostics and cancellation apply.</param>
+    /// <param name="sourceName">The file name, which can decide between formats that look alike, or <see langword="null"/>.</param>
+    /// <param name="recovery">What to do with a damaged archive.</param>
+    /// <param name="package">The open package, read with the default options and <paramref name="recovery"/>, for a ZIP archive that is an OPC package; otherwise <see langword="null"/>. The caller disposes it before the source.</param>
+    /// <returns>The facts.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="seekableSource"/> or <paramref name="scope"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="seekableSource"/> cannot be read or sought.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="recovery"/> is not defined.</exception>
+    public static PackageInfo InspectWithin(Stream seekableSource, OperationScope scope, string? sourceName, ZipRecoveryMode recovery, out OpcPackage? package)
+    {
         ArgumentNullException.ThrowIfNull(seekableSource);
         ArgumentNullException.ThrowIfNull(scope);
         if (!Enum.IsDefined(recovery))
@@ -132,7 +156,7 @@ public static class PackageInspector
         long origin = seekableSource.Position;
         try
         {
-            return InspectCore(seekableSource, PackageInspectOptions.Default with { SourceName = sourceName, Recovery = recovery }, scope);
+            return InspectCore(seekableSource, PackageInspectOptions.Default with { SourceName = sourceName, Recovery = recovery }, scope, out package);
         }
         finally
         {
@@ -140,15 +164,16 @@ public static class PackageInspector
         }
     }
 
-    private static PackageInfo InspectCore(Stream source, PackageInspectOptions options, OperationScope scope)
+    private static PackageInfo InspectCore(Stream source, PackageInspectOptions options, OperationScope scope, out OpcPackage? package)
     {
+        package = null;
         Span<byte> head = stackalloc byte[CfbConstants.Signature.Length];
         source.Position = 0;
         int length = source.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
         ReadOnlySpan<byte> prefix = head[..length];
         if (length >= sizeof(uint) && IsZipSignature(BinaryPrimitives.ReadUInt32LittleEndian(prefix)))
         {
-            return InspectZip(source, options, scope);
+            return InspectZip(source, options, scope, out package);
         }
 
         if (prefix.SequenceEqual(CfbConstants.Signature))
@@ -211,12 +236,13 @@ public static class PackageInspector
 
     // ------------------------------------------------------------------ ZIP
 
-    private static PackageInfo InspectZip(Stream source, PackageInspectOptions options, OperationScope scope)
+    private static PackageInfo InspectZip(Stream source, PackageInspectOptions options, OperationScope scope, out OpcPackage? package)
     {
+        package = null;
         var directory = ZipDirectory.Scan(source, new ZipReadOptions { Recovery = options.Recovery }, scope);
         bool usesZip64 = directory.EndRecords.UsesZip64 || AnyEntryUsesZip64(directory);
         return HasContentTypesItem(directory)
-            ? InspectOpcArchive(source, directory, usesZip64, options, scope)
+            ? InspectOpcArchive(source, directory, usesZip64, options, scope, out package)
             : InspectPlainArchive(source, directory, usesZip64, options, scope);
     }
 
@@ -246,9 +272,24 @@ public static class PackageInspector
         return false;
     }
 
-    private static PackageInfo InspectOpcArchive(Stream source, ZipDirectory directory, bool usesZip64, PackageInspectOptions options, OperationScope scope)
+    private static PackageInfo InspectOpcArchive(Stream source, ZipDirectory directory, bool usesZip64, PackageInspectOptions options, OperationScope scope, out OpcPackage? opened)
     {
-        using var package = OpcPackage.OpenScanned(source, directory, new PackageReadOptions { Recovery = options.Recovery }, scope);
+        var package = OpcPackage.OpenScanned(source, directory, new PackageReadOptions { Recovery = options.Recovery }, scope);
+        try
+        {
+            PackageInfo info = InspectOpenPackage(source, package, directory.WasRecovered, usesZip64, options, scope);
+            opened = package;
+            return info;
+        }
+        catch
+        {
+            package.Dispose();
+            throw;
+        }
+    }
+
+    private static PackageInfo InspectOpenPackage(Stream source, OpcPackage package, bool wasRecovered, bool usesZip64, PackageInspectOptions options, OperationScope scope)
+    {
         PackageSummary summary = Summarize(package, scope);
         string? mainType = summary.MainContentType;
         DetectedFormat format;
@@ -281,7 +322,7 @@ public static class PackageInspector
             ExternalRelationships = summary.ExternalRelationships,
             HasSignatures = summary.HasSignatures,
             UsesZip64 = usesZip64,
-            WasRecovered = directory.WasRecovered,
+            WasRecovered = wasRecovered,
         };
     }
 

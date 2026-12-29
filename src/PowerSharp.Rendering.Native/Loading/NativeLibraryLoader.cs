@@ -81,6 +81,12 @@ internal sealed class NativeLibraryLoader
             return true;
         }
 
+        if (ElfFile.IsCutOff(candidate))
+        {
+            handle = 0;
+            return false;
+        }
+
         // A bare name takes the default probing of the runtime; this overload does not call the resolver again.
         return candidate == NativeMethods.LibraryName
             ? NativeLibrary.TryLoad(candidate, typeof(NativeLibraryLoader).Assembly, null, out handle)

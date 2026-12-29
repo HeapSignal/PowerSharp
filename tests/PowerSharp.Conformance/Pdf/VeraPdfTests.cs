@@ -11,8 +11,10 @@ using PowerSharp.Conversion;
 using PowerSharp.Export.Pdf;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Conformance;
 using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
 using CorpusFile = PowerSharp.Testing.Corpus.CorpusFile;
+using PdfProfile = PowerSharp.Testing.Conformance.PdfProfile;
 
 namespace PowerSharp.Conformance.Pdf;
 
@@ -44,6 +46,21 @@ public sealed class VeraPdfTests
         using Presentation deck = PdfUaTests.Build(name);
 
         AssertConforms(deck, level, "built deck", hasFiles: name == "attachment");
+    }
+
+    // The levels that allow embedded files, with one.
+    [TestMethod]
+    [DataRow("pdfa-3a")]
+    [DataRow("pdfa-3b")]
+    [DataRow("pdfa-3u")]
+    [DataRow("pdfa-4f")]
+    [Timeout(300_000, CooperativeCancellation = true)]
+    [Requirement("FR-PDF-295")]
+    public void DeckWithAnEmbeddedFile_Conforms(string level)
+    {
+        using Presentation deck = PdfUaTests.DeckWithAttachment();
+
+        AssertConforms(deck, level, "deck with a file", hasFiles: true, new PdfAttachmentOptions { EmbedOleData = true, FileAttachmentAnnotations = true });
     }
 
     [TestMethod]
@@ -119,7 +136,7 @@ public sealed class VeraPdfTests
         using var output = new MemoryStream();
         _ = deck.SaveAsPdf(output);
 
-        Assert.AreNotEqual(0, VeraPdf.Validate(output.ToArray(), "2b", "control").Count);
+        Assert.IsFalse(VeraPdf.ValidateAnyFile(output.ToArray(), "2b", "control").IsCompliant);
     }
 
     private static Dictionary<string, (string Deck, string[] Profiles)> ReadProfiles()
@@ -131,7 +148,8 @@ public sealed class VeraPdfTests
             StringComparer.Ordinal);
     }
 
-    private static void AssertConforms(Presentation deck, string level, string name, bool? hasFiles = null)
+    // The profile is that of the declaration (T36.14.03), which has to be what was asked for. PDF/A-4f is for files that hold others, so one without any is written as PDF/A-4 (FR-PDF-297).
+    private static void AssertConforms(Presentation deck, string level, string name, bool? hasFiles = null, PdfAttachmentOptions? attachments = null)
     {
         var options = new PdfExportOptions
         {
@@ -139,11 +157,16 @@ public sealed class VeraPdfTests
             Metadata = new PdfMetadataOptions { Title = "Conformance", Language = "en-US" },
             Attachments = new PdfAttachmentOptions { EmbedOleData = level.StartsWith("pdfa-3", StringComparison.Ordinal) || level == "pdfa-4f" },
         };
+        if (attachments is not null)
+        {
+            options = options with { Attachments = attachments };
+        }
+
         using var output = new MemoryStream();
-        int files;
+        PdfExportResult result;
         try
         {
-            files = deck.SaveAsPdf(output, options).Statistics.EmbeddedFiles;
+            result = deck.SaveAsPdf(output, options);
         }
         catch (PdfExportException exception) when (level.EndsWith('a') || level.StartsWith("pdfua", StringComparison.Ordinal))
         {
@@ -154,19 +177,21 @@ public sealed class VeraPdfTests
 
         if (hasFiles is { } expected)
         {
-            Assert.AreEqual(expected, files > 0, "embedded files: " + files.ToString(CultureInfo.InvariantCulture));
+            Assert.AreEqual(expected, result.Statistics.EmbeddedFiles > 0, "embedded files: " + result.Statistics.EmbeddedFiles.ToString(CultureInfo.InvariantCulture));
         }
 
-        string[] flavours = s_exports[level == "pdfa-4f" && files == 0 ? "pdfa-4" : level].Profiles;
-        if (flavours.Length == 0)
+        byte[] file = output.ToArray();
+        IReadOnlyList<PdfProfile> profiles = level == "pdfa-4f" && result.Statistics.EmbeddedFiles == 0 ? [PdfProfiles.Get("4")] : PdfProfiles.FromCompliance(level);
+        CollectionAssert.AreEqual(profiles.ToArray(), (PdfProfiles.FromMetadata(file) ?? []).ToArray(), name + " as " + level + " declares something else.");
+        if (profiles.Count == 0)
         {
-            Assert.Inconclusive("pdf-profiles.json has no veraPDF profile for " + level + ".");
+            Assert.Inconclusive("veraPDF has no profile for " + level + ".");
         }
 
-        foreach (string flavour in flavours)
+        foreach (PdfProfile profile in profiles)
         {
-            IReadOnlyList<string> failed = VeraPdf.Validate(output.ToArray(), flavour, name);
-            Assert.AreEqual(0, failed.Count, name + " as " + flavour + " fails: " + string.Join("; ", failed));
+            IReadOnlyList<string> failed = VeraPdf.Validate(file, profile.Flavour, name);
+            Assert.AreEqual(0, failed.Count, name + " as " + profile + " fails: " + string.Join("; ", failed));
         }
     }
 }

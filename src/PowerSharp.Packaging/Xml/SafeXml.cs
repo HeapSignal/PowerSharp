@@ -1,12 +1,14 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.ComponentModel;
 using System.IO;
 using System.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Primitives.Values;
 
 namespace PowerSharp.Packaging.Xml;
 
@@ -174,10 +176,11 @@ public static partial class SafeXml
     /// <param name="options">The options.</param>
     /// <param name="scope">The operation, which gives the limits, the diagnostics and the cancellation.</param>
     /// <param name="partName">The part name that diagnostics and limit failures name, or <see langword="null"/>.</param>
+    /// <param name="length">The length that the part should have, with which a part in the form that every writer uses is read whole and without the framework reader, or <see langword="null"/>.</param>
     /// <returns>A reader positioned before the first node; disposing it disposes the streams of the part.</returns>
     /// <exception cref="ArgumentNullException">An argument other than <paramref name="partName"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="open"/> returned a stream that cannot be read.</exception>
-    internal static XmlReader CreateReader(Func<Stream> open, SafeXmlReaderOptions options, OperationScope scope, string? partName)
+    internal static XmlReader CreateReader(Func<Stream> open, SafeXmlReaderOptions options, OperationScope scope, string? partName, long? length = null)
     {
         ArgumentNullException.ThrowIfNull(open);
         ArgumentNullException.ThrowIfNull(options);
@@ -191,7 +194,14 @@ public static partial class SafeXml
                 throw new ArgumentException("The stream cannot be read.", nameof(open));
             }
 
-            return Create(first, options, scope, partName, recovery, null, null, null);
+            XmlReader reader = Create(first, options, scope, partName, recovery, null, length, null);
+            if (reader is PlainXmlReader)
+            {
+                // The part is in memory and has no such characters, so nothing opens it again.
+                recovery.Dispose();
+            }
+
+            return reader;
         }
         catch
         {
@@ -231,25 +241,79 @@ public static partial class SafeXml
         return PlainXmlDocument.TryScan(xml, length, isPooled: false, names, ResourceLimits.TrustedDesktop) is { } document ? new PlainXmlReader(document, settings, names.Table) : null;
     }
 
+    /// <summary>
+    /// Decodes the next piece of the base64 text of an element, past the characters of the framework reader, so that the pictures of a flat document cost no more than their decoding (NFR-NFR-010, NFR-NFR-071). The reader
+    /// must have been made with the name of the element in <see cref="SafeXmlReaderOptions.Base64Element"/>, and it must be on the start tag.
+    /// </summary>
+    /// <remarks>
+    /// Call it until it gives <see langword="null"/>, and read the nodes of the element after that, as if it had not been called: what this method did not take comes from the reader, with the same <paramref name="decoder"/>.
+    /// That is all of the text for a reader that cannot do better, and for most documents nothing. Text that is not base64 is also left to the reader.
+    /// </remarks>
+    /// <param name="reader">The reader, on the start tag of the element.</param>
+    /// <param name="decoder">The decoder, which keeps an incomplete group between the pieces.</param>
+    /// <param name="destination">The span that receives the bytes; at least 3.</param>
+    /// <param name="isValid"><see langword="false"/> when the text is not base64; the decoder cannot be used any more then.</param>
+    /// <returns>The number of bytes written, which can be 0, or <see langword="null"/> when the reader has to give the rest.</returns>
+    /// <exception cref="ArgumentException"><paramref name="destination"/> is shorter than 3 bytes.</exception>
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
+    public static int? ReadBase64(XmlReader reader, ref Base64Decoder decoder, Span<byte> destination, out bool isValid)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        if (destination.Length < 3)
+        {
+            throw new ArgumentException("The destination must have room for 3 bytes.", nameof(destination));
+        }
+
+        isValid = true;
+        ReadOnlySpan<byte> piece = reader is LimitedXmlReader limited ? limited.TakeBase64(destination.Length) : default;
+        if (piece.IsEmpty)
+        {
+            return null;
+        }
+
+        // Four characters give three bytes and a group that is open has given fewer, so a piece as long as the destination always fits.
+        isValid = decoder.Decode(piece, destination, isFinalBlock: false, out _, out int written) == OperationStatus.Done;
+        return written;
+    }
+
     private static XmlReader Create(Stream input, SafeXmlReaderOptions options, OperationScope scope, string? partName, InvalidCharacterRecovery? recovery, SafeXmlReaderResources? resources, long? length, object? keepFor)
     {
         DiagnosticLocation? location = partName is null ? null : new DiagnosticLocation(PartName: partName);
         var limited = new LimitedReadStream(input, scope.Budget, LimitIds.MaxXmlPartBytes, location, leaveOpen: true);
         XmlReaderSettings settings = resources is null ? CreateReaderSettings(options, scope.Limits) : resources.GetSettings(options, scope.Limits);
         BufferedPart? buffered = null;
-        if (resources is not null && length is > 0 and <= PlainXmlDocument.MaxLength && length <= scope.Limits.MaxXmlPartBytes)
+        if (length is > 0 and <= PlainXmlDocument.MaxLength && length <= scope.Limits.MaxXmlPartBytes)
         {
             buffered = new BufferedPart(limited, (int)length);
-            if (buffered.TryScan(resources.Names, scope.Limits) is { } document)
+            PlainXmlNames names = resources?.Names ?? PlainXmlNames.Shared;
+            if (buffered.TryScan(names, scope.Limits) is { } document)
             {
-                resources.Keep(keepFor, document);
-                return new PlainXmlReader(document, settings, resources.NameTable, ownsDocument: keepFor is null);
+                resources?.Keep(keepFor, document);
+                return new PlainXmlReader(document, settings, names.Table, ownsDocument: keepFor is null);
             }
         }
 
         XmlEncodingPolicy.PreparedInput prepared = XmlEncodingPolicy.Prepare(buffered ?? (Stream)limited, options, scope.Diagnostics, location, length ?? -1, pooled: true);
-        XmlReader inner = prepared.Text is { } text ? XmlReader.Create(text, settings) : XmlReader.Create(prepared.Stream!, settings);
-        return new LimitedXmlReader(inner, scope, partName, recovery, prepared.Replay, buffered);
+        XmlReader inner = CreateFramework(prepared, options, settings, out Base64TapStream? tap);
+        return new LimitedXmlReader(inner, scope, partName, recovery, prepared.Replay, buffered, tap);
+    }
+
+    // The framework reader for a prepared input, behind a tap when the options name an element of base64 text. Only bytes that are read as UTF-8 can have one.
+    internal static XmlReader CreateFramework(XmlEncodingPolicy.PreparedInput prepared, SafeXmlReaderOptions options, XmlReaderSettings settings, out Base64TapStream? tap)
+    {
+        tap = null;
+        if (prepared.Text is { } text)
+        {
+            return XmlReader.Create(text, settings);
+        }
+
+        Stream stream = prepared.Stream!;
+        if (options.Base64Element is { Length: > 0 } name && prepared.Family is XmlByteFamily.AsciiCompatible or XmlByteFamily.Utf8Bom)
+        {
+            stream = tap = new Base64TapStream(stream, name);
+        }
+
+        return XmlReader.Create(stream, settings);
     }
 
     /// <summary>The settings of the framework reader (FR-PKG-440, FR-PKG-445).</summary>
@@ -266,7 +330,6 @@ public static partial class SafeXml
             IgnoreComments = false,
             IgnoreProcessingInstructions = false,
             ConformanceLevel = ConformanceLevel.Document,
-            ValidationType = ValidationType.None,
             CloseInput = false,
             Async = false,
         };

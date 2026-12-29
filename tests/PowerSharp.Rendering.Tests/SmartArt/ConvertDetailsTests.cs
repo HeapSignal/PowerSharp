@@ -61,6 +61,19 @@ public sealed class ConvertDetailsTests
     }
 
     [TestMethod]
+    [Requirement("FR-SMA-222")]
+    public void TextRectangleOverThatOfTheGeometry_GivesATextBox()
+    {
+        // The text rectangle of an ellipse starts at 15 % of its size, so this one would need insets below 0.
+        VectorShape[] shapes = Convert(Box(0, 0, 200, 100), Box(4, 4, 192, 92), PresetShape.Ellipse);
+
+        Assert.HasCount(2, shapes);
+        Assert.IsNull(shapes[0].TextBody);
+        Assert.AreEqual("Text", shapes[1].TextBody!.GetPlainText());
+        Assert.AreEqual(Box(4, 4, 192, 92).Extent, shapes[1].DeclaredTransform!.Extent);
+    }
+
+    [TestMethod]
     [Requirement("FR-SMA-220")]
     public void BackgroundAndOutline_BecomeTheShapeBehindTheOthers()
     {
@@ -122,14 +135,14 @@ public sealed class ConvertDetailsTests
     ];
 
     // The shapes of a drawing with one shape, whose insets are 1 pt.
-    private static VectorShape[] Convert(DeclaredTransform place, DeclaredTransform textPlace)
+    private static VectorShape[] Convert(DeclaredTransform place, DeclaredTransform textPlace, PresetShape geometry = PresetShape.Rectangle)
     {
         using var deck = new SmartArtTestDeck();
         SmartArtDrawingShape drawn = deck.Draw().Shapes[0];
         TextBody text = drawn.Text!.Clone();
         text.SetText("Text");
         text.Properties.InsetLeft = text.Properties.InsetTop = text.Properties.InsetRight = text.Properties.InsetBottom = Length.FromPoints(1);
-        var properties = new SmartArtShapeProperties { Transform = place, Geometry = PresetGeometry.Create(PresetShape.Rectangle) };
+        var properties = new SmartArtShapeProperties { Transform = place, Geometry = PresetGeometry.Create(geometry) };
         deck.Diagram.LoadLater(() => new SmartArtDrawing([new SmartArtDrawingShape(drawn.ModelId, string.Empty, properties, null, text, textPlace)]));
         return [.. deck.Frame.ConvertToShapes().Shapes.Cast<VectorShape>()];
     }

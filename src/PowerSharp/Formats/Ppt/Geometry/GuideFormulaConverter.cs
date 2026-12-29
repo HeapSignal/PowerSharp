@@ -564,7 +564,23 @@ internal static class GuideFormulaConverter
         // The operand of a formula that is one too many is never written: TryAdd fails for the guide.
         private BinaryOperand Emit(BinaryFormula formula, BinaryOperand a, BinaryOperand b, BinaryOperand c)
         {
-            Formulas.Add(new BinaryGuide(formula, a, b, c));
+            // The reader converts the angles of the format to those of the model with formulas of their own. Converted back, they are the angles of the file again; without this the formulas of a shape
+            // became more with each save.
+            if (formula == BinaryFormula.Product && a.IsReference && a.Value >= BinaryOperand.FirstGuide && a.Value - BinaryOperand.FirstGuide < Formulas.Count
+                && Formulas[a.Value - BinaryOperand.FirstGuide] is { Formula: BinaryFormula.Product } inverse && inverse.B == c && inverse.C == b && !b.IsReference && !c.IsReference && b.Value != 0 && c.Value != 0)
+            {
+                return inverse.A;
+            }
+
+            // The same formula with the same operands has the same value, so it is written once.
+            var guide = new BinaryGuide(formula, a, b, c);
+            int known = Formulas.IndexOf(guide);
+            if (known >= 0)
+            {
+                return BinaryOperand.Guide(known);
+            }
+
+            Formulas.Add(guide);
             return BinaryOperand.Guide(Math.Min(Formulas.Count - 1, MaxBinaryGuides));
         }
 

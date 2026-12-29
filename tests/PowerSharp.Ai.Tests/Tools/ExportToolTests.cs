@@ -16,6 +16,21 @@ public sealed class ExportToolTests
     private const string Done = """{"format":"pdf","written":true,"pageCount":3,"bytesWritten":10,"output":{"target":"a.pdf","mediaType":"application/pdf","link":"https://host.test/1"},"adjustments":[],"diagnostics":[],"preflight":[]}""";
 
     [TestMethod]
+    [Requirement("FR-WEB-346")]
+    public async Task AnInlineOutput_WritesNoFileAndAsksNobody()
+    {
+        var exporter = new Exporter("""{"format":"markdown","written":false,"pageCount":1,"bytesWritten":3,"output":{"mediaType":"text/markdown"},"text":"# A","adjustments":[],"diagnostics":[],"preflight":[]}""");
+        var approval = new Approval();
+        using TestSession test = await TestSession.CreateAsync(Options(exporter, new Outputs()) with { Approval = approval, ApprovalScope = ApprovalScope.EveryChange });
+
+        JsonElement result = await test.CallAsync("export_presentation", """{"format":"markdown","output":{"kind":"inline"}}""");
+
+        Assert.AreEqual("# A", result.GetProperty("text").GetString());
+        Assert.HasCount(1, exporter.Requests);
+        Assert.IsEmpty(approval.Requests);
+    }
+
+    [TestMethod]
     public async Task Tool_IsThereOnlyWithAnExporter()
     {
         using TestSession without = await TestSession.CreateAsync();
@@ -119,10 +134,10 @@ public sealed class ExportToolTests
         public async ValueTask<JsonElement> ExecuteAsync(Presentation presentation, JsonElement request, ExportHostServices host, CancellationToken ct = default)
         {
             Requests.Add(request.GetRawText());
-            if (request.TryGetProperty("output", out JsonElement output))
+            if (request.TryGetProperty("output", out JsonElement output) && output.TryGetProperty("target", out JsonElement name))
             {
                 bool overwrite = output.TryGetProperty("overwrite", out JsonElement value) && value.GetBoolean();
-                await using ExportOutputTarget? target = await host.Outputs.ResolveAsync(output.GetProperty("target").GetString()!, overwrite, ct);
+                await using ExportOutputTarget? target = await host.Outputs.ResolveAsync(name.GetString()!, overwrite, ct);
             }
 
             host.Progress?.Report(new ProgressInfo(ProgressPhase.Exporting, 1, 1, 1, ProgressUnit.Slides));

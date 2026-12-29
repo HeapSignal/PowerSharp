@@ -79,6 +79,7 @@ public sealed class ServerOptionsReaderTests
     [DataRow("Limits:Runs=0")]
     [DataRow("Limits:Runs=-1")]
     [DataRow("Limits:Runs=CANARY-51c0")]
+    [DataRow("Limits:MemoryBytes=1000")]
     [DataRow("LogContent=CANARY-51c0")]
     [DataRow("Doors:A2A=CANARY-51c0")]
     [DataRow("ShutdownTimeoutSeconds=0")]

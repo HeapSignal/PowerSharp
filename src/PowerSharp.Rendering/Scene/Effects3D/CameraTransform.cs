@@ -77,16 +77,28 @@ internal sealed class CameraTransform
         }
         else if (IsPerspective)
         {
-            double distance = CameraPresets.EyeDistanceScale.ToPoints() / DeterministicMath.Tan(_fieldOfView * Math.PI / 360);
-            double margin = CameraPresets.LegacyEyeMargin.ToPoints();
-            double eyeX = sideX * ((shape.Width / 2) + margin);
-            double eyeY = sideY * ((shape.Height / 2) + margin);
+            (double eyeX, double eyeY, double distance) = GetEyeInView(shape);
             double scale = distance / Math.Max(distance - z, distance * NearestShare);
             x = eyeX + ((x - eyeX) * scale);
             y = eyeY + ((y - eyeY) * scale);
         }
 
         return new Vector2((float)(x * _zoom), (float)(y * _zoom));
+    }
+
+    /// <summary>Gets the place of the eye of a perspective camera in the coordinates of the shape, those of the point of <see cref="Project"/>.</summary>
+    /// <param name="shape">The size of the box of the shape in points.</param>
+    internal Vector3 GetEye(SizeF shape)
+    {
+        // The turns of Project the other way round, from the last to the first.
+        (double x, double y, double z) = GetEyeInView(shape);
+        (double sin, double cos) = Turn(_rotation.Revolution);
+        (x, y) = ((x * cos) - (y * sin), (y * cos) + (x * sin));
+        (sin, cos) = Turn(_rotation.Latitude);
+        (y, z) = ((y * cos) - (z * sin), (z * cos) + (y * sin));
+        (sin, cos) = Turn(_rotation.Longitude);
+        (x, z) = ((x * cos) + (z * sin), (z * cos) - (x * sin));
+        return new Vector3((float)x, (float)y, (float)z);
     }
 
     /// <summary>Gets the zoom: 1 for the size of the shape.</summary>
@@ -117,6 +129,15 @@ internal sealed class CameraTransform
         var middle = new Vector2(shape.Width / 2, shape.Height / 2);
         Vector2 origin = centre + middle - (alongX * middle.X) - (alongY * middle.Y);
         return new Matrix3x2(alongX.X, alongX.Y, alongY.X, alongY.Y, origin.X, origin.Y);
+    }
+
+    private (double X, double Y, double Distance) GetEyeInView(SizeF shape)
+    {
+        double margin = CameraPresets.LegacyEyeMargin.ToPoints();
+        return (
+            _definition.SideX * ((shape.Width / 2) + margin),
+            _definition.SideY * ((shape.Height / 2) + margin),
+            CameraPresets.EyeDistanceScale.ToPoints() / DeterministicMath.Tan(_fieldOfView * Math.PI / 360));
     }
 
     private static (double Sin, double Cos) Turn(Angle angle)

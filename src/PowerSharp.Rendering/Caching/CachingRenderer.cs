@@ -9,6 +9,7 @@ using PowerSharp.Graphics;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Fonts;
 using PowerSharp.Rendering.Raster;
+using PowerSharp.Rendering.Raster.Backends;
 using PowerSharp.Rendering.Raster.Output.PostProcessing;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Text;
@@ -19,8 +20,8 @@ namespace PowerSharp.Rendering.Caching;
 /// <summary>Takes the pictures of the raster entry points from the store of <see cref="RenderOptions.Cache"/> (FR-ENH-340, FR-ENH-342).</summary>
 internal static class CachingRenderer
 {
-    private const uint ImageMagic = 0x31495350;   // "PSI1"
-    private const uint EncodedMagic = 0x31455350; // "PSE1"
+    private const uint ImageMagic = 0x32495350;   // "PSI2"
+    private const uint EncodedMagic = 0x32455350; // "PSE2"
     private const int MaxPaletteBytes = 1024;
 
     /// <summary>
@@ -120,27 +121,28 @@ internal static class CachingRenderer
     }
 
     /// <summary>Gets an encoded image of a size from the store.</summary>
-    internal static ReadOnlyMemory<byte>? ReadEncoded(IRenderCacheStore store, RenderCacheKey key, int width, int height, CancellationToken ct)
+    internal static (ReadOnlyMemory<byte> Data, BackendUse Use)? ReadEncoded(IRenderCacheStore store, RenderCacheKey key, int width, int height, CancellationToken ct)
     {
-        if (Read(store, key, ct) is not { Length: > 28 } value)
+        if (Read(store, key, ct) is not { Length: > 32 } value)
         {
             return null;
         }
 
-        using var reader = new BinaryReader(new MemoryStream(value.Span[..28].ToArray()));
+        using var reader = new BinaryReader(new MemoryStream(value.Span[..32].ToArray()));
         return reader.ReadUInt32() == EncodedMagic && ReadKey(reader) == key.Value && reader.ReadInt32() == width && reader.ReadInt32() == height
-            ? value[28..]
+            ? (value[32..], BackendUse.Unpack(reader.ReadInt32()))
             : null;
     }
 
-    internal static void WriteEncoded(IRenderCacheStore store, RenderCacheKey key, int width, int height, ReadOnlyMemory<byte> data, CancellationToken ct)
+    internal static void WriteEncoded(IRenderCacheStore store, RenderCacheKey key, int width, int height, ReadOnlyMemory<byte> data, BackendUse use, CancellationToken ct)
     {
-        using var stream = new MemoryStream(data.Length + 28);
+        using var stream = new MemoryStream(data.Length + 32);
         using var writer = new BinaryWriter(stream);
         writer.Write(EncodedMagic);
         RenderCacheKey.Write(writer, key.Value);
         writer.Write(width);
         writer.Write(height);
+        writer.Write(use.Pack());
         writer.Write(data.Span);
         Write(store, key, stream.GetBuffer().AsMemory(0, (int)stream.Length), ct);
     }
@@ -164,7 +166,7 @@ internal static class CachingRenderer
             writer.Write((int)pixels.PixelFormat);
             writer.Write((int)image.Format);
             writer.Write(image.BlackWhite is { } conversion ? (int)conversion : -1);
-            writer.Write((int)image.Backend);
+            writer.Write(image.Use.Pack());
             writer.Write(image.Dpi);
             writer.Write(pixels.DpiX);
             writer.Write(pixels.DpiY);
@@ -204,7 +206,7 @@ internal static class CachingRenderer
             var layout = (PowerSharp.Imaging.PixelFormat)reader.ReadInt32();
             var format = (RasterPixelFormat)reader.ReadInt32();
             int conversion = reader.ReadInt32();
-            var backend = (RasterBackendKind)reader.ReadInt32();
+            var backend = BackendUse.Unpack(reader.ReadInt32());
             float dpi = reader.ReadSingle();
             double dpiX = reader.ReadDouble();
             double dpiY = reader.ReadDouble();
@@ -212,7 +214,7 @@ internal static class CachingRenderer
             RasterLimits limits = dispatch.BackendOptions.Limits;
             if (width <= 0 || height <= 0 || width > limits.MaxRenderDimension || height > limits.MaxRenderDimension
                 || (long)width * height > limits.MaxRenderPixels || paletteLength is < 0 or > MaxPaletteBytes
-                || !Enum.IsDefined(layout) || !Enum.IsDefined(format) || !Enum.IsDefined(backend))
+                || !Enum.IsDefined(layout) || !Enum.IsDefined(format))
             {
                 return null;
             }

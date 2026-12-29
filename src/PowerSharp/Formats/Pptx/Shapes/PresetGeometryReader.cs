@@ -168,7 +168,7 @@ internal static class PresetGeometryReader
             string? token = _reader.GetAttribute("prst");
             if (token is null)
             {
-                _ = new PptxValueReader(_context, _reader).TryReadString("prst", out _, required: true);
+                _ = _reader.GetValues(_context).TryReadString("prst", out _, required: true);
                 return (PresetShape.Rectangle, null);
             }
 

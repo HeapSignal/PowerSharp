@@ -61,7 +61,7 @@ internal sealed class OdfMetaReader
         ArgumentNullException.ThrowIfNull(reader);
         _properties.Custom.MaxCount = _part.Scope.Limits.MaxCustomProperties;
         OdfXmlWalk.ReadChildren(reader, ReadChild);
-        _ = MsipPropertyMapper.Read(_part.Document.Presentation.Security, _properties.Custom, labelInfoPartExists: false, _part.Scope.Diagnostics);
+        _ = MsipPropertyMapper.Read(_part.Document.Presentation.RecordedSecurity, _properties.Custom, labelInfoPartExists: false, _part.Scope.Diagnostics);
     }
 
     private void ReadChild(XmlReader child)

@@ -89,7 +89,8 @@ public sealed class ShapeBenchmarkTests
     public void FormatResolution_IsMeasured()
     {
         ResolutionResult resolution = s_output is null ? FormatResolutionBenchmarks.Resolve(20, 1) : FormatResolutionBenchmarks.Resolve();
-        BudgetResult references = FormatResolutionBenchmarks.SharedReferences(s_output is null ? 50 : 1000);
+        // Always the size of the budget: with 50 shapes, 15 KB that the test process frees meanwhile count as 300 bytes for each shape.
+        BudgetResult references = FormatResolutionBenchmarks.SharedReferences();
         Report(resolution.ToString());
         Report(references.ToString());
         Assert.AreEqual(s_output is null ? 20 : 1000, resolution.Shapes);

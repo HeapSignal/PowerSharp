@@ -5,7 +5,9 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
+using System.Linq;
 using System.Threading;
+using PowerSharp.Formats.Pptx.CustomParts;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Operations;
@@ -251,6 +253,12 @@ internal sealed class PreservedPartCopier
                 linksByOwner.Add(node.Name, own);
                 links.AddRange(own);
             }
+        }
+
+        // The manifest store of C2PA has no relationship, so there is no link to write either.
+        if (graph.Nodes.FirstOrDefault(static node => node.Name == PowerSharpPartTypes.ProvenancePart) is { Incoming.Count: 0 } manifest)
+        {
+            roots.Add((manifest, new PreservedLink(null, new Relationship(string.Empty, string.Empty, manifest.Name.Value, TargetMode.Internal) { ResolvedTarget = manifest.Name })));
         }
 
         Dictionary<PartName, PreservedLink> preserved = Close(roots, owned, ref checkpoint);

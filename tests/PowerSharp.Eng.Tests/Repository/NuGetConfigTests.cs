@@ -3,6 +3,7 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using PowerSharp.Eng.Tests.Support;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Eng.Tests.Repository;
 
@@ -74,6 +75,8 @@ public sealed class NuGetConfigTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void NuGetListSource_ShowsOnlyNuGetOrgDespiteUserLevelFeeds()
     {
         ProcessResult result = ProcessRunner.Dotnet(["nuget", "list", "source"], RepoPaths.Root);

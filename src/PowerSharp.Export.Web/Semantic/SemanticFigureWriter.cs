@@ -60,6 +60,7 @@ internal sealed class SemanticFigureWriter
         int pageIndex = slide.Entry.PageIndex;
         string label = GetLabel(shape);
         _ = writer.StartElement("figure").Attribute("data-ref", reference);
+        _session.ShapeAttributes.Write(writer, reference);
         bool isLink = media is not null;
         if (media is not null)
         {

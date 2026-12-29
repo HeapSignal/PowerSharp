@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!--
+    The managed raster backend in a browser (T25.11.03, T25.11.04, TR-RAS-013, NFR-RAS-010): a page that draws the conformance scenes and the typical slide and writes the hash of
+    each surface to the console, or times the typical slide. tools/WasmHeadlessRunner loads it in a headless Chromium and compares the hashes with the committed ones.
+    It has no test runner and is not part of PowerSharp.slnx: it needs the browser-wasm runtime pack, like tests/PowerSharp.Smoke.Browser, and the weekly workflow builds it.
+    Publish: dotnet publish tests/PowerSharp.Rendering.Wasm.Tests -c Release
+    Without the vector instructions of WebAssembly the runtime has to be linked again, which needs the workload wasm-tools-net10:
+             dotnet publish tests/PowerSharp.Rendering.Wasm.Tests -c Release -p:WasmEnableSIMD=false
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.Rendering.Wasm.Tests</RootNamespace>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <WasmEnableSIMD Condition="'$(WasmEnableSIMD)' == ''">true</WasmEnableSIMD>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TrimMode>full</TrimMode>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+    <CompressionEnabled>false</CompressionEnabled>
+    <!-- The settings of a test runner, which the folder gives to every project of the kind "test". -->
+    <PowerSharpTestConfig>false</PowerSharpTestConfig>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+  </ItemGroup>
+
+  <!-- Sources, not the project: PowerSharp.Graphics.Testing refers to MSTest, which has no place in a page. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Graphics.Testing\BoxGlyphFontFace.cs;..\PowerSharp.Graphics.Testing\ConformanceScene*.cs;..\PowerSharp.Graphics.Testing\ConformanceTolerance.cs;..\PowerSharp.Graphics.Testing\RequiredImages.cs;..\PowerSharp.Graphics.Testing\TypicalSlide*.cs" Link="Shared\%(Filename).cs" />
+  </ItemGroup>
+
+  <!-- The library of scenes, without the golden pictures. The program writes it into the file system that the runtime has in memory. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\scenes\scenes.json" LogicalName="scenes/scenes.json" />
+    <EmbeddedResource Include="..\scenes\**\*" Exclude="..\scenes\golden\**;..\scenes\scenes.json;..\scenes\README.md" LogicalName="scenes/$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

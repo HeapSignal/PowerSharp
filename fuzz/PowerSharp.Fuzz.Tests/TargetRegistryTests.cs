@@ -25,7 +25,10 @@ public sealed class TargetRegistryTests
         "pdf-font-isolation", "pdf-import", "pdf-jbig2", "pdf-jpx", "pdf-objects", "pdf-page", "pdf-type1", "ppt-reader", "pptx-reader", "psdl", "raster", "safe-xml", "scene-build",
         "sfnt", "shape-import", "shape-tree",
         "shaping", "shaping-layout", "signature-xml", "slide-import", "smartart-data", "smartart-definition", "smartart-drawing", "smartart-engine", "spreadsheet-formula", "subrip", "svg", "svg-export", "svg-path", "table-styles", "tables",
-        "template-binding", "text-body", "theme-load", "unicodemath", "vba-compression", "vba-dir", "vba-project", "vba-project-text", "vba-signature", "vba-source", "web-template", "webvtt", "woff", "woff2", "woff2-tables", "workbook-import", "workbook-package", "xliff", "xps-export",
+        "template-binding", "text-body", "theme-load", "unicodemath",
+        "value-angle", "value-base64", "value-boolean", "value-composite", "value-coordinate", "value-decimal", "value-double", "value-guid", "value-hex-binary", "value-hex-color",
+        "value-integer", "value-language", "value-measure", "value-odf-length", "value-onoff", "value-percentage", "value-vml-boolean", "value-w3c-datetime", "value-xstring",
+        "vba-compression", "vba-dir", "vba-project", "vba-project-text", "vba-signature", "vba-source", "web-template", "webvtt", "woff", "woff2", "woff2-tables", "workbook-import", "workbook-package", "xliff", "xps-export",
         "zip-differential", "zip-entries", "zip-prescan", "zip-recovery",
     ];
 

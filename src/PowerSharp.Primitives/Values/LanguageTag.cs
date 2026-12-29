@@ -50,6 +50,12 @@ public static class LanguageTag
     /// </returns>
     public static bool IsWellFormed(ReadOnlySpan<char> tag)
     {
+        // Almost every tag of a presentation is a language and a region, as en-US is.
+        if (tag.Length == 5 && tag[2] == '-' && IsAlpha(tag[..2]) && IsAlpha(tag[3..]))
+        {
+            return true;
+        }
+
         if (tag.IsEmpty || !HasValidShape(tag))
         {
             return false;

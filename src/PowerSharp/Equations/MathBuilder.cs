@@ -339,7 +339,10 @@ public static class MathBuilder
         return delimiter;
     }
 
-    /// <summary>Creates a function applied to an argument, with its name as run text, such as <c>sin x</c>.</summary>
+    /// <summary>
+    /// Creates a function applied to an argument, with its name as run text, such as <c>sin x</c>. A run of several letters in the name that declares no
+    /// style is declared upright (<see cref="MathStyle.Plain"/>), because PowerPoint draws it italic otherwise.
+    /// </summary>
     /// <param name="name">The function name.</param>
     /// <param name="argument">The argument of the function.</param>
     /// <returns>The function.</returns>
@@ -348,13 +351,13 @@ public static class MathBuilder
     {
         var function = new EquationFunction();
         Fill(new Slot(function.Name, name, nameof(name)), new Slot(function.Base, argument, nameof(argument)));
+        MathFunctionNameStyle.Declare(function.Name);
         return function;
     }
 
     /// <summary>
     /// Creates a function applied to an argument with a name of the catalogue, such as <c>sin x</c>. The name is one math run with
-    /// the text of the name and no declared style: names in a function name argument render upright (spec 19 section 6.6.3). For a
-    /// limit-taking name, give the name its limit with <see cref="Below"/> and pass the result to <see cref="Function(MathSpec, MathSpec)"/>.
+    /// the text of the name, declared upright (<see cref="MathStyle.Plain"/>). For a limit-taking name, give the name its limit with <see cref="Below"/> and pass the result to <see cref="Function(MathSpec, MathSpec)"/>.
     /// </summary>
     /// <param name="name">The function name (FR-MTH-094).</param>
     /// <param name="argument">The argument of the function.</param>

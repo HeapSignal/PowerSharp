@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.SmartArt;
 
 namespace PowerSharp.Rendering.SmartArt.Constraints;
@@ -32,7 +33,7 @@ internal static class ConstraintCollector
 
                 if (constraint.Type is not (ConstraintType.None or ConstraintType.Unknown))
                 {
-                    bindings.Add(new ConstraintBinding(item, constraint, Select(item, constraint.For, constraint.ForName, constraint.PointType, visit)));
+                    bindings.Add(new ConstraintBinding(item, constraint, Select(item, constraint.For, constraint.ForName, constraint.PointType, visit, ConstraintSolver.IsFontSize(constraint.Type))));
                 }
             }
         }
@@ -46,7 +47,9 @@ internal static class ConstraintCollector
     /// <param name="name">The name of the layout node, or <see langword="null"/> or empty for all.</param>
     /// <param name="filter">The type of the data point that the item was made for.</param>
     /// <param name="visit">Counts the items that are looked at and says whether to go on.</param>
-    internal static IReadOnlyList<LayoutItem> Select(LayoutItem from, ConstraintRelationship relationship, string? name, ElementTypeFilter filter, Func<bool> visit)
+    /// <param name="countsShown">Whether the points that an item shows count too. PowerPoint does this for font sizes and not for lengths (docs/smartart/engine-notes.md).</param>
+    internal static IReadOnlyList<LayoutItem> Select(
+        LayoutItem from, ConstraintRelationship relationship, string? name, ElementTypeFilter filter, Func<bool> visit, bool countsShown = false)
     {
         if (relationship is ConstraintRelationship.Self or ConstraintRelationship.Unknown)
         {
@@ -61,7 +64,8 @@ internal static class ConstraintCollector
                 break;
             }
 
-            if ((string.IsNullOrEmpty(name) || string.Equals(item.Name, name, StringComparison.Ordinal)) && IterationSelector.Passes(item.Instance.Context, filter))
+            if ((string.IsNullOrEmpty(name) || string.Equals(item.Name, name, StringComparison.Ordinal))
+                && (IterationSelector.Passes(item.Instance.Context, filter) || (countsShown && item.Instance.PresentationOf.Any(point => IterationSelector.Passes(point, filter)))))
             {
                 found.Add(item);
             }

@@ -92,12 +92,14 @@ internal static class DataSourceWriter
     private static void AddFormula(ChartChildren reference, ChartElement owner, ChartElement? kept, string formula)
     {
         bool isHidden = owner.Parent is DataSeries { IsFiltered: true };
-        bool hadFormula = reference.WasRead("f");
         string? read = null;
         foreach (string name in s_references)
         {
             read ??= C15SeriesExtensions.GetFormula(kept?.KeptChildren.GetValueOrDefault(name));
         }
+
+        // A hidden series of the file without the extension has its formula where it usually is.
+        bool hadFormula = reference.WasRead("f") || (read is null && owner.Parent is DataSeries { WasReadHidden: true });
 
         if (!isHidden || hadFormula)
         {
@@ -107,6 +109,7 @@ internal static class DataSourceWriter
         else
         {
             reference.ReferenceFormula = formula;
+            reference.HasFormulaInExtension = true;
         }
     }
 

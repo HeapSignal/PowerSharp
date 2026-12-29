@@ -77,7 +77,7 @@ internal static class LabelCollisionResolver
 
     private static bool CanMove(ChartGroupRun group, PlacedDataLabel label)
     {
-        return label is { Label.Layout: null, Anchor: not (null or SliceLabelAnchor) } && !ChartKindCapabilities.IsPieFamily(group.Group.Kind);
+        return label is { Label.Layout: null, Anchor: { Kind: not (DataLabelAnchorKind.None or DataLabelAnchorKind.Slice) } } && !ChartKindCapabilities.IsPieFamily(group.Group.Kind);
     }
 
     private static void AddTexts(BoxIndex taken, ImmutableArray<ChartGroupRun> groups, ChartFrameLayout layout)
@@ -109,7 +109,7 @@ internal static class LabelCollisionResolver
         var middle = new ChartPlace(box.CenterX, box.CenterY);
         foreach ((DataLabelPosition position, ChartPlace place) in GetPositions(group.Group)
             .Where(position => position != label.Label.Position)
-            .Select(position => (position, label.Anchor!.GetMiddle(position, box.Width, box.Height, gap)))
+            .Select(position => (position, label.Anchor!.Value.GetMiddle(position, box.Width, box.Height, gap)))
             .OrderBy(item => item.Item2.DistanceTo(middle)))
         {
             if (TryMove(box with { X = place.X - (box.Width / 2), Y = place.Y - (box.Height / 2) }) is { } moved)
@@ -118,7 +118,7 @@ internal static class LabelCollisionResolver
             }
         }
 
-        bool isValueAcross = label.Anchor is BarLabelAnchor { IsHorizontal: true };
+        bool isValueAcross = label.Anchor is { Kind: DataLabelAnchorKind.Bar, IsHorizontal: true };
         for (int step = 1; step <= MaxSteps; step++)
         {
             // The gap of an extended chart is negative, because its boxes reach into the shapes.
@@ -155,7 +155,7 @@ internal static class LabelCollisionResolver
     {
         ChartRect box = Shift(label.Box, x, y);
         ChartRect text = Shift(label.Text.Bounds, x, y);
-        Graphics.Paths.Path? leader = LeaderLines.Create(label.Anchor!.GetLeaderStart(text), box, group.Context.Parameters.Layout.LeaderLineMinDistance);
+        Graphics.Paths.Path? leader = LeaderLines.Create(label.Anchor!.Value.GetLeaderStart(text), box, group.Context.Parameters.Layout.LeaderLineMinDistance);
         group.Context.Trace?.Add(
             ChartDecisionKind.LabelMoved,
             ChartLayoutTrace.ToPoint(label.Series, label.Label.Point),
@@ -169,7 +169,7 @@ internal static class LabelCollisionResolver
             Key = label.Key is { } key ? Shift(key, x, y) : null,
             Leader = leader,
             LeaderStyle = label.Series.Labels?.LeaderLines ?? ChartDecorationFormat.Lines,
-            Callout = label.Label.Callout is { } shape ? CalloutLabel.Create(shape, text, label.Anchor.GetCalloutTip(label.Label.Position)) : null,
+            Callout = label.Label.Callout is { } shape ? CalloutLabel.Create(shape, text, label.Anchor!.Value.GetCalloutTip(label.Label.Position)) : null,
         };
     }
 

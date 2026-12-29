@@ -63,15 +63,20 @@ public sealed class StrictWriterTests
         Assert.AreEqual(transitional, Translate(strict, OoxmlConformance.Transitional));
     }
 
+    // PowerPoint offers to repair a Strict file with the percent strings of the schema (docs/testing/manual/strict-output.md), so a part that has them gets integers when it is written.
     [TestMethod]
     [Requirement("FR-PPTX-183")]
-    public void Strict_ChartPercentages_CountWholePercent()
+    [Requirement("FR-PPTX-186")]
+    public void ChartPercentages_AreIntegersInBothClasses()
     {
         string transitional = Head + "<c:barChart " + C + "><c:gapWidth val=\"150\"/><c:overlap val=\"-25\"/><c:ptCount val=\"4\"/></c:barChart>";
-        string strict = Head + "<c:barChart " + StrictC + "><c:gapWidth val=\"150%\"/><c:overlap val=\"-25%\"/><c:ptCount val=\"4\"/></c:barChart>";
+        string strict = Head + "<c:barChart " + StrictC + "><c:gapWidth val=\"150\"/><c:overlap val=\"-25\"/><c:ptCount val=\"4\"/></c:barChart>";
+        string percentStrings = Head + "<c:barChart " + StrictC + "><c:gapWidth val=\"150%\"/><c:overlap val=\"-25%\"/><c:ptCount val=\"4\"/></c:barChart>";
 
         Assert.AreEqual(strict, Translate(transitional, OoxmlConformance.Strict));
         Assert.AreEqual(transitional, Translate(strict, OoxmlConformance.Transitional));
+        Assert.AreEqual(strict, Translate(percentStrings, OoxmlConformance.Strict));
+        Assert.AreEqual(transitional, Translate(percentStrings, OoxmlConformance.Transitional));
     }
 
     [TestMethod]

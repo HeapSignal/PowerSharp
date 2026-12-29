@@ -70,6 +70,8 @@ An import is one step of undo. When it fails or is cancelled, the presentation s
 | `Annotations` | links and what is printed | What becomes of links and notes. `NotesToComments` makes comments of notes. |
 | `OutlinesToSections` | `false` | Make sections of the bookmarks. |
 | `Fonts` | those of the system | The fonts that stand for those of the file. |
+| `RebuildFonts` | `false` | Embed fonts of the file that the machine does not have, when their licence bits (`fsType`) allow it. |
+| `MaxDegreeOfParallelism` | `1` | The number of pages that are read at the same time. The slides are the same for every number. |
 | `RecordProvenance` | `false` | Write the hash of the file and the page into tags of the slides, but no path and no file name. |
 
 ## Passwords and permissions

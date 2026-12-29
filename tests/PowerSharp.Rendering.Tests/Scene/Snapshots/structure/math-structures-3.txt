@@ -39,26 +39,26 @@ Sect title="Slide 2"
   P lang="en-US"
     Formula alt="\int_{0}^{1}{x^{2}}" application/mathml+xml="sha256:32bea1e2df20a45a7bd14d317cc18a5a635ec51182c3258f1e4fcd87d74a9986" [∫01x2]
   P lang="en-US"
-    Formula alt="\int_{0}^{1}{\operatorname{\mathrm{sin}}{x}}" application/mathml+xml="sha256:4fb716749c4f0b6b52262eb8a7881a59290bb63d8e4a48897306a219d1672525" [∫01sinx]
+    Formula alt="\int_{0}^{1}{\sin{x}}" application/mathml+xml="sha256:d99303fb8a3f96e333c5ab92a4d5bd10073cc65a6758a9379f987474c9584bed" [∫01sinx]
   P lang="en-US" [t]
     Formula alt="a\int_{0}^{1}{xdx}w" application/mathml+xml="sha256:8c4f748ca3a42b05530786c295b2244cd1df44c395783a24f5e300dbe5316b0b" [a∫01xdxw]
   P lang="en-US"
-    Formula alt="\operatorname{\mathrm{sin}}{x}+1" application/mathml+xml="sha256:4009d0bf005cbb1d4da7368b6f4547a4c8d0aae46bf82e9b82249b5cc548ff15" [sinx+1]
+    Formula alt="\sin{x}+1" application/mathml+xml="sha256:f1a1bdb1b91704e2e15ee1f548a201f5c31fd1804292ab517134cf68ff24fb6c" [sinx+1]
   P lang="en-US"
-    Formula alt="\operatorname{\mathrm{sin}}{x}w" application/mathml+xml="sha256:e62a2970eb448ac10a19137b525cf470f30571129eab24c9c3944f595c576ad5" [sinxw]
+    Formula alt="\sin{x}w" application/mathml+xml="sha256:d900a72e59c09319641363c7cfa77ed272ae501f332b98d6b283e561aa646a8a" [sinxw]
   P lang="en-US"
-    Formula alt="a\operatorname{\mathrm{sin}}{x}" application/mathml+xml="sha256:30a73de6f77df1f8660f2946317c509b462dce22e1723e02f61cdca68ad7c579" [asinx]
+    Formula alt="a\sin{x}" application/mathml+xml="sha256:31af86e8671873217fb64e2d149051eee4879d35aeace9678727d77c18800284" [asinx]
 Sect title="Slide 3"
   P lang="en-US"
-    Formula alt="\operatorname{\mathrm{sin}}{x}\operatorname{\mathrm{cos}}{x}" application/mathml+xml="sha256:ab74fdc55f78df59244362646c0d482c97e8edcc749ff19cb0d112b27d53622c" [sinxcosx]
+    Formula alt="\sin{x}\cos{x}" application/mathml+xml="sha256:81963bbe6e6edc192a6ca070c105378a45ff1790489b712f3a02599f91e4404d" [sinxcosx]
   P lang="en-US"
-    Formula alt="\operatorname{\mathrm{sin}}{\frac{a}{b}}" application/mathml+xml="sha256:ec4e8df72d38d393b39ea5cef869d307c1fa53cfd672966d9adee1ae6c765fb9" [sinab]
+    Formula alt="\sin{\frac{a}{b}}" application/mathml+xml="sha256:93da9d69d4c05e7f3984531528cfcf90336c74ced30b0acfc5b594cec5f7f5d1" [sinab]
   P lang="en-US"
-    Formula alt="\operatorname{\mathrm{sin}}{\frac{a}{b}}w" application/mathml+xml="sha256:8ed88a04faf508447feefdb5c4239ae8d7d7f22d7e090accad8c2272f6dc5564" [sinabw]
+    Formula alt="\sin{\frac{a}{b}}w" application/mathml+xml="sha256:73425f0fe44e37fb986d6b21f73fae60dc257f3a50db624a56efc07038822198" [sinabw]
   P lang="en-US"
-    Formula alt="\operatorname{\mathrm{sin}}{\sqrt{x}}" application/mathml+xml="sha256:5143b987ff59e7c1029c3e7125d15157cc4c285992b9bf0f23f3ccab1ed891c1" [sinx]
+    Formula alt="\sin{\sqrt{x}}" application/mathml+xml="sha256:de71695204910f63341d81dca72ed84fefcf2c910c0c5cd55c2ae9ca74d91c9c" [sinx]
   P lang="en-US"
-    Formula alt="\operatorname{\mathrm{log}_{2}}{x}" application/mathml+xml="sha256:4584c3546dd3fe15a2510c386b39d7e54b98ad381c799b52a6408d65a0da7bb4" [log2x]
+    Formula alt="\log_{2}{x}" application/mathml+xml="sha256:4584c3546dd3fe15a2510c386b39d7e54b98ad381c799b52a6408d65a0da7bb4" [log2x]
   P lang="en-US"
     Formula alt="\left(x\right)\left(y\right)" application/mathml+xml="sha256:45c53e0ff1744db6b57561ee17513eeb5b322dfd3f8c5ddaad2960cf1a6a334a" [xy]
   P lang="en-US"

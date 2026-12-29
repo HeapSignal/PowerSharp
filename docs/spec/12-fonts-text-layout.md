@@ -519,7 +519,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-210 | Enhancement: `ITextTransform` MUST let callers transform paragraph text before layout (pseudo-localization of chapter 40, overflow testing) and MUST provide an offset map so measurement results refer to model offsets. | P1 | M2 | U |
 | FR-LYT-211 | In `eaVert` and `mongolianVert` text, runs with `kumimoji` MUST set ASCII digits side by side in cells of at most two digits ("345" gives "34" and "5"), centred on the column; a cell is as high as the typographic ascent, descent and line gap of the font (measured with Arial at 20 pt). `LayoutCompatibility.Typographic` uses four digits and one em (tate-chu-yoko). | P2 | M2 | V |
 | FR-LYT-212 | With `hangingPunct`, the characters of section 6.9.4 at a line end MUST be allowed to hang outside the available width instead of being moved to the next line. | P1 | M2 | V |
-| FR-LYT-213 | Enhancement: `CjkTypography.Jlreq`, `Clreq` and `Klreq` MUST apply punctuation-width adjustment, line-start and line-end adjustment and inter-script spacing from the W3C requirements documents; the default stays `PowerPointCompatible`. | P2 | M7 | V |
+| FR-LYT-213 | Enhancement: `CjkTypography.Jlreq`, `Clreq` and `Klreq` MUST apply punctuation-width adjustment, line-start and line-end adjustment and inter-script spacing from the W3C requirements documents; the default stays `PowerPointCompatible`. The rules are in section 6.11.10. | P2 | M7 | V |
 | FR-LYT-214 | Identical `TextLayoutInput`, options and font files MUST produce bit-identical `TextLayout` on every RID. | P0 | M2 | U |
 
 ### 4.8 Text box layout
@@ -589,7 +589,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-LYT-330 | Named instances (`fvar`) MUST be selectable by family and style name (for example "Bahnschrift SemiBold"), with the default instance otherwise. | P1 | M3 | U |
-| FR-LYT-331 | Bold and italic requests on a variable family MUST set `wght` 700 and `ital` 1 or `slnt` to the default italic angle when those axes exist, through `avar` version 1 and version 2 normalization. | P1 | M3 | U, V |
+| FR-LYT-331 | Bold and italic requests on a variable family MUST set `wght` 700 and `ital` 1 or `slnt` to the default italic angle when those axes exist, through `avar` version 1 and version 2 normalization. The default italic angle is 12°, the usual slope of italics, not `SyntheticObliqueAngle`. | P1 | M3 | U, V |
 | FR-LYT-332 | `gvar` (shared tuples, private point numbers, interpolation of untouched points), `CFF2` blend, `HVAR`/`VVAR` advances (phantom points when absent) and `MVAR` metrics MUST be applied for the instance. | P1 | M3 | U |
 | FR-LYT-333 | Glyph outlines and metrics MUST be cached per (face, instance coordinates, glyph). | P1 | M3 | B |
 | FR-LYT-334 | `COLR` version 0 layers with `CPAL` palette 0 MUST render as layered glyphs with solid colours, palette index 0xFFFF meaning the run's text colour. | P1 | M3 | V |
@@ -626,7 +626,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-391 | `EmbeddedFonts` MUST list the entries of `p:embeddedFontLst` with typeface, PANOSE, pitch family, character set, available styles, container format and subset flag. | P0 | M1 | U, R |
 | FR-LYT-392 | `RemoveEmbeddedFont(typeface)` MUST remove the entry, and the writer MUST drop its parts and relationships. | P0 | M1 | U, R |
 | FR-LYT-393 | `AddEmbeddedFont` MUST accept an installed typeface (embedding every available style of the family) or font data (sfnt, collection face, WOFF, WOFF2), check `fsType`, subset per `FontEmbeddingScope`, encode EOT and set `embedTrueTypeFonts` and `saveSubsetFonts`. | P0 | M3 | U, R |
-| FR-LYT-394 | With `UsedCharacters`, subsets MUST cover every character the deck uses in that typeface (slides, layouts, masters, notes, handout master) plus the layout closure, and the font-embedding service MUST re-subset at save when text changed; without the original font data it MUST keep the existing subset and report PS1217. | P0 | M3 | U |
+| FR-LYT-394 | With `UsedCharacters`, subsets MUST cover every character the deck uses in that typeface (slides, layouts, masters, notes, handout master) plus the layout closure (also the characters that shaping puts in the place of those of the text: canonical decompositions and compositions, the first half of the split vowels of Khmer and the parts of SARA AM), and the font-embedding service MUST re-subset at save when text changed; without the original font data it MUST keep the existing subset and report PS1217. A font with color glyphs MUST be embedded whole, because a subset has no color tables. | P0 | M3 | U |
 | FR-LYT-395 | `ReplaceFont(from, to, options)` (document core) MUST rewrite every matching typeface reference (run slots chosen by options, bullet fonts, list styles, master text styles, the default text style, and optionally theme fonts and math runs), clear the PANOSE of rewritten references, and return the number of changes. | P0 | M1 | U |
 | FR-LYT-396 | `ReplaceFonts(rules)` MUST apply a list of `FontSubstitutionRule` values with `Always` semantics in order. | P1 | M1 | U |
 | FR-LYT-397 | `GetSubstitutions` MUST lay out the requested slides with the given provider and return the substitutions of FR-LYT-073. | P0 | M2 | U |
@@ -797,7 +797,7 @@ Used only when the requested family is missing. Metric-compatible substitutes ke
 | Emoji | Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, Twemoji Mozilla |
 | Symbols | Segoe UI Symbol, Apple Symbols, Noto Sans Symbols 2, Noto Sans Symbols, DejaVu Sans |
 | Mathematical symbols | Cambria Math, STIX Two Math, Noto Sans Math |
-| Anything else | Any indexed face covering the cluster, in ordinal family-name order |
+| Anything else | Any indexed face covering the cluster, in ordinal family-name order; in a family the face whose bold and italic flags differ least, then the weight nearest to 400 (700 for bold) |
 
 The Han, Hiragana and Katakana chains are ordered by the run language (`ja` first Japanese, `zh-Hant` Traditional, other `zh` Simplified, `ko` Korean); without a CJK language they follow `DefaultHanScript`.
 
@@ -897,7 +897,7 @@ When GPOS leaves a mark unpositioned, marks with canonical combining class 230 (
 
 #### 6.11.2 Line metrics
 
-The size of a line is H₁ = 1.2 × the largest font size on it (after autofit scaling; superscript and subscript count with 2/3 of it, `SuperSubScale`, whatever the shift is, small capitals with the full size), whatever the fonts are. The ascent *A* and descent *D* of a face are the `OS/2` typographic ascender plus line gap and the typographic descender when `USE_TYPO_METRICS` is set, else `usWinAscent` and `usWinDescent`, else those of `hhea`. For each segment of size *s* they are scaled to share the single line: *A*′ = 1.2 · *s* · *A* / (*A* + *D*) and *D*′ = 1.2 · *s* · *D* / (*A* + *D*). With several segments the maxima of *A*′ and *D*′ are scaled again so that they sum to H₁. Measured in PowerPoint 16.0 build 20625 (T12.05.06).
+The size of a line is H₁ = 1.2 × the largest font size on it (after autofit scaling; superscript and subscript count with 2/3 of it, `SuperSubScale`, whatever the shift is, small capitals with the full size), whatever the fonts are. The ascent *A* and descent *D* of a face are the `OS/2` typographic ascender plus line gap and the typographic descender when `USE_TYPO_METRICS` is set, else `usWinAscent` and `usWinDescent`, else those of `hhea`. PowerPoint for macOS leaves the line gap out of the ascent of a font with `USE_TYPO_METRICS` (Gabriola, Cambria Math); the default follows Windows. For each segment of size *s* they are scaled to share the single line: *A*′ = 1.2 · *s* · *A* / (*A* + *D*) and *D*′ = 1.2 · *s* · *D* / (*A* + *D*). With several segments the maxima of *A*′ and *D*′ are scaled again so that they sum to H₁. Measured in PowerPoint 16.0 build 20625 (T12.05.06).
 
 - The line box height is *p* × H₁ for percentage spacing *p* (after `lnSpcReduction`) and *q* for point spacing *q*.
 - The baseline lies at 0.75 × box − max(0, *D*′ − 0.25 × H₁) below the box top. When the box is at most H₁, or 0.25 × box < *D*′, it is at least box − *D*′ below it.
@@ -943,6 +943,18 @@ The rules were measured in PowerPoint 16.0 build 20625 (T12.05.07). `LayoutCompa
 #### 6.11.9 Mixed sizes on one line
 
 With `fontAlgn` `auto` or `base`, segments share the roman baseline. With `t`, tops align; with `ctr`, middles align; with `b`, the middles of the descents align, not the bottoms. PowerPoint does not use `BASE` tables; `LayoutCompatibility.Typographic` moves the baselines of scripts to the roman baseline with them.
+
+#### 6.11.10 Typography modes of the W3C
+
+`CjkTypography.Jlreq`, `Clreq` and `Klreq` (experimental, `PSEXP004`, D-191) apply to left-to-right paragraphs. A full-width punctuation mark is a half-em mark with a half-em blank: behind a closing bracket, comma or full stop, before an opening bracket, and a quarter em on each side of a middle dot, colon or semicolon. A mark counts as full-width when its advance is 1 em within 0.05 em.
+
+1. Between two marks the blanks collapse: one half em stays between a closing and an opening mark, none between two closing or two opening marks.
+2. At the start of a line, also of the first line of a paragraph, an opening mark loses the blank before it.
+3. At the end of a line the blank behind a mark is dropped when the mark fits only without it.
+4. A quarter em is added between an East Asian character and a Western letter or digit next to it.
+5. In Traditional Chinese, commas and full stops stand in the middle of their cell and are treated as middle dots.
+
+These rules were written without the text of the three documents at hand and have to be compared with them: the amount of rule 4 in `Klreq` and whether it applies there; a comma or full stop before a middle dot, where 3/4 em stays; a middle dot at the end of a line, which loses only the blank behind it; symbols in rule 4, to which it is not applied; rule 5; and the first line in rule 2, for which JLREQ has more than one method. Blanks inside a line are not shortened to fit one more character.
 
 ### 6.12 Text box layout
 
@@ -1030,7 +1042,7 @@ The steps are measured in PowerPoint 16.0 build 20625 (T24.03.08). Insets, the a
 2. Evaluate the preset's paths for the text rectangle and the adjustments, flatten them (tolerance 0.02 pt) and parameterize each by normalized arc length *t* ∈ [0, 1] (calibration `WarpParameterization`).
 3. Map the outlines:
    - Two, four or six paths are pairs P (top) and Q (bottom). The lines are dealt to the pairs in order, the first pairs getting one more when they do not divide evenly. A point maps to P(*u*) + *v* × (Q(*u*) − P(*u*)), with *u* and *v* counted in the ink bounds of the lines of its pair. All pairs share the vertical scale of the highest block, and lower blocks are centred; they also share one horizontal scale, the smallest quotient of the mean path length and the ink width of a pair, and each block is aligned like its first paragraph.
-   - One or three paths: the text follows the path and keeps its size, unless it is longer than the path and shrinks. The path runs through the box of the line at 0.65 of its height from the top (0.648 to 0.652 in eight fonts). The last line stands on the path of `textArchUp`, `textCircle` and the upper path of `textButton`, the first line on that of `textArchDown` and its lower path, and the centre of the block on the middle path when it has two lines or more. A glyph is not bent: it is turned about the middle of its advance. Underlines and highlights are bent, and go on straight before the middle of the first glyph and after that of the last.
+   - One or three paths: the text follows the path and keeps its size, unless it is longer than the path and shrinks; it is never wrapped at the width of the box (measured in PowerPoint 16.118 for macOS). The path runs through the box of the line at 0.65 of its height from the top (0.648 to 0.652 in eight fonts). The last line stands on the path of `textArchUp`, `textCircle` and the upper path of `textButton`, the first line on that of `textArchDown` and its lower path, and the centre of the block on the middle path when it has two lines or more. The other lines of `textArchUp`, `textArchDown` and `textCircle` follow the ellipse whose radii are longer or shorter by the distance of the lines, and count their length on it; those of `textButton` keep the distance from the path. A glyph is not bent: it is turned about the middle of its advance. Underlines and highlights are bent, and go on straight before the middle of the first glyph and after that of the last.
 4. Emit the mapped outlines as filled paths with the source text attached for `ActualText` (RR-LYT-005).
 
 Because the ink bounds map onto the whole envelope, text between paths stretches to fill the shape, as in PowerPoint; that includes `textPlain`.
@@ -1173,7 +1185,7 @@ Each constant is measured in S12.25 on team-authored reference decks rendered by
 | `SuperSubScale` | 2/3 | Superscript and subscript at ±30 % and ±50 % |
 | `SmallCapsScale` | 0.8 | Small caps in fonts without `smcp` |
 | `SyntheticBoldStrength` | 0.025 em (measured in PowerPoint for macOS: 0.02 em + 0.12 pt; not measured on Windows) | Bold of a family without a bold face |
-| `SyntheticObliqueAngle` | 18.77°, a slope of 0.34 (measured in PowerPoint for macOS; not measured on Windows) | Italic of a family without an italic face |
+| `SyntheticObliqueAngle` | 18.77°, a slope of 0.34 (measured in PowerPoint for macOS; not measured on Windows) | Italic of a family without an italic face. The text of SVG pictures, metafiles and imported PDF pages uses both constants too |
 | `AutofitSteps` | Section 6.13.1 (proposed, not measured) | Stored `normAutofit` values of corpus files and team decks |
 | `AutofitSizeRounding` | Whole points, half up, at least 1 pt (measured; a rule, not a key of the file) | Rendered sizes of shrunk text |
 | `AutofitScalesSpacing` | Nothing given in points scales (measured; a rule) | Shrunk bodies with point spacing |
@@ -1388,9 +1400,11 @@ Operation error codes:
 8. Sweep gradients and Porter-Duff composite modes needed by `COLR` v1. Resolved (lead, 2026-11-07): chapter 03 defines `SweepGradientPaint` (FR-DLS-038) and `LayerParams.Composite` with the `COLR` v1 mode mapping (FR-DLS-047, FR-DLS-048); backends without them use raster islands (FR-DLS-079). Backlog: S03.14.
 9. Word lists for SA-script segmentation (FR-LYT-116): ship in `PowerSharp.Text` or in an optional data package. Proposed default: Thai in `PowerSharp.Text`, Lao, Khmer and Myanmar in optional `PowerSharp.Text.Dictionaries`. Decides: owner (new decision for `docs/decisions.md`). Tracked as D-032.
 10. Default of `FontOptions.DefaultHanScript` (`Hans`) versus a caller-supplied UI language. Decides: API review.
-11. Whether `LayoutCompatibility.Typographic`, `LineBreakingMode.Optimal` and `JustificationQuality.High` ship in 1.0 or stay `[Experimental]`. Decides: API review.
+11. Whether `LayoutCompatibility.Typographic`, `LineBreakingMode.Optimal` and `JustificationQuality.High` ship in 1.0 or stay `[Experimental]`; the same for `CjkTypography` (`PSEXP004`, tracked as D-191). Decides: API review.
 12. TrueType hinting, AAT `morx`/`kerx`, Graphite and Type 1 support stay out of 1.0 (P3). Decides: owner. Tracked as D-033.
 13. `SubstitutedFont` (section 3.3, `PowerSharp.Text.Fonts`) carries `IReadOnlyList<ElementRef> Where`, and `ElementRef` lives in the document core (`PowerSharp.AgentInterface`), which `PowerSharp.Text` must not reference (IR-LYT-001). Proposed: move `SubstitutedFont` to `PowerSharp.Rendering.Text`, the namespace of `GetSubstitutions` that returns it, and update docs/api/namespaces.md. Decides: E12.
 14. Fonts of a presentation, found by T12.18.01. TextSettings.Kinsoku forwards to Presentation.Kinsoku and is one value, since p:kinsoku occurs once. EmbeddedFont has the data of its four styles as properties, because FontFaceStyle is in an assembly the core does not reference. The list stays empty for loaded decks until T12.18.02.
 15. Not measured in PowerPoint: the steps of the normal autofit, which PowerPoint computes only with a window (PowerPoint for macOS does not compute them when it opens a file either), the rounding of percentage bullets, the ellipsis style of an empty hidden paragraph, character spacing in stacked text, and that a shape changes its width before its height. Columns, tabs and picture bullets were measured on macOS (T12.25.05). The calibration deck covers neither autofit, East Asian nor right-to-left text.
+16. PowerPoint 16.118.1 for macOS applies the Japanese line-breaking rules only to text whose language is Japanese: "、" and "」" start a line in text without a language or in English. Not measured on Windows. Default: not changed. Decides: E12 with reference renders of Windows (D-010).
+17. PowerPoint for macOS takes COENG RO before another subscript (17D2 179A 17D2 178F) as one syllable of Khmer. The specification of Microsoft asks for the other order, and PowerSharp shows a dotted circle. Not measured on Windows. Default: not changed. Decides: E12 with reference renders of Windows (D-010).
 

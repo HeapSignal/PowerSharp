@@ -40,7 +40,7 @@ BeginElement "slide:256/shape:5"
     }
     DrawGlyphRun run1 fill paint2
   PopTransform
-  PushTransform [1 0 0 1 109 263.621]
+  PushTransform [1 0 0 1 115.24 263.621]
     run2 = GlyphRun {
       face face1
       em 51

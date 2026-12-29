@@ -97,13 +97,16 @@ internal sealed class PptTextWriter
     /// <param name="body">The text.</param>
     /// <param name="type">Its type.</param>
     /// <param name="styles">What the master gives the text.</param>
+    /// <param name="defaults">What the document environment gives it. PowerPoint takes this for the type "other" and other readers the style of the master, so such text states what differs from either.</param>
     /// <param name="page">The kind of the page.</param>
     /// <returns>The text, ready to be written.</returns>
-    internal PptShapeText Create(TextBody body, PptTextType type, TextStyleLevels styles, PageKind page)
+    internal PptShapeText Create(TextBody body, PptTextType type, TextStyleLevels styles, TextStyleLevels defaults, PageKind page)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(styles);
-        var builder = new Builder(_converter, body, styles[type].ToArray(), page, _math);
+        ArgumentNullException.ThrowIfNull(defaults);
+        (ParagraphValues, CharacterValues)[] own = styles[type].ToArray();
+        var builder = new Builder(_converter, body, own, type == PptTextType.Other ? defaults[type].ToArray() : own, page, _math);
         builder.Read();
         return builder.ToText(type, _stage);
     }
@@ -124,6 +127,7 @@ internal sealed class PptTextWriter
         private readonly TextValueConverter _converter;
         private readonly TextBody _body;
         private readonly (ParagraphValues Paragraph, CharacterValues Characters)[] _styles;
+        private readonly (ParagraphValues Paragraph, CharacterValues Characters)[] _defaults;
         private readonly PageKind _page;
         private readonly Func<EquationItem, string> _math;
         private readonly StringBuilder _text = new();
@@ -136,11 +140,18 @@ internal sealed class PptTextWriter
         private ushort? _defaultTabSize;
         private PptTabStop[]? _tabStops;
 
-        internal Builder(TextValueConverter converter, TextBody body, (ParagraphValues Paragraph, CharacterValues Characters)[] styles, PageKind page, Func<EquationItem, string> math)
+        internal Builder(
+            TextValueConverter converter,
+            TextBody body,
+            (ParagraphValues Paragraph, CharacterValues Characters)[] styles,
+            (ParagraphValues Paragraph, CharacterValues Characters)[] defaults,
+            PageKind page,
+            Func<EquationItem, string> math)
         {
             _converter = converter;
             _body = body;
             _styles = styles;
+            _defaults = defaults;
             _page = page;
             _math = math;
         }
@@ -166,7 +177,8 @@ internal sealed class PptTextWriter
             for (int level = 0; level < _margins.Length; level++)
             {
                 TextPFException known = _styles[level].Paragraph.Values;
-                if (_margins[level] == (known.LeftMargin, known.Indent))
+                TextPFException other = _defaults[level].Paragraph.Values;
+                if (_margins[level] == (known.LeftMargin, known.Indent) && _margins[level] == (other.LeftMargin, other.Indent))
                 {
                     _margins[level] = null;
                 }
@@ -213,16 +225,19 @@ internal sealed class PptTextWriter
             int start = _text.Length;
             int level = Math.Min(paragraph.Level, MaxLevel);
             (ParagraphValues inherited, _) = _styles[level];
+            (ParagraphValues byDefault, _) = _defaults[level];
             var query = TextQuery.Of(paragraph, null);
             ParagraphValues values = _converter.ToParagraph(query, BulletResolver.Resolve(paragraph, query));
             PFMasks declared = TextValueConverter.GetDeclared(paragraph.Properties);
-            if (values.Bullet != inherited.Bullet)
+            if (values.Bullet != inherited.Bullet || values.Bullet != byDefault.Bullet)
             {
                 declared |= PFMasks.HasBullet | PFMasks.BulletChar;
             }
 
+            declared |= TextValueConverter.Reduce(values.Values, byDefault.Values, PFMasks.None).Masks;
             TextPFException written = TextValueConverter.Reduce(values.Values, inherited.Values, declared);
             ReadRuler(values.Values, inherited.Values, level);
+            ReadRuler(values.Values, byDefault.Values, level);
             written = written with { Masks = written.Masks & ~TextValueConverter.RulerBits };
 
             // A bullet character in the runs would replace the number of the style, so the number goes with it.
@@ -281,9 +296,11 @@ internal sealed class PptTextWriter
             EffectiveRunProperties effective = RunChains.Resolve(query.WithRun(formatting));
             CharacterValues values = _converter.ToCharacters(effective, query.Scope.Theme, emboss == true);
             CharacterValues inherited = _styles[level].Characters;
-            CFMasks declared = (formatting is null ? CFMasks.None : TextValueConverter.GetDeclared(formatting)) | (emboss is null ? CFMasks.None : CFMasks.Emboss);
+            CharacterValues byDefault = _defaults[level].Characters;
+            CFMasks declared = (formatting is null ? CFMasks.None : TextValueConverter.GetDeclared(formatting)) | (emboss is null ? CFMasks.None : CFMasks.Emboss)
+                | TextValueConverter.Reduce(values.Values, byDefault.Values, CFMasks.None).Masks;
             TextCFException written = TextValueConverter.Reduce(values.Values, inherited.Values, declared);
-            int font = values.ComplexScriptFont != FontTableBuilder.NoFont && (values.ComplexScriptFont != inherited.ComplexScriptFont || properties?.ComplexScript is not null)
+            int font = values.ComplexScriptFont != FontTableBuilder.NoFont && (values.ComplexScriptFont != inherited.ComplexScriptFont || values.ComplexScriptFont != byDefault.ComplexScriptFont || properties?.ComplexScript is not null)
                 ? values.ComplexScriptFont + 1
                 : 0;
             Add(new CharacterRun(length, written, new CharacterExtension(bullet, font)));

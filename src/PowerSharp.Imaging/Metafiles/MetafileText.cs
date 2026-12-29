@@ -10,6 +10,7 @@ using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Text.Fonts;
+using PowerSharp.Text.Layout;
 using PowerSharp.Text.Shaping;
 using PowerSharp.Text.Unicode;
 
@@ -74,10 +75,6 @@ internal sealed record TextPiece(FontFace Face, SyntheticStyle Style, uint[] Gly
 /// <summary>Lays out and draws the text of metafiles through the font system of chapter 12 (FR-IMG-401, spec 14 section 6.7.6).</summary>
 internal sealed class MetafileText
 {
-    // The synthetic styles of the library: an embolden of 1/32 em and an oblique of 12 degrees.
-    private const float SyntheticBoldWidth = 1f / 32f;
-    private const float SyntheticObliqueAngle = 12f * (MathF.PI / 180f);
-
     private readonly LogFontResolver _fonts;
 
     internal MetafileText(LogFontResolver fonts)
@@ -204,6 +201,7 @@ internal sealed class MetafileText
         uint[] ids = new uint[glyphs.Length];
         float[] advances = new float[glyphs.Length];
         var offsets = new PointF[glyphs.Length];
+        SyntheticStyle style = SyntheticStyles.Create(font.SyntheticBold, font.SyntheticItalic);
         float rise = 0f;
         for (int i = 0; i < glyphs.Length; i++)
         {
@@ -211,12 +209,12 @@ internal sealed class MetafileText
             ids[i] = (uint)glyph;
             advances[i] = dx is not null
                 ? dx[i] / stretch
-                : (font.Face.GetGlyphMetrics((ushort)glyph).Advance * em / font.Face.UnitsPerEm) + (extra / stretch);
+                : SyntheticStyles.Widen(style, font.Face.GetGlyphMetrics((ushort)glyph).Advance * em / font.Face.UnitsPerEm, em) + (extra / stretch);
             offsets[i] = new PointF(0, -rise);
             rise += dy?[i] ?? 0f;
         }
 
-        return new TextPiece(font.Face, StyleOf(font.SyntheticBold, font.SyntheticItalic), ids, advances, offsets, new GlyphCluster[ids.Length], "", false);
+        return new TextPiece(font.Face, style, ids, advances, offsets, new GlyphCluster[ids.Length], "", false);
     }
 
     /// <summary>Splits text into stretches of one direction and one face, in visual order.</summary>
@@ -339,7 +337,7 @@ internal sealed class MetafileText
         // The stretches of a right-to-left run stand in reverse order.
         void Insert(FontFace face, int first, int count)
         {
-            SyntheticStyle style = ReferenceEquals(face, font.Face) ? StyleOf(font.SyntheticBold, font.SyntheticItalic) : SyntheticStyle.None;
+            SyntheticStyle style = ReferenceEquals(face, font.Face) ? SyntheticStyles.Create(font.SyntheticBold, font.SyntheticItalic) : SyntheticStyle.None;
             TextPiece piece = Shape(face, style, text, first, count, rightToLeft, em, stretch, dx, dy, extra, breakExtra);
             pieces.Insert(rightToLeft ? insertAt : pieces.Count, piece);
         }
@@ -361,7 +359,7 @@ internal sealed class MetafileText
         {
             GlyphPosition position = shaped.Positions[i];
             ids[i] = shaped.GlyphIds[i];
-            advances[i] = position.XAdvance * scale;
+            advances[i] = SyntheticStyles.Widen(style, position.XAdvance * scale, em);
             offsets[i] = new PointF(position.XOffset * scale, -position.YOffset * scale);
             Range range = shaped.GetClusterRange(i);
             clusters[i] = new GlyphCluster(range.Start.Value - start, range.End.Value - range.Start.Value);
@@ -400,11 +398,6 @@ internal sealed class MetafileText
         }
 
         return new TextPiece(face, style, ids, advances, offsets, clusters, text.Substring(start, length), rightToLeft);
-    }
-
-    private static SyntheticStyle StyleOf(bool bold, bool italic)
-    {
-        return new SyntheticStyle(bold ? SyntheticBoldWidth : 0f, italic ? SyntheticObliqueAngle : 0f);
     }
 
     private static bool IsNeutral(int codePoint)

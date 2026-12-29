@@ -69,7 +69,7 @@ internal sealed class SecurityOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(SetPasswordOperation))]
 [JsonSerializable(typeof(RemovePasswordOperation))]
 [JsonSerializable(typeof(SetWriteProtectionOperation))]

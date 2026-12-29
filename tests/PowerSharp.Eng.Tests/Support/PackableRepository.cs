@@ -165,7 +165,9 @@ internal sealed class PackableRepository : IDisposable
         s_packGate.Wait();
         try
         {
-            return ProcessRunner.Dotnet(args, Path.GetDirectoryName(project)!, environment);
+            // The SBOM tool is made for .NET 8. Where only a later runtime is installed, as in the Alpine container of the nightly workflow, it runs on that one.
+            var variables = new Dictionary<string, string?>(environment ?? new Dictionary<string, string?>()) { ["DOTNET_ROLL_FORWARD"] = "Major" };
+            return ProcessRunner.Dotnet(args, Path.GetDirectoryName(project)!, variables);
         }
         finally
         {

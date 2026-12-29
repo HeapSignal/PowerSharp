@@ -104,6 +104,18 @@ internal static class ProcessRunner
         return new ProcessResult(process.ExitCode, output.GetAwaiter().GetResult(), error.GetAwaiter().GetResult());
     }
 
+    /// <summary>Makes the test inconclusive when a program that a script needs is not installed. The runners of the workflows that run the scripts have it.</summary>
+    /// <param name="program">The name of the program, without an extension.</param>
+    public static void Require(string program)
+    {
+        string[] names = OperatingSystem.IsWindows() ? [program + ".exe"] : [program];
+        string[] folders = (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
+        if (!folders.Any(folder => names.Any(name => File.Exists(Path.Combine(folder, name)))))
+        {
+            Assert.Inconclusive(program + " is not installed.");
+        }
+    }
+
     /// <summary>Runs <c>dotnet</c> with <paramref name="arguments"/>.</summary>
     public static ProcessResult Dotnet(IEnumerable<string> arguments, string workingDirectory, IReadOnlyDictionary<string, string?>? environment = null, int timeoutSeconds = 600)
     {

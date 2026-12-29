@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.SmartArt;
 
 namespace PowerSharp.Rendering.SmartArt.Constraints;
@@ -36,6 +37,7 @@ internal sealed class ConstraintSolver
     internal ConstraintSolver(LayoutItem root, int maxEvaluations)
     {
         _limit = maxEvaluations;
+        var fonts = new List<ConstraintBinding>();
         foreach (ConstraintBinding binding in ConstraintCollector.Collect(root, Count))
         {
             foreach (LayoutItem target in binding.Targets)
@@ -43,7 +45,11 @@ internal sealed class ConstraintSolver
                 Store.Add(target, binding);
             }
 
-            if (binding.Constraint.Operator == BoolOperator.Equal && binding.Targets.Count > 1)
+            if (binding.Constraint.Operator == BoolOperator.Equal && binding.Targets.Count > 0 && IsFontSize(binding.Constraint.Type))
+            {
+                fonts.Add(binding);
+            }
+            else if (binding.Constraint.Operator == BoolOperator.Equal && binding.Targets.Count > 1)
             {
                 _groups.Add(binding);
                 if (binding.Constraint is { Type: ConstraintType.Width or ConstraintType.Height, Value: 0, ReferenceType: ConstraintType.None })
@@ -55,6 +61,8 @@ internal sealed class ConstraintSolver
                 }
             }
         }
+
+        AddFontGroups(fonts);
     }
 
     /// <summary>Gets the values.</summary>
@@ -71,6 +79,17 @@ internal sealed class ConstraintSolver
 
     /// <summary>Gets or sets the distance between the ends of a connector while its paddings are computed.</summary>
     internal (LayoutItem Item, double Distance)? Connection { get; set; }
+
+    /// <summary>Gets or sets the circle that a cycle put its children on, while their connectors are computed.</summary>
+    internal (LayoutItem Item, double Diameter)? Ring
+    {
+        get;
+        set
+        {
+            field = value;
+            Store.Forget();
+        }
+    }
 
     /// <summary>Gets the first member of the group (<c>op="equ"</c>) whose width or height an item shares, or the item itself.</summary>
     internal LayoutItem GetLeader(LayoutItem item, ConstraintType type)
@@ -156,6 +175,41 @@ internal sealed class ConstraintSolver
             : double.NaN;
     }
 
+    /// <summary>Gets the greatest value that the constraints of an item allow with <c>op="lte"</c>, or infinity.</summary>
+    internal double GetGreatest(LayoutItem item, ConstraintType type)
+    {
+        double greatest = double.PositiveInfinity;
+        foreach (ConstraintBinding bound in Store.GetBounds(item, type))
+        {
+            greatest = bound.Constraint.Operator == BoolOperator.LessThanOrEqual ? Math.Min(greatest, Evaluate(bound, item)) : greatest;
+        }
+
+        return greatest;
+    }
+
+    // A group of font sizes that refers to a member of another group is one group with it: the text that needs the smallest size decides for all.
+    private void AddFontGroups(List<ConstraintBinding> bindings)
+    {
+        var groups = new List<ConstraintBinding>();
+        foreach (ConstraintBinding binding in bindings.OrderBy(static binding => binding.Constraint.ReferenceType == ConstraintType.None ? 0 : 1))
+        {
+            Constraint constraint = binding.Constraint;
+            int found = constraint.ReferenceType == constraint.Type && constraint.ReferenceFor != ConstraintRelationship.Self && FindReference(binding) is { } reference
+                ? groups.FindIndex(group => group.Declarer == binding.Declarer && group.Constraint.Type == constraint.Type && group.Targets.Contains(reference))
+                : -1;
+            if (found < 0)
+            {
+                groups.Add(binding);
+            }
+            else
+            {
+                groups[found] = groups[found] with { Targets = [.. groups[found].Targets.Union(binding.Targets)] };
+            }
+        }
+
+        _groups.AddRange(groups.Where(static group => group.Targets.Count > 1));
+    }
+
     private double Compute(LayoutItem item, ConstraintType type)
     {
         double value = Store.TryGetReplaced(item, type, out double replaced) ? replaced
@@ -222,6 +276,8 @@ internal sealed class ConstraintSolver
                 return DefaultPyramidRatio;
             case ConstraintType.ConnectorDistance:
                 return Connection is { } connection && connection.Item == item ? connection.Distance : 0;
+            case ConstraintType.Diameter when Ring is { } ring && ring.Item == item:
+                return ring.Diameter;
         }
 
         // The other defaults come from another value of the item, which a cycle can run through.

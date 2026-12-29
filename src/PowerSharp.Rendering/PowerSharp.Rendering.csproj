@@ -23,6 +23,8 @@
     <InternalsVisibleTo Include="PowerSharp.SchemaGen" />
     <!-- T25.15.03: the raster fuzz target gives invalid lists to the validator. -->
     <InternalsVisibleTo Include="PowerSharp.Fuzz" />
+    <!-- T25.17.04: the kernels of each width and the effects without tiles, which no public option chooses. -->
+    <InternalsVisibleTo Include="PowerSharp.Benchmarks" />
   </ItemGroup>
 
   <ItemGroup>

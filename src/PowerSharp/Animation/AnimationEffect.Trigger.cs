@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
+
 namespace PowerSharp.Animation;
 
 // The trigger of an effect (T20.11.03, FR-ANI-141, FR-ANI-150).
@@ -36,5 +38,27 @@ public sealed partial class AnimationEffect
             groups.Entries[groups.IndexOf(Node)] = new GroupBuilder.Entry(Node, value);
             groups.Apply();
         }
+    }
+
+    /// <summary>Gives several effects of one sequence other triggers in one step, which regroups the sequence once.</summary>
+    /// <param name="changes">The effects and their triggers.</param>
+    internal static void SetTriggers(IReadOnlyList<(AnimationEffect Effect, EffectTrigger Trigger)> changes)
+    {
+        if (changes.Count == 0)
+        {
+            return;
+        }
+
+        SlideTiming timing = changes[0].Effect._timing;
+        SequenceTimeNode sequence = changes[0].Effect.SequenceNode() ?? throw Removed();
+        timing.ThrowIfNotCanonical();
+        using var batch = ChangeBatch.Begin(timing);
+        var groups = new GroupBuilder(sequence);
+        foreach ((AnimationEffect effect, EffectTrigger trigger) in changes)
+        {
+            groups.Entries[groups.IndexOf(effect.Node)] = new GroupBuilder.Entry(effect.Node, trigger);
+        }
+
+        groups.Apply();
     }
 }

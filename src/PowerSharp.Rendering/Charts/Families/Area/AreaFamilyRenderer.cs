@@ -45,7 +45,7 @@ internal sealed class AreaFamilyRenderer : ChartFamilyRenderer
             : new AxisPointLocator(context.Group, axes, ends, (_, point) => axes.CategoryAt(point), (_, point) => axes.GetX(point), (series, point, place) =>
             {
                 double top = axes.ValueAt(place.Value);
-                return new FixedLabelAnchor(new ChartPlace(place.Across, (top + axes.StartAt(ends[series][point].Start)) / 2), new ChartPlace(place.Across, top), axes.IsBeyond(place.Value));
+                return new FixedLabelAnchor(new ChartPlace(place.Across, (top + axes.StartAt(ends[series][point].Start)) / 2), new ChartPlace(place.Across, top), axes.IsBeyond(place.Value)).ToAnchor();
             })
             {
                 Shapes = (series, point) => point < ends[series].Length && !double.IsNaN(context.Group.Series[series].Values.Span[point]) ? GetShape(axes, point, ends[series][point]) : null,

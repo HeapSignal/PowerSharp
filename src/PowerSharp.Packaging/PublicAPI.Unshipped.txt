@@ -921,6 +921,7 @@ PowerSharp.Packaging.Mce.MceWriter.WriteRootDeclarations(System.Xml.XmlWriter! w
 static PowerSharp.Packaging.Mce.MceWriter.WriteAlternateContent(System.Xml.XmlWriter! writer, PowerSharp.Packaging.Mce.AlternateContentRecord! record) -> void
 static PowerSharp.Packaging.Mce.MceWriter.WriteNewAlternateContent(System.Xml.XmlWriter! writer, string! requiresPrefix, string! namespaceUri, System.Action<System.Xml.XmlWriter!>! writeChoiceContent, System.Action<System.Xml.XmlWriter!>? writeFallbackContent = null) -> void
 static PowerSharp.Packaging.Opc.PackageInspector.InspectWithin(System.IO.Stream! seekableSource, PowerSharp.Primitives.Operations.OperationScope! scope, string? sourceName, PowerSharp.Packaging.Zip.ZipRecoveryMode recovery) -> PowerSharp.Packaging.Opc.PackageInfo!
+static PowerSharp.Packaging.Opc.PackageInspector.InspectWithin(System.IO.Stream! seekableSource, PowerSharp.Primitives.Operations.OperationScope! scope, string? sourceName, PowerSharp.Packaging.Zip.ZipRecoveryMode recovery, out PowerSharp.Packaging.Opc.OpcPackage? package) -> PowerSharp.Packaging.Opc.PackageInfo!
 PowerSharp.Packaging.Opc.PackageInfo.ToJson() -> string!
 PowerSharp.Packaging.FlatOpc.FlatOpcWriter
 static PowerSharp.Packaging.FlatOpc.FlatOpcWriter.Write(PowerSharp.Packaging.Opc.OpcPackage! package, System.IO.Stream! output, PowerSharp.Packaging.Opc.PackageWriteOptions! options, System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.PartName>? partOrder, PowerSharp.Primitives.Operations.OperationScope! scope) -> void
@@ -1010,6 +1011,7 @@ PowerSharp.Packaging.Opc.PackageWriteOptions.RelationshipsBeforeSourcePart.init 
 PowerSharp.Packaging.Mce.MceOptions.ExtensionListsAreApplicationDefined.get -> bool
 PowerSharp.Packaging.Mce.MceOptions.ExtensionListsAreApplicationDefined.init -> void
 PowerSharp.Packaging.Mce.MceXmlReader.IsInExtensionElement.get -> bool
+static PowerSharp.Packaging.Zip.ZipPatcher.Rewrite(System.IO.Stream! source, System.IO.Stream! output, System.Collections.Generic.IReadOnlyDictionary<string!, System.ReadOnlyMemory<byte>>! replaced, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, System.ReadOnlyMemory<byte>>>! added, string! addAfterPrefix, System.Collections.Generic.IReadOnlyCollection<string!>! removed, PowerSharp.Packaging.Zip.ZipWriteOptions! options, PowerSharp.Primitives.Progress.ProgressScope? progress, PowerSharp.Primitives.Operations.OperationScope! scope) -> void
 static PowerSharp.Packaging.Zip.ZipPatcher.Rewrite(System.IO.Stream! source, System.IO.Stream! output, System.Collections.Generic.IReadOnlyDictionary<string!, System.ReadOnlyMemory<byte>>! replaced, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, System.ReadOnlyMemory<byte>>>! added, string! addAfterPrefix, PowerSharp.Packaging.Zip.ZipWriteOptions! options, PowerSharp.Primitives.Progress.ProgressScope? progress, PowerSharp.Primitives.Operations.OperationScope! scope) -> void
 PowerSharp.Packaging.Mce.MceXmlReader.TryGetPlainElement() -> PowerSharp.Packaging.Xml.PlainXmlElement?
 PowerSharp.Packaging.Mce.MceXmlReader.TryReadTextOfOnlyChild(string! localName, string! namespaceUri, int maxLength) -> string?
@@ -1039,3 +1041,6 @@ static PowerSharp.Packaging.Xml.SafeXml.TryCreatePieceReader(string! xml, System
 PowerSharp.Packaging.Xml.XmlPartReadAhead
 PowerSharp.Packaging.Xml.XmlPartReadAhead.Dispose() -> void
 PowerSharp.Packaging.Xml.XmlPartReadAhead.XmlPartReadAhead(System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.OpcPart!>! parts, PowerSharp.Packaging.Xml.SafeXmlReaderResources! resources, int workers, PowerSharp.Primitives.Operations.OperationScope! packageScope, System.Threading.CancellationToken cancellation) -> void
+PowerSharp.Packaging.Xml.SafeXmlReaderOptions.Base64Element.get -> string?
+PowerSharp.Packaging.Xml.SafeXmlReaderOptions.Base64Element.init -> void
+static PowerSharp.Packaging.Xml.SafeXml.ReadBase64(System.Xml.XmlReader! reader, ref PowerSharp.Primitives.Values.Base64Decoder decoder, System.Span<byte> destination, out bool isValid) -> int?

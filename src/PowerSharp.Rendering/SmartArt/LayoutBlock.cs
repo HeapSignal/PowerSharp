@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using PowerSharp.Rendering.SmartArt.Algorithms;
 using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Rendering.SmartArt;
@@ -30,7 +31,7 @@ internal sealed class LayoutBlock
         Height = height;
         Children = children ?? [];
         TextFits = Children.All(static child => child.Block.TextFits);
-        ContentFits = Children.All(static child => child.Block.Fits);
+        ContentFits = Children.All(static child => child.Block.IsWhole);
     }
 
     internal LayoutItem Item { get; }
@@ -59,8 +60,11 @@ internal sealed class LayoutBlock
     /// <summary>Gets a value indicating whether the text of the item and of all items in it fits.</summary>
     internal bool TextFits { get; private init; }
 
-    /// <summary>Gets a value indicating whether the containers in the item had room.</summary>
+    /// <summary>Gets a value indicating whether the containers in the item had room without a smaller scale.</summary>
     internal bool ContentFits { get; }
+
+    /// <summary>Gets a value indicating whether the item and the containers in it had room without a smaller scale.</summary>
+    internal bool IsWhole => Fits && !IsScaled && ContentFits;
 
     /// <summary>Gets a value indicating whether everything fits.</summary>
     internal bool AllFits => Fits && ContentFits && TextFits;
@@ -82,11 +86,17 @@ internal sealed class LayoutBlock
     /// <summary>Gets the size of the text of the lower levels in points.</summary>
     internal double SecondaryPt { get; init; }
 
+    /// <summary>Gets the margins of the text, which can depend on its size and on that of its container, or <see langword="null"/> without text that was fitted.</summary>
+    internal TextMargins? Margins { get; init; }
+
     /// <summary>Gets a value indicating whether a rule made the item higher.</summary>
     internal bool GrewHigher { get; set; }
 
     /// <summary>Gets a value indicating whether a rule made the item wider.</summary>
     internal bool GrewWider { get; set; }
+
+    /// <summary>Gets the width that the text had asked for before it got smaller, or 0 without text that was fitted.</summary>
+    internal double GreatestWidth { get; init; }
 
     /// <summary>Gets the values of the first adjustments of the geometry that the layout decides, as fractions, or <see langword="null"/>.</summary>
     internal IReadOnlyList<double>? Adjustments { get; init; }

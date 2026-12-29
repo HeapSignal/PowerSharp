@@ -18,6 +18,13 @@ internal sealed record ScriptResult(int? ExitCode, string Output, string Error);
 /// <returns>How it ended.</returns>
 internal delegate ScriptResult ScriptRunner(string script, IReadOnlyList<string> arguments, TimeSpan timeout);
 
+/// <summary>Runs a program. The arguments are given one by one, without a shell.</summary>
+/// <param name="program">The program: a path, or a name that the path of the environment finds.</param>
+/// <param name="arguments">Its arguments.</param>
+/// <param name="timeout">The time it may take.</param>
+/// <returns>How it ended.</returns>
+internal delegate ScriptResult ProgramRunner(string program, IReadOnlyList<string> arguments, TimeSpan timeout);
+
 /// <summary>A process that answers each line with a line.</summary>
 internal interface ILineHost : IDisposable
 {

@@ -16,7 +16,7 @@ public sealed partial class DiagramShape
     /// the ID the comments and the animations of the whole frame; animations of single elements of the diagram are removed, which PS1814 tells. The shapes are those of the drawing when it is fresh, and those that
     /// <paramref name="service"/> lays out otherwise.
     /// </summary>
-    /// <param name="service">The layout service, for example that of <c>PowerSharp.Rendering</c>. It is needed only for a diagram whose drawing is not <see cref="SmartArtDrawingState.Fresh"/>.</param>
+    /// <param name="service">The layout service, for example that of <c>PowerSharp.Rendering</c>. It is needed only for a diagram whose drawing is not <see cref="SmartArtDrawingState.Fresh"/>. A drawing without shapes is made again when there is a service.</param>
     /// <param name="ct">Cancels the layout; nothing changes then.</param>
     /// <returns>The group. The frame is on no page afterwards.</returns>
     /// <exception cref="InvalidOperationException">
@@ -33,7 +33,7 @@ public sealed partial class DiagramShape
 
         // Reading the drawing can tell that there is none.
         SmartArtDrawing? drawing = Diagram.Drawing;
-        if (drawing is null || Diagram.DrawingState != SmartArtDrawingState.Fresh)
+        if (drawing is null || Diagram.DrawingState != SmartArtDrawingState.Fresh || (drawing.Shapes.Count == 0 && service is not null))
         {
             if (service is null)
             {

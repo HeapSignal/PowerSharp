@@ -11,11 +11,11 @@ namespace PowerSharp.Testing.Tests.Builders;
 
 /// <summary>
 /// Tests of <see cref="MinimalPptx"/> (T36.21.04, FR-TST-323). The packages are read back independently with
-/// <c>ZipArchive</c> and <c>System.Xml.Linq</c> (never with a PowerSharp reader, FR-TST-324). The XSD files of ECMA-376 are
-/// not in the repository (docs/standards/cache holds only the Ecma landing page) and nothing may be downloaded, so XSD
-/// validation of the parts waits for the schema harness of S36.05; until then these tests check what the schemas require of
-/// the parts directly: the package structure of Part 2, root elements and namespaces, the sequence and the required members
-/// of the PresentationML and DrawingML types the templates use, identifier ranges and placeholder inheritance.
+/// <c>ZipArchive</c> and <c>System.Xml.Linq</c> (never with a PowerSharp reader, FR-TST-324). <c>SchemaAssertTests</c>
+/// validates both variants against the published schemas where these are in the cache; these tests need no schemas and check
+/// what the schemas require of the parts directly: the package structure of Part 2, root elements and namespaces, the
+/// sequence and the required members of the PresentationML and DrawingML types the templates use, identifier ranges and
+/// placeholder inheritance.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]

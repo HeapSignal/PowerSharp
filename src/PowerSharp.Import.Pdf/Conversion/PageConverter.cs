@@ -61,7 +61,7 @@ internal sealed class PageConverter : IDisposable
         _options = options;
         _guard = document.Store.Guard;
         _slideOfPage = slideOfPage;
-        _fonts = new PdfFontFactory(document.Store, document.Streams, provider);
+        _fonts = new PdfFontFactory(document.Store, document.Streams, provider) { Rebuilder = options.RebuildFonts ? new FontRebuilder(target) : null };
         _interpreter = new ContentInterpreter(document, _fonts);
         _actions = new Actions(document.Store);
         _images = new ImageStore(document, _interpreter.Spaces, target.Blobs);
@@ -83,16 +83,24 @@ internal sealed class PageConverter : IDisposable
     /// <summary>Gets the fonts that were replaced.</summary>
     public IReadOnlyList<FontSubstitution> Substitutions => _fonts.Substitutions;
 
+    /// <summary>Embeds the fonts of the file that the text of the slides has, when the options say so. Which characters they need is known after the last page.</summary>
+    public void EmbedFonts()
+    {
+        _ = _fonts.Rebuilder?.Embed();
+    }
+
     /// <summary>Converts a page.</summary>
     /// <param name="page">The page.</param>
     /// <param name="slide">Its slide.</param>
+    /// <param name="interpreted">What the page paints when another thread has interpreted it; <see langword="null"/> to do it here.</param>
     /// <returns>The mode that was used.</returns>
-    public ChosenMode Convert(PdfPage page, Slide slide)
+    public ChosenMode Convert(PdfPage page, Slide slide, PageContent? interpreted = null)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(slide);
         var geometry = PageGeometry.Read(page, _document.Store, _options.PageBox);
-        PageContent content = _interpreter.Interpret(page, _options.Annotations, _options.NotesToComments);
+        PageContent content = interpreted is null ? _interpreter.Interpret(page, _options.Annotations, _options.NotesToComments) : interpreted with { Page = page };
+        _fonts.Rebuilder?.Add(content.Marks, _fonts.LoadProgram);
         bool isImageOnly = (_ocr is not null || _options.Mode == PdfImportMode.Auto) && AutoModeSelector.IsImageOnly(content.Marks, geometry.Box);
         if (isImageOnly && _ocr is not null)
         {

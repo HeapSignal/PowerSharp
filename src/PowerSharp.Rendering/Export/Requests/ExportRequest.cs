@@ -92,12 +92,25 @@ public sealed record ExportRequest
     ];
 }
 
+/// <summary>What an export gives.</summary>
+public enum ExportOutputKind
+{
+    /// <summary>A file at the target.</summary>
+    File = 0,
+
+    /// <summary>The text in the member <c>text</c> of the result, and no file.</summary>
+    Inline = 1,
+}
+
 /// <summary>Where an export goes.</summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record ExportOutputRequest
 {
-    /// <summary>Gets the target, such as a file name. The host decides what it means and whether it is allowed.</summary>
-    public required string Target { get; init; }
+    /// <summary>Gets whether a file is written, the default, or the result has the text itself, which only the format <c>markdown</c> can do.</summary>
+    public ExportOutputKind? Kind { get; init; }
+
+    /// <summary>Gets the target, such as a file name. The host decides what it means and whether it is allowed. An inline output has none.</summary>
+    public string? Target { get; init; }
 
     /// <summary>Gets a value indicating whether something that exists is replaced.</summary>
     public bool? Overwrite { get; init; }

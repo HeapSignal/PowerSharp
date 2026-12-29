@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout BasicCycle. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-28.
+  Observations: corpus/smartart/oracle/cycle/BasicCycle.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/cycle2">
+  <dgm:title val="Basic Cycle"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="cycle" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="ring">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="ringStart">
+      <dgm:if name="twoStops" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+        <dgm:choose name="twoStopsTurn">
+          <dgm:if name="twoStopsTurnNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="cycle">
+              <dgm:param type="stAng" val="270"/>
+              <dgm:param type="spanAng" val="360"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="twoStopsTurnReversed">
+            <dgm:alg type="cycle">
+              <dgm:param type="stAng" val="90"/>
+              <dgm:param type="spanAng" val="-360"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:else name="otherStops">
+        <dgm:choose name="ringTurn">
+          <dgm:if name="ringTurnNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="cycle">
+              <dgm:param type="stAng" val="0"/>
+              <dgm:param type="spanAng" val="360"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="ringTurnReversed">
+            <dgm:alg type="cycle">
+              <dgm:param type="stAng" val="0"/>
+              <dgm:param type="spanAng" val="-360"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="stop" refType="w"/>
+      <dgm:constr type="w" for="ch" ptType="sibTrans" refType="w" refFor="ch" refForName="stop" fact="0.25"/>
+      <dgm:constr type="sibSp" refType="w" refFor="ch" refForName="stop" fact="0.5"/>
+      <dgm:constr type="primFontSz" for="ch" forName="stop" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" ptType="sibTrans" op="equ" val="55"/>
+      <dgm:constr type="primFontSz" for="des" ptType="sibTrans" refType="primFontSz" refFor="ch" refForName="stop" op="lte" fact="0.8"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachStop" axis="ch" ptType="node">
+      <dgm:layoutNode name="stop" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx">
+          <dgm:param type="txAnchorVertCh" val="mid"/>
+        </dgm:alg>
+        <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="h" refType="w"/>
+          <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+          <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+          <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+          <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:choose name="stopLinks">
+        <dgm:if name="stopLinksShown" axis="par ch" ptType="doc node" func="cnt" op="gte" val="2">
+          <dgm:forEach name="eachStopArrow" axis="followSib" ptType="sibTrans" hideLastTrans="0" cnt="1">
+            <dgm:choose name="stopArrowKind">
+              <dgm:if name="stopArrowOfTwo" axis="par ch" ptType="doc node" func="cnt" op="equ" val="2">
+                <dgm:layoutNode name="stopArrowSide" styleLbl="sibTrans2D1">
+                  <dgm:alg type="conn">
+                    <dgm:param type="begPts" val="radial"/>
+                    <dgm:param type="endPts" val="radial"/>
+                  </dgm:alg>
+                  <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="self"/>
+                  <dgm:constrLst>
+                    <dgm:constr type="h" refType="w" fact="1.35"/>
+                    <dgm:constr type="connDist"/>
+                    <dgm:constr type="begPad" refType="connDist" fact="0.22"/>
+                    <dgm:constr type="endPad" refType="connDist" fact="0.25"/>
+                  </dgm:constrLst>
+                  <dgm:ruleLst/>
+                  <dgm:layoutNode name="stopArrowTextSide">
+                    <dgm:alg type="tx">
+                      <dgm:param type="autoTxRot" val="grav"/>
+                    </dgm:alg>
+                    <dgm:shape type="conn" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg"/>
+                      <dgm:constr type="tMarg"/>
+                      <dgm:constr type="rMarg"/>
+                      <dgm:constr type="bMarg"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="stopArrowOfMany">
+                <dgm:layoutNode name="stopArrowLine" styleLbl="sibTrans2D1">
+                  <dgm:alg type="conn">
+                    <dgm:param type="begPts" val="auto"/>
+                    <dgm:param type="endPts" val="auto"/>
+                  </dgm:alg>
+                  <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf axis="self"/>
+                  <dgm:constrLst>
+                    <dgm:constr type="h" refType="w" fact="1.35"/>
+                    <dgm:constr type="connDist"/>
+                    <dgm:constr type="begPad" refType="connDist" fact="0.22"/>
+                    <dgm:constr type="endPad" refType="connDist" fact="0.25"/>
+                  </dgm:constrLst>
+                  <dgm:ruleLst/>
+                  <dgm:layoutNode name="stopArrowTextLine">
+                    <dgm:alg type="tx">
+                      <dgm:param type="autoTxRot" val="grav"/>
+                    </dgm:alg>
+                    <dgm:shape type="conn" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="self"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg"/>
+                      <dgm:constr type="tMarg"/>
+                      <dgm:constr type="rMarg"/>
+                      <dgm:constr type="bMarg"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:layoutNode>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:forEach>
+        </dgm:if>
+        <dgm:else name="stopLinksNone"/>
+      </dgm:choose>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

@@ -29,6 +29,8 @@ internal sealed class FakePowerPoint(string platform = ReferenceProvenance.Windo
 
     public List<string> Calls { get; } = [];
 
+    public HashSet<string> Folders { get; } = [];
+
     public string Platform => platform;
 
     public bool AsksBeforeRepair => platform == ReferenceProvenance.MacOS;
@@ -45,6 +47,8 @@ internal sealed class FakePowerPoint(string platform = ReferenceProvenance.Windo
     {
         Assert.IsNull(_open, "A second file is opened before the first is closed.");
         Assert.IsTrue(File.GetAttributes(path).HasFlag(FileAttributes.ReadOnly), "The copy is not write-protected.");
+        // macOS asks a person for each new folder that PowerPoint uses: every copy is in the same one.
+        Folders.Add(Path.GetDirectoryName(path)!);
         string text = File.ReadAllText(path);
         Calls.Add("open " + text);
         _open = text;
@@ -156,8 +160,30 @@ internal sealed class ReferenceFixture : IDisposable
         using StringWriter output = new() { NewLine = "\n" };
         using StringWriter error = new() { NewLine = "\n" };
         FontInventory fonts = new("system/a.ttf\t1\tx\n", []);
-        int code = new Cli(output, error, Root, new TestClock(), () => session, (_, _) => fonts).Run(args);
+        int code = new Cli(output, error, Root, new TestClock(), () => session, folder => new PdfFolderSession(folder, new PdfPictures(Poppler)), (_, _) => fonts).Run(args);
         return (code, output.ToString(), error.ToString());
+    }
+
+    // Poppler without PDF files: the text of a "file" is the number of its pages.
+    private static ScriptResult Poppler(string program, IReadOnlyList<string> arguments, TimeSpan timeout)
+    {
+        if (arguments[0] == "-v")
+        {
+            return new ScriptResult(0, string.Empty, "pdftoppm version 26.08.0\nCopyright\n");
+        }
+
+        if (program == "pdfinfo")
+        {
+            return new ScriptResult(0, $"Producer:        x\nPages:           {File.ReadAllText(arguments[0])}\nPage size:       720 x 405 pts\n", string.Empty);
+        }
+
+        Assert.AreEqual("-png -scale-to-x 1920 -scale-to-y -1", string.Join(' ', arguments.Take(5)));
+        for (int page = 1; page <= int.Parse(File.ReadAllText(arguments[5]), CultureInfo.InvariantCulture); page++)
+        {
+            File.WriteAllBytes(string.Create(CultureInfo.InvariantCulture, $"{arguments[6]}-{page:00}.png"), TestPng.Write(new RgbaImage(1920, 20)));
+        }
+
+        return new ScriptResult(0, string.Empty, string.Empty);
     }
 
     public void Dispose()

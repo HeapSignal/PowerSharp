@@ -100,7 +100,7 @@ internal sealed class TextOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(SetTextOperation))]
 [JsonSerializable(typeof(InsertTextOperation))]
 [JsonSerializable(typeof(DeleteTextOperation))]

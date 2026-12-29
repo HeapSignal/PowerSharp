@@ -321,6 +321,7 @@ internal sealed class RasterIslandWriter
             ImageCount += isNew ? 1 : 0;
         }
 
+        content.UseOpaqueFill();
         Matrix3x2 unitToPlacement = new(placement.Width, 0f, 0f, placement.Height, placement.X, placement.Y);
         if (!content.TryPushTransform(s_imageFlip * unitToPlacement * pageToLocal))
         {

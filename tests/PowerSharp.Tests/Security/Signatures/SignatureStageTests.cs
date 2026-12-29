@@ -45,6 +45,23 @@ public sealed class SignatureStageTests
     }
 
     [TestMethod]
+    [TestCategory("T35.08.05")]
+    public void WhoReadsTheSettingsCanSignAndVerify_AndALoaderCarriesNeither()
+    {
+        using var presentation = Presentation.Create();
+        PowerSharp.Security.SignatureList recorded = presentation.RecordedSecurity.Signatures;
+        Assert.IsNull(recorded.Signer);
+        Assert.IsNull(recorded.PackageSignatures);
+        Assert.IsNull(recorded.VbaSignatures);
+
+        Assert.AreSame(recorded, presentation.Security.Signatures);
+        Assert.IsNotNull(recorded.Signer);
+        Assert.IsNotNull(recorded.PackageSignatures);
+        Assert.IsNotNull(recorded.VbaSignatures);
+        Assert.IsEmpty(recorded.Verify());
+    }
+
+    [TestMethod]
     public void TheSigner_SeesTheFinalBytesAfterTheOtherSaveStages()
     {
         using var presentation = Presentation.Create();

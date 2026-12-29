@@ -40,7 +40,9 @@ public static class ProvenanceVerifier
     {
         options ??= ProvenanceVerifierOptions.Default;
         options.Validate();
-        return Judge(ManifestReader.Extract(asset, JumbfReaderOptions.FromEnhancementLimits(options.Limits).MaxSize), assertion => assertion.Verify(asset.Span), options);
+        ManifestReader.Extraction found = ManifestReader.Extract(asset, JumbfReaderOptions.FromEnhancementLimits(options.Limits).MaxSize);
+        using MemoryStream? archive = found.Location == ManifestLocation.Pptx ? ManifestReader.Open(asset) : null;
+        return Judge(found, assertion => assertion.Verify(asset.Span), archive, options);
     }
 
     /// <summary>Checks the manifest that a file has inside. A package of the PPTX family is read in parts, so it can be larger than the memory.</summary>
@@ -72,10 +74,11 @@ public static class ProvenanceVerifier
                 asset.Position = 0;
                 return assertion.Verify(asset);
             },
+            asset,
             options);
     }
 
-    private static VerificationResult Judge(ManifestReader.Extraction found, Func<DataHashAssertion, DataHashStatus> bind, ProvenanceVerifierOptions options)
+    private static VerificationResult Judge(ManifestReader.Extraction found, Func<DataHashAssertion, DataHashStatus> bind, Stream? archive, ProvenanceVerifierOptions options)
     {
         return found.Location switch
         {
@@ -83,7 +86,7 @@ public static class ProvenanceVerifier
             ManifestLocation.Sidecar => new VerificationResult(ManifestStatus.Invalid, ManifestLocation.Sidecar, "This is a sidecar; its file is needed to check it."),
             _ => found.Store is null
                 ? new VerificationResult(ManifestStatus.Invalid, found.Location, found.Error)
-                : Check(found, bind, options),
+                : Check(found, bind, archive, options),
         };
     }
 
@@ -99,15 +102,15 @@ public static class ProvenanceVerifier
         options.Validate();
         ManifestReader.Extraction found = ManifestReader.Extract(manifestStore, JumbfReaderOptions.FromEnhancementLimits(options.Limits).MaxSize);
         return found is { Location: ManifestLocation.Sidecar, Store: not null }
-            ? Check(found, assertion => assertion.Verify(asset.Span), options)
+            ? Check(found, assertion => assertion.Verify(asset.Span), null, options)
             : new VerificationResult(ManifestStatus.Invalid, ManifestLocation.Sidecar, found.Location == ManifestLocation.Sidecar ? found.Error : "The sidecar is not a manifest store.");
     }
 
-    private static VerificationResult Check(ManifestReader.Extraction found, Func<DataHashAssertion, DataHashStatus> bind, ProvenanceVerifierOptions options)
+    private static VerificationResult Check(ManifestReader.Extraction found, Func<DataHashAssertion, DataHashStatus> bind, Stream? archive, ProvenanceVerifierOptions options)
     {
         try
         {
-            return new Verification(found, bind, options).Run();
+            return new Verification(found, bind, archive, options).Run();
         }
         catch (InvalidManifestException exception)
         {
@@ -123,7 +126,7 @@ public static class ProvenanceVerifier
     /// <summary>Ends a check. It never leaves this class.</summary>
     private sealed class InvalidManifestException(string reason) : Exception(reason);
 
-    private sealed class Verification(ManifestReader.Extraction found, Func<DataHashAssertion, DataHashStatus> bind, ProvenanceVerifierOptions options)
+    private sealed class Verification(ManifestReader.Extraction found, Func<DataHashAssertion, DataHashStatus> bind, Stream? archive, ProvenanceVerifierOptions options)
     {
         private readonly CborDecodeOptions _cbor = CborDecodeOptions.FromEnhancementLimits(options.Limits);
 
@@ -157,7 +160,7 @@ public static class ProvenanceVerifier
             try
             {
                 List<JumbfBox> declared = CheckAssertions(claim, manifest, assertions);
-                bool hasUncoveredBytes = CheckBinding(declared);
+                bool hasUncoveredBytes = CheckBinding(declared, TextOf(claim, "alg"));
                 (SignerTrust trust, string? reason) = CheckTrust(certificates);
                 return new VerificationResult(ManifestStatus.Valid, found.Location)
                 {
@@ -295,10 +298,25 @@ public static class ProvenanceVerifier
             return declared.Count == assertions.Children.Count ? declared : throw new InvalidManifestException("The manifest has an assertion that the claim does not name.");
         }
 
-        private bool CheckBinding(List<JumbfBox> declared)
+        private bool CheckBinding(List<JumbfBox> declared, string? claimAlgorithm)
         {
-            JumbfBox box = declared.SingleOrDefault(static box => box.Label == DataHashBinding.AssertionLabel)
-                ?? throw new InvalidManifestException("The manifest is not bound to the bytes of the file by a data hash, the only binding that is supported.");
+            JumbfBox? collection = archive is null ? null : declared.SingleOrDefault(static box => box.Label == CollectionHash.AssertionLabel);
+            JumbfBox? box = declared.SingleOrDefault(static box => box.Label == DataHashBinding.AssertionLabel);
+            if (collection is not null)
+            {
+                // C2PA allows one binding to the file.
+                return box is not null
+                    ? throw new InvalidManifestException("The manifest is bound to the file in two ways.")
+                    : CollectionHash.TryVerify(Decode(ContentOf(collection, "hash of the collection"), "hash of the collection"), claimAlgorithm, archive!, out bool isComplete, out string? error)
+                        ? !isComplete
+                        : throw new InvalidManifestException(error);
+            }
+
+            if (box is null)
+            {
+                throw new InvalidManifestException("The manifest is not bound to the bytes of the file by a data hash or, in a package, by the hash of a collection, the only bindings that are supported.");
+            }
+
             if (!DataHashAssertion.TryParse(Decode(ContentOf(box, "data hash"), "data hash"), out DataHashAssertion? assertion))
             {
                 throw new InvalidManifestException("The data hash cannot be read.");

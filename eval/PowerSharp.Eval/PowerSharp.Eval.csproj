@@ -1,0 +1,17 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Runs the AI features on recorded answers of models and measures the results (T39.19.02, TR-AIS-004, TR-AIS-008). A class library for eval/PowerSharp.Eval.Tests, never a test
+    runner and never packed. It references the test kit for the recording format; nothing here calls a model.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Eval</RootNamespace>
+    <IsTestApplication>false</IsTestApplication>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Ai\PowerSharp.Ai.csproj" />
+    <ProjectReference Include="..\..\tests\PowerSharp.Ai.TestKit\PowerSharp.Ai.TestKit.csproj" />
+  </ItemGroup>
+
+</Project>

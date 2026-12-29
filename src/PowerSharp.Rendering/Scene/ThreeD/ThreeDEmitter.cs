@@ -74,16 +74,16 @@ internal sealed class ThreeDEmitter
         return new Vector2(frame?.FlipHorizontal == true ? -1 : 1, frame?.FlipVertical == true ? -1 : 1);
     }
 
-    /// <summary>Gets the way from the front of an element to the back of its extrusion in the space of the shape, or <see langword="null"/> when no sides are seen.</summary>
-    internal static Vector2? GetDepth(ElementContext element)
+    /// <summary>Gets the way from the front of an element to its farthest point in the space of the shape, or <see langword="null"/> when nothing behind the front is seen.</summary>
+    internal static Vector2? GetExtent(ElementContext element)
     {
-        return IsLit(element) ? ExtrusionApproximator.GetDepth(element) : null;
+        return IsLit(element) ? ExtrusionApproximator.GetExtent(element) : null;
     }
 
     /// <summary>Tells whether an element has a bevel, along whose edges its line has pointed corners; that of a picture then lies on its edge and not outside.</summary>
     internal static bool HasBevel(ElementContext element)
     {
-        return IsLit(element) && element.Format.Shape3D.Value is { Top: { } top } && top.Width is not { Emu: <= 0 } && top.Height is not { Emu: <= 0 } && !IsMultiPart(element);
+        return IsLit(element) && ExtrusionApproximator.GetBody(element) is { Top: { } top } && top.Width is not { Emu: <= 0 } && top.Height is not { Emu: <= 0 } && !IsMultiPart(element);
     }
 
     /// <summary>Prepares an element with 3D formatting before its fill is drawn; the scopes that it opens are closed by the caller.</summary>
@@ -102,7 +102,7 @@ internal sealed class ThreeDEmitter
         }
 
         Scene3D scene = element.Format.Scene3D.Value!;
-        Shape3D shape = element.Format.Shape3D.Value!;
+        Shape3D shape = ExtrusionApproximator.GetBody(element)!;
         bool isMultiPart = IsMultiPart(element);
         Bevel3D? bevel = isMultiPart ? null : shape.Top;
         if (scene.Backdrop is not null || !AffineCameraProjector.IsPlain(scene.Camera) || (isMultiPart && shape.Top is not null))
@@ -128,13 +128,13 @@ internal sealed class ThreeDEmitter
         bool hasFront = isFilled || isLined;
         var shader = new BevelShader(silhouette, shading, hasFront ? bevel : null, GetFlip(element), isFilled && isLined ? line.Width : 0, element.Page.CancellationToken);
         var emitter = new ThreeDEmitter(element, silhouette, shading, shader, plain);
-        if (shape.ExtrusionHeight is { Emu: > 0 })
+        if (shape.ExtrusionHeight is { Emu: > 0 } || (!isMultiPart && BackBevel.GetHeight(shape.Bottom) > 0))
         {
-            if (hasFront && ExtrusionApproximator.Draw(element, silhouette, shading, plain?.Face))
+            if (hasFront && ExtrusionApproximator.Draw(element, silhouette, shading, plain?.Face, isMultiPart ? null : shape.Bottom))
             {
                 element.Page.ReportOnce(DiagnosticDescriptors.ThreeDApproximated, "extrusion", element.Ref);
             }
-            else
+            else if (shape.ExtrusionHeight is { Emu: > 0 })
             {
                 Report(element);
             }

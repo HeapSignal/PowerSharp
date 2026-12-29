@@ -5,32 +5,41 @@ using PowerSharp.Testing;
 
 namespace PowerSharp.Mcp.Tool.Tests;
 
-/// <summary>The lock files of the native binaries (eng/McpBinaries.targets): a binary has the packages that the .NET tool has and no others, except the compiler.</summary>
+/// <summary>The lock files of the programs of a release (eng/McpBinaries.targets, eng/release/AgentServerArchive.proj): a program has the packages of its project and no others, except the compiler and the tool for its SBOM.</summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-AIS-141")]
 public sealed class BinaryLockTests
 {
     [TestMethod]
-    public void LockFiles_HaveThePackagesOfTheTool()
+    [DataRow("src/PowerSharp.Mcp.Tool", "eng/mcp-binaries", true)]
+    [DataRow("src/PowerSharp.Cli", "eng/cli-binaries", true)]
+    [DataRow("apps/agent-server", "eng/release/agent-server", false)]
+    public void LockFiles_HaveThePackagesOfTheProject(string project, string folder, bool trimmed)
     {
         string root = ClientDocumentationTests.RepositoryRoot();
-        Dictionary<string, string> tool = Packages(Path.Combine(root, "src", "PowerSharp.Mcp.Tool", "packages.lock.json"));
-        string[] files = Directory.GetFiles(Path.Combine(root, "eng", "mcp-binaries"), "*.lock.json");
+        Dictionary<string, string> tool = Packages(Path.Combine(root, project, "packages.lock.json"));
+        string[] files = Directory.GetFiles(Path.Combine(root, folder), "*.lock.json");
         Assert.IsNotEmpty(files);
         foreach (string file in files)
         {
             Dictionary<string, string> binary = Packages(file);
             foreach ((string package, string locked) in binary)
             {
-                if (!package.Contains("ILCompiler", StringComparison.Ordinal))
+                if (!IsCompiler(package) && (package != "Microsoft.Sbom.Targets" || tool.ContainsKey(package)))
                 {
-                    Assert.AreEqual(tool.GetValueOrDefault(package), locked, Path.GetFileName(file) + ": " + package + ". See eng/McpBinaries.targets for how to write the file again.");
+                    Assert.AreEqual(tool.GetValueOrDefault(package), locked, Path.GetFileName(file) + ": " + package + ". The targets of the program say how to write the file again.");
                 }
             }
 
-            Assert.IsEmpty(tool.Keys.Except(binary.Keys, StringComparer.Ordinal), Path.GetFileName(file));
+            IEnumerable<string> expected = tool.Keys.Where(package => !IsCompiler(package) && (trimmed || package != "Microsoft.NET.ILLink.Tasks"));
+            Assert.IsEmpty(expected.Except(binary.Keys, StringComparer.Ordinal), Path.GetFileName(file));
         }
+    }
+
+    private static bool IsCompiler(string package)
+    {
+        return package.Contains("ILCompiler", StringComparison.Ordinal);
     }
 
     // The part of the runtime identifier repeats packages with what they resolve to there, so each package is taken once.

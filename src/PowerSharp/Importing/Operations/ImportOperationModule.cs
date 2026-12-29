@@ -37,7 +37,7 @@ internal sealed class ImportOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(RefreshImportedOperation))]
 [JsonSerializable(typeof(MergeTextBoxesOperation))]
 internal sealed partial class ImportOperationJsonContext : JsonSerializerContext;

@@ -145,9 +145,9 @@
     <EmbeddedResource Include="Text\Calibration\powerpoint-macos.json" LogicalName="Calibration/powerpoint-macos.json" />
   </ItemGroup>
 
-  <!-- T04.09.02: the sampling and the candidates of tools/calibration/SampleSwatches.cs (a file-based app). -->
+  <!-- T04.09.01, T04.09.02: the deck, the sampling and the candidates of the file-based apps in tools/calibration. -->
   <ItemGroup>
-    <Compile Include="..\..\tools\calibration\SwatchSampling.cs" Link="Calibration\SwatchSampling.cs" />
+    <Compile Include="..\..\tools\calibration\SwatchSampling.cs;..\..\tools\calibration\ColorCalibrationDeck.cs" Link="Calibration\%(Filename).cs" />
   </ItemGroup>
 
   <!-- T08.12.03: what PowerPoint did with the theme font decks. -->
@@ -160,14 +160,31 @@
     <EmbeddedResource Include="Primitives\Fixtures\colors-*.xml" LogicalName="Colors/%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <!-- T36.14.04: what the rules of veraPDF and the lint rules mean for WCAG 2.2. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Corpora\open-differences.json" LogicalName="open-differences.json" />
+    <EmbeddedResource Include="..\..\tools\PptRecordTable\ppt-records.csv" LogicalName="ppt-records.csv" />
+    <EmbeddedResource Include="Accessibility\wcag-map.json" LogicalName="Accessibility/wcag-map.json" />
+  </ItemGroup>
+
   <!-- T36.25.01: the profiles of the round trips through other formats. -->
   <ItemGroup>
     <EmbeddedResource Include="Normalizations\pptx-ppt.json;Normalizations\pptx-odp.json" LogicalName="CrossFormat/%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <!-- T22.26.04: the documented differences from the conversions of PowerPoint. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Ppt\ppt-conversion-differences.json" LogicalName="Ppt/%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <!-- T38.11.07: the batches that ApplyDeterminismTests applies; embedded, so that its child process has them too. -->
   <ItemGroup>
     <EmbeddedResource Include="Agent\Recordings\*.json" LogicalName="Recordings/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- T09.18.04, T35.15.02: the media of the feature decks for the open check in PowerPoint, made with ffmpeg from its generators testsrc and sine. -->
+  <ItemGroup>
+    <EmbeddedResource Include="PowerPoint\Media\*" LogicalName="PowerPoint/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

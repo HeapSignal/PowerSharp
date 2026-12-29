@@ -26,6 +26,7 @@ public sealed class GuideCodeTests
     [DataRow("deck-as-code.md", "PowerSharp.Samples.DeckAsCode")]
     [DataRow("typed-templates.md", "PowerSharp.Samples.TypedTemplate")]
     [DataRow("operation-log.md", "PowerSharp.Samples.OperationLog")]
+    [DataRow("localization.md", "PowerSharp.Samples.Localization")]
     [DataRow("rehearsal.md", "PowerSharp.Samples.Rehearsal")]
     [DataRow("render-cache.md", "PowerSharp.Samples.DistributedRenderCache")]
     [DataRow("import-pdf.md", "Import/PdfToDeck")]

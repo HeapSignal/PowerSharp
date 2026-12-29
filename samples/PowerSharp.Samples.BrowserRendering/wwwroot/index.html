@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PowerSharp slides on a canvas</title>
+  <link rel="stylesheet" href="./main.css" />
+  <!-- The build fills the import map with the names of the files of the runtime. -->
+  <script type="importmap"></script>
+</head>
+<body>
+  <main>
+    <h1>PowerSharp slides on a canvas</h1>
+    <p>Choose a presentation. Its slides are drawn on this page, and it is not sent anywhere.</p>
+    <p class="controls">
+      <label for="file">Presentation (PPTX)</label>
+      <input id="file" type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" disabled />
+      <button id="previous" type="button" disabled>Previous slide</button>
+      <button id="next" type="button" disabled>Next slide</button>
+    </p>
+    <p id="status" role="status">Loading…</p>
+    <canvas id="slide" role="img" aria-label="No slide" hidden></canvas>
+    <details id="found" hidden>
+      <summary>Drawn in another way than the presentation says</summary>
+      <ul id="diagnostics"></ul>
+    </details>
+    <footer>Text is drawn with Noto Sans (<a id="license" href="#" download="OFL.txt">SIL Open Font License</a>).</footer>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

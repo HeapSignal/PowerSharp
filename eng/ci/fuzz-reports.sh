@@ -8,7 +8,8 @@
 #   list  asks the trackers for the open reports. It has the tokens and reads no finding.
 #   plan  runs `PowerSharp.Fuzz report-findings` (built before, Release), which reads the store. It needs no token. It writes one file for each
 #         new report: a finding that can be a vulnerability becomes a draft security advisory, the others public issues.
-#   open  hands these files to `gh`. No input and no message of a failure is in them.
+#   open  hands these files to `gh`. No input and no message of a failure is in them. Without ADVISORY_TOKEN it names the target and the
+#         signature of each finding that nobody was told about, which the log of the campaign has too, and fails.
 #
 # FUZZ_DIR is the folder of the campaign, outside of the workspace; the finding store is $FUZZ_DIR/store. GH_TOKEN may write issues, and
 # ADVISORY_TOKEN (the secret FUZZ_SECURITY_TOKEN) may write draft security advisories.
@@ -58,7 +59,9 @@ case "${1:-}" in
           ;;
         security)
           if [ -z "${ADVISORY_TOKEN:-}" ]; then
-            echo "::error::The secret FUZZ_SECURITY_TOKEN is not set: a security-relevant finding was not reported."
+            # The name of the file is the target and the hash of the signature.
+            finding="$(basename "$file" .json)"
+            echo "::error::The secret FUZZ_SECURITY_TOKEN is not set, so there is no advisory for the finding $finding, which can be a vulnerability. Its kind is in the log of the campaign; the target finds it again with the seed of this run ($GITHUB_RUN_NUMBER)."
             failed=1
           else
             GH_TOKEN="$ADVISORY_TOKEN" gh api --method POST "repos/$GITHUB_REPOSITORY/security-advisories" --input "$FUZZ_DIR/issues/$file" --silent < /dev/null || failed=1

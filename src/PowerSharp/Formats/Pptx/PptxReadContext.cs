@@ -52,7 +52,6 @@ internal sealed class PptxReadContext
 
     private static readonly SafeXmlReaderOptions s_xmlOptions = SafeXmlReaderOptions.Default;
     private static readonly SafeXmlReaderOptions s_dtdIgnoringOptions = SafeXmlReaderOptions.Default with { Dtd = XmlDtdPolicy.Ignore };
-    private static readonly MceOptions s_defaultMceOptions = Preservation.PptxUnderstoodNamespaces.MceOptions;
 
     private readonly SafeXmlReaderResources _xmlResources;
     private PptxReadContext? _nested;
@@ -73,7 +72,7 @@ internal sealed class PptxReadContext
         ArgumentNullException.ThrowIfNull(scope);
         Scope = scope;
         Names = names ?? new PptxNameTable();
-        Mce = mceOptions ?? s_defaultMceOptions;
+        Mce = mceOptions ?? Preservation.PptxUnderstoodNamespaces.MceOptions;
         _xmlResources = new SafeXmlReaderResources(Names.Table);
         Conformance = conformance;
         ValueSyntax = PackagingDetector.GetValueSyntax(conformance);
@@ -106,6 +105,12 @@ internal sealed class PptxReadContext
     public Action? UnlistedLinkKept { get; init; }
 
     /// <summary>
+    /// Gets what is called for a part whose content the reader repaired in the model, so that the next save writes the part instead of copying the faulty bytes of the file,
+    /// or <see langword="null"/> when nothing is saved from this read.
+    /// </summary>
+    public Action<PartName>? PartRepaired { get; init; }
+
+    /// <summary>
     /// Gets the context that reads kept XML of the part with other markup-compatibility options: the same operation, names and conformance. The last one is kept, so that
     /// a part with many pieces of kept XML (an equation is one) makes it once.
     /// </summary>
@@ -117,7 +122,7 @@ internal sealed class PptxReadContext
         ArgumentNullException.ThrowIfNull(mceOptions);
         if (_nested is null || !ReferenceEquals(_nested.Mce, mceOptions))
         {
-            _nested = new PptxReadContext(Scope, Names, mceOptions, Conformance) { UnlistedLinkKept = UnlistedLinkKept };
+            _nested = new PptxReadContext(Scope, Names, mceOptions, Conformance) { UnlistedLinkKept = UnlistedLinkKept, PartRepaired = PartRepaired };
         }
 
         return _nested;

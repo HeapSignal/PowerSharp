@@ -4,6 +4,7 @@ using System.IO.Compression;
 using System.Text.Json;
 using System.Xml.Linq;
 using PowerSharp.Eng.Tests.Support;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Eng.Tests.Packaging;
 
@@ -46,6 +47,8 @@ public sealed class ToolPackageTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     [DataRow("PowerSharp.Cli", "powersharp")]
     [DataRow("PowerSharp.Mcp.Tool", "powersharp-mcp")]
     public void TheRealToolProjects_ImportTheSharedPropsAndNameTheirCommand(string project, string command)

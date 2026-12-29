@@ -579,6 +579,16 @@ public sealed class FontProviderTests
 
     [TestMethod]
     [Requirement("FR-LYT-047")]
+    public void FindFallback_TakesTheWeightNearestToTheStyle()
+    {
+        using FontProvider provider = ProviderOf(Font("Alpha", "W0", weight: 100), Font("Alpha", "W3", weight: 300), Font("Alpha", "W4", weight: 400), Font("Alpha", "W9", weight: 900));
+
+        Assert.AreEqual("W4", provider.FindFallback(new FallbackRequest("A"))!.SubfamilyName);
+        Assert.AreEqual("W9", provider.FindFallback(new FallbackRequest("A", Bold: true))!.SubfamilyName);
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-047")]
     public void FindFallback_JoinersVariationSelectorsAndTagsNeedNoGlyph()
     {
         using FontProvider provider = ProviderOf(Font("Alpha", cmap: Cmap(65, 67)));

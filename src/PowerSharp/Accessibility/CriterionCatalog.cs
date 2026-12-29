@@ -162,6 +162,7 @@ internal static class CriterionCatalog
 internal sealed class AccessibilitySubjectConverter() : JsonStringEnumConverter<AccessibilitySubject>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
 [JsonSourceGenerationOptions(
+    GenerationMode = JsonSourceGenerationMode.Metadata,
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     RespectNullableAnnotations = true)]

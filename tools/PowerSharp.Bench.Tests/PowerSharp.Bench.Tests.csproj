@@ -18,4 +18,9 @@
     <None Include="..\..\schemas\perf\benchmark-result.schema.json" Link="benchmark-result.schema.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- tools/WasmHeadlessRunner is a file-based app: what it makes of the lines of the page is compiled into this project (T25.11.03, T25.11.04). -->
+  <ItemGroup>
+    <Compile Include="..\WasmHeadlessRunner\PageResults.cs" Link="WasmHeadlessRunner\PageResults.cs" />
+  </ItemGroup>
+
 </Project>

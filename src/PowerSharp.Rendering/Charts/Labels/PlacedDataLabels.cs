@@ -16,26 +16,68 @@ namespace PowerSharp.Rendering.Charts;
 /// <param name="Text">The text and its box.</param>
 internal sealed record PlacedDataLabel(DataLabelInput Label, PlottedSeries Series, ChartPlacedText Text)
 {
+    // Most labels are a text at its place and nothing else.
+    private Extras? _extras;
+
     /// <summary>Gets the box of the legend key, or <see langword="null"/>.</summary>
-    internal ChartRect? Key { get; init; }
+    internal ChartRect? Key
+    {
+        get => _extras?.Key;
+        init => _extras = value == Key ? _extras : (_extras ?? new Extras()) with { Key = value };
+    }
 
     /// <summary>Gets the line from the point, or <see langword="null"/>.</summary>
-    internal Path? Leader { get; init; }
+    internal Path? Leader
+    {
+        get => _extras?.Leader;
+        init => _extras = value == Leader ? _extras : (_extras ?? new Extras()) with { Leader = value };
+    }
 
     /// <summary>Gets the formatting of the line, or <see langword="null"/> for that of the series.</summary>
-    internal ChartElementStyle? LeaderStyle { get; init; }
+    internal ChartElementStyle? LeaderStyle
+    {
+        get => _extras?.LeaderStyle;
+        init => _extras = value == LeaderStyle ? _extras : (_extras ?? new Extras()) with { LeaderStyle = value };
+    }
 
-    /// <summary>Gets what the label belongs to.</summary>
-    internal DataLabelAnchor? Anchor { get; init; }
+    /// <summary>Gets what the label belongs to; <see langword="null"/> when nothing moves the labels later (<see cref="ChartFamilyContext.KeepsAnchors"/>).</summary>
+    internal DataLabelAnchor? Anchor
+    {
+        get => _extras?.Anchor;
+        init => _extras = value == Anchor ? _extras : (_extras ?? new Extras()) with { Anchor = value };
+    }
 
-    /// <summary>Gets the box with the space of the key.</summary>
-    internal ChartRect Box { get; init; }
+    /// <summary>Gets the box with the space of the key: that of the text when it was not set to another.</summary>
+    internal ChartRect Box
+    {
+        get => _extras?.Box ?? Text.Bounds;
+        init => _extras = value == Box ? _extras : (_extras ?? new Extras()) with { Box = value };
+    }
 
     /// <summary>Gets the form of a callout, or <see langword="null"/> for a plain box.</summary>
-    internal PresetGeometry? Callout { get; init; }
+    internal PresetGeometry? Callout
+    {
+        get => _extras?.Callout;
+        init => _extras = value == Callout ? _extras : (_extras ?? new Extras()) with { Callout = value };
+    }
 
     /// <summary>Gets the box with the key.</summary>
     internal ChartRect Bounds => Key is { } key ? ChartRect.FromEdges(Math.Min(key.X, Text.Bounds.X), Text.Bounds.Y, Text.Bounds.Right, Text.Bounds.Bottom) : Text.Bounds;
+
+    private sealed record Extras
+    {
+        internal ChartRect? Key { get; init; }
+
+        internal Path? Leader { get; init; }
+
+        internal ChartElementStyle? LeaderStyle { get; init; }
+
+        internal DataLabelAnchor? Anchor { get; init; }
+
+        internal ChartRect? Box { get; init; }
+
+        internal PresetGeometry? Callout { get; init; }
+    }
 }
 
 /// <summary>The labels of a group in the order in which they are drawn.</summary>
@@ -56,7 +98,8 @@ internal sealed record PlacedDataLabels(ImmutableArray<PlacedDataLabel> Labels, 
         ArgumentNullException.ThrowIfNull(points);
         ImmutableArray<PlacedDataLabel>.Builder labels = ImmutableArray.CreateBuilder<PlacedDataLabel>(Count(context.Group.Series));
         var notes = new List<string>();
-        var placer = new DataLabelPlacer(context.Text, context.Layout.Area, context.Parameters.Layout, notes, context.Trace);
+        var placer = new DataLabelPlacer(context.Text, context.Layout.Area, context.Parameters.Layout, notes, context.Trace, context.KeepsAnchors);
+        List<(DataLabelInput, DataLabelAnchor)> shown = [];
         for (int i = 0; i < context.Group.Series.Length; i++)
         {
             PlottedSeries series = context.Group.Series[i];
@@ -65,7 +108,13 @@ internal sealed record PlacedDataLabels(ImmutableArray<PlacedDataLabel> Labels, 
                 continue;
             }
 
-            var shown = new List<(DataLabelInput, DataLabelAnchor)>(input.Labels.Length);
+            if (labels.Count == 0 && input.Labels is [var first, ..])
+            {
+                context.Text.Reserve(first.Text, labels.Capacity);
+            }
+
+            shown.Clear();
+            _ = shown.EnsureCapacity(input.Labels.Length);
             foreach (DataLabelInput label in input.Labels)
             {
                 if (points.GetAnchor(i, label.Point) is not { } anchor)

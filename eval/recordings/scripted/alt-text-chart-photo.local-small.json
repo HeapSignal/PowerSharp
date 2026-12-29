@@ -1,0 +1,17 @@
+{
+  "format": "powersharp.chat-recording",
+  "version": 1,
+  "name": "alt-text-chart-photo",
+  "description": "SCRIPTED, not an answer of a model. A short text.",
+  "model": {
+    "provider": "scripted",
+    "id": "scripted-local-small"
+  },
+  "turns": [
+    {
+      "response": {
+        "text": "{\"altText\": \"Chart of sales\", \"decorative\": false, \"confidence\": 0.6}"
+      }
+    }
+  ]
+}

@@ -5,6 +5,7 @@ using PowerSharp.Binding;
 using PowerSharp.Charts;
 using PowerSharp.Enhancements;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Shapes;
 using PowerSharp.Tables;
 using PowerSharp.Tests.Pictures;
@@ -60,7 +61,12 @@ internal static class BindingTemplateBuilder
         Text("limit-paragraphs", """{ "a": [ 1, 2, 3 ] }""", new BindOptions { Limits = new EnhancementLimits { MaxGeneratedParagraphs = 2 } }, "PSA4002", "{{#each a}}", "x", "{{/each}}"),
         Text("limit-nesting", """{ "a": [ 1 ] }""", new BindOptions { Limits = new EnhancementLimits { MaxBindingNestingDepth = 1 } }, "PSA4002", "{{#each a}}{{#if @first}}x{{/if}}{{/each}}"),
         new("limit-slides", () => Marked("bind:each=a"), """{ "a": [ 1, 2, 3 ] }""", new BindOptions { Limits = new EnhancementLimits { MaxGeneratedSlides = 2 } }, "PSA4002"),
+        Text("limit-characters", "{ \"a\": \"" + new string('x', 1 << 20) + "\", \"b\": [" + string.Join(',', Enumerable.Repeat("1", 65)) + "] }", null, "PSA4002", "{{#each b}}{{../a}}{{/each}}"),
+        new("limit-chart-series", () => Charted("bind:a"), ChartData, new BindOptions { Limits = new EnhancementLimits { Resources = new ResourceLimits { MaxChartSeries = 1 } } }, "PSA4002"),
+        new("limit-chart-points", () => Charted("bind:a"), ChartData, new BindOptions { Limits = new EnhancementLimits { Resources = new ResourceLimits { MaxChartDataPoints = 3 } } }, "PSA4002"),
     ];
+
+    private const string ChartData = """{ "a": { "categories": [ "x", "y" ], "series": [ { "values": [ 1, 2 ] }, { "values": [ 3, 4 ] } ] } }""";
 
     /// <summary>A template with every construct: tags in a text and in a table, and markers of texts, pictures, charts, shapes and slides.</summary>
     public static Presentation Report()

@@ -62,6 +62,25 @@ public sealed class SmartArtFallbackTests
     }
 
     [TestMethod]
+    [Requirement("RR-SMA-003")]
+    public void DrawingPartWithoutShapes_IsLaidOut()
+    {
+        using var deck = new SmartArtTestDeck();
+        string expected = TestSceneEnvironment.Text(deck.Build());
+        const string Empty = "<dsp:drawing xmlns:dsp=\"http://schemas.microsoft.com/office/drawing/2008/diagram\"><dsp:spTree><dsp:nvGrpSpPr><dsp:cNvPr id=\"0\" name=\"\"/><dsp:cNvGrpSpPr/></dsp:nvGrpSpPr><dsp:grpSpPr/></dsp:spTree></dsp:drawing>";
+        using var loaded = Presentation.Load(new MemoryStream(Replace(deck.Save().Package, "ppt/diagrams/drawing1.xml", Empty)));
+        var frame = (DiagramShape)loaded.Slides[0].Shapes.Shapes[0];
+        Assert.IsEmpty(frame.Diagram.Drawing!.Shapes);
+        int calls = deck.Service.Calls;
+
+        string text = TestSceneEnvironment.Text(deck.Build(presentation: loaded));
+
+        Assert.AreEqual((expected, calls + 1), (text, deck.Service.Calls));
+        Assert.AreEqual(SmartArtDrawingState.Fresh, frame.Diagram.DrawingState);
+        Assert.IsNotEmpty(frame.ConvertToShapes(deck.Service).Shapes);
+    }
+
+    [TestMethod]
     [Requirement("RR-SMA-016")]
     public void UnreadableDataModel_DrawsTheDrawing()
     {

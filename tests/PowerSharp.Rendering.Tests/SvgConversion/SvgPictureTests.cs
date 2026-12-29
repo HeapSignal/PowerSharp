@@ -10,6 +10,7 @@ using PowerSharp.Imaging;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Fonts;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Rendering.Images;
@@ -18,6 +19,8 @@ using PowerSharp.Rendering.SvgConversion;
 using PowerSharp.Rendering.Tests.Images.Compression;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Fonts;
+using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Rendering.Tests.SvgConversion;
 
@@ -90,6 +93,20 @@ public sealed class SvgPictureTests
     [DynamicData(nameof(Names))]
     public void ToShapes_LooksLikeThePicture(string name)
     {
+        Compare(name, new FontOptions());
+    }
+
+    /// <summary>A computer without bold and italic faces, as a small Linux: the text of the picture and that of the slide imitate them in the same way.</summary>
+    [TestMethod]
+    [DynamicData(nameof(Names))]
+    public void ToShapes_WithoutBoldAndItalicFaces_LooksLikeThePicture(string name)
+    {
+        byte[] regular = File.ReadAllBytes(TestFontFiles.Get("Noto Sans").Path);
+        Compare(name, new FontOptions { Sources = new FontSourceSet { IncludeSystemFonts = false, MemoryFonts = [regular] }, DefaultRegularFont = "Noto Sans" });
+    }
+
+    private void Compare(string name, FontOptions fonts)
+    {
         (_, int texts, int shapes, int pictures, double least, string source) = s_pictures.Single(each => each.Name == name);
         var image = SvgPicture.FromText(source);
         using var deck = new CompressionDeck();
@@ -102,14 +119,15 @@ public sealed class SvgPictureTests
         double height = double.Parse(size[1], CultureInfo.InvariantCulture);
         double emu = Math.Floor(Math.Min(slideWidth / width, slideHeight / height));
         var bounds = new Rect2D(new Length(0), new Length(0), new Length((long)(width * emu)), new Length((long)(height * emu)));
-        ShapeGroup group = PowerSharp.Rendering.SvgConversion.SvgConversion.ToShapes(image, deck.Slide.Shapes.Shapes, bounds);
+        using var provider = FontProvider.Create(fonts);
+        ShapeGroup group = PowerSharp.Rendering.SvgConversion.SvgConversion.ToShapes(image, deck.Slide.Shapes.Shapes, bounds, new SvgToShapesOptions { Fonts = provider });
 
         int pixelWidth = (int)(slideWidth / CompressionDeck.Px);
         int pixelHeight = (int)(slideHeight / CompressionDeck.Px);
         int across = (int)(bounds.Width.Emu / CompressionDeck.Px);
         int down = (int)(bounds.Height.Emu / CompressionDeck.Px);
-        using RasterImage expected = SvgFallbackRenderer.Draw(image.Data, across, down, null, default);
-        using RenderedImage actual = deck.Slide.RenderToImage(new RasterOptions { Width = pixelWidth, Height = pixelHeight, Backend = RasterBackendKind.Managed });
+        using RasterImage expected = SvgFallbackRenderer.Draw(image.Data, across, down, provider, default);
+        using RenderedImage actual = deck.Slide.RenderToImage(new RasterOptions { Width = pixelWidth, Height = pixelHeight, Backend = RasterBackendKind.Managed }, new RenderOptions { Fonts = fonts });
         if (Environment.GetEnvironmentVariable("POWERSHARP_SVG_OUT") is { Length: > 0 } folder)
         {
             deck.Presentation.Save(Path.Combine(folder, name + ".pptx"));

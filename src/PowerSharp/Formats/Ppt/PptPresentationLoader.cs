@@ -118,7 +118,7 @@ internal sealed class PptPresentationLoader
             presentation = new Presentation(new DeterministicIds(options.IdSeed ?? SeedOf(reader.Document)));
             presentation.AdoptBlobStore(blobs);
             presentation.SourceFormat = format;
-            decryptor.RecordIn(presentation.Security, encryptsDocumentProperties: properties is not null);
+            decryptor.RecordIn(presentation.RecordedSecurity, encryptsDocumentProperties: properties is not null);
             new PptPresentationLoader(options, format, scope, presentation).Run(reader, properties, file);
             return presentation;
         }
@@ -208,7 +208,7 @@ internal sealed class PptPresentationLoader
         {
             // The list of the signatures says what the file had, also when the load left out content; only a complete one can be written again.
             BlobId signed = Keep(file);
-            _presentation.Security.Signatures.FileSignatures = BinarySignatures.CreateVerifier(_presentation.Blobs, signed, _options);
+            _presentation.RecordedSecurity.Signatures.FileSignatures = BinarySignatures.CreateVerifier(_presentation.Blobs, signed, _options);
             source = isComplete ? source with { SignedFile = signed } : source;
         }
 

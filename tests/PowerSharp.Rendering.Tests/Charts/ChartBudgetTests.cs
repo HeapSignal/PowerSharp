@@ -35,7 +35,8 @@ public sealed class ChartBudgetTests
         Assert.IsLessThan(40.0, best.Milliseconds);
     }
 
-    // Some 75 labels laid out in full take 690 KB with their page, and light ones about half of it. This guards the light layout; the budget of NFR-CHR-005 (256 KB) is not met yet, and the nightly benchmark reports it.
+    // Some 75 labels laid out in full take 690 KB with their page, and light ones 290,288 bytes (2026-12-28). This guards the light layout; the budget of NFR-CHR-005 (262,144 bytes) is not met yet, and the nightly
+    // benchmark reports it.
     [TestMethod]
     [Timeout(60_000)]
     public void TypicalChart_LaysOutItsLabelsLightly()
@@ -43,7 +44,15 @@ public sealed class ChartBudgetTests
         BudgetResult typical = ChartLayoutBenchmarks.Typical(runs: 20);
 
         TestContext.WriteLine(typical.ToString());
-        Assert.IsLessThan(500 * 1024L, typical.Bytes);
+        Assert.IsLessThan(300 * 1024L, typical.Bytes);
+    }
+
+    // The workbook stands at the start of the file, where looking for the format could read it (T16.29.06).
+    [TestMethod]
+    [Requirement("NFR-CHM-002")]
+    public void Load_ReadsNothingOfTheWorkbook()
+    {
+        Assert.AreEqual(0, ChartLoadBenchmarks.CountWorkbookBytes(ChartLoadBenchmarks.CreatePackage(10, 1000)));
     }
 
     [TestMethod]

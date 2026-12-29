@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Primitives;
 using PowerSharp.Shapes.Geometry;
 
@@ -28,6 +29,14 @@ internal static class GluePointMap
         Site("hc", "b", 5_400_000),
         Site("r", "vc", 0),
     ];
+
+    /// <summary>Gets whether a geometry begins with <see cref="DefaultSites"/>, as one that was read from an ODF element does.</summary>
+    /// <param name="geometry">The geometry.</param>
+    /// <returns><see langword="true"/> when its first sites are the default ones.</returns>
+    public static bool HasDefaultSites(ShapeGeometry geometry)
+    {
+        return geometry is CustomGeometry custom && custom.ConnectionSites.Take(DefaultCount).SequenceEqual(DefaultSites);
+    }
 
     /// <summary>Gets the site of a rectangle for a default glue point.</summary>
     /// <param name="gluePoint">The glue point, 0 to 3.</param>

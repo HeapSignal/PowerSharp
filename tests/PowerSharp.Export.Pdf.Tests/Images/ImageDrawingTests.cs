@@ -57,6 +57,31 @@ public sealed class ImagePaintWriterTests
         Assert.Contains("/Im1 Do\n", content);
     }
 
+    // The faces of a 3D bar are pictures with a translucent shade over each: the next picture was as translucent as the shade before it.
+    [TestMethod]
+    [Requirement("FR-PDF-096")]
+    public void PictureAfterATranslucentFill_IsOpaque()
+    {
+        using var pictures = new PictureDeck();
+        var builder = new DisplayListBuilder(new SizeF(200, 200));
+        PathId square = builder.AddPath(new PathBuilder().MoveTo(new Vector2(20, 20)).LineTo(new Vector2(120, 20)).LineTo(new Vector2(120, 90)).Close().ToPath());
+        PaintId shade = builder.AddPaint(new SolidPaint(new ColorF(0f, 0f, 0f, 0.25f)));
+        builder.FillPath(square, shade);
+        ImageId image = builder.AddImage(pictures.Png(10, 10, static (x, y) => ((byte)(25 * x), (byte)(25 * y), 0, 255)));
+        builder.FillPath(square, builder.AddPaint(new ImagePaint(image, ImageTileMode.None)));
+
+        byte[] file = ExportedPdf.Export([builder.Build()], pictures.Settings(null));
+
+        string text = TestDeck.ExportedPdfText(file);
+        string content = ExportedPdf.ContentStreams(file).Single(static stream => stream.Contains("/GS1 gs", StringComparison.Ordinal));
+        int fill = content.IndexOf("\nf\n", StringComparison.Ordinal);
+        int second = content.IndexOf("/GS2 gs", StringComparison.Ordinal);
+        Assert.IsGreaterThan(fill, second, content);
+        Assert.IsGreaterThan(second, content.IndexOf(" Do\n", StringComparison.Ordinal), content);
+        Assert.Contains("/ca 0.25", text);
+        Assert.Contains("/ca 1", text);
+    }
+
     private static byte[] Fill(PictureDeck pictures, ImageTileMode mode)
     {
         var builder = new DisplayListBuilder(new SizeF(200, 200));

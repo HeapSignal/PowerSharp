@@ -171,7 +171,7 @@ internal static class DeckViewThemes
             {
                 return Object(
                     ("widthPt", line.Width is { } width ? DeckViewValue.FromNumber(Math.Round(width.ToPoints(), 2, MidpointRounding.ToEven)) : null),
-                    ("dash", line.Dash is { } dash ? DeckViewValue.FromToken(dash is PresetDash preset ? Operations.LineRequest.Dashes.FirstOrDefault(pair => pair.Value == preset.Value).Key ?? "custom" : "custom") : null));
+                    ("dash", line.Dash is { } dash ? DeckViewValue.FromToken(dash is PresetDash preset ? Operations.LineRequest.Dashes.FindName(preset.Value) ?? "custom" : "custom") : null));
             }
 
             static DeckViewValue Effects(ThemeEffectStyle style)

@@ -2,12 +2,14 @@
 //!
 //! A tile is drawn once onto a surface of whole pixels. Under a transform without rotation the surface repeats pixel by
 //! pixel, so nothing is sampled and no seam shows; under every other transform it is sampled bilinearly, wrapping at its ends.
+//!
+//! A [`Part`] says which pixels of a tile a surface shows, so that a large tile need not be drawn whole.
 
 use ps_geom::bounds::Rect;
 use ps_geom::matrix::Matrix;
 use ps_image::bilinear;
 use ps_raster::simd::Kernels;
-use ps_raster::{Cancel, Cancelled, ImageRef, Shader, SurfaceMut};
+use ps_raster::{Cancel, Cancelled, ImageRef, PixelBox, Shader, SurfaceMut};
 
 use crate::space::PaintSpace;
 
@@ -33,6 +35,61 @@ pub struct Layout {
     phase: Option<[i32; 2]>,
     rect: Rect,
     space: PaintSpace,
+}
+
+/// The columns or the rows of a tile that are read: from the first of each pair to the one before the second. The second pair, which begins
+/// at 0, is empty unless the pixels go over the end of the tile.
+type Ranges = [[u32; 2]; 2];
+
+/// The pixels of a tile that something reads: each of the columns in each of the rows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Part {
+    columns: Ranges,
+    rows: Ranges,
+}
+
+/// `count` places of a tile that has `side` of them, from the place `first` on.
+fn wrapped(first: i64, count: i64, side: u32) -> Ranges {
+    let period = i64::from(side.max(1));
+    if count >= period {
+        return [[0, side], [0, 0]];
+    }
+    let first = first.rem_euclid(period);
+    let end = first + count.max(0);
+    let place = |value: i64| u32::try_from(value).unwrap_or(side);
+    [
+        [place(first), place(end.min(period))],
+        [0, place((end - period).max(0))],
+    ]
+}
+
+impl Part {
+    /// The pixels, which are in boxes that do not overlap.
+    pub fn boxes(&self) -> impl Iterator<Item = PixelBox> {
+        let columns = self.columns;
+        let place = |value: u32| i32::try_from(value).unwrap_or(i32::MAX);
+        self.rows
+            .into_iter()
+            .flat_map(move |[top, bottom]| {
+                columns.map(|[left, right]| PixelBox {
+                    left: place(left),
+                    top: place(top),
+                    right: place(right),
+                    bottom: place(bottom),
+                })
+            })
+            .filter(|pixels| !pixels.is_empty())
+    }
+
+    /// The number of pixels.
+    #[must_use]
+    pub fn pixels(&self) -> u64 {
+        let count = |ranges: Ranges| -> u64 {
+            let lengths = ranges.map(|[start, end]| u64::from(end.saturating_sub(start)));
+            lengths.into_iter().sum()
+        };
+        count(self.columns) * count(self.rows)
+    }
 }
 
 /// Whole pixels, halves up, at least 1; the cast saturates.
@@ -102,6 +159,61 @@ impl Layout {
     #[must_use]
     pub const fn pixels(&self) -> u64 {
         self.width as u64 * self.height as u64
+    }
+
+    /// All pixels of the tile.
+    #[must_use]
+    pub const fn whole(&self) -> Part {
+        Part {
+            columns: [[0, self.width], [0, 0]],
+            rows: [[0, self.height], [0, 0]],
+        }
+    }
+
+    /// The pixels of the tile that [`PatternShader`] reads for a box of the surface that is drawn on, and maybe a few more.
+    #[must_use]
+    pub fn read_for(&self, pixels: &PixelBox) -> Part {
+        if pixels.is_empty() {
+            return self.whole();
+        }
+        if let Some([phase_x, phase_y]) = self.phase {
+            let range = |start: i32, end: i32, phase: i32, side: u32| {
+                let (start, end) = (i64::from(start), i64::from(end));
+                wrapped(start - i64::from(phase), end - start, side)
+            };
+            return Part {
+                columns: range(pixels.left, pixels.right, phase_x, self.width),
+                rows: range(pixels.top, pixels.bottom, phase_y, self.height),
+            };
+        }
+        // The numbers of the shader at 64 bits. They are linear, so the corners have the ends.
+        let [m11, m12, m21, m22, dx, dy] = self.space.matrix().0.map(f64::from);
+        let (left, right) = (f64::from(pixels.left), f64::from(pixels.right));
+        let (top, bottom) = (f64::from(pixels.top), f64::from(pixels.bottom));
+        let range = |[a, b, c]: [f64; 3], origin: f32, length: f32, side: u32| {
+            let scale = f64::from(side) / f64::from(length);
+            let ends = [(left, top), (right, top), (left, bottom), (right, bottom)]
+                .map(|(x, y)| ((x * a) + (y * b) + c - f64::from(origin)) * scale);
+            let least = ends.into_iter().fold(f64::INFINITY, f64::min);
+            let most = ends.into_iter().fold(f64::NEG_INFINITY, f64::max);
+            // The shader computes with 24 bits of the largest term, and reads one texel beside each place.
+            let terms = (left.abs().max(right.abs()) * a.abs())
+                + (top.abs().max(bottom.abs()) * b.abs())
+                + c.abs()
+                + f64::from(origin).abs();
+            let margin = 2.0 + (terms * scale.abs() / f64::from(1 << 20));
+            let (first, last) = ((least - margin).floor(), (most + margin).ceil());
+            // What is not finite is not less.
+            if last - first < f64::from(side) {
+                wrapped(first as i64, (last - first) as i64, side)
+            } else {
+                [[0, side], [0, 0]]
+            }
+        };
+        Part {
+            columns: range([m11, m21, dx], self.rect.x, self.rect.width, self.width),
+            rows: range([m12, m22, dy], self.rect.y, self.rect.height, self.height),
+        }
     }
 
     /// The transform from the space of the pattern to the surface. Its scale differs from that of the pattern by at most half
@@ -233,8 +345,8 @@ fn image_taps(pixel: u32, pixels: u32, texels: u32) -> ([u32; 2], i32) {
     )
 }
 
-/// Draws an image over the whole surface of a tile: its pixels when the size is the same, and else the four nearest texels,
-/// wrapping at the ends, so that the tile repeats without a seam.
+/// Draws the pixels of a box of a tile that shows all of an image: those of the image when the size is the same, and else the four nearest
+/// texels, wrapping at the ends, so that the tile repeats without a seam.
 ///
 /// # Errors
 ///
@@ -242,17 +354,25 @@ fn image_taps(pixel: u32, pixels: u32, texels: u32) -> ([u32; 2], i32) {
 pub fn draw_image(
     image: &ImageRef<'_>,
     layout: &Layout,
+    part: &PixelBox,
     target: &mut SurfaceMut<'_>,
     cancel: Cancel<'_>,
 ) -> Result<(), Cancelled> {
     let (width, height) = (layout.width, layout.height);
     let is_copy = image.width() == width && image.height() == height;
-    for (row, pixels) in (0_u32..height).zip(target.rows_mut()) {
+    let place = |value: i32| u32::try_from(value).unwrap_or(0);
+    let (left, right) = (place(part.left), place(part.right));
+    for row in place(part.top)..place(part.bottom).min(height) {
         cancel.check_row(row)?;
+        let Some(pixels) = target.row_mut(row) else {
+            break;
+        };
         let row = if layout.flip_y { height - 1 - row } else { row };
         let ([top, low], weight_y) = image_taps(row, height, image.height());
         let (pixels, _) = pixels.as_chunks_mut::<4>();
-        for (column, pixel) in (0_u32..width).zip(pixels) {
+        let first = usize::try_from(left).unwrap_or(usize::MAX);
+        let pixels = pixels.iter_mut().skip(first);
+        for (column, pixel) in (left..right.min(width)).zip(pixels) {
             let column = if layout.flip_x {
                 width - 1 - column
             } else {

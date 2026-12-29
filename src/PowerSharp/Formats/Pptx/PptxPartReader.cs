@@ -50,6 +50,8 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
     private long _nodes;
     private DiagnosticLocation? _origin;
     private int _originDepth;
+    private PptxValueReader? _values;
+    private PptxReadContext? _valuesContext;
 
     // The last name that was looked up by each accessor, so that a name read twice (element and end tag, or an accessor called repeatedly) costs a reference comparison.
     private string? _localIn;
@@ -103,6 +105,23 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
     /// Gets or sets what is called once, when the element that the reader moves to is open in <see cref="Path"/>: a preservation sink gets the attributes of an element before that. It is reset by the call.
     /// </summary>
     internal Action? ElementOpened { get; set; }
+
+    /// <summary>
+    /// Gets a value reader of this reader. It holds nothing but the reader, the context and the syntax, so that all elements of a part share one.
+    /// </summary>
+    /// <param name="context">The context of the load.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
+    internal PptxValueReader GetValues(PptxReadContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        if (_values is { } values && _valuesContext == context && values.Syntax == context.ValueSyntax)
+        {
+            return values;
+        }
+
+        _valuesContext = context;
+        return _values = new PptxValueReader(context, this);
+    }
 
     /// <summary>Gets the number of nodes that <see cref="Read"/> has returned.</summary>
     public long NodesRead => _nodes;

@@ -29,6 +29,9 @@ internal abstract class BlobBacking : IBlobSource, IDisposable
     /// </summary>
     internal BlobStoreMetrics? Metrics { get; set; }
 
+    /// <summary>Gets or sets the id under which the store published the blob; <c>default</c> before. The store sets it once, before the blob can be found.</summary>
+    internal BlobId Id { get; set; }
+
     /// <inheritdoc />
     public Stream OpenRead()
     {
@@ -42,6 +45,13 @@ internal abstract class BlobBacking : IBlobSource, IDisposable
     {
         memory = default;
         return false;
+    }
+
+    /// <inheritdoc />
+    public bool TryGetId(out BlobId id)
+    {
+        id = Id;
+        return !id.IsDefault;
     }
 
     /// <summary>Releases the storage. Calling it again has no effect.</summary>

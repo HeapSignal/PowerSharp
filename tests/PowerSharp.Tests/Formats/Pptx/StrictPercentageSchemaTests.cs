@@ -24,7 +24,7 @@ public sealed class StrictPercentageSchemaTests
     private const string Transitional = "http://schemas.openxmlformats.org/";
     private const string Strict = "http://purl.oclc.org/ooxml/";
 
-    private static readonly string[] s_vocabularies = ["drawingml/main", "presentationml/main", "drawingml/chart", "drawingml/diagram"];
+    private static readonly string[] s_vocabularies = ["drawingml/main", "presentationml/main", "drawingml/diagram"];
 
     [TestMethod]
     public void EveryPercentageOfTheSchema_IsWrittenInItsForm()
@@ -42,8 +42,7 @@ public sealed class StrictPercentageSchemaTests
 
             count++;
             string source = Transitional + vocabulary.Replace("/", "/2006/", StringComparison.Ordinal);
-            int[] samples = vocabulary == "drawingml/chart" ? [50, 77] : [33_333, 50_001, 87_549, 99_999];
-            foreach (int sample in samples)
+            foreach (int sample in new[] { 33_333, 50_001, 87_549, 99_999 })
             {
                 string written = ConformanceValues.Translate(source, element.Name, attribute, sample.ToString(CultureInfo.InvariantCulture), OoxmlConformance.Strict);
                 if (!Accepts(type, written))
@@ -55,6 +54,26 @@ public sealed class StrictPercentageSchemaTests
 
         Assert.IsEmpty(wrong, string.Join(Environment.NewLine, wrong));
         Assert.IsGreaterThan(80, count);
+    }
+
+    // The schema has only the percent string here, but PowerPoint offers to repair a file that has it (docs/testing/manual/strict-output.md). These elements, and no others, are the exception.
+    [TestMethod]
+    [Requirement("FR-PPTX-186")]
+    public void EveryPercentageOfCharts_IsWrittenAsAnInteger()
+    {
+        const string Vocabulary = "drawingml/chart";
+        XmlSchemaSet schemas = SchemaAssert.RequireSchemas().For(ConformanceClass.Strict).Set;
+        string[] percentages = [.. Attributes(schemas)
+            .Where(static row => row.Element.Namespace == Strict + Vocabulary && !Accepts(row.Type, "50") && Accepts(row.Type, "50%"))
+            .Select(static row => row.Element.Name + "@" + row.Attribute)
+            .Distinct()];
+
+        CollectionAssert.AreEquivalent(StrictChartPercentages.Elements.Select(static name => name + "@val").ToArray(), percentages);
+        foreach (string name in StrictChartPercentages.Elements)
+        {
+            Assert.AreEqual("50", ConformanceValues.Translate(Transitional + "drawingml/2006/chart", name, "val", "50", OoxmlConformance.Strict), name);
+            Assert.AreEqual("50", ConformanceValues.Translate(Transitional + "drawingml/2006/chart", name, "val", "50%", OoxmlConformance.Strict), name);
+        }
     }
 
     // An attribute of an extension element whose type takes an integer in Transitional and only a percent string in Strict.

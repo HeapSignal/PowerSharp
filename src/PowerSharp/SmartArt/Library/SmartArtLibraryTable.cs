@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Threading;
+using PowerSharp.Collections;
 
 namespace PowerSharp.SmartArt;
 
@@ -17,8 +18,8 @@ internal sealed class SmartArtLibraryTable<TMember, TInfo, [DynamicallyAccessedM
     where TMember : struct, Enum
     where TDefinition : class
 {
-    private readonly FrozenDictionary<TMember, Lazy<TDefinition>> _definitions;
-    private readonly FrozenDictionary<string, TMember> _members;
+    private readonly KeyTable<TMember, Lazy<TDefinition>> _definitions;
+    private readonly NameTable<TMember> _members;
     private int _readCount;
 
     /// <summary>Creates the table.</summary>
@@ -28,8 +29,8 @@ internal sealed class SmartArtLibraryTable<TMember, TInfo, [DynamicallyAccessedM
     public SmartArtLibraryTable(JsonElement rows, Func<TMember, JsonElement, TInfo> createInfo, Func<string, TDefinition> read)
     {
         var infos = new List<TInfo>();
-        var members = new Dictionary<string, TMember>(StringComparer.Ordinal);
-        var definitions = new Dictionary<TMember, Lazy<TDefinition>>();
+        var members = new NameTable<TMember>(StringComparer.Ordinal);
+        var definitions = new KeyTable<TMember, Lazy<TDefinition>>();
         foreach (JsonElement row in rows.EnumerateArray())
         {
             TMember member = Enum.Parse<TMember>(row.GetProperty("member").GetString()!);
@@ -42,8 +43,8 @@ internal sealed class SmartArtLibraryTable<TMember, TInfo, [DynamicallyAccessedM
         }
 
         Infos = infos.AsReadOnly();
-        _members = members.ToFrozenDictionary(StringComparer.Ordinal);
-        _definitions = definitions.ToFrozenDictionary();
+        _members = members;
+        _definitions = definitions;
 
         TDefinition ReadCounted(string path)
         {
@@ -70,7 +71,7 @@ internal sealed class SmartArtLibraryTable<TMember, TInfo, [DynamicallyAccessedM
             id = id[..suffix];
         }
 
-        return _members.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(id, out TMember member) ? member : null;
+        return _members.TryGetValue(id, out TMember member) ? member : null;
     }
 
     /// <summary>Gets the definition of an entry.</summary>

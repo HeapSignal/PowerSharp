@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using PowerSharp.Eng.Tests.Support;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Eng.Tests.Repository;
 
@@ -134,6 +135,8 @@ public sealed class PackageManagementTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void VersionOnPackageReference_FailsWithPSPKG001()
     {
         ProcessResult result = MSBuildRunner.Run(Fixture("BadVersion"), ["-t:PowerSharpCheckPackageReferences"]);
@@ -144,6 +147,8 @@ public sealed class PackageManagementTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void VersionOverride_FailsWithPSPKG002()
     {
         ProcessResult result = MSBuildRunner.Run(Fixture("VersionOverride"), ["-t:PowerSharpCheckPackageReferences"]);
@@ -154,6 +159,8 @@ public sealed class PackageManagementTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void FloatingVersionOnPackageReference_FailsWithPSPKG003()
     {
         ProcessResult result = MSBuildRunner.Run(Fixture("FloatingVersion"), ["-t:PowerSharpCheckPackageReferences"]);
@@ -164,6 +171,8 @@ public sealed class PackageManagementTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void FloatingVersionInDirectoryPackagesProps_FailsWithPSPKG004()
     {
         string directory = Path.Combine(Path.GetTempPath(), "psharp-eng-" + Guid.NewGuid().ToString("N")[..12]);
@@ -186,6 +195,8 @@ public sealed class PackageManagementTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void CentralVersion_PassesTheCheck()
     {
         ProcessResult result = MSBuildRunner.Run(Fixture("GoodPackage"), ["-t:PowerSharpCheckPackageReferences"]);

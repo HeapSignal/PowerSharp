@@ -2,6 +2,7 @@
 
 using System;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Primitives.Geometry;
@@ -30,7 +31,8 @@ namespace PowerSharp.Rendering.Raster.Effects;
 /// <see cref="AlphaPlane"/>s of one channel (<see cref="AlphaBlur"/>), the faded copy of a reflection, its resampled pixels and the rows of
 /// the result, which are composited one at a time (<see cref="EffectLayer"/>) and narrowed to 8 bits once (<see cref="Surface16.Narrow"/>). The 16-bit arithmetic is integer only: a product of two samples is divided by
 /// 65,535 rounded half up (<see cref="Divide65535"/>), and source-over is s + (d × (65,535 − α_s)) ÷ 65,535 on every channel. The glow
-/// (T25.05.07) is rendered in 8 bits and widened when it is composited.
+/// (T25.05.07) is rendered in 8 bits and widened when it is composited. The longest work of a filled shape is left out: where the 8-bit
+/// content is opaque its pixels are copied, which gives the same bytes.
 /// </para>
 /// <para>
 /// <b>Effect surface.</b> Its rectangle is the device image of <see cref="EffectBounds.Compute"/> of the layer's bounds hint (the box of the
@@ -49,6 +51,9 @@ internal static class EffectPipeline
 {
     /// <summary>The 16-bit one: the largest sample of a <see cref="Surface16"/>.</summary>
     internal const uint One16 = 65_535;
+
+    // The fewest opaque pixels in a row that are worth leaving out of the composition of the layers.
+    private const int LeastOpaqueRun = 16;
 
     /// <summary>
     /// Applies the effects of a layer to its content in the order of the <see cref="EffectCompositionPlan"/> and composites the output
@@ -232,17 +237,20 @@ internal static class EffectPipeline
             using RentedBuffer<ushort> buffer = context.Budget.Buffers.Rent<ushort>(checked(Math.Min(surfaceBounds.Width, context.EffectTileSize) * Surface16.SamplesPerPixel));
             foreach (LayerRect tile in EffectTiler.Cut(surfaceBounds, context.EffectTileSize))
             {
-                Span<ushort> row = buffer.Span[..(tile.Width * Surface16.SamplesPerPixel)];
                 for (int y = tile.Top; y < tile.Bottom; y++)
                 {
                     GaussianBlur.CheckCancellation(context, y - tile.Top);
-                    row.Clear();
-                    foreach (EffectLayer? output in layers)
+                    Span<byte> to = result.GetRow(y - surfaceBounds.Top);
+
+                    // Nothing of the other layers is seen below opaque content, which is most of a filled shape, and widening and narrowing bring its pixels back unchanged.
+                    (int opaque, int after) = content16 is null && outputs[^1].IsContent ? FindOpaque(current, y, tile.Left, tile.Right) : (tile.Right, tile.Right);
+                    if (opaque < after && !ReferenceEquals(result, current.Surface))
                     {
-                        output?.CompositeRow(y, row, tile.Left);
+                        current.Surface.GetRow(y - bounds.Top)[((opaque - bounds.Left) * Surface.BytesPerPixel)..((after - bounds.Left) * Surface.BytesPerPixel)].CopyTo(to[((opaque - surfaceBounds.Left) * Surface.BytesPerPixel)..]);
                     }
 
-                    BlurKernels.Narrow(context.Simd.Kernels, result.GetRow(y - surfaceBounds.Top).Slice((tile.Left - surfaceBounds.Left) * Surface.BytesPerPixel, row.Length), row);
+                    ComposeRow(context, layers, buffer.Span, to, surfaceBounds.Left, y, tile.Left, opaque);
+                    ComposeRow(context, layers, buffer.Span, to, surfaceBounds.Left, y, after, tile.Right);
                 }
             }
 
@@ -264,6 +272,60 @@ internal static class EffectPipeline
                 output?.Dispose();
             }
         }
+    }
+
+    // Composites the layers on a part of a row, from the first column up to the second one, and writes it into the row of the result.
+    private static void ComposeRow(RenderContext context, EffectLayer?[] layers, Span<ushort> buffer, Span<byte> result, int origin, int y, int left, int right)
+    {
+        if (left >= right)
+        {
+            return;
+        }
+
+        Span<ushort> row = buffer[..((right - left) * Surface16.SamplesPerPixel)];
+        row.Clear();
+        foreach (EffectLayer? output in layers)
+        {
+            output?.CompositeRow(y, row, left);
+        }
+
+        BlurKernels.Narrow(context.Simd.Kernels, result.Slice((left - origin) * Surface.BytesPerPixel, row.Length), row);
+    }
+
+    // The first run of opaque pixels of the content in a part of a row that is worth it, as columns of the parent; an empty one at the end when there is none.
+    private static (int Start, int End) FindOpaque(LayerContent content, int y, int left, int right)
+    {
+        LayerRect bounds = content.Bounds;
+        int from = Math.Max(left, bounds.Left);
+        int to = Math.Min(right, bounds.Right);
+        if (!BitConverter.IsLittleEndian || y < bounds.Top || y >= bounds.Bottom || to - from < LeastOpaqueRun)
+        {
+            return (right, right);
+        }
+
+        // The alpha is the highest byte of a pixel.
+        ReadOnlySpan<uint> pixels = MemoryMarshal.Cast<byte, uint>(content.Surface.GetRow(y - bounds.Top)).Slice(from - bounds.Left, to - from);
+        int start = 0;
+        while (pixels.Length - start >= LeastOpaqueRun)
+        {
+            int next = pixels[start..].IndexOfAnyInRange(0xFF00_0000u, uint.MaxValue);
+            if (next < 0)
+            {
+                break;
+            }
+
+            start += next;
+            int length = pixels[start..].IndexOfAnyExceptInRange(0xFF00_0000u, uint.MaxValue);
+            length = length < 0 ? pixels.Length - start : length;
+            if (length >= LeastOpaqueRun)
+            {
+                return (from + start, from + start + length);
+            }
+
+            start += length;
+        }
+
+        return (right, right);
     }
 
     // The rectangle of the effect surface: the device image of EffectBounds.Compute, the content and every rasterized output layer, cut

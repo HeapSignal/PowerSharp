@@ -8,6 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Threading;
 using System.Xml;
+using PowerSharp.Collections;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Shapes;
@@ -91,7 +92,7 @@ internal static class PackageRepairs
 
     // The root element of each part kind whose XML has one fixed root (ECMA-376 parts 1 and 2, [MS-PPTX], [MS-ODRAWXML]), in the Transitional namespaces that
     // the reader stack translates Strict names to. Kinds that are not listed (binary parts, custom XML items, VML, ink, unknown parts) are not checked.
-    private static readonly FrozenDictionary<PartKind, (string Namespace, string LocalName)> s_roots = new Dictionary<PartKind, (string Namespace, string LocalName)>
+    private static readonly KeyTable<PartKind, (string Namespace, string LocalName)> s_roots = new(48)
     {
         [PartKind.Presentation] = (PptxNames.PresentationMl, PptxNames.Presentation),
         [PartKind.Slide] = (PptxNames.PresentationMl, PptxNames.Sld),
@@ -125,7 +126,7 @@ internal static class PackageRepairs
         [PartKind.DiagramQuickStyle] = (GraphicDataUriTable.SmartArtUri, "styleDef"),
         [PartKind.DiagramColors] = (GraphicDataUriTable.SmartArtUri, "colorsDef"),
         [PartKind.DiagramDrawing] = (DiagramDrawing, "drawing"),
-    }.ToFrozenDictionary();
+    };
 
     /// <summary>
     /// Runs the package-level repairs of a load: builds the part graph, reports the repairs that the package layer made under the codes of the catalog, and

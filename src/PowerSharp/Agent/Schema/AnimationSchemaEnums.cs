@@ -40,6 +40,7 @@ internal static class AnimationSchemaEnums
             new(typeof(SetAnimationOperation), "repeat", Repeat),
             new(typeof(SetAnimationOperation), "delayMs", Delay),
             new(typeof(SetAnimationOperation), "durationMs", Duration),
+            new(typeof(SetAnimationOperation), "chartBackground", """{ "enum": [ "ownStep", "withFirst", "none", null ] }"""),
             new(typeof(SetAnimationOperation), "level", """{ "minimum": 1, "maximum": 5 }"""),
             new(typeof(SetAnimationOperation), "textIntervalPercent", """{ "minimum": 0, "maximum": 100 }"""),
             new(typeof(SetAnimationOperation), "textIntervalMs", Delay),

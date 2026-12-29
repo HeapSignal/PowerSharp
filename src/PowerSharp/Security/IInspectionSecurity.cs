@@ -137,7 +137,9 @@ internal sealed class BuiltInInspectionSecurity : IInspectionSecurity
     public InspectionSecurityFacts Inspect(InspectionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return InspectionSecurityFacts.From(SecurityInspector.Inspect(context.Source, context.Scope, context.FileName));
+        return InspectionSecurityFacts.From(context.Package is { } package
+            ? SecurityInspector.InspectPackage(package, context.Scope)
+            : SecurityInspector.Inspect(context.Source, context.Scope, context.FileName));
     }
 
     /// <inheritdoc/>

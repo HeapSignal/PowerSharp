@@ -18,12 +18,20 @@ internal sealed class TextFlow : IDisposable
     private int _paragraph = -1;
     private int? _markerDepth;
 
-    internal TextFlow(ElementContext element, SceneText text)
+    private TextFlow(DisplayListBuilder builder, TextElementMarkers? markers, TextStructureTagger? tags)
     {
-        _builder = element.Builder;
-        _markers = element.Page.Options.ElementMarkers >= ElementMarkerLevel.Paragraph ? TextElementMarkers.Of(text.Body, element.Page.Options) : null;
-        _tags = TextStructureTagger.Of(element, text);
-        _depth = _builder.ScopeDepth;
+        _builder = builder;
+        _markers = markers;
+        _tags = tags;
+        _depth = builder.ScopeDepth;
+    }
+
+    /// <summary>Gets the scopes of a text. Texts of an element without markers and tags, such as those of a chart, share an object, as they open no scopes.</summary>
+    internal static TextFlow Of(ElementContext element, SceneText text)
+    {
+        TextElementMarkers? markers = element.Page.Options.ElementMarkers >= ElementMarkerLevel.Paragraph ? TextElementMarkers.Of(text.Body, element.Page.Options) : null;
+        var tags = TextStructureTagger.Of(element, text);
+        return markers is null && tags is null ? element.PlainText ??= new TextFlow(element.Builder, null, null) : new TextFlow(element.Builder, markers, tags);
     }
 
     /// <summary>Gets the markers when a line is drawn run by run or in finer parts, or <see langword="null"/>.</summary>
@@ -87,7 +95,10 @@ internal sealed class TextFlow : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
-        _builder.CloseScopesTo(_depth);
+        if (_markers is not null || _tags is not null)
+        {
+            _builder.CloseScopesTo(_depth);
+        }
     }
 
     private void OpenMarker()

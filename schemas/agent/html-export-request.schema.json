@@ -237,10 +237,62 @@
       },
       "maxProperties": 64,
       "description": "Templates by key that replace the built-in ones, each at most 256 KiB. They arrange what the export gives them and have no code."
+    },
+    "shapeAttributes": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "description": "The ref of the shape, such as slide:256/shape:4."
+          },
+          "classes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The class names: letters, digits, _ and -, not starting with a digit, - or ps-."
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/propertyTexts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The data attributes by their names without data-: lowercase letters, digits and -. The name ref is taken."
+          }
+        },
+        "required": [
+          "ref"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 1000,
+      "description": "Classes and data attributes of single shapes, on the elements of the structured HTML."
     }
   },
   "additionalProperties": false,
   "$defs": {
+    "propertyTexts": {
+      "description": "Texts by property name; null removes the property.",
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
     "webSlideImages": {
       "description": "The text svg, or PNG or JPEG pictures such as {\"bitmap\":{\"scale\":2,\"format\":\"png\"}} with a scale from 0.1 to 10.",
       "anyOf": [

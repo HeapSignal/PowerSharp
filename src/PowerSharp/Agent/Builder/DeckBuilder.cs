@@ -233,7 +233,7 @@ internal sealed record FinishDeckOperation() : DeckOperation("finishDeck")
     public BuildSession? Session { get; init; }
 }
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(StartDeckOperation))]
 [JsonSerializable(typeof(BuildSlideOperation))]
 [JsonSerializable(typeof(FinishDeckOperation))]

@@ -1,0 +1,96 @@
+# The performance gate of a release (T35.09.04, T35.09.05, FR-NFR-072, FR-NFR-073): the whole benchmark suite on the reference computer R1, for the commit
+# that is released, against the budgets of spec 35 section 9 (`powersharp-bench release-gate`, eng/perf-budgets.json, docs/perf/exceptions.md).
+#
+# R1 is a self-hosted runner behind the repository variable R1_RUNNER (docs/perf/r1-runbook.md). Without it a preview goes on with a line that says so, and a
+# stable release is refused: nothing else measures the budgets.
+name: perf-gate
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The version that is released
+        type: string
+        required: true
+      enforce:
+        description: Refuse the release when R1 is not there (a stable release)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+  VERSION: ${{ inputs.version }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  decide:
+    name: is there a reference computer
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      R1_RUNNER: ${{ vars.R1_RUNNER }}
+      ENFORCE: ${{ inputs.enforce }}
+    steps:
+      - name: Look for R1
+        run: |
+          if [ "$R1_RUNNER" = "true" ]; then
+            echo "The budgets are measured on R1."
+          elif [ "$ENFORCE" = "true" ]; then
+            echo "::error::A stable release needs the budgets of spec 35 measured on R1, and the variable R1_RUNNER is not true (FR-NFR-072)."
+            exit 1
+          else
+            echo "::notice::Skipped the performance gate: there is no reference computer R1 (variable R1_RUNNER). The budgets are not checked."
+            echo "- Performance budgets: not checked, there is no reference computer" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  measure:
+    name: budgets on R1
+    needs: decide
+    if: ${{ vars.R1_RUNNER == 'true' }}
+    runs-on: [self-hosted, Linux, X64, powersharp-r1]
+    timeout-minutes: 240
+    env:
+      POWERSHARP_BENCH_MACHINE: R1
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      # As in perf-nightly.yml: the benchmarks of fonts take the fonts of the test set.
+      - name: Fetch the test fonts
+        run: |
+          mkdir -p corpus/.cache
+          bash eng/fonts/install-test-fonts.sh --store "$PWD/corpus/.cache" --font-dir "$RUNNER_TEMP/fonts"
+      - name: Measure
+        run: bash eng/ci/annotate.sh taskset -c "${R1_CORES:?the runner has to set R1_CORES}" dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- run --out artifacts/perf
+      - name: Compare with the budgets
+        run: |
+          code=0
+          bench=(dotnet benchmarks/PowerSharp.Benchmarks/bin/Release/net10.0/PowerSharp.Benchmarks.dll)
+          "${bench[@]}" release-report artifacts/perf/results.json --version "$VERSION" --out artifacts/perf/pages
+          "${bench[@]}" release-gate artifacts/perf/results.json --commit "$GITHUB_SHA" --out artifacts/perf/notes.md || code=$?
+          if [ -f artifacts/perf/notes.md ]; then cat artifacts/perf/notes.md >> "$GITHUB_STEP_SUMMARY"; fi
+          exit "$code"
+      - name: Upload the results and the pages
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-perf
+          path: artifacts/perf
+          if-no-files-found: warn
+          retention-days: 90

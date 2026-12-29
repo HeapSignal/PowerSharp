@@ -79,7 +79,7 @@ public sealed partial class ChartPdfUaTests
     }
 
     /// <summary>Reads the objects of a file: those that stand in it, and those in its object streams.</summary>
-    private static Dictionary<int, string> ReadObjects(byte[] file)
+    internal static Dictionary<int, string> ReadObjects(byte[] file)
     {
         var objects = new Dictionary<int, string>();
         string text = Encoding.Latin1.GetString(file);
@@ -110,7 +110,7 @@ public sealed partial class ChartPdfUaTests
         return objects;
     }
 
-    private static string TypeOf(string body)
+    internal static string TypeOf(string body)
     {
         return body.Contains("/Type/StructElem", StringComparison.Ordinal) ? TypePattern().Match(body).Groups[1].Value : string.Empty;
     }

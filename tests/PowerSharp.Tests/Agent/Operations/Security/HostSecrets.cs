@@ -26,7 +26,12 @@ internal static class HostSecrets
     internal static string Dump(Presentation deck)
     {
         _ = deck.Images.Count;
-        _ = deck.ExistingSecurity?.Signatures.Verify();
+        if (deck.ExistingSecurity is not null)
+        {
+            // Through the property that callers read: it is what connects the verification (Presentation.Security.cs).
+            _ = deck.Security.Signatures.Verify();
+        }
+
         _ = VbaProjectAside.Read(deck, static project => project?.Modules.Sum(static module => module.SourceCode.Length), CancellationToken.None);
         return new DeckStateDump().Dump(deck);
     }

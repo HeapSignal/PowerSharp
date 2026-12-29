@@ -5,6 +5,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using PowerSharp.Collections;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
@@ -127,7 +128,7 @@ internal readonly record struct OdfFontFaceSource(string? Href, string? Format, 
 /// <summary>The Windows character set numbers of the character set names that <c>style:font-charset</c> holds.</summary>
 internal static class OdfFontCharsets
 {
-    private static readonly FrozenDictionary<string, byte> s_byName = BuildTable();
+    private static readonly NameTable<byte> s_byName = BuildTable();
 
     /// <summary>Looks up the Windows character set number (the <c>lfCharSet</c> of <c>LOGFONT</c>) of an IANA character set name.</summary>
     /// <param name="name">The <c>style:font-charset</c> value; the comparison ignores case and does not depend on the culture.</param>
@@ -139,9 +140,9 @@ internal static class OdfFontCharsets
         return !string.IsNullOrEmpty(name) && s_byName.TryGetValue(name, out value);
     }
 
-    private static FrozenDictionary<string, byte> BuildTable()
+    private static NameTable<byte> BuildTable()
     {
-        var table = new Dictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
+        var table = new NameTable<byte>(StringComparer.OrdinalIgnoreCase);
         void Add(byte number, params string[] names)
         {
             foreach (string name in names)
@@ -167,7 +168,7 @@ internal static class OdfFontCharsets
         Add(204, "windows-1251", "iso-8859-5", "koi8-r", "koi8-u");
         Add(222, "windows-874", "tis-620", "iso-8859-11");
         Add(238, "windows-1250", "iso-8859-2");
-        return table.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+        return table;
     }
 }
 

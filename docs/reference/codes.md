@@ -11926,7 +11926,7 @@ Operation error, since 1.0.0
 
 Message: `Import source unavailable.`
 
-Remediation: Name a blob registered by the host, a data: URI, or a path inside the allowed roots
+Remediation: Name a blob that the host registered, a data: URI within the size limit, or a path inside the allowed folders; describe_import_source shows whether the source can be read.
 
 <a id="psa3102"></a>
 
@@ -11936,7 +11936,7 @@ Operation error, since 1.0.0
 
 Message: `Source invalid or unsupported.`
 
-Remediation: Check the source kind with describe_import_source
+Remediation: Check the kind of the file with describe_import_source, and use the operation for it: importPdfPages, importHtml or importHtmlSlides, importWorkbookTable or importWorkbookChart.
 
 <a id="psa3103"></a>
 
@@ -11946,7 +11946,7 @@ Operation error, since 1.0.0
 
 Message: `Source is encrypted.`
 
-Remediation: Ask the user to supply the password to the host; agents never pass passwords
+Remediation: Ask the user to give the password to the host, or for a copy without a password. Operations never take a password.
 
 Requirements: FR-IMP-476
 
@@ -11958,7 +11958,7 @@ Operation error, since 1.0.0
 
 Message: `Page selection invalid.`
 
-Remediation: Use one-based pages within the page count reported by describe_import_source
+Remediation: Use one-based pages such as "1-3,5,9-" within the page count that describe_import_source reports, or "all".
 
 <a id="psa3105"></a>
 
@@ -11968,7 +11968,7 @@ Operation error, since 1.0.0
 
 Message: `PDF permissions deny the mode.`
 
-Remediation: Use picture mode if printing is allowed, or ask for the owner password
+Remediation: Use mode "picture" if the file allows printing, or ask the user for the owner password, which the host has to hold.
 
 <a id="psa3106"></a>
 
@@ -11978,7 +11978,7 @@ Operation error, since 1.0.0
 
 Message: `Worksheet not found.`
 
-Remediation: Choose one of the names in expected
+Remediation: Choose one of the sheet names that the error lists in expected; describe_import_source lists them too.
 
 <a id="psa3107"></a>
 
@@ -11988,7 +11988,7 @@ Operation error, since 1.0.0
 
 Message: `Cell range invalid.`
 
-Remediation: Use a single-area A1 reference or a defined name
+Remediation: Give a single area in A1 form such as "Sheet1!A1:D20", or a defined name of the workbook, that has cells which are shown.
 
 <a id="psa3108"></a>
 
@@ -11998,7 +11998,7 @@ Operation error, since 1.0.0
 
 Message: `Cell range too large.`
 
-Remediation: Import a smaller range or split it across slides
+Remediation: Import a smaller range, or split it across several slides with one importWorkbookTable operation each.
 
 <a id="psa3109"></a>
 
@@ -12008,7 +12008,7 @@ Operation error, since 1.0.0
 
 Message: `Chart not found.`
 
-Remediation: Choose one of the chart names in expected
+Remediation: Choose one of the chart names or indexes that the error lists in expected, or import another chart if it was deleted from the workbook.
 
 <a id="psa3110"></a>
 
@@ -12018,7 +12018,7 @@ Operation error, since 1.0.0
 
 Message: `Input too large for one operation.`
 
-Remediation: Split the import into several operations
+Remediation: Split the import into several operations: fewer pages of a PDF file, or a part of the HTML document each.
 
 <a id="psa3111"></a>
 
@@ -12028,7 +12028,7 @@ Operation error, since 1.0.0
 
 Message: `Layout unsuitable.`
 
-Remediation: Pick a layout with a body placeholder from describe_template
+Remediation: Pick a layout with a body placeholder from describe_template, or leave the member layout out to use the default.
 
 <a id="psa3112"></a>
 
@@ -12038,7 +12038,7 @@ Operation error, since 1.0.0
 
 Message: `Text boxes cannot be merged.`
 
-Remediation: Merge text boxes of one slide and one group only
+Remediation: Merge only text boxes of one slide that are in the same group; leave out pictures, placeholders and shapes with a geometry of their own.
 
 <a id="psa3113"></a>
 
@@ -12048,7 +12048,7 @@ Operation error, since 1.0.0
 
 Message: `Mode unavailable in this host.`
 
-Remediation: Use editable mode
+Remediation: Use mode "editable" or "auto". The modes "picture" and "pictureWithText" need a host that can draw pages.
 
 <a id="psa3114"></a>
 
@@ -12058,7 +12058,7 @@ Operation error, since 1.0.0
 
 Message: `Target not refreshable.`
 
-Remediation: Re-import with recordProvenance: true
+Remediation: Import the table or chart again with recordProvenance true from a source of the same kind, and delete the old one; later refreshImported can update it.
 
 <a id="psl3101"></a>
 
@@ -12068,7 +12068,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Slide created by PDF import holds many shapes.`
 
-Remediation: deleteSlide plus importPdfPages with mode: "pictureWithText" for the same page (needs provenance)
+Remediation: Import the page again with importPdfPages and mode "pictureWithText", and delete this slide; the finding names the page of the file.
 
 Requirements: FR-IMP-480, TR-IMP-019
 
@@ -12080,7 +12080,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Text contains U+FFFD or private-use characters produced by import.`
 
-Remediation: Re-import the page with textMode: "outlines" or "hybrid"
+Remediation: Import the page again with importPdfPages and textMode "outlines" or "hybrid", or correct the text by hand with setText.
 
 <a id="psl3103"></a>
 
@@ -12090,7 +12090,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Fragmented text: adjacent single-line text boxes with the same formatting that read as one paragraph or column.`
 
-Remediation: mergeTextBoxes with those targets
+Remediation: Apply the suggested mergeTextBoxes operation, which makes one text box of the lines in reading order.
 
 <a id="psl3104"></a>
 
@@ -12100,7 +12100,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Imported page picture without a text layer (not searchable).`
 
-Remediation: Re-import with mode: "pictureWithText" (with an OCR-capable host)
+Remediation: Import the page again with importPdfPages and mode "pictureWithText" in a host that can recognize text, or write alternative text for the picture.
 
 <a id="psl3105"></a>
 
@@ -12110,7 +12110,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Chart imported without an embedded workbook (data not editable).`
 
-Remediation: refreshImported with embedWorkbook: "full" or re-import
+Remediation: Import the chart again with importWorkbookChart and embedWorkbook "full" or "referencedRanges" if its data has to be editable.
 
 <a id="psl3106"></a>
 
@@ -12120,7 +12120,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Imported text uses a font that was substituted on import.`
 
-Remediation: formatText with a theme font
+Remediation: Set a font of the theme with formatText, or install the font on the computers that show the deck.
 
 Requirements: FR-IMP-480, TR-IMP-019
 

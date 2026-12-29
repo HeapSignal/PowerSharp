@@ -776,7 +776,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.13.01 — LibreOffice runner and conversion harness
 
-- Status: todo
+- Status: review (container and runner are there; the container has to be built once by the nightly job `libreoffice`)
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: FR-TST-340, FR-TST-341, FR-TST-345
@@ -786,7 +786,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.13.02 — Render comparison as a secondary signal
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.13.01, T36.04.03
 - Spec: FR-TST-340
@@ -796,7 +796,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.13.03 — Nightly cross-check job
 
-- Status: todo
+- Status: review (needs a green night of the job `libreoffice`)
 - Estimate: S
 - Depends on: T36.13.02
 - Spec: FR-TST-340
@@ -819,7 +819,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.14.01 — veraPDF container
 
-- Status: todo
+- Status: review (needs a green night of the job `verapdf`)
 - Estimate: S
 - Depends on: T36.01.01
 - Spec: FR-TST-342, FR-TST-345
@@ -829,7 +829,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.14.02 — PdfValidation API and report parsing
 
-- Status: todo
+- Status: review (the parser and the report are tested; the fixtures need a green night of the job `verapdf`)
 - Estimate: M
 - Depends on: T36.14.01
 - Spec: FR-TST-343, TR-TST-012
@@ -839,7 +839,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.14.03 — Profile selection
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.14.02
 - Spec: FR-TST-342
@@ -849,11 +849,11 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.14.04 — Accessibility mapping
 
-- Status: todo
+- Status: review (needs a green night of the job `verapdf`)
 - Estimate: M
 - Depends on: T36.14.02
 - Spec: FR-TST-344
-- Files: tests/PowerSharp.Conformance/Accessibility/AccessibilityReport.cs, tests/PowerSharp.Conformance/Accessibility/wcag-map.json
+- Files: tests/PowerSharp.Conformance/Accessibility/AccessibilityReport.cs, tests/PowerSharp.Conformance/Accessibility/PdfUaTests.cs, tests/PowerSharp.Conformance/Accessibility/wcag-map.json
 - Done when: veraPDF PDF/UA-2 rules and PowerSharp accessibility checks map to WCAG 2.2 success criteria and PDF/UA-2 clauses in a per-file accessibility report on the dashboard.
 - Tests: tests/PowerSharp.Conformance.Tests/AccessibilityReportTests.cs with fixture veraPDF reports.
 
@@ -882,7 +882,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.15.01 — Reference render tool
 
-- Status: todo
+- Status: review (`render --pdf` ran on 90 pages; the script for macOS has not run against PowerPoint itself, and nothing ran on Windows)
 - Estimate: L
 - Depends on: T36.04.04
 - Spec: FR-TST-170, FR-TST-171, FR-TST-176
@@ -1080,7 +1080,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.19.01 — Authoring plan
 
-- Status: todo
+- Status: review (the plan is written; the owner has to read it)
 - Estimate: S
 - Depends on: T36.02.03
 - Spec: FR-TST-046
@@ -1205,7 +1205,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.21.04 — Minimal presentation templates
 
-- Status: review (open once in PowerPoint on the reference runner; XSD validation with S36.05)
+- Status: done
 - Estimate: M
 - Depends on: T36.21.02
 - Spec: FR-TST-323
@@ -1238,21 +1238,21 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.22.01 — SBOM conformance checks
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T02.06.04
 - Spec: NFR-TST-008
-- Files: tools/supply-chain/VerifySbom.cs, tests/fixtures/schemas/spdx-3.0.json, tests/fixtures/schemas/cyclonedx-1.6.json
+- Files: tools/PowerSharp.Eng/Sbom/SbomCheck.cs, tools/PowerSharp.Eng/Commands/VerifySbomCommand.cs, tests/fixtures/schemas/spdx-3.0.json, tests/fixtures/schemas/cyclonedx-1.6.json
 - Done when: The check validates each SBOM produced by E02's packaging against its schema and compares listed components with the dependency allow-list (spec 02 §2), failing on unknown components.
-- Tests: tests/PowerSharp.Tools.Tests/VerifySbomTests.cs with valid, invalid and disallowed-component fixtures.
+- Tests: tests/PowerSharp.Eng.Tests/Release/VerifySbomTests.cs with valid, invalid and disallowed-component fixtures.
 
 #### T36.22.02 — Provenance verification
 
-- Status: todo
+- Status: review (needs a dry run on GitHub with a changed file)
 - Estimate: M
 - Depends on: T02.08.01, T02.08.05
 - Spec: NFR-TST-009
-- Files: tools/supply-chain/VerifyProvenance.cs, .github/workflows/release.yml
+- Files: tools/PowerSharp.Eng/Release/ReleaseProvenance.cs, tools/PowerSharp.Eng/Commands/VerifyProvenanceCommand.cs, .github/workflows/release.yml
 - Done when: The release job verifies the SLSA provenance attestations of every artifact (subject digests, builder identity, build level 2 or higher) before publishing and fails otherwise.
 - Tests: A release dry run with a tampered artifact fails verification; recorded in the PR.
 

@@ -348,6 +348,7 @@ internal sealed record AskArguments
 }
 
 [JsonSourceGenerationOptions(
+    GenerationMode = JsonSourceGenerationMode.Metadata,
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     MaxDepth = ToolJson.MaxArgumentDepth,

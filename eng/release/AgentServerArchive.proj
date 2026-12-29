@@ -1,0 +1,58 @@
+<Project DefaultTargets="Archive">
+  <!--
+    The archives of the agent server with the built web app (T41.17.05, FR-AGT-367):
+
+      dotnet build tools/PowerSharp.Eng -c Release
+      dotnet msbuild eng/release/AgentServerArchive.proj -p:AgentServerWebRoot=<repository>/apps/web/dist -p:ReleaseVersion=1.2.3
+
+    writes into artifacts/release, for each of Rids,
+
+      powersharp-agent-server-<version>-<rid>.zip or .tar.gz    the server, the web app in wwwroot, the license and the notices
+      powersharp-agent-server-<version>-<rid>.spdx.json         the SBOMs: .NET packages and npm packages
+      powersharp-agent-server-<version>-<rid>.cdx.json
+
+    "portable" needs an installed ASP.NET Core runtime 10 and starts with "dotnet PowerSharp.AgentServer.dll"; the others bring theirs.
+    The web app must be built (npm run build in apps/web), with its sbom.cdx.json.
+
+    The restore is locked to eng/release/agent-server/<rid>.lock.json when CI is true. After a change of the dependencies write them again:
+
+      dotnet msbuild eng/release/AgentServerArchive.proj -t:UpdateLocks
+  -->
+  <PropertyGroup>
+    <Rids Condition="'$(Rids)' == ''">portable;win-x64;linux-x64;linux-arm64;osx-arm64</Rids>
+    <Root>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..'))</Root>
+    <Server>$(Root)apps/agent-server/PowerSharp.AgentServer.csproj</Server>
+    <Eng>$(Root)tools/PowerSharp.Eng/bin/Release/net10.0/powersharp-eng.dll</Eng>
+    <ArchiveFolder Condition="'$(ArchiveFolder)' == ''">$(Root)artifacts/release</ArchiveFolder>
+    <Dotnet>$(DOTNET_HOST_PATH)</Dotnet>
+    <Dotnet Condition="'$(Dotnet)' == ''">dotnet</Dotnet>
+    <Percent>%25</Percent>
+    <Percent Condition="$([MSBuild]::IsOSPlatform('Windows'))">%25%25</Percent>
+  </PropertyGroup>
+  <ItemGroup>
+    <Rid Include="$(Rids)" />
+  </ItemGroup>
+
+  <Target Name="UpdateLocks">
+    <MSBuild Projects="$(Server)" Targets="Restore" Properties="Configuration=Release;AgentServerArchiveRid=%(Rid.Identity);RestoreForceEvaluate=true;MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" />
+  </Target>
+
+  <Target Name="Archive">
+    <Error Condition="'$(ReleaseVersion)' == ''" Text="ReleaseVersion is missing." />
+    <Error Condition="!Exists('$(AgentServerWebRoot)/index.html') or !Exists('$(AgentServerWebRoot)/sbom.cdx.json')" Text="AgentServerWebRoot is not a built web app: '$(AgentServerWebRoot)'. Run 'npm run build' in apps/web." />
+    <Error Condition="!Exists('$(Eng)')" Text="Build tools/PowerSharp.Eng first, in Release." />
+    <PropertyGroup>
+      <Timestamp>$(SOURCE_DATE_EPOCH)</Timestamp>
+    </PropertyGroup>
+    <Exec Condition="'$(Timestamp)' == ''" Command="git log -1 --format=$(Percent)ct" WorkingDirectory="$(Root)" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="Timestamp" />
+    </Exec>
+
+    <!-- The property that only the restore has makes MSBuild read the project again afterwards, with what the restore wrote. -->
+    <MSBuild Projects="$(Server)" Targets="Restore" Properties="Configuration=Release;AgentServerArchiveRid=%(Rid.Identity);MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" />
+    <MSBuild Projects="$(Server)" Targets="WriteAgentServerFolder" Properties="Configuration=Release;AgentServerArchiveRid=%(Rid.Identity);AgentServerWebRoot=$([System.IO.Path]::GetFullPath('$(AgentServerWebRoot)'));SOURCE_DATE_EPOCH=$(Timestamp)" />
+    <Exec Command="&quot;$(Dotnet)&quot; &quot;$(Eng)&quot; release-archive &quot;$(Root)artifacts/agent-server/drop/%(Rid.Identity)&quot; --name powersharp-agent-server --program PowerSharp.AgentServer --version &quot;$(ReleaseVersion)&quot; --rid %(Rid.Identity) --out &quot;$(ArchiveFolder)&quot; --sbom &quot;$(Root)artifacts/agent-server/drop/%(Rid.Identity).spdx.json&quot; --npm-sbom &quot;$(AgentServerWebRoot)/sbom.cdx.json&quot;"
+          WorkingDirectory="$(Root)"
+          EnvironmentVariables="SOURCE_DATE_EPOCH=$(Timestamp)" />
+  </Target>
+</Project>

@@ -400,6 +400,17 @@ internal static class SecurityInspector
 
         var options = new PackageReadOptions { NormalizeStrictRelationshipTypes = true };
         using var package = OpcPackage.Open(source, options, scope);
+        return InspectPackage(package, scope);
+    }
+
+    /// <summary>Examines a plain OOXML package that is open already.</summary>
+    /// <param name="package">The package, with the relationship types of the Transitional class.</param>
+    /// <param name="scope">The operation.</param>
+    /// <returns>The facts.</returns>
+    internal static SecurityInspection InspectPackage(OpcPackage package, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(package);
+        ArgumentNullException.ThrowIfNull(scope);
         bool signatures = package.Signatures.HasSignatures;
         IReadOnlyList<InspectedLabel> labelList = OoxmlLabelScanner.Read(package, scope, out bool hasLabelPart);
         bool writeProtected = false;

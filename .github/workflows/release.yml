@@ -1,0 +1,580 @@
+# The `release` workflow (T02.08.01, spec 02 section 9, FR-PLT-070 to FR-PLT-078): from a tag to the packages on nuget.org and the files of a GitHub release.
+# docs/dev/release.md has the procedure, the settings of the repository and what to do when something goes wrong.
+# Before a release somebody goes through docs/release/reliability-checklist.md and commits the record (T35.10.07).
+#
+#   version          the tag, its version, and whether this run publishes; a run that publishes stops here while an owner decision is open (FR-GEN-006)
+#   ci, native, *-gate   the tests, the native libraries and the gates of the release
+#   sign-native-*, packages, sign-packages, binaries, agent-server, containers   the files
+#   assemble         checksums, SBOMs, notes and `powersharp-eng release-validate`
+#   attest, provenance   SLSA provenance, and its verification
+#   publish-nuget, github-release, verify, baseline   only in a run that publishes, in the environment `release` with a reviewer
+#
+# A run by hand is a dry run unless it says otherwise: it makes every file, needs no secret, enters no environment and publishes nothing. A stage without a
+# certificate or a reference computer says that it was skipped. What a publishing job needs has to have succeeded; one failure skips them all.
+#
+# Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`). Everything with a decision in it is in tools/PowerSharp.Eng or eng/release and has tests.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release tag, such as v1.2.3-preview.1. To publish, start the workflow from this tag
+        type: string
+        required: true
+      dry-run:
+        description: Make and check every file, and publish nothing
+        type: boolean
+        default: true
+      attest:
+        description: Attest the files of a dry run too. The attestations go into a public log
+        type: boolean
+        default: false
+      fail-validation:
+        description: Damage a file of a dry run before the validation, to see that nothing is published then
+        type: boolean
+        default: false
+
+# One release at a time. A second one waits: a release that is half published must not be cancelled.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # What this run is. A pushed tag publishes, and so does a run by hand from the tag without `dry-run`.
+  plan:
+    name: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      publish: ${{ steps.plan.outputs.publish }}
+      attest: ${{ steps.plan.outputs.attest }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Build the release tool
+        run: dotnet build tools/PowerSharp.Eng -c Release
+      - name: Decide what this run does
+        id: plan
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
+          ATTEST: ${{ inputs.attest == true }}
+          FAIL_VALIDATION: ${{ inputs.fail-validation == true }}
+        run: bash eng/release/plan.sh
+
+  version:
+    needs: plan
+    uses: ./.github/workflows/_release-version.yml
+    with:
+      tag: ${{ needs.plan.outputs.tag }}
+    permissions:
+      # Both are of the job that opens the baseline pull request, which does not run here.
+      contents: write
+      # See above.
+      pull-requests: write
+
+  # ---------- tests and gates ----------
+
+  ci:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      actions: read
+
+  native:
+    needs: version
+    uses: ./.github/workflows/native.yml
+    permissions:
+      contents: read
+      actions: read
+      # Of the job `parity-issues`, which opens an issue for a page that differs.
+      issues: write
+
+  native-sources:
+    needs: version
+    uses: ./.github/workflows/_native-gate.yml
+    permissions:
+      contents: read
+      actions: read
+
+  native-default:
+    needs: version
+    uses: ./.github/workflows/native-gate.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+    permissions:
+      contents: read
+      actions: read
+
+  # The gate decides by itself that it does not apply to a preview.
+  fuzz:
+    needs: version
+    uses: ./.github/workflows/_fuzz-gate.yml
+    with:
+      version: ${{ needs.plan.outputs.tag }}
+    secrets:
+      FUZZ_SECURITY_TOKEN: ${{ secrets.FUZZ_SECURITY_TOKEN }}
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+
+  performance:
+    needs: [plan, version]
+    uses: ./.github/workflows/_perf-gate.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+      enforce: ${{ needs.plan.outputs.publish == 'true' && needs.version.outputs.prerelease == 'false' }}
+
+  # ---------- files ----------
+
+  # After the reproducibility check of `native`, and before the libraries are packed (T26.16.05).
+  sign-native-windows:
+    needs: [plan, native]
+    uses: ./.github/workflows/_sign.yml
+    with:
+      kind: windows
+      artifacts: native-assets-win-*
+      output: signed-native-windows
+      sign: ${{ needs.plan.outputs.publish == 'true' }}
+    secrets: inherit
+
+  sign-native-macos:
+    needs: [plan, native]
+    uses: ./.github/workflows/_sign.yml
+    with:
+      kind: macos
+      artifacts: native-assets-{osx-*,apple}
+      output: signed-native-macos
+      sign: ${{ needs.plan.outputs.publish == 'true' }}
+    secrets: inherit
+
+  packages:
+    name: packages
+    needs: [plan, sign-native-windows, sign-native-macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # MSBuild takes both from the environment: the version (eng/Versioning.targets) and the native libraries of the package PowerSharp.Rendering.Native.
+      PowerSharpReleaseTag: ${{ needs.plan.outputs.tag }}
+      PowerSharpNativeAssets: ${{ github.workspace }}/artifacts/native-package
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --no-self-update
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      - name: Install cargo-about
+        run: |
+          cargo install cargo-about --version "$(sed -n 's/^  CARGO_ABOUT_VERSION: "\(.*\)"/\1/p' .github/workflows/native.yml)" --locked
+      - name: Download the libraries for Linux and Android
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "native-assets-{linux-*,android}"
+          merge-multiple: true
+          path: artifacts/native-assets
+      - name: Download the libraries for Windows and Apple systems
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "signed-native-*"
+          merge-multiple: true
+          path: artifacts/native-assets
+      - name: Stage the files of the native package
+        working-directory: native
+        run: bash ../eng/ci/annotate.sh cargo xtask pack --artifacts ../artifacts/native-assets --out ../artifacts/native-package
+      # Packs twice and compares, verifies the packages against eng/package-layouts.json, validates the SBOMs and the packages, and installs the tools.
+      - name: Pack, compare, verify and install the tools
+        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- package --ci
+      - name: Upload the packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: built-packages
+          path: |
+            artifacts/packages/*.nupkg
+            artifacts/packages/*.snupkg
+          if-no-files-found: error
+          retention-days: 14
+
+  # FR-NAT-216: the signatures survive the packing.
+  packed-signatures:
+    name: signatures in the package (${{ matrix.kind }})
+    needs: [packages, sign-native-windows, sign-native-macos]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        include:
+          - kind: windows
+            os: windows-latest
+            state: ${{ needs.sign-native-windows.outputs.state }}
+          - kind: macos
+            os: macos-latest
+            state: ${{ needs.sign-native-macos.outputs.state }}
+    env:
+      KIND: ${{ matrix.kind }}
+      STATE: ${{ matrix.state }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Build the release tool
+        run: dotnet build tools/PowerSharp.Eng -c Release
+      - name: Download the packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built-packages
+          path: artifacts/packages
+      - name: Verify
+        run: |
+          if [ "$STATE" != "signed" ]; then
+            echo "::notice::Skipped: the native libraries ($KIND) are not signed."
+            exit 0
+          fi
+          mkdir -p artifacts/packed
+          unzip -q artifacts/packages/PowerSharp.Rendering.Native.[0-9]*.nupkg -d artifacts/packed
+          dotnet tools/PowerSharp.Eng/bin/Release/net10.0/powersharp-eng.dll sign "$KIND" artifacts/packed/runtimes --verify
+
+  sign-packages:
+    needs: [plan, packages]
+    uses: ./.github/workflows/_sign.yml
+    with:
+      kind: packages
+      artifacts: built-packages
+      output: release-packages
+      sign: ${{ needs.plan.outputs.publish == 'true' }}
+    secrets: inherit
+
+  binaries:
+    needs: [plan, version]
+    uses: ./.github/workflows/_aot-binaries.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+      tag: ${{ needs.plan.outputs.tag }}
+      sign: ${{ needs.plan.outputs.publish == 'true' }}
+    secrets: inherit
+
+  # T41.17.05: the agent server with the web app, and the first page from an unpacked archive.
+  agent-server:
+    name: agent server
+    needs: [plan, version]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PowerSharpReleaseTag: ${{ needs.plan.outputs.tag }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Build the release tool
+        run: dotnet build tools/PowerSharp.Eng -c Release
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: apps/web/.nvmrc
+      - name: Build the web app from its lock file
+        working-directory: apps/web
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+      - name: Make the archives
+        run: bash eng/ci/annotate.sh dotnet msbuild eng/release/AgentServerArchive.proj "-p:AgentServerWebRoot=$PWD/apps/web/dist" "-p:ReleaseVersion=$VERSION"
+      - name: Unpack one, start it and load the first page
+        run: |
+          mkdir -p artifacts/unpacked
+          tar -xzf "artifacts/release/powersharp-agent-server-$VERSION-linux-x64.tar.gz" -C artifacts/unpacked
+          dotnet run --project tests/PowerSharp.AgentServer.Smoke -c Release -- artifacts/unpacked/PowerSharp.AgentServer | tee artifacts/server-smoke.log
+          grep -q 'PASS server-page' artifacts/server-smoke.log
+          grep -qx 'SMOKE DONE PASS' artifacts/server-smoke.log
+      - name: Upload the archives and SBOMs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-agent-server
+          path: artifacts/release
+          if-no-files-found: error
+          retention-days: 14
+
+  containers:
+    needs: [version, agent-server]
+    uses: ./.github/workflows/_containers.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  # ---------- validation ----------
+
+  assemble:
+    name: assemble and validate
+    needs: [plan, version, sign-native-windows, sign-native-macos, sign-packages, binaries, agent-server, performance]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
+      PACKAGES: ${{ needs.sign-packages.outputs.state }}
+      WINDOWS: ${{ needs.sign-native-windows.outputs.state }}
+      MACOS: ${{ needs.sign-native-macos.outputs.state }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The history and the tags, for the version and the notes.
+          fetch-depth: 0
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Build the release tool
+        run: dotnet build tools/PowerSharp.Eng -c Release
+      - name: Download the files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "release-{packages,binaries-*,agent-server}"
+          merge-multiple: true
+          path: artifacts/release
+      - name: Download the result of the performance gate
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "release-perf"
+          merge-multiple: true
+          path: artifacts/perf
+      # From the packages as they are published: the CycloneDX document has the hash of the package.
+      - name: Write the SBOMs of the packages
+        run: dotnet tools/PowerSharp.Eng/bin/Release/net10.0/powersharp-eng.dll sbom-convert artifacts/release --output artifacts/release --skip PowerSharp.SpecTool
+      - name: Write the checksums
+        run: dotnet tools/PowerSharp.Eng/bin/Release/net10.0/powersharp-eng.dll release-checksums artifacts/release
+      - name: Write the notes
+        run: |
+          bash eng/release/notes.sh "$TAG" artifacts/notes.md "$PACKAGES" "$WINDOWS" "$MACOS" artifacts/perf/notes.md
+          cat artifacts/notes.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Damage a file (a test of this workflow)
+        if: ${{ inputs.fail-validation == true }}
+        run: |
+          echo "::warning::fail-validation is on: a checksum is made wrong, and the validation has to refuse it."
+          sed -i '1s/^./x/' artifacts/release/SHA256SUMS
+      - name: Validate
+        run: |
+          dotnet tools/PowerSharp.Eng/bin/Release/net10.0/powersharp-eng.dll release-validate artifacts/release --signing "$PACKAGES" --report artifacts/validation.md
+          cat artifacts/validation.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the release files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: artifacts/release
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload the notes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notes
+          path: artifacts/notes*.md
+          if-no-files-found: error
+          retention-days: 30
+
+  attest:
+    needs: [plan, assemble]
+    if: ${{ needs.plan.outputs.attest == 'true' }}
+    uses: ./.github/workflows/_attest.yml
+    with:
+      artifacts: release-files
+    permissions:
+      contents: read
+      # Asks the CI host for the identity token that signs the attestation.
+      id-token: write
+      # Stores the attestation with the repository.
+      attestations: write
+
+  # T35.12.06, T36.22.02: the whole gate once more, now with the provenance, and the last word before anything is published.
+  provenance:
+    name: validate with provenance
+    needs: [plan, assemble, sign-packages, attest]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # gh attestation verify reads the attestations of the repository.
+      attestations: read
+      # The artifact of the weekly Scorecard run.
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PACKAGES: ${{ needs.sign-packages.outputs.state }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Build the release tool
+        run: dotnet build tools/PowerSharp.Eng -c Release
+      - name: Download the release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: artifacts/release
+      # The score is recorded and does not decide (TR-NFR-007). Without a run the report says so.
+      - name: Fetch the newest result of OpenSSF Scorecard
+        run: |
+          run="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow scorecard.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' 2> /dev/null || true)"
+          if [ -n "$run" ]; then gh run download "$run" --repo "$GITHUB_REPOSITORY" --name scorecard --dir artifacts/scorecard || true; fi
+      - name: Validate
+        run: |
+          dotnet tools/PowerSharp.Eng/bin/Release/net10.0/powersharp-eng.dll release-validate artifacts/release --signing "$PACKAGES" --repository "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" \
+            --scorecard artifacts/scorecard/results.json --report artifacts/validation.md
+          cat artifacts/validation.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: validation
+          path: artifacts/validation.md
+          if-no-files-found: warn
+          retention-days: 90
+
+  # ---------- publication ----------
+  # A job whose `needs` failed or were skipped does not run, and `publish` is false in a dry run. The documentation site is not published: its generator waits
+  # for decision D-020 (T02.08.07).
+
+  # What would be pushed, for a dry run and for the reviewer of a real one.
+  nuget-plan:
+    needs: [version, assemble]
+    uses: ./.github/workflows/_publish-nuget.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+      dry-run: true
+    permissions:
+      contents: read
+      # Of the job that pushes, which does not run here.
+      id-token: write
+
+  publish-nuget:
+    needs: [plan, version, ci, native, native-sources, native-default, fuzz, performance, packed-signatures, containers, provenance, nuget-plan]
+    if: ${{ needs.plan.outputs.publish == 'true' }}
+    uses: ./.github/workflows/_publish-nuget.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+      dry-run: false
+    secrets: inherit
+    permissions:
+      contents: read
+      # Asks the CI host for the identity token that nuget.org exchanges for a short-lived key.
+      id-token: write
+
+  github-release:
+    name: GitHub release
+    needs: [plan, version, publish-nuget]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      # Creates the release of the tag and uploads its files.
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.plan.outputs.tag }}
+      PRERELEASE: ${{ needs.version.outputs.prerelease }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: artifacts/release
+      - name: Download the notes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notes
+          path: artifacts
+      - name: Create the release
+        run: |
+          options=(--repo "$GITHUB_REPOSITORY" --verify-tag --title "PowerSharp $TAG" --notes-file artifacts/notes.md)
+          if [ "$PRERELEASE" = "true" ]; then options+=(--prerelease); fi
+          # Notes that are too long for the text of a release: see eng/release/notes.sh.
+          if [ -f artifacts/notes-full.md ]; then cp artifacts/notes-full.md artifacts/release/release-notes.md; fi
+          gh release create "$TAG" "${options[@]}" artifacts/release/*
+
+  verify:
+    needs: [plan, version, github-release]
+    uses: ./.github/workflows/_verify-release.yml
+    with:
+      tag: ${{ needs.plan.outputs.tag }}
+      version: ${{ needs.version.outputs.version }}
+    permissions:
+      contents: read
+      # gh attestation verify reads the attestations of the repository.
+      attestations: read
+
+  baseline:
+    needs: [plan, version, verify]
+    if: ${{ needs.version.outputs.prerelease == 'false' }}
+    uses: ./.github/workflows/_release-version.yml
+    with:
+      tag: ${{ needs.plan.outputs.tag }}
+      update-baseline: true
+    permissions:
+      # Pushes the branch of the baseline pull request.
+      contents: write
+      # Opens the pull request.
+      pull-requests: write

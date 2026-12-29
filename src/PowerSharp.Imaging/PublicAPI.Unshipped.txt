@@ -526,6 +526,8 @@ PowerSharp.Imaging.Svg.SvgDocument.Interpret(PowerSharp.Imaging.Svg.SvgInterpret
 PowerSharp.Imaging.Svg.SvgDocument.IntrinsicSize.get -> PowerSharp.Primitives.Geometry.SizeF
 PowerSharp.Imaging.Svg.SvgInterpretOptions
 PowerSharp.Imaging.Svg.SvgInterpretOptions.<Clone>$() -> PowerSharp.Imaging.Svg.SvgInterpretOptions!
+PowerSharp.Imaging.Svg.SvgInterpretOptions.Blobs.get -> PowerSharp.Primitives.Blobs.BlobStore?
+PowerSharp.Imaging.Svg.SvgInterpretOptions.Blobs.init -> void
 PowerSharp.Imaging.Svg.SvgInterpretOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
 PowerSharp.Imaging.Svg.SvgInterpretOptions.Diagnostics.init -> void
 PowerSharp.Imaging.Svg.SvgInterpretOptions.Equals(PowerSharp.Imaging.Svg.SvgInterpretOptions? other) -> bool
@@ -533,6 +535,8 @@ PowerSharp.Imaging.Svg.SvgInterpretOptions.Fonts.get -> PowerSharp.Text.Fonts.IF
 PowerSharp.Imaging.Svg.SvgInterpretOptions.Fonts.init -> void
 PowerSharp.Imaging.Svg.SvgInterpretOptions.Limits.get -> PowerSharp.Imaging.ImageLimits!
 PowerSharp.Imaging.Svg.SvgInterpretOptions.Limits.init -> void
+PowerSharp.Imaging.Svg.SvgInterpretOptions.Rasterizer.get -> PowerSharp.Imaging.IDisplayListRasterizer?
+PowerSharp.Imaging.Svg.SvgInterpretOptions.Rasterizer.init -> void
 PowerSharp.Imaging.Svg.SvgInterpretOptions.SvgInterpretOptions() -> void
 PowerSharp.Imaging.Svg.SvgInterpretOptions.SystemLanguages.get -> System.Collections.Generic.IReadOnlyList<string!>?
 PowerSharp.Imaging.Svg.SvgInterpretOptions.SystemLanguages.init -> void

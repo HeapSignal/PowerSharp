@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Linq;
 using System.Runtime.CompilerServices;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -88,6 +89,164 @@ public sealed class BufferPoolTests
 
         Assert.IsFalse(array.IsAlive);
         Assert.AreEqual(0, budget.GetCharged(LimitIds.MemoryBudgetBytes));
+    }
+
+    // The store of large arrays has one limit for the process, however many operations return arrays at the same time (NFR-NFR-123).
+    [TestMethod]
+    [DoNotParallelize]
+    public void Rent_ManyLargeArrays_KeepsOnlyAFewOfThemForTheNextOperation()
+    {
+        (ResourceBudget budget, _) = Create();
+        const int Length = 3 * 1024 * 1024;
+        RentedBuffer<byte>[] buffers = [.. Enumerable.Range(0, 12).Select(_ => budget.Buffers.Rent<byte>(Length))];
+        byte[][] arrays = [.. buffers.Select(static buffer => buffer.Array)];
+        Assert.HasCount(12, arrays.Distinct().ToArray());
+
+        foreach (RentedBuffer<byte> buffer in buffers)
+        {
+            buffer.Dispose();
+        }
+
+        Assert.IsLessThanOrEqualTo(LargeArrayStore.MaxIdleBytes, LargeArrayStore.IdleBytes);
+        Assert.AreEqual(0, budget.GetCharged(LimitIds.MemoryBudgetBytes));
+        using RentedBuffer<byte> next = budget.Buffers.Rent<byte>(Length);
+        Assert.Contains(next.Array, arrays);
+        Assert.AreEqual(4 * 1024 * 1024, next.Array.Length);
+    }
+
+    // Arrays of a size that was in use before must not keep out those that are in use now.
+    [TestMethod]
+    [DoNotParallelize]
+    public void Return_ToAFullStore_DropsTheArrayThatWaitedLongest()
+    {
+        (ResourceBudget budget, _) = Create();
+        ForgetOtherArrays(budget);
+
+        int[] array;
+        using (RentedBuffer<int> first = budget.Buffers.Rent<int>(2 * 1024 * 1024))
+        {
+            array = first.Array;
+        }
+
+        using RentedBuffer<int> next = budget.Buffers.Rent<int>(2 * 1024 * 1024);
+
+        Assert.AreSame(array, next.Array);
+        Assert.AreEqual(LargeArrayStore.MaxIdleBytes - (8 * 1024 * 1024), LargeArrayStore.IdleBytes);
+    }
+
+    // The surfaces of a page fill the store. The small arrays that the next page needs again must survive that.
+    [TestMethod]
+    [DoNotParallelize]
+    public void Return_OfManySurfaces_KeepsTheSmallArray()
+    {
+        (ResourceBudget budget, _) = Create();
+        byte[] small;
+        using (RentedBuffer<byte> buffer = budget.Buffers.Rent<byte>(1024 * 1024))
+        {
+            small = buffer.Array;
+        }
+
+        for (int page = 0; page < 5; page++)
+        {
+            RentedBuffer<byte>[] surfaces = [.. Enumerable.Range(0, 3).Select(_ => budget.Buffers.Rent<byte>(16 * 1024 * 1024))];
+            foreach (RentedBuffer<byte> surface in surfaces)
+            {
+                surface.Dispose();
+            }
+        }
+
+        using RentedBuffer<byte> next = budget.Buffers.Rent<byte>(1024 * 1024);
+
+        Assert.AreSame(small, next.Array);
+    }
+
+    // A larger array of an earlier operation leaves no room for all surfaces of a page. It has to go, not a surface at every page.
+    [TestMethod]
+    [DoNotParallelize]
+    public void Rent_OfTheSameSurfacesForEveryPage_AllocatesNone_WhateverWaitedBefore()
+    {
+        (ResourceBudget budget, _) = Create();
+        ForgetOtherArrays(budget);
+        budget.Buffers.Rent<byte>(16 * 1024 * 1024).Dispose();
+        byte[][] first = Page();
+        first = [.. first.Concat(Page())];
+
+        for (int page = 0; page < 5; page++)
+        {
+            Assert.IsEmpty(Page().Except(first));
+        }
+
+        byte[][] Page()
+        {
+            RentedBuffer<byte>[] surfaces = [.. Enumerable.Range(0, 3).Select(_ => budget.Buffers.Rent<byte>(8 * 1024 * 1024))];
+            byte[][] arrays = [.. surfaces.Select(static surface => surface.Array)];
+            foreach (RentedBuffer<byte> surface in surfaces)
+            {
+                surface.Dispose();
+            }
+
+            return arrays;
+        }
+    }
+
+    // Eight arrays of 4 MiB that come back again and again: whatever waited before is dropped, and the store holds these eight.
+    private static void ForgetOtherArrays(ResourceBudget budget)
+    {
+        for (int round = 0; round < 16; round++)
+        {
+            RentedBuffer<byte>[] all = [.. Enumerable.Range(0, 8).Select(_ => budget.Buffers.Rent<byte>(4 * 1024 * 1024))];
+            foreach (RentedBuffer<byte> buffer in all)
+            {
+                buffer.Dispose();
+            }
+        }
+    }
+
+    // An array that nobody asks for any more makes room after some time, however small it is.
+    [TestMethod]
+    [DoNotParallelize]
+    public void Return_AfterManyOthers_DropsAnArrayThatNobodyAskedFor()
+    {
+        (ResourceBudget budget, _) = Create();
+        budget.Buffers.Rent<ushort>(1024 * 1024).Dispose();
+
+        ForgetOtherArrays(budget);
+
+        Assert.AreEqual(LargeArrayStore.MaxIdleBytes, LargeArrayStore.IdleBytes);
+    }
+
+    // 700 KiB are not large, but the array for them is, because lengths are rounded up to a power of two.
+    [TestMethod]
+    [DoNotParallelize]
+    [DataRow(700 * 1024)]
+    [DataRow((512 * 1024) + 1)]
+    [DataRow(512 * 1024)]
+    [DataRow(1024 * 1024)]
+    public void Rent_AfterTheReturnOfTheSameLength_AllocatesNoArray(int length)
+    {
+        (ResourceBudget budget, _) = Create();
+        budget.Buffers.Rent<byte>(length).Dispose();
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 10; i++)
+        {
+            budget.Buffers.Rent<byte>(length).Dispose();
+        }
+
+        Assert.IsLessThan(length, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
+    [TestMethod]
+    [DoNotParallelize]
+    public void Rent_AClearedLargeArray_HasNoContentOfTheOperationBefore()
+    {
+        (ResourceBudget budget, _) = Create();
+        RentedBuffer<byte> buffer = budget.Buffers.Rent<byte>(LargeArrayStore.MinBytes, clearOnReturn: true);
+        byte[] array = buffer.Array;
+        array.AsSpan().Fill(1);
+
+        buffer.Dispose();
+
+        Assert.IsFalse(array.AsSpan().ContainsAnyExcept((byte)0));
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]

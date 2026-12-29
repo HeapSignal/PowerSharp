@@ -1,0 +1,16 @@
+# The agent server with the web app in a container (T41.17.05, FR-AGT-367). docs/guides/agent-server-container.md explains the settings.
+#
+# The context is a folder with the archive of a release, powersharp-agent-server-<version>-portable.tar.gz:
+#
+#   docker build -f Containerfile --build-arg VERSION=1.2.3 -t powersharp-agent-server .
+#
+# Check the archive before (SHA256SUMS and `gh attestation verify`), and name the base image by digest for a deployment.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+ARG VERSION
+ADD powersharp-agent-server-${VERSION}-portable.tar.gz /app/
+RUN mkdir /data && chown "$APP_UID" /data
+USER $APP_UID
+VOLUME /data
+ENV POWERSHARP_AGENT_SERVER_DataRoot=/data
+WORKDIR /app
+ENTRYPOINT ["dotnet", "/app/PowerSharp.AgentServer.dll"]

@@ -12,7 +12,7 @@ BeginArtifact Layout
       PopTransform
       PushTransform [1 0 0 1 10 10]
         stroke1 = width 1.25 join Round miterLimit 8
-        paint2 = Solid rgba(0.2903 0.1177 0.0266 1)
+        paint2 = Solid rgba(0.29 0.1177 0.0264 1)
         StrokePath path1 stroke1 paint2
       PopTransform
       PushTransform [1 0 0 1 17.2 13.6]

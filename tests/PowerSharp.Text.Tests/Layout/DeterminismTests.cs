@@ -156,7 +156,10 @@ public sealed class DeterminismTests
         return hashes;
     }
 
-    private static string Hash(TextLayout layout)
+    /// <summary>Hashes the bits of every number of a layout.</summary>
+    /// <param name="layout">The layout.</param>
+    /// <returns>The hash.</returns>
+    internal static string Hash(TextLayout layout)
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         Box(layout.ContentBounds);

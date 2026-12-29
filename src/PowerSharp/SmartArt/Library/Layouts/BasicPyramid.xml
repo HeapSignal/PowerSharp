@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout BasicPyramid. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-28.
+  Observations: corpus/smartart/oracle/pyramid/BasicPyramid.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/pyramid1">
+  <dgm:title val="Basic Pyramid"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="pyramid" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="peakArea">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="composite"/>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="peakAreaKind">
+      <dgm:if name="peakAreaWithNotes" axis="ch ch" ptType="node node" func="cnt" op="gte" val="1">
+        <dgm:choose name="peakAreaSide">
+          <dgm:if name="peakAreaSideNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="peakBands" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="peakBands" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="peakLevels" refType="w" fact="0"/>
+              <dgm:constr type="w" for="ch" forName="peakLevels" refType="w" fact="0.68"/>
+              <dgm:constr type="h" for="ch" forName="peakLevels" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="peakFaces" refType="w" fact="0"/>
+              <dgm:constr type="w" for="ch" forName="peakFaces" refType="w" fact="0.68"/>
+              <dgm:constr type="h" for="ch" forName="peakFaces" refType="h"/>
+              <dgm:constr type="primFontSz" for="des" forName="peakLevel" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="peakAreaSideReversed">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="peakBands" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="peakBands" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="peakLevels" refType="w" fact="0.32"/>
+              <dgm:constr type="w" for="ch" forName="peakLevels" refType="w" fact="0.68"/>
+              <dgm:constr type="h" for="ch" forName="peakLevels" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="peakFaces" refType="w" fact="0.32"/>
+              <dgm:constr type="w" for="ch" forName="peakFaces" refType="w" fact="0.68"/>
+              <dgm:constr type="h" for="ch" forName="peakFaces" refType="h"/>
+              <dgm:constr type="primFontSz" for="des" forName="peakLevel" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:else name="peakAreaAlone">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="peakLevels" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="peakLevels" refType="h"/>
+          <dgm:constr type="w" for="ch" forName="peakFaces" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="peakFaces" refType="h"/>
+          <dgm:constr type="primFontSz" for="des" forName="peakLevel" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:choose name="peakNotes">
+      <dgm:if name="peakNotesShown" axis="ch ch" ptType="node node" func="cnt" op="gte" val="1">
+        <dgm:layoutNode name="peakBands">
+          <dgm:alg type="lin">
+            <dgm:param type="linDir" val="fromT"/>
+          </dgm:alg>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst>
+            <dgm:constr type="w" for="ch" forName="peakBand" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="peakBand" refType="h"/>
+          </dgm:constrLst>
+          <dgm:ruleLst/>
+          <dgm:forEach name="peakEachBand" axis="ch" ptType="node">
+            <dgm:layoutNode name="peakBand">
+              <dgm:alg type="composite"/>
+              <dgm:shape><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:choose name="peakBandSide">
+                <dgm:if name="peakBandSideNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="w" for="ch" forName="peakRoom" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="peakRoom" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="peakBack" refType="w" fact="0.34"/>
+                    <dgm:constr type="w" for="ch" forName="peakBack" refType="w" fact="0.66"/>
+                    <dgm:constr type="h" for="ch" forName="peakBack" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="peakNote" refType="w" fact="0.68"/>
+                    <dgm:constr type="w" for="ch" forName="peakNote" refType="w" fact="0.32"/>
+                    <dgm:constr type="h" for="ch" forName="peakNote" refType="h"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="peakBandSideReversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="w" for="ch" forName="peakRoom" refType="w"/>
+                    <dgm:constr type="h" for="ch" forName="peakRoom" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="peakBack" refType="w" fact="0"/>
+                    <dgm:constr type="w" for="ch" forName="peakBack" refType="w" fact="0.66"/>
+                    <dgm:constr type="h" for="ch" forName="peakBack" refType="h"/>
+                    <dgm:constr type="l" for="ch" forName="peakNote" refType="w" fact="0"/>
+                    <dgm:constr type="w" for="ch" forName="peakNote" refType="w" fact="0.32"/>
+                    <dgm:constr type="h" for="ch" forName="peakNote" refType="h"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:ruleLst/>
+              <dgm:layoutNode name="peakRoom">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+              <dgm:choose name="peakBandKind">
+                <dgm:if name="peakBandShown" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                  <dgm:layoutNode name="peakBack" styleLbl="alignAcc1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="peakNote">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="stBulletLvl" val="1"/>
+                      <dgm:param type="txAnchorVert" val="mid"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="des" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="secFontSz" val="65"/>
+                      <dgm:constr type="lMarg" refType="secFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="secFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="secFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="secFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="secFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:else name="peakBandNone"/>
+              </dgm:choose>
+            </dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:layoutNode>
+      </dgm:if>
+      <dgm:else name="peakNotesNone"/>
+    </dgm:choose>
+    <dgm:layoutNode name="peakFaces">
+      <dgm:alg type="pyra">
+        <dgm:param type="linDir" val="fromB"/>
+        <dgm:param type="txDir" val="fromT"/>
+      </dgm:alg>
+      <dgm:shape><dgm:adjLst/></dgm:shape>
+      <dgm:presOf/>
+      <dgm:constrLst>
+        <dgm:constr type="h" for="ch" forName="peakFace" refType="h"/>
+        <dgm:constr type="pyraAcctRatio" val="0"/>
+      </dgm:constrLst>
+      <dgm:ruleLst/>
+      <dgm:forEach name="peakEachFace" axis="ch" ptType="node">
+        <dgm:layoutNode name="peakFace" styleLbl="node1">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="trapezoid"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="self" ptType="node"/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:layoutNode>
+    <dgm:layoutNode name="peakLevels">
+      <dgm:alg type="pyra">
+        <dgm:param type="linDir" val="fromB"/>
+        <dgm:param type="txDir" val="fromT"/>
+      </dgm:alg>
+      <dgm:shape><dgm:adjLst/></dgm:shape>
+      <dgm:presOf/>
+      <dgm:constrLst>
+        <dgm:constr type="h" for="ch" forName="peakStep" refType="h"/>
+        <dgm:constr type="pyraAcctRatio" val="0"/>
+      </dgm:constrLst>
+      <dgm:ruleLst/>
+      <dgm:forEach name="peakEachLevel" axis="ch" ptType="node">
+        <dgm:layoutNode name="peakStep">
+          <dgm:alg type="composite"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:choose name="peakStepKind">
+            <dgm:if name="peakStepAtPoint" axis="precedSib" ptType="node" func="cnt" op="equ" val="0">
+              <dgm:constrLst>
+                <dgm:constr type="w" for="ch" forName="peakStepRoom" refType="w"/>
+                <dgm:constr type="h" for="ch" forName="peakStepRoom" refType="h"/>
+                <dgm:constr type="w" for="ch" forName="peakLevel" refType="w"/>
+                <dgm:constr type="h" for="ch" forName="peakLevel" refType="h"/>
+              </dgm:constrLst>
+            </dgm:if>
+            <dgm:else name="peakStepBelowPoint">
+              <dgm:constrLst>
+                <dgm:constr type="w" for="ch" forName="peakStepRoom" refType="w"/>
+                <dgm:constr type="h" for="ch" forName="peakStepRoom" refType="h"/>
+                <dgm:constr type="l" for="ch" forName="peakLevel" refType="w" fact="0.175"/>
+                <dgm:constr type="w" for="ch" forName="peakLevel" refType="w" fact="0.65"/>
+                <dgm:constr type="h" for="ch" forName="peakLevel" refType="h"/>
+              </dgm:constrLst>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:ruleLst/>
+          <dgm:layoutNode name="peakStepRoom">
+            <dgm:alg type="sp"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="peakLevel">
+            <dgm:varLst>
+              <dgm:chMax val="1"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf axis="self" ptType="node"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:layoutNode>
+  </dgm:layoutNode>
+</dgm:layoutDef>

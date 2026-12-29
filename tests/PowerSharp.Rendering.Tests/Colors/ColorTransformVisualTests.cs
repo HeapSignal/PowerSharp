@@ -12,7 +12,8 @@ namespace PowerSharp.Rendering.Tests.Colors;
 
 /// <summary>
 /// The color transforms against PowerPoint (spec 04 sections 6.8 and 6.10, TR-CORE-005): a deck of swatches with one transform each, and with lists of two to five, which show in which
-/// space each transform works and what is clamped between the steps.
+/// space each transform works and what is clamped between the steps. Every channel has to be equal: PowerPoint rounds the base color and the result to 1/100,000 of linear light
+/// (section 6.10), which also decides what happens to exact halves.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Parity)]
@@ -22,9 +23,6 @@ namespace PowerSharp.Rendering.Tests.Colors;
 public sealed class ColorTransformVisualTests
 {
     private const string Feature = "color-transforms";
-
-    // The rounding of exact halves (FR-CORE-198) is a difference of one.
-    private const int Limit = 1;
 
     // Swatches of slide 2 whose second step ends within a rounding error of white, from which the next step takes a hue or none: FFFFFF greenOff 30% gray redOff 35% lum 53%, and
     // ECAA13 lumOff 50% lumOff -35%. The last bit of the arithmetic decides. Of 60 other colors whose luminance becomes exactly 1 in this way, PowerPoint 16.0 kept the hue of 23; it
@@ -56,7 +54,7 @@ public sealed class ColorTransformVisualTests
             int y = (int)((bounds.Y.ToPoints() + (bounds.Height.ToPoints() / 2)) * scale);
             (byte r, byte g, byte b, _) = expected[x, y];
             (byte red, byte green, byte blue, _) = actual[x, y];
-            if (Math.Max(Math.Abs(r - red), Math.Max(Math.Abs(g - green), Math.Abs(b - blue))) > Limit)
+            if ((r, g, b) != (red, green, blue))
             {
                 faults.Add($"{swatch.Name} {(swatch.Format.Fill as SolidFill)?.Color}: {red},{green},{blue} instead of {r},{g},{b}");
             }

@@ -149,7 +149,7 @@ public static class MediaObjectBenchmarks
         });
     }
 
-    private static string Deck(int mediaBytes)
+    internal static string Deck(int mediaBytes)
     {
         string path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".pptx");
         string media = path + ".mp4";

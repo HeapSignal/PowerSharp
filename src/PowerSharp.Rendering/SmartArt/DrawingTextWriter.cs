@@ -43,14 +43,14 @@ internal static class DrawingTextWriter
         var body = new TextBody();
         WriteProperties(body.Properties, frame, text3D);
         bool hasBullets = shape.Text.Any(static paragraph => paragraph.HasBullet);
-        bool keepsSizes = shape.Item.Custom?.CustomText == true;
+        bool keepsSizes = (shape.TextItem ?? shape.Item).Custom?.CustomText == true;
         foreach (ShownParagraph shown in shape.Text)
         {
             IReadOnlyList<Paragraph> source = shown.Point.TextOrEmpty.Paragraphs;
             int index = shown.Source.SourceIndex;
             Paragraph paragraph = index >= 0 && index < source.Count ? source[index].Clone() : new Paragraph();
             double fitted = shown.HasBullet ? shape.SecondaryPt : shape.PrimaryPt;
-            WriteParagraph(paragraph, TextAlgorithm.GetStyle(shape.Item, shown, hasBullets, (float)fitted), shown.HasBullet, fitted);
+            WriteParagraph(paragraph, TextAlgorithm.GetStyle(shape.TextItem ?? shape.Item, shown, hasBullets, (float)fitted), shown.HasBullet, fitted);
             WriteRuns(paragraph, keepsSizes ? shown.Source.EndStyle.SizePt : fitted);
             _ = body.AddParagraph(paragraph);
         }

@@ -16,9 +16,12 @@ internal static class TextFitter
     private const double EnoughGrowth = 0.02;
     private const int GrowthSteps = 12;
 
+    /// <summary>How many times the greatest width a text is tried with to see whether it would take fewer lines.</summary>
+    private const double UnboundedWidth = 64;
+
     /// <summary>Applies the rules of an item with text to itself.</summary>
-    /// <returns>The size of the item, and how much too high the text still is in points.</returns>
-    internal static (double Width, double Height, double Overflow) Fit(LayoutPass pass, LayoutItem item, LayoutSlot slot)
+    /// <returns>The size of the item, how much too high the text still is in points, and the width that the item had before smaller text gave a part of it back.</returns>
+    internal static (double Width, double Height, double Overflow, double GreatestWidth) Fit(LayoutPass pass, LayoutItem item, LayoutSlot slot)
     {
         ConstraintSolver solver = pass.Solver;
         solver.Store.Fit(item, ConstraintType.PrimaryFontSize, null);
@@ -26,6 +29,7 @@ internal static class TextFitter
         double declared = pass.Trace is null ? 0 : solver.Get(item, ConstraintType.PrimaryFontSize);
         double width = slot.Width;
         double height = slot.Height;
+        double greatestWidth = width;
         ConstraintType grown = ConstraintType.None;
         double overflow = Overflow(width, height);
         foreach (Rule rule in item.Instance.Rules)
@@ -40,7 +44,8 @@ internal static class TextFitter
                 continue;
             }
 
-            double goal = RuleApplier.GetGoal(solver, item, rule);
+            // What the constraints allow at most holds for the rules too.
+            double goal = Math.Min(RuleApplier.GetGoal(solver, item, rule), ConstraintSolver.IsFontSize(rule.Type) ? double.PositiveInfinity : solver.GetGreatest(item, rule.Type));
             if (double.IsNaN(goal))
             {
                 continue;
@@ -73,10 +78,11 @@ internal static class TextFitter
             }
 
             overflow = Overflow(width, height);
+            greatestWidth = Math.Max(greatestWidth, width);
             if (overflow <= 0 && ConstraintSolver.IsFontSize(rule.Type))
             {
                 // The smaller text needs less of what an earlier rule added.
-                width = grown == ConstraintType.Width ? GrowWidth(width) : width;
+                width = grown != ConstraintType.Width ? width : Overflow(slot.Width, height) <= 0 ? slot.Width : GrowWidth(width);
                 height = grown == ConstraintType.Height ? GrowHeight(height) : height;
             }
         }
@@ -88,7 +94,7 @@ internal static class TextFitter
             trace.FontFit(item, declared, solver.Get(item, ConstraintType.PrimaryFontSize), Math.Max(0, overflow));
         }
 
-        return (width, height, Math.Max(0, overflow));
+        return (width, height, Math.Max(0, overflow), greatestWidth);
 
         double GrowHeight(double to)
         {
@@ -97,7 +103,7 @@ internal static class TextFitter
 
         double GrowWidth(double to)
         {
-            return Grow(slot.Width, to, tried => Overflow(tried, height) / LayoutUnits.PointsPerMillimeter);
+            return Grow(slot.Width, to, tried => Overflow(tried, height) / LayoutUnits.PointsPerMillimeter, isWidth: true);
         }
 
         double Overflow(double width, double height)
@@ -111,7 +117,8 @@ internal static class TextFitter
     /// <param name="from">The length that does not fit.</param>
     /// <param name="to">The greatest length.</param>
     /// <param name="overflow">How much too high the text is at a length: 0 or less when it fits, and infinity when a word is broken.</param>
-    internal static double Grow(double from, double to, Func<double, double> overflow)
+    /// <param name="isWidth">Whether the length is a width. What is left of the height says nothing about it then.</param>
+    internal static double Grow(double from, double to, Func<double, double> overflow, bool isWidth = false)
     {
         // Text rectangles of rounded shapes get narrower with the height, so a length can be too great for a word.
         bool isBroken = double.IsPositiveInfinity(overflow(from));
@@ -128,10 +135,13 @@ internal static class TextFitter
         bool found = rest <= 0;
         if (!found && (isBroken || !double.IsPositiveInfinity(rest)))
         {
-            return to;
+            // Where no line can be saved any more, the width goes back to the least one that is as good. A text that would take fewer lines gets all the room.
+            return isWidth && !double.IsPositiveInfinity(rest) && overflow(to * UnboundedWidth) >= rest - LayoutPass.Tolerance
+                ? FindUseful(rest + LayoutPass.Tolerance)
+                : to;
         }
 
-        for (int i = 0; i < GrowthSteps && !(found && -rest <= high * EnoughGrowth); i++)
+        for (int i = 0; i < GrowthSteps && !(found && IsEnough()); i++)
         {
             double middle = (low + high) / 2;
             double tried = overflow(middle);
@@ -147,6 +157,24 @@ internal static class TextFitter
         }
 
         return found ? high : to;
+
+        double FindUseful(double goal)
+        {
+            (double least, double most) = (from, to);
+            for (int i = 0; i < GrowthSteps && most - least > most * EnoughGrowth; i++)
+            {
+                double middle = (least + most) / 2;
+                (least, most) = overflow(middle) <= goal ? (least, middle) : (middle, most);
+            }
+
+            return most;
+        }
+
+        bool IsEnough()
+        {
+            double least = high * (1 - EnoughGrowth);
+            return isWidth ? least <= low || overflow(least) > 0 : -rest <= high * EnoughGrowth;
+        }
     }
 
     /// <summary>Finds the greatest whole number for which a test holds, which holds for all smaller ones; the least number when it never does.</summary>

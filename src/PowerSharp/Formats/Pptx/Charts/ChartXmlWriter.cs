@@ -7,6 +7,7 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using PowerSharp.Charts;
+using PowerSharp.Collections;
 using PowerSharp.Formats.Pptx.Charts.Extensions;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
@@ -134,8 +135,20 @@ internal sealed class ChartXmlWriter
         }
 
         children?.Invoke(list);
+
+        // PowerPoint writes the extension with the formula of a hidden series where the formula of others is: before the cache.
+        bool startsWithExtensions = list.HasFormulaInExtension;
+        if (startsWithExtensions)
+        {
+            WriteExtensions(name, node, leaves, list, kept);
+        }
+
         list.Write(kept);
-        WriteExtensions(name, node, leaves, list, kept);
+        if (!startsWithExtensions)
+        {
+            WriteExtensions(name, node, leaves, list, kept);
+        }
+
         _xml.EndElement();
     }
 
@@ -149,7 +162,7 @@ internal sealed class ChartXmlWriter
     // The extensions of the file keep their order; the new ones follow in the order of the registry (SR-CHM-080).
     private void WriteExtensions(string name, ChartElement? node, ChartElement? leaves, ChartChildren list, List<PreservedPayload> kept)
     {
-        ImmutableArray<ChartExtension> extensions = RootNamespace == ChartExNamespaces.C ? ChartExtensionRegistry.GetExtensions(name) : [];
+        ImmutableArray<ChartExtension> extensions = RootNamespace == ChartExNamespaces.C ? ChartExtensionRegistry.GetExtensions(name == C15FilteredSeries.Item ? "ser" : name) : [];
         PreservedPayload[] all = [.. kept.Where(static payload => payload.Kind == PreservedKind.Extension)];
         if (extensions.IsEmpty && all.Length == 0)
         {
@@ -160,7 +173,7 @@ internal sealed class ChartXmlWriter
         var preserved = new Queue<PreservedPayload>(all);
         var filtered = new Queue<DataSeries>(owner is ChartGroup group ? group.FilteredSeries : []);
         List<Action> writes = [];
-        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        var counts = new NameTable<int>(StringComparer.Ordinal);
         foreach (string uri in node?.ReadExtensions ?? [])
         {
             if (uri.Length == 0)
@@ -331,13 +344,13 @@ internal sealed class ChartXmlWriter
 /// <summary>The children of an element in schema order. The names of a choice, such as the four kinds of axes, have one place.</summary>
 internal sealed class ChartSchema
 {
-    private readonly FrozenDictionary<string, int> _ranks;
+    private readonly NameTable<int> _ranks;
 
     /// <summary>Initializes the order.</summary>
     /// <param name="places">The local names; <c>|</c> separates those of one place, and <c>c14:</c> marks one of the Office 2010 namespace. <c>extLst</c> is left out: it is always last.</param>
     public ChartSchema(params ReadOnlySpan<string> places)
     {
-        var ranks = new Dictionary<string, int>(StringComparer.Ordinal);
+        var ranks = new NameTable<int>(StringComparer.Ordinal);
         for (int i = 0; i < places.Length; i++)
         {
             foreach (string name in places[i].Split('|'))
@@ -346,7 +359,7 @@ internal sealed class ChartSchema
             }
         }
 
-        _ranks = ranks.ToFrozenDictionary(StringComparer.Ordinal);
+        _ranks = ranks;
     }
 
     /// <summary>Gets the order of an element without children.</summary>
@@ -394,6 +407,9 @@ internal sealed class ChartChildren
     /// <summary>Gets or sets the formula of a reference that its extension holds, or <see langword="null"/>.</summary>
     public string? ReferenceFormula { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether <see cref="ReferenceFormula"/> stands in place of the formula of the reference.</summary>
+    public bool HasFormulaInExtension { get; set; }
+
     /// <summary>Tells whether the read put a child into the model.</summary>
     /// <param name="name">The local name.</param>
     /// <returns><see langword="true"/> when the file had the child.</returns>
@@ -401,6 +417,9 @@ internal sealed class ChartChildren
     {
         return _node?.WasRead(name) == true;
     }
+
+    /// <summary>Gets a value indicating whether the element has kept content, which has its place among the children of the file.</summary>
+    public bool HasKeptContent => _node?.HasPreserved == true;
 
     /// <summary>Tells whether the read kept something of an element whose values the owner has (<see cref="ChartReadContext.ReadInto"/>).</summary>
     /// <param name="name">The local name.</param>

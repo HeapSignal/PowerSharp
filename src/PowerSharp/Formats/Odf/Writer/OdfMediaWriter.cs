@@ -573,6 +573,11 @@ internal sealed class OdfMediaWriter
 
     private static BlobId Hash(IBlobSource source)
     {
+        if (source.TryGetId(out BlobId id))
+        {
+            return id;
+        }
+
         using Stream stream = source.OpenRead();
         return BlobId.Compute(stream);
     }

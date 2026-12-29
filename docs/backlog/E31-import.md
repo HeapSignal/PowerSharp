@@ -1184,11 +1184,11 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.15.06 — Picture-mode visual tests
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.15.04, S36.04
 - Spec: RR-IMP-001, TR-IMP-007
-- Files: tests/PowerSharp.Export.Pdf.Tests/Interop/PdfPictureModeVisualTests.cs
+- Files: tests/PowerSharp.Import.Pdf.Tests/Visual/PdfEditableVisualTests.cs
 - Done when: The visual harness compares picture-mode renders with the reference renders of the import corpus at the SSIM threshold.
 - Tests: The suite itself in the nightly visual job.
 
@@ -1718,7 +1718,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.22.05 — Rebuilt embedded fonts
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T31.12.05, S12.06
 - Spec: FR-IMP-203
@@ -2252,7 +2252,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.29.01 — PDF import corpus and ground truth
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-IMP-007, TR-IMP-008
@@ -2262,7 +2262,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.29.02 — PPTX to PDF to PPTX round trip
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.29.01, S27.01
 - Spec: TR-IMP-006
@@ -2272,7 +2272,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.29.03 — Visual comparison of editable imports
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.29.01, S36.04
 - Spec: TR-IMP-007
@@ -2282,7 +2282,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.29.04 — Text accuracy scorer
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.29.01
 - Spec: TR-IMP-008
@@ -2292,7 +2292,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.29.05 — Font fixture suite
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.29.01
 - Spec: TR-IMP-005
@@ -2302,7 +2302,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.29.06 — HTML snapshots and Excel fixture suites
 
-- Status: todo
+- Status: in-progress (the snapshots for HTML are there; fixtures of Excel and the open check are missing)
 - Estimate: M
 - Depends on: T31.25.08
 - Spec: TR-IMP-012, TR-IMP-013, TR-IMP-014
@@ -2312,7 +2312,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.29.07 — Determinism across runs and RIDs
 
-- Status: todo
+- Status: review (needs a green run of the determinism job on all systems)
 - Estimate: S
 - Depends on: T31.29.02
 - Spec: TR-IMP-015, FR-IMP-005
@@ -2334,7 +2334,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.30.01 — PDF benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-IMP-001, NFR-IMP-002, NFR-IMP-003
@@ -2344,7 +2344,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.30.02 — Memory and parallel page interpretation
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.30.01
 - Spec: NFR-IMP-004, NFR-IMP-005
@@ -2354,7 +2354,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.30.03 — HTML and workbook benchmarks
 
-- Status: in-progress (HTML: an import of 100 KB takes 21.5 ms in the median and 13.1 ms at best on a busy computer, it was 59.5 and 43.5; the budget of 15 ms has to be measured on a quiet one)
+- Status: in-progress (all benchmarks are there; the HTML import of 100 KB takes 25 ms of 15, half of it for garbage collection of the deck's own objects; the workbook of 10 MB has to be measured on a quiet computer)
 - Estimate: S
 - Depends on: T35.02.03, T35.02.05, T35.02.06, T35.02.07, T31.25.07
 - Spec: NFR-IMP-006, NFR-IMP-007, NFR-IMP-008
@@ -2394,7 +2394,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.30.07 — Code catalog entries
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T31.01.03, T31.28.07
 - Spec: FR-IMP-505, FR-AIX-091

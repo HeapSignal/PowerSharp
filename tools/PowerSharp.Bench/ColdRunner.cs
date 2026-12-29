@@ -16,6 +16,9 @@ public sealed record ColdStop(string? Prefix, string? Input = null)
     /// <summary>The marker line that the start-up app and a cold benchmark print.</summary>
     public static ColdStop AtMarker { get; } = new(ColdRunner.Marker);
 
+    /// <summary>The first line of a program, whatever it says.</summary>
+    public static ColdStop AtFirstLine { get; } = new(string.Empty);
+
     /// <summary>The end of the process, for a program that does its work and ends.</summary>
     public static ColdStop AtExit { get; } = new(Prefix: null);
 }

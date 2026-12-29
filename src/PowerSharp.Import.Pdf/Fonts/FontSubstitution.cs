@@ -154,8 +154,10 @@ internal sealed class SubstituteFonts(IFontProvider? provider, LimitGuard guard)
     /// <param name="program">The embedded program, or <see langword="null"/>.</param>
     /// <param name="ordering">The ordering of the character collection of a composite font, such as <c>Japan1</c>.</param>
     /// <param name="reason">Why a font is needed, for the report.</param>
+    /// <param name="rebuild">Gives the font of the file itself when the machine does not have its family; <see langword="null"/>, or a result of it, for none.</param>
     /// <returns>The substitute.</returns>
-    public SubstituteFont Find(FontDescriptor descriptor, StandardFont? standard = null, FontFace? program = null, string? ordering = null, string reason = NotEmbedded)
+    public SubstituteFont Find(
+        FontDescriptor descriptor, StandardFont? standard = null, FontFace? program = null, string? ordering = null, string reason = NotEmbedded, Func<SubstituteFont?>? rebuild = null)
     {
         ArgumentNullException.ThrowIfNull(descriptor);
         bool bold = descriptor.IsBold;
@@ -166,6 +168,11 @@ internal sealed class SubstituteFonts(IFontProvider? provider, LimitGuard guard)
             {
                 return new SubstituteFont(face, family, resolution.SyntheticBold, resolution.SyntheticItalic, IsSameFamily: true);
             }
+        }
+
+        if (rebuild?.Invoke() is { } rebuilt)
+        {
+            return rebuilt;
         }
 
         foreach (string candidate in GetCandidates(descriptor, standard, program, ordering))

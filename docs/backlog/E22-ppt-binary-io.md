@@ -1605,7 +1605,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.26.02 — Record-level round-trip
 
-- Status: todo
+- Status: in-progress (the suite is there; every file still differs, open-differences.json has the counts and more of them fail)
 - Estimate: M
 - Depends on: T22.26.01, T22.01.05
 - Spec: TR-PPT-002
@@ -1615,7 +1615,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.26.03 — Open-without-repair checks
 
-- Status: todo
+- Status: in-progress (PowerPoint for macOS opened 137 of 137 written files without a repair question on 2026-12-28; the Windows runner and the job are missing)
 - Estimate: M
 - Depends on: T22.26.02
 - Spec: TR-PPT-003, FR-PPT-404
@@ -1625,7 +1625,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.26.04 — Conversion comparison with PowerPoint
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.26.01
 - Spec: TR-PPT-004
@@ -1645,11 +1645,11 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.26.06 — Mapping-table verification pairs
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T22.10.02, T22.09.02
 - Spec: TR-PPT-006
-- Files: corpus/ppt/pairs/, tests/PowerSharp.Conformance/Ppt/MappingPairTests.cs
+- Files: tests/PowerSharp.Conformance/Ppt/MappingPairTests.cs (the pairs are decks of the corpus store with their conversion by PowerPoint)
 - Done when: For each "verify" row, gradient angle, pattern mask, adjust table, contrast point and transition downgrade, a PowerPoint-made PPT/PPTX pair exists and the mapping matches it.
 - Tests: The suite itself, one test per pair.
 
@@ -1687,7 +1687,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.27.03 — Benchmarks
 
-- Status: todo
+- Status: review (written; the first green nightly benchmark job has to show it)
 - Estimate: S
 - Depends on: T22.26.01
 - Spec: NFR-PPT-001, NFR-PPT-002, NFR-PPT-003, NFR-PPT-004

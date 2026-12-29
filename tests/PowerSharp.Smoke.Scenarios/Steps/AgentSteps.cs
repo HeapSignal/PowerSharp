@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.IO.Compression;
 using System.Text.Json;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Lint;
@@ -102,9 +103,10 @@ public static class AgentSteps
 
     private static void ExportSchema()
     {
-        using Stream? stream = typeof(Presentation).Assembly.GetManifestResourceStream("PowerSharp.Agent.Schemas.deck-operation.schema.json");
-        SmokeFailureException.ThrowUnless(stream is not null, "The assembly does not have the schema of the operations.");
-        using var document = JsonDocument.Parse(stream!);
+        using Stream? compressed = typeof(Presentation).Assembly.GetManifestResourceStream("PowerSharp.Agent.Schemas.deck-operation.schema.json.deflate");
+        SmokeFailureException.ThrowUnless(compressed is not null, "The assembly does not have the schema of the operations.");
+        using var stream = new DeflateStream(compressed!, CompressionMode.Decompress);
+        using var document = JsonDocument.Parse(stream);
         string? id = document.RootElement.GetProperty("$id").GetString();
         SmokeFailureException.ThrowUnless(id == State.SchemaId, $"The schema of the operations has the $id '{id}'.");
 

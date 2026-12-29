@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Xml;
 using PowerSharp.Formats.Odf.Geometry;
@@ -90,7 +91,7 @@ internal static class EnhancedGeometryWriter
         {
             var custom = (CustomGeometry)geometry;
             var program = GuideProgram.ForCustom(custom.AdjustValues, custom.Guides);
-            compilation = new Compilation(program, CustomGeometryCompiler.Compile(custom, program), null, width, height, isPreset: false);
+            compilation = new Compilation(program, CustomGeometryCompiler.Compile(custom, program), null, width, height, isPreset: false) { HasDefaultSites = GluePointMap.HasDefaultSites(custom) };
             type = "non-primitive";
             loss = LossOf(custom);
         }
@@ -332,6 +333,9 @@ internal static class EnhancedGeometryWriter
             }
         }
 
+        // The edges that a loaded shape begins with are glue points of every shape: written as well, they would be there twice after the next load.
+        public bool HasDefaultSites { get; init; }
+
         public string ViewBox { get; private set; } = "0 0 0 0";
 
         public List<string> Modifiers { get; } = [];
@@ -384,7 +388,7 @@ internal static class EnhancedGeometryWriter
             }
 
             var points = new StringBuilder();
-            foreach (CompiledSite site in _body.Sites)
+            foreach (CompiledSite site in Sites)
             {
                 Append(points, ShapeCoordinate(site.X, true));
                 Append(points, ShapeCoordinate(site.Y, false));
@@ -442,7 +446,7 @@ internal static class EnhancedGeometryWriter
             }
 
             var points = new StringBuilder();
-            foreach (CompiledSite site in _body.Sites)
+            foreach (CompiledSite site in Sites)
             {
                 Append(points, Number(Value(site.X)));
                 Append(points, Number(Value(site.Y)));
@@ -451,6 +455,8 @@ internal static class EnhancedGeometryWriter
             GluePoints = points.ToString();
             SetDirections();
         }
+
+        private IEnumerable<CompiledSite> Sites => HasDefaultSites ? _body.Sites.Skip(GluePointMap.DefaultCount) : _body.Sites;
 
         private static (long Width, long Height) CommonBox(GeometryBody body)
         {
@@ -523,7 +529,7 @@ internal static class EnhancedGeometryWriter
             }
 
             Mark(used, _body.TextRect);
-            foreach (CompiledSite site in _body.Sites)
+            foreach (CompiledSite site in Sites)
             {
                 Mark(used, site.X, site.Y);
             }
@@ -915,7 +921,7 @@ internal static class EnhancedGeometryWriter
         private void SetDirections()
         {
             var directions = new StringBuilder();
-            foreach (CompiledSite site in _body.Sites)
+            foreach (CompiledSite site in Sites)
             {
                 double quarters = Math.Round(Value(site.Angle) / (HalfTurnUnits / 2));
                 if (directions.Length > 0)

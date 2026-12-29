@@ -114,10 +114,7 @@ internal static class ChartAutomaticFormat
     // A style of the theme becomes its effects.
     private static ChartElementStyle Create(AutomaticFormat automatic)
     {
-        EffectiveShapeFormat format = ChartFormatResolver.Resolve(ChartInheritanceChains.Query(null, null, null, automatic));
-        return new ChartElementStyle(
-            automatic.Fill is null ? null : format.Fill.Value,
-            automatic.Line is { Fill: not NoFill } line ? line : null,
-            automatic.Effect is null || format.Effects.Value is EffectList { IsEmpty: true } ? null : format.Effects.Value);
+        EffectProperties? effects = automatic.Effect is null ? null : EffectResolution.Resolve(ChartInheritanceChains.Query(null, null, null, automatic)).Value;
+        return new ChartElementStyle(automatic.Fill, automatic.Line is { Fill: not NoFill } line ? line : null, effects is EffectList { IsEmpty: true } ? null : effects);
     }
 }

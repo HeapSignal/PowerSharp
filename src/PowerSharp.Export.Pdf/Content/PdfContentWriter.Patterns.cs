@@ -96,6 +96,15 @@ internal sealed partial class PdfContentWriter
         EmitOperator(stroke ? "SCN"u8 : "scn"u8);
     }
 
+    /// <summary>
+    /// Sets the opacity of fills to 1 when it is not known to be 1. An image and a transparency group are painted with the opacity that is in effect (ISO 32000-2 section 11.6.4.4), which is that of
+    /// the last fill before them, so they need this before their <c>Do</c>.
+    /// </summary>
+    internal void UseOpaqueFill()
+    {
+        EnsureOpaque(stroke: false);
+    }
+
     // The opacity in effect stays in effect for the pattern, so it is set to 1 first when it is not known to be 1; without an opacity
     // source every alpha is ignored and there is nothing to reset.
     private void EnsureOpaque(bool stroke)

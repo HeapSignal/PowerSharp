@@ -37,6 +37,7 @@ internal sealed class SemanticTableWriter
         }
 
         _ = writer.StartElement("table").Attribute("data-ref", reference);
+        _session.ShapeAttributes.Write(writer, reference);
         if (table.Options.RightToLeft)
         {
             _ = writer.Attribute("dir", "rtl");

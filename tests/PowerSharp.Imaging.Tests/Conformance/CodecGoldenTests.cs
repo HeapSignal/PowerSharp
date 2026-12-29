@@ -1,11 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Testing;
@@ -28,7 +30,7 @@ public sealed class CodecGoldenTests
 
     public static IEnumerable<object[]> Files => s_manifest.Value.Files.Select(static file => new object[] { file.Name });
 
-    /// <summary>Gets the SHA-256 of the files that the encoders write for the picture of <c>tiff-rgb-none</c>. PNG and Deflate depend on the zlib of the runtime and are not here (NFR-IMG-010).</summary>
+    /// <summary>Gets the SHA-256 of the files that the encoders write for the picture of <c>tiff-rgb-none</c>. PNG and Deflate depend on the zlib of the runtime and are not here (NFR-IMG-010). A TIFF file names the version of the library, which a build of CI has another one of; <see cref="WithSoftware"/> puts the one of a local build in its place.</summary>
     public static IEnumerable<(string Encoder, string Sha256)> EncoderGoldens =>
     [
         ("bmp-24", "5c0e55c7098c9de7112453d5573e9b2851196918d9fdc6a8b2ca14dec034f1bd"),
@@ -229,7 +231,90 @@ public sealed class CodecGoldenTests
         byte[] data = Encode(rgba, OptionsOf(encoder));
 
         CollectionAssert.AreEqual(data, Encode(rgba, OptionsOf(encoder)));
+        if (encoder.StartsWith("tiff-", StringComparison.Ordinal))
+        {
+            data = WithSoftware(data, "PowerSharp 0.1.0-dev");
+        }
+
         Assert.AreEqual(sha256, Convert.ToHexStringLower(SHA256.HashData(data)), encoder);
+    }
+
+    [TestMethod]
+    [DataRow("PowerSharp 0.1.0-ci.4711")]
+    [DataRow("PowerSharp 1.0.0")]
+    public void WithSoftware_ChangesOnlyTheNameAndWhatLiesBehindIt(string software)
+    {
+        FileEntry file = Find("tiff-rgb-none");
+        using RasterImage rgba = Create(Pixels(file.Frames[0]), file.Width, file.Height);
+        byte[] data = WithSoftware(Encode(rgba, OptionsOf("tiff-none")), "PowerSharp 0.1.0-dev");
+
+        byte[] other = WithSoftware(data, software);
+
+        CollectionAssert.AreNotEqual(data, other);
+        CollectionAssert.AreEqual(data, WithSoftware(other, "PowerSharp 0.1.0-dev"));
+        using var before = RasterImage.Decode(data);
+        using var after = RasterImage.Decode(other);
+        for (int y = 0; y < before.Height; y++)
+        {
+            CollectionAssert.AreEqual(before.GetRowSpan(y).ToArray(), after.GetRowSpan(y).ToArray());
+        }
+    }
+
+    /// <summary>
+    /// Gives a file of one page with another value of the Software entry, as the encoder would write it: an ASCII value behind the directory, padded to an even length, with everything that
+    /// follows it moved.
+    /// </summary>
+    private static byte[] WithSoftware(byte[] tiff, string software)
+    {
+        const int Software = 305;
+        const int StripOffsets = 273;
+        const int EntryBytes = 12;
+        ReadOnlySpan<int> bytesOfType = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8];
+        Assert.AreEqual("II", Encoding.ASCII.GetString(tiff, 0, 2));
+        int directory = BinaryPrimitives.ReadInt32LittleEndian(tiff.AsSpan(4));
+        int count = BinaryPrimitives.ReadUInt16LittleEndian(tiff.AsSpan(directory));
+        int[] entries = [.. Enumerable.Range(0, count).Select(i => directory + 2 + (i * EntryBytes))];
+        Assert.AreEqual(0, BinaryPrimitives.ReadInt32LittleEndian(tiff.AsSpan(directory + 2 + (count * EntryBytes))), "The file has one page.");
+
+        int own = entries.Single(entry => BinaryPrimitives.ReadUInt16LittleEndian(tiff.AsSpan(entry)) == Software);
+        int length = BinaryPrimitives.ReadInt32LittleEndian(tiff.AsSpan(own + 4));
+        int start = BinaryPrimitives.ReadInt32LittleEndian(tiff.AsSpan(own + 8));
+        Assert.StartsWith("PowerSharp ", Encoding.ASCII.GetString(tiff, start, length));
+        int end = start + length + (length & 1);
+        byte[] value = Encoding.ASCII.GetBytes(software + "\0");
+        int moved = start + value.Length + (value.Length & 1) - end;
+
+        byte[] result = [.. tiff[..start], .. value, .. new byte[value.Length & 1], .. tiff[end..]];
+        BinaryPrimitives.WriteInt32LittleEndian(result.AsSpan(own + 4), value.Length);
+        foreach (int entry in entries)
+        {
+            int number = BinaryPrimitives.ReadInt32LittleEndian(tiff.AsSpan(entry + 4));
+            int bytes = number * bytesOfType[BinaryPrimitives.ReadUInt16LittleEndian(tiff.AsSpan(entry + 2))];
+            int position = entry + 8;
+            if (bytes > 4)
+            {
+                position = Move(position);
+            }
+
+            if (BinaryPrimitives.ReadUInt16LittleEndian(tiff.AsSpan(entry)) == StripOffsets)
+            {
+                for (int i = 0; i < number; i++)
+                {
+                    _ = Move(position + (i * 4));
+                }
+            }
+        }
+
+        return result;
+
+        // Moves the offset at a position of the result, and gives its new value.
+        int Move(int position)
+        {
+            int offset = BinaryPrimitives.ReadInt32LittleEndian(result.AsSpan(position));
+            offset += offset >= end ? moved : 0;
+            BinaryPrimitives.WriteInt32LittleEndian(result.AsSpan(position), offset);
+            return offset;
+        }
     }
 
     private static IEnumerable<(string Name, EncoderOptions Options)> Lossless()

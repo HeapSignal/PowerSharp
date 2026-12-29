@@ -17,6 +17,11 @@
     <PublishAot>true</PublishAot>
   </PropertyGroup>
 
+  <!-- ServerlessColdStart/Program.cs is a file-based app of its own (T40.33.03). -->
+  <ItemGroup>
+    <Compile Remove="ServerlessColdStart/**" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />

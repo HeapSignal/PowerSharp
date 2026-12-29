@@ -421,7 +421,7 @@ internal static class ChartExLayoutPropertiesMapper
     // The schema requires the culture and the attribution.
     private static void AddGeography(ChartChildren children, RegionMapSettings map)
     {
-        if (map is { Projection: RegionMapProjection.Automatic, Area: RegionMapArea.Automatic, CultureLanguage: null, CultureRegion: null } && !children.WasRead(GeographyCacheMapper.Geography))
+        if (map is { Projection: RegionMapProjection.Automatic, Area: RegionMapArea.Automatic, CultureLanguage: null, CultureRegion: null } && !children.WasRead(GeographyCacheMapper.Geography) && !GeographyCacheMapper.HasCache(map))
         {
             return;
         }
@@ -438,7 +438,8 @@ internal static class ChartExLayoutPropertiesMapper
                 xml.WriteAttribute("viewedRegionType", ChartValueFormatter.Format(map.Area, s_areas));
             }
 
-            xml.WriteAttribute("cultureLanguage", map.CultureLanguage ?? string.Empty);
+            // The language is required and of the type xsd:language, which has no empty value.
+            xml.WriteAttribute("cultureLanguage", map.CultureLanguage ?? "en-US");
             xml.WriteAttribute("cultureRegion", map.CultureRegion ?? string.Empty);
             xml.WriteAttribute("attribution", map.Attribution ?? string.Empty);
         });

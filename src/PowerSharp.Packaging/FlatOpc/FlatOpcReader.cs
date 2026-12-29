@@ -48,7 +48,7 @@ public static class FlatOpcReader
     /// <summary>The namespace of the elements and attributes of a flat OPC document (SR-PKG-011).</summary>
     internal const string PackageNamespace = "http://schemas.microsoft.com/office/2006/xmlPackage";
 
-    private static readonly SafeXmlReaderOptions s_xmlOptions = new(XmlDtdPolicy.Prohibit, RecoverInvalidCharacters: false);
+    private static readonly SafeXmlReaderOptions s_xmlOptions = new(XmlDtdPolicy.Prohibit, RecoverInvalidCharacters: false) { Base64Element = "binaryData" };
 
     /// <summary>Reads a flat OPC document from a package source.</summary>
     /// <param name="source">The source of the document. Its content is copied into the package, so the source may be disposed afterwards; the package does not dispose it.</param>
@@ -146,7 +146,7 @@ public static class FlatOpcReader
         XmlEncodingPolicy.PreparedInput prepared = XmlEncodingPolicy.Prepare(document, s_xmlOptions, scope.Diagnostics, null);
         XmlReaderSettings settings = SafeXml.CreateReaderSettings(s_xmlOptions, scope.Limits);
         settings.MaxCharactersInDocument = scope.Limits.MaxFlatOpcBytes;
-        XmlReader inner = prepared.Text is { } text ? XmlReader.Create(text, settings) : XmlReader.Create(prepared.Stream!, settings);
-        return new LimitedXmlReader(inner, scope, partName: null);
+        XmlReader inner = SafeXml.CreateFramework(prepared, s_xmlOptions, settings, out Base64TapStream? tap);
+        return new LimitedXmlReader(inner, scope, partName: null, tap: tap);
     }
 }

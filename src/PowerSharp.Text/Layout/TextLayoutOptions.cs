@@ -59,6 +59,13 @@ public sealed record TextLayoutOptions
     /// </summary>
     public bool RecomputeDirtyAutofit { get; init; } = true;
 
+    /// <summary>
+    /// Gets the spacing of East Asian punctuation and between East Asian and Western characters. The default is <see cref="CjkTypography.PowerPointCompatible"/>;
+    /// the other values follow the W3C requirements for Japanese, Chinese and Korean text (FR-LYT-213).
+    /// </summary>
+    [Experimental("PSEXP004")]
+    public CjkTypography CjkTypography { get; init; }
+
 #pragma warning disable PSEXP002, PSEXP003 // The library reads its own experimental options.
     /// <summary>Gets a value indicating whether the lines of a paragraph are chosen together.</summary>
     internal bool IsOptimalLineBreaking => LineBreaking == LineBreakingMode.Optimal;

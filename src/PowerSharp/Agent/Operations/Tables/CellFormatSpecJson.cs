@@ -1,13 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Text;
+using PowerSharp.Collections;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
@@ -119,7 +119,7 @@ internal sealed class CellAnchorConverter() : JsonStringEnumConverter<CellAnchor
 /// <summary>Checks a <see cref="CellFormatSpecJson"/> and applies it to a range of cells.</summary>
 internal sealed class CellFormatRequest
 {
-    private static readonly FrozenDictionary<string, VerticalTextKind> s_directions = new Dictionary<string, VerticalTextKind>
+    private static readonly NameTable<VerticalTextKind> s_directions = new(StringComparer.Ordinal)
     {
         ["horz"] = VerticalTextKind.Horizontal,
         ["vert"] = VerticalTextKind.Vertical,
@@ -128,7 +128,7 @@ internal sealed class CellFormatRequest
         ["eaVert"] = VerticalTextKind.EastAsianVertical,
         ["mongolianVert"] = VerticalTextKind.MongolianVertical,
         ["wordArtVertRtl"] = VerticalTextKind.WordArtVerticalRtl,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    };
 
     // The requests of the checked values, so that applying does not read them again.
     private static readonly ConditionalWeakTable<CellFormatSpecJson, CellFormatRequest> s_parsed = [];

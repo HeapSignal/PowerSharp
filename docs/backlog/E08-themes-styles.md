@@ -705,7 +705,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.11.02 — Default theme acceptance
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T07.12.02, T07.12.03, T07.12.04, S36.05
 - Spec: TR-THM-007
@@ -798,7 +798,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.13.01 — Theme benchmarks
 
-- Status: todo
+- Status: review (written and within budget under load; needs the numbers of a quiet run)
 - Estimate: S
 - Depends on: T08.06.03
 - Spec: NFR-THM-001..004

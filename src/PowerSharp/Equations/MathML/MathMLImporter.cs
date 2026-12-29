@@ -283,6 +283,7 @@ internal sealed class MathMLImporter
                 EquationFunction function = Count(new EquationFunction());
                 Enter();
                 Fill(function.Name, Argument(element, environment));
+                MathFunctionNameStyle.Declare(function.Name);
                 Fill(function.Base, Argument(elements[i + 2], environment));
                 _depth--;
                 output.Add(function);
@@ -1235,9 +1236,8 @@ internal sealed class MathMLImporter
         string text = TokenText(element);
         RunStyle style = Variant(element, environment);
 
-        // An identifier of several letters is upright; the known function names need no style, as in the other readers.
-        if (element.Name == "mi" && style == default && text.Length > 1 && !(text.Length == 2 && char.IsSurrogatePair(text, 0))
-            && !LatexStructureMapper.IsFunctionName(text))
+        // An identifier of several letters is upright.
+        if (element.Name == "mi" && style == default && text.Length > 1 && !(text.Length == 2 && char.IsSurrogatePair(text, 0)))
         {
             style = new RunStyle(MathStyle.Plain, null);
         }

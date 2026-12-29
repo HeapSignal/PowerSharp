@@ -93,7 +93,7 @@ internal static class WebRequestJson
 }
 
 /// <summary>The metadata of the read-only requests.</summary>
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, RespectNullableAnnotations = true)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, RespectNullableAnnotations = true)]
 [JsonSerializable(typeof(ConvertTextToHtmlParameters))]
 [JsonSerializable(typeof(RenderAnimationFramesParameters))]
 internal sealed partial class WebRequestJsonContext : JsonSerializerContext;

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Eng.Tests.Support;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Eng.Tests.Repository;
 
@@ -62,6 +63,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     [DataRow("src", "PowerSharp.Text", true)]
     [DataRow("src", "PowerSharp.Primitives", true)]
     [DataRow("src", "PowerSharp.Rendering.Native", true)]
@@ -81,6 +84,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     [DataRow("PowerSharp.Generators", true)]
     public void Analyzer_TargetsNetStandard2WithoutLibrarySettings(string name, bool packable)
     {
@@ -96,6 +101,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     [DataRow("PowerSharp.Text.Tests")]
     [DataRow("PowerSharp.Smoke.Tests")]
     [DataRow("PowerSharp.Mcp.Smoke")]
@@ -115,6 +122,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     [DataRow("PowerSharp.Aot.Smoke")]
     [DataRow("PowerSharp.AgentServer.Smoke")]
     [DataRow("PowerSharp.Smoke.Android")]
@@ -131,6 +140,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     [DataRow("tools", "PowerSharp.Eng", "tool")]
     [DataRow("tools", "PowerSharp.SpecTool", "tool")]
     [DataRow("benchmarks", "PowerSharp.Benchmarks", "tool")]
@@ -153,6 +164,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void NestedFolderOfSrc_StillCountsAsLibrary()
     {
         Dictionary<string, string> p = Evaluate(Path.Combine("src", "Group"), "PowerSharp.Nested");
@@ -160,6 +173,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void RealToolAndTestProject_AreClassifiedByFolder()
     {
         Dictionary<string, string> tool = MSBuildRunner.GetProperties(RepoPaths.Combine("tools", "PowerSharp.Eng", "PowerSharp.Eng.csproj"), s_properties);
@@ -173,6 +188,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void ContinuousIntegration_SwitchesOnDeterministicBuildsAndLockedRestore()
     {
         Dictionary<string, string> ci = Evaluate("src", "PowerSharp.Text", environment: new Dictionary<string, string?> { ["CI"] = "true" });
@@ -187,6 +204,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void ForcedKind_OverridesTheFolderForPolicyFixtures()
     {
         ProcessResult result = MSBuildRunner.Evaluate(FixtureProject("GoodPackage"), s_properties, ["-p:PowerSharpProjectKind=test"]);
@@ -201,6 +220,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void UnsafeBlocks_AreAnErrorOutsideTheFourUnsafeAssemblies()
     {
         ProcessResult result = MSBuildRunner.Run(FixtureProject("BadUnsafe"), ["-t:PowerSharpCheckProjectPolicy"]);
@@ -212,6 +233,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     [DataRow("PowerSharp.Graphics")]
     [DataRow("PowerSharp.Imaging")]
     [DataRow("PowerSharp.Rendering")]
@@ -224,6 +247,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void IsPackable_IsAnErrorForProjectsThatAreNotOnTheListOfSpec02Section7()
     {
         ProcessResult result = MSBuildRunner.Run(FixtureProject("BadPackable"), ["-t:PowerSharpCheckProjectPolicy"]);
@@ -234,6 +259,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void IsPackable_IsAllowedForAListedPackage()
     {
         string project = Repository.AddProject("src", "PowerSharp.Conversion", "<PropertyGroup><IsPackable>true</IsPackable></PropertyGroup>");
@@ -242,6 +269,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void Library_CannotTurnOffAotAnalysis()
     {
         ProcessResult result = MSBuildRunner.Run(FixtureProject("BadAotCompatible"), ["-t:PowerSharpCheckProjectPolicy"]);
@@ -252,6 +281,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void Library_CannotTurnOffTrimAnalysis()
     {
         ProcessResult result = MSBuildRunner.Run(FixtureProject("GoodPackage"), ["-t:PowerSharpCheckProjectPolicy", "-p:IsTrimmable=false"]);
@@ -262,6 +293,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void LibraryOnlySettings_AreAnErrorOnTestProjects()
     {
         ProcessResult result = MSBuildRunner.Run(FixtureProject("GoodPackage"), ["-t:PowerSharpCheckProjectPolicy", "-p:PowerSharpProjectKind=test", "-p:IsAotCompatible=true"]);
@@ -272,6 +305,8 @@ public sealed class MSBuildPolicyTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void GoodFixture_PassesEveryPolicyCheck()
     {
         ProcessResult result = MSBuildRunner.Run(FixtureProject("GoodPackage"), ["-t:PowerSharpCheckProjectPolicy;PowerSharpCheckPackageReferences"]);

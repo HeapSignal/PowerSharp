@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace PowerSharp.Agents;
@@ -58,6 +59,18 @@ public sealed partial class AgentHost : IAsyncDisposable
 
     /// <summary>Gets the files of the workspaces: what people upload to work with, and what is exported from the decks.</summary>
     public IArtifactCatalog Artifacts { get; }
+
+    /// <summary>
+    /// Saves the workspace that nobody has used for the longest time and takes it out of the memory (FR-AGT-028), for an application that is short of memory. It is loaded again on its next use,
+    /// without its undo history. A workspace with a subscriber or a run is in use.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>Whether there was one; <see langword="false"/> when every workspace in memory is in use or cannot be saved.</returns>
+    /// <exception cref="ObjectDisposedException">The host was disposed.</exception>
+    public ValueTask<bool> UnloadIdleWorkspaceAsync(CancellationToken cancellationToken = default)
+    {
+        return _workspaces.UnloadIdleAsync(cancellationToken);
+    }
 
     /// <summary>
     /// Cancels every run, waits for the calls that use a workspace, saves every workspace that has unsaved changes and closes the decks. The stores stay open. Later calls fail with

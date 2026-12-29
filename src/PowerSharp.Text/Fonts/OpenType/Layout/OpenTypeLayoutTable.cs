@@ -286,6 +286,7 @@ internal sealed class LayoutLookup
     private readonly int[] _targets;
     private readonly object?[] _subtables;
     private readonly string _path;
+    private object? _digest;
 
     private LayoutLookup(OpenTypeLayoutTable table, int index, int position, int lookupType, bool isExtension, LayoutLookupFlags flags, int markFilteringSet, int[] targets, string path)
     {
@@ -346,6 +347,39 @@ internal sealed class LayoutLookup
         }
 
         return slot as LookupSubtable;
+    }
+
+    /// <summary>Gets the digest of the glyphs at which the lookup can apply: those that a subtable covers.</summary>
+    /// <returns>The digest; <see cref="GlyphDigest.Everything"/> as long as a subtable was not parsed, so that asking parses, and reports, nothing.</returns>
+    public GlyphDigest GetDigest()
+    {
+        if (Volatile.Read(ref _digest) is { } known)
+        {
+            return (GlyphDigest)known;
+        }
+
+        GlyphDigest digest = default;
+        for (int i = 0; i < _targets.Length; i++)
+        {
+            if (_targets[i] < 0)
+            {
+                continue;
+            }
+
+            object? slot = Volatile.Read(ref _subtables[i]);
+            if (slot is null)
+            {
+                return GlyphDigest.Everything;
+            }
+
+            if (slot is LookupSubtable subtable)
+            {
+                digest = digest.Union(subtable.Coverage.Digest);
+            }
+        }
+
+        Volatile.Write(ref _digest, digest);
+        return digest;
     }
 
     /// <summary>Parses a lookup table and resolves its extension subtables.</summary>

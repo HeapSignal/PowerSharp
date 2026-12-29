@@ -119,6 +119,32 @@ public sealed class GuideFormulaConverterTests
 
     [TestMethod]
     [Requirement("SR-PPT-042")]
+    public void AnglesThatWereConverted_AreNotMoreFormulasAfterEachSave()
+    {
+        BinaryGuide[] first =
+        [
+            new(BinaryFormula.ArcTan2, new BinaryOperand(true, BinaryOperand.FirstAdjust), BinaryOperand.Constant(4000), BinaryOperand.Constant(0)),
+            new(BinaryFormula.Sin, BinaryOperand.Constant(10000), BinaryOperand.Guide(0), BinaryOperand.Constant(0)),
+        ];
+        var context = new GuideContext { ShapeWidth = 1000, ShapeHeight = 600, Adjusts = [5400] };
+        GeometryGuide[] adjusts = [Guide(GuideFormulaConverter.AdjustNameOf(1), "val 5400")];
+        double value = GuideFormulaConverter.Evaluate(first, context)[1];
+        BinaryGuide[] current = first;
+        List<int> counts = [];
+        for (int i = 0; i < 4; i++)
+        {
+            Assert.IsTrue(GuideFormulaConverter.TryToBinary(adjusts, GuideFormulaConverter.ToModel(current, context), out List<BinaryGuide>? formulas, out Dictionary<string, int>? indexes));
+            string last = GuideFormulaConverter.NameOf(current.Length - 1);
+            current = [.. formulas];
+            counts.Add(current.Length);
+            Near(value, GuideFormulaConverter.Evaluate(current, context)[indexes[last]]);
+        }
+
+        Assert.AreEqual(1, counts.Skip(1).Distinct().Count(), string.Join(", ", counts));
+    }
+
+    [TestMethod]
+    [Requirement("SR-PPT-042")]
     public void WhatTheBinaryFormatHasNoRoomFor_IsRefused()
     {
         GeometryGuide[] many = [.. Enumerable.Range(0, 129).Select(static i => Guide("g" + i, "+- " + i + " 0 0"))];

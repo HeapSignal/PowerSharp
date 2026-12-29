@@ -49,7 +49,7 @@ public sealed class AutoLayoutTests
         int shapes = slide.Shapes.Shapes.Count;
 
         _ = Assert.ThrowsExactly<PowerSharp.Primitives.Diagnostics.FeatureNotSupportedException>(
-            () => slide.Shapes.Shapes.AddSmartArt(TextToSmartArtTests.Bounds(), [new SmartArtNodeSpec("A")], new LayoutRecommendationOptions(SmartArtCategory.Pyramid)));
+            () => slide.Shapes.Shapes.AddSmartArt(TextToSmartArtTests.Bounds(), [new SmartArtNodeSpec("A")], new LayoutRecommendationOptions(SmartArtCategory.Other)));
         Assert.AreEqual(shapes, slide.Shapes.Shapes.Count);
     }
 }

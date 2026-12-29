@@ -6,6 +6,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
@@ -22,6 +23,9 @@ namespace PowerSharp.Primitives.Limits;
 /// operation holds at the same time, not the bytes it rents over its lifetime. A rental that does not fit fails with
 /// <see cref="ResourceLimitExceededException"/> (PS0511) before a large array is taken from the pool. The pool rounds a request up
 /// to a bucket size; the budget is charged for the length of the array that was actually rented.
+/// </para>
+/// <para>
+/// Arrays of 1 MiB and more are kept in a store with one limit for the process (<see cref="LargeArrayStore"/>), smaller ones in the shared pool.
 /// </para>
 /// <para>
 /// An array of more than <see cref="MaxSharedBytes"/> is allocated at its exact length and left to the garbage collector when it is
@@ -96,7 +100,9 @@ public sealed class BudgetedBufferPool
         bool rented = false;
         try
         {
-            array = IsShared<T>(minimumLength) ? ArrayPool<T>.Shared.Rent(minimumLength) : GC.AllocateUninitializedArray<T>(minimumLength);
+            array = !IsShared<T>(minimumLength) ? GC.AllocateUninitializedArray<T>(minimumLength)
+                : IsLarge<T>(minimumLength) ? LargeArrayStore.Rent<T>(minimumLength)
+                : ArrayPool<T>.Shared.Rent(minimumLength);
             long actualBytes = array.Length * elementSize;
             if (actualBytes > requestedBytes)
             {
@@ -170,7 +176,14 @@ public sealed class BudgetedBufferPool
         // others a rounded array can be above the limit and is then dropped, which is safe.
         if (IsShared<T>(array.Length))
         {
-            ArrayPool<T>.Shared.Return(array, clear);
+            if (IsLarge<T>(array.Length))
+            {
+                LargeArrayStore.Return(array, clear);
+            }
+            else
+            {
+                ArrayPool<T>.Shared.Return(array, clear);
+            }
         }
         else if (clear)
         {
@@ -186,6 +199,13 @@ public sealed class BudgetedBufferPool
             _ = Interlocked.Add(ref _outstandingBytes, -bytes);
             _budget.Release(LimitIds.MemoryBudgetBytes, bytes);
         }
+    }
+
+    // Both places round up to a power of two, and an array comes back with that length. The rounded length has to decide for a request too, or an array that is large only after the rounding comes from the
+    // shared pool, goes to the store, and is made anew for each request.
+    private static bool IsLarge<T>(int length)
+    {
+        return (long)BitOperations.RoundUpToPowerOf2((uint)length) * Unsafe.SizeOf<T>() >= LargeArrayStore.MinBytes;
     }
 
     private static bool IsShared<T>(int length)

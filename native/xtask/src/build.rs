@@ -105,8 +105,50 @@ fn remaps(root: &Path) -> Vec<(PathBuf, &'static str)> {
     remaps
 }
 
+/// What rustc 1.100 passes to the linker of every Linux system on arm64: a repair for a defect of the first Cortex-A53, which rewrites some
+/// `ADRP` instructions. Zig 0.14 refuses it as an "unsupported linker arg", so the library is linked without it, as it was with
+/// the versions of rustc that did not ask for it.
+const UNKNOWN_TO_ZIG: &str = "-Wl,--fix-cortex-a53-843419";
+
+/// A program that calls the linker of `cargo zigbuild` without the argument that Zig refuses.
+///
+/// `cargo zigbuild` names its own linker in `variable`, which the linker of a build still sees, and a linker that is given with `--config`
+/// goes before that variable.
+fn linker_script(variable: &str) -> String {
+    format!(
+        "#!/bin/sh\n\
+         # Written by `cargo xtask build`: the linker of Zig refuses an argument that rustc always passes for arm64.\n\
+         for argument do\n  \
+           shift\n  \
+           if [ \"$argument\" != '{UNKNOWN_TO_ZIG}' ]; then set -- \"$@\" \"$argument\"; fi\n\
+         done\n\
+         exec \"${{{variable}:?cargo zigbuild sets it}}\" \"$@\"\n"
+    )
+}
+
+/// Writes [`linker_script`] for `rid` to `folder` and returns its path; `None` for a RID that Zig links as it is.
+fn linker_for_zig(rid: &Rid, folder: &Path) -> Result<Option<PathBuf>, Failure> {
+    let is_linked_by_zig = matches!(rid.system(), System::Glibc | System::Musl);
+    if !is_linked_by_zig || !rid.triple.starts_with("aarch64-") {
+        return Ok(None);
+    }
+    // The name says nothing that rustc would take for a kind of linker.
+    let path = folder.join(format!("link-with-zig-{}.sh", rid.rid));
+    let failed =
+        |error: std::io::Error| Failure::new(format!("cannot write {}: {error}", path.display()));
+    let text = linker_script(&tool::target_variable(rid.triple, "LINKER"));
+    std::fs::create_dir_all(folder).map_err(failed)?;
+    std::fs::write(&path, text).map_err(failed)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).map_err(failed)?;
+    }
+    Ok(Some(path))
+}
+
 /// The build of `rid`.
-fn command(rid: &Rid, root: &Path) -> Result<Command, Failure> {
+fn command(rid: &Rid, root: &Path, target_directory: &Path) -> Result<Command, Failure> {
     let mut cargo = tool::cargo();
     cargo.args(build_arguments(rid));
     let flags: Vec<String> = rust_flags(rid, &remaps(root))
@@ -118,6 +160,12 @@ fn command(rid: &Rid, root: &Path) -> Result<Command, Failure> {
         "--config".to_owned(),
         format!("target.{}.rustflags=[{}]", rid.triple, flags.join(", ")),
     ]);
+    if let Some(linker) = linker_for_zig(rid, target_directory)? {
+        cargo.args([
+            "--config".to_owned(),
+            format!("target.{}.linker='{}'", rid.triple, linker.display()),
+        ]);
+    }
     if rid.system() == System::Android {
         cargo.envs(android::environment(rid)?);
     }
@@ -297,7 +345,7 @@ fn check_needs(rid: &Rid, library: &Path) -> Outcome {
 pub fn run(rid: Rid, out: Option<PathBuf>) -> Outcome {
     let metadata = tool::read_metadata()?;
     tool::ensure_target_installed(rid.triple)?;
-    let mut cargo = command(&rid, &tool::native_root())?;
+    let mut cargo = command(&rid, &tool::native_root(), &metadata.target_directory)?;
     if rid.is_apple_static() {
         apple::add_link_report(&mut cargo);
     }
@@ -383,6 +431,45 @@ mod tests {
             arguments("linux-riscv64")
                 .starts_with("build --release --locked --target riscv64gc-unknown-linux-gnu -p")
         );
+    }
+
+    #[test]
+    fn only_arm64_with_zig_has_a_linker_script() {
+        let folder = tool::native_root().join("target").join("xtask-linker");
+        for rid in rids::ALL {
+            let script = linker_for_zig(&rid, &folder).unwrap();
+            assert_eq!(
+                script.is_some(),
+                ["linux-arm64", "linux-musl-arm64"].contains(&rid.rid),
+                "{}",
+                rid.rid
+            );
+        }
+    }
+
+    /// The linker of the build is a program that writes its arguments, one on each line.
+    #[cfg(unix)]
+    #[test]
+    fn the_linker_script_leaves_out_what_zig_refuses_and_nothing_else() {
+        let rid = rids::find("linux-arm64").unwrap();
+        let folder = tool::native_root().join("target").join("xtask-linker-run");
+        let script = linker_for_zig(&rid, &folder).unwrap().unwrap();
+        let mut link = Command::new(script);
+        // `printf` takes its first argument for the format.
+        link.env("CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER", "printf")
+            .args([
+                "%s\\n",
+                "-o",
+                "a b.so",
+                UNKNOWN_TO_ZIG,
+                "$x",
+                "",
+                "-Wl,--build-id=sha1",
+            ]);
+
+        let output = tool::capture(&mut link, "the linker script").unwrap();
+
+        assert_eq!(output, "-o\na b.so\n$x\n\n-Wl,--build-id=sha1\n");
     }
 
     #[test]

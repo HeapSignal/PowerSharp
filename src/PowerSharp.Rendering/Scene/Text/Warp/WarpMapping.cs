@@ -106,7 +106,11 @@ internal sealed class WarpGuide
 
     /// <summary>Gets the guide that runs beside this one, for the other lines of text that one path bends.</summary>
     /// <param name="distance">The distance to the side on which the text stands: to the left, seen along the path.</param>
-    internal WarpGuide Offset(float distance)
+    /// <param name="ellipse">
+    /// The center of the ellipse on which the guide lies: the line follows the ellipse with radii longer or shorter by the distance, as in PowerPoint, which is not everywhere as far
+    /// away. <see langword="null"/> for other guides.
+    /// </param>
+    internal WarpGuide Offset(float distance, Vector2? ellipse = null)
     {
         if (distance == 0)
         {
@@ -114,6 +118,21 @@ internal sealed class WarpGuide
         }
 
         var points = new Vector2[_points.Length];
+        if (ellipse is { X: > 0, Y: > 0 } center)
+        {
+            // The center is also the radii: the ellipse fills the rectangle of the text, which starts at 0.
+            float growth = Vector2.Dot(GetUp(_tangents[0]), _points[0] - center) < 0 ? -distance : distance;
+            Vector2 factors = Vector2.One + (new Vector2(growth) / center);
+            var tangents = new Vector2[points.Length];
+            for (int i = 0; i < points.Length; i++)
+            {
+                points[i] = center + ((_points[i] - center) * factors);
+                tangents[i] = Normalize(_tangents[i] * factors, _tangents[i]);
+            }
+
+            return new WarpGuide(points, tangents);
+        }
+
         for (int i = 0; i < points.Length; i++)
         {
             points[i] = _points[i] + (distance * GetUp(_tangents[i]));

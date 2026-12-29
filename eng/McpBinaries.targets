@@ -1,6 +1,8 @@
 <Project>
   <!--
-    The NativeAOT binaries of powersharp-mcp (FR-AIS-141, FR-PLT-063, T39.08.03). src/PowerSharp.Mcp.Tool imports this file.
+    The NativeAOT binaries of powersharp-mcp (FR-AIS-141, FR-PLT-063, T39.08.03) and of powersharp (FR-LOW-159, T34.14.01). src/PowerSharp.Mcp.Tool
+    and src/PowerSharp.Cli import this file. The names below are those of powersharp-mcp; the property ToolBinaryFolder of the project
+    (src/<project>/Directory.Build.props) and its ToolCommandName give the others: artifacts/cli-binaries/<rid>/powersharp.
 
       dotnet msbuild src/PowerSharp.Mcp.Tool -t:PublishMcpBinary -p:Configuration=Release [-p:McpRuntimeIdentifier=linux-x64]
 
@@ -25,7 +27,8 @@
 
     To test a binary, name it in the variable POWERSHARP_MCP_BINARY and run ProcessTests of tests/PowerSharp.Mcp.Tool.Tests.
 
-    T02.08.04 runs the target for the release, and T02.08.05 attests the provenance. This file changes no workflow.
+    For the release the workflow _aot-binaries.yml runs the target (T02.08.04) with -p:ToolBinarySignCommand=..., a command that gets the folder of
+    the program as its last argument and signs it before the SBOM and the checksums are made; both name the bytes that are delivered.
   -->
 
   <PropertyGroup Condition="'$(McpBinaryRid)' != ''">
@@ -38,6 +41,7 @@
     <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
     <!-- The documentation of the libraries and web.config do not belong to a single file. -->
     <PublishDocumentationFiles>false</PublishDocumentationFiles>
+    <InvariantGlobalization>true</InvariantGlobalization>
     <IsTransformWebConfigDisabled>true</IsTransformWebConfigDisabled>
   </PropertyGroup>
 
@@ -66,7 +70,7 @@
       <McpRuntimeIdentifier Condition="'$(McpRuntimeIdentifier)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</McpRuntimeIdentifier>
       <_McpBinaryProperties>Configuration=$(Configuration);McpBinaryRid=$(McpRuntimeIdentifier)</_McpBinaryProperties>
     </PropertyGroup>
-    <Error Condition="'$(Configuration)' != 'Release'" Code="PSMCP001" Text="The binaries of powersharp-mcp are built with -p:Configuration=Release." />
+    <Error Condition="'$(Configuration)' != 'Release'" Code="PSMCP001" Text="The binaries of $(ToolCommandName) are built with -p:Configuration=Release." />
 
     <!-- The property that only the restore has makes MSBuild read the project again afterwards, with what the restore wrote. -->
     <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Restore" Properties="$(_McpBinaryProperties);MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" />
@@ -75,11 +79,11 @@
 
   <Target Name="_PowerSharpWriteMcpBinary" DependsOnTargets="Publish">
     <PropertyGroup>
-      <_McpBinaryFolder>$([MSBuild]::NormalizeDirectory('$(PowerSharpRepoRoot)', 'artifacts', 'mcp-binaries', '$(McpBinaryRid)'))</_McpBinaryFolder>
+      <_McpBinaryFolder>$([MSBuild]::NormalizeDirectory('$(PowerSharpRepoRoot)', 'artifacts', '$(ToolBinaryFolder)', '$(McpBinaryRid)'))</_McpBinaryFolder>
       <_McpBinaryDrop>$([MSBuild]::NormalizeDirectory('$(BaseIntermediateOutputPath)', 'drop'))</_McpBinaryDrop>
       <_McpComponents>$([MSBuild]::NormalizeDirectory('$(BaseIntermediateOutputPath)', 'components'))</_McpComponents>
       <_McpBinaryExtension Condition="$(McpBinaryRid.StartsWith('win-'))">.exe</_McpBinaryExtension>
-      <_McpBinaryName>powersharp-mcp$(_McpBinaryExtension)</_McpBinaryName>
+      <_McpBinaryName>$(ToolCommandName)$(_McpBinaryExtension)</_McpBinaryName>
       <_McpSbomTool>$([System.IO.Path]::GetFullPath('$(GenerateSbomTaskAssemblyFilePath)/../../net472/sbom-tool/Microsoft.Sbom.Tool.dll'))</_McpSbomTool>
       <_McpDotnet>$(DOTNET_HOST_PATH)</_McpDotnet>
       <_McpDotnet Condition="'$(_McpDotnet)' == ''">dotnet</_McpDotnet>
@@ -90,10 +94,11 @@
     <ItemGroup>
       <_McpPublished Include="$(PublishDir)**/*" Exclude="$(PublishDir)$(AssemblyName)$(_McpBinaryExtension);$(PublishDir)**/*.pdb;$(PublishDir)**/*.dbg;$(PublishDir)**/*.dSYM/**;$(PublishDir)**/*.xml" />
     </ItemGroup>
-    <Error Condition="'@(_McpPublished)' != ''" Code="PSMCP002" Text="The binary of powersharp-mcp is not a single file: @(_McpPublished->'%(Filename)%(Extension)', ', ')." />
+    <Error Condition="'@(_McpPublished)' != ''" Code="PSMCP002" Text="The binary of $(ToolCommandName) is not a single file: @(_McpPublished->'%(Filename)%(Extension)', ', ')." />
 
     <RemoveDir Directories="$(_McpBinaryFolder);$(_McpBinaryDrop)" />
     <Copy SourceFiles="$(PublishDir)$(AssemblyName)$(_McpBinaryExtension)" DestinationFiles="$(_McpBinaryDrop)$(_McpBinaryName)" />
+    <Exec Condition="'$(ToolBinarySignCommand)' != ''" Command="$(ToolBinarySignCommand) &quot;$(_McpBinaryDrop.TrimEnd('/\'))&quot;" WorkingDirectory="$(PowerSharpRepoRoot)" />
 
     <!-- Exec runs a batch file on Windows, where one percent sign is lost (eng/Packaging.targets). -->
     <PropertyGroup>
@@ -112,21 +117,22 @@
     </Exec>
     <!--
       See PowerSharpGenerateSbom in eng/Packaging.targets, which does the same for a package. A package names what it depends on, but here everything is
-      in the file, and the tool finds only the packages that a project refers to itself. So it gets the restore of every project of the binary.
+      in the file, and the tool finds only the packages that a project refers to itself. So it gets the restore of every project of the binary, without
+      those that only the compiler loads (analyzers): their packages are not in the binary.
     -->
     <ItemGroup>
       <_McpAssets Include="$(ProjectAssetsFile)" Project="$(MSBuildProjectName)" />
-      <_McpAssets Include="@(_MSBuildProjectReferenceExistent->'%(RootDir)%(Directory)obj/project.assets.json')" Project="%(Filename)" />
+      <_McpAssets Condition="'%(_MSBuildProjectReferenceExistent.ReferenceOutputAssembly)' != 'false'" Include="@(_MSBuildProjectReferenceExistent->'%(RootDir)%(Directory)obj/project.assets.json')" Project="%(Filename)" />
     </ItemGroup>
     <RemoveDir Directories="$(_McpComponents)" />
     <Copy SourceFiles="@(_McpAssets)" DestinationFiles="@(_McpAssets->'$(_McpComponents)%(Project)/project.assets.json')" />
-    <Exec Command="&quot;$(_McpDotnet)&quot; &quot;$(_McpSbomTool)&quot; generate -b &quot;$(_McpBinaryDrop.TrimEnd('/\'))&quot; -bc &quot;$(_McpComponents.TrimEnd('/\'))&quot; -pn &quot;powersharp-mcp-$(McpBinaryRid)&quot; -pv &quot;$(PackageVersion.Split('+')[0])&quot; -ps &quot;$(Authors)&quot; -nsb &quot;http://spdx.org/spdxdocs/powersharp-mcp-$(McpBinaryRid)&quot; -mi SPDX:2.2 -D true -V Warning"
+    <Exec Command="&quot;$(_McpDotnet)&quot; &quot;$(_McpSbomTool)&quot; generate -b &quot;$(_McpBinaryDrop.TrimEnd('/\'))&quot; -bc &quot;$(_McpComponents.TrimEnd('/\'))&quot; -pn &quot;$(ToolCommandName)-$(McpBinaryRid)&quot; -pv &quot;$(PackageVersion.Split('+')[0])&quot; -ps &quot;$(Authors)&quot; -nsb &quot;http://spdx.org/spdxdocs/$(ToolCommandName)-$(McpBinaryRid)&quot; -mi SPDX:2.2 -D true -V Warning"
           StandardOutputImportance="low"
           Timeout="600000" />
-    <PowerSharpEmbedSbom OutputPath="$(_McpBinaryFolder)powersharp-mcp.spdx.json" ManifestFolder="$(_McpBinaryDrop)" Timestamp="$(_McpTimestamp)" />
+    <PowerSharpEmbedSbom OutputPath="$(_McpBinaryFolder)$(ToolCommandName).spdx.json" ManifestFolder="$(_McpBinaryDrop)" Timestamp="$(_McpTimestamp)" />
 
     <Copy SourceFiles="$(_McpBinaryDrop)$(_McpBinaryName);$(PowerSharpRepoRoot)LICENSE;$(PowerSharpRepoRoot)THIRD-PARTY-NOTICES.md" DestinationFolder="$(_McpBinaryFolder)" />
-    <GetFileHash Files="$(_McpBinaryFolder)$(_McpBinaryName);$(_McpBinaryFolder)powersharp-mcp.spdx.json" Algorithm="SHA256" HashEncoding="hex">
+    <GetFileHash Files="$(_McpBinaryFolder)$(_McpBinaryName);$(_McpBinaryFolder)$(ToolCommandName).spdx.json" Algorithm="SHA256" HashEncoding="hex">
       <Output TaskParameter="Items" ItemName="_McpHashed" />
     </GetFileHash>
     <ItemGroup>
@@ -134,8 +140,8 @@
         <Line>$([System.String]::Copy('%(FileHash)').ToLowerInvariant())  %(Filename)%(Extension)</Line>
       </_McpChecksum>
     </ItemGroup>
-    <WriteLinesToFile File="$(_McpBinaryFolder)powersharp-mcp.sha256" Lines="@(_McpChecksum->'%(Line)')" Overwrite="true" />
+    <WriteLinesToFile File="$(_McpBinaryFolder)$(ToolCommandName).sha256" Lines="@(_McpChecksum->'%(Line)')" Overwrite="true" />
     <RemoveDir Directories="$(_McpBinaryDrop)" />
-    <Message Importance="high" Text="powersharp-mcp for $(McpBinaryRid): $(_McpBinaryFolder)$(_McpBinaryName)" />
+    <Message Importance="high" Text="$(ToolCommandName) for $(McpBinaryRid): $(_McpBinaryFolder)$(_McpBinaryName)" />
   </Target>
 </Project>

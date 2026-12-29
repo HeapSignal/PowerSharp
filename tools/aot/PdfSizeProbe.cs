@@ -9,6 +9,7 @@
 #:property RuntimeIdentifiers=win-x64;linux-x64;linux-arm64;osx-arm64
 #:property TrimMode=full
 #:property InvariantGlobalization=true
+#:property XmlResolverIsNetworkingEnabledByDefault=false
 #:property ImplicitUsings=enable
 #:property IlcTreatWarningsAsErrors=true
 #:property TrimmerSingleWarn=false

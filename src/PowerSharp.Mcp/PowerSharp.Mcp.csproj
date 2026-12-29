@@ -17,7 +17,8 @@
 
   <!-- The deck viewer of MCP Apps, generated from apps/web/src/viewer with "npm run build:viewer" (FR-AIS-232). No .NET project runs npm. The notices for the packages in it are in THIRD-PARTY-NOTICES.md of the repository, which ships in the package. -->
   <ItemGroup>
-    <EmbeddedResource Include="Apps/deck-viewer.html" LogicalName="deck-viewer.html" />
+    <Compile Include="..\PowerSharp\Resources\EmbeddedResources.cs" Link="Resources\EmbeddedResources.cs" />
+    <CompressedResource Include="Apps/deck-viewer.html" LogicalName="deck-viewer.html" />
   </ItemGroup>
 
   <ItemGroup>

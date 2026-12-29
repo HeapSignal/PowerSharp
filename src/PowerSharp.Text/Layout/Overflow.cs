@@ -84,6 +84,17 @@ internal static class Overflow
             widths[i + 1] = widths[i] + (cluster.Kind == LayoutClusterKind.Tab ? LineAligner.GetTabWidth(line, first + i) : cluster.AdvancePt);
         }
 
+        if (line.SpacesPt is { } spaces)
+        {
+            // The space after the last cluster that stays is not before the ellipsis.
+            double space = -line.StartBlankPt;
+            for (int i = 0; i < count; i++)
+            {
+                widths[i + 1] += space;
+                space += spaces[i];
+            }
+        }
+
         double room = line.Area.WidthPt + LineBreaker.WidthTolerance - ellipsis.AdvancePt;
         if (!wrap || widths[count] <= room)
         {
@@ -125,6 +136,7 @@ internal static class Overflow
                 WidthPt = (float)(widths[content] + ellipsis.AdvancePt),
                 OverhangPt = 0,
                 Hyphen = ellipsis,
+                SpacesPt = content > 0 && line.SpacesPt is { } known ? [.. known.AsSpan(0, content - 1), 0] : null,
             };
         }
     }

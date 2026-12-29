@@ -58,6 +58,17 @@ public sealed class MetafileTextTests
         return string.Join(' ', text.EnumerateRunes().Select(r => face.TryGetGlyph(r.Value, out ushort glyph) ? glyph : (ushort)0));
     }
 
+    /// <summary>The test fonts have no bold face: it is imitated as in the text of a slide, with strokes of 0.025 em and advances that are as much wider.</summary>
+    [TestMethod]
+    [Requirement("FR-LYT-295")]
+    public void BoldWithoutABoldFace_IsImitatedAsOnASlide()
+    {
+        using MetafileSampler image = Draw(new EmfBuilder(400, 400).Record(18, 1).Font(1, -Size, "Noto Sans", weight: 700).Text(10, 10, "Hello"));
+        GlyphRun run = image.Runs[0].Run;
+        Assert.AreEqual(0.025f, run.SyntheticStyle.BoldWidth);
+        Assert.AreEqual(WidthOf(run) + (5 * 0.025f * Size), run.Positions.Advances.ToArray().Sum(), 0.01f);
+    }
+
     [TestMethod]
     public void Text_BecomesAGlyphRunWithClusters()
     {

@@ -19,6 +19,8 @@ namespace PowerSharp.Conformance.Tests;
 public sealed class DeterminismVariationTests
 {
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts a program.
+    [Timeout(TestTimeouts.Slow)]
     public void RunInChild_AppliesEveryVariation()
     {
         EnvironmentVariation variation = EnvironmentVariation.Altered;

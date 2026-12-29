@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text.Json;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Rendering.SmartArt;
+using PowerSharp.Rendering.SmartArt.Algorithms;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
 
@@ -26,11 +27,17 @@ internal sealed record OracleShape(
 
     /// <summary>Gets the ends of the line with an arrowhead: head, tail or both.</summary>
     public string? Ends { get; init; }
+
+    /// <summary>Gets the left, top, right and bottom edge of the room that the margins leave the text, or <see langword="null"/> without text.</summary>
+    public double[]? TextRoom { get; init; }
+
+    /// <summary>Gets the rotation of the text box.</summary>
+    public double TextRotation { get; init; }
 }
 
 /// <summary>
 /// Compares a diagram that PowerSharp laid out with the drawing that PowerPoint saved for it, within the tolerances of TR-SMA-005: the same number of shapes
-/// and the same presets, bounds within 1.5 % of the larger dimension of the frame, rotations within 0.5°, font sizes within 1 pt and colors within ΔE2000 1.
+/// and the same presets, bounds within 1.5 % of the larger dimension of the frame, rotations within 0.5°, the room of the text like the bounds, font sizes within 1 pt and colors within ΔE2000 1.
 /// </summary>
 internal static class LayoutOracle
 {
@@ -38,6 +45,8 @@ internal static class LayoutOracle
     public const double RotationTolerance = 0.5;
     public const double FontTolerance = 1;
     public const double ColorTolerance = 1;
+
+    private static readonly string[] s_edges = ["left", "top", "right", "bottom"];
 
     /// <summary>Compares two drawings whose shapes are in z-order.</summary>
     /// <param name="expected">The shapes of PowerPoint.</param>
@@ -75,6 +84,11 @@ internal static class LayoutOracle
             {
                 report.CheckFont(name, "font size", one.FirstSize, other.FirstSize);
                 report.CheckFont(name, "font size of bullets", one.BulletSize, other.BulletSize);
+            }
+
+            if (one.TextRoom is { } room && other.TextRoom is { } textRoom)
+            {
+                CheckText(report, name, one, other, room, textRoom);
             }
 
             if (one.Adjustments is { } adjustments)
@@ -127,7 +141,11 @@ internal static class LayoutOracle
             }
 
             return new OracleShape(
-                shape.GetProperty("label").GetString()!, shape.GetProperty("geometry").GetString()!, box[0], box[1], box[2], box[3], shape.GetProperty("rotation").GetDouble() / 60000, first, bullet);
+                shape.GetProperty("label").GetString()!, shape.GetProperty("geometry").GetString()!, box[0], box[1], box[2], box[3], shape.GetProperty("rotation").GetDouble() / 60000, first, bullet)
+            {
+                TextRoom = GetTextRoom(shape),
+                TextRotation = shape.TryGetProperty("textRotation", out JsonElement turn) ? turn.GetDouble() / 60000 : 0,
+            };
         })];
     }
 
@@ -142,13 +160,65 @@ internal static class LayoutOracle
             shape.Bounds.Width.Emu,
             shape.Bounds.Height.Emu,
             shape.Rotation.Degrees,
-            shape.Block.PrimaryPt > 0 && shape.Text.Any(static text => !text.HasBullet && text.Source.Inlines.Count > 0) ? shape.Block.PrimaryPt : null,
-            shape.Block.PrimaryPt > 0 && shape.Text.Any(static text => text.HasBullet && text.Source.Inlines.Count > 0) ? shape.Block.SecondaryPt : null)
+            IsFitted(shape) && shape.Text.Any(static text => !text.HasBullet && text.Source.Inlines.Count > 0) ? shape.PrimaryPt : null,
+            IsFitted(shape) && shape.Text.Any(static text => text.HasBullet && text.Source.Inlines.Count > 0) ? shape.SecondaryPt : null)
         {
             Adjustments = shape.Geometry is PresetGeometry adjusted ? [.. adjusted.DescribeAdjustments().Select(static adjustment => (double)adjustment.Value)] : null,
             Path = shape.Geometry is CustomGeometry custom ? Describe(custom) : null,
             Ends = (shape.Arrowheads.Begin ? "head" : string.Empty) + (shape.Arrowheads.End ? "tail" : string.Empty),
+            TextRoom = shape.TextFrame is { } frame ? GetTextRoom(frame) : null,
+            TextRotation = shape.TextFrame?.Rotation.Degrees ?? 0,
         })];
+    }
+
+    private static void CheckText(OracleReport report, string name, OracleShape expected, OracleShape actual, double[] room, double[] actualRoom)
+    {
+        foreach ((int i, string edge) in s_edges.Index())
+        {
+            report.CheckBounds(name, "text " + edge, room[i], actualRoom[i]);
+        }
+
+        double turn = Math.Abs(expected.TextRotation - actual.TextRotation) % 360;
+        if (Math.Min(turn, 360 - turn) > RotationTolerance)
+        {
+            report.Add(name, "text rotation", expected.TextRotation, actual.TextRotation);
+        }
+    }
+
+    private static double[]? GetTextRoom(JsonElement shape)
+    {
+        // Without characters the margins follow a font size that nothing shows (docs/smartart/engine-notes.md).
+        if (!shape.TryGetProperty("textBox", out JsonElement value) || !shape.TryGetProperty("body", out JsonElement body)
+            || shape.GetProperty("paragraphs").EnumerateArray().All(static paragraph => paragraph.GetProperty("text").GetString()!.Length == 0))
+        {
+            return null;
+        }
+
+        double[] box = [.. value.EnumerateArray().Select(static part => part.GetDouble())];
+        return [box[0] + Inset("lIns"), box[1] + Inset("tIns"), box[0] + box[2] - Inset("rIns"), box[1] + box[3] - Inset("bIns")];
+
+        double Inset(string side)
+        {
+            return double.Parse(body.GetProperty(side).GetString()!, CultureInfo.InvariantCulture);
+        }
+    }
+
+    private static double[] GetTextRoom(ShownTextFrame frame)
+    {
+        const double EmuPerPoint = 12700;
+        return
+        [
+            frame.Bounds.X.Emu + (frame.Margins.Left * EmuPerPoint),
+            frame.Bounds.Y.Emu + (frame.Margins.Top * EmuPerPoint),
+            frame.Bounds.X.Emu + frame.Bounds.Width.Emu - (frame.Margins.Right * EmuPerPoint),
+            frame.Bounds.Y.Emu + frame.Bounds.Height.Emu - (frame.Margins.Bottom * EmuPerPoint),
+        ];
+    }
+
+    // Whether the sizes are those that the text algorithm found, for the shape or for the hidden item whose text it shows.
+    private static bool IsFitted(OutputShape shape)
+    {
+        return shape.Block.PrimaryPt > 0 || shape.TextItem is not null;
     }
 
     private static string Describe(CustomGeometry geometry)

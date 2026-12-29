@@ -82,7 +82,7 @@ internal sealed class FunnelFamilyRenderer : ChartFamilyRenderer
                 if (bars[middle].Point == point)
                 {
                     var center = new ChartPlace(bars[middle].Bounds.CenterX, bars[middle].Bounds.CenterY);
-                    return new FixedLabelAnchor(center, center, false);
+                    return new FixedLabelAnchor(center, center, false).ToAnchor();
                 }
 
                 (low, high) = bars[middle].Point < point ? (middle + 1, high) : (low, middle - 1);

@@ -12,13 +12,13 @@ internal static class Program
         Console.OutputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
         Console.Out.NewLine = "\n";
         Console.Error.NewLine = "\n";
-        return new Cli(Console.Out, Console.Error, Environment.CurrentDirectory, TimeProvider.System, CreateSession, FontInventory.Read).Run(args);
+        return new Cli(Console.Out, Console.Error, Environment.CurrentDirectory, TimeProvider.System, CreateSession, static folder => new PdfFolderSession(folder, new PdfPictures(Processes.Run)), FontInventory.Read).Run(args);
     }
 
     private static IPowerPointSession? CreateSession()
     {
         return OperatingSystem.IsWindows() ? WindowsPowerPointSession.Create()
-            : OperatingSystem.IsMacOS() ? new MacPowerPointSession(Processes.RunAppleScript)
+            : OperatingSystem.IsMacOS() ? new MacPowerPointSession(Processes.RunAppleScript, new PdfPictures(Processes.Run))
             : null;
     }
 }

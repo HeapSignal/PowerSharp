@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using PowerSharp.Resources;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Diagnostics;
@@ -18,7 +19,7 @@ namespace PowerSharp.Tests.SmartArt.Library;
 [Requirement("FR-SMA-097")]
 public sealed partial class ProvenanceTests
 {
-    public static IEnumerable<object[]> Resources => typeof(SmartArtLibrary).Assembly.GetManifestResourceNames()
+    public static IEnumerable<object[]> Resources => EmbeddedResources.Names()
         .Where(static name => name.StartsWith("PowerSharp.SmartArt.", StringComparison.Ordinal) && name.EndsWith(".xml", StringComparison.Ordinal)).Order(StringComparer.Ordinal).Select(static name => new object[] { name });
 
     [TestMethod]
@@ -31,7 +32,7 @@ public sealed partial class ProvenanceTests
         }).Select(static path => "PowerSharp.SmartArt." + path.Replace('/', '.')).Order(StringComparer.Ordinal)];
 
         Assert.AreSequenceEqual(listed, Resources.Select(static row => (string)row[0]).ToArray());
-        Assert.HasCount(56, listed);
+        Assert.HasCount(83, listed);
     }
 
     [TestMethod]
@@ -101,7 +102,7 @@ public sealed partial class ProvenanceTests
 
     private static string Read(string resource)
     {
-        using var reader = new StreamReader(typeof(SmartArtLibrary).Assembly.GetManifestResourceStream(resource)!);
+        using var reader = new StreamReader(EmbeddedResources.Open(resource));
         return reader.ReadToEnd();
     }
 

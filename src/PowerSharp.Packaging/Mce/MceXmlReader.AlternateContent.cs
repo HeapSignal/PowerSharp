@@ -597,7 +597,6 @@ public sealed partial class MceXmlReader
             IgnoreComments = false,
             IgnoreProcessingInstructions = false,
             ConformanceLevel = ConformanceLevel.Document,
-            ValidationType = ValidationType.None,
             CloseInput = true,
         };
         if (capture.Source is { } source)

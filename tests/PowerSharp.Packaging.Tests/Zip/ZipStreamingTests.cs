@@ -439,8 +439,13 @@ public sealed class ZipStreamingTests
                 using Process process = Process.Start(new ProcessStartInfo(unzip, ["-t", archive]) { RedirectStandardOutput = true, RedirectStandardError = true })!;
                 string text = process.StandardOutput.ReadToEnd() + process.StandardError.ReadToEnd();
                 process.WaitForExit();
+
+                // The exit code says that every entry was unpacked with the right checksum. The sentence is that of Info-ZIP; the unzip of BusyBox (Alpine) says nothing.
                 Assert.AreEqual(0, process.ExitCode, text);
-                StringAssert.Contains(text, "No errors detected");
+                if (text.Length > 0)
+                {
+                    StringAssert.Contains(text, "No errors detected");
+                }
             }
         }
         finally

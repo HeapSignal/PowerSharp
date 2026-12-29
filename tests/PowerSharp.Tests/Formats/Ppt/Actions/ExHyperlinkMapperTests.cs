@@ -78,10 +78,11 @@ public sealed class ExHyperlinkMapperTests
     }
 
     [TestMethod]
-    [DataRow(@"\\server\share\other.pptx", "257,2,Second title", @"file:///\\server\share\other.pptx#257,2,Second title", 2)]
-    [DataRow(@"C:\decks\other.ppt", null, @"file:///C:\decks\other.ppt", 1)]
-    [DataRow("other.ppt", "300,0,", "other.ppt#300,0,", 1)]
-    public void Map_OtherPresentation(string target, string? location, string path, int slide)
+    [DataRow(@"\\server\share\other.pptx", "257,2,Second title", @"file:///\\server\share\other.pptx#257,2,Second title", 2, "Second title")]
+    [DataRow(@"C:\decks\other.ppt", null, @"file:///C:\decks\other.ppt", 1, null)]
+    [DataRow("other.ppt", "300,0,", "other.ppt#300,0,", 1, null)]
+    [DataRow("other.ppt", "-1,4,Slide 4", "other.ppt#-1,4,Slide 4", 4, null, DisplayName = "the name that the writer gives to an unknown title")]
+    public void Map_OtherPresentation(string target, string? location, string path, int slide, string? title)
     {
         using var deck = new ActionDeck();
         _ = deck.AddHyperlink(1, "name", target, location);
@@ -91,6 +92,7 @@ public sealed class ExHyperlinkMapperTests
         Assert.AreEqual(LinkAction.OpenPresentation, link.ActionType);
         Assert.AreEqual(path, link.Path);
         Assert.AreEqual(slide, link.SlideIndexInTarget);
+        Assert.AreEqual(title, link.SlideTitleInTarget);
     }
 
     [TestMethod]

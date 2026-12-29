@@ -256,6 +256,31 @@ public sealed record SetPictureLocksOperation() : DeckOperation("setPictureLocks
     public required PictureLocksJson Locks { get; init; }
 }
 
+/// <summary>
+/// Corrects a picture (spec 10 FR-FMT-170). The corrections are applied to the original image, which stays in the file; a value that is left out stays as it is, and one that changes nothing removes its
+/// correction.
+/// </summary>
+public sealed record SetPictureCorrectionsOperation() : DeckOperation("setPictureCorrections")
+{
+    /// <summary>Gets the picture.</summary>
+    public required string Target { get; init; }
+
+    /// <summary>Gets the change of the brightness in percent, from -100 (black) to 100 (white); 0 changes nothing.</summary>
+    public double? Brightness { get; init; }
+
+    /// <summary>Gets the change of the contrast in percent, from -100 to 100; 0 changes nothing.</summary>
+    public double? Contrast { get; init; }
+
+    /// <summary>Gets the saturation in percent, from 0 (grays) to 400; 100 changes nothing.</summary>
+    public double? Saturation { get; init; }
+
+    /// <summary>Gets the color temperature of the light in the picture in kelvin, from 1500 to 11500; 6500 changes nothing, less makes the picture bluer and more makes it warmer.</summary>
+    public int? Temperature { get; init; }
+
+    /// <summary>Gets the sharpness in percent, from -100 (softened) to 100 (sharpened); 0 changes nothing.</summary>
+    public double? Sharpness { get; init; }
+}
+
 /// <summary>Embeds linked images (FR-IMG-665); the resolver of the caller reads them.</summary>
 public sealed record EmbedLinkedImagesOperation() : DeckOperation("embedLinkedImages")
 {

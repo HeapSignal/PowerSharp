@@ -820,7 +820,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.12.05 — PowerPoint and LibreOffice acceptance
 
-- Status: todo
+- Status: review (PowerPoint for macOS opened the default template; the Windows runner and LibreOffice are missing)
 - Estimate: S
 - Depends on: T07.12.02, S36.05
 - Spec: FR-DOM-320, FR-DOM-321, TR-DOM-010
@@ -1099,7 +1099,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.16.07 — Comment round-trip and unit fixtures
 
-- Status: todo
+- Status: in-progress (PowerPoint for macOS keeps legacy and modern comments; decks authored in PowerPoint are missing, and the unit of `p188:pos` is not measured)
 - Estimate: S
 - Depends on: T07.16.06, S36.03
 - Spec: SR-DOM-056, FR-DOM-175, TR-DOM-005

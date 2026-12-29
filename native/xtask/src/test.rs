@@ -198,6 +198,16 @@ fn environment(rid: &Rid) -> Result<Vec<(String, OsString)>, Failure> {
                 "arm-linux-gnueabihf-gcc".into(),
             ));
             runner = Some("qemu-arm -L /usr/arm-linux-gnueabihf".to_owned());
+            // An emulated processor is too slow for programs without optimization. The checks of a debug build stay.
+            variables.push(("CARGO_PROFILE_DEV_OPT_LEVEL".to_owned(), "2".into()));
+        }
+        System::Musl => {
+            // The package musl-tools has a compiler for C only. The one C++ file is compiled and never linked, and its headers hold
+            // fixed sizes that do not depend on the C library, so the compiler of the system does it.
+            let name = format!("CXX_{}", rid.triple.replace('-', "_"));
+            if std::env::var_os(&name).is_none() {
+                variables.push((name, "g++".into()));
+            }
         }
         System::Android => {
             for (name, value) in android::environment(rid)? {
@@ -308,17 +318,29 @@ mod tests {
     #[test]
     fn the_programs_of_linux_arm_run_under_qemu_and_those_of_windows_as_they_are() {
         let variables = environment(&rids::find("linux-arm").unwrap()).unwrap();
-        assert_eq!(
-            variables[1],
-            (
-                "CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_RUNNER".to_owned(),
-                "qemu-arm -L /usr/arm-linux-gnueabihf".into()
-            )
-        );
-        for rid in ["win-x86", "osx-x64", "linux-musl-x64"] {
+        assert!(variables.contains(&(
+            "CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_RUNNER".to_owned(),
+            "qemu-arm -L /usr/arm-linux-gnueabihf".into()
+        )));
+        assert!(variables.contains(&("CARGO_PROFILE_DEV_OPT_LEVEL".to_owned(), "2".into())));
+        for rid in ["win-x86", "osx-x64"] {
             assert_eq!(environment(&rids::find(rid).unwrap()), Ok(Vec::new()));
         }
     }
+
+    #[test]
+    fn the_header_check_for_musl_is_compiled_by_the_compiler_of_the_system() {
+        for (rid, name) in [
+            ("linux-musl-x64", "CXX_x86_64_unknown_linux_musl"),
+            ("linux-musl-arm64", "CXX_aarch64_unknown_linux_musl"),
+        ] {
+            assert_eq!(
+                environment(&rids::find(rid).unwrap()),
+                Ok(vec![(name.to_owned(), "g++".into())])
+            );
+        }
+    }
+
     use crate::tool::Package;
 
     #[test]

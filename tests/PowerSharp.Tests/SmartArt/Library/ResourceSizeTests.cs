@@ -1,7 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.IO.Compression;
 using System.Reflection;
+using PowerSharp.Resources;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing;
 
@@ -30,15 +30,14 @@ public sealed class ResourceSizeTests
         long compressed = 0;
         foreach (string name in names)
         {
+            Assert.EndsWith(EmbeddedResources.CompressedSuffix, name);
             using Stream resource = assembly.GetManifestResourceStream(name)!;
+            using Stream content = EmbeddedResources.Open(name[..^EmbeddedResources.CompressedSuffix.Length]);
             using var output = new MemoryStream();
-            using (var deflate = new DeflateStream(output, CompressionLevel.Optimal, leaveOpen: true))
-            {
-                resource.CopyTo(deflate);
-            }
+            content.CopyTo(output);
 
-            plain += resource.Length;
-            compressed += output.Length;
+            plain += output.Length;
+            compressed += resource.Length;
         }
 
         TestContext.WriteLine($"{names.Length} resources, {plain} bytes, {compressed} compressed");
@@ -51,16 +50,24 @@ public sealed class ResourceSizeTests
     {
         // Another library first, so that what the readers keep for themselves is there already.
         _ = ReadAll(new SmartArtLibrary());
-        long before = RetainedMemory.Read();
-        var library = new SmartArtLibrary();
 
-        List<object> definitions = ReadAll(library);
+        // What other tests left can be freed between the two readings (more than a megabyte was in one run), which makes the difference too small. Nothing of that kind makes too much memory look
+        // like little five times, so only a difference that cannot be is measured again.
+        int count = 0;
+        long held = 0;
+        for (int round = 0; round < 5 && held <= count * 100L; round++)
+        {
+            long before = RetainedMemory.Read();
+            var library = new SmartArtLibrary();
+            List<object> definitions = ReadAll(library);
+            held = RetainedMemory.Read() - before;
+            GC.KeepAlive(library);
+            Assert.HasCount(library.ReadCount, definitions);
+            count = definitions.Count;
+            TestContext.WriteLine($"{count} definitions, {held} bytes");
+        }
 
-        long held = RetainedMemory.Read() - before;
-        GC.KeepAlive(library);
-        TestContext.WriteLine($"{definitions.Count} definitions, {held} bytes");
-        Assert.HasCount(library.ReadCount, definitions);
-        Assert.IsInRange(definitions.Count * 100L, LargestMemory, held);
+        Assert.IsInRange(count * 100L, LargestMemory, held);
     }
 
     private static List<object> ReadAll(SmartArtLibrary library)

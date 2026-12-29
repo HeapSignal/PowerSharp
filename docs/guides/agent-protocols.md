@@ -318,3 +318,25 @@ An MCP client has its own model, so this door does not start the agent. It gives
 - **Changes.** They are in the same history as those of the person and of the agent, and show up in the web app at once. `undo` takes back only the newest changes that came through this door.
 - **Approval.** The same policy as for the agent decides what a person has to approve. A client that can show forms is asked; for any other client such a change is refused.
 - **Rights.** With OpenID Connect the scopes of the token count for each tool: reading, writing and exporting.
+
+## What each door has
+
+| | AG-UI | A2A | MCP |
+|---|---|---|---|
+| For | A front end for people | Another agent | A client with a model of its own |
+| Starts the agent | Yes | Yes | No |
+| Address in the agent server | `/agui`, always on | `/a2a`, with `Doors:A2A` | `/mcp`, with `Doors:Mcp` |
+| Deck | `forwardedProps.powersharp.workspaceId` | `powersharp.workspaceId` in the metadata, or a new one | The tools take the workspace |
+| Questions to a person | Interrupts, answered with the next run | `INPUT_REQUIRED` | Elicitation |
+| State of the deck | Snapshots and JSON Patches | No; the artifacts | No; the tools read it |
+| Files | Endpoints of the server | Artifacts | Endpoints of the server |
+
+[Your own transport](agent-host.md) takes the same host.
+
+## Where PowerSharp differs from the protocols
+
+- **The conversation is on the server.** AG-UI lets a client send all messages with every run. PowerSharp keeps the thread itself: it takes the new messages of the person from the input, and does not believe a history, a tool result or an answer of the agent that the client sends. A client that shows the thread reads it from the events.
+- **The state is on the server too.** The `state` in the input of a run is read as context and changes no deck. Edits of a person go through the REST API.
+- **A2UI goes over AG-UI in activities.** AG-UI has no message for surfaces of its own, so the A2UI messages of a question are the content of an activity event. The interrupt with the same question stays, for clients that do not render A2UI.
+- **Tools run in the host.** The tools that a client declares in a request are ignored unless the application sets `AgentHostOptions.AllowClientTools`; the agent server does not.
+- **A2A has no push notifications, no extended card, no tenants and no gRPC.**

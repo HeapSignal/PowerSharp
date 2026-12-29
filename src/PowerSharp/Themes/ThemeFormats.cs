@@ -70,7 +70,7 @@ public sealed class ThemeFormats : ModelNode
     private readonly StyleView<LineProperties> _linesView;
     private readonly StyleView<ThemeEffectStyle> _effectsView;
     private readonly StyleView<Fill> _backgroundsView;
-    private readonly FormatStyleEntryCache _records = new();
+    private FormatStyleEntryCache _records = new();
     private string _name = string.Empty;
 
     /// <summary>Initializes a scheme with an empty name and the neutral entries described in the remarks of the type.</summary>
@@ -274,6 +274,9 @@ public sealed class ThemeFormats : ModelNode
         {
             _name = _name,
             MaxStylesPerList = MaxStylesPerList,
+
+            // Every snapshot of the effective theme is a copy. Each would read the entries again, which was a seventh of the load of a PPT deck.
+            _records = _records,
         };
         copy._fills.Clear();
         copy._lines.Clear();
@@ -473,7 +476,7 @@ internal enum FormatStyleList
 }
 
 /// <summary>
-/// What a scheme keeps from reading its entries. A read of the deck fills it and nothing of the document is only here, so it is no part of the
+/// What a scheme and its copies keep from reading their entries, which never change. A read of the deck fills it and nothing of the document is only here, so it is no part of the
 /// state of the deck: a description or a dry run may fill it.
 /// </summary>
 internal sealed class FormatStyleEntryCache

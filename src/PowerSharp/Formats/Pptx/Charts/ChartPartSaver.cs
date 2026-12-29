@@ -30,8 +30,14 @@ internal sealed class ChartPartSaver(
 {
     private readonly Dictionary<ChartShape, DrawingChanges?> _drawings = new(ReferenceEqualityComparer.Instance);
 
+    // The parts of unchanged charts that a forced save has written; frames that share one write it once.
+    private readonly HashSet<PartName> _forced = [];
+
     /// <summary>Gets a value indicating whether a new chart gets style parts (<c>ChartSaveOptions.WriteStyleParts</c>).</summary>
     public bool WriteStyleParts { get; init; } = true;
+
+    /// <summary>Gets a value indicating whether the part of every chart that can be read is written from the model, changed or not (<see cref="PptxSaveOptions.ForceRewrite"/>, FR-PPTX-067).</summary>
+    public bool IsForced { get; init; }
 
     /// <summary>Gets the saver for the charts of a page.</summary>
     /// <param name="relationships">The relationships of the page.</param>
@@ -117,6 +123,11 @@ internal sealed class ChartPartSaver(
     private void WritePart(PartName part, Stream output, ChartShape frame, ChartFrameReader? home, RelationshipList own, ClonedParts parts)
     {
         Chart chart = frame.Chart;
+        if (IsChanged(frame, home))
+        {
+            Sharing.Separate(frame, own, parts, IsChanged);
+        }
+
         if (chart.Kind == ChartKind.Extended)
         {
             ChartStylePartSaver.Write(chart, own, parts, writeDefaults: false);
@@ -147,7 +158,8 @@ internal sealed class ChartPartSaver(
             ArgumentNullException.ThrowIfNull(frame);
             ArgumentNullException.ThrowIfNull(target);
             string? read = home?.GetParts(frame)?.RelationshipId;
-            if (read is not null && !owner.IsChanged(frame, home))
+            bool isChanged = read is null || owner.IsChanged(frame, home);
+            if (!isChanged && !(owner.IsForced && frame.Chart.IsReadable))
             {
                 return map;
             }
@@ -157,8 +169,13 @@ internal sealed class ChartPartSaver(
                 && page.GetById(map?.Invoke(read) ?? read) is { TargetMode: TargetMode.Internal, ResolvedTarget: { } part } relationship
                 && parts.Contains(part))
             {
-                PartName own = owner.Sharing.MustSplit(part, frame, owner.IsChanged) ? parts.Copy(part) : part;
-                if (own == part && home!.GetParts(frame) is { } parsed && parsed.Chart.Name == part && !owner.HasChangedChart(frame)
+                if (!isChanged && !owner._forced.Add(part))
+                {
+                    return map;
+                }
+
+                PartName own = isChanged && owner.Sharing.MustSplit(part, frame, owner.IsChanged) ? parts.Copy(part) : part;
+                if (!owner.IsForced && own == part && home!.GetParts(frame) is { } parsed && parsed.Chart.Name == part && !owner.HasChangedChart(frame)
                     && parsed.Find(ChartPartFamily.ChartUserShapes)?.Part?.Name is { } drawing && parts.Contains(drawing) && !owner.Sharing.MustSplit(drawing, frame, owner.IsChanged))
                 {
                     // Only the drawing changed, so the part of the chart stays as it is.
@@ -168,6 +185,11 @@ internal sealed class ChartPartSaver(
 
                 parts.Rewrite(owner.Xml, own, (output, relationships) => owner.WritePart(own, output, frame, home, relationships, parts));
                 return own == part ? map : Redirect(page.AddInternal(relationship.Type, own).Id);
+            }
+
+            if (!isChanged)
+            {
+                return map;
             }
 
             PartKind kind = chart.Kind == ChartKind.Extended ? PartKind.ChartEx : PartKind.Chart;

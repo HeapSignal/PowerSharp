@@ -1,0 +1,17 @@
+{
+  "format": "powersharp.chat-recording",
+  "version": 1,
+  "name": "translate-quarter",
+  "description": "SCRIPTED, not an answer of a model. A good translation.",
+  "model": {
+    "provider": "scripted",
+    "id": "scripted-hosted"
+  },
+  "turns": [
+    {
+      "response": {
+        "text": "{\"segments\": [{\"id\": 1, \"text\": \"<r id=\\\"1\\\">Quartalsbericht</r>\"}, {\"id\": 2, \"text\": \"<r id=\\\"2\\\">Der Umsatz stieg um 12 Prozent</r>\"}, {\"id\": 3, \"text\": \"<r id=\\\"3\\\">Nächste Schritte</r>\"}, {\"id\": 4, \"text\": \"<r id=\\\"4\\\">Wir eröffnen einen zweiten Laden</r>\"}, {\"id\": 5, \"text\": \"<r id=\\\"5\\\">Fragen</r>\"}, {\"id\": 6, \"text\": \"<r id=\\\"6\\\">Schreiben Sie uns bis Freitag</r>\"}]}"
+      }
+    }
+  ]
+}

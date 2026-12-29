@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Text.Fonts;
 
@@ -29,6 +30,18 @@ public sealed record SvgInterpretOptions
             _limits = value;
         }
     }
+
+    /// <summary>
+    /// Gets the store that receives the pictures of <c>image</c> elements and the results of filters, or <see langword="null"/>: such elements are then not drawn, and such filters are left out.
+    /// Whoever draws the content decodes the pictures from it. Only pictures that are in the file are drawn; external references are reported as PS1412 (FR-IMG-518).
+    /// </summary>
+    public BlobStore? Blobs { get; init; }
+
+    /// <summary>
+    /// Gets what draws the content of a filter that needs pixels (FR-IMG-520), or <see langword="null"/>: only filters that are effects of a display list are then applied, and the others are left out
+    /// with PS1410. It needs <see cref="Blobs"/>, and has to decode the pictures of that store.
+    /// </summary>
+    public IDisplayListRasterizer? Rasterizer { get; init; }
 
     /// <summary>Gets the sink of the diagnostics (PS1410, PS1411, PS1412 and PS1416), or <see langword="null"/> to discard them.</summary>
     public IDiagnosticsSink? Diagnostics { get; init; }

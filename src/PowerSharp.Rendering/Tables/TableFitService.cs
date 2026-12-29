@@ -15,7 +15,7 @@ using PowerSharp.Text.Fonts;
 namespace PowerSharp.Rendering.Tables;
 
 /// <summary>Writes the sizes of laid out tables at save and measures cells (FR-TBL-008, FR-TBL-133). It keeps no state between calls.</summary>
-internal sealed class TableFitService : ITableFitService, ITableAutoFitter
+internal sealed class TableFitService : ITableFitService, ITableAutoFitter, ITableRowMeasurer
 {
     private readonly IFontProvider? _fonts;
 
@@ -44,7 +44,7 @@ internal sealed class TableFitService : ITableFitService, ITableAutoFitter
                 }
 
                 examined++;
-                TableLayout layout = TableLayoutEngine.Build(table, CellTextMeasurer.Create(SharedFonts.For(presentation, _fonts), cancellationToken: cancellationToken), cancellationToken).Layout;
+                TableLayout layout = TableLayoutEngine.Measure(table, CellTextMeasurer.Create(SharedFonts.For(presentation, _fonts), cancellationToken: cancellationToken), cancellationToken);
                 DeclaredTransform? frame = GetFrame(table, layout.Size);
                 if (frame is not null || HasOtherSizes(table, layout))
                 {
@@ -73,9 +73,16 @@ internal sealed class TableFitService : ITableFitService, ITableAutoFitter
             throw new ArgumentException(cell.DiagnosticName + " is not in a table.", nameof(cell));
         }
 
-        TableLayout layout = TableLayoutEngine.Build(table, CellTextMeasurer.Create(SharedFonts.For(cell.Presentation, _fonts), cancellationToken: cancellationToken), cancellationToken).Layout;
+        TableLayout layout = TableLayoutEngine.Measure(table, CellTextMeasurer.Create(SharedFonts.For(cell.Presentation, _fonts), cancellationToken: cancellationToken), cancellationToken);
         CellLayout place = layout.GetCell(cell.RowIndex, cell.ColumnIndex);
         return new TableCellBounds(place.Bounds.X, place.Bounds.Y, place.Bounds.Width, place.Bounds.Height, place.MinimalHeight);
+    }
+
+    /// <inheritdoc/>
+    IReadOnlyList<Length> ITableRowMeasurer.MeasureRows(Table table, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(table);
+        return TableLayoutEngine.Build(table, CellTextMeasurer.Create(SharedFonts.For(table.Presentation, _fonts), cancellationToken: cancellationToken), cancellationToken).Layout.EffectiveRowHeights;
     }
 
     /// <inheritdoc/>

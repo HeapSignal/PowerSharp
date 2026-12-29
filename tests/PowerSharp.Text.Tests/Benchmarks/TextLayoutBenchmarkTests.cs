@@ -14,7 +14,7 @@ using PowerSharp.Text.Unicode;
 namespace PowerSharp.Text.Tests.Benchmarks;
 
 /// <summary>
-/// Runs the benchmarks of layout and of the font pipeline, so that they keep working (T12.24.03, T12.24.04). With the environment variable
+/// Runs the benchmarks of layout and of the font pipeline, so that they keep working (T12.24.03, T12.24.04, T12.24.05). With the environment variable
 /// <c>POWERSHARP_BENCHMARK</c> set it runs them at the sizes of the budgets and writes each result; times are not asserted. The fonts are those of the
 /// bundled test set, so that without the corpus the tests are inconclusive.
 /// </summary>
@@ -34,6 +34,18 @@ public sealed class TextLayoutBenchmarkTests
         int runs = s_output is null ? 1 : 25;
         Report(LayoutBenchmarks.Slide(TestFonts.Provider, runs: runs));
         Report(LayoutBenchmarks.Autofit(TestFonts.Provider, runs: runs));
+    }
+
+    [TestMethod]
+    [Timeout(600_000)]
+    [Requirement("NFR-LYT-010")]
+    public void LayoutByThreads_IsMeasured()
+    {
+        int threads = Math.Min(ConcurrencyBenchmarks.MaxThreads, Environment.ProcessorCount);
+        ScalingResult result = s_output is null ? ConcurrencyBenchmarks.Layout(TestFonts.Provider, 2, rounds: 2, runs: 1) : ConcurrencyBenchmarks.Layout(TestFonts.Provider, threads);
+
+        Write(result.ToString());
+        Assert.IsGreaterThan(0, result.Factor);
     }
 
     [TestMethod]
@@ -81,7 +93,12 @@ public sealed class TextLayoutBenchmarkTests
 
     private void Report(BudgetResult result)
     {
-        TestContext.WriteLine(result.ToString());
+        Write(result.ToString());
+    }
+
+    private void Write(string result)
+    {
+        TestContext.WriteLine(result);
         if (s_output is not null)
         {
             File.AppendAllText(s_output, result + "\n");

@@ -35,6 +35,13 @@ public sealed class DamagedArchiveTests
     /// <summary>The identifiers of the archives of the committed manifest, one test case each.</summary>
     public static IEnumerable<object[]> ArchiveIds => s_manifest.Value.Archives.Select(static a => new object[] { a.Id });
 
+    // Generating all archives takes longer than a test, so that it does not count in the time of the first one.
+    [ClassInitialize]
+    public static void GenerateArchives(TestContext context)
+    {
+        _ = s_generated.Value;
+    }
+
     private sealed record ManifestPart(string Name, long Size, string Sha256);
 
     private sealed record ManifestDeck(string Id, string Format, long Size, IReadOnlyList<ManifestPart> Parts);

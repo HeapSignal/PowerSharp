@@ -16,6 +16,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Rendering.Caching;
 using PowerSharp.Rendering.Raster;
+using PowerSharp.Rendering.Raster.Backends;
 using PowerSharp.Rendering.Raster.Output;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Text.Fonts;
@@ -51,6 +52,12 @@ public sealed record ContactSheetOptions
     /// <see cref="RenderOptions.Progress"/> hears of each slide that is in the sheet (FR-AIX-143).
     /// </summary>
     public RenderOptions Render { get; init; } = new();
+
+    /// <summary>
+    /// Gets the raster backends that draw the slides, or <see langword="null"/> for the managed one alone. With the factory of the native core in
+    /// <see cref="RasterBackendOptions.Backends"/> the core draws what it can, with the same pixels within the tolerance of spec 03 section 7 (FR-NAT-260).
+    /// </summary>
+    public RasterBackendOptions? RasterBackend { get; init; }
 
     internal void Validate()
     {
@@ -173,7 +180,7 @@ internal static class ContactSheetRenderer
         IRenderCacheStore? store = options.Render.Cache;
         var clock = new ClockProbe(options.Render.Time);
         RenderOptions scene = store is null ? options.Render : CachingRenderer.SceneOptions(options.Render) with { Time = clock };
-        using var dispatch = new RasterDispatch(presentation, VisionRenderer.RasterOf(options.Format, options.JpegQuality, options.Simulation), scene, fonts);
+        using var dispatch = new RasterDispatch(presentation, VisionRenderer.RasterOf(options.Format, options.JpegQuality, options.Simulation, options.RasterBackend), scene, fonts);
         IReadOnlyList<PageRef> pages = dispatch.Session.ListPages(options.Slides, ct);
         if (pages.Count == 0)
         {
@@ -206,7 +213,7 @@ internal static class ContactSheetRenderer
             if (key is { } found && CachingRenderer.ReadEncoded(store, found, grid.Width, grid.Height, ct) is { } data)
             {
                 progress.Complete();
-                return Sheet(data, grid, size, dispatch.Session.PresentationVersion, options, cells);
+                return Sheet(data.Data, data.Use, dispatch.Usage, grid, size, dispatch.Session.PresentationVersion, options, cells);
             }
         }
 
@@ -234,10 +241,10 @@ internal static class ContactSheetRenderer
 
         // A phase change is never throttled, so the last slides are not lost in it.
         using ProgressScope encoding = progress.BeginPhase(ProgressPhase.Compressing, 1 - SlidesWeight, null, ProgressUnit.Bytes);
-        ContactSheet result = Sheet(sheet.Encode(), grid, size, dispatch.Session.PresentationVersion, options, cells);
+        ContactSheet result = Sheet(sheet.Encode(), dispatch.Usage.Use, dispatch.Usage, grid, size, dispatch.Session.PresentationVersion, options, cells);
         if (key is { } made)
         {
-            CachingRenderer.WriteEncoded(store!, made, grid.Width, grid.Height, result.Image.Data, ct);
+            CachingRenderer.WriteEncoded(store!, made, grid.Width, grid.Height, result.Image.Data, result.Image.Use, ct);
         }
 
         progress.Complete();
@@ -245,12 +252,14 @@ internal static class ContactSheetRenderer
     }
 
     private static ContactSheet Sheet(
-        ReadOnlyMemory<byte> data, SheetGrid grid, SizeF size, long version, ContactSheetOptions options, ContactSheetCell[] cells)
+        ReadOnlyMemory<byte> data, BackendUse use, RasterBackendUsage usage, SheetGrid grid, SizeF size, long version, ContactSheetOptions options, ContactSheetCell[] cells)
     {
         var image = new VisionImage(data, grid.Width, grid.Height, options.Format)
         {
             Scale = grid.CellWidth / size.Width,
             DeckVersion = version,
+            Use = use,
+            BackendDiagnostics = usage.Diagnostics,
         };
         return new ContactSheet(image, cells);
     }

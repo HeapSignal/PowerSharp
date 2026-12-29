@@ -50,6 +50,10 @@ internal static class ImagePlacementWriter
 
             SetOpacity(content, opacity, resources, states);
         }
+        else
+        {
+            content.UseOpaqueFill();
+        }
 
         bool cropped = source != new RectangleF(0f, 0f, 1f, 1f);
         if (cropped && !content.TryPushClip(UnitSquare(transform), FillRule.NonZero))

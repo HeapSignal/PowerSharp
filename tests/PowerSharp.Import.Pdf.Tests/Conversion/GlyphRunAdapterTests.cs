@@ -5,6 +5,8 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Import.Pdf.Conversion.Picture;
+using PowerSharp.Import.Pdf.Tests.Fixtures;
+using PowerSharp.Import.Pdf.Tests.Fonts;
 using PowerSharp.Import.Pdf.Tests.Text;
 using PowerSharp.Testing;
 
@@ -54,6 +56,22 @@ public sealed partial class GlyphRunAdapterTests
         Assert.AreEqual("6 7 8", string.Join(' ', glyphs.Positions.Advances.ToArray()));
         Assert.AreEqual("0+1 1+1 2+1", string.Join(' ', glyphs.Clusters.ToArray().Select(static cluster => $"{cluster.Start}+{cluster.Length}")));
         Assert.IsFalse(run.Text().Contains("PushTransform", StringComparison.Ordinal));
+    }
+
+    /// <summary>The imitated styles are those of the text of a slide: 0.025 em and a slope of 0.34, whatever the size.</summary>
+    [TestMethod]
+    [Requirement("FR-LYT-295")]
+    [DataRow("Helvetica", 0f, 0f)]
+    [DataRow("Helvetica-Bold", 0.025f, 0f)]
+    [DataRow("Helvetica-Oblique", 0f, 0.3276f)]
+    [DataRow("Helvetica-BoldOblique", 0.025f, 0.3276f)]
+    public void AFontThatIsMissing_IsImitatedAsOnASlide(string name, float bold, float oblique)
+    {
+        var provider = new ListFontProvider(new TrueTypeFontWriter { Family = "Liberation Sans", Advance = 400 }.Map(3, 1, ('A', 1), ('B', 2)).Load());
+        using var run = new ListRun(new PdfContentRun(provider, "BT /T 40 Tf (AB) Tj ET", $"<< /Type /Font /Subtype /Type1 /BaseFont /{name} >>"));
+        SyntheticStyle style = Run(run).SyntheticStyle;
+        Assert.AreEqual(bold, style.BoldWidth, 1e-6f);
+        Assert.AreEqual(oblique, style.ObliqueAngle, 1e-4f);
     }
 
     [TestMethod]

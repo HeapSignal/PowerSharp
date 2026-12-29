@@ -161,6 +161,12 @@ internal sealed class ShadingReader
         _functions = functions;
     }
 
+    /// <summary>Gets a value that tells whether a shading was read. Its colors are evaluated when the page is converted, with functions and color spaces of the interpreter.</summary>
+    public bool WasUsed { get; private set; }
+
+    /// <summary>Gets a value that tells whether the colors of a shading can be a fault that is reported when they are evaluated.</summary>
+    public bool CanReport => WasUsed && _functions.HasPrograms;
+
     /// <summary>Forgets the shadings that were read, whose meshes can be large.</summary>
     public void Clear()
     {
@@ -175,6 +181,7 @@ internal sealed class ShadingReader
     public PdfShading? Read(PdfObject? value, PdfDictionary resources)
     {
         ArgumentNullException.ThrowIfNull(resources);
+        WasUsed = true;
         if (value is not PdfReference reference)
         {
             return Parse(_store.Resolve(value), resources);

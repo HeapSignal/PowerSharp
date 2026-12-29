@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.Json;
+using PowerSharp.Collections;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
@@ -189,13 +190,13 @@ internal sealed class SpecReader(ValidationContext context)
     }
 
     /// <summary>Reads one of a fixed set of tokens; an unknown one is reported with the nearest ones.</summary>
-    public T? Token<T>(JsonElement owner, string name, string pointer, IReadOnlyDictionary<string, T> tokens, string code)
+    public T? Token<T>(JsonElement owner, string name, string pointer, NameTable<T> tokens, string code)
         where T : struct
     {
         return Text(owner, name, pointer) is { } text ? TokenOf(text, pointer + "/" + name, tokens, code) : null;
     }
 
-    public T? TokenOf<T>(string text, string pointer, IReadOnlyDictionary<string, T> tokens, string code)
+    public T? TokenOf<T>(string text, string pointer, NameTable<T> tokens, string code)
         where T : struct
     {
         if (tokens.TryGetValue(text, out T value))
@@ -204,13 +205,13 @@ internal sealed class SpecReader(ValidationContext context)
         }
 
         var near = new NameSuggestions();
-        foreach (string token in tokens.Keys.Order(StringComparer.Ordinal))
+        foreach (string token in tokens.Names.Order(StringComparer.Ordinal))
         {
             near.Offer(token, text);
         }
 
         string[] names = near.ToArray();
-        Error(code, pointer, "The name is not known.", names, text, "Use one of " + string.Join(", ", tokens.Keys.Order(StringComparer.Ordinal).Take(60)) + ".");
+        Error(code, pointer, "The name is not known.", names, text, "Use one of " + string.Join(", ", tokens.Names.Order(StringComparer.Ordinal).Take(60)) + ".");
         return null;
     }
 

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.CustomParts;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
@@ -96,7 +97,8 @@ internal sealed class PartGraphNode
 /// <para>
 /// <b>Unreachable parts.</b> A part of the package that no path of internal relationships leads to is not a node, is listed in
 /// <see cref="UnreachableParts"/> in package order, and is reported with PS2113 (information); it is neither loaded nor written. A relationships
-/// part is never reported, and a content-types entry that names no part is the package layer's concern (PS0625), not a part to report.
+/// part is never reported, and a content-types entry that names no part is the package layer's concern (PS0625), not a part to report. The one part that needs
+/// no relationship is the manifest store of C2PA (<see cref="PowerSharpPartTypes.ProvenancePart"/>): it is the last node, without edges.
 /// </para>
 /// <para>
 /// The traversal reads the relationships part of every reachable part (the package layer reads each once and keeps it), and never the content
@@ -181,6 +183,13 @@ internal sealed class PartGraph
                 checkpoint.Tick();
                 Follow(package, node, node.Name, relationship, diagnostics, repairs, byName, nodes, null, links);
             }
+        }
+
+        if (package.GetPart(PowerSharpPartTypes.ProvenancePart) is { } manifest && !byName.ContainsKey(manifest.Name))
+        {
+            var node = new PartGraphNode(manifest, nodes.Count);
+            byName.Add(manifest.Name, node);
+            nodes.Add(node);
         }
 
         var unreachable = new List<OpcPart>();

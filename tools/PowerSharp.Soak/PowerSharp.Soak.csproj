@@ -14,12 +14,18 @@
     <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
   </PropertyGroup>
 
+  <!-- The load test of the agent server (T41.17.01). -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="PowerSharp.Soak.Tests" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\PowerSharp.CorpusGen\PowerSharp.CorpusGen.csproj" />
+    <ProjectReference Include="..\..\apps\agent-server\PowerSharp.AgentServer.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />

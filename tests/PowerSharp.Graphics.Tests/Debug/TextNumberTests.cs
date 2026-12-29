@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Numerics;
 using PowerSharp.Graphics.Commands;
@@ -204,25 +205,35 @@ public sealed class TextNumberTests
     [TestMethod]
     public void Write_DoesNotDependOnTheCurrentCulture()
     {
+        // Most runs have no culture data (InvariantGlobalization), so one culture brings its own signs.
+        var own = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+        own.NumberFormat.NumberDecimalSeparator = ",";
+        own.NumberFormat.NumberGroupSeparator = ".";
+        own.NumberFormat.NegativeSign = "\u2212";
+        List<CultureInfo> cultures = [own];
+        foreach (string name in new[] { "de-DE", "ar-SA", "fa-IR", "fr-FR", "sv-SE" })
+        {
+            try
+            {
+                cultures.Add(CultureInfo.GetCultureInfo(name));
+            }
+            catch (CultureNotFoundException)
+            {
+                // No culture data.
+            }
+        }
+
         CultureInfo original = CultureInfo.CurrentCulture;
         try
         {
-            string[] names = ["de-DE", "ar-SA", "fa-IR", "fr-FR", "sv-SE"];
-            foreach (string name in names)
+            foreach (CultureInfo culture in cultures)
             {
-                CultureInfo culture;
-                try
-                {
-                    culture = CultureInfo.GetCultureInfo(name);
-                }
-                catch (CultureNotFoundException)
-                {
-                    continue;
-                }
-
                 CultureInfo.CurrentCulture = culture;
-                Assert.AreEqual("-1234.5678", PsdlNumber.ToText(-1234.5678f), name);
-                Assert.AreEqual("0.3333", PsdlNumber.ToText(1f / 3f), name);
+
+                // The float is 1234.56774902..., which is 5056789.5 steps of 1/4096 and rounds to the even 5056790, so 1234.56787...
+                Assert.AreEqual("-1234.5679", PsdlNumber.ToText(-1234.5678f), culture.Name);
+                Assert.AreEqual("0.3333", PsdlNumber.ToText(1f / 3f), culture.Name);
+                Assert.AreEqual("-3E+20", PsdlNumber.ToText(-3E+20f), culture.Name);
             }
         }
         finally

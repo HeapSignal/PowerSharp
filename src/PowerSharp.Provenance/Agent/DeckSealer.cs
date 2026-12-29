@@ -70,12 +70,12 @@ internal sealed class DeckSealer(IProvenanceSigner signer, IReadOnlyList<Manifes
     /// <returns>The store, or <see langword="null"/> when there is none. A longer one is cut off, so that no reader accepts it.</returns>
     internal static byte[]? ReadStore(Presentation presentation, int maxSize)
     {
-        if (!PowerSharpPartTypes.HasProvenance(presentation) || !presentation.PreservedPartsOrNull!.TryGetPart(PowerSharpPartTypes.ProvenancePart, out PreservedPart? part))
+        if (PowerSharpPartTypes.FindProvenance(presentation) is not { } part)
         {
             return null;
         }
 
-        using Stream content = part!.OpenRead();
+        using Stream content = part.OpenRead();
         using var store = new MemoryStream();
         byte[] buffer = new byte[81_920];
         int count;

@@ -875,7 +875,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.12.02 — Horizontal Bullet List, Stacked List and Vertical Box List
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T18.12.01
 - Spec: FR-SMA-095, FR-SMA-097
@@ -885,7 +885,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.12.03 — Lined List and Table List
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T18.12.01
 - Spec: FR-SMA-095, FR-SMA-097
@@ -905,7 +905,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.12.05 — Accent Process, Continuous Block Process and Step Up Process
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T18.12.04
 - Spec: FR-SMA-095, FR-SMA-097
@@ -915,7 +915,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.12.06 — Basic Bending Process, Vertical Process and Basic Timeline
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T18.12.04
 - Spec: FR-SMA-095, FR-SMA-097
@@ -937,7 +937,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.13.01 — Basic Cycle and Text Cycle
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-094, FR-SMA-095, FR-SMA-097
@@ -947,7 +947,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.13.02 — Basic Radial
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T18.13.01
 - Spec: FR-SMA-095, FR-SMA-097
@@ -957,7 +957,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.13.03 — Organization Chart with branch styles and assistants
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-094, FR-SMA-097, FR-SMA-230, FR-SMA-233, FR-SMA-234
@@ -967,7 +967,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.13.04 — Name and Title Organization Chart
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T18.13.03
 - Spec: FR-SMA-095, FR-SMA-097
@@ -977,7 +977,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.13.05 — Hierarchy and Horizontal Hierarchy
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-094, FR-SMA-095, FR-SMA-097
@@ -987,7 +987,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.13.06 — Hierarchy List
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T18.13.05
 - Spec: FR-SMA-095, FR-SMA-097
@@ -997,7 +997,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.13.07 — Basic Venn, Linear Venn and Basic Target
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-094, FR-SMA-095, FR-SMA-097
@@ -1019,7 +1019,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.14.01 — Basic Matrix and Titled Matrix
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-094, FR-SMA-095, FR-SMA-097
@@ -1029,7 +1029,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.14.02 — Basic Pyramid and Inverted Pyramid
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-094, FR-SMA-095, FR-SMA-097
@@ -1039,7 +1039,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.14.03 — Picture Caption List and Captioned Pictures
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-095, FR-SMA-097, FR-SMA-030
@@ -1049,7 +1049,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.14.04 — 1.0 subset completion check
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T18.14.01, T18.14.02, T18.14.03, S18.12, S18.13
 - Spec: FR-SMA-094, FR-SMA-095
@@ -2029,7 +2029,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.27.06 — Saving without a layout service, checked in PowerPoint
 
-- Status: todo
+- Status: review (ten decks without a layout service opened in PowerPoint 16.118.1 for macOS; the nightly job for PowerPoint has not run yet)
 - Estimate: S
 - Depends on: T18.01.05
 - Spec: TR-SMA-017

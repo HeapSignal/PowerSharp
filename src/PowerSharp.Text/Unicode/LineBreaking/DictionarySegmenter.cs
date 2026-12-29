@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
+using PowerSharp.Resources;
 
 namespace PowerSharp.Text.Unicode;
 
@@ -279,11 +280,10 @@ public sealed class DictionarySegmenter
             _ => "myanmar",
         } + ".wlist";
 
-        using Stream stream = typeof(DictionarySegmenter).Assembly.GetManifestResourceStream(name)
-            ?? throw new InvalidOperationException("The word list " + name + " is not embedded in the PowerSharp.Text assembly.");
-        byte[] data = new byte[stream.Length];
-        stream.ReadExactly(data);
-        if (!WordList.TryLoad(data, out WordList? dictionary) || dictionary.Script != script)
+        using Stream stream = EmbeddedResources.Open(name);
+        using var data = new MemoryStream();
+        stream.CopyTo(data);
+        if (!WordList.TryLoad(data.ToArray(), out WordList? dictionary) || dictionary.Script != script)
         {
             throw new InvalidOperationException("The word list " + name + " is not a valid word dictionary.");
         }

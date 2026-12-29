@@ -101,7 +101,7 @@ Run it anywhere in `native/`. It downloads and installs nothing; when something 
 | `cargo xtask build --rid <rid>` | The library that ships, its symbol file and its size in `target/dist/<rid>`. It checks the exports, what the library needs from the system and the size budget of `size-budget.json` |
 | `cargo xtask pack --artifacts <dir> --out <dir>` | The files of the package: the libraries, the notices and the SBOM. `dotnet pack -p:PowerSharpNativeAssets=<dir>` takes them |
 | `cargo xtask gate --rid <rid>` | Not implemented yet (S26.15) |
-| `cargo xtask repro-check --rid <rid>` | Not implemented yet. `powersharp-eng native-double-build --rid <rid>` compares two builds |
+| `cargo xtask repro-check --rid <rid>` | Builds twice in two folders and compares every file. `powersharp-eng native-double-build --rid <rid>`, which the job `reproducibility` runs, compares two builds too |
 
 What `build` needs:
 

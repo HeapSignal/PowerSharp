@@ -84,7 +84,7 @@ its result, and operations that make something take `as`: a later operation of t
 
 ### setAnimation
 
-`target`* string, `effect`* animationEffect, `class` (entrance | exit | emphasis | path | media | verb), `subtype` (across | bottom | bottomLeft | bottomRight | downLeft | downRight | fontBold | gradual | horizontal | horizontalIn | horizontalOut | in | inBottom | inCenter | inSlightly | left | out | outBottom | outCenter | outSlightly | right | top | topLeft | topRight | upLeft | upRight | vertical | verticalIn | verticalOut | wheel1 | wheel2 | wheel3 | wheel4 | wheel8), `direction` (across | bottom | bottomLeft | bottomRight | downLeft | downRight | fontBold | gradual | horizontal | horizontalIn | horizontalOut | in | inBottom | inCenter | inSlightly | left | out | outBottom | outCenter | outSlightly | right | top | topLeft | topRight | upLeft | upRight | vertical | verticalIn | verticalOut | wheel1 | wheel2 | wheel3 | wheel4 | wheel8), `trigger` any value, `position` any value, `delayMs` integer, `durationMs` integer, `repeat` number or string, `autoReverse` boolean, `rewind` boolean, `textBuild` string, `level` integer, `textUnit` string, `textIntervalPercent` number, `textIntervalMs` integer, `chartBuild` string, `smartArtBuild` string, `reverse` boolean, `afterAnimation` object, `sound` object, `color` colorValue, `amount` number, `angleDegrees` number, `replace` boolean.
+`target`* string, `effect`* animationEffect, `class` (entrance | exit | emphasis | path | media | verb), `subtype` (across | bottom | bottomLeft | bottomRight | downLeft | downRight | fontBold | gradual | horizontal | horizontalIn | horizontalOut | in | inBottom | inCenter | inSlightly | left | out | outBottom | outCenter | outSlightly | right | top | topLeft | topRight | upLeft | upRight | vertical | verticalIn | verticalOut | wheel1 | wheel2 | wheel3 | wheel4 | wheel8), `direction` (across | bottom | bottomLeft | bottomRight | downLeft | downRight | fontBold | gradual | horizontal | horizontalIn | horizontalOut | in | inBottom | inCenter | inSlightly | left | out | outBottom | outCenter | outSlightly | right | top | topLeft | topRight | upLeft | upRight | vertical | verticalIn | verticalOut | wheel1 | wheel2 | wheel3 | wheel4 | wheel8), `trigger` any value, `position` any value, `delayMs` integer, `durationMs` integer, `repeat` number or string, `autoReverse` boolean, `rewind` boolean, `textBuild` string, `level` integer, `textUnit` string, `textIntervalPercent` number, `textIntervalMs` integer, `chartBuild` string, `chartBackground` (ownStep | withFirst | none), `smartArtBuild` string, `reverse` boolean, `afterAnimation` object, `sound` object, `color` colorValue, `amount` number, `angleDegrees` number, `replace` boolean.
 
 ```json
 {"op":"setAnimation","target":"slide:256/shape:4","effect":"fade","class":"entrance","trigger":"afterPrevious","durationMs":500}
@@ -1072,6 +1072,14 @@ No members of its own.
 
 ```json
 {"op":"setImageLink","target":"slide:256/shape:2","link":"images/photo.png"}
+```
+
+### setPictureCorrections
+
+`target`* string, `brightness` number, `contrast` number, `saturation` number, `temperature` integer, `sharpness` number.
+
+```json
+{"op":"setPictureCorrections","target":"slide:256/shape:2","brightness":10,"contrast":20,"saturation":120}
 ```
 
 ### setPictureLocks

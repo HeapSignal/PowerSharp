@@ -1,12 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations.Pictures;
+using PowerSharp.Collections;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
@@ -77,25 +78,24 @@ internal sealed record PictureRequest(
 /// <summary>A parsed <see cref="FillSpecJson"/>.</summary>
 internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Background = false, PictureRequest? Picture = null)
 {
-    private static readonly FrozenDictionary<string, PathShadeKind> s_pathKinds = new Dictionary<string, PathShadeKind>
+    private static NameTable<PathShadeKind> PathKinds => LazyInitializer.EnsureInitialized(ref field, static () => new NameTable<PathShadeKind>(StringComparer.Ordinal)
     {
         ["radial"] = PathShadeKind.Circle,
         ["rectangle"] = PathShadeKind.Rectangle,
         ["path"] = PathShadeKind.Shape,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    });
 
-    private static readonly FrozenDictionary<string, TileMirroring> s_flips = new Dictionary<string, TileMirroring>
+    private static NameTable<TileMirroring> Flips => LazyInitializer.EnsureInitialized(ref field, static () => new NameTable<TileMirroring>(StringComparer.Ordinal)
     {
         ["none"] = TileMirroring.None,
         ["x"] = TileMirroring.X,
         ["y"] = TileMirroring.Y,
         ["xy"] = TileMirroring.XY,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    });
 
-    internal static readonly FrozenDictionary<string, PresetPattern> Patterns = Enumerable.Range(0, PresetPatternTokens.Count)
-        .ToFrozenDictionary(static i => PresetPatternTokens.GetToken((PresetPattern)i), static i => (PresetPattern)i, StringComparer.Ordinal);
+    internal static NameTable<PresetPattern> Patterns => LazyInitializer.EnsureInitialized(ref field, CreatePatterns);
 
-    internal static readonly FrozenDictionary<string, RectAlignment> Alignments = new Dictionary<string, RectAlignment>
+    internal static NameTable<RectAlignment> Alignments => LazyInitializer.EnsureInitialized(ref field, static () => new NameTable<RectAlignment>(StringComparer.Ordinal)
     {
         ["topLeft"] = RectAlignment.TopLeft,
         ["top"] = RectAlignment.Top,
@@ -106,7 +106,7 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
         ["bottomLeft"] = RectAlignment.BottomLeft,
         ["bottom"] = RectAlignment.Bottom,
         ["bottomRight"] = RectAlignment.BottomRight,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    });
 
     /// <summary>Gets the fill of a target; a picture is added to the presentation here.</summary>
     public Fill? Resolve(ApplyContext context, Size2D? box)
@@ -210,7 +210,7 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
         string kind = reader.Text(value, "kind", pointer) ?? "linear";
         Ratio? unused = null;
         _ = unused;
-        TileMirroring flip = reader.Token(value, "flip", pointer, s_flips, PsaCodes.SchemaViolation) ?? TileMirroring.None;
+        TileMirroring flip = reader.Token(value, "flip", pointer, Flips, PsaCodes.SchemaViolation) ?? TileMirroring.None;
         RelativeRect? tile = Rect(reader, value, "tileRect", pointer, "PSA1002");
         GradientShading shading;
         if (kind == "linear")
@@ -229,7 +229,7 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
                 reader.Violation(pointer + "/angle", "angle and scaled go with kind linear.", ["kind linear"], null, "Leave angle out, or set kind to linear.");
             }
 
-            PathShadeKind path = reader.TokenOf(kind, pointer + "/kind", s_pathKinds, PsaCodes.SchemaViolation) ?? PathShadeKind.Circle;
+            PathShadeKind path = reader.TokenOf(kind, pointer + "/kind", PathKinds, PsaCodes.SchemaViolation) ?? PathShadeKind.Circle;
             (RelativeRect Focus, RelativeRect Tile) preset = GradientFocus.Center;
             RelativeRect? focus = null;
             if (value.TryGetProperty("focus", out JsonElement given))
@@ -341,7 +341,7 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
                     reader.Length(tiles, "offsetY", at, -Far, Far, "PSA1007") ?? Length.Zero,
                     reader.Fraction(tiles, "scaleX", at, -100, 100, "PSA1007") ?? Ratio.One,
                     reader.Fraction(tiles, "scaleY", at, -100, 100, "PSA1007") ?? Ratio.One,
-                    reader.Token(tiles, "flip", at, s_flips, PsaCodes.SchemaViolation) ?? TileMirroring.None,
+                    reader.Token(tiles, "flip", at, Flips, PsaCodes.SchemaViolation) ?? TileMirroring.None,
                     reader.Token(tiles, "alignment", at, Alignments, PsaCodes.SchemaViolation) ?? RectAlignment.TopLeft);
             }
         }
@@ -370,5 +370,16 @@ internal sealed record FillRequest(Fill? Fill, bool Inherit = false, bool Backgr
         }
 
         return new FillRequest(null, Picture: new PictureRequest(source, mode, crop, focus, tile, transparency, rotate));
+    }
+
+    private static NameTable<PresetPattern> CreatePatterns()
+    {
+        var patterns = new NameTable<PresetPattern>(StringComparer.Ordinal);
+        for (int i = 0; i < PresetPatternTokens.Count; i++)
+        {
+            patterns.Add(PresetPatternTokens.GetToken((PresetPattern)i), (PresetPattern)i);
+        }
+
+        return patterns;
     }
 }

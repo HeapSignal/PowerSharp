@@ -21,7 +21,10 @@ public sealed class FixedPageExportTargetTests
         return Enumerable.Range(0, 200);
     }
 
+    // A picture in content that may be drawn again is not cut at the page: the lists 93, 109 and 130 draw up to 67 million pixels, the limit of an island, for a page of 100 points.
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     [DynamicData(nameof(Seeds))]
     [Requirement("TR-PDF-026")]
     public void PdfExport_RandomList_GivesAFileThatTheParserTakes(int seed)

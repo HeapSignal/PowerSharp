@@ -31,6 +31,7 @@ public sealed class WebRequestMapperTests
           "layout":"slideShow","slideImages":{"bitmap":{"scale":2,"format":"jpeg"}},"slideEmbedding":"external","semanticLayer":"visible","responsive":false,"showSlideTitles":false,
           "openExternalLinksInNewTab":true,"language":"de-CH","notes":"below","comments":"aside","commentsWithoutAuthor":false,
           "media":{"mode":"posters","files":"embed","maxEmbeddedBytes":1000,"baseUri":"https://example.com/m/","captions":false},"css":"p { color: red }","templates":{"html-foot":"<footer>x</footer>"},
+          "shapeAttributes":[{"ref":"slide:256/shape:4","classes":["lead"],"data":{"kind":"x"}}],
         """ + Fonts + "," + Images + "}";
 
     private const string Html5 = """

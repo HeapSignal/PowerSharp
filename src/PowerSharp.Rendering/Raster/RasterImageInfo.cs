@@ -2,6 +2,7 @@
 
 using System;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using PowerSharp.Rendering.Raster.Contracts;
 
 namespace PowerSharp.Rendering.Raster;
@@ -22,6 +23,10 @@ namespace PowerSharp.Rendering.Raster;
 /// </example>
 public sealed record RasterImageInfo(int Width, int Height, float Dpi, RasterFormat Format, RasterPixelFormat PixelFormat, RasterBackendKind Backend, long PresentationVersion)
 {
+    /// <summary>Gets the code that says why the managed backend drew a page of the native one, as <see cref="RenderedImage.BackendFallback"/>; <see cref="ToJson"/> leaves it out when there is none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? BackendFallback { get; init; }
+
     /// <summary>Reads what <see cref="ToJson"/> wrote.</summary>
     /// <param name="json">The JSON text.</param>
     /// <returns>The information.</returns>
@@ -32,7 +37,7 @@ public sealed record RasterImageInfo(int Width, int Height, float Dpi, RasterFor
         return RasterJson.Read(json, RasterJsonContext.Default.RasterImageInfo, static info => info);
     }
 
-    /// <summary>Returns the information as compact JSON with every member.</summary>
+    /// <summary>Returns the information as compact JSON.</summary>
     /// <returns>The JSON text.</returns>
     public string ToJson()
     {

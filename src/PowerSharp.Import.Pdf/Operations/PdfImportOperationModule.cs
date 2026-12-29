@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Graphics.Backends;
@@ -30,7 +31,7 @@ public sealed class PdfImportOperationModule : IOperationModule
     }
 
     /// <summary>Gets the module without a rasterizer: the modes <c>picture</c> and <c>pictureWithText</c> give the error PSA3113.</summary>
-    public static PdfImportOperationModule Instance { get; } = new(null);
+    public static PdfImportOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new PdfImportOperationModule(null));
 
     /// <inheritdoc/>
     public string Name => "PowerSharp.Import.Pdf";
@@ -58,7 +59,7 @@ public sealed class PdfImportOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(ImportPdfPagesOperation))]
 internal sealed partial class PdfImportOperationJsonContext : JsonSerializerContext;
 

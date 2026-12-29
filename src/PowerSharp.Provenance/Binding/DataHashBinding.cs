@@ -48,7 +48,6 @@ public sealed class DataHashBinding
     public const string DefaultName = "jumbf manifest";
 
     private const string AlgorithmIdentifier = "sha256";
-    private const int MaxFitAttempts = 8;
 
     private readonly ProvenanceManifest _manifest;
     private readonly IProvenanceSigner _signer;
@@ -184,9 +183,10 @@ public sealed class DataHashBinding
         return CompleteWithHash(ComputeHash(output));
     }
 
-    private static void ThrowIfBound(ProvenanceManifest manifest)
+    /// <summary>Refuses a manifest that already has a binding to its file.</summary>
+    internal static void ThrowIfBound(ProvenanceManifest manifest)
     {
-        if (manifest.Assertions.Any(static assertion => string.Equals(assertion.Label, AssertionLabel, StringComparison.Ordinal)))
+        if (manifest.Assertions.Any(static assertion => assertion.Label is AssertionLabel or CollectionHash.AssertionLabel))
         {
             throw new ArgumentException("The manifest already has a data hash assertion; the binding adds it.", nameof(manifest));
         }
@@ -231,107 +231,8 @@ public sealed class DataHashBinding
         return new ProvenanceManifest(manifest.ContentHash.Span, assertions, manifest.Title, manifest.ClaimGenerator);
     }
 
-    /// <summary>
-    /// Builds the store and pads it to the reserved size. The signature is built from its parts, so the size is known
-    /// before anything is filled in, and the unsigned <c>pad</c> header takes the difference.
-    /// </summary>
     private byte[] BuildStore(byte[] hash, Func<byte[], CoseSignatureParts> sign)
     {
-        // The store is built more than once, and signing can wait for a time-stamp server in between. A time that went on would change the claim that was signed.
-        var clock = new StoppedClock(_timeProvider.GetUtcNow());
-        int assertionPad = 0;
-        for (int attempt = 0; attempt < MaxFitAttempts; attempt++)
-        {
-            ProvenanceManifest bound = CreateBoundManifest(hash, assertionPad);
-            List<(byte[] Claim, CoseSignatureParts Parts)> signed = [];
-            var writer = new ManifestStoreWriter(
-                clock,
-                claim =>
-                {
-                    byte[] claimBytes = claim.ToArray();
-                    CoseSignatureParts parts = sign(claimBytes);
-                    signed.Add((claimBytes, parts));
-                    return parts.Encode();
-                });
-            byte[] store = writer.Write(bound);
-
-            long extra = ReservedSize - store.Length;
-            if (extra < 0)
-            {
-                throw ReservationTooSmall(store.Length);
-            }
-
-            if (extra == 0)
-            {
-                return store;
-            }
-
-            if (CoseSignatureParts.TryGetPadLength(extra, out int padLength))
-            {
-                return Fill(bound, signed, padLength, clock);
-            }
-
-            // The pad entry takes 0 or at least 5 bytes, and not every size in between (a 24-byte pad takes 26 bytes). Move a
-            // few bytes into the pad field of the assertion, which changes the claim, so the next attempt signs again.
-            int shift = 1;
-            while (shift <= extra && extra != shift && !CoseSignatureParts.TryGetPadLength(extra - shift, out _))
-            {
-                shift++;
-            }
-
-            if (shift > extra)
-            {
-                throw ReservationTooSmall(store.Length);
-            }
-
-            assertionPad += shift;
-        }
-
-        throw new InvalidOperationException("The manifest store could not be fitted exactly into the reserved range; reserve a little more space.");
-    }
-
-    private byte[] Fill(ProvenanceManifest bound, List<(byte[] Claim, CoseSignatureParts Parts)> signed, int padLength, StoppedClock clock)
-    {
-        // Rebuild the store with the signatures that already exist (nothing is signed or time-stamped twice); only the
-        // active manifest, the last one signed, gets the pad entry.
-        CoseSignatureParts active = signed[^1].Parts;
-        var writer = new ManifestStoreWriter(
-            clock,
-            claim =>
-            {
-                foreach ((byte[] known, CoseSignatureParts parts) in signed)
-                {
-                    if (claim.SequenceEqual(known))
-                    {
-                        return ReferenceEquals(parts, active) ? parts.Encode(padLength) : parts.Encode();
-                    }
-                }
-
-                throw new InvalidOperationException("The claim changed between the two passes of the store.");
-            });
-        byte[] store = writer.Write(bound);
-        if (store.Length != ReservedSize)
-        {
-            throw new InvalidOperationException(
-                string.Create(CultureInfo.InvariantCulture, $"The padded manifest store is {store.Length} bytes, not the reserved {ReservedSize}."));
-        }
-
-        return store;
-    }
-
-    private sealed class StoppedClock(DateTimeOffset now) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow()
-        {
-            return now;
-        }
-    }
-
-    private InvalidOperationException ReservationTooSmall(int needed)
-    {
-        return new InvalidOperationException(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"The manifest store needs {needed} bytes but only {ReservedSize} are reserved. Reserve more space for the manifest (C2PA suggests starting with 25 KiB), or shorten the certificate chain or the assertions."));
+        return ManifestStoreFitter.Build(ReservedSize, _timeProvider, pad => CreateBoundManifest(hash, pad), sign);
     }
 }

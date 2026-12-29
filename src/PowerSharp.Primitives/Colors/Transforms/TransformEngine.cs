@@ -45,6 +45,20 @@ internal static class TransformEngine
         return state.ToRunningColor();
     }
 
+    /// <summary>Applies transforms in list order to a color and keeps the color after each of them.</summary>
+    /// <param name="color">The base color; its components are clamped to [0, 1] first (NaN counts as 0).</param>
+    /// <param name="transforms">The transforms, applied from the first to the last.</param>
+    /// <param name="steps">Receives the color after each transform; the last one is the result of <see cref="Apply(RunningColor, ReadOnlySpan{ColorTransform})"/>.</param>
+    internal static void Apply(RunningColor color, ReadOnlySpan<ColorTransform> transforms, Span<RunningColor> steps)
+    {
+        var state = new State(color.Clamped(), TransformSpaceTable.Default);
+        for (int i = 0; i < transforms.Length; i++)
+        {
+            state.Step(transforms[i]);
+            steps[i] = state.ToRunningColor();
+        }
+    }
+
     /// <summary>Applies one transform to a color.</summary>
     /// <param name="color">The base color; its components are clamped to [0, 1] first.</param>
     /// <param name="transform">The transform.</param>

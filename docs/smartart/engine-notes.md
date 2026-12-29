@@ -57,6 +57,8 @@ An edit of the cached drawing therefore reaches only programs that draw the cach
 
 **Evidence.** Measured on 2026-12-22 with copies of `smartart-row` and `smartart-pictures` that PowerSharp had edited and saved, through automation without alerts; the copies are not kept.
 
+**Every P0 layout without a drawing (TR-SMA-017).** Measured on 2026-12-28 with PowerPoint for macOS 16.118.1: a diagram of each of the 10 P0 layouts was loaded with its drawing, one text was changed and one child added, and the deck was saved without a layout service (`NoServiceSaveTests`, PS1806). PowerPoint opened all 10 without a question, and each file that it saved has a drawing part with the changed text, the new child and shapes at different places. The definitions in these files are PowerSharp's own.
+
 ## How PowerPoint builds the presentation points
 
 Spec 18 [section 6.3](../spec/18-smartart.md#63-presentation-tree-builder) and [section 6.4](../spec/18-smartart.md#64-hidden-nodes) state the rules; this section says which diagram shows each one. The decks `smartart-build-select`, `smartart-build-branch` and `smartart-build-link` ([corpus/smartart/build](../../corpus/smartart/build/README.md)) hold 89 diagrams, each with a layout definition written to show one rule. The name of a case is the end of the definition's unique ID, `urn:powersharp:layout/<case>`. Measured with PowerPoint 16.0 build 20625.
@@ -126,19 +128,22 @@ Found while the first layouts and styles of the library were written ([authoring
 
 ## Layout of the diagram
 
-**Rules (FR-SMA-152 to FR-SMA-159, FR-SMA-170 to FR-SMA-182).** ECMA-376 names the parameters and values but not what a consumer makes of them. The following was measured with PowerPoint 16.0 build 20625. The observations are in [corpus/smartart/engine](../../corpus/smartart/engine/README.md); each file there belongs to the test class of the same name.
+**Rules (FR-SMA-152 to FR-SMA-159, FR-SMA-170 to FR-SMA-182).** ECMA-376 names the parameters and values but not what a consumer makes of them. The following was measured with PowerPoint 16.0 build 20625. The observations are in [corpus/smartart/engine](../../corpus/smartart/engine/README.md); each file there belongs to the test class of the same name, and `macos.json` to `MacObservationTests`.
 
 **Constraints** (`constraints.json`)
 
 - A constraint of an ancestor comes before one of the item itself, and the nearest ancestor that has one wins. In one list the last one wins. The bounds of the item (`lte`, `gte`) and an `equ` with a reference work on the result.
 - A bound without a reference has no effect.
-- `equ` without a reference gives way to a plain value of the same list. The members get the same length only when something changes one of them: heights that rules made grow go to the greatest, font sizes to the smallest.
+- `ptType` of a constraint asks for the point that the item was made for. For a font size an item counts too when it shows such a point: `ptType="node"` finds an item of the document point whose `presOf` picks a node (macOS 16.118.1). For a width it does not, except that `for="des"` found the first such item, which the engine does not do.
+- A container that had to scale what is in it counts as one that does not fit, also when it stands deeper in the tree. A `lin` with `fallback` `2D` therefore shrinks until no column in it needs a scale of its own (macOS 16.118.1, Stacked List), and the rules of the containers around it go on: a font size gets smaller until columns with heights that follow it need no scale (macOS 16.118.1, Horizontal Bullet List and Accent Process).
+- `equ` without a reference gives way to a plain value of the same list. The members get the same length only when something changes one of them: heights that rules made grow go to the greatest, font sizes to the smallest. An `equ` font size that refers to a member of such a group makes one group of both, in which the smallest size counts (macOS 16.118.1, Name and Title Organization Chart). When it gets smaller, the lengths that the larger text needed are measured again (Continuous Block Process).
 - A reference reads the declared size of an item, before the container scales it. The size of the item that declares the constraint is the one that it was given.
 - Without a constraint: a width or height is 100 mm in a flow and the size of the box in a `composite`; `primFontSz` is 36, `secFontSz` 0.78 of it; margins are 0.56 of the font size; `begPad` is 0.22 and `endPad` 0.25 of `connDist`; `pyraAcctRatio` is 0.33, also for a pyramid without accents.
 
 **Rules** (`rules.json`)
 
-- The rules run one after the other while the text does not fit. A font size goes to the greatest whole number that fits. A length doubles until the text fits and is halved back until at most 2 % is left.
+- The rules run one after the other while the text does not fit. A font size goes to the greatest whole number that fits. A length doubles until the text fits and is halved back until at most 2 % is left; for a width that is the room beside the widest word (Continuous Block Process). When the text stays too high at the greatest width, the width is the greatest one, unless every line already is a whole paragraph: then it is the least width for which that holds.
+- An `lte` constraint holds for the rules too: `h` with the value `INF` grows no further than it, and then the font size of the container has to get smaller (macOS 16.118.1, Horizontal Bullet List and Accent Process).
 - A rule with only a factor replaces the factor of the constraint, and has no effect on a value without a reference.
 - A container with rules for lengths of its children uses them only when the row does not fit.
 
@@ -148,7 +153,15 @@ Found while the first layouts and styles of the library were written ([authoring
 - `lin`, `snake` and `cycle` look for the scale by halving and stop when at most 0.3 mm of the box is free. That is why a row that fills its frame begins 2,976 EMU or so from the edge.
 - `snake` takes the number of lines that comes from this search. A full line alone does not end it.
 - `pyra`: levels without a height are 100 mm high and shrink to the box. `linDir` `fromT` turns the pyramid upside down, and `txDir` tells whether the first level is at the top.
+- A container in a `lin` without a size across the flow has all the room there, not the 100 mm of a shape (macOS 16.118.1, Stacked List).
+- A width that a rule gave and that smaller text gave back still counts in a row (macOS 16.118.1, Continuous Block Process): the row scales as if every child had the greatest width that its text had asked for, so the gaps get smaller and the shapes do not. Where the children share width and font size, that is the width of the text that needs the smallest size; children with that smaller size do not ask for more.
+- Margins that refer to a size use the final size of the shape or container, not the one of the constraints (Name and Title Organization Chart, Vertical Box List, Vertical Bullet List).
+- PowerPoint fits an empty text too: the title of a Name and Title Organization Chart without characters gets the size and margins that a line of text would have. PowerSharp leaves such a text at the size of its constraints; nothing of it shows.
+- An `sp` item with a shape counts for the thickness of a `lin` (Stacked List) and is a level of a `pyra` (`spaceLevels`); without a shape it does not.
+- With `ar` the constraints of the children of a `composite` count in the box with that aspect ratio (`aspectBox`).
+- A `cycle` does not cut a child that is larger than its box; it scales the full size (`ringAlone`).
 - A root with a size of its own is in the corner of the frame. The rest of the content is aligned by its algorithm.
+- `cycle` keeps `sibSp`, which shrinks with the shapes, between neighbors: measured on the line between their centers from outline to outline, where an ellipse counts as one and every other shape as its box. An `sp` item has a place on the circle like a shape (macOS 16.118.1, Basic Cycle and Text Cycle). The constraint `sp` is the same distance between the shape in the center (`ctrShpMap` `fNode`) and each on the circle (Basic Radial).
 - `cycle` with `rotPath` `alongPath` turns each child by its angle.
 
 **Reversal** (`reversal.json`). The variable `dir` has no effect of its own: the definition asks for it in a `dgm:if` and chooses `linDir`, `grDir` or a negative `spanAng`. An engine that mirrored as well would undo that. `dgm:alg/@rev` is a revision number in the schema (an unsigned integer) and does not reverse anything.
@@ -160,17 +173,19 @@ Found while the first layouts and styles of the library were written ([authoring
 - Subtrees move together across the flow until their outlines are `sibSp` apart. Along the flow their bounding boxes count.
 - With `secLinDir` the children go in pairs: `secSibSp` in the pair, `sibSp` between the pairs.
 - A chart that is too large shrinks as a whole with its distances. The search ends at 0.1 % of the box.
-- Connectors go from the box of the parent, or the item that `srcNode` names in its root, to the box of the child root.
+- The height of a connector (`h`) shrinks with the chart, also without `op="equ"` (macOS 16.118.1, Horizontal Hierarchy).
+- Connectors go from the box of the parent, or the item that `srcNode` names in its root, to the box of the child root. In a box that is a container they go to the first item that shows data and has a shape (`emptyFirst`).
 
 **Connectors** (`routing.json`)
 
 - Without `srcNode` and `dstNode` a connector takes the items before and after it that show data and have a shape. Connectors count as such items, with the place that a shape there would have, and after the last one comes the first. Between groups without `presOf` it therefore goes to other connectors, and has length 0 at the end of the list (`k-tx-0`, `g-def-none`). A connector of a `parTrans` goes from the parent to the child.
 - A name that no item has counts as none. A connector is drawn only for a transition that it presents itself.
 - Without `begPts` and `endPts`: left and right when the shapes stand beside each other or overlap by less than 2.54 mm across; else the side of one and the top or bottom of the other when a middle is beyond the edge of the other shape; else top and bottom. `auto` in the list is another thing: the point where the line between the centers leaves the shape.
-- `radial` in a `cycle` is the point on its circle that is half the width of the shape away from the middle of the shape.
+- `radial` in a `cycle` is the point on its circle that is half the width of the shape away from the middle of the shape. Two shapes opposite each other are connected clockwise.
 - `stra` in `1D` is a path, in `2D` an arrow whose height is the greater of `hArH` and the stem. Without arrowheads it is a rectangle as high as the stem. `bend` is a path in both, and its box is at least 91,440 EMU wide and high.
 - `curve` and `longCurve` are half circles over the line between the points, clockwise and counterclockwise. The pads are lengths of the arc.
-- Defaults: `stemThick` 0.6, `wArH` 0.5 and `hArH` 1 times `h`, each at least 0.1 mm; `bendDist` half of the way; `begPad` 0.22 and `endPad` 0.25 of it; no arrowhead at the begin and one at the end.
+- With a constraint `diam` a curve is the shorter arc of a circle of that size through the points; a negative value turns counterclockwise. `diam` of a `cycle` is the circle that it chose, so `refType="diam"` lets the arrows follow the ring (macOS 16.118.1, Text Cycle).
+- Defaults: `stemThick` 0.6, `wArH` 0.5 and `hArH` 1 times `h`, each at least 0.1 mm, and a head takes at most half of the arrow (`columnArrows`); `bendDist` half of the way; `begPad` 0.22 and `endPad` 0.25 of it; no arrowhead at the begin and one at the end.
 
 **Text** (`text.json`; cases `text-`, `turn-`, `fit-` and `child-`)
 
@@ -186,6 +201,7 @@ Found while the first layouts and styles of the library were written ([authoring
 
 - A turned shape gets the largest rectangle that fits its box after the turn.
 - A hidden shape (`hideGeom`) is drawn only when it is for the text of a node. A shape with one side of 0 is drawn, one with both sides of 0 is not.
+- A hidden text goes into the last visible `sp` shape before it that shows the same nodes, also when that stands in another container: one shape with the geometry of the visible item and the text box of the hidden one (macOS 16.118.1).
 - `chOrder` `t` puts the items below their container, the last first, and holds for everything inside.
 - `zOrderOff` counts two places for each shape, one for the shape and one for its text. The shapes move one after the other.
 
@@ -208,7 +224,7 @@ Found while the first layouts and styles of the library were written ([authoring
 | `cycle` with a small span | does not let the radius grow without end | open |
 | `chOrder` `t` or a negative `zOrderOff` on containers inside each other | another order | open |
 | Font rules of the root for two groups of shapes | another size in some of them | open |
-| Accents of `pyra` | did not accept a definition of ours that names its accent items | places follow ECMA-376, not measured |
+| Accents of `pyra` | did not accept a definition of ours that names its accent items, on Windows and on macOS | the background begins at the narrow corner of its level and the text at the wide one, as in PowerPoint's own Basic Pyramid (macOS 16.118.1); `pyraAcctPos` `bef` is the mirror image, not measured |
 
 **Check.** The observations in the test classes under `tests/PowerSharp.Rendering.Tests/SmartArt`, the decks of the corpus in `Oracle/CorpusLayoutTests.cs`, and the first layouts of the library in `Library/ListLayoutTests.cs` and `Library/ProcessLayoutTests.cs`, all within the tolerances of TR-SMA-005. The largest shift in the four layouts of the library is below 0.9 % of the frame.
 

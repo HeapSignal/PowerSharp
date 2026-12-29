@@ -20,7 +20,7 @@ BeginElement "slide:256/shape:5"
     PushTransform [1 0 0 1 100 50]
       path3 = M 107.1943 274.8333 L 107.1943 11 M 259.9167 274.8333 L 259.9167 11 M 412.639 274.8333 L 412.639 11
       stroke1 = width 1 join Round miterLimit 8
-      paint2 = Solid rgba(0.7393 0.7405 0.745 1)
+      paint2 = Solid rgba(0.7393 0.7407 0.745 1)
       StrokePath path3 stroke1 paint2
       path4 = M 30.8333 274.8333 L 30.8333 11 M 183.5557 274.8333 L 183.5557 11 M 336.2778 274.8333 L 336.2778 11 M 489 274.8333 L 489 11
       stroke2 = width 2 join Round miterLimit 8

@@ -1,0 +1,30 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  /* Without it a scroll bar that comes with a high slide makes the slide narrower, which makes the scroll bar go again. */
+  scrollbar-gutter: stable;
+}
+
+main {
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: 1.5rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* No border and no padding: the size of the element is the size of the picture. */
+#slide {
+  inline-size: 100%;
+  outline: 1px solid GrayText;
+}
+
+#slide[hidden] {
+  display: none;
+}

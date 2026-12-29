@@ -4,6 +4,7 @@
 // Copyright © 2001–2026 Unicode, Inc. Unicode Data Files and Software: Unicode License v3 (SPDX Unicode-3.0), see THIRD-PARTY-NOTICES.md.
 // </auto-generated>
 
+using System;
 using System.Collections.Generic;
 
 namespace PowerSharp.RichText;
@@ -30,453 +31,407 @@ internal sealed record CalendarNameSet(
     string Pm);
 
 /// <summary>The month and day names of the languages of spec 11 section 6.4.3, compiled from Unicode CLDR 49.0.0.</summary>
-internal static class CalendarNames
+internal static partial class CalendarNames
 {
     /// <summary>The version of the Unicode CLDR data.</summary>
     internal const string CldrVersion = "49.0.0";
 
-    /// <summary>Gets the names by language, in the order of the spec.</summary>
-    internal static IReadOnlyList<CalendarNameSet> All { get; } =
-    [
-        new(
-            "en-US",
-            ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-            ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-            ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-            ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-            ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-            ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-            "AM",
-            "PM"),
-        new(
-            "en-GB",
-            ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-            ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"],
-            ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-            ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"],
-            ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-            ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-            "am",
-            "pm"),
-        new(
-            "en-AU",
-            ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-            ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"],
-            ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-            ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"],
-            ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-            ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-            "am",
-            "pm"),
-        new(
-            "en-CA",
-            ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-            ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-            ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-            ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-            ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-            ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-            "a.m.",
-            "p.m."),
-        new(
-            "de-DE",
-            ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
-            ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."],
-            ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
-            ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"],
-            ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"],
-            ["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."],
-            "AM",
-            "PM"),
-        new(
-            "de-CH",
-            ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
-            ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."],
-            ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
-            ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"],
-            ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"],
-            ["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."],
-            "AM",
-            "PM"),
-        new(
-            "fr-FR",
-            ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
-            ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
-            ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
-            ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
-            ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
-            ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."],
-            "AM",
-            "PM"),
-        new(
-            "fr-CA",
-            ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
-            ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juill.", "août", "sept.", "oct.", "nov.", "déc."],
-            ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
-            ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juill.", "août", "sept.", "oct.", "nov.", "déc."],
-            ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
-            ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."],
-            "a.m.",
-            "p.m."),
-        new(
-            "es-ES",
-            ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
-            ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"],
-            ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
-            ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"],
-            ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
-            ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
-            "a.\u202Fm.",
-            "p.\u202Fm."),
-        new(
-            "es-MX",
-            ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
-            ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
-            ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
-            ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
-            ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
-            ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
-            "a.m.",
-            "p.m."),
-        new(
-            "it-IT",
-            ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
-            ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"],
-            ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
-            ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"],
-            ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"],
-            ["dom", "lun", "mar", "mer", "gio", "ven", "sab"],
-            "AM",
-            "PM"),
-        new(
-            "pt-BR",
-            ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
-            ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."],
-            ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
-            ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."],
-            ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"],
-            ["dom.", "seg.", "ter.", "qua.", "qui.", "sex.", "sáb."],
-            "AM",
-            "PM"),
-        new(
-            "pt-PT",
-            ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
-            ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."],
-            ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
-            ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."],
-            ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"],
-            ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"],
-            "a.m.",
-            "p.m."),
-        new(
-            "nl-NL",
-            ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"],
-            ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"],
-            ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"],
-            ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"],
-            ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"],
-            ["zo", "ma", "di", "wo", "do", "vr", "za"],
-            "a.m.",
-            "p.m."),
-        new(
-            "sv-SE",
-            ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"],
-            ["jan.", "feb.", "mars", "apr.", "maj", "juni", "juli", "aug.", "sep.", "okt.", "nov.", "dec."],
-            ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"],
-            ["jan.", "feb.", "mars", "apr.", "maj", "juni", "juli", "aug.", "sep.", "okt.", "nov.", "dec."],
-            ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"],
-            ["sön", "mån", "tis", "ons", "tors", "fre", "lör"],
-            "fm",
-            "em"),
-        new(
-            "da-DK",
-            ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"],
-            ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."],
-            ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"],
-            ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."],
-            ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"],
-            ["søn.", "man.", "tirs.", "ons.", "tors.", "fre.", "lør."],
-            "AM",
-            "PM"),
-        new(
-            "nb-NO",
-            ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"],
-            ["jan.", "feb.", "mars", "apr.", "mai", "juni", "juli", "aug.", "sep.", "okt.", "nov.", "des."],
-            ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"],
-            ["jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des"],
-            ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"],
-            ["søn.", "man.", "tir.", "ons.", "tor.", "fre.", "lør."],
-            "a.m.",
-            "p.m."),
-        new(
-            "fi-FI",
-            ["tammikuuta", "helmikuuta", "maaliskuuta", "huhtikuuta", "toukokuuta", "kesäkuuta", "heinäkuuta", "elokuuta", "syyskuuta", "lokakuuta", "marraskuuta", "joulukuuta"],
-            ["tammi", "helmi", "maalis", "huhti", "touko", "kesä", "heinä", "elo", "syys", "loka", "marras", "joulu"],
-            ["tammikuu", "helmikuu", "maaliskuu", "huhtikuu", "toukokuu", "kesäkuu", "heinäkuu", "elokuu", "syyskuu", "lokakuu", "marraskuu", "joulukuu"],
-            ["tammi", "helmi", "maalis", "huhti", "touko", "kesä", "heinä", "elo", "syys", "loka", "marras", "joulu"],
-            ["sunnuntaina", "maanantaina", "tiistaina", "keskiviikkona", "torstaina", "perjantaina", "lauantaina"],
-            ["su", "ma", "ti", "ke", "to", "pe", "la"],
-            "ap.",
-            "ip."),
-        new(
-            "pl-PL",
-            ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"],
-            ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"],
-            ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"],
-            ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"],
-            ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"],
-            ["niedz.", "pon.", "wt.", "śr.", "czw.", "pt.", "sob."],
-            "AM",
-            "PM"),
-        new(
-            "cs-CZ",
-            ["ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září", "října", "listopadu", "prosince"],
-            ["led", "úno", "bře", "dub", "kvě", "čvn", "čvc", "srp", "zář", "říj", "lis", "pro"],
-            ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"],
-            ["led", "úno", "bře", "dub", "kvě", "čvn", "čvc", "srp", "zář", "říj", "lis", "pro"],
-            ["neděle", "pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota"],
-            ["ne", "po", "út", "st", "čt", "pá", "so"],
-            "dop.",
-            "odp."),
-        new(
-            "sk-SK",
-            ["januára", "februára", "marca", "apríla", "mája", "júna", "júla", "augusta", "septembra", "októbra", "novembra", "decembra"],
-            ["jan", "feb", "mar", "apr", "máj", "jún", "júl", "aug", "sep", "okt", "nov", "dec"],
-            ["január", "február", "marec", "apríl", "máj", "jún", "júl", "august", "september", "október", "november", "december"],
-            ["jan", "feb", "mar", "apr", "máj", "jún", "júl", "aug", "sep", "okt", "nov", "dec"],
-            ["nedeľa", "pondelok", "utorok", "streda", "štvrtok", "piatok", "sobota"],
-            ["ne", "po", "ut", "st", "št", "pi", "so"],
-            "AM",
-            "PM"),
-        new(
-            "hu-HU",
-            ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"],
-            ["jan.", "febr.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug.", "szept.", "okt.", "nov.", "dec."],
-            ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"],
-            ["jan.", "febr.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug.", "szept.", "okt.", "nov.", "dec."],
-            ["vasárnap", "hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat"],
-            ["V", "H", "K", "Sze", "Cs", "P", "Szo"],
-            "de.",
-            "du."),
-        new(
-            "ro-RO",
-            ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"],
-            ["ian.", "feb.", "mar.", "apr.", "mai", "iun.", "iul.", "aug.", "sept.", "oct.", "nov.", "dec."],
-            ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"],
-            ["ian.", "feb.", "mar.", "apr.", "mai", "iun.", "iul.", "aug.", "sept.", "oct.", "nov.", "dec."],
-            ["duminică", "luni", "marți", "miercuri", "joi", "vineri", "sâmbătă"],
-            ["dum.", "lun.", "mar.", "mie.", "joi", "vin.", "sâm."],
-            "a.m.",
-            "p.m."),
-        new(
-            "bg-BG",
-            ["януари", "февруари", "март", "април", "май", "юни", "юли", "август", "септември", "октомври", "ноември", "декември"],
-            ["яну", "фев", "март", "апр", "май", "юни", "юли", "авг", "сеп", "окт", "ное", "дек"],
-            ["януари", "февруари", "март", "април", "май", "юни", "юли", "август", "септември", "октомври", "ноември", "декември"],
-            ["яну", "фев", "март", "апр", "май", "юни", "юли", "авг", "сеп", "окт", "ное", "дек"],
-            ["неделя", "понеделник", "вторник", "сряда", "четвъртък", "петък", "събота"],
-            ["нд", "пн", "вт", "ср", "чт", "пт", "сб"],
-            "am",
-            "pm"),
-        new(
-            "el-GR",
-            ["Ιανουαρίου", "Φεβρουαρίου", "Μαρτίου", "Απριλίου", "Μαΐου", "Ιουνίου", "Ιουλίου", "Αυγούστου", "Σεπτεμβρίου", "Οκτωβρίου", "Νοεμβρίου", "Δεκεμβρίου"],
-            ["Ιαν", "Φεβ", "Μαρ", "Απρ", "Μαΐ", "Ιουν", "Ιουλ", "Αυγ", "Σεπ", "Οκτ", "Νοε", "Δεκ"],
-            ["Ιανουάριος", "Φεβρουάριος", "Μάρτιος", "Απρίλιος", "Μάιος", "Ιούνιος", "Ιούλιος", "Αύγουστος", "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος"],
-            ["Ιαν", "Φεβ", "Μάρ", "Απρ", "Μάι", "Ιούν", "Ιούλ", "Αύγ", "Σεπ", "Οκτ", "Νοέ", "Δεκ"],
-            ["Κυριακή", "Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή", "Σάββατο"],
-            ["Κυρ", "Δευ", "Τρί", "Τετ", "Πέμ", "Παρ", "Σάβ"],
-            "π.μ.",
-            "μ.μ."),
-        new(
-            "tr-TR",
-            ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],
-            ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"],
-            ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],
-            ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"],
-            ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"],
-            ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"],
-            "ÖÖ",
-            "ÖS"),
-        new(
-            "ru-RU",
-            ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
-            ["янв.", "февр.", "мар.", "апр.", "мая", "июн.", "июл.", "авг.", "сент.", "окт.", "нояб.", "дек."],
-            ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"],
-            ["янв.", "февр.", "март", "апр.", "май", "июнь", "июль", "авг.", "сент.", "окт.", "нояб.", "дек."],
-            ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"],
-            ["вс", "пн", "вт", "ср", "чт", "пт", "сб"],
-            "AM",
-            "PM"),
-        new(
-            "uk-UA",
-            ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"],
-            ["січ.", "лют.", "бер.", "квіт.", "трав.", "черв.", "лип.", "серп.", "вер.", "жовт.", "лист.", "груд."],
-            ["січень", "лютий", "березень", "квітень", "травень", "червень", "липень", "серпень", "вересень", "жовтень", "листопад", "грудень"],
-            ["січ.", "лют.", "бер.", "квіт.", "трав.", "черв.", "лип.", "серп.", "вер.", "жовт.", "лист.", "груд."],
-            ["неділя", "понеділок", "вівторок", "середа", "четвер", "пʼятниця", "субота"],
-            ["нд", "пн", "вт", "ср", "чт", "пт", "сб"],
-            "дп",
-            "пп"),
-        new(
-            "he-IL",
-            ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"],
-            ["ינו׳", "פבר׳", "מרץ", "אפר׳", "מאי", "יוני", "יולי", "אוג׳", "ספט׳", "אוק׳", "נוב׳", "דצמ׳"],
-            ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"],
-            ["ינו׳", "פבר׳", "מרץ", "אפר׳", "מאי", "יוני", "יולי", "אוג׳", "ספט׳", "אוק׳", "נוב׳", "דצמ׳"],
-            ["יום ראשון", "יום שני", "יום שלישי", "יום רביעי", "יום חמישי", "יום שישי", "יום שבת"],
-            ["יום א׳", "יום ב׳", "יום ג׳", "יום ד׳", "יום ה׳", "יום ו׳", "שבת"],
-            "AM",
-            "PM"),
-        new(
-            "ar-SA",
-            ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
-            ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
-            ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
-            ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
-            ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
-            ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
-            "ص",
-            "م"),
-        new(
-            "hi-IN",
-            ["जनवरी", "फ\u093Cरवरी", "मार\u094Dच", "अप\u094Dर\u0948ल", "मई", "ज\u0942न", "ज\u0941लाई", "अगस\u094Dत", "सित\u0902बर", "अक\u094Dट\u0942बर", "नव\u0902बर", "दिस\u0902बर"],
-            ["जन॰", "फ\u093Cर॰", "मार\u094Dच", "अप\u094Dर\u0948ल", "मई", "ज\u0942न", "ज\u0941ल॰", "अग॰", "सित॰", "अक\u094Dट\u0942॰", "नव॰", "दिस॰"],
-            ["जनवरी", "फ\u093Cरवरी", "मार\u094Dच", "अप\u094Dर\u0948ल", "मई", "ज\u0942न", "ज\u0941लाई", "अगस\u094Dत", "सित\u0902बर", "अक\u094Dट\u0942बर", "नव\u0902बर", "दिस\u0902बर"],
-            ["जन॰", "फ\u093Cर॰", "मार\u094Dच", "अप\u094Dर\u0948ल", "मई", "ज\u0942न", "ज\u0941ल॰", "अग॰", "सित॰", "अक\u094Dट\u0942॰", "नव॰", "दिस॰"],
-            ["रविवार", "सोमवार", "म\u0902गलवार", "ब\u0941धवार", "ग\u0941र\u0941वार", "श\u0941क\u094Dरवार", "शनिवार"],
-            ["रवि", "सोम", "म\u0902गल", "ब\u0941ध", "ग\u0941र\u0941", "श\u0941क\u094Dर", "शनि"],
-            "am",
-            "pm"),
-        new(
-            "th-TH",
-            ["มกราคม", "ก\u0E38มภาพ\u0E31นธ\u0E4C", "ม\u0E35นาคม", "เมษายน", "พฤษภาคม", "ม\u0E34ถ\u0E38นายน", "กรกฎาคม", "ส\u0E34งหาคม", "ก\u0E31นยายน", "ต\u0E38ลาคม", "พฤศจ\u0E34กายน", "ธ\u0E31นวาคม"],
-            ["ม.ค.", "ก.พ.", "ม\u0E35.ค.", "เม.ย.", "พ.ค.", "ม\u0E34.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."],
-            ["มกราคม", "ก\u0E38มภาพ\u0E31นธ\u0E4C", "ม\u0E35นาคม", "เมษายน", "พฤษภาคม", "ม\u0E34ถ\u0E38นายน", "กรกฎาคม", "ส\u0E34งหาคม", "ก\u0E31นยายน", "ต\u0E38ลาคม", "พฤศจ\u0E34กายน", "ธ\u0E31นวาคม"],
-            ["ม.ค.", "ก.พ.", "ม\u0E35.ค.", "เม.ย.", "พ.ค.", "ม\u0E34.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."],
-            ["ว\u0E31นอาท\u0E34ตย\u0E4C", "ว\u0E31นจ\u0E31นทร\u0E4C", "ว\u0E31นอ\u0E31งคาร", "ว\u0E31นพ\u0E38ธ", "ว\u0E31นพฤห\u0E31สบด\u0E35", "ว\u0E31นศ\u0E38กร\u0E4C", "ว\u0E31นเสาร\u0E4C"],
-            ["อาท\u0E34ตย\u0E4C", "จ\u0E31นทร\u0E4C", "อ\u0E31งคาร", "พ\u0E38ธ", "พฤห\u0E31ส", "ศ\u0E38กร\u0E4C", "เสาร\u0E4C"],
-            "AM",
-            "PM"),
-        new(
-            "vi-VN",
-            ["tháng 1", "tháng 2", "tháng 3", "tháng 4", "tháng 5", "tháng 6", "tháng 7", "tháng 8", "tháng 9", "tháng 10", "tháng 11", "tháng 12"],
-            ["thg 1", "thg 2", "thg 3", "thg 4", "thg 5", "thg 6", "thg 7", "thg 8", "thg 9", "thg 10", "thg 11", "thg 12"],
-            ["Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6", "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"],
-            ["Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6", "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"],
-            ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"],
-            ["CN", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"],
-            "SA",
-            "CH"),
-        new(
-            "id-ID",
-            ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"],
-            ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"],
-            ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"],
-            ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"],
-            ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"],
-            ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"],
-            "AM",
-            "PM"),
-        new(
-            "ja-JP",
-            ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
-            ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
-            ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
-            ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
-            ["日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"],
-            ["日", "月", "火", "水", "木", "金", "土"],
-            "午前",
-            "午後"),
-        new(
-            "zh-CN",
-            ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"],
-            ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
-            ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"],
-            ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
-            ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"],
-            ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
-            "上午",
-            "下午"),
-        new(
-            "zh-TW",
-            ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
-            ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
-            ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
-            ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
-            ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"],
-            ["週日", "週一", "週二", "週三", "週四", "週五", "週六"],
-            "上午",
-            "下午"),
-        new(
-            "ko-KR",
-            ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"],
-            ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"],
-            ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"],
-            ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"],
-            ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"],
-            ["일", "월", "화", "수", "목", "금", "토"],
-            "오전",
-            "오후"),
-        new(
-            "hr-HR",
-            ["siječnja", "veljače", "ožujka", "travnja", "svibnja", "lipnja", "srpnja", "kolovoza", "rujna", "listopada", "studenoga", "prosinca"],
-            ["sij", "velj", "ožu", "tra", "svi", "lip", "srp", "kol", "ruj", "lis", "stu", "pro"],
-            ["siječanj", "veljača", "ožujak", "travanj", "svibanj", "lipanj", "srpanj", "kolovoz", "rujan", "listopad", "studeni", "prosinac"],
-            ["sij", "velj", "ožu", "tra", "svi", "lip", "srp", "kol", "ruj", "lis", "stu", "pro"],
-            ["nedjelja", "ponedjeljak", "utorak", "srijeda", "četvrtak", "petak", "subota"],
-            ["ned", "pon", "uto", "sri", "čet", "pet", "sub"],
-            "AM",
-            "PM"),
-        new(
-            "sl-SI",
-            ["januar", "februar", "marec", "april", "maj", "junij", "julij", "avgust", "september", "oktober", "november", "december"],
-            ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "avg.", "sep.", "okt.", "nov.", "dec."],
-            ["januar", "februar", "marec", "april", "maj", "junij", "julij", "avgust", "september", "oktober", "november", "december"],
-            ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "avg.", "sep.", "okt.", "nov.", "dec."],
-            ["nedelja", "ponedeljek", "torek", "sreda", "četrtek", "petek", "sobota"],
-            ["ned.", "pon.", "tor.", "sre.", "čet.", "pet.", "sob."],
-            "dop.",
-            "pop."),
-        new(
-            "et-EE",
-            ["jaanuar", "veebruar", "märts", "aprill", "mai", "juuni", "juuli", "august", "september", "oktoober", "november", "detsember"],
-            ["jaan", "veebr", "märts", "apr", "mai", "juuni", "juuli", "aug", "sept", "okt", "nov", "dets"],
-            ["jaanuar", "veebruar", "märts", "aprill", "mai", "juuni", "juuli", "august", "september", "oktoober", "november", "detsember"],
-            ["jaan", "veebr", "märts", "apr", "mai", "juuni", "juuli", "aug", "sept", "okt", "nov", "dets"],
-            ["pühapäev", "esmaspäev", "teisipäev", "kolmapäev", "neljapäev", "reede", "laupäev"],
-            ["P", "E", "T", "K", "N", "R", "L"],
-            "AM",
-            "PM"),
-        new(
-            "lv-LV",
-            ["janvāris", "februāris", "marts", "aprīlis", "maijs", "jūnijs", "jūlijs", "augusts", "septembris", "oktobris", "novembris", "decembris"],
-            ["janv.", "febr.", "marts", "apr.", "maijs", "jūn.", "jūl.", "aug.", "sept.", "okt.", "nov.", "dec."],
-            ["janvāris", "februāris", "marts", "aprīlis", "maijs", "jūnijs", "jūlijs", "augusts", "septembris", "oktobris", "novembris", "decembris"],
-            ["janv.", "febr.", "marts", "apr.", "maijs", "jūn.", "jūl.", "aug.", "sept.", "okt.", "nov.", "dec."],
-            ["svētdiena", "pirmdiena", "otrdiena", "trešdiena", "ceturtdiena", "piektdiena", "sestdiena"],
-            ["svētd.", "pirmd.", "otrd.", "trešd.", "ceturtd.", "piektd.", "sestd."],
-            "priekšp.",
-            "pēcp."),
-        new(
-            "lt-LT",
-            ["sausio", "vasario", "kovo", "balandžio", "gegužės", "birželio", "liepos", "rugpjūčio", "rugsėjo", "spalio", "lapkričio", "gruodžio"],
-            ["saus.", "vas.", "kov.", "bal.", "geg.", "birž.", "liep.", "rugp.", "rugs.", "spal.", "lapkr.", "gruod."],
-            ["sausis", "vasaris", "kovas", "balandis", "gegužė", "birželis", "liepa", "rugpjūtis", "rugsėjis", "spalis", "lapkritis", "gruodis"],
-            ["saus.", "vas.", "kov.", "bal.", "geg.", "birž.", "liep.", "rugp.", "rugs.", "spal.", "lapkr.", "gruod."],
-            ["sekmadienis", "pirmadienis", "antradienis", "trečiadienis", "ketvirtadienis", "penktadienis", "šeštadienis"],
-            ["sk", "pr", "an", "tr", "kt", "pn", "št"],
-            "priešpiet",
-            "popiet"),
-        new(
-            "ca-ES",
-            ["de gener", "de febrer", "de març", "d’abril", "de maig", "de juny", "de juliol", "d’agost", "de setembre", "d’octubre", "de novembre", "de desembre"],
-            ["de gen.", "de febr.", "de març", "d’abr.", "de maig", "de juny", "de jul.", "d’ag.", "de set.", "d’oct.", "de nov.", "de des."],
-            ["gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost", "setembre", "octubre", "novembre", "desembre"],
-            ["gen.", "febr.", "març", "abr.", "maig", "juny", "jul.", "ag.", "set.", "oct.", "nov.", "des."],
-            ["diumenge", "dilluns", "dimarts", "dimecres", "dijous", "divendres", "dissabte"],
-            ["dg.", "dl.", "dt.", "dc.", "dj.", "dv.", "ds."],
-            "a.\u202Fm.",
-            "p.\u202Fm."),
-    ];
+    // The languages in the order of the spec: the members of CalendarNameSet, one a line, and the names of a list with tabs between them.
+    private static ReadOnlySpan<byte> Data =>
+          "en-US\n"u8
+        + "January\tFebruary\tMarch\tApril\tMay\tJune\tJuly\tAugust\tSeptember\tOctober\tNovember\tDecember\n"u8
+        + "Jan\tFeb\tMar\tApr\tMay\tJun\tJul\tAug\tSep\tOct\tNov\tDec\n"u8
+        + "January\tFebruary\tMarch\tApril\tMay\tJune\tJuly\tAugust\tSeptember\tOctober\tNovember\tDecember\n"u8
+        + "Jan\tFeb\tMar\tApr\tMay\tJun\tJul\tAug\tSep\tOct\tNov\tDec\n"u8
+        + "Sunday\tMonday\tTuesday\tWednesday\tThursday\tFriday\tSaturday\n"u8
+        + "Sun\tMon\tTue\tWed\tThu\tFri\tSat\n"u8
+        + "AM\n"u8
+        + "PM\n"u8
+        + "en-GB\n"u8
+        + "January\tFebruary\tMarch\tApril\tMay\tJune\tJuly\tAugust\tSeptember\tOctober\tNovember\tDecember\n"u8
+        + "Jan\tFeb\tMar\tApr\tMay\tJun\tJul\tAug\tSept\tOct\tNov\tDec\n"u8
+        + "January\tFebruary\tMarch\tApril\tMay\tJune\tJuly\tAugust\tSeptember\tOctober\tNovember\tDecember\n"u8
+        + "Jan\tFeb\tMar\tApr\tMay\tJun\tJul\tAug\tSept\tOct\tNov\tDec\n"u8
+        + "Sunday\tMonday\tTuesday\tWednesday\tThursday\tFriday\tSaturday\n"u8
+        + "Sun\tMon\tTue\tWed\tThu\tFri\tSat\n"u8
+        + "am\n"u8
+        + "pm\n"u8
+        + "en-AU\n"u8
+        + "January\tFebruary\tMarch\tApril\tMay\tJune\tJuly\tAugust\tSeptember\tOctober\tNovember\tDecember\n"u8
+        + "Jan\tFeb\tMar\tApr\tMay\tJun\tJul\tAug\tSept\tOct\tNov\tDec\n"u8
+        + "January\tFebruary\tMarch\tApril\tMay\tJune\tJuly\tAugust\tSeptember\tOctober\tNovember\tDecember\n"u8
+        + "Jan\tFeb\tMar\tApr\tMay\tJun\tJul\tAug\tSept\tOct\tNov\tDec\n"u8
+        + "Sunday\tMonday\tTuesday\tWednesday\tThursday\tFriday\tSaturday\n"u8
+        + "Sun\tMon\tTue\tWed\tThu\tFri\tSat\n"u8
+        + "am\n"u8
+        + "pm\n"u8
+        + "en-CA\n"u8
+        + "January\tFebruary\tMarch\tApril\tMay\tJune\tJuly\tAugust\tSeptember\tOctober\tNovember\tDecember\n"u8
+        + "Jan\tFeb\tMar\tApr\tMay\tJun\tJul\tAug\tSep\tOct\tNov\tDec\n"u8
+        + "January\tFebruary\tMarch\tApril\tMay\tJune\tJuly\tAugust\tSeptember\tOctober\tNovember\tDecember\n"u8
+        + "Jan\tFeb\tMar\tApr\tMay\tJun\tJul\tAug\tSep\tOct\tNov\tDec\n"u8
+        + "Sunday\tMonday\tTuesday\tWednesday\tThursday\tFriday\tSaturday\n"u8
+        + "Sun\tMon\tTue\tWed\tThu\tFri\tSat\n"u8
+        + "a.m.\n"u8
+        + "p.m.\n"u8
+        + "de-DE\n"u8
+        + "Januar\tFebruar\tMärz\tApril\tMai\tJuni\tJuli\tAugust\tSeptember\tOktober\tNovember\tDezember\n"u8
+        + "Jan.\tFeb.\tMärz\tApr.\tMai\tJuni\tJuli\tAug.\tSept.\tOkt.\tNov.\tDez.\n"u8
+        + "Januar\tFebruar\tMärz\tApril\tMai\tJuni\tJuli\tAugust\tSeptember\tOktober\tNovember\tDezember\n"u8
+        + "Jan\tFeb\tMär\tApr\tMai\tJun\tJul\tAug\tSep\tOkt\tNov\tDez\n"u8
+        + "Sonntag\tMontag\tDienstag\tMittwoch\tDonnerstag\tFreitag\tSamstag\n"u8
+        + "So.\tMo.\tDi.\tMi.\tDo.\tFr.\tSa.\n"u8
+        + "AM\n"u8
+        + "PM\n"u8
+        + "de-CH\n"u8
+        + "Januar\tFebruar\tMärz\tApril\tMai\tJuni\tJuli\tAugust\tSeptember\tOktober\tNovember\tDezember\n"u8
+        + "Jan.\tFeb.\tMärz\tApr.\tMai\tJuni\tJuli\tAug.\tSept.\tOkt.\tNov.\tDez.\n"u8
+        + "Januar\tFebruar\tMärz\tApril\tMai\tJuni\tJuli\tAugust\tSeptember\tOktober\tNovember\tDezember\n"u8
+        + "Jan\tFeb\tMär\tApr\tMai\tJun\tJul\tAug\tSep\tOkt\tNov\tDez\n"u8
+        + "Sonntag\tMontag\tDienstag\tMittwoch\tDonnerstag\tFreitag\tSamstag\n"u8
+        + "So.\tMo.\tDi.\tMi.\tDo.\tFr.\tSa.\n"u8
+        + "AM\n"u8
+        + "PM\n"u8
+        + "fr-FR\n"u8
+        + "janvier\tfévrier\tmars\tavril\tmai\tjuin\tjuillet\taoût\tseptembre\toctobre\tnovembre\tdécembre\n"u8
+        + "janv.\tfévr.\tmars\tavr.\tmai\tjuin\tjuil.\taoût\tsept.\toct.\tnov.\tdéc.\n"u8
+        + "janvier\tfévrier\tmars\tavril\tmai\tjuin\tjuillet\taoût\tseptembre\toctobre\tnovembre\tdécembre\n"u8
+        + "janv.\tfévr.\tmars\tavr.\tmai\tjuin\tjuil.\taoût\tsept.\toct.\tnov.\tdéc.\n"u8
+        + "dimanche\tlundi\tmardi\tmercredi\tjeudi\tvendredi\tsamedi\n"u8
+        + "dim.\tlun.\tmar.\tmer.\tjeu.\tven.\tsam.\n"u8
+        + "AM\n"u8
+        + "PM\n"u8
+        + "fr-CA\n"u8
+        + "janvier\tfévrier\tmars\tavril\tmai\tjuin\tjuillet\taoût\tseptembre\toctobre\tnovembre\tdécembre\n"u8
+        + "janv.\tfévr.\tmars\tavr.\tmai\tjuin\tjuill.\taoût\tsept.\toct.\tnov.\tdéc.\n"u8
+        + "janvier\tfévrier\tmars\tavril\tmai\tjuin\tjuillet\taoût\tseptembre\toctobre\tnovembre\tdécembre\n"u8
+        + "janv.\tfévr.\tmars\tavr.\tmai\tjuin\tjuill.\taoût\tsept.\toct.\tnov.\tdéc.\n"u8
+        + "dimanche\tlundi\tmardi\tmercredi\tjeudi\tvendredi\tsamedi\n"u8
+        + "dim.\tlun.\tmar.\tmer.\tjeu.\tven.\tsam.\n"u8
+        + "a.m.\n"u8
+        + "p.m.\n"u8
+        + "es-ES\n"u8
+        + "enero\tfebrero\tmarzo\tabril\tmayo\tjunio\tjulio\tagosto\tseptiembre\toctubre\tnoviembre\tdiciembre\n"u8
+        + "ene\tfeb\tmar\tabr\tmay\tjun\tjul\tago\tsept\toct\tnov\tdic\n"u8
+        + "enero\tfebrero\tmarzo\tabril\tmayo\tjunio\tjulio\tagosto\tseptiembre\toctubre\tnoviembre\tdiciembre\n"u8
+        + "ene\tfeb\tmar\tabr\tmay\tjun\tjul\tago\tsept\toct\tnov\tdic\n"u8
+        + "domingo\tlunes\tmartes\tmiércoles\tjueves\tviernes\tsábado\n"u8
+        + "dom\tlun\tmar\tmié\tjue\tvie\tsáb\n"u8
+        + "a.\u202Fm.\n"u8
+        + "p.\u202Fm.\n"u8
+        + "es-MX\n"u8
+        + "enero\tfebrero\tmarzo\tabril\tmayo\tjunio\tjulio\tagosto\tseptiembre\toctubre\tnoviembre\tdiciembre\n"u8
+        + "ene\tfeb\tmar\tabr\tmay\tjun\tjul\tago\tsep\toct\tnov\tdic\n"u8
+        + "enero\tfebrero\tmarzo\tabril\tmayo\tjunio\tjulio\tagosto\tseptiembre\toctubre\tnoviembre\tdiciembre\n"u8
+        + "ene\tfeb\tmar\tabr\tmay\tjun\tjul\tago\tsep\toct\tnov\tdic\n"u8
+        + "domingo\tlunes\tmartes\tmiércoles\tjueves\tviernes\tsábado\n"u8
+        + "dom\tlun\tmar\tmié\tjue\tvie\tsáb\n"u8
+        + "a.m.\n"u8
+        + "p.m.\n"u8
+        + "it-IT\n"u8
+        + "gennaio\tfebbraio\tmarzo\taprile\tmaggio\tgiugno\tluglio\tagosto\tsettembre\tottobre\tnovembre\tdicembre\n"u8
+        + "gen\tfeb\tmar\tapr\tmag\tgiu\tlug\tago\tset\tott\tnov\tdic\n"u8
+        + "gennaio\tfebbraio\tmarzo\taprile\tmaggio\tgiugno\tluglio\tagosto\tsettembre\tottobre\tnovembre\tdicembre\n"u8
+        + "gen\tfeb\tmar\tapr\tmag\tgiu\tlug\tago\tset\tott\tnov\tdic\n"u8
+        + "domenica\tlunedì\tmartedì\tmercoledì\tgiovedì\tvenerdì\tsabato\n"u8
+        + "dom\tlun\tmar\tmer\tgio\tven\tsab\n"u8
+        + "AM\n"u8
+        + "PM\n"u8
+        + "pt-BR\n"u8
+        + "janeiro\tfevereiro\tmarço\tabril\tmaio\tjunho\tjulho\tagosto\tsetembro\toutubro\tnovembro\tdezembro\n"u8
+        + "jan.\tfev.\tmar.\tabr.\tmai.\tjun.\tjul.\tago.\tset.\tout.\tnov.\tdez.\n"u8
+        + "janeiro\tfevereiro\tmarço\tabril\tmaio\tjunho\tjulho\tagosto\tsetembro\toutubro\tnovembro\tdezembro\n"u8
+        + "jan.\tfev.\tmar.\tabr.\tmai.\tjun.\tjul.\tago.\tset.\tout.\tnov.\tdez.\n"u8
+        + "domingo\tsegunda-feira\tterça-feira\tquarta-feira\tquinta-feira\tsexta-feira\tsábado\n"u8
+        + "dom.\tseg.\tter.\tqua.\tqui.\tsex.\tsáb.\n"u8
+        + "AM\n"u8
+        + "PM\n"u8
+        + "pt-PT\n"u8
+        + "janeiro\tfevereiro\tmarço\tabril\tmaio\tjunho\tjulho\tagosto\tsetembro\toutubro\tnovembro\tdezembro\n"u8
+        + "jan.\tfev.\tmar.\tabr.\tmai.\tjun.\tjul.\tago.\tset.\tout.\tnov.\tdez.\n"u8
+        + "janeiro\tfevereiro\tmarço\tabril\tmaio\tjunho\tjulho\tagosto\tsetembro\toutubro\tnovembro\tdezembro\n"u8
+        + "jan.\tfev.\tmar.\tabr.\tmai.\tjun.\tjul.\tago.\tset.\tout.\tnov.\tdez.\n"u8
+        + "domingo\tsegunda-feira\tterça-feira\tquarta-feira\tquinta-feira\tsexta-feira\tsábado\n"u8
+        + "domingo\tsegunda\tterça\tquarta\tquinta\tsexta\tsábado\n"u8
+        + "a.m.\n"u8
+        + "p.m.\n"u8
+        + "nl-NL\n"u8
+        + "januari\tfebruari\tmaart\tapril\tmei\tjuni\tjuli\taugustus\tseptember\toktober\tnovember\tdecember\n"u8
+        + "jan\tfeb\tmrt\tapr\tmei\tjun\tjul\taug\tsep\tokt\tnov\tdec\n"u8
+        + "januari\tfebruari\tmaart\tapril\tmei\tjuni\tjuli\taugustus\tseptember\toktober\tnovember\tdecember\n"u8
+        + "jan\tfeb\tmrt\tapr\tmei\tjun\tjul\taug\tsep\tokt\tnov\tdec\n"u8
+        + "zondag\tmaandag\tdinsdag\twoensdag\tdonderdag\tvrijdag\tzaterdag\n"u8
+        + "zo\tma\tdi\two\tdo\tvr\tza\n"u8
+        + "a.m.\n"u8
+        + "p.m.\n"u8
+        + "sv-SE\n"u8
+        + "januari\tfebruari\tmars\tapril\tmaj\tjuni\tjuli\taugusti\tseptember\toktober\tnovember\tdecember\n"u8
+        + "jan.\tfeb.\tmars\tapr.\tmaj\tjuni\tjuli\taug.\tsep.\tokt.\tnov.\tdec.\n"u8
+        + "januari\tfebruari\tmars\tapril\tmaj\tjuni\tjuli\taugusti\tseptember\toktober\tnovember\tdecember\n"u8
+        + "jan.\tfeb.\tmars\tapr.\tmaj\tjuni\tjuli\taug.\tsep.\tokt.\tnov.\tdec.\n"u8
+        + "söndag\tmåndag\ttisdag\tonsdag\ttorsdag\tfredag\tlördag\n"u8
+        + "sön\tmån\ttis\tons\ttors\tfre\tlör\n"u8
+        + "fm\n"u8
+        + "em\n"u8
+        + "da-DK\n"u8
+        + "januar\tfebruar\tmarts\tapril\tmaj\tjuni\tjuli\taugust\tseptember\toktober\tnovember\tdecember\n"u8
+        + "jan.\tfeb.\tmar.\tapr.\tmaj\tjun.\tjul.\taug.\tsep.\tokt.\tnov.\tdec.\n"u8
+        + "januar\tfebruar\tmarts\tapril\tmaj\tjuni\tjuli\taugust\tseptember\toktober\tnovember\tdecember\n"u8
+        + "jan.\tfeb.\tmar.\tapr.\tmaj\tjun.\tjul.\taug.\tsep.\tokt.\tnov.\tdec.\n"u8
+        + "søndag\tmandag\ttirsdag\tonsdag\ttorsdag\tfredag\tlørdag\n"u8
+        + "søn.\tman.\ttirs.\tons.\ttors.\tfre.\tlør.\n"u8
+        + "AM\n"u8
+        + "PM\n"u8
+        + "nb-NO\n"u8
+        + "januar\tfebruar\tmars\tapril\tmai\tjuni\tjuli\taugust\tseptember\toktober\tnovember\tdesember\n"u8
+        + "jan.\tfeb.\tmars\tapr.\tmai\tjuni\tjuli\taug.\tsep.\tokt.\tnov.\tdes.\n"u8
+        + "januar\tfebruar\tmars\tapril\tmai\tjuni\tjuli\taugust\tseptember\toktober\tnovember\tdesember\n"u8
+        + "jan\tfeb\tmar\tapr\tmai\tjun\tjul\taug\tsep\tokt\tnov\tdes\n"u8
+        + "søndag\tmandag\ttirsdag\tonsdag\ttorsdag\tfredag\tlørdag\n"u8
+        + "søn.\tman.\ttir.\tons.\ttor.\tfre.\tlør.\n"u8
+        + "a.m.\n"u8
+        + "p.m.\n"u8
+        + "fi-FI\n"u8
+        + "tammikuuta\thelmikuuta\tmaaliskuuta\thuhtikuuta\ttoukokuuta\tkesäkuuta\theinäkuuta\telokuuta\tsyyskuuta\tlokakuuta\tmarraskuuta\tjoulukuuta\n"u8
+        + "tammi\thelmi\tmaalis\thuhti\ttouko\tkesä\theinä\telo\tsyys\tloka\tmarras\tjoulu\n"u8
+        + "tammikuu\thelmikuu\tmaaliskuu\thuhtikuu\ttoukokuu\tkesäkuu\theinäkuu\telokuu\tsyyskuu\tlokakuu\tmarraskuu\tjoulukuu\n"u8
+        + "tammi\thelmi\tmaalis\thuhti\ttouko\tkesä\theinä\telo\tsyys\tloka\tmarras\tjoulu\n"u8
+        + "sunnuntaina\tmaanantaina\ttiistaina\tkeskiviikkona\ttorstaina\tperjantaina\tlauantaina\n"u8
+        + "su\tma\tti\tke\tto\tpe\tla\n"u8
+        + "ap.\n"u8
+        + "ip.\n"u8
+        + "pl-PL\n"u8
+        + "stycznia\tlutego\tmarca\tkwietnia\tmaja\tczerwca\tlipca\tsierpnia\twrześnia\tpaździernika\tlistopada\tgrudnia\n"u8
+        + "sty\tlut\tmar\tkwi\tmaj\tcze\tlip\tsie\twrz\tpaź\tlis\tgru\n"u8
+        + "styczeń\tluty\tmarzec\tkwiecień\tmaj\tczerwiec\tlipiec\tsierpień\twrzesień\tpaździernik\tlistopad\tgrudzień\n"u8
+        + "sty\tlut\tmar\tkwi\tmaj\tcze\tlip\tsie\twrz\tpaź\tlis\tgru\n"u8
+        + "niedziela\tponiedziałek\twtorek\tśroda\tczwartek\tpiątek\tsobota\n"u8
+        + "niedz.\tpon.\twt.\tśr.\tczw.\tpt.\tsob.\n"u8
+        + "AM\n"u8
+        + "PM\n"u8
+        + "cs-CZ\n"u8
+        + "ledna\túnora\tbřezna\tdubna\tkvětna\tčervna\tčervence\tsrpna\tzáří\tříjna\tlistopadu\tprosince\n"u8
+        + "led\túno\tbře\tdub\tkvě\tčvn\tčvc\tsrp\tzář\tříj\tlis\tpro\n"u8
+        + "leden\túnor\tbřezen\tduben\tkvěten\tčerven\tčervenec\tsrpen\tzáří\tříjen\tlistopad\tprosinec\n"u8
+        + "led\túno\tbře\tdub\tkvě\tčvn\tčvc\tsrp\tzář\tříj\tlis\tpro\n"u8
+        + "neděle\tpondělí\túterý\tstředa\tčtvrtek\tpátek\tsobota\n"u8
+        + "ne\tpo\tút\tst\tčt\tpá\tso\n"u8
+        + "dop.\n"u8
+        + "odp.\n"u8
+        + "sk-SK\n"u8
+        + "januára\tfebruára\tmarca\tapríla\tmája\tjúna\tjúla\taugusta\tseptembra\toktóbra\tnovembra\tdecembra\n"u8
+        + "jan\tfeb\tmar\tapr\tmáj\tjún\tjúl\taug\tsep\tokt\tnov\tdec\n"u8
+        + "január\tfebruár\tmarec\tapríl\tmáj\tjún\tjúl\taugust\tseptember\toktóber\tnovember\tdecember\n"u8
+        + "jan\tfeb\tmar\tapr\tmáj\tjún\tjúl\taug\tsep\tokt\tnov\tdec\n"u8
+        + "nedeľa\tpondelok\tutorok\tstreda\tštvrtok\tpiatok\tsobota\n"u8
+        + "ne\tpo\tut\tst\tšt\tpi\tso\n"u8
+        + "AM\n"u8
+        + "PM\n"u8
+        + "hu-HU\n"u8
+        + "január\tfebruár\tmárcius\táprilis\tmájus\tjúnius\tjúlius\taugusztus\tszeptember\toktóber\tnovember\tdecember\n"u8
+        + "jan.\tfebr.\tmárc.\tápr.\tmáj.\tjún.\tjúl.\taug.\tszept.\tokt.\tnov.\tdec.\n"u8
+        + "január\tfebruár\tmárcius\táprilis\tmájus\tjúnius\tjúlius\taugusztus\tszeptember\toktóber\tnovember\tdecember\n"u8
+        + "jan.\tfebr.\tmárc.\tápr.\tmáj.\tjún.\tjúl.\taug.\tszept.\tokt.\tnov.\tdec.\n"u8
+        + "vasárnap\thétfő\tkedd\tszerda\tcsütörtök\tpéntek\tszombat\n"u8
+        + "V\tH\tK\tSze\tCs\tP\tSzo\n"u8
+        + "de.\n"u8
+        + "du.\n"u8
+        + "ro-RO\n"u8
+        + "ianuarie\tfebruarie\tmartie\taprilie\tmai\tiunie\tiulie\taugust\tseptembrie\toctombrie\tnoiembrie\tdecembrie\n"u8
+        + "ian.\tfeb.\tmar.\tapr.\tmai\tiun.\tiul.\taug.\tsept.\toct.\tnov.\tdec.\n"u8
+        + "ianuarie\tfebruarie\tmartie\taprilie\tmai\tiunie\tiulie\taugust\tseptembrie\toctombrie\tnoiembrie\tdecembrie\n"u8
+        + "ian.\tfeb.\tmar.\tapr.\tmai\tiun.\tiul.\taug.\tsept.\toct.\tnov.\tdec.\n"u8
+        + "duminică\tluni\tmarți\tmiercuri\tjoi\tvineri\tsâmbătă\n"u8
+        + "dum.\tlun.\tmar.\tmie.\tjoi\tvin.\tsâm.\n"u8
+        + "a.m.\n"u8
+        + "p.m.\n"u8
+        + "bg-BG\n"u8
+        + "януари\tфевруари\tмарт\tаприл\tмай\tюни\tюли\tавгуст\tсептември\tоктомври\tноември\tдекември\n"u8
+        + "яну\tфев\tмарт\tапр\tмай\tюни\tюли\tавг\tсеп\tокт\tное\tдек\n"u8
+        + "януари\tфевруари\tмарт\tаприл\tмай\tюни\tюли\tавгуст\tсептември\tоктомври\tноември\tдекември\n"u8
+        + "яну\tфев\tмарт\tапр\tмай\tюни\tюли\tавг\tсеп\tокт\tное\tдек\n"u8
+        + "неделя\tпонеделник\tвторник\tсряда\tчетвъртък\tпетък\tсъбота\n"u8
+        + "нд\tпн\tвт\tср\tчт\tпт\tсб\n"u8
+        + "am\n"u8
+        + "pm\n"u8
+        + "el-GR\n"u8
+        + "Ιανουαρίου\tΦεβρουαρίου\tΜαρτίου\tΑπριλίου\tΜαΐου\tΙουνίου\tΙουλίου\tΑυγούστου\tΣεπτεμβρίου\tΟκτωβρίου\tΝοεμβρίου\tΔεκεμβρίου\n"u8
+        + "Ιαν\tΦεβ\tΜαρ\tΑπρ\tΜαΐ\tΙουν\tΙουλ\tΑυγ\tΣεπ\tΟκτ\tΝοε\tΔεκ\n"u8
+        + "Ιανουάριος\tΦεβρουάριος\tΜάρτιος\tΑπρίλιος\tΜάιος\tΙούνιος\tΙούλιος\tΑύγουστος\tΣεπτέμβριος\tΟκτώβριος\tΝοέμβριος\tΔεκέμβριος\n"u8
+        + "Ιαν\tΦεβ\tΜάρ\tΑπρ\tΜάι\tΙούν\tΙούλ\tΑύγ\tΣεπ\tΟκτ\tΝοέ\tΔεκ\n"u8
+        + "Κυριακή\tΔευτέρα\tΤρίτη\tΤετάρτη\tΠέμπτη\tΠαρασκευή\tΣάββατο\n"u8
+        + "Κυρ\tΔευ\tΤρί\tΤετ\tΠέμ\tΠαρ\tΣάβ\n"u8
+        + "π.μ.\n"u8
+        + "μ.μ.\n"u8
+        + "tr-TR\n"u8
+        + "Ocak\tŞubat\tMart\tNisan\tMayıs\tHaziran\tTemmuz\tAğustos\tEylül\tEkim\tKasım\tAralık\n"u8
+        + "Oca\tŞub\tMar\tNis\tMay\tHaz\tTem\tAğu\tEyl\tEki\tKas\tAra\n"u8
+        + "Ocak\tŞubat\tMart\tNisan\tMayıs\tHaziran\tTemmuz\tAğustos\tEylül\tEkim\tKasım\tAralık\n"u8
+        + "Oca\tŞub\tMar\tNis\tMay\tHaz\tTem\tAğu\tEyl\tEki\tKas\tAra\n"u8
+        + "Pazar\tPazartesi\tSalı\tÇarşamba\tPerşembe\tCuma\tCumartesi\n"u8
+        + "Paz\tPzt\tSal\tÇar\tPer\tCum\tCmt\n"u8
+        + "ÖÖ\n"u8
+        + "ÖS\n"u8
+        + "ru-RU\n"u8
+        + "января\tфевраля\tмарта\tапреля\tмая\tиюня\tиюля\tавгуста\tсентября\tоктября\tноября\tдекабря\n"u8
+        + "янв.\tфевр.\tмар.\tапр.\tмая\tиюн.\tиюл.\tавг.\tсент.\tокт.\tнояб.\tдек.\n"u8
+        + "январь\tфевраль\tмарт\tапрель\tмай\tиюнь\tиюль\tавгуст\tсентябрь\tоктябрь\tноябрь\tдекабрь\n"u8
+        + "янв.\tфевр.\tмарт\tапр.\tмай\tиюнь\tиюль\tавг.\tсент.\tокт.\tнояб.\tдек.\n"u8
+        + "воскресенье\tпонедельник\tвторник\tсреда\tчетверг\tпятница\tсуббота\n"u8
+        + "вс\tпн\tвт\tср\tчт\tпт\tсб\n"u8
+        + "AM\n"u8
+        + "PM\n"u8
+        + "uk-UA\n"u8
+        + "січня\tлютого\tберезня\tквітня\tтравня\tчервня\tлипня\tсерпня\tвересня\tжовтня\tлистопада\tгрудня\n"u8
+        + "січ.\tлют.\tбер.\tквіт.\tтрав.\tчерв.\tлип.\tсерп.\tвер.\tжовт.\tлист.\tгруд.\n"u8
+        + "січень\tлютий\tберезень\tквітень\tтравень\tчервень\tлипень\tсерпень\tвересень\tжовтень\tлистопад\tгрудень\n"u8
+        + "січ.\tлют.\tбер.\tквіт.\tтрав.\tчерв.\tлип.\tсерп.\tвер.\tжовт.\tлист.\tгруд.\n"u8
+        + "неділя\tпонеділок\tвівторок\tсереда\tчетвер\tпʼятниця\tсубота\n"u8
+        + "нд\tпн\tвт\tср\tчт\tпт\tсб\n"u8
+        + "дп\n"u8
+        + "пп\n"u8
+        + "he-IL\n"u8
+        + "ינואר\tפברואר\tמרץ\tאפריל\tמאי\tיוני\tיולי\tאוגוסט\tספטמבר\tאוקטובר\tנובמבר\tדצמבר\n"u8
+        + "ינו׳\tפבר׳\tמרץ\tאפר׳\tמאי\tיוני\tיולי\tאוג׳\tספט׳\tאוק׳\tנוב׳\tדצמ׳\n"u8
+        + "ינואר\tפברואר\tמרץ\tאפריל\tמאי\tיוני\tיולי\tאוגוסט\tספטמבר\tאוקטובר\tנובמבר\tדצמבר\n"u8
+        + "ינו׳\tפבר׳\tמרץ\tאפר׳\tמאי\tיוני\tיולי\tאוג׳\tספט׳\tאוק׳\tנוב׳\tדצמ׳\n"u8
+        + "יום ראשון\tיום שני\tיום שלישי\tיום רביעי\tיום חמישי\tיום שישי\tיום שבת\n"u8
+        + "יום א׳\tיום ב׳\tיום ג׳\tיום ד׳\tיום ה׳\tיום ו׳\tשבת\n"u8
+        + "AM\n"u8
+        + "PM\n"u8
+        + "ar-SA\n"u8
+        + "يناير\tفبراير\tمارس\tأبريل\tمايو\tيونيو\tيوليو\tأغسطس\tسبتمبر\tأكتوبر\tنوفمبر\tديسمبر\n"u8
+        + "يناير\tفبراير\tمارس\tأبريل\tمايو\tيونيو\tيوليو\tأغسطس\tسبتمبر\tأكتوبر\tنوفمبر\tديسمبر\n"u8
+        + "يناير\tفبراير\tمارس\tأبريل\tمايو\tيونيو\tيوليو\tأغسطس\tسبتمبر\tأكتوبر\tنوفمبر\tديسمبر\n"u8
+        + "يناير\tفبراير\tمارس\tأبريل\tمايو\tيونيو\tيوليو\tأغسطس\tسبتمبر\tأكتوبر\tنوفمبر\tديسمبر\n"u8
+        + "الأحد\tالاثنين\tالثلاثاء\tالأربعاء\tالخميس\tالجمعة\tالسبت\n"u8
+        + "الأحد\tالاثنين\tالثلاثاء\tالأربعاء\tالخميس\tالجمعة\tالسبت\n"u8
+        + "ص\n"u8
+        + "م\n"u8
+        + "hi-IN\n"u8
+        + "जनवरी\tफ\u093Cरवरी\tमार\u094Dच\tअप\u094Dर\u0948ल\tमई\tज\u0942न\tज\u0941लाई\tअगस\u094Dत\tसित\u0902बर\tअक\u094Dट\u0942बर\tनव\u0902बर\tदिस\u0902बर\n"u8
+        + "जन॰\tफ\u093Cर॰\tमार\u094Dच\tअप\u094Dर\u0948ल\tमई\tज\u0942न\tज\u0941ल॰\tअग॰\tसित॰\tअक\u094Dट\u0942॰\tनव॰\tदिस॰\n"u8
+        + "जनवरी\tफ\u093Cरवरी\tमार\u094Dच\tअप\u094Dर\u0948ल\tमई\tज\u0942न\tज\u0941लाई\tअगस\u094Dत\tसित\u0902बर\tअक\u094Dट\u0942बर\tनव\u0902बर\tदिस\u0902बर\n"u8
+        + "जन॰\tफ\u093Cर॰\tमार\u094Dच\tअप\u094Dर\u0948ल\tमई\tज\u0942न\tज\u0941ल॰\tअग॰\tसित॰\tअक\u094Dट\u0942॰\tनव॰\tदिस॰\n"u8
+        + "रविवार\tसोमवार\tम\u0902गलवार\tब\u0941धवार\tग\u0941र\u0941वार\tश\u0941क\u094Dरवार\tशनिवार\n"u8
+        + "रवि\tसोम\tम\u0902गल\tब\u0941ध\tग\u0941र\u0941\tश\u0941क\u094Dर\tशनि\n"u8
+        + "am\n"u8
+        + "pm\n"u8
+        + "th-TH\n"u8
+        + "มกราคม\tก\u0E38มภาพ\u0E31นธ\u0E4C\tม\u0E35นาคม\tเมษายน\tพฤษภาคม\tม\u0E34ถ\u0E38นายน\tกรกฎาคม\tส\u0E34งหาคม\tก\u0E31นยายน\tต\u0E38ลาคม\tพฤศจ\u0E34กายน\tธ\u0E31นวาคม\n"u8
+        + "ม.ค.\tก.พ.\tม\u0E35.ค.\tเม.ย.\tพ.ค.\tม\u0E34.ย.\tก.ค.\tส.ค.\tก.ย.\tต.ค.\tพ.ย.\tธ.ค.\n"u8
+        + "มกราคม\tก\u0E38มภาพ\u0E31นธ\u0E4C\tม\u0E35นาคม\tเมษายน\tพฤษภาคม\tม\u0E34ถ\u0E38นายน\tกรกฎาคม\tส\u0E34งหาคม\tก\u0E31นยายน\tต\u0E38ลาคม\tพฤศจ\u0E34กายน\tธ\u0E31นวาคม\n"u8
+        + "ม.ค.\tก.พ.\tม\u0E35.ค.\tเม.ย.\tพ.ค.\tม\u0E34.ย.\tก.ค.\tส.ค.\tก.ย.\tต.ค.\tพ.ย.\tธ.ค.\n"u8
+        + "ว\u0E31นอาท\u0E34ตย\u0E4C\tว\u0E31นจ\u0E31นทร\u0E4C\tว\u0E31นอ\u0E31งคาร\tว\u0E31นพ\u0E38ธ\tว\u0E31นพฤห\u0E31สบด\u0E35\tว\u0E31นศ\u0E38กร\u0E4C\tว\u0E31นเสาร\u0E4C\n"u8
+        + "อาท\u0E34ตย\u0E4C\tจ\u0E31นทร\u0E4C\tอ\u0E31งคาร\tพ\u0E38ธ\tพฤห\u0E31ส\tศ\u0E38กร\u0E4C\tเสาร\u0E4C\n"u8
+        + "AM\n"u8
+        + "PM\n"u8
+        + "vi-VN\n"u8
+        + "tháng 1\ttháng 2\ttháng 3\ttháng 4\ttháng 5\ttháng 6\ttháng 7\ttháng 8\ttháng 9\ttháng 10\ttháng 11\ttháng 12\n"u8
+        + "thg 1\tthg 2\tthg 3\tthg 4\tthg 5\tthg 6\tthg 7\tthg 8\tthg 9\tthg 10\tthg 11\tthg 12\n"u8
+        + "Tháng 1\tTháng 2\tTháng 3\tTháng 4\tTháng 5\tTháng 6\tTháng 7\tTháng 8\tTháng 9\tTháng 10\tTháng 11\tTháng 12\n"u8
+        + "Tháng 1\tTháng 2\tTháng 3\tTháng 4\tTháng 5\tTháng 6\tTháng 7\tTháng 8\tTháng 9\tTháng 10\tTháng 11\tTháng 12\n"u8
+        + "Chủ Nhật\tThứ Hai\tThứ Ba\tThứ Tư\tThứ Năm\tThứ Sáu\tThứ Bảy\n"u8
+        + "CN\tThứ 2\tThứ 3\tThứ 4\tThứ 5\tThứ 6\tThứ 7\n"u8
+        + "SA\n"u8
+        + "CH\n"u8
+        + "id-ID\n"u8
+        + "Januari\tFebruari\tMaret\tApril\tMei\tJuni\tJuli\tAgustus\tSeptember\tOktober\tNovember\tDesember\n"u8
+        + "Jan\tFeb\tMar\tApr\tMei\tJun\tJul\tAgu\tSep\tOkt\tNov\tDes\n"u8
+        + "Januari\tFebruari\tMaret\tApril\tMei\tJuni\tJuli\tAgustus\tSeptember\tOktober\tNovember\tDesember\n"u8
+        + "Jan\tFeb\tMar\tApr\tMei\tJun\tJul\tAgu\tSep\tOkt\tNov\tDes\n"u8
+        + "Minggu\tSenin\tSelasa\tRabu\tKamis\tJumat\tSabtu\n"u8
+        + "Min\tSen\tSel\tRab\tKam\tJum\tSab\n"u8
+        + "AM\n"u8
+        + "PM\n"u8
+        + "ja-JP\n"u8
+        + "1月\t2月\t3月\t4月\t5月\t6月\t7月\t8月\t9月\t10月\t11月\t12月\n"u8
+        + "1月\t2月\t3月\t4月\t5月\t6月\t7月\t8月\t9月\t10月\t11月\t12月\n"u8
+        + "1月\t2月\t3月\t4月\t5月\t6月\t7月\t8月\t9月\t10月\t11月\t12月\n"u8
+        + "1月\t2月\t3月\t4月\t5月\t6月\t7月\t8月\t9月\t10月\t11月\t12月\n"u8
+        + "日曜日\t月曜日\t火曜日\t水曜日\t木曜日\t金曜日\t土曜日\n"u8
+        + "日\t月\t火\t水\t木\t金\t土\n"u8
+        + "午前\n"u8
+        + "午後\n"u8
+        + "zh-CN\n"u8
+        + "一月\t二月\t三月\t四月\t五月\t六月\t七月\t八月\t九月\t十月\t十一月\t十二月\n"u8
+        + "1月\t2月\t3月\t4月\t5月\t6月\t7月\t8月\t9月\t10月\t11月\t12月\n"u8
+        + "一月\t二月\t三月\t四月\t五月\t六月\t七月\t八月\t九月\t十月\t十一月\t十二月\n"u8
+        + "1月\t2月\t3月\t4月\t5月\t6月\t7月\t8月\t9月\t10月\t11月\t12月\n"u8
+        + "星期日\t星期一\t星期二\t星期三\t星期四\t星期五\t星期六\n"u8
+        + "周日\t周一\t周二\t周三\t周四\t周五\t周六\n"u8
+        + "上午\n"u8
+        + "下午\n"u8
+        + "zh-TW\n"u8
+        + "1月\t2月\t3月\t4月\t5月\t6月\t7月\t8月\t9月\t10月\t11月\t12月\n"u8
+        + "1月\t2月\t3月\t4月\t5月\t6月\t7月\t8月\t9月\t10月\t11月\t12月\n"u8
+        + "1月\t2月\t3月\t4月\t5月\t6月\t7月\t8月\t9月\t10月\t11月\t12月\n"u8
+        + "1月\t2月\t3月\t4月\t5月\t6月\t7月\t8月\t9月\t10月\t11月\t12月\n"u8
+        + "星期日\t星期一\t星期二\t星期三\t星期四\t星期五\t星期六\n"u8
+        + "週日\t週一\t週二\t週三\t週四\t週五\t週六\n"u8
+        + "上午\n"u8
+        + "下午\n"u8
+        + "ko-KR\n"u8
+        + "1월\t2월\t3월\t4월\t5월\t6월\t7월\t8월\t9월\t10월\t11월\t12월\n"u8
+        + "1월\t2월\t3월\t4월\t5월\t6월\t7월\t8월\t9월\t10월\t11월\t12월\n"u8
+        + "1월\t2월\t3월\t4월\t5월\t6월\t7월\t8월\t9월\t10월\t11월\t12월\n"u8
+        + "1월\t2월\t3월\t4월\t5월\t6월\t7월\t8월\t9월\t10월\t11월\t12월\n"u8
+        + "일요일\t월요일\t화요일\t수요일\t목요일\t금요일\t토요일\n"u8
+        + "일\t월\t화\t수\t목\t금\t토\n"u8
+        + "오전\n"u8
+        + "오후\n"u8
+        + "hr-HR\n"u8
+        + "siječnja\tveljače\tožujka\ttravnja\tsvibnja\tlipnja\tsrpnja\tkolovoza\trujna\tlistopada\tstudenoga\tprosinca\n"u8
+        + "sij\tvelj\tožu\ttra\tsvi\tlip\tsrp\tkol\truj\tlis\tstu\tpro\n"u8
+        + "siječanj\tveljača\tožujak\ttravanj\tsvibanj\tlipanj\tsrpanj\tkolovoz\trujan\tlistopad\tstudeni\tprosinac\n"u8
+        + "sij\tvelj\tožu\ttra\tsvi\tlip\tsrp\tkol\truj\tlis\tstu\tpro\n"u8
+        + "nedjelja\tponedjeljak\tutorak\tsrijeda\tčetvrtak\tpetak\tsubota\n"u8
+        + "ned\tpon\tuto\tsri\tčet\tpet\tsub\n"u8
+        + "AM\n"u8
+        + "PM\n"u8
+        + "sl-SI\n"u8
+        + "januar\tfebruar\tmarec\tapril\tmaj\tjunij\tjulij\tavgust\tseptember\toktober\tnovember\tdecember\n"u8
+        + "jan.\tfeb.\tmar.\tapr.\tmaj\tjun.\tjul.\tavg.\tsep.\tokt.\tnov.\tdec.\n"u8
+        + "januar\tfebruar\tmarec\tapril\tmaj\tjunij\tjulij\tavgust\tseptember\toktober\tnovember\tdecember\n"u8
+        + "jan.\tfeb.\tmar.\tapr.\tmaj\tjun.\tjul.\tavg.\tsep.\tokt.\tnov.\tdec.\n"u8
+        + "nedelja\tponedeljek\ttorek\tsreda\tčetrtek\tpetek\tsobota\n"u8
+        + "ned.\tpon.\ttor.\tsre.\tčet.\tpet.\tsob.\n"u8
+        + "dop.\n"u8
+        + "pop.\n"u8
+        + "et-EE\n"u8
+        + "jaanuar\tveebruar\tmärts\taprill\tmai\tjuuni\tjuuli\taugust\tseptember\toktoober\tnovember\tdetsember\n"u8
+        + "jaan\tveebr\tmärts\tapr\tmai\tjuuni\tjuuli\taug\tsept\tokt\tnov\tdets\n"u8
+        + "jaanuar\tveebruar\tmärts\taprill\tmai\tjuuni\tjuuli\taugust\tseptember\toktoober\tnovember\tdetsember\n"u8
+        + "jaan\tveebr\tmärts\tapr\tmai\tjuuni\tjuuli\taug\tsept\tokt\tnov\tdets\n"u8
+        + "pühapäev\tesmaspäev\tteisipäev\tkolmapäev\tneljapäev\treede\tlaupäev\n"u8
+        + "P\tE\tT\tK\tN\tR\tL\n"u8
+        + "AM\n"u8
+        + "PM\n"u8
+        + "lv-LV\n"u8
+        + "janvāris\tfebruāris\tmarts\taprīlis\tmaijs\tjūnijs\tjūlijs\taugusts\tseptembris\toktobris\tnovembris\tdecembris\n"u8
+        + "janv.\tfebr.\tmarts\tapr.\tmaijs\tjūn.\tjūl.\taug.\tsept.\tokt.\tnov.\tdec.\n"u8
+        + "janvāris\tfebruāris\tmarts\taprīlis\tmaijs\tjūnijs\tjūlijs\taugusts\tseptembris\toktobris\tnovembris\tdecembris\n"u8
+        + "janv.\tfebr.\tmarts\tapr.\tmaijs\tjūn.\tjūl.\taug.\tsept.\tokt.\tnov.\tdec.\n"u8
+        + "svētdiena\tpirmdiena\totrdiena\ttrešdiena\tceturtdiena\tpiektdiena\tsestdiena\n"u8
+        + "svētd.\tpirmd.\totrd.\ttrešd.\tceturtd.\tpiektd.\tsestd.\n"u8
+        + "priekšp.\n"u8
+        + "pēcp.\n"u8
+        + "lt-LT\n"u8
+        + "sausio\tvasario\tkovo\tbalandžio\tgegužės\tbirželio\tliepos\trugpjūčio\trugsėjo\tspalio\tlapkričio\tgruodžio\n"u8
+        + "saus.\tvas.\tkov.\tbal.\tgeg.\tbirž.\tliep.\trugp.\trugs.\tspal.\tlapkr.\tgruod.\n"u8
+        + "sausis\tvasaris\tkovas\tbalandis\tgegužė\tbirželis\tliepa\trugpjūtis\trugsėjis\tspalis\tlapkritis\tgruodis\n"u8
+        + "saus.\tvas.\tkov.\tbal.\tgeg.\tbirž.\tliep.\trugp.\trugs.\tspal.\tlapkr.\tgruod.\n"u8
+        + "sekmadienis\tpirmadienis\tantradienis\ttrečiadienis\tketvirtadienis\tpenktadienis\tšeštadienis\n"u8
+        + "sk\tpr\tan\ttr\tkt\tpn\tšt\n"u8
+        + "priešpiet\n"u8
+        + "popiet\n"u8
+        + "ca-ES\n"u8
+        + "de gener\tde febrer\tde març\td’abril\tde maig\tde juny\tde juliol\td’agost\tde setembre\td’octubre\tde novembre\tde desembre\n"u8
+        + "de gen.\tde febr.\tde març\td’abr.\tde maig\tde juny\tde jul.\td’ag.\tde set.\td’oct.\tde nov.\tde des.\n"u8
+        + "gener\tfebrer\tmarç\tabril\tmaig\tjuny\tjuliol\tagost\tsetembre\toctubre\tnovembre\tdesembre\n"u8
+        + "gen.\tfebr.\tmarç\tabr.\tmaig\tjuny\tjul.\tag.\tset.\toct.\tnov.\tdes.\n"u8
+        + "diumenge\tdilluns\tdimarts\tdimecres\tdijous\tdivendres\tdissabte\n"u8
+        + "dg.\tdl.\tdt.\tdc.\tdj.\tdv.\tds.\n"u8
+        + "a.\u202Fm.\n"u8
+        + "p.\u202Fm.\n"u8;
 }

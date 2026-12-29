@@ -37,7 +37,7 @@ internal sealed class CompressionOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(RemoveUnusedMediaOperation))]
 [JsonSerializable(typeof(CompressPresentationOperation))]
 internal sealed partial class CompressionOperationJsonContext : JsonSerializerContext;

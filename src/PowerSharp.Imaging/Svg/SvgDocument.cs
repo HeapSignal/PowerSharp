@@ -121,25 +121,33 @@ public sealed class SvgDocument
         SizeF size = IntrinsicSize;
         var reporter = new DiagnosticsReporter(options.Diagnostics ?? DiagnosticsSinks.Null);
         var builder = new DisplayListBuilder(size, diagnostics: reporter);
-        var tree = new SvgRenderTree(
-            this,
-            new SvgRenderOptions
-            {
-                Limits = options.Limits,
-                SystemLanguages = options.SystemLanguages,
-                PaintServers = new SvgPaintServers(),
-                Markers = new SvgMarkers(),
-                Text = options.Fonts is { } fonts ? new SvgTextSource(new SvgFontTextShaper(fonts)) : null,
-                Filters = new SvgFilterSettings(),
-            },
-            reporter,
-            ct);
+        SvgImageSource? source = options.Blobs is null ? null : new SvgImageSource(new SvgImageOptions { Limits = options.Limits, Diagnostics = options.Diagnostics }, reporter);
+        using SvgPictures? pictures = source is null ? null : new SvgPictures(source, options.Blobs!, reporter, CreateOptions);
+        var tree = new SvgRenderTree(this, CreateOptions() with { Pictures = pictures }, reporter, ct);
 
         // Without a using statement: a cancellation or a limit leaves inner scopes open, and closing this one would throw in its place.
         builder.PushTransform(Matrix3x2.CreateScale((float)scale));
         tree.Render(builder, width, height);
         builder.PopTransform();
         return new VectorImage(builder.Build(), size, new RectangleF(0, 0, size.Width, size.Height));
+
+        SvgRenderOptions CreateOptions()
+        {
+            return new SvgRenderOptions
+            {
+                Limits = options.Limits,
+                SystemLanguages = options.SystemLanguages,
+                PaintServers = new SvgPaintServers(),
+                Markers = new SvgMarkers(),
+                Text = options.Fonts is { } fonts ? new SvgTextSource(new SvgFontTextShaper(fonts)) : null,
+                Filters = new SvgFilterSettings
+                {
+                    Rasterizer = options.Blobs is null ? null : options.Rasterizer,
+                    Images = options.Blobs is { } store ? new BlobStoreFilterImageSink(store) : null,
+                    ImageSource = source,
+                },
+            };
+        }
     }
 
     /// <summary>

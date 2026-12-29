@@ -72,6 +72,31 @@ internal static class RunPropertiesReader
         "kumimoji", "lang", "altLang", "sz", "b", "i", "u", "strike", "kern", "cap", "spc", "normalizeH", "baseline", "noProof", "dirty", "err", "smtClean", "smtId", "bmk",
     }.ToFrozenSet(StringComparer.Ordinal);
 
+    [Flags]
+    private enum RunAttributes
+    {
+        None = 0,
+        Kumimoji = 1 << 0,
+        Language = 1 << 1,
+        AlternateLanguage = 1 << 2,
+        Size = 1 << 3,
+        Bold = 1 << 4,
+        Italic = 1 << 5,
+        Underline = 1 << 6,
+        Strike = 1 << 7,
+        Kerning = 1 << 8,
+        Caps = 1 << 9,
+        Spacing = 1 << 10,
+        NormalizeHeight = 1 << 11,
+        Baseline = 1 << 12,
+        NoProof = 1 << 13,
+        Dirty = 1 << 14,
+        SpellingError = 1 << 15,
+        SmartTagClean = 1 << 16,
+        SmartTagId = 1 << 17,
+        Bookmark = 1 << 18,
+    }
+
     /// <summary>Reads the run property element that the reader is on.</summary>
     /// <param name="context">The read context of the load.</param>
     /// <param name="reader">The reader, on the start tag of the element. On return it is on the end tag of the element, or on its start tag when the element is empty.</param>
@@ -116,11 +141,11 @@ internal static class RunPropertiesReader
         int depth = reader.Depth;
         bool isEmpty = reader.IsEmptyElement;
         var parent = new TextReadSupport.ParentElement(reader.NamespaceURI, reader.LocalName);
-        var values = new PptxValueReader(context, reader);
+        PptxValueReader values = reader.GetValues(context);
         ReadAttributes(context, reader, values, target);
 
         TextReadSupport.ChildTracker? tracker = isEmpty ? null : new TextReadSupport.ChildTracker();
-        using PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(target, tracker is null ? TextReadSupport.ChildTracker.Empty : tracker.Map);
+        using PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(target, tracker is null ? TextReadSupport.ChildTracker.Empty : tracker.Mapping);
         _ = recorder?.RecordUnknownAttributes(static (ns, local) => ns.Length == 0 && s_attributes.Contains(local));
         if (tracker is null)
         {
@@ -163,91 +188,148 @@ internal static class RunPropertiesReader
 
     private static void ReadAttributes(PptxReadContext context, PptxPartReader reader, PptxValueReader values, RunProperties target)
     {
-        if (values.TryReadBoolean("kumimoji", out bool kumimoji))
+        RunAttributes present = FindAttributes(reader);
+        if (present == RunAttributes.None)
+        {
+            return;
+        }
+
+        if ((present & RunAttributes.Kumimoji) != 0 && values.TryReadBoolean("kumimoji", out bool kumimoji))
         {
             target.Kumimoji = kumimoji;
         }
 
         // lang, altLang and bmk are xsd:string: what the file holds is kept as it is, with no check and no case normalization (SR-TXT-081, FR-TXT-210).
-        if (reader.GetAttribute("lang") is { } language)
+        if ((present & RunAttributes.Language) != 0 && reader.GetAttribute("lang") is { } language)
         {
             target.SetLanguageFromFile(language);
         }
 
-        if (reader.GetAttribute("altLang") is { } alternateLanguage)
+        if ((present & RunAttributes.AlternateLanguage) != 0 && reader.GetAttribute("altLang") is { } alternateLanguage)
         {
             target.SetAlternateLanguageFromFile(alternateLanguage);
         }
 
-        if (TextValueForms.TryReadInteger(context, reader, values, "sz", MinSizeCentipoints, MaxSizeCentipoints, out long size, new(target, "sz")))
+        if ((present & RunAttributes.Size) != 0 && TextValueForms.TryReadInteger(context, reader, values, "sz", MinSizeCentipoints, MaxSizeCentipoints, out long size, new(target, "sz")))
         {
             target.Size = Length.FromCentipoints(size);
         }
 
-        if (values.TryReadBoolean("b", out bool bold))
+        if ((present & RunAttributes.Bold) != 0 && values.TryReadBoolean("b", out bool bold))
         {
             target.Bold = bold;
         }
 
-        if (values.TryReadBoolean("i", out bool italic))
+        if ((present & RunAttributes.Italic) != 0 && values.TryReadBoolean("i", out bool italic))
         {
             target.Italic = italic;
         }
 
-        ReadUnderline(context, reader, target);
-        ReadStrike(context, reader, target);
+        if ((present & RunAttributes.Underline) != 0)
+        {
+            ReadUnderline(context, reader, target);
+        }
 
-        if (TextValueForms.TryReadInteger(context, reader, values, "kern", 0, MaxPointMagnitudeCentipoints, out long kerning, new(target, "kern")))
+        if ((present & RunAttributes.Strike) != 0)
+        {
+            ReadStrike(context, reader, target);
+        }
+
+        if ((present & RunAttributes.Kerning) != 0 && TextValueForms.TryReadInteger(context, reader, values, "kern", 0, MaxPointMagnitudeCentipoints, out long kerning, new(target, "kern")))
         {
             target.KerningMinSize = Length.FromCentipoints(kerning);
         }
 
-        ReadCaps(context, reader, target);
+        if ((present & RunAttributes.Caps) != 0)
+        {
+            ReadCaps(context, reader, target);
+        }
 
-        if (TryReadCharacterSpacing(context, reader, values, target, out long spacing))
+        if ((present & RunAttributes.Spacing) != 0 && TryReadCharacterSpacing(context, reader, values, target, out long spacing))
         {
             target.Spacing = Length.FromCentipoints(spacing);
         }
 
-        if (values.TryReadBoolean("normalizeH", out bool normalizeHeight))
+        if ((present & RunAttributes.NormalizeHeight) != 0 && values.TryReadBoolean("normalizeH", out bool normalizeHeight))
         {
             target.NormalizeHeight = normalizeHeight;
         }
 
-        if (values.TryReadPercentage("baseline", PercentageType.Percentage, out Ratio baseline))
+        if ((present & RunAttributes.Baseline) != 0 && values.TryReadPercentage("baseline", PercentageType.Percentage, out Ratio baseline))
         {
             target.SetBaselineFromFile(baseline);
         }
 
-        if (values.TryReadBoolean("noProof", out bool noProof))
+        if ((present & RunAttributes.NoProof) != 0 && values.TryReadBoolean("noProof", out bool noProof))
         {
             target.NoProof = noProof;
         }
 
-        if (values.TryReadBoolean("dirty", out bool dirty))
+        if ((present & RunAttributes.Dirty) != 0 && values.TryReadBoolean("dirty", out bool dirty))
         {
             target.Dirty = dirty;
         }
 
-        if (values.TryReadBoolean("err", out bool spellingError))
+        if ((present & RunAttributes.SpellingError) != 0 && values.TryReadBoolean("err", out bool spellingError))
         {
             target.SpellingError = spellingError;
         }
 
-        if (values.TryReadBoolean("smtClean", out bool smartTagClean))
+        if ((present & RunAttributes.SmartTagClean) != 0 && values.TryReadBoolean("smtClean", out bool smartTagClean))
         {
             target.SmartTagClean = smartTagClean;
         }
 
-        if (TextValueForms.TryReadInteger(context, reader, values, "smtId", 0, uint.MaxValue, out long smartTagId, new(target, "smtId")))
+        if ((present & RunAttributes.SmartTagId) != 0 && TextValueForms.TryReadInteger(context, reader, values, "smtId", 0, uint.MaxValue, out long smartTagId, new(target, "smtId")))
         {
             target.SmartTagId = (uint)smartTagId;
         }
 
-        if (reader.GetAttribute("bmk") is { } bookmark)
+        if ((present & RunAttributes.Bookmark) != 0 && reader.GetAttribute("bmk") is { } bookmark)
         {
             target.Bookmark = bookmark;
         }
+    }
+
+    // Most elements have two or three of the nineteen attributes, so that finding those that are there is cheaper than asking for each one.
+    private static RunAttributes FindAttributes(PptxPartReader reader)
+    {
+        RunAttributes present = RunAttributes.None;
+        if (!reader.MoveToFirstAttribute())
+        {
+            return present;
+        }
+
+        do
+        {
+            present |= reader.Name switch
+            {
+                "kumimoji" => RunAttributes.Kumimoji,
+                "lang" => RunAttributes.Language,
+                "altLang" => RunAttributes.AlternateLanguage,
+                "sz" => RunAttributes.Size,
+                "b" => RunAttributes.Bold,
+                "i" => RunAttributes.Italic,
+                "u" => RunAttributes.Underline,
+                "strike" => RunAttributes.Strike,
+                "kern" => RunAttributes.Kerning,
+                "cap" => RunAttributes.Caps,
+                "spc" => RunAttributes.Spacing,
+                "normalizeH" => RunAttributes.NormalizeHeight,
+                "baseline" => RunAttributes.Baseline,
+                "noProof" => RunAttributes.NoProof,
+                "dirty" => RunAttributes.Dirty,
+                "err" => RunAttributes.SpellingError,
+                "smtClean" => RunAttributes.SmartTagClean,
+                "smtId" => RunAttributes.SmartTagId,
+                "bmk" => RunAttributes.Bookmark,
+                _ => RunAttributes.None,
+            };
+        }
+        while (reader.MoveToNextAttribute());
+
+        _ = reader.MoveToElement();
+        return present;
     }
 
     private static void ReadUnderline(PptxReadContext context, PptxPartReader reader, RunProperties target)

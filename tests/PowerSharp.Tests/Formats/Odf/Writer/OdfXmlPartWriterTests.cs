@@ -180,4 +180,48 @@ public sealed class OdfXmlPartWriterTests
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => OdfXmlPartWriter.Write(output, (OdfRootKind)9, OdfVersion.Odf13, static _ => { }, scope));
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => OdfXmlPartWriter.Write(output, OdfRootKind.Content, (OdfVersion)9, static _ => { }, scope));
     }
+
+    /// <summary>A cancelled write leaves the entry of the package unusable; nothing may be written after it, because the failure of that would hide the cancellation.</summary>
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(2)]
+    public void ACancelledWriteIsTheFailureThatTheCallerGets(int completedWrites)
+    {
+        using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(new CollectingDiagnosticsSink()));
+        using var output = new CancelledStream(completedWrites);
+
+        _ = Assert.ThrowsExactly<OperationCanceledException>(
+            () => OdfXmlPartWriter.Write(output, OdfRootKind.Content, OdfVersion.Odf13, static xml => xml.WriteElementString("text", "p", "urn:oasis:names:tc:opendocument:xmlns:text:1.0", "a line"), scope));
+    }
+
+    // As an entry of the package does: a write is cancelled, and every later one fails.
+    private sealed class CancelledStream(int completedWrites) : MemoryStream
+    {
+        private int _writes;
+
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            Fail();
+        }
+
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            Fail();
+        }
+
+        private void Fail()
+        {
+            int write = _writes++;
+            if (write == completedWrites)
+            {
+                throw new OperationCanceledException();
+            }
+
+            if (write > completedWrites)
+            {
+                throw new InvalidOperationException("An earlier failure left the archive incomplete.");
+            }
+        }
+    }
 }

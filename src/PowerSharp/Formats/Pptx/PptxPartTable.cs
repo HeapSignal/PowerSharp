@@ -5,6 +5,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using PowerSharp.Collections;
 using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
 
@@ -374,6 +375,17 @@ internal static class PptxPartTable
             payload);
     }
 
+    private static KeyTable<PartKind, PptxPartRow> BuildByKind(PptxPartRow[] rows)
+    {
+        var map = new KeyTable<PartKind, PptxPartRow>(rows.Length);
+        foreach (PptxPartRow row in rows)
+        {
+            map.Add(row.Kind, row);
+        }
+
+        return map;
+    }
+
     private static FrozenDictionary<string, PptxPartRow> BuildByContentType(PptxPartRow[] rows)
     {
         var map = new Dictionary<string, PptxPartRow>(StringComparer.OrdinalIgnoreCase);
@@ -424,7 +436,7 @@ internal static class PptxPartTable
 
         public PptxPartRow[] PrefixRows { get; } = Array.FindAll(rows, static row => row.ContentTypePrefix is not null);
 
-        public FrozenDictionary<PartKind, PptxPartRow> ByKind { get; } = rows.ToFrozenDictionary(static row => row.Kind);
+        public KeyTable<PartKind, PptxPartRow> ByKind { get; } = BuildByKind(rows);
 
         public FrozenDictionary<string, PptxPartRow> ByContentType { get; } = BuildByContentType(rows);
 

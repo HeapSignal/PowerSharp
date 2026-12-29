@@ -59,7 +59,7 @@ internal static class SvgRequestValidator
         HashSet<Slide> slides = [.. positions.Select(position => presentation.Slides[position - 1])];
         for (int i = 0; i < (refs?.Count ?? 0); i++)
         {
-            if (Find(presentation, slides, refs![i]) is not { } shape)
+            if (FindShape(presentation, slides, refs![i]) is not { } shape)
             {
                 errors.Add(NoShape(presentation, positions, refs[i], ShapeCode, pointer + "/" + MessageText.Invariant(i)));
             }
@@ -87,7 +87,7 @@ internal static class SvgRequestValidator
         {
             SvgShapeAttributesRequest item = items![i];
             string pointer = "/svg/shapeAttributes/" + MessageText.Invariant(i);
-            if (Find(presentation, slides, item.Ref) is not { } shape)
+            if (FindShape(presentation, slides, item.Ref) is not { } shape)
             {
                 errors.Add(NoShape(presentation, positions, item.Ref, AttributesCode, pointer + "/ref"));
                 continue;
@@ -190,7 +190,8 @@ internal static class SvgRequestValidator
         }
     }
 
-    private static Shape? Find(Presentation presentation, HashSet<Slide> slides, string? text)
+    /// <summary>Finds the shape of a ref on one of the slides, or <see langword="null"/>.</summary>
+    internal static Shape? FindShape(Presentation presentation, HashSet<Slide> slides, string? text)
     {
         return RefAliases.TryNormalize(presentation, text, out ElementRef? reference) && RefResolver.Default.TryResolve(presentation, reference, out object? node, out _)
             && node is Shape shape && shape.FindAncestor<Slide>() is { } slide && slides.Contains(slide) && ElementRef.TryOf(shape, out _)
@@ -198,8 +199,8 @@ internal static class SvgRequestValidator
             : null;
     }
 
-    // The shapes with the nearest identifiers on the same slide, or on the first one that is exported.
-    private static OpError NoShape(Presentation presentation, IReadOnlyList<int> positions, string? text, string code, string pointer)
+    /// <summary>Makes the error of a ref that leads to no shape. It names the shapes with the nearest identifiers on the same slide, or on the first one that is exported.</summary>
+    internal static OpError NoShape(Presentation presentation, IReadOnlyList<int> positions, string? text, string code, string pointer)
     {
         Slide? slide = null;
         uint wanted = 0;

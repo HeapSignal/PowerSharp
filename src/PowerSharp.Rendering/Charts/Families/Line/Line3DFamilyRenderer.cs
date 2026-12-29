@@ -33,7 +33,7 @@ internal sealed class Line3DFamilyRenderer : SpaceFamilyRenderer
         {
             (double front, double back) = lines.Rows[series];
             (double x, double y) = (lines.Axes.CategoryAt(point), lines.Axes.ValueAt(lines.Ends[series][point].End));
-            return double.IsNaN(x) || double.IsNaN(y) ? null : new PointLabelAnchor(lines.Space.Projection.Project(lines.Space.Raise(x, y, (front + back) / 2)), 0, lines.Axes.IsBeyond(lines.Ends[series][point].End));
+            return double.IsNaN(x) || double.IsNaN(y) ? null : new PointLabelAnchor(lines.Space.Projection.Project(lines.Space.Raise(x, y, (front + back) / 2)), 0, lines.Axes.IsBeyond(lines.Ends[series][point].End)).ToAnchor();
         });
     }
 

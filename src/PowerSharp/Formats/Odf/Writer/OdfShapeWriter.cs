@@ -909,7 +909,7 @@ internal sealed class OdfShapeWriter
     private void WriteDiagram(XmlWriter xml, DiagramShape frame, OdfShapeTarget target)
     {
         SmartArtDrawing? drawing = frame.Diagram.Drawing;
-        bool isFresh = drawing is not null && frame.Diagram.DrawingState == SmartArtDrawingState.Fresh;
+        bool isFresh = drawing is { Shapes.Count: > 0 } && frame.Diagram.DrawingState == SmartArtDrawingState.Fresh;
         if (!isFresh && _services.SmartArt?.Layout(frame, new SmartArtLayoutRequest(ProduceDrawing: true, ReportFit: false), _services.Scope.Cancellation) is { } result && !SmartArtDiagram.IsFailure(result))
         {
             drawing = result.Drawing;
@@ -1085,7 +1085,9 @@ internal sealed class OdfShapeWriter
             }
         }
 
-        return shape is VectorShape { IsTextBox: false, Placeholder: null } ? GluePointMap.DefaultCount + site : 0;
+        // The writer leaves out the sites that are the edges, so the others keep their number.
+        int first = GluePointMap.HasDefaultSites(geometry) ? 0 : GluePointMap.DefaultCount;
+        return shape is VectorShape { IsTextBox: false, Placeholder: null } ? first + site : 0;
     }
 
     // ---- Pictures, media, objects and tables ----

@@ -242,7 +242,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.04.04 — PPT and ODP benchmarks
 
-- Status: todo
+- Status: done
 - Milestone: M5
 - Estimate: S
 - Depends on: T35.04.01, S22.05, S22.08, S22.19, S22.20, S23.05, S23.08, S23.16, S23.17, S32.02
@@ -296,7 +296,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.05.04 — Text and font benchmarks
 
-- Status: todo
+- Status: review (written; needs the numbers of a quiet run)
 - Estimate: M
 - Depends on: T35.02.06, S12.01, S12.04, S12.05, S12.06
 - Spec: NFR-NFR-050, NFR-NFR-051, NFR-NFR-052, NFR-NFR-053, NFR-NFR-054, NFR-NFR-055, NFR-NFR-056
@@ -306,7 +306,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.05.05 — Codec benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.02.06, S14.02, S14.03, S14.05, S14.06
 - Spec: NFR-NFR-060, NFR-NFR-061, NFR-NFR-062, NFR-NFR-063, NFR-NFR-064, NFR-NFR-065
@@ -316,7 +316,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.05.06 — HTML5 and Markdown export benchmarks
 
-- Status: todo
+- Status: in-progress (a single page is measured for S only; the page of the M deck is refused with PS3010)
 - Milestone: M6
 - Estimate: S
 - Depends on: T35.05.01, S30.13, S30.17, S30.18
@@ -369,7 +369,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.06.04 — MCP latency and session memory
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T35.06.01, S39.02
 - Spec: NFR-NFR-088, NFR-NFR-089
@@ -391,7 +391,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.07.01 — Load and model memory
 
-- Status: in-progress (the benchmark is written and was never run)
+- Status: done
 - Estimate: S
 - Depends on: T35.03.02
 - Spec: NFR-NFR-100, NFR-NFR-101
@@ -401,7 +401,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.07.02 — Streaming export and render memory
 
-- Status: todo
+- Status: review (written; needs the numbers of a quiet run)
 - Estimate: M
 - Depends on: T35.07.01, S27.01
 - Spec: NFR-NFR-102, NFR-NFR-103, NFR-NFR-104
@@ -411,7 +411,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.07.03 — Steady-state allocations and GC
 
-- Status: todo
+- Status: review (written; needs the numbers of a quiet run)
 - Estimate: S
 - Depends on: T35.07.01, S25.01
 - Spec: NFR-NFR-105, NFR-NFR-106
@@ -421,7 +421,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.07.04 — Blob spill and pixel pool checks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.07.01, S05.02
 - Spec: NFR-NFR-107, NFR-NFR-108
@@ -431,7 +431,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.07.05 — Leak tests
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T35.07.01
 - Spec: NFR-NFR-109, TR-NFR-012
@@ -453,7 +453,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.08.01 — Batch scaling and contention
 
-- Status: in-progress (the benchmark is written and was never run)
+- Status: done
 - Estimate: M
 - Depends on: T35.03.02, S27.01
 - Spec: NFR-NFR-120, NFR-NFR-121, NFR-NFR-122, NFR-NFR-123
@@ -493,7 +493,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.08.05 — Size budget checks
 
-- Status: in-progress (the check works; the core assembly is 21.7 MB, the budget is 12, see D-182)
+- Status: in-progress (render 33.4 MB and render with PDF 35.5 MB are within their limits on osx-arm64; load and save has 30.9 MB of 25 and the MCP binary 110 MB of 60, see D-194)
 - Estimate: S
 - Depends on: T02.06.06
 - Spec: NFR-NFR-140, NFR-NFR-141, NFR-NFR-142, NFR-NFR-143, NFR-NFR-144, NFR-NFR-145
@@ -535,7 +535,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.09.03 — Regression issue automation
 
-- Status: todo
+- Status: in-progress (the reporter and its tests exist; perf-nightly.yml does not call it yet)
 - Estimate: S
 - Depends on: T35.09.02
 - Spec: FR-NFR-071
@@ -545,7 +545,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.09.04 — Release budget gate
 
-- Status: todo
+- Status: review (needs a dry run on GitHub with a budget that fails)
 - Estimate: S
 - Depends on: T35.09.02
 - Spec: FR-NFR-072
@@ -555,7 +555,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.09.05 — Trend charts and published budgets
 
-- Status: todo
+- Status: in-progress (trend report and docs/perf/README.md exist; the build of the documentation site waits for D-020)
 - Estimate: S
 - Depends on: T35.09.06
 - Spec: FR-NFR-073, NFR-NFR-266
@@ -597,7 +597,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.10.02 — Cross-RID determinism job
 
-- Status: todo
+- Status: review (hashes of PPTX, PDF and PNG are compared on every push; osx-arm64 has not been seen on GitHub yet)
 - Estimate: M
 - Depends on: S36.03
 - Spec: NFR-NFR-151, TR-NFR-004
@@ -617,7 +617,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.10.04 — Corpus robustness and exception audit
 
-- Status: in-progress (the 11 faults are repaired; the long form was not run since)
+- Status: in-progress (the long form passes except part 16: the GIF export of 145 slides with transitions takes more than 4 minutes)
 - Estimate: S
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: NFR-NFR-153, NFR-NFR-157
@@ -647,7 +647,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.10.07 — Release reliability checklist
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T35.10.01
 - Spec: NFR-NFR-154, NFR-NFR-158
@@ -811,11 +811,11 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.12.06 — Release supply-chain validation
 
-- Status: todo
+- Status: review (needs a dry run on GitHub)
 - Estimate: S
 - Depends on: T02.06.04, T02.08.03, T02.08.05, T35.12.03
 - Spec: TR-NFR-007
-- Files: tools/SbomTools/ReleaseValidation.cs
+- Files: tools/PowerSharp.Eng/Commands/ReleaseValidateCommand.cs
 - Done when: The release gate validates SBOM schemas, provenance and signatures and records the Scorecard score.
 - Tests: The gate on a test tag.
 
@@ -833,7 +833,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.13.01 — PDF/UA validation job
 
-- Status: todo
+- Status: review (needs a green night of the job `verapdf`)
 - Estimate: S
 - Depends on: S27.01, S36.05
 - Spec: NFR-NFR-211
@@ -997,11 +997,11 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.15.03 — LibreOffice open checks
 
-- Status: todo
+- Status: review (72 files open in LibreOffice 26.8.4; the previous release needs a green night of the job `libreoffice`)
 - Estimate: S
 - Depends on: T35.15.01
 - Spec: NFR-NFR-241
-- Files: tools/CompatRunner/LibreOfficeOpenCheck.cs
+- Files: tools/CompatRunner/LibreOfficeOpenCheck.cs, tools/CompatRunner/packages.lock.json
 - Done when: LibreOffice headless converts each fixture to PDF without errors for the current and previous stable releases.
 - Tests: The check in the nightly job.
 
@@ -1131,7 +1131,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.17.01 — Gate evaluation job
 
-- Status: todo
+- Status: review (needs its first run on GitHub)
 - Estimate: M
 - Depends on: T35.05.01
 - Spec: NFR-NFR-280, TR-NFR-011
@@ -1141,7 +1141,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.17.02 — Evidence collection
 
-- Status: todo
+- Status: review (needs its first run on GitHub)
 - Estimate: S
 - Depends on: T35.17.01
 - Spec: NFR-NFR-280
@@ -1151,7 +1151,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.17.03 — Gate report and default switch
 
-- Status: todo
+- Status: review (needs its first run on GitHub)
 - Estimate: S
 - Depends on: T35.17.02
 - Spec: NFR-NFR-281, NFR-NFR-282

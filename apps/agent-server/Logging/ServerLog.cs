@@ -40,6 +40,12 @@ internal static partial class ServerLog
     [LoggerMessage(EventId = 10, Level = LogLevel.Error, Message = "A tool failed for an MCP client because of {Cause}. The client has the correlation ID {CorrelationId}.")]
     internal static partial void ToolFailed(ILogger logger, string correlationId, string cause, Exception? exception);
 
+    [LoggerMessage(EventId = 11, Level = LogLevel.Information, Message = "{Count} idle workspaces were unloaded. The process now has {Used} bytes of {Limit}.")]
+    internal static partial void WorkspacesUnloaded(ILogger logger, int count, long used, long limit);
+
+    [LoggerMessage(EventId = 12, Level = LogLevel.Warning, Message = "The memory is full although no idle workspace is left: {Used} bytes of {Limit}. No more runs and files are taken until there is room.")]
+    internal static partial void MemoryFull(ILogger logger, long used, long limit);
+
     [LoggerMessage(EventId = 8, Level = LogLevel.Warning, Message = "The stores are not ready because of {Cause}.")]
     internal static partial void StoresNotReady(ILogger logger, string cause);
 }

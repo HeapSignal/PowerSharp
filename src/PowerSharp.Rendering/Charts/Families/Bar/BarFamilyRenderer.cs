@@ -119,7 +119,7 @@ internal class BarFamilyRenderer : ChartFamilyRenderer
         {
             double start = ends[series][point].Start;
             bool isBelow = place.Value < start;
-            return new BarLabelAnchor(place.Across - (geometry.Width / 2), geometry.Width, axes.StartAt(start), axes.ValueAt(place.Value), isBelow ? -axes.Rise : axes.Rise, isBelow, axes.IsSwapped, !isStacked, axes.IsBeyond(place.Value));
+            return new BarLabelAnchor(place.Across - (geometry.Width / 2), geometry.Width, axes.StartAt(start), axes.ValueAt(place.Value), isBelow ? -axes.Rise : axes.Rise, isBelow, axes.IsSwapped, !isStacked, axes.IsBeyond(place.Value)).ToAnchor();
         });
     }
 

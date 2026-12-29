@@ -272,18 +272,25 @@ public sealed class PathEvaluatorTests
         Assert.AreEqual((5.0, 7.0), (endX, endY));
     }
 
+    // PowerPoint strokes an ellipse without width from its top to its bottom, and an upper half of one from its middle to its top
+    // (PowerPoint for macOS 16.118.1): the arc goes along the line that is left of the ellipse (section 6.7, step 5; RR-SHP-007).
     [TestMethod]
-    [DataRow(0.0, 1_000_000.0)]
-    [DataRow(1_000_000.0, 0.0)]
-    public void Arc_OneRadiusZero_IsALineToTheComputedEndPoint(double wR, double hR)
+    [DataRow(0.0, 100.0, 2_700_000.0, 5_400_000.0, "5,107 5,7")]
+    [DataRow(100.0, 0.0, 2_700_000.0, 5_400_000.0, "5,7")]
+    [DataRow(0.0, 100.0, 10_800_000.0, 5_400_000.0, "5,-93")]
+    [DataRow(0.0, 100.0, 16_200_000.0, 5_400_000.0, "5,107")]
+    [DataRow(0.0, 100.0, 10_800_000.0, 10_800_000.0, "5,-93 5,7")]
+    [DataRow(0.0, 100.0, 10_800_000.0, -10_800_000.0, "5,107 5,7")]
+    [DataRow(0.0, 100.0, 10_800_000.0, 21_600_000.0, "5,-93 5,107 5,7")]
+    [DataRow(100.0, 0.0, 0.0, 21_600_000.0, "-195,7 5,7")]
+    public void Arc_OneRadiusZero_GoesAlongTheLineThatIsLeft(double wR, double hR, double start, double swing, string expected)
     {
-        // On a degenerate ellipse every direction maps to the centre, which is the current point (section 6.7, step 5).
         var segments = new List<EvaluatedSegment>();
-        (double endX, double endY) = ArcConverter.Append(segments, 5, 7, wR, hR, 2_700_000, 5_400_000);
+        (double endX, double endY) = ArcConverter.Append(segments, 5, 7, wR, hR, start, swing);
 
-        Assert.HasCount(1, segments);
-        IsSegment(segments[0], SegmentKind.LineTo, 5, 7);
-        Assert.AreEqual((5.0, 7.0), (endX, endY));
+        Assert.IsTrue(segments.TrueForAll(static segment => segment.Kind == SegmentKind.LineTo));
+        Assert.AreEqual(expected, string.Join(' ', segments.Select(static segment => string.Create(CultureInfo.InvariantCulture, $"{segment.X1:0.###},{segment.Y1:0.###}"))));
+        Assert.AreEqual((segments[^1].X1, segments[^1].Y1), (endX, endY));
     }
 
     [TestMethod]

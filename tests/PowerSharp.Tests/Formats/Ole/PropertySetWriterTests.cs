@@ -26,6 +26,7 @@ public sealed class PropertySetWriterTests
     private const uint SystemIdentifier = 0x0002_0006;
 
     private static readonly Guid s_format = new("F29F85E0-4FF9-1068-AB91-08002B27B3D9");
+    private static readonly Guid s_documentSummary = new("D5CDD502-2E9C-101B-9397-08002B2CF9AE");
     private static readonly byte[] s_japanese = [0x93, 0xFA, 0x96, 0x7B, 0x8C, 0xEA];
 
     private static DiagnosticsReporter NewReporter()
@@ -68,6 +69,51 @@ public sealed class PropertySetWriterTests
         Assert.IsTrue(stream.Sections[section].TryGetProperty(id, out OleProperty property), "property " + id);
         Assert.IsNotNull(property.Value, "property " + id);
         return property.Value;
+    }
+
+    // ---- Heading pairs and titles of parts ----
+
+    // The form of [MS-OSHARED], which PowerPoint writes.
+    [TestMethod]
+    public void Write_PacksTheStringsOfHeadingPairsAndTitles()
+    {
+        byte[] data = Write(NewDocumentSummary());
+
+        byte[] titles = [0x1E, 0x10, 0, 0, 2, 0, 0, 0, 6, 0, 0, 0, .. "Arial\0"u8, 3, 0, 0, 0, .. "ab\0"u8, 0, 0, 0];
+        byte[] pairs = [0x0C, 0x10, 0, 0, 2, 0, 0, 0, 0x1E, 0, 0, 0, 6, 0, 0, 0, .. "Theme\0"u8, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0];
+        Assert.IsGreaterThanOrEqualTo(0, data.AsSpan().IndexOf(titles), "the titles");
+        Assert.IsGreaterThanOrEqualTo(0, data.AsSpan().IndexOf(pairs), "the heading pairs");
+        AssertDocumentSummary(ReadBack(data));
+    }
+
+    [TestMethod]
+    public void Read_TakesHeadingPairsAndTitlesWithPaddedStringsToo()
+    {
+        // Written under a format identifier for which the strings are padded; the right identifier is put in afterwards.
+        byte[] data = Write(NewDocumentSummary(s_format));
+        s_documentSummary.ToByteArray().CopyTo(data, 28);
+
+        AssertDocumentSummary(ReadBack(data));
+    }
+
+    private static OlePropertySection NewDocumentSummary(Guid? format = null)
+    {
+        var section = new OlePropertySection(format ?? s_documentSummary, 0, 1252, true, null);
+        section.Add(P(12, OleValue.ForVector(OleVarType.Vector | OleVarType.Variant, [OleValue.ForText(OleVarType.LpStr, "Theme"), OleValue.ForInteger(OleVarType.I4, 1)])));
+        section.Add(P(13, OleValue.ForVector(OleVarType.Vector | OleVarType.LpStr, [OleValue.ForText(OleVarType.LpStr, "Arial"), OleValue.ForText(OleVarType.LpStr, "ab")])));
+        return section;
+    }
+
+    private static void AssertDocumentSummary(OlePropertySetStream stream)
+    {
+        IReadOnlyList<OleValue>? pairs = Value(stream, 12).Items;
+        Assert.IsNotNull(pairs);
+        Assert.HasCount(2, pairs);
+        Assert.AreEqual("Theme", pairs[0].Text);
+        Assert.AreEqual(1, pairs[1].Integer);
+        IReadOnlyList<OleValue>? titles = Value(stream, 13).Items;
+        Assert.IsNotNull(titles);
+        Assert.AreEqual("Arial|ab", string.Join('|', titles.Select(static title => title.Text)));
     }
 
     // ---- The bytes ----

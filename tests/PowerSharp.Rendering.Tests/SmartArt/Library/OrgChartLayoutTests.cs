@@ -5,9 +5,10 @@ using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.SmartArt.Library;
 
-/// <summary>Organization Chart with its branch styles and assistants (T18.13.03).</summary>
+/// <summary>Organization Chart and Name and Title Organization Chart with their branch styles and assistants (T18.13.03, T18.13.04).</summary>
 [TestClass]
 [Requirement("FR-SMA-094")]
+[Requirement("FR-SMA-095")]
 public sealed class OrgChartLayoutTests
 {
     public static IEnumerable<object[]> OrganizationChartCases => LayoutOracle.Cases("orgchart", nameof(SmartArtLayout.OrganizationChart));
@@ -18,5 +19,22 @@ public sealed class OrgChartLayoutTests
     {
         LayoutOracle.Check("orgchart", SmartArtLayout.OrganizationChart, name);
         LayoutOracle.AssertPositions("orgchart", SmartArtLayout.OrganizationChart, name);
+    }
+
+    public static IEnumerable<object[]> NameAndTitleOrganizationChartCases => LayoutOracle.Cases("orgchart", nameof(SmartArtLayout.NameAndTitleOrganizationChart));
+
+    [TestMethod]
+    [DynamicData(nameof(NameAndTitleOrganizationChartCases))]
+    public void NameAndTitleOrganizationChart_HasTheShapesOfPowerPoint(string name)
+    {
+        LayoutOracle.Check("orgchart", SmartArtLayout.NameAndTitleOrganizationChart, name);
+    }
+
+    [TestMethod]
+    [Requirement("TR-SMA-005")]
+    [DynamicData(nameof(NameAndTitleOrganizationChartCases))]
+    public void NameAndTitleOrganizationChart_HasThePlacesOfPowerPoint(string name)
+    {
+        LayoutOracle.AssertPositions("orgchart", SmartArtLayout.NameAndTitleOrganizationChart, name);
     }
 }

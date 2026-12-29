@@ -241,6 +241,35 @@ public sealed class ReporterPipelineTests
         Assert.HasCount(2, summary.Entries);
     }
 
+    [TestMethod]
+    [Requirement("FR-DIA-041")]
+    [Requirement("NFR-DIA-001")]
+    public void MinimumSeverity_CountsEveryOccurrence_FromManyThreads()
+    {
+        const int Raised = 1000;
+        var sink = new CollectingDiagnosticsSink();
+        var reporter = new DiagnosticsReporter(sink, DiagnosticSeverity.Error);
+        DiagnosticDescriptor[] descriptors =
+        [
+            s_clamped,
+            .. Enumerable.Range(20, 6).Select(static number => s_other with { Code = DiagnosticCode.Parse("PS04" + number.ToString(CultureInfo.InvariantCulture)) }),
+        ];
+
+        _ = Parallel.For(0, Raised, _ =>
+        {
+            foreach (DiagnosticDescriptor descriptor in descriptors)
+            {
+                reporter.Report(descriptor);
+            }
+        });
+
+        Assert.IsEmpty(sink.Diagnostics);
+        DiagnosticSummary summary = reporter.Complete();
+        Assert.HasCount(descriptors.Length, summary.Entries);
+        Assert.IsTrue(summary.Entries.All(static entry => entry.Count == Raised));
+        Assert.AreEqual(descriptors.Length * Raised, summary.Dropped);
+    }
+
     // ---------------------------------------------------------------- Step 4: de-duplication
 
     [TestMethod]

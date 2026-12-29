@@ -29,28 +29,42 @@ internal static class ExtrusionApproximator
     // How far a side of a curve goes on along the next ones: more than a pixel at 72 dpi, so that the smooth edge between two of them lies on one of them and not on the mean color below.
     private const float Overlap = 1;
 
-    /// <summary>Draws the sides.</summary>
+    /// <summary>Draws the sides, and the bevel behind them.</summary>
     /// <param name="element">The element.</param>
     /// <param name="silhouette">Its outer and inner edges.</param>
     /// <param name="shading">The light and the material.</param>
     /// <param name="plain">The one color of the fill, or <see langword="null"/>.</param>
-    /// <returns>Whether sides were drawn.</returns>
-    internal static bool Draw(ElementContext element, Silhouette silhouette, MaterialShading shading, ColorF? plain)
+    /// <param name="bevel">The bevel of the end that is away from the viewer, or <see langword="null"/>.</param>
+    /// <returns>Whether something was drawn.</returns>
+    internal static bool Draw(ElementContext element, Silhouette silhouette, MaterialShading shading, ColorF? plain, Bevel3D? bevel)
     {
-        if (GetDepth(element) is not { } depth || silhouette.SideCount > Silhouette.MaxSides || !(shading.Facing.Opacity > 0))
+        if (GetViewpoint(element) is not { } view || silhouette.SideCount > Silhouette.MaxSides || !(shading.Facing.Opacity > 0))
         {
             return false;
         }
 
-        List<Side> sides = GetSides(silhouette, depth);
-        if (sides.Count == 0)
+        Shape3D body = GetBody(element)!;
+        float depth = body.ExtrusionHeight is { Emu: > 0 } extrusion ? (float)extrusion.ToPoints() : 0;
+        Vector2 flip = ThreeDEmitter.GetFlip(element);
+        List<Side> sides = depth > 0 ? GetSides(silhouette, view) : [];
+        var back = BackBevel.Create(silhouette, view, depth, bevel, shading, flip, element.Page.CancellationToken);
+        if (sides.Count == 0 && back is null)
         {
             return false;
         }
 
-        ColorF color = element.Format.Shape3D.Value!.ExtrusionColor is { } declared ? element.Page.Colors.Resolve(declared) : plain ?? GetColor(element);
+        // A bevel has the color of the fill, as that of the front.
+        ColorF fill = plain ?? GetColor(element);
+        ColorF color = body.ExtrusionColor is { } declared ? element.Page.Colors.Resolve(declared) : fill;
         using BuilderScope transform = element.Builder.Transform(element.Transform);
-        Draw(element.Builder, sides, depth, shading, _ => color, ThreeDEmitter.GetFlip(element));
+        using var layer = EmissionScope.Open(element.Builder);
+        if (shading.Facing.Opacity < 1)
+        {
+            element.Builder.PushLayer(new LayerParams(shading.Facing.Opacity, isolated: true));
+        }
+
+        back?.Draw(element.Builder, fill);
+        DrawSides(element.Builder, sides, view, depth, shading, _ => color, flip);
         return true;
     }
 
@@ -62,6 +76,17 @@ internal static class ExtrusionApproximator
     /// <param name="colorOf">Gets the color of a side without light.</param>
     /// <param name="flip">Minus 1 for each axis on which the space is flipped, else 1.</param>
     internal static void Draw(DisplayListBuilder builder, List<Side> sides, Vector2 depth, MaterialShading shading, Func<Side, ColorF> colorOf, Vector2 flip)
+    {
+        using var layer = EmissionScope.Open(builder);
+        if (shading.Facing.Opacity < 1)
+        {
+            builder.PushLayer(new LayerParams(shading.Facing.Opacity, isolated: true));
+        }
+
+        DrawSides(builder, sides, Viewpoint.Parallel(depth, 1), 1, shading, colorOf, flip);
+    }
+
+    private static void DrawSides(DisplayListBuilder builder, List<Side> sides, Viewpoint view, float depth, MaterialShading shading, Func<Side, ColorF> colorOf, Vector2 flip)
     {
         var colors = new ColorF[sides.Count];
         Vector3 sum = default;
@@ -75,17 +100,11 @@ internal static class ExtrusionApproximator
             total += length;
         }
 
-        using var layer = EmissionScope.Open(builder);
-        if (shading.Facing.Opacity < 1)
-        {
-            builder.PushLayer(new LayerParams(shading.Facing.Opacity, isolated: true));
-        }
-
         if (sides.Count > 1)
         {
             // All of them in their mean color first, so that nothing shines through where two of them meet.
             var all = new PathBuilder();
-            sides.ForEach(side => Append(all, side, depth));
+            sides.ForEach(side => Append(all, side, view, depth));
             sum /= total;
             builder.FillPath(builder.AddPath(all.ToPath()), builder.AddPaint(new SolidPaint(new ColorF(sum.X, sum.Y, sum.Z, 1))));
         }
@@ -97,11 +116,11 @@ internal static class ExtrusionApproximator
             int next = first;
             for (; next < colors.Length && colors[next] == colors[first]; next++)
             {
-                Append(run, sides[next], depth);
+                Append(run, sides[next], view, depth);
                 Vector2 joint = sides[next].End;
                 foreach (Vector2 point in sides[next].Overlap)
                 {
-                    Append(run, sides[next] with { Start = joint, End = point }, depth);
+                    Append(run, sides[next] with { Start = joint, End = point }, view, depth);
                     joint = point;
                 }
             }
@@ -111,19 +130,47 @@ internal static class ExtrusionApproximator
         }
     }
 
-    /// <summary>Gets where the back of an element is seen, as the way there from its front in the space of the shape; <see langword="null"/> when the front hides it.</summary>
-    internal static Vector2? GetDepth(ElementContext element)
+    /// <summary>Gets the way from the front of an element to the farthest point behind it in the space of the shape; <see langword="null"/> when the front hides it.</summary>
+    internal static Vector2? GetExtent(ElementContext element)
     {
-        if (element.Diagram is { } diagram)
+        if (element.Diagram is not null)
         {
-            return diagram.GetDepth(element.Format.Shape3D.Value, element.Transform, element.Size) is { } depth && Matrix3x2.Invert(element.Transform, out Matrix3x2 toBox) ? Vector2.TransformNormal(depth, toBox) : null;
+            return GetDepth(element) is { } depth && GetBody(element)!.ExtrusionHeight is { } extrusion ? depth * (1 + (BackBevel.GetHeight(GetBody(element)!.Bottom) / (float)extrusion.ToPoints())) : null;
         }
 
-        return element.Shape is VectorShape or Connector or PictureShape ? AffineCameraProjector.GetDepth(element.Shape, element.Format, element.Size) : null;
+        return element.Shape is VectorShape or Connector or PictureShape ? AffineCameraProjector.GetExtent(element.Shape, element.Format, element.Size) : null;
+    }
+
+    /// <summary>Gets the 3D format of an element as its camera sees it, see <see cref="AffineCameraProjector.GetSeen"/>.</summary>
+    internal static Shape3D? GetBody(ElementContext element)
+    {
+        return element.Diagram is null ? AffineCameraProjector.GetSeen(element.Format, element.Size) : element.Format.Shape3D.Value;
+    }
+
+    private static Viewpoint? GetViewpoint(ElementContext element)
+    {
+        if (element.Diagram is not null)
+        {
+            return GetDepth(element) is { } depth ? Viewpoint.Parallel(depth, (float)GetBody(element)!.ExtrusionHeight!.Value.ToPoints()) : null;
+        }
+
+        return element.Shape is VectorShape or Connector or PictureShape ? AffineCameraProjector.GetViewpoint(element.Shape, element.Format, element.Size, element.IsSeenExactly) : null;
+    }
+
+    // Where the back of a shape of a diagram is seen.
+    private static Vector2? GetDepth(ElementContext element)
+    {
+        return element.Diagram!.GetDepth(element.Format.Shape3D.Value, element.Transform, element.Size) is { } depth && Matrix3x2.Invert(element.Transform, out Matrix3x2 toBox) ? Vector2.TransformNormal(depth, toBox) : null;
     }
 
     /// <summary>Gets the sides that face the camera, from the farthest to the nearest.</summary>
     internal static List<Side> GetSides(Silhouette silhouette, Vector2 depth)
+    {
+        return GetSides(silhouette, Viewpoint.Parallel(depth, 1));
+    }
+
+    /// <summary>Gets the sides that a viewer sees, from the farthest to the nearest.</summary>
+    internal static List<Side> GetSides(Silhouette silhouette, Viewpoint view)
     {
         var sides = new List<Side>();
         foreach (Vector2[] loop in silhouette.Loops)
@@ -136,9 +183,9 @@ internal static class ExtrusionApproximator
 
                 // The shape is on the right of its sides, and the front covers the sides that look away from the back.
                 var normal = new Vector2(along.Y, -along.X);
-                if (Vector2.Dot(normal, depth) > 1e-4f * depth.Length())
+                if (view.Sees(start, normal))
                 {
-                    sides.Add(new Side(start, end, normal, Vector2.Dot((start + end) / 2, depth)) { Overlap = GetOverlap(loop, i, depth) });
+                    sides.Add(new Side(start, end, normal, view.GetNearness((start + end) / 2)) { Overlap = GetOverlap(loop, i, view) });
                 }
             }
         }
@@ -147,7 +194,7 @@ internal static class ExtrusionApproximator
     }
 
     /// <summary>Gets the points after the end of a side that its overlap goes through, as far as the outline is a curve and faces the camera.</summary>
-    private static Vector2[] GetOverlap(Vector2[] loop, int side, Vector2 depth)
+    private static Vector2[] GetOverlap(Vector2[] loop, int side, Viewpoint view)
     {
         var points = new List<Vector2>();
         float left = Overlap;
@@ -157,7 +204,7 @@ internal static class ExtrusionApproximator
         {
             Vector2 to = loop[(side + i) % loop.Length];
             var along = Vector2.Normalize(to - joint);
-            if (!Silhouette.IsSmooth(Silhouette.GetMiter(Vector2.Normalize(joint - from), along)) || Vector2.Dot(new Vector2(along.Y, -along.X), depth) <= 1e-4f * depth.Length())
+            if (!Silhouette.IsSmooth(Silhouette.GetMiter(Vector2.Normalize(joint - from), along)) || !view.Sees(joint, new Vector2(along.Y, -along.X)))
             {
                 break;
             }
@@ -185,9 +232,9 @@ internal static class ExtrusionApproximator
         return [.. Array.ConvertAll(order, index => sides[index])];
     }
 
-    private static void Append(PathBuilder path, Side side, Vector2 depth)
+    private static void Append(PathBuilder path, Side side, Viewpoint view, float depth)
     {
-        _ = path.MoveTo(side.Start).LineTo(side.End).LineTo(side.End + depth).LineTo(side.Start + depth).Close();
+        _ = path.MoveTo(side.Start).LineTo(side.End).LineTo(view.See(side.End, depth)).LineTo(view.See(side.Start, depth)).Close();
     }
 
     /// <summary>Gets one color for a fill: the mean of the stops of a gradient, and the foreground of a pattern.</summary>

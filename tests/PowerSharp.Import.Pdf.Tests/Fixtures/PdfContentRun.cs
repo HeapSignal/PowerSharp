@@ -6,6 +6,8 @@ using System.Globalization;
 using System.Linq;
 using PowerSharp.Import.Pdf.Content;
 using PowerSharp.Import.Pdf.Document;
+using PowerSharp.Import.Pdf.Fonts;
+using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Import.Pdf.Tests.Fixtures;
 
@@ -19,6 +21,14 @@ internal sealed class PdfContentRun : IDisposable
     {
         _document = PdfTestDocument.Page(content, resources, limits, objects);
         Interpreter = new ContentInterpreter(_document.Document);
+        Page = Interpreter.Interpret(_document.Document.Pages.Pages.Single());
+    }
+
+    /// <summary>Interprets content whose font <c>/T</c>, the first further object, is not embedded and stands in the provider.</summary>
+    public PdfContentRun(IFontProvider provider, string content, string font)
+    {
+        _document = PdfTestDocument.Page(content, "/Font << /T 5 0 R >>", null, (font, null));
+        Interpreter = new ContentInterpreter(_document.Document, fonts: new PdfFontFactory(_document.Store, _document.Document.Streams, provider));
         Page = Interpreter.Interpret(_document.Document.Pages.Pages.Single());
     }
 

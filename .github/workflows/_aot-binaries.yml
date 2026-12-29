@@ -1,0 +1,133 @@
+# The NativeAOT programs of a release (T02.08.04, T34.14.01, FR-PLT-071, FR-AIS-093, FR-LOW-159): powersharp-mcp and powersharp as one file for each runtime
+# identifier, called by the release workflow. eng/release/binaries.sh does the work: publish with eng/McpBinaries.targets, run the program, archive it with its SBOMs.
+#
+# The runner of each leg can execute what it builds: win-x86 and osx-x64 run on the systems of the other processor, and the musl legs work in the Alpine
+# image of nightly.yml. linux-arm (Tier 2) is not built: its lock file and a cross linker are missing (eng/McpBinaries.targets).
+name: aot-binaries
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The version in the names of the archives
+        type: string
+        required: true
+      tag:
+        description: The release tag, from which MSBuild takes the version of the programs
+        type: string
+        required: true
+      sign:
+        description: Use the certificates of the environment `release`; false in a dry run
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+  VERSION: ${{ inputs.version }}
+  PowerSharpReleaseTag: ${{ inputs.tag }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  binaries:
+    name: binaries (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    # Linux has no signatures. An empty name is no environment.
+    environment: ${{ inputs.sign && matrix.sign && 'release' || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+            sign: windows
+          - rid: win-x86
+            os: windows-latest
+            sign: windows
+          - rid: win-arm64
+            os: windows-11-arm
+            sign: windows
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+          - rid: linux-musl-x64
+            os: ubuntu-latest
+            musl: true
+          - rid: linux-musl-arm64
+            os: ubuntu-24.04-arm
+            musl: true
+          - rid: osx-x64
+            os: macos-latest
+            sign: macos
+          - rid: osx-arm64
+            os: macos-latest
+            sign: macos
+    env:
+      RID: ${{ matrix.rid }}
+      # The image of the musl legs of nightly.yml.
+      ALPINE_SDK_IMAGE: mcr.microsoft.com/dotnet/sdk:11.0.101-alpine3.24-aot
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-release-${{ matrix.rid }}-${{ hashFiles('**/packages.lock.json', 'eng/*-binaries/*.lock.json') }}
+      # Without a certificate the script says so and does nothing.
+      - name: Import the Apple certificate
+        if: runner.os == 'macOS'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_NOTARY_KEY: ${{ secrets.APPLE_NOTARY_KEY }}
+          APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          APPLE_NOTARY_ISSUER: ${{ secrets.APPLE_NOTARY_ISSUER }}
+        run: bash eng/release/import-apple-certificate.sh
+      - name: Publish, run and archive the programs
+        if: ${{ !matrix.musl }}
+        env:
+          SIGN: ${{ matrix.sign }}
+          SIGNING_CERTIFICATE: ${{ secrets.SIGNING_CERTIFICATE }}
+          SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.SIGNING_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: bash eng/release/binaries.sh "$RID" "$VERSION" artifacts/release "$SIGN"
+      - name: Publish, run and archive the programs in Alpine
+        if: matrix.musl
+        run: |
+          mkdir -p "$HOME/.nuget/packages"
+          docker run --rm -v "$GITHUB_WORKSPACE:/work" -v "$HOME/.nuget:/root/.nuget" -w /work \
+            -e CI -e DOTNET_NOLOGO -e DOTNET_CLI_TELEMETRY_OPTOUT -e DOTNET_SKIP_FIRST_TIME_EXPERIENCE -e PowerSharpReleaseTag -e RID -e VERSION \
+            "$ALPINE_SDK_IMAGE" sh -eu -c '
+              apk add --no-cache bash curl git font-liberation
+              git config --global --add safe.directory /work
+              curl -fsSL --retry 5 https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+              bash /tmp/dotnet-install.sh --channel 10.0 --install-dir "$(dirname "$(readlink -f "$(command -v dotnet)")")" --skip-non-versioned-files
+              bash eng/release/binaries.sh "$RID" "$VERSION" artifacts/release
+            '
+          sudo chown -R "$(id -u):$(id -g)" artifacts "$HOME/.nuget"
+      - name: Upload the archives and SBOMs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-binaries-${{ matrix.rid }}
+          path: artifacts/release
+          if-no-files-found: error
+          retention-days: 14

@@ -2838,13 +2838,18 @@ PowerSharp.Rendering.Export.Requests.ExportNotesRequest.Equals(PowerSharp.Render
 PowerSharp.Rendering.Export.Requests.ExportNotesRequest.ExportNotesRequest() -> void
 PowerSharp.Rendering.Export.Requests.ExportNotesRequest.Position.get -> PowerSharp.Rendering.Export.Requests.ExportNotesPosition?
 PowerSharp.Rendering.Export.Requests.ExportNotesRequest.Position.init -> void
+PowerSharp.Rendering.Export.Requests.ExportOutputKind
+PowerSharp.Rendering.Export.Requests.ExportOutputKind.File = 0 -> PowerSharp.Rendering.Export.Requests.ExportOutputKind
+PowerSharp.Rendering.Export.Requests.ExportOutputKind.Inline = 1 -> PowerSharp.Rendering.Export.Requests.ExportOutputKind
 PowerSharp.Rendering.Export.Requests.ExportOutputRequest
 PowerSharp.Rendering.Export.Requests.ExportOutputRequest.<Clone>$() -> PowerSharp.Rendering.Export.Requests.ExportOutputRequest!
 PowerSharp.Rendering.Export.Requests.ExportOutputRequest.Equals(PowerSharp.Rendering.Export.Requests.ExportOutputRequest? other) -> bool
 PowerSharp.Rendering.Export.Requests.ExportOutputRequest.ExportOutputRequest() -> void
+PowerSharp.Rendering.Export.Requests.ExportOutputRequest.Kind.get -> PowerSharp.Rendering.Export.Requests.ExportOutputKind?
+PowerSharp.Rendering.Export.Requests.ExportOutputRequest.Kind.init -> void
 PowerSharp.Rendering.Export.Requests.ExportOutputRequest.Overwrite.get -> bool?
 PowerSharp.Rendering.Export.Requests.ExportOutputRequest.Overwrite.init -> void
-PowerSharp.Rendering.Export.Requests.ExportOutputRequest.Target.get -> string!
+PowerSharp.Rendering.Export.Requests.ExportOutputRequest.Target.get -> string?
 PowerSharp.Rendering.Export.Requests.ExportOutputRequest.Target.init -> void
 PowerSharp.Rendering.Export.Requests.ExportRequest
 PowerSharp.Rendering.Export.Requests.ExportRequest.<Clone>$() -> PowerSharp.Rendering.Export.Requests.ExportRequest!
@@ -3073,3 +3078,15 @@ override PowerSharp.Rendering.Vision.VisionChartOptions.GetHashCode() -> int
 override PowerSharp.Rendering.Vision.VisionChartOptions.ToString() -> string!
 static PowerSharp.Rendering.Vision.VisionChartOptions.operator !=(PowerSharp.Rendering.Vision.VisionChartOptions? left, PowerSharp.Rendering.Vision.VisionChartOptions? right) -> bool
 static PowerSharp.Rendering.Vision.VisionChartOptions.operator ==(PowerSharp.Rendering.Vision.VisionChartOptions? left, PowerSharp.Rendering.Vision.VisionChartOptions? right) -> bool
+PowerSharp.Rendering.Raster.RasterImageInfo.BackendFallback.get -> string?
+PowerSharp.Rendering.Raster.RasterImageInfo.BackendFallback.init -> void
+PowerSharp.Rendering.Raster.RenderedImage.BackendFallback.get -> PowerSharp.Primitives.Diagnostics.DiagnosticCode?
+PowerSharp.Rendering.Vision.ContactSheetOptions.RasterBackend.get -> PowerSharp.Rendering.Raster.RasterBackendOptions?
+PowerSharp.Rendering.Vision.ContactSheetOptions.RasterBackend.init -> void
+PowerSharp.Rendering.Vision.VisionImage.Backend.get -> PowerSharp.Rendering.Raster.RasterBackendKind
+PowerSharp.Rendering.Vision.VisionImage.BackendDiagnostics.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.Diagnostic!>!
+PowerSharp.Rendering.Vision.VisionImage.BackendFallback.get -> PowerSharp.Primitives.Diagnostics.DiagnosticCode?
+PowerSharp.Rendering.Vision.VisionRenderOptions.RasterBackend.get -> PowerSharp.Rendering.Raster.RasterBackendOptions?
+PowerSharp.Rendering.Vision.VisionRenderOptions.RasterBackend.init -> void
+PowerSharp.Rendering.Images.PictureCorrectionExtensions
+static PowerSharp.Rendering.Images.PictureCorrectionExtensions.SetPictureCorrections(this PowerSharp.Pictures.PictureShape! frame, PowerSharp.Formatting.PictureCorrectionValues! corrections, PowerSharp.Formats.LayoutServices? services = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void

@@ -52,7 +52,15 @@ public sealed class TargetRegistry
 
     private static TargetRegistry CreateTargets()
     {
-        return new TargetRegistry()
+        var registry = new TargetRegistry();
+
+        // PowerSharp.Primitives, one for each codec of attribute values.
+        foreach (ValueCodecTarget codec in ValueCodecTarget.CreateAll())
+        {
+            _ = registry.Register(codec);
+        }
+
+        return registry
 
             // PowerSharp.Import.Markdown
             .Register(new MarkdownDocumentTarget())

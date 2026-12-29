@@ -32,7 +32,7 @@ internal static class DetectionBenchmarks
         {
             for (int i = 0; i < Micro.Batch; i++)
             {
-                if (!PartName.TryParse(Text.AsSpan(), out PartName name, out _) || name.Equals(other) || name.CompareTo(other) >= 0)
+                if (!PartName.TryParse(Text, out PartName name, out _) || name.Equals(other) || name.CompareTo(other) >= 0)
                 {
                     throw new InvalidOperationException("The names compare wrongly.");
                 }

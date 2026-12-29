@@ -62,7 +62,7 @@ public sealed partial class SmartArtLibraryThumbnailTests
         CollectionAssert.AreEqual(names, Directory.GetFiles(RepositoryFiles.Path("docs/smartart") + "/thumbnails").Select(Path.GetFileNameWithoutExtension).Order(StringComparer.Ordinal).ToArray());
     }
 
-    // An organization chart has a tree; the others have three nodes, the first of which has a child where the layout is one with details.
+    // Charts and the radial layout have a tree; the others have three nodes, the first of which has a child where the layout is one with details.
     private static SmartArtTestDeck Create(string name)
     {
         string entry = name[(name.IndexOf('-', StringComparison.Ordinal) + 1)..];
@@ -71,7 +71,7 @@ public sealed partial class SmartArtLibraryThumbnailTests
         if (name.StartsWith("layout-", StringComparison.Ordinal))
         {
             layout = Enum.Parse<SmartArtLayout>(entry);
-            if (layout == SmartArtLayout.OrganizationChart)
+            if (layout is SmartArtLayout.OrganizationChart or SmartArtLayout.NameAndTitleOrganizationChart or SmartArtLayout.Hierarchy or SmartArtLayout.HorizontalHierarchy or SmartArtLayout.BasicRadial)
             {
                 options = new SmartArtCreateOptions { Nodes = [new(string.Empty) { Children = [new(string.Empty), new(string.Empty), new(string.Empty)] }] };
             }

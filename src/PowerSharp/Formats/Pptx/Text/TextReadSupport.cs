@@ -287,6 +287,21 @@ internal static class TextReadSupport
         private ulong _bits;
         private List<int>? _further;
 
+        public ChildTracker()
+        {
+            Mapping = Map;
+        }
+
+        /// <summary>Gets <see cref="Map"/> as the function that a preservation frame takes.</summary>
+        public Func<int, int> Mapping { get; }
+
+        /// <summary>Forgets the children, so that the next element can use the tracker.</summary>
+        public void Clear()
+        {
+            _bits = 0;
+            _further = null;
+        }
+
         /// <summary>Gets the map of an element without children, in front of which nothing was mapped.</summary>
         public static Func<int, int> Empty { get; } = static _ => 0;
 

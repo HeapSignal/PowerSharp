@@ -4,13 +4,14 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Globalization;
+using PowerSharp.Collections;
 
 namespace PowerSharp.Security.Risk;
 
 /// <summary>What the extension of a file name says about the file (FR-SEC-210). The names are untrusted data of the document (FR-SEC-211).</summary>
 internal static class RiskFileNames
 {
-    private static readonly FrozenDictionary<string, OleRiskFlags> s_extensions = new Dictionary<string, OleRiskFlags>(StringComparer.OrdinalIgnoreCase)
+    private static readonly NameTable<OleRiskFlags> s_extensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ["exe"] = OleRiskFlags.Executable,
         ["js"] = OleRiskFlags.Script,
@@ -34,7 +35,7 @@ internal static class RiskFileNames
         ["lnk"] = OleRiskFlags.Shortcut,
         ["url"] = OleRiskFlags.Shortcut,
         ["scf"] = OleRiskFlags.Shortcut,
-    }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+    };
 
     /// <summary>Classifies a file name or path.</summary>
     /// <param name="path">The name, with or without folders of either separator, or <see langword="null"/>.</param>
@@ -84,7 +85,7 @@ internal static class RiskFileNames
             {
                 Span<char> extension = reversed[..length];
                 extension.Reverse();
-                return s_extensions.GetValueOrDefault(extension.ToString());
+                return s_extensions.TryGetValue(extension, out OleRiskFlags known) ? known : default;
             }
 
             if (length == reversed.Length)

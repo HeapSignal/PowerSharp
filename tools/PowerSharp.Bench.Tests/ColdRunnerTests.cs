@@ -70,6 +70,16 @@ public sealed class ColdRunnerTests
     }
 
     [TestMethod]
+    [OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+    public void AStopAtTheFirstLine_DoesNotWaitForTheRest()
+    {
+        IReadOnlyList<ColdSample> samples = ColdRunner.Run(() => new ProcessStartInfo("sh", ["-c", "echo first; sleep 0.2; echo second"]), stop: ColdStop.AtFirstLine);
+
+        Assert.IsTrue(samples.All(static sample => sample.MarkerText == "first"));
+        Assert.IsLessThan(200, samples.Min(static sample => sample.StartToMarkerMs));
+    }
+
+    [TestMethod]
     public void Publish_BuildsTheExternalCommand()
     {
         IReadOnlyList<string> arguments = StartupPublisher.PublishArguments(StartupPublisher.Project, "linux-x64", nativeAot: true, "out");
@@ -83,7 +93,7 @@ public sealed class ColdRunnerTests
     {
         string[] budgets = [.. StartupPublisher.Scenarios.SelectMany(static scenario => scenario.Budgets).Distinct()];
 
-        CollectionAssert.AreEqual(new[] { "NFR-NFR-130", "NFR-NFR-131", "NFR-NFR-132", "NFR-NFR-133" }, budgets);
+        CollectionAssert.AreEqual(new[] { "NFR-NFR-130", "NFR-NFR-131", "NFR-NFR-132", "NFR-NFR-133", "NFR-LOW-005" }, budgets);
         Assert.HasCount(StartupPublisher.Scenarios.Count, StartupPublisher.Scenarios.Select(static scenario => scenario.Id).Distinct());
     }
 

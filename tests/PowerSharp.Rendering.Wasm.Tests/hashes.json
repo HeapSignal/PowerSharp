@@ -1,0 +1,7 @@
+{
+  "format": "powersharp-raster-hashes",
+  "version": 1,
+  "surfaces": {
+    "96/typical-slide": "dff11eab71bdd5f59adf9fd18468acffeb68bf0420e01c1ecf606dd3c06c7325"
+  }
+}

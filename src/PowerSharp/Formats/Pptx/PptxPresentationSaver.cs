@@ -321,6 +321,7 @@ internal sealed class PptxPresentationSaver
             new Lazy<Charts.ChartPartSharing>(() => new Charts.ChartPartSharing(_presentation, EnumeratePages())))
         {
             WriteStyleParts = _options.Charts.WriteStyleParts,
+            IsForced = Force,
         };
         PlanThemes();
         _customXml = CustomXmlMapper.Plan(_presentation, _names, _loaded.Content?.CustomXml);
@@ -1497,7 +1498,7 @@ internal sealed class PptxPresentationSaver
         ImmutableArray<Relationship> package = [.. relationships];
         if (_presentation.ExistingSecurity is not null || _loaded.Content?.Labels is not null)
         {
-            LabelInfoPlan labels = LabelInfoWiring.Plan(_presentation.Security, _names, _loaded.Content?.Labels);
+            LabelInfoPlan labels = LabelInfoWiring.Plan(_presentation.RecordedSecurity, _names, _loaded.Content?.Labels);
             if (labels.Part is { } part)
             {
                 Overlay(part);

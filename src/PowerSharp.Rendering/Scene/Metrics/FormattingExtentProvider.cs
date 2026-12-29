@@ -72,7 +72,7 @@ internal sealed class FormattingExtentProvider : IVisualExtentProvider
             extents.IncludeLocal(ToEmu(outline.Whole.Bounds.Inflate(outset + contour, outset + contour)));
         }
 
-        if (AffineCameraProjector.GetDepth(shape, format, size) is { } depth)
+        if (AffineCameraProjector.GetExtent(shape, format, size) is { } depth)
         {
             extents.IncludeLocal(ToEmu(outline.Whole.Bounds.Inflate(outset, outset).Offset(depth.X, depth.Y)));
         }

@@ -6,8 +6,11 @@
   "decks": [
     { "name": "arrowheads", "task": "T10.09.05", "test": "Formatting/ArrowheadVisualTests", "pages": 3, "minimumSsim": 0.98, "reference": null },
     { "name": "bevels", "task": "T10.14.04", "test": "Formatting/ThreeDLevelATests", "pages": 2, "minimumSsim": 0.90, "reference": null },
-    { "name": "connectors", "task": "T09.23.04", "test": "Shapes/ConnectorArrangementTests", "pages": 2, "minimumSsim": 0.98, "reference": null },
+    { "name": "extrusion", "task": "T10.15.04", "test": "Formatting/ThreeDLevelBTests", "pages": 4, "minimumSsim": 0.85, "reference": null },
+    { "name": "connectors", "task": "T09.23.04", "test": "Shapes/ConnectorArrangementTests", "pages": 2, "minimumSsim": 0.98, "reference": "connectors-macos" },
     { "name": "layout-features", "task": "T12.23.03", "test": "Text/LayoutVisualTests", "pages": 5, "minimumSsim": 0.95, "reference": null },
+    { "name": "fonts-and-scripts", "task": "T12.23.04", "test": "Text/FontVisualTests", "pages": 2, "minimumSsim": 0.95, "reference": "fonts-and-scripts" },
+    { "name": "color-fonts", "task": "T12.23.04", "test": "Text/FontVisualTests", "pages": 1, "minimumSsim": 0.95, "reference": null },
     { "name": "3d-shapes", "task": "T24.06.08", "test": "Scene/ThreeDVisualTests", "pages": 4, "minimumSsim": 0.85, "reference": null },
     { "name": "effect-dag", "task": "T24.24.03", "test": "Scene/EffectDagVisualTests", "pages": 2, "minimumSsim": 0.95, "reference": null },
     { "name": "sketch-lines", "task": "T24.23.03", "test": "Scene/SketchLineVisualTests", "pages": 1, "minimumSsim": 0.85, "reference": null },
@@ -19,6 +22,19 @@
     { "name": "handout-FourHorizontal", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 1, "minimumSsim": 0.97, "reference": null },
     { "name": "handout-SixHorizontal", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 1, "minimumSsim": 0.97, "reference": null },
     { "name": "handout-NineHorizontal", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 1, "minimumSsim": 0.97, "reference": null },
-    { "name": "handout-NineVertical", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 1, "minimumSsim": 0.97, "reference": null }
+    { "name": "handout-NineVertical", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 1, "minimumSsim": 0.97, "reference": null },
+    { "name": "presets", "task": "T09.23.01", "test": "Shapes/PresetReferenceTests", "pages": 47, "minimumSsim": 0.98, "reference": null },
+    { "name": "transforms", "task": "T09.23.03", "test": "Shapes/TransformVisualTests", "pages": 3, "minimumSsim": 0.98, "reference": "transforms-macos" },
+    { "name": "gradients", "task": "T10.23.01", "test": "Formatting/FormattingReferenceTests", "pages": 9, "minimumSsim": 0.98, "reference": null },
+    { "name": "picture-fills", "task": "T10.23.01", "test": "Formatting/FormattingReferenceTests", "pages": 3, "minimumSsim": 0.98, "reference": null },
+    { "name": "lines", "task": "T10.23.01", "test": "Formatting/FormattingReferenceTests", "pages": 3, "minimumSsim": 0.98, "reference": null },
+    { "name": "effects", "task": "T10.23.01", "test": "Formatting/FormattingReferenceTests", "pages": 4, "minimumSsim": 0.95, "reference": "effects-macos" },
+    { "name": "effect-combinations", "task": "T10.10.06", "test": "Formatting/EffectCompositionStudy", "pages": 3, "minimumSsim": 0.95, "reference": "effect-combinations-macos" },
+    { "name": "recolor", "task": "T10.12.03", "test": "Formatting/RecolorVisualTests", "pages": 3, "minimumSsim": 0.97, "reference": null },
+    { "name": "warps", "task": "T24.26.03", "test": "Scene/FeatureFixtureVisualTests", "pages": 4, "minimumSsim": 0.90, "reference": null },
+    { "name": "scene-effects", "task": "T24.26.03", "test": "Scene/FeatureFixtureVisualTests", "pages": 2, "minimumSsim": 0.95, "reference": "scene-effects-macos" },
+    { "name": "preset-shadows", "task": "T24.26.03", "test": "Scene/FeatureFixtureVisualTests", "pages": 2, "minimumSsim": 0.95, "reference": "preset-shadows-macos" },
+    { "name": "ink", "task": "T15.22.01", "test": "Objects/ObjectReferenceTests", "pages": 1, "minimumSsim": 0.95, "reference": null },
+    { "name": "object-posters", "task": "T15.22.01", "test": "Objects/ObjectReferenceTests", "pages": 1, "minimumSsim": 0.95, "reference": "object-posters-macos" }
   ]
 }

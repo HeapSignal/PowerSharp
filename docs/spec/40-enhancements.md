@@ -178,7 +178,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 |---|---|---|---|---|
 | FR-ENH-160 | `PowerSharp.Provenance` MUST create and sign C2PA manifests (claims, assertions incl. `c2pa.actions` with `c2pa.created`/`c2pa.edited`, digital source type, ingredients) with caller-supplied X.509 credentials, using COSE signatures. | P1 | M6 | C |
 | FR-ENH-161 | Manifests MUST be embeddable in exported JPEG (APP11 JUMBF), PNG (`caBX` chunk) and PDF (embedded file per C2PA), and attachable as a sidecar `.c2pa` file for any output. | P1 | M6 | C |
-| FR-ENH-162 | For PPTX, PowerSharp MUST store the manifest store in the entry that C2PA defines for ZIP-based formats (appendix A.6: `META-INF/content_credential.c2pa`, stored, not encrypted, bound by the hash of the collection), and MUST preserve it on round-trip. Until that is built and PowerPoint was seen to open such a file, a custom part with a documented content type and relationship holds it (decision D-014): its data hash covers the bytes of the whole file and leaves out the content of the part and the two CRC-32 fields of its ZIP entry, and a verifier MUST compare both fields with the content. | P2 | M6 | R |
+| FR-ENH-162 | For PPTX, PowerSharp MUST store the manifest store in the entry that C2PA defines for ZIP-based formats (C2PA 2.4, appendix A.6: `META-INF/content_credential.c2pa`, stored, not encrypted, without flags), bound by a `c2pa.hash.collection.data` assertion with a hash for each other entry and one for the central directory, and MUST preserve it on round-trip (decision D-014). A manifest in the custom part that earlier builds wrote (SR-ENH-001) MUST still be read, verified by its data hash and kept; when a file with it is signed again, its manifest becomes an ingredient and the part goes. A verifier MUST compare the two CRC-32 fields and the local header of the manifest's entry with what the archive says, because no hash covers them. | P2 | M6 | R |
 | FR-ENH-163 | Images and slides generated or edited by `PowerSharp.Ai` MUST be marked: IPTC Digital Source Type in image XMP (`trainedAlgorithmicMedia` or `compositeWithTrainedAlgorithmicMedia`), an AI-generation record in the deck's provenance part, and optional visible disclosure text per `DisclosureOptions`. | P1 | M6 | U |
 | FR-ENH-164 | Reading and verifying C2PA manifests in imported images MUST be supported, with results exposed in `DeckView` `Full` and in inspection reports. | P2 | M6 | U |
 | FR-ENH-165 | `Inspect` MUST flag AI-generated content without disclosure when a policy requires it (PSL4020). | P1 | M6 | U |
@@ -251,7 +251,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-ENH-320 | A browser sample (Blazor WebAssembly) MUST load a PPTX, render a slide with the managed backend and export PDF entirely client-side. | P1 | M7 | C |
+| FR-ENH-320 | A browser sample (.NET WebAssembly SDK, no Blazor package, D-183) MUST load a PPTX, render a slide with the managed backend and export PDF entirely client-side. | P1 | M7 | C |
 | FR-ENH-321 | A serverless sample (NativeAOT container) MUST convert PPTX to PDF with cold start under 300 ms on linux-x64 (excluding the conversion itself). | P1 | M7 | B |
 | FR-ENH-322 | Trimming profiles MUST be documented with measured sizes for the core, core+rendering, and full feature sets. | P1 | M7 | B |
 
@@ -267,10 +267,10 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| SR-ENH-001 | The provenance part (EN-09) MUST use content type `application/vnd.powersharp.c2pa+cbor` (pending decision D-014) at `/powersharp/provenance/manifest.c2pa` with a relationship of type `http://schemas.powersharp.dev/2026/relationships/provenance` from the package root. | P2 | M6 | R |
+| SR-ENH-001 | The provenance entry (EN-09) MUST have the content type `application/c2pa`, given by a `Default` for the extension `c2pa`, and no relationship; the PPTX reader MUST NOT report it as a part that nothing leads to. The part of earlier builds, `/powersharp/provenance/manifest.c2pa` with content type `application/vnd.powersharp.c2pa+cbor` and a relationship of type `http://schemas.powersharp.dev/2026/relationships/provenance` from the package root, MUST be read, never written anew. | P2 | M6 | R |
 | SR-ENH-002 | The embedded operation log (EN-14) MUST use `/powersharp/oplog/log.jsonl` with content type `application/x-ndjson` and a package-root relationship of type `http://schemas.powersharp.dev/2026/relationships/oplog`. | P2 | M4 | R |
 | SR-ENH-003 | Binding markers (EN-03) MUST be stored only in shape names, alt text or text tokens, so templates remain ordinary PPTX files that PowerPoint opens unchanged. | P1 | M2 | R |
-| SR-ENH-004 | PowerSharp-defined parts MUST be ignorable by Office: unknown relationship types and parts are preserved by PowerPoint, and PowerSharp MUST NOT require them to open a deck. | P1 | M4 | R |
+| SR-ENH-004 | PowerSharp-defined parts MUST be ignorable by Office: unknown relationship types and parts are preserved by PowerPoint, and PowerSharp MUST NOT require them to open a deck. PowerPoint for macOS 16.118.1 keeps the part of earlier builds when it saves, and leaves the entry of C2PA out. Both decks open without a repair question. | P1 | M4 | R |
 
 ## 6. Behaviour and algorithms
 
@@ -339,7 +339,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 | TR-ENH-016 | Reflow and RTL mirroring MUST have visual fixtures comparing previews with expected renders. | P2 | M4 | V |
 | TR-ENH-017 | Rehearsal estimates MUST have fixtures with known notes length, animation and media durations. | P2 | M6 | U |
 | TR-ENH-018 | Lint rules PSL4001–PSL4044 MUST each have positive and negative fixtures, and their suggested fixes MUST be verified to resolve the finding (TR-AIX-004). | P1 | M3–M6 | U |
-| TR-ENH-019 | Deployment samples MUST run in CI: the Blazor WebAssembly sample in a headless browser and the serverless sample's cold-start measurement. | P1 | M7 | C |
+| TR-ENH-019 | Deployment samples MUST run in CI: the browser sample in headless Chromium and the serverless sample's cold-start measurement. | P1 | M7 | C |
 
 ## 12. AI surface
 

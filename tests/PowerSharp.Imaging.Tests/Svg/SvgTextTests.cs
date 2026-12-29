@@ -583,6 +583,22 @@ public sealed class SvgTextTests
         Assert.IsTrue(items[0].Metrics.Ascent > 0f);
     }
 
+    /// <summary>The test fonts have no bold and italic faces: they are imitated as in the text of a slide.</summary>
+    [TestMethod]
+    [Requirement("FR-LYT-295")]
+    [Requirement("FR-LYT-296")]
+    public void RealFonts_WithoutBoldAndItalic_AreImitatedAsOnASlide()
+    {
+        var shaper = new SvgFontTextShaper(TestFonts.Provider);
+        var regular = new List<SvgShapedItem>();
+        var imitated = new List<SvgShapedItem>();
+        Assert.IsTrue(shaper.TryShape("Hello", new SvgTextFont(["Noto Sans"], 16f, false, false), false, regular));
+        Assert.IsTrue(shaper.TryShape("Hello", new SvgTextFont(["Noto Sans"], 16f, true, true), false, imitated));
+        Assert.AreEqual(0.025f, imitated[0].Synthetic.BoldWidth);
+        Assert.AreEqual(0.34, Math.Tan(imitated[0].Synthetic.ObliqueAngle), 0.001);
+        Assert.AreEqual(regular[0].Advances.Sum() + (5 * 0.025f * 16f), imitated[0].Advances.Sum(), 0.001f);
+    }
+
     [TestMethod]
     public void RealFonts_ArabicText_IsShapedRightToLeftWithJoiningForms()
     {

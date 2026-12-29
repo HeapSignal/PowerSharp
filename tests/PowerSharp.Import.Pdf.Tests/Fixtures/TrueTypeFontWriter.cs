@@ -28,6 +28,9 @@ internal sealed class TrueTypeFontWriter
 
     public bool HasOs2 { get; init; } = true;
 
+    /// <summary>Gets the value of <c>fsType</c>.</summary>
+    public int EmbeddingType { get; init; }
+
     public bool HasHhea { get; init; } = true;
 
     public ushort Advance { get; init; }
@@ -63,7 +66,7 @@ internal sealed class TrueTypeFontWriter
 
         if (HasOs2)
         {
-            tables["OS/2"] = Bytes(S(4, 500), S(400, 5), S(0, 650), S(700, 0), S(140, 650), S(700, 0), S(480, Metrics.StrikeoutSize), S(Metrics.StrikeoutPosition, 0), Panose ?? new byte[10], 0, 0, 0, 0, "TEST"u8.ToArray(), S(Metrics.UseTypoMetrics ? 0xC0 : 0x40, 32), S(255, Metrics.TypoAscender), S(Metrics.TypoDescender, Metrics.TypoLineGap), S(Metrics.WinAscent, Metrics.WinDescent), 1, 0, S(500, 700), S(0, 32), S(1));
+            tables["OS/2"] = Bytes(S(4, 500), S(400, 5), S(EmbeddingType, 650), S(700, 0), S(140, 650), S(700, 0), S(480, Metrics.StrikeoutSize), S(Metrics.StrikeoutPosition, 0), Panose ?? new byte[10], 0, 0, 0, 0, "TEST"u8.ToArray(), S(Metrics.UseTypoMetrics ? 0xC0 : 0x40, 32), S(255, Metrics.TypoAscender), S(Metrics.TypoDescender, Metrics.TypoLineGap), S(Metrics.WinAscent, Metrics.WinDescent), 1, 0, S(500, 700), S(0, 32), S(1));
         }
 
         List<byte> glyf = [];

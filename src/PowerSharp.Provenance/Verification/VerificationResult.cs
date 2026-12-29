@@ -48,7 +48,7 @@ public enum ManifestLocation
     /// <summary>In a file of its own (<c>.c2pa</c>).</summary>
     Sidecar = 3,
 
-    /// <summary>In a part of a package of the PPTX family (see <see cref="Pptx.ProvenancePart"/>).</summary>
+    /// <summary>In an entry of a package of the PPTX family (see <see cref="Pptx.ProvenancePart"/>).</summary>
     Pptx = 4,
 
     /// <summary>In an associated file of a PDF file.</summary>

@@ -222,6 +222,13 @@ internal sealed class WorkspaceCatalog : IWorkspaceCatalog, IAsyncDisposable
         return _loader.FindOpenDeck(principal, workspaceId);
     }
 
+    /// <summary>Saves the workspace that is idle for the longest time and lets it go.</summary>
+    /// <returns>Whether there was one.</returns>
+    internal ValueTask<bool> UnloadIdleAsync(CancellationToken cancellationToken)
+    {
+        return _loader.UnloadIdleAsync(cancellationToken);
+    }
+
     /// <summary>Waits for the saves and the unloading that timers have started.</summary>
     internal Task WhenIdleAsync()
     {

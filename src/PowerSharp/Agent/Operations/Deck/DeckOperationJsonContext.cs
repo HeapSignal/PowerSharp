@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 namespace PowerSharp.AgentInterface.Operations.Deck;
 
 /// <summary>The serialization metadata of the deck operations.</summary>
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(SetPropertiesOperation))]
 [JsonSerializable(typeof(SetSlideSizeOperation))]
 [JsonSerializable(typeof(ResizeSlidesOperation))]

@@ -11,12 +11,19 @@ namespace PowerSharp.Rendering.Native.Tests;
 /// <summary>Finds the library that cargo built; a test that needs it is inconclusive when there is none, or fails with POWERSHARP_REQUIRE_NATIVE=1.</summary>
 internal static class NativeBuild
 {
+    /// <summary>Loads the library of the build, when there is one. The library is loaded once per process, so a test that asks for the status without a path would leave every later one without the library.</summary>
+    public static void LoadFirst()
+    {
+        string name = Path.GetFileName(ProbePlan.Create(null, AppContext.BaseDirectory, ProbePlatform.Current)[0]);
+        if (Paths(name).FirstOrDefault(File.Exists) is { } path)
+        {
+            _ = NativeCoreHost.Shared.Load(path);
+        }
+    }
+
     public static string PathOrInconclusive(string fileName)
     {
-        string root = typeof(NativeBuild).Assembly
-            .GetCustomAttributes<AssemblyMetadataAttribute>()
-            .First(static attribute => attribute.Key == "PowerSharp.NativeTargetDir").Value!;
-        string[] searched = [Path.Combine(root, "release", fileName), Path.Combine(root, "debug", fileName)];
+        string[] searched = Paths(fileName);
         string? path = searched.FirstOrDefault(File.Exists);
         if (path is null)
         {
@@ -84,5 +91,13 @@ internal static class NativeBuild
         _ = FactoryOrInconclusive();
         string name = Path.GetFileName(ProbePlan.Create(null, AppContext.BaseDirectory, ProbePlatform.Current)[0]);
         return NativeCoreHost.Shared.Load(PathOrInconclusive(name)).Api!;
+    }
+
+    private static string[] Paths(string fileName)
+    {
+        string root = typeof(NativeBuild).Assembly
+            .GetCustomAttributes<AssemblyMetadataAttribute>()
+            .First(static attribute => attribute.Key == "PowerSharp.NativeTargetDir").Value!;
+        return [Path.Combine(root, "release", fileName), Path.Combine(root, "debug", fileName)];
     }
 }

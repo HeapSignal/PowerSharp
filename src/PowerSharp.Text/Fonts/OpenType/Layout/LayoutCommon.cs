@@ -287,7 +287,11 @@ internal sealed class CoverageTable
         _entryCount = entryCount;
         GlyphCount = glyphCount;
         _repaired = repaired;
+        Digest = Summarize();
     }
+
+    /// <summary>Gets the digest of the covered glyphs.</summary>
+    public GlyphDigest Digest { get; }
 
     /// <summary>Gets the format, 1 or 2.</summary>
     public int Format { get; }
@@ -353,6 +357,11 @@ internal sealed class CoverageTable
     /// <returns>The coverage index, or -1 when the glyph is not covered.</returns>
     public int IndexOf(ushort glyph)
     {
+        if (!Digest.MayContain(glyph))
+        {
+            return -1;
+        }
+
         if (_repaired is not null)
         {
             return IndexInRanges(_repaired, glyph);
@@ -452,6 +461,30 @@ internal sealed class CoverageTable
         }
 
         return glyphs;
+    }
+
+    private GlyphDigest Summarize()
+    {
+        GlyphDigest digest = default;
+        if (_repaired is not null)
+        {
+            foreach (CoverageRange range in _repaired)
+            {
+                digest = digest.With(range.Start, range.End);
+            }
+
+            return digest;
+        }
+
+        ReadOnlySpan<byte> data = _data.Span;
+        for (int i = 0; i < _entryCount; i++)
+        {
+            int entry = _arrayPosition + (i * (Format == 1 ? 2 : 6));
+            ushort start = LayoutData.U16(data, entry);
+            digest = digest.With(start, Format == 1 ? start : LayoutData.U16(data, entry + 2));
+        }
+
+        return digest;
     }
 
     private static CoverageTable ParseFormat1(LayoutContext context, int position, int arrayPosition, int count, string where)

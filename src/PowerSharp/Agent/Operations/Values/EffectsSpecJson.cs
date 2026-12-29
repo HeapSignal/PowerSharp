@@ -1,11 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PowerSharp.Collections;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
@@ -51,7 +51,7 @@ internal sealed record EffectsRequest(bool Inherit, bool None, IReadOnlyList<(Ef
 {
     private const long Far = 27_273_042_316_900;
 
-    internal static readonly FrozenDictionary<string, EffectKind> Members = new Dictionary<string, EffectKind>
+    internal static readonly NameTable<EffectKind> Members = new(StringComparer.Ordinal)
     {
         ["outerShadow"] = EffectKind.OuterShadow,
         ["innerShadow"] = EffectKind.InnerShadow,
@@ -61,16 +61,16 @@ internal sealed record EffectsRequest(bool Inherit, bool None, IReadOnlyList<(Ef
         ["reflection"] = EffectKind.Reflection,
         ["blur"] = EffectKind.Blur,
         ["fillOverlay"] = EffectKind.FillOverlay,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    };
 
-    private static readonly FrozenDictionary<string, BlendMode> s_blends = new Dictionary<string, BlendMode>
+    private static readonly NameTable<BlendMode> s_blends = new(StringComparer.Ordinal)
     {
         ["over"] = BlendMode.Over,
         ["mult"] = BlendMode.Multiply,
         ["screen"] = BlendMode.Screen,
         ["darken"] = BlendMode.Darken,
         ["lighten"] = BlendMode.Lighten,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    };
 
     /// <summary>Gets whether an effect of the kind is in a list.</summary>
     internal static bool Has(EffectList list, EffectKind kind)
@@ -163,7 +163,7 @@ internal sealed record EffectsRequest(bool Inherit, bool None, IReadOnlyList<(Ef
         }
 
         int errors = reader.Context.Errors.Count;
-        if (!reader.Object(value, pointer, [.. Members.Keys.Order(StringComparer.Ordinal)]))
+        if (!reader.Object(value, pointer, [.. Members.Names.Order(StringComparer.Ordinal)]))
         {
             return null;
         }

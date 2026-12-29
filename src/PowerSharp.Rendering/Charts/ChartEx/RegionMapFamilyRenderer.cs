@@ -122,7 +122,7 @@ internal sealed class RegionMapFamilyRenderer : ChartFamilyRenderer
 
         internal override DataLabelAnchor? GetAnchor(int series, int point)
         {
-            return _regions.TryGetValue(point, out PlottedRegion? region) ? new FixedLabelAnchor(region.Middle, region.Middle, false) : null;
+            return _regions.TryGetValue(point, out PlottedRegion? region) ? new FixedLabelAnchor(region.Middle, region.Middle, false).ToAnchor() : null;
         }
     }
 }

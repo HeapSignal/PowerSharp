@@ -18,7 +18,7 @@ public sealed class ParityIssuesJobTests
         string job = Job("parity-issues");
 
         StringAssert.Contains(job, "needs: parity\n", StringComparison.Ordinal);
-        StringAssert.Contains(job, "if: ${{ failure() && github.event_name == 'schedule' }}", StringComparison.Ordinal);
+        StringAssert.Contains(job, "if: ${{ failure() && needs.parity.result == 'failure' && github.event_name == 'schedule' }}", StringComparison.Ordinal);
         StringAssert.Contains(job, "issues: write", StringComparison.Ordinal);
         Assert.DoesNotContain("issues: write", Job("parity"), "the job that runs the code of the repository writes no issues");
         Assert.IsEmpty(WorkflowLint.CheckText(".github/workflows/native.yml", Workflow));

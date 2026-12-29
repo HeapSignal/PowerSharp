@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using PowerSharp.Testing.Visual;
@@ -7,17 +8,21 @@ using PowerSharp.Testing.Visual;
 namespace PowerSharp.ReferenceRenderTool;
 
 /// <summary>
-/// PowerPoint for macOS, controlled with AppleScript. Each step is one <c>osascript</c> process; PowerPoint stays open between the files. What the scripting dictionary of
-/// PowerPoint 16.118 does not have decides three things:
+/// PowerPoint for macOS, controlled with AppleScript. Each step is one <c>osascript</c> process; PowerPoint stays open between the files. Five things were
+/// measured with PowerPoint 16.118.1:
 /// <list type="bullet">
 /// <item>Nothing opens a file read-only, so the caller gives a write-protected copy, and the session reports what PowerPoint says about it.</item>
-/// <item>The PNG export has no width, so the caller measures the files and refuses those of another width.</item>
-/// <item>Nothing exports notes pages or handouts as pictures.</item>
+/// <item>A file opens only when the script resolves it outside of the tell block. Inside, PowerPoint reads the path in its own way and finds nothing.</item>
+/// <item>Saving as PNG, JPG or GIF reported success and wrote nothing. It would make a folder, for which macOS asks a person, and that may be the reason: it was not tried again with access. Saving as PDF works, so <see cref="PdfPictures"/> draws the pictures from the PDF file.</item>
+/// <item>macOS asks a person for each new folder that PowerPoint uses, so the copy and the PDF file lie directly in one folder.</item>
+/// <item>Nothing exports notes pages or handouts, also not into the PDF file.</item>
 /// </list>
 /// A file that needs a repair, a file with macros and a folder that PowerPoint may not write to each make PowerPoint or macOS ask a person. The session never answers: the step
 /// ends after its time, and so does the run, because PowerPoint answers no script until the person did.
 /// </summary>
-internal sealed partial class MacPowerPointSession(ScriptRunner run) : IPowerPointSession
+/// <param name="run">Runs a script.</param>
+/// <param name="pictures">Draws the pictures.</param>
+internal sealed partial class MacPowerPointSession(ScriptRunner run, PdfPictures pictures) : IPowerPointSession
 {
     private const int ForeignPresentation = 9001;
     private const int NothingOpened = 9002;
@@ -28,6 +33,7 @@ internal sealed partial class MacPowerPointSession(ScriptRunner run) : IPowerPoi
     private static readonly TimeSpan s_grace = TimeSpan.FromSeconds(5);
 
     private string? _stem;
+    private string? _path;
     private bool _started;
     private bool _blocked;
 
@@ -59,7 +65,7 @@ internal sealed partial class MacPowerPointSession(ScriptRunner run) : IPowerPoi
 
     private const string OpenScript = """
         on run argv
-            set theFile to POSIX file (item 2 of argv)
+            set theFile to (POSIX file (item 2 of argv)) as alias
             set stem to item 3 of argv
             with timeout of ((item 1 of argv) as integer) seconds
                 tell application id "com.microsoft.Powerpoint"
@@ -78,14 +84,14 @@ internal sealed partial class MacPowerPointSession(ScriptRunner run) : IPowerPoi
 
     private const string ExportScript = """
         on run argv
-            set theFolder to POSIX file (item 2 of argv)
+            set theFile to POSIX file (item 2 of argv)
             set stem to item 3 of argv
             with timeout of ((item 1 of argv) as integer) seconds
                 tell application id "com.microsoft.Powerpoint"
                     if (count of presentations) is not 1 then error "another presentation is open" number 9001
                     set p to presentation 1
                     if ((name of p) as text) does not start with stem then error "another presentation is open" number 9001
-                    save p in theFolder as save as PNG
+                    save p in theFile as save as PDF
                 end tell
             end timeout
         end run
@@ -120,9 +126,11 @@ internal sealed partial class MacPowerPointSession(ScriptRunner run) : IPowerPoi
     /// <inheritdoc/>
     public PowerPointInfo Start(TimeSpan timeout)
     {
+        // Asked first: without the program there is no reason to start PowerPoint.
+        string drawnBy = pictures.Version(timeout);
         string[] fields = Run(StartScript, PowerPointFailure.Unavailable, 3, timeout);
         _started = fields[0] == "false";
-        return new PowerPointInfo(fields[1], fields[2], Environment.OSVersion.Version.ToString());
+        return new PowerPointInfo(fields[1], fields[2], Environment.OSVersion.Version.ToString(), DrawnBy: drawnBy);
     }
 
     /// <inheritdoc/>
@@ -130,6 +138,7 @@ internal sealed partial class MacPowerPointSession(ScriptRunner run) : IPowerPoi
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
         _stem = Path.GetFileNameWithoutExtension(path);
+        _path = path;
         string[] fields = Run(OpenScript, PowerPointFailure.Refused, 3, timeout, path, _stem);
         return new OpenedFile(int.Parse(fields[0], CultureInfo.InvariantCulture), int.Parse(fields[1], CultureInfo.InvariantCulture) / 100.0, fields[2] == "true");
     }
@@ -142,7 +151,24 @@ internal sealed partial class MacPowerPointSession(ScriptRunner run) : IPowerPoi
             throw new PowerPointException(PowerPointFailure.Unsupported, $"PowerPoint for macOS has no command that exports a {pageKind} page as a picture.");
         }
 
-        _ = Run(ExportScript, PowerPointFailure.Refused, 0, timeout, folder, OpenStem());
+        // Beside the copy and not in the folder of the pictures: macOS asks a person for each new folder that PowerPoint uses.
+        string pdf = Path.Combine(Path.GetDirectoryName(_path)!, OpenStem() + "-out.pdf");
+        long start = Stopwatch.GetTimestamp();
+        _ = Run(ExportScript, PowerPointFailure.Refused, 0, timeout, pdf, OpenStem());
+
+        // PowerPoint moves the file into the folder a moment after its answer.
+        for (int i = 0; !IsWritten(pdf); i++)
+        {
+            if (i == 50)
+            {
+                throw new PowerPointException(PowerPointFailure.Refused, "PowerPoint reported success and wrote no PDF file. It may not be allowed to use the folder of the copies.");
+            }
+
+            Thread.Sleep(100);
+        }
+
+        TimeSpan left = timeout - Stopwatch.GetElapsedTime(start);
+        pictures.Draw(pdf, folder, width, left > TimeSpan.FromSeconds(1) ? left : TimeSpan.FromSeconds(1));
     }
 
     /// <inheritdoc/>
@@ -170,6 +196,11 @@ internal sealed partial class MacPowerPointSession(ScriptRunner run) : IPowerPoi
         }
 
         _started = false;
+    }
+
+    private static bool IsWritten(string path)
+    {
+        return new FileInfo(path) is { Exists: true, Length: > 0 };
     }
 
     private string OpenStem()

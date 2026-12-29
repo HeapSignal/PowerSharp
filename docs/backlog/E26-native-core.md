@@ -1139,7 +1139,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.15.03 — CPU feature level check
 
-- Status: todo
+- Status: in-progress (PS2605 names the RID and the needed and found features; the entries need T26.15.02)
 - Estimate: S
 - Depends on: T26.15.02, T26.11.01
 - Spec: FR-NAT-193
@@ -1213,7 +1213,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.16.03 — Reproducibility double build for every RID
 
-- Status: todo
+- Status: in-progress (`cargo xtask repro-check` is written and its comparison is tested; the double build itself was not run and no workflow calls it)
 - Estimate: M
 - Depends on: T26.12.02, T26.12.03, T26.12.04
 - Spec: FR-NAT-213, TR-NAT-007, FR-PLT-033
@@ -1223,7 +1223,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.16.04 — Package layout and symbol publication
 
-- Status: todo
+- Status: in-progress (`pack` refuses unknown RIDs, missing libraries and symbols; the gate table, the release assets and the list of RIDs are missing)
 - Estimate: M
 - Depends on: T26.16.02, T26.15.02
 - Spec: FR-NAT-214, FR-NAT-215, FR-PLT-047
@@ -1233,7 +1233,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.16.05 — Signing native binaries
 
-- Status: todo
+- Status: review (dry run on GitHub and the run with test certificates are missing)
 - Estimate: S
 - Depends on: T26.16.03
 - Spec: FR-NAT-216, FR-PLT-073
@@ -1318,7 +1318,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.17.06 — SIMD and thread-count equivalence through the binding
 
-- Status: todo
+- Status: in-progress (the job `surface hashes` compares the four platforms, needs its first run; the corpus pages need a corpus on the runners)
 - Estimate: S
 - Depends on: T26.17.04, T26.11.05, T26.10.05
 - Spec: TR-NAT-010, TR-NAT-011, RR-NAT-004
@@ -1342,7 +1342,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.18.01 — Backend reporting in tool results
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: S25.18, S39.01, T26.04.05
 - Spec: FR-NAT-260
@@ -1352,7 +1352,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.18.02 — Native diagnostics in tool warnings
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T26.18.01
 - Spec: FR-NAT-261

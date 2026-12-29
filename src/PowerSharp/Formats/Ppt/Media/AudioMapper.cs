@@ -2,6 +2,7 @@
 
 using System;
 using System.Buffers;
+using PowerSharp.Formats.Ppt.Actions;
 using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Ole;
 using PowerSharp.Formats.Ppt.Records;
@@ -53,7 +54,7 @@ internal static class AudioMapper
     internal static MediaSource ReadLink(RecordReader reader, in RecordEntry container)
     {
         string? path = OleObjectMapper.ReadString(reader, container, 0);
-        return path is not null && Uri.TryCreate(path, UriKind.RelativeOrAbsolute, out Uri? target) ? new LinkedMedia(target) : new MissingMedia(path);
+        return path is not null && Uri.TryCreate(ExHyperlinkMapper.ToTarget(path), UriKind.RelativeOrAbsolute, out Uri? target) ? new LinkedMedia(target) : new MissingMedia(path);
     }
 
     // Two TmsfTimeStruct: track, minute, second and frame. The model counts in whole seconds.

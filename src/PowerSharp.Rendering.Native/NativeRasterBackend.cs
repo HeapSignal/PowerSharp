@@ -97,6 +97,7 @@ internal sealed class NativeRasterBackend : IRasterEngine
 
         if (parameters.SkipGlyphs || !CanHandOver(page))
         {
+            parameters.Report?.UseManaged(null);
             DrawManaged(page, own, null, parameters, ct);
             return;
         }
@@ -104,7 +105,7 @@ internal sealed class NativeRasterBackend : IRasterEngine
         DisplayListValidator.Validate(page);
         ResourceBudget budget = parameters.Budget;
         using var before = SurfaceContent.Capture(own, _managed, budget);
-        bool isDrawn = Run(
+        (bool isDrawn, DiagnosticCode? fallback) = Run(
             page,
             budget,
             (parameters.Antialias, parameters.InterpolationOverride),
@@ -113,6 +114,7 @@ internal sealed class NativeRasterBackend : IRasterEngine
             ct);
         if (!isDrawn)
         {
+            parameters.Report?.UseManaged(fallback);
             DrawManaged(page, own, before, parameters, ct);
         }
     }
@@ -239,7 +241,7 @@ internal sealed class NativeRasterBackend : IRasterEngine
                     Format = PinnedSurfacePool.FormatRgba8Premultiplied,
                 };
                 PsIslandParams parameters = NativeRenderCall.IslandParameters(grid.DeviceTransform, layer, request.Background == IslandBackground.Backdrop);
-                isDrawn = Run(
+                (isDrawn, _) = Run(
                     page,
                     budget,
                     (true, null),
@@ -266,9 +268,9 @@ internal sealed class NativeRasterBackend : IRasterEngine
         }
     }
 
-    // Runs one call of the core. False: the managed rasterizer has to draw, and what there is to report has been reported.
+    // Runs one call of the core. Not drawn: the managed rasterizer has to draw, and what there is to report has been reported with the code.
     // The arguments of the call are passed on, because a delegate that captures them is made anew for each page (NFR-NAT-006).
-    private bool Run<TArguments>(
+    private (bool IsDrawn, DiagnosticCode? Fallback) Run<TArguments>(
         DisplayList page,
         ResourceBudget budget,
         (bool Antialias, ImageInterpolation? Interpolation) settings,
@@ -283,7 +285,7 @@ internal sealed class NativeRasterBackend : IRasterEngine
         checkpoint.Check();
         if (_contexts.Rent(MaxEffectRadiusPixels, out NativeContext? context) is not { } created)
         {
-            return false;
+            return default;
         }
 
         if (created != PsStatus.Ok || context is null)
@@ -301,7 +303,7 @@ internal sealed class NativeRasterBackend : IRasterEngine
 
             if (encoded.MinorVersion > api.DisplayListMaxMinor)
             {
-                return false;
+                return default;
             }
 
             // One token that can be cancelled needs no source that joins the two (NFR-NAT-006).
@@ -315,7 +317,7 @@ internal sealed class NativeRasterBackend : IRasterEngine
             if (status == PsStatus.Ok)
             {
                 // The report of a radius that was cut (PS2502) names the effect and its command, which only the managed rasterizer knows.
-                return state.DegradedFlags == 0;
+                return (state.DegradedFlags == 0, null);
             }
 
             if (status == PsStatus.Cancelled || (status == PsStatus.Callback && state.Captured is OperationCanceledException))
@@ -327,7 +329,7 @@ internal sealed class NativeRasterBackend : IRasterEngine
 
             if (status == PsStatus.Callback && state.HasImageFailure)
             {
-                return false;
+                return default;
             }
 
             return Decide(new NativeCallResult(status, api.LastError(context.Handle), state.Captured, api.LibraryVersion), reporter, ct);
@@ -338,15 +340,15 @@ internal sealed class NativeRasterBackend : IRasterEngine
         }
     }
 
-    private bool Decide(in NativeCallResult result, DiagnosticsReporter reporter, CancellationToken ct)
+    private (bool IsDrawn, DiagnosticCode? Fallback) Decide(in NativeCallResult result, DiagnosticsReporter reporter, CancellationToken ct)
     {
-        NativeStatusAction action = StatusMapper.Apply(result, reporter, ct);
-        if (action == NativeStatusAction.DisableCore)
+        StatusDecision decision = StatusMapper.Apply(result, reporter, ct);
+        if (decision.Action == NativeStatusAction.DisableCore)
         {
             _shared.Api.Disable();
         }
 
-        return action == NativeStatusAction.Succeed;
+        return (decision.Action == NativeStatusAction.Succeed, decision.Diagnostic?.Code);
     }
 
     private void DrawManaged(DisplayList page, NativeRasterSurface target, SurfaceContent? before, RasterDrawParameters parameters, CancellationToken ct)

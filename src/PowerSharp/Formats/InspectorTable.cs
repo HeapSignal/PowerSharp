@@ -15,9 +15,8 @@ namespace PowerSharp.Formats;
 /// <remarks>
 /// <para>
 /// The built-in table, <see cref="BuiltIn"/>, names every implementation of the core assembly directly; nothing is discovered by reflection, so it
-/// is NativeAOT and trimming safe. A format epic registers its inspector by replacing the pending entry of its formats in
-/// <c>s_builtInInspectors</c> (E21 for the PPTX family, E22 for the binary formats, E23 for the OpenDocument formats); until then a pending
-/// inspector throws <see cref="FeatureNotSupportedException"/> naming the epic. The security half, <c>s_builtInSecurity</c>, is
+/// is NativeAOT and trimming safe. The PPTX family and the binary formats have their inspectors; the OpenDocument
+/// formats have a pending entry in <c>s_builtInInspectors</c> until E23 replaces it. A pending inspector throws <see cref="FeatureNotSupportedException"/> naming the epic. The security half, <c>s_builtInSecurity</c>, is
 /// <see cref="BuiltInInspectionSecurity"/> over the <see cref="SecurityInspector"/> of task T32.03.04.
 /// </para>
 /// <para>
@@ -31,7 +30,7 @@ internal sealed class InspectorTable
     private static readonly IPresentationInspector[] s_builtInInspectors =
     [
         Pptx.PptxInspector.Instance,
-        new PendingInspector([DocumentFormat.Ppt, DocumentFormat.Pps, DocumentFormat.Pot], "E22 (spec 22)"),
+        Ppt.PptInspector.Instance,
         new PendingInspector([DocumentFormat.Odp, DocumentFormat.Otp, DocumentFormat.Fodp], "E23 (spec 23)"),
     ];
 

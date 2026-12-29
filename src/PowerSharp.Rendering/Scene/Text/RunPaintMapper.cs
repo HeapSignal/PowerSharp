@@ -103,10 +103,21 @@ internal static class RunPaintMapper
     {
         PageBuildState page = line.Element.Page;
         EffectiveTheme colors = page.Colors.Theme;
+        if (fill is SolidFill plain)
+        {
+            // The texts of a chart, a table or a list mostly have one color.
+            if (page.LastTextPaint is not { } last || !ReferenceEquals(last.Color, plain.Color) || !ReferenceEquals(last.Theme, colors))
+            {
+                last = (plain.Color, colors, page.Builder.AddPaint(SolidPaintMapper.Map(plain.Color, colors)));
+                page.LastTextPaint = last;
+            }
+
+            return last.Paint;
+        }
+
         Paint? paint = fill switch
         {
             NoFill => null,
-            SolidFill solid => SolidPaintMapper.Map(solid.Color, colors),
             GradientFill gradient => MapGradient(gradient, colors, line),
             PatternFill pattern => PatternPaintMapper.Map(pattern, page, colors, line.SpaceToPage, role: PaintRole.Text),
             _ => SolidPaintMapper.Map(ColorSpec.FromScheme(ThemeColorName.Text1), colors),

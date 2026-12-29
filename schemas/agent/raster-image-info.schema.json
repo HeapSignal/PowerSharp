@@ -54,6 +54,12 @@
       "type": "integer",
       "minimum": 0,
       "description": "The version of the presentation that the image shows, or 0 for an image without one."
+    },
+    "backendFallback": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "required": [

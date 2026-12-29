@@ -25,3 +25,5 @@ To make it again:
 dotnet run tools/ChartCorpus/GenerateChartCorpus.cs -- <folder> corpus/charts/manifest.json
 tools/ChartCorpus/Export-ChartCorpus.ps1 -Application $app -Folder <folder> -Name charts-default -Skip 81
 ```
+
+Which decks the round-trip suites use, and what each chart in them has, is in [roundtrip](roundtrip/README.md).

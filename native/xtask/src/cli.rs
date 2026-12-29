@@ -7,6 +7,7 @@
 use std::path::PathBuf;
 
 use crate::fuzz;
+use crate::miri::Part;
 use crate::rids::{self, Rid};
 
 /// The text printed for `help` and after a usage error.
@@ -23,8 +24,8 @@ commands:
                                          qemu-arm, android-* in an emulator of adb, *simulator-* in a booted simulator
   test --sanitize address                the tests of every crate, the C harness and the seeds of the fuzz targets under
                                          AddressSanitizer and LeakSanitizer (linux-x64, nightly toolchain with rust-src)
-  test --miri                            the tests of the crates with `unsafe` code under Miri (nightly toolchain with
-                                         miri and rust-src)
+  test --miri [--part <n>/<count>]       the tests of the crates with `unsafe` code under Miri (nightly toolchain with
+                                         miri and rust-src); with --part only one of <count> shares of the test files
   fuzz --target <name> --seconds <n>     run a fuzz target for n seconds of the processor and reduce its corpus in
        [--seed <n>]                      fuzz/corpus/<name>; a finding goes to the store <dir>/native-<name>/<signature>
        [--findings <dir>]                (default: target/fuzz/findings), the numbers of the run to <dir>/<name>.json
@@ -32,7 +33,7 @@ commands:
   pack --artifacts <dir> --out <dir>     put the libraries of <artifacts>/<rid>/, the notices (cargo about) and the SBOM
                                          together for the package: dotnet pack -p:PowerSharpNativeAssets=<out>
   gate --rid <rid>                       evaluate the enablement gate (not implemented yet, exit 3)
-  repro-check --rid <rid>                build twice and compare byte for byte (not implemented yet, exit 3)
+  repro-check --rid <rid>                build twice in two folders and compare byte for byte
   help                                   print this text
 
 exit status: 0 success, 1 a check or a command failed, 2 usage error, 3 command not implemented yet
@@ -58,8 +59,8 @@ pub enum Command {
     },
     /// `test --sanitize address`.
     Sanitize,
-    /// `test --miri`.
-    Miri,
+    /// `test --miri [--part <n>/<count>]`.
+    Miri(Part),
     /// `fuzz --target <name> --seconds <n> [--seed <n>] [--findings <dir>] [--report <dir>]`.
     Fuzz(fuzz::Options),
     /// `run-on android <program> [arguments]`: what cargo starts for each test program of Android. It is not in the usage text.
@@ -210,20 +211,26 @@ pub fn parse<S: AsRef<str>>(args: &[S]) -> Result<Command, UsageError> {
             let options = collect(
                 "test",
                 rest,
-                &["--rid", "--sanitize"],
+                &["--rid", "--sanitize", "--part"],
                 &["--bless", "--miri"],
             )?;
             let sanitizer = options.value("--sanitize");
+            let part = options.value("--part");
+            if part.is_some() && !options.flag("--miri") {
+                return Err(UsageError::new("--part of `test` needs --miri"));
+            }
             if sanitizer.is_some() || options.flag("--miri") {
-                if rest.len()
-                    > 1 + usize::from(rest.iter().any(|argument| argument == "--sanitize"))
-                {
+                let given = options.values.len() + options.flags.len();
+                if given > 1 + usize::from(part.is_some()) {
                     return Err(UsageError::new(
-                        "--sanitize and --miri of `test` go with no other option",
+                        "--sanitize and --miri of `test` go with no other option, except --part with --miri",
                     ));
                 }
                 return match sanitizer {
-                    None => Ok(Command::Miri),
+                    None => part
+                        .map_or(Ok(Part::ALL), str::parse)
+                        .map(Command::Miri)
+                        .map_err(UsageError),
                     Some("address") => Ok(Command::Sanitize),
                     Some(other) => Err(UsageError::new(format!(
                         "unknown sanitizer `{other}`; there is `address`, which finds leaks too"
@@ -367,12 +374,22 @@ mod tests {
         for line in ["test --sanitize address", "test --sanitize=address"] {
             assert_eq!(parse_line(line).unwrap(), Command::Sanitize);
         }
-        assert_eq!(parse_line("test --miri").unwrap(), Command::Miri);
+        assert_eq!(parse_line("test --miri").unwrap(), Command::Miri(Part::ALL));
+        assert_eq!(
+            parse_line("test --miri --part 2/8").unwrap(),
+            Command::Miri("2/8".parse().unwrap())
+        );
+        assert!(usage_message("test --part 1/2").contains("needs --miri"));
+        for part in ["0/8", "9/8", "2", "/", "1/0", "a/b"] {
+            let line = format!("test --miri --part {part}");
+            assert!(usage_message(&line).contains(part), "{line}");
+        }
         assert!(usage_message("test --sanitize").contains("needs a value"));
         assert!(usage_message("test --sanitize undefined").contains("`undefined`"));
         for line in [
             "test --miri --sanitize address",
             "test --miri --bless",
+            "test --miri --part 1/2 --bless",
             "test --sanitize address --bless",
             "test --rid linux-x64 --sanitize=address",
         ] {

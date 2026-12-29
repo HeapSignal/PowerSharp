@@ -1,12 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
+using PowerSharp.Collections;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
@@ -63,11 +64,15 @@ internal static class Set3DOperations
 
     private static readonly ConditionalWeakTable<Set3DOperation, Request> s_parsed = [];
 
-    private static readonly FrozenDictionary<string, PresetCamera> s_cameras = Tokens<PresetCamera>(static value => PresetCameraTokens.GetToken(value));
-    private static readonly FrozenDictionary<string, LightRigType> s_rigs = Tokens<LightRigType>(static value => LightRigTypeTokens.GetToken(value));
-    private static readonly FrozenDictionary<string, LightRigDirection> s_directions = Tokens<LightRigDirection>(static value => LightRigDirectionTokens.GetToken(value));
-    private static readonly FrozenDictionary<string, PresetMaterial> s_materials = Tokens<PresetMaterial>(static value => PresetMaterialTokens.GetToken(value));
-    private static readonly FrozenDictionary<string, BevelPreset> s_bevels = Tokens<BevelPreset>(static value => BevelPresetTokens.GetToken(value));
+    private static NameTable<PresetCamera> Cameras => LazyInitializer.EnsureInitialized(ref field, static () => Tokens<PresetCamera>(static value => PresetCameraTokens.GetToken(value)));
+
+    private static NameTable<LightRigType> Rigs => LazyInitializer.EnsureInitialized(ref field, static () => Tokens<LightRigType>(static value => LightRigTypeTokens.GetToken(value)));
+
+    private static NameTable<LightRigDirection> Directions => LazyInitializer.EnsureInitialized(ref field, static () => Tokens<LightRigDirection>(static value => LightRigDirectionTokens.GetToken(value)));
+
+    private static NameTable<PresetMaterial> Materials => LazyInitializer.EnsureInitialized(ref field, static () => Tokens<PresetMaterial>(static value => PresetMaterialTokens.GetToken(value)));
+
+    private static NameTable<BevelPreset> Bevels => LazyInitializer.EnsureInitialized(ref field, static () => Tokens<BevelPreset>(static value => BevelPresetTokens.GetToken(value)));
 
     private sealed record Request(Func<Scene3D?, Scene3D?>? Scene, Func<Shape3D?, Shape3D?>? Shape);
 
@@ -155,11 +160,19 @@ internal static class Set3DOperations
         return preset is null ? change : change is null ? _ => preset : _ => change(preset);
     }
 
-    private static FrozenDictionary<string, T> Tokens<T>(Func<T, string> token)
+    private static NameTable<T> Tokens<T>(Func<T, string> token)
         where T : struct, Enum
     {
-        return Enum.GetValues<T>().Where(static value => !string.Equals(value.ToString(), "Unknown", StringComparison.Ordinal))
-            .ToFrozenDictionary(token, static value => value, StringComparer.Ordinal);
+        var tokens = new NameTable<T>(StringComparer.Ordinal);
+        foreach (T value in Enum.GetValues<T>())
+        {
+            if (!string.Equals(value.ToString(), "Unknown", StringComparison.Ordinal))
+            {
+                tokens.Add(token(value), value);
+            }
+        }
+
+        return tokens;
     }
 
     private static Rotation3D? Rotation(SpecReader reader, JsonElement owner, string pointer)
@@ -191,7 +204,7 @@ internal static class Set3DOperations
         Rotation3D? turn = null;
         if (value.TryGetProperty("camera", out JsonElement camera) && reader.Object(camera, "/scene/camera", "preset", "fieldOfView", "zoom", "rotation"))
         {
-            preset = reader.Token(camera, "preset", "/scene/camera", s_cameras, "PSA1010");
+            preset = reader.Token(camera, "preset", "/scene/camera", Cameras, "PSA1010");
             field = reader.Number(camera, "fieldOfView", "/scene/camera", 0, 180, "PSA1007") is { } degrees ? Angle.FromDegrees(degrees) : null;
             zoom = reader.Fraction(camera, "zoom", "/scene/camera", 0.01, 100, "PSA1007");
             turn = Rotation(reader, camera, "/scene/camera");
@@ -202,8 +215,8 @@ internal static class Set3DOperations
         Rotation3D? lightTurn = null;
         if (value.TryGetProperty("lightRig", out JsonElement light) && reader.Object(light, "/scene/lightRig", "rig", "direction", "rotation"))
         {
-            rig = reader.Token(light, "rig", "/scene/lightRig", s_rigs, "PSA1010");
-            direction = reader.Token(light, "direction", "/scene/lightRig", s_directions, "PSA1010");
+            rig = reader.Token(light, "rig", "/scene/lightRig", Rigs, "PSA1010");
+            direction = reader.Token(light, "direction", "/scene/lightRig", Directions, "PSA1010");
             lightTurn = Rotation(reader, light, "/scene/lightRig");
         }
 
@@ -245,7 +258,7 @@ internal static class Set3DOperations
         Length? contour = reader.Length(value, "contourWidth", "/shape", 0, Far, "PSA1007");
         ColorSpec? extrusionColor = reader.Color(value, "extrusionColor", "/shape");
         ColorSpec? contourColor = reader.Color(value, "contourColor", "/shape");
-        PresetMaterial? material = reader.Token(value, "material", "/shape", s_materials, "PSA1010");
+        PresetMaterial? material = reader.Token(value, "material", "/shape", Materials, "PSA1010");
         Func<Bevel3D?, Bevel3D?> top = Bevel(reader, value, "bevelTop");
         Func<Bevel3D?, Bevel3D?> bottom = Bevel(reader, value, "bevelBottom");
         return declared =>
@@ -279,7 +292,7 @@ internal static class Set3DOperations
             return static _ => null;
         }
 
-        BevelPreset? preset = reader.Token(value, "preset", at, s_bevels, "PSA1010");
+        BevelPreset? preset = reader.Token(value, "preset", at, Bevels, "PSA1010");
         Length? width = reader.Length(value, "width", at, 0, Far, "PSA1007");
         Length? height = reader.Length(value, "height", at, 0, Far, "PSA1007");
         return declared => new Bevel3D(

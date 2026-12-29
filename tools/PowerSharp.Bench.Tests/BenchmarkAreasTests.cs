@@ -143,4 +143,18 @@ public sealed class BenchmarkAreasTests
 
         return folder!.FullName;
     }
+
+    [TestMethod]
+    [DataRow("--help", 0)]
+    [DataRow("-h", 0)]
+    [DataRow("--filtre", 2)]
+    public void Run_WithHelpOrAnUnknownOption_MeasuresNothing(string option, int expected)
+    {
+        FakeBenchmark benchmark = new(new FakeClock(), static _ => 1);
+        using StringWriter output = new();
+
+        Assert.AreEqual(expected, BenchmarkCli.Run(["run", option], new BenchmarkCatalog([benchmark]), output, output));
+        Assert.AreEqual(0, benchmark.Runs);
+        Assert.AreNotEqual(0, output.ToString().Length);
+    }
 }

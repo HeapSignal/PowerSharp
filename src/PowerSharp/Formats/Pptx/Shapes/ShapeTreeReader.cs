@@ -203,11 +203,12 @@ internal sealed class ShapeTreeSeams
 /// <summary>What <see cref="ShapeTreeReader.Read"/> found besides the shapes in the tree.</summary>
 internal sealed class ShapeTreeReadResult
 {
-    internal ShapeTreeReadResult(int shapeCount, IReadOnlyDictionary<ModelNode, ExtensionListLayout> extensionLists, IReadOnlySet<Shape>? declaredBackgroundFill = null)
+    internal ShapeTreeReadResult(int shapeCount, IReadOnlyDictionary<ModelNode, ExtensionListLayout> extensionLists, IReadOnlySet<Shape>? declaredBackgroundFill = null, bool hasRenumberedShapes = false)
     {
         ShapeCount = shapeCount;
         ExtensionLists = extensionLists;
         DeclaredBackgroundFill = declaredBackgroundFill ?? NoShapes;
+        HasRenumberedShapes = hasRenumberedShapes;
     }
 
     /// <summary>Gets an empty set of shapes.</summary>
@@ -227,6 +228,9 @@ internal sealed class ShapeTreeReadResult
     /// (<c>useBgFill="0"</c>) only where the file had it (T09.02.07). The model has no slot for it.
     /// </summary>
     public IReadOnlySet<Shape> DeclaredBackgroundFill { get; }
+
+    /// <summary>Gets whether a shape has another ID than the file gives it, because that one was in use already: the part then has to be written from the model (FR-SHP-273).</summary>
+    public bool HasRenumberedShapes { get; }
 }
 
 /// <summary>
@@ -406,12 +410,13 @@ internal sealed class ShapeTreeReader
         }
 
         // The IDs of the whole tree are known now: duplicates are renumbered above the largest of them (spec 09 section 6.14, T09.07.02).
-        _ = DuplicateIdRepair.Run(tree, _reader);
+        bool hasRenumberedShapes = DuplicateIdRepair.Run(tree, _reader).Count > 0;
 
         return new ShapeTreeReadResult(
             _shapeCount,
             new Dictionary<ModelNode, ExtensionListLayout>(_extensions, ReferenceEqualityComparer.Instance),
-            _declaredBackgroundFill.Count == 0 ? null : new HashSet<Shape>(_declaredBackgroundFill, ReferenceEqualityComparer.Instance));
+            _declaredBackgroundFill.Count == 0 ? null : new HashSet<Shape>(_declaredBackgroundFill, ReferenceEqualityComparer.Instance),
+            hasRenumberedShapes);
     }
 
     // ---- elements ----
@@ -611,7 +616,7 @@ internal sealed class ShapeTreeReader
         if (kind == ShapeElementKind.Sp && shape is VectorShape autoShape)
         {
             // SR-SHP-003: useBgFill of p:sp is FillsLikeBackground.
-            if (new PptxValueReader(_context, _reader).TryReadBoolean(UseBgFill, out bool useBackgroundFill))
+            if (_reader.GetValues(_context).TryReadBoolean(UseBgFill, out bool useBackgroundFill))
             {
                 autoShape.FillsLikeBackground = useBackgroundFill;
                 _ = _declaredBackgroundFill.Add(autoShape);

@@ -92,7 +92,7 @@ public sealed partial class ExportOperations
                 plan.Tiff = MapTiff(plan.Request.Tiff, page, errors);
                 break;
             case ExportFormat.Html:
-                plan.Html = WebRequestMapper.MapHtml(plan.Request.Html, HtmlNotesOptions.FromPageLayout(plan.Layout), out bool hasFiles, errors);
+                plan.Html = WebRequestMapper.MapHtml(plan.Request.Html, HtmlNotesOptions.FromPageLayout(plan.Layout), out bool hasFiles, errors, presentation, plan.Positions);
                 plan.HasWebFiles = hasFiles;
                 break;
             case ExportFormat.Html5:

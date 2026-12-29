@@ -192,7 +192,11 @@ public sealed class NativeSupplyChainTests
 
         foreach (string rid in new[] { "linux-x64", "linux-arm64", "win-x64", "osx-arm64" })
         {
-            Assert.AreEqual(4, Regex.Count(workflow, "rid: " + Regex.Escape(rid) + @"\n"), rid + " must be in the checks, the build, the reproducibility and the parity matrix");
+            // One job builds for all Apple systems, one RID after the other.
+            int built = Regex.Count(workflow, @"for rid in [^;\n]*\b" + Regex.Escape(rid) + @"\b[^;\n]*; do\n[^\n]*\n?[^\n]*xtask build --rid ""\$rid""");
+            int listed = Regex.Count(workflow, "rid: " + Regex.Escape(rid) + @"\n");
+            Assert.AreEqual(rid == "osx-arm64" ? 1 : 0, built, rid);
+            Assert.AreEqual(4, built + listed, rid + " must be in the checks, a build, the reproducibility and the parity matrix");
         }
 
         Assert.IsTrue(Regex.IsMatch(workflow, @"(?m)^permissions:\s*\n  contents: read\s*$"));

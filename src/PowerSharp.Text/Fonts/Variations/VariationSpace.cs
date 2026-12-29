@@ -47,7 +47,7 @@ internal readonly record struct StyleRequestResult(VariationCoordinates Coordina
 /// </remarks>
 internal sealed class VariationSpace
 {
-    /// <summary>The italic angle in degrees to the right that a <c>slnt</c> axis gets when the request names no other: <c>SyntheticObliqueAngle</c> (chapter 12 section 6.21).</summary>
+    /// <summary>The italic angle in degrees to the right that a <c>slnt</c> axis gets when the request names no other (FR-LYT-331). It is the usual slope of italics, not that of an imitated italic.</summary>
     public const double DefaultItalicAngle = 12;
 
     /// <summary>The weight a bold request sets on a <c>wght</c> axis (FR-LYT-331).</summary>

@@ -7,6 +7,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Text.Fonts.OpenType;
 using PowerSharp.Text.Fonts.OpenType.Layout;
 using PowerSharp.Text.Fonts.OpenType.Tables;
+using PowerSharp.Text.Shaping;
 
 namespace PowerSharp.Text.Fonts;
 
@@ -17,6 +18,9 @@ public sealed partial class FontFace
     private LayoutTables? _layoutTables;
     private KernTableHolder? _kernTable;
     private BaseTableHolder? _baseTable;
+
+    /// <summary>Gets the feature plans of the face.</summary>
+    internal FeaturePlanCache FeaturePlans { get; } = new();
 
     /// <summary>Gets the <c>GDEF</c> table, read on first use; <see langword="null"/> when the face has none or it is unusable (PS1202).</summary>
     internal GdefTable? Gdef => GetLayoutTables().Gdef;

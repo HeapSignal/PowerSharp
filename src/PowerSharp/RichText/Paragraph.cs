@@ -68,6 +68,13 @@ public sealed partial class Paragraph : ModelNode
     /// <summary>Gets the inline items of the paragraph in document order (FR-TXT-002, SR-TXT-131).</summary>
     public IReadOnlyList<InlineItem> Items => _items;
 
+    /// <summary>Makes room for the items that a reader is about to insert.</summary>
+    /// <param name="count">The number of items that the paragraph will have.</param>
+    internal void ReserveItems(int count)
+    {
+        _items.Reserve(count);
+    }
+
     /// <summary>Gets the runs among <see cref="Items"/>, in document order; the other items are skipped.</summary>
     public IEnumerable<Run> Runs
     {

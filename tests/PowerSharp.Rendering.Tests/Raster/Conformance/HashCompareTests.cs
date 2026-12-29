@@ -88,6 +88,18 @@ public sealed class HashCompareTests
         Assert.IsEmpty(SurfaceHashes.CompareFolder(folder.Path, s_rids));
     }
 
+    // tools/WasmHeadlessRunner compares the surface of the browser with the hash in this file (T25.11.03, TR-RAS-013), so the file must hold what the other platforms draw.
+    [TestMethod]
+    [Requirement("TR-RAS-013")]
+    public void TypicalSlide_HasTheHashThatTheBrowserIsComparedWith()
+    {
+        using var folder = new TestTempDirectory();
+        string file = Path.Combine(folder.Path, "actual.json");
+        Write(file, [(SceneRenders.TypicalSlide, 96)]);
+
+        Assert.AreEqual(File.ReadAllText(RepositoryFiles.Path("tests/PowerSharp.Rendering.Wasm.Tests/hashes.json")).ReplaceLineEndings("\n").TrimEnd(), File.ReadAllText(file));
+    }
+
     [TestMethod]
     [TestCategory(TestCategories.Slow)]
     [Timeout(TestTimeouts.Slow)]

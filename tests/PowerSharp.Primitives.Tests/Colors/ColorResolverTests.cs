@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Colors.Spaces;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
 
@@ -83,6 +84,13 @@ public sealed class ColorResolverTests
         Assert.AreEqual(g, actual.G, tolerance, "G");
         Assert.AreEqual(b, actual.B, tolerance, "B");
         Assert.AreEqual(a, actual.A, tolerance, "A");
+    }
+
+    /// <summary>A gamma-encoded component after the rounding to 1/100,000 of linear light (section 6.10).</summary>
+    private static double InUnits(double encoded)
+    {
+        double units = Math.Round(100_000 * (encoded <= 0.04045 ? encoded / 12.92 : Math.Pow((encoded + 0.055) / 1.055, 2.4))) / 100_000;
+        return units <= 0.0031308 ? units * 12.92 : (1.055 * Math.Pow(units, 1 / 2.4)) - 0.055;
     }
 
     private static void AssertHex(ColorF actual, int expected, int tolerance = 0)
@@ -183,7 +191,18 @@ public sealed class ColorResolverTests
         AssertColor(Resolve(ColorSpec.FromHsl(Angle.Zero, Ratio.One, new Ratio(50_000))), 1, 0, 0, 1);
         AssertColor(Resolve(ColorSpec.FromHsl(Angle.FromDegrees(120), Ratio.One, new Ratio(50_000))), 0, 1, 0, 1);
         AssertColor(Resolve(ColorSpec.FromHsl(Angle.FromDegrees(240), Ratio.One, new Ratio(50_000))), 0, 0, 1, 1);
-        AssertColor(Resolve(ColorSpec.FromHsl(Angle.FromDegrees(77), Ratio.Zero, new Ratio(25_000))), 0.25, 0.25, 0.25, 1);
+        AssertColor(Resolve(ColorSpec.FromHsl(Angle.FromDegrees(77), Ratio.Zero, new Ratio(25_000))), InUnits(0.25), InUnits(0.25), InUnits(0.25), 1);
+    }
+
+    /// <summary>Halves of 255 as PowerPoint for macOS draws them: 127.5 becomes 127, because the nearest unit of 1/100,000 of linear light is a little darker.</summary>
+    [TestMethod]
+    [Requirement("FR-CORE-190")]
+    [DataRow(0, 25_000, 0x7F0000)]
+    [DataRow(0, 75_000, 0xFF7F7F)]
+    [DataRow(90, 25_000, 0x407F00)]
+    public void Resolve_HslBase_IsRoundedToUnitsOfLinearLight(int hue, int luminance, int expected)
+    {
+        AssertHex(Resolve(ColorSpec.FromHsl(Angle.FromDegrees(hue), Ratio.One, new Ratio(luminance))), expected);
     }
 
     [TestMethod]
@@ -271,7 +290,7 @@ public sealed class ColorResolverTests
         ColorSpec spec = ColorSpec.FromUnknown("fooClr").AddTransform(LumOff(10)).AddTransform(Transform(ColorTransformKind.Alpha, 50_000));
         ColorResolution explained = Explain(spec);
 
-        AssertColor(explained.Color, 0.1, 0.1, 0.1, 0.5);
+        AssertColor(explained.Color, InUnits(0.1), InUnits(0.1), InUnits(0.1), 0.5);
         Assert.AreEqual(s_black, explained.BaseColor);
         CollectionAssert.AreEqual(new[] { s_unknownToken }, explained.DiagnosticCodes.ToArray());
     }
@@ -345,7 +364,9 @@ public sealed class ColorResolverTests
         ColorResolution explained = Explain(fill, context);
         ColorF expected = Resolve(Hex("ED7D31").AddTransform(LumMod(50)).AddTransform(LumOff(20)));
 
-        AssertColor(explained.Color, expected.R, expected.G, expected.B, expected.A, 1e-6);
+        // The color of the slot is rounded to 1/100,000 of linear light before the fill changes it; one list of both transforms is rounded once.
+        Assert.AreEqual(Quantization.ToRgba32(expected), Quantization.ToRgba32(explained.Color));
+        AssertColor(explained.Color, expected.R, expected.G, expected.B, expected.A, 1e-4);
         Assert.IsFalse(explained.HasDiagnostics);
     }
 
@@ -377,7 +398,7 @@ public sealed class ColorResolverTests
 
         Assert.AreEqual(s_black, plain.Color);
         CollectionAssert.AreEqual(new[] { s_cycle }, plain.DiagnosticCodes.ToArray());
-        AssertColor(lighter.Color, 0.1, 0.1, 0.1, 1.0);
+        AssertColor(lighter.Color, InUnits(0.1), InUnits(0.1), InUnits(0.1), 1.0);
         CollectionAssert.AreEqual(new[] { s_cycle }, lighter.DiagnosticCodes.ToArray());
     }
 
@@ -435,6 +456,29 @@ public sealed class ColorResolverTests
         CollectionAssert.AreEqual(new[] { s_cycle }, explained.DiagnosticCodes.ToArray());
     }
 
+    /// <summary>The color of each step is the one that the transforms up to it give, to the last bit, and the last one is the color that Resolve gives (T04.13.02).</summary>
+    [TestMethod]
+    [Requirement("FR-CORE-196")]
+    public void Explain_EveryStep_IsTheColorOfTheTransformsUpToIt()
+    {
+        var random = new Random(20261228);
+        for (int round = 0; round < 50; round++)
+        {
+            ColorTransform[] transforms = [.. Enumerable.Range(0, random.Next(1, 40)).Select(_ => new ColorTransform((ColorTransformKind)random.Next(0, 28), random.Next(-20_000, 150_000)))];
+            var plain = ColorSpec.FromSrgb((byte)random.Next(256), (byte)random.Next(256), (byte)random.Next(256));
+
+            ColorResolution explained = Explain(plain.WithTransforms(transforms));
+
+            Assert.HasCount(transforms.Length + 1, explained.Steps);
+            for (int i = 1; i <= transforms.Length; i++)
+            {
+                Assert.AreEqual(Resolve(plain.WithTransforms(transforms[..i])), explained.Steps[i].Color, $"round {round}, step {i}");
+            }
+
+            Assert.AreEqual(explained.Steps[^1].Color, explained.Color);
+        }
+    }
+
     // ---- missing slots (FR-CORE-193) -------------------------------------------------------------------------------
 
     [TestMethod]
@@ -443,7 +487,7 @@ public sealed class ColorResolverTests
     {
         ColorResolution explained = Explain(ColorSpec.FromScheme(ThemeColorName.Accent4).AddTransform(LumOff(30)));
 
-        AssertColor(explained.Color, 0.3, 0.3, 0.3, 1.0);
+        AssertColor(explained.Color, InUnits(0.3), InUnits(0.3), InUnits(0.3), 1.0);
         Assert.AreEqual(s_black, explained.BaseColor);
         CollectionAssert.AreEqual(new[] { s_schemeUnavailable }, explained.DiagnosticCodes.ToArray());
         Assert.AreEqual(s_black, Resolve(ColorSpec.FromScheme(ThemeColorName.Accent4)));
@@ -924,15 +968,70 @@ public sealed class ColorResolverTests
 
     // ---- quantization goes through Quantization only (FR-CORE-198) -------------------------------------------------
 
+    /// <summary>
+    /// PowerPoint keeps the result in units of 1/100,000 of linear light, and the nearest unit decides which way a half goes. Half the luminance is 21,404.114 units; 21,404 units are 127.4997, so
+    /// black with <c>lumOff</c> 50 % is the 7F7F7F of PowerPoint's own palettes.
+    /// </summary>
     [TestMethod]
     [Requirement("FR-CORE-198")]
-    public void Resolve_ExactHalf_QuantizesAwayFromZeroThroughTheQuantizer()
+    [DataRow(127.5)]
+    [DataRow(0.5)]
+    [DataRow(25.5)]
+    [DataRow(63.5)]
+    [DataRow(191.5)]
+    [DataRow(254.5)]
+    public void Resolve_ExactHalf_IsDecidedByTheUnitsOfLinearLight(double value)
     {
-        // black at 50 percent luminance is 127.5 / 255 exactly: the tie goes up, in the one place the rule lives.
-        ColorF half = Resolve(Hex("000000").AddTransform(LumOff(50)));
+        double expected = InUnits(value / 255);
+        ColorF half = Resolve(ColorSpec.FromSrgb(0, 0, 0).AddTransform(new ColorTransform(ColorTransformKind.LuminanceOffset, (int)Math.Round(value * 100_000 / 255))));
 
-        Assert.AreEqual(new Rgba32(128, 128, 128, 255), Quantization.ToRgba32(half));
+        Assert.AreEqual((byte)Math.Round(expected * 255), Quantization.ToRgba32(half).R);
+    }
+
+    [TestMethod]
+    [Requirement("FR-CORE-198")]
+    public void Resolve_HalfTheLuminance_IsTheGrayOfPowerPoint()
+    {
+        Assert.AreEqual(new Rgba32(127, 127, 127, 255), Quantization.ToRgba32(Resolve(Hex("000000").AddTransform(LumOff(50)))));
         Assert.AreEqual(new Rgba32(128, 128, 128, 128), Quantization.ToRgba32(Resolve(Hex("808080").AddTransform(Transform(ColorTransformKind.Alpha, 50_000)))));
+    }
+
+    /// <summary>
+    /// No unit of linear light lies on the border between two 8-bit values, also after the rounding to single precision, so the rule for halves never decides a transformed color. Single
+    /// precision takes one unit across the border: 33,011 is 155.5000015.
+    /// </summary>
+    [TestMethod]
+    [Requirement("FR-CORE-198")]
+    public void LinearUnits_AreNoHalves()
+    {
+        List<int> moved = [];
+        for (int unit = 0; unit <= 100_000; unit++)
+        {
+            double value = SrgbTransfer.Encode(unit / 100_000.0);
+            double single = (float)value * 255.0;
+
+            Assert.AreNotEqual(0.5, single - Math.Floor(single), unit.ToString(CultureInfo.InvariantCulture));
+            if (Math.Round(value * 255) != Math.Round(single))
+            {
+                moved.Add(unit);
+            }
+        }
+
+        Assert.AreEqual(33_011, moved.Single());
+    }
+
+    /// <summary>The units change no 8-bit color, and a list of alpha transforms leaves the color as it is.</summary>
+    [TestMethod]
+    [Requirement("FR-CORE-173")]
+    public void LinearUnits_KeepEveryByte()
+    {
+        for (int value = 0; value < 256; value++)
+        {
+            var color = ColorSpec.FromSrgb((byte)value, (byte)value, (byte)value);
+
+            Assert.AreEqual(value, Quantization.ToRgb24(Resolve(color.AddTransform(LumMod(100)))).R);
+            Assert.AreEqual(Resolve(color).R, Resolve(color.AddTransform(Transform(ColorTransformKind.Alpha, 50_000))).R);
+        }
     }
 
     // ---- random spec generator and fakes ---------------------------------------------------------------------------

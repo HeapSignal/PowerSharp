@@ -65,6 +65,23 @@ internal sealed record HtmlExportRequest
 
     /// <summary>Gets templates by their keys that replace the built-in ones.</summary>
     public Dictionary<string, string>? Templates { get; init; }
+
+    /// <summary>Gets the classes and data attributes of single shapes.</summary>
+    public IReadOnlyList<HtmlShapeAttributesRequest>? ShapeAttributes { get; init; }
+}
+
+/// <summary>An item of <c>html.shapeAttributes</c>; see <see cref="HtmlShapeAttributes"/> (FR-WEB-342).</summary>
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+internal sealed record HtmlShapeAttributesRequest
+{
+    /// <summary>Gets the ref of the shape.</summary>
+    public required string Ref { get; init; }
+
+    /// <summary>Gets the classes.</summary>
+    public IReadOnlyList<string>? Classes { get; init; }
+
+    /// <summary>Gets the data attributes by their names without <c>data-</c>.</summary>
+    public IReadOnlyDictionary<string, string>? Data { get; init; }
 }
 
 /// <summary>The member <c>html5</c> of an export request (spec 30 section 12.1, FR-WEB-340): what <see cref="Html5ExportOptions"/> can do. Its schema is published as <c>html5-export-request</c>.</summary>

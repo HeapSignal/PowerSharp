@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace PowerSharp.Import.Html;
 
@@ -114,7 +115,7 @@ internal readonly struct StyleValueContext
 /// </remarks>
 internal static class StyleValues
 {
-    private static readonly FrozenDictionary<string, DisplayKind> s_display = Map(
+    private static FrozenDictionary<string, DisplayKind> Display => LazyInitializer.EnsureInitialized(ref field, static () => Map(
         ("none", DisplayKind.None),
         ("block", DisplayKind.Block),
         ("inline", DisplayKind.Inline),
@@ -136,9 +137,9 @@ internal static class StyleValues
         ("flow-root", DisplayKind.Block),
         ("-webkit-box", DisplayKind.Block),
         ("inline-flex", DisplayKind.InlineBlock),
-        ("inline-grid", DisplayKind.InlineBlock));
+        ("inline-grid", DisplayKind.InlineBlock)));
 
-    private static readonly FrozenDictionary<string, TextAlignKind> s_textAlign = Map(
+    private static FrozenDictionary<string, TextAlignKind> TextAlign => LazyInitializer.EnsureInitialized(ref field, static () => Map(
         ("start", TextAlignKind.Start),
         ("end", TextAlignKind.End),
         ("left", TextAlignKind.Left),
@@ -150,39 +151,39 @@ internal static class StyleValues
         ("-webkit-center", TextAlignKind.Center),
         ("-moz-left", TextAlignKind.Left),
         ("-moz-right", TextAlignKind.Right),
-        ("-moz-center", TextAlignKind.Center));
+        ("-moz-center", TextAlignKind.Center)));
 
-    private static readonly FrozenDictionary<string, WhiteSpaceKind> s_whiteSpace = Map(
+    private static FrozenDictionary<string, WhiteSpaceKind> WhiteSpace => LazyInitializer.EnsureInitialized(ref field, static () => Map(
         ("normal", WhiteSpaceKind.Normal),
         ("nowrap", WhiteSpaceKind.Nowrap),
         ("pre", WhiteSpaceKind.Pre),
         ("pre-wrap", WhiteSpaceKind.PreWrap),
         ("pre-line", WhiteSpaceKind.PreLine),
-        ("break-spaces", WhiteSpaceKind.BreakSpaces));
+        ("break-spaces", WhiteSpaceKind.BreakSpaces)));
 
-    private static readonly FrozenDictionary<string, TextDirection> s_direction = Map(("ltr", TextDirection.Ltr), ("rtl", TextDirection.Rtl));
+    private static FrozenDictionary<string, TextDirection> Direction => LazyInitializer.EnsureInitialized(ref field, static () => Map(("ltr", TextDirection.Ltr), ("rtl", TextDirection.Rtl)));
 
-    private static readonly FrozenDictionary<string, TextTransformKind> s_textTransform = Map(
+    private static FrozenDictionary<string, TextTransformKind> TextTransform => LazyInitializer.EnsureInitialized(ref field, static () => Map(
         ("none", TextTransformKind.None),
         ("capitalize", TextTransformKind.Capitalize),
         ("uppercase", TextTransformKind.Uppercase),
-        ("lowercase", TextTransformKind.Lowercase));
+        ("lowercase", TextTransformKind.Lowercase)));
 
-    private static readonly FrozenDictionary<string, VisibilityKind> s_visibility = Map(
+    private static FrozenDictionary<string, VisibilityKind> Visibility => LazyInitializer.EnsureInitialized(ref field, static () => Map(
         ("visible", VisibilityKind.Visible),
         ("hidden", VisibilityKind.Hidden),
-        ("collapse", VisibilityKind.Collapse));
+        ("collapse", VisibilityKind.Collapse)));
 
-    private static readonly FrozenDictionary<string, FontVariantCapsKind> s_caps = Map(
+    private static FrozenDictionary<string, FontVariantCapsKind> Caps => LazyInitializer.EnsureInitialized(ref field, static () => Map(
         ("normal", FontVariantCapsKind.Normal),
         ("small-caps", FontVariantCapsKind.SmallCaps),
         ("all-small-caps", FontVariantCapsKind.AllSmallCaps),
         ("petite-caps", FontVariantCapsKind.PetiteCaps),
         ("all-petite-caps", FontVariantCapsKind.AllPetiteCaps),
         ("unicase", FontVariantCapsKind.Unicase),
-        ("titling-caps", FontVariantCapsKind.TitlingCaps));
+        ("titling-caps", FontVariantCapsKind.TitlingCaps)));
 
-    private static readonly FrozenDictionary<string, BorderStyleKind> s_borderStyle = Map(
+    private static FrozenDictionary<string, BorderStyleKind> BorderStyle => LazyInitializer.EnsureInitialized(ref field, static () => Map(
         ("none", BorderStyleKind.None),
         ("hidden", BorderStyleKind.Hidden),
         ("dotted", BorderStyleKind.Dotted),
@@ -192,11 +193,11 @@ internal static class StyleValues
         ("groove", BorderStyleKind.Groove),
         ("ridge", BorderStyleKind.Ridge),
         ("inset", BorderStyleKind.Inset),
-        ("outset", BorderStyleKind.Outset));
+        ("outset", BorderStyleKind.Outset)));
 
-    private static readonly FrozenDictionary<string, double> s_borderWidth = Map(("thin", 0.75), ("medium", 2.25), ("thick", 3.75));
+    private static FrozenDictionary<string, double> BorderWidth => LazyInitializer.EnsureInitialized(ref field, static () => Map(("thin", 0.75), ("medium", 2.25), ("thick", 3.75)));
 
-    private static readonly FrozenDictionary<string, VerticalAlignKind> s_verticalAlign = Map(
+    private static FrozenDictionary<string, VerticalAlignKind> VerticalAlign => LazyInitializer.EnsureInitialized(ref field, static () => Map(
         ("baseline", VerticalAlignKind.Baseline),
         ("sub", VerticalAlignKind.Sub),
         ("super", VerticalAlignKind.Super),
@@ -204,22 +205,22 @@ internal static class StyleValues
         ("text-top", VerticalAlignKind.TextTop),
         ("middle", VerticalAlignKind.Middle),
         ("bottom", VerticalAlignKind.Bottom),
-        ("text-bottom", VerticalAlignKind.TextBottom));
+        ("text-bottom", VerticalAlignKind.TextBottom)));
 
-    private static readonly FrozenDictionary<string, TextDecorationLines> s_decorationLines = Map(
+    private static FrozenDictionary<string, TextDecorationLines> DecorationLines => LazyInitializer.EnsureInitialized(ref field, static () => Map(
         ("underline", TextDecorationLines.Underline),
         ("overline", TextDecorationLines.Overline),
         ("line-through", TextDecorationLines.LineThrough),
-        ("blink", TextDecorationLines.Blink));
+        ("blink", TextDecorationLines.Blink)));
 
-    private static readonly FrozenDictionary<string, TextDecorationStyleKind> s_decorationStyle = Map(
+    private static FrozenDictionary<string, TextDecorationStyleKind> DecorationStyle => LazyInitializer.EnsureInitialized(ref field, static () => Map(
         ("solid", TextDecorationStyleKind.Solid),
         ("double", TextDecorationStyleKind.Double),
         ("dotted", TextDecorationStyleKind.Dotted),
         ("dashed", TextDecorationStyleKind.Dashed),
-        ("wavy", TextDecorationStyleKind.Wavy));
+        ("wavy", TextDecorationStyleKind.Wavy)));
 
-    private static readonly FrozenSet<string> s_genericFamilies = FrozenSet.Create(
+    private static FrozenSet<string> GenericFamilies => LazyInitializer.EnsureInitialized(ref field, static () => FrozenSet.Create(
         StringComparer.OrdinalIgnoreCase,
         "serif",
         "sans-serif",
@@ -233,7 +234,7 @@ internal static class StyleValues
         "ui-rounded",
         "math",
         "emoji",
-        "fangsong");
+        "fangsong"));
 
     /// <summary>Gets the value of the generic family keywords that <see cref="FontFamilyName.IsGeneric"/> recognizes, lowercase.</summary>
     /// <param name="name">A family name as written.</param>
@@ -241,7 +242,7 @@ internal static class StyleValues
     public static bool IsGenericFamily(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        return s_genericFamilies.Contains(name);
+        return GenericFamilies.Contains(name);
     }
 
     /// <summary>Tells whether a word is a value of <c>font-variant-caps</c>.</summary>
@@ -250,7 +251,7 @@ internal static class StyleValues
     public static bool IsCapsKeyword(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        return s_caps.ContainsKey(name);
+        return Caps.ContainsKey(name);
     }
 
     /// <summary>Gets the weight that <c>bolder</c> computes to (CSS Fonts Level 4, section 2.2.1).</summary>
@@ -310,7 +311,7 @@ internal static class StyleValues
                 return SetFontStyle(value, inherited);
             case CssProperty.FontVariantCaps:
                 {
-                    CssValueStatus status = ParseKeyword(value, s_caps, out FontVariantCapsKind caps);
+                    CssValueStatus status = ParseKeyword(value, Caps, out FontVariantCapsKind caps);
                     if (status == CssValueStatus.Valid)
                     {
                         inherited.FontVariantCaps = caps;
@@ -323,7 +324,7 @@ internal static class StyleValues
                 return SetLineHeight(value, context, inherited);
             case CssProperty.TextAlign:
                 {
-                    CssValueStatus status = ParseKeyword(value, s_textAlign, out TextAlignKind align);
+                    CssValueStatus status = ParseKeyword(value, TextAlign, out TextAlignKind align);
                     if (status == CssValueStatus.Valid)
                     {
                         inherited.TextAlign = align;
@@ -376,7 +377,7 @@ internal static class StyleValues
 
             case CssProperty.WhiteSpace:
                 {
-                    CssValueStatus status = ParseKeyword(value, s_whiteSpace, out WhiteSpaceKind space);
+                    CssValueStatus status = ParseKeyword(value, WhiteSpace, out WhiteSpaceKind space);
                     if (status == CssValueStatus.Valid)
                     {
                         inherited.WhiteSpace = space;
@@ -387,7 +388,7 @@ internal static class StyleValues
 
             case CssProperty.Direction:
                 {
-                    CssValueStatus status = ParseKeyword(value, s_direction, out TextDirection direction);
+                    CssValueStatus status = ParseKeyword(value, Direction, out TextDirection direction);
                     if (status == CssValueStatus.Valid)
                     {
                         inherited.Direction = direction;
@@ -398,7 +399,7 @@ internal static class StyleValues
 
             case CssProperty.TextTransform:
                 {
-                    CssValueStatus status = ParseKeyword(value, s_textTransform, out TextTransformKind transform);
+                    CssValueStatus status = ParseKeyword(value, TextTransform, out TextTransformKind transform);
                     if (status == CssValueStatus.Valid)
                     {
                         inherited.TextTransform = transform;
@@ -434,7 +435,7 @@ internal static class StyleValues
 
             case CssProperty.Visibility:
                 {
-                    CssValueStatus status = ParseKeyword(value, s_visibility, out VisibilityKind visibility);
+                    CssValueStatus status = ParseKeyword(value, Visibility, out VisibilityKind visibility);
                     if (status == CssValueStatus.Valid)
                     {
                         inherited.Visibility = visibility;
@@ -445,7 +446,7 @@ internal static class StyleValues
 
             case CssProperty.Display:
                 {
-                    CssValueStatus status = ParseKeyword(value, s_display, out DisplayKind display);
+                    CssValueStatus status = ParseKeyword(value, Display, out DisplayKind display);
                     if (status == CssValueStatus.Valid)
                     {
                         box.Display = display;
@@ -491,7 +492,7 @@ internal static class StyleValues
                 return SetBorderWidth(property, value, context, box);
             case >= CssProperty.BorderTopStyle and <= CssProperty.BorderLeftStyle:
                 {
-                    CssValueStatus status = ParseKeyword(value, s_borderStyle, out BorderStyleKind style);
+                    CssValueStatus status = ParseKeyword(value, BorderStyle, out BorderStyleKind style);
                     if (status == CssValueStatus.Valid)
                     {
                         var side = (BoxSide)(property - CssProperty.BorderTopStyle);
@@ -521,7 +522,7 @@ internal static class StyleValues
                 return SetDecorationLine(value, box);
             case CssProperty.TextDecorationStyle:
                 {
-                    CssValueStatus status = ParseKeyword(value, s_decorationStyle, out TextDecorationStyleKind style);
+                    CssValueStatus status = ParseKeyword(value, DecorationStyle, out TextDecorationStyleKind style);
                     if (status == CssValueStatus.Valid)
                     {
                         box.TextDecorationStyle = style;
@@ -842,7 +843,7 @@ internal static class StyleValues
                     words[j] = parts[j].Value;
                 }
 
-                bool generic = words.Length == 1 && s_genericFamilies.Contains(words[0]);
+                bool generic = words.Length == 1 && GenericFamilies.Contains(words[0]);
                 families.Add(new FontFamilyName(generic ? ToLowerAscii(words[0]) : string.Join(' ', words), generic));
             }
 
@@ -1006,7 +1007,7 @@ internal static class StyleValues
         CssValueStatus status;
         if (token.Kind == CssTokenKind.Ident)
         {
-            status = s_borderWidth.TryGetValue(token.Value, out points) ? CssValueStatus.Valid : CssValueStatus.Invalid;
+            status = BorderWidth.TryGetValue(token.Value, out points) ? CssValueStatus.Valid : CssValueStatus.Invalid;
         }
         else
         {
@@ -1032,7 +1033,7 @@ internal static class StyleValues
         switch (token.Kind)
         {
             case CssTokenKind.Ident:
-                if (s_verticalAlign.TryGetValue(token.Value, out VerticalAlignKind kind))
+                if (VerticalAlign.TryGetValue(token.Value, out VerticalAlignKind kind))
                 {
                     box.VerticalAlign = new VerticalAlignValue(kind, 0);
                     return CssValueStatus.Valid;
@@ -1081,7 +1082,7 @@ internal static class StyleValues
             {
                 none = true;
             }
-            else if (s_decorationLines.TryGetValue(token.Value, out TextDecorationLines line) && (lines & line) == 0)
+            else if (DecorationLines.TryGetValue(token.Value, out TextDecorationLines line) && (lines & line) == 0)
             {
                 lines |= line;
             }

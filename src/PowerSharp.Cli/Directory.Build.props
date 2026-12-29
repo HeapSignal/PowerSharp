@@ -1,0 +1,10 @@
+<Project>
+  <!-- The folder of the native binaries below artifacts/ and of their lock files below eng/ (T34.14.01; eng/ToolBinaries.props). -->
+  <PropertyGroup>
+    <ToolBinaryFolder>cli-binaries</ToolBinaryFolder>
+  </PropertyGroup>
+
+  <Import Project="..\..\eng\ToolBinaries.props" />
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+</Project>

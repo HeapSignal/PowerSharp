@@ -68,6 +68,7 @@ public sealed class PictureSchemaTests
             new ScalePictureOperation { Target = "slide:256/shape:2", Scale = new PictureScaleJson { Width = 50, Height = 100 } },
             new ScalePictureOperation { Target = "slide:256/shape:2", Reset = ScalePictureReset.NaturalFitToSlide, OverrideLocks = false },
             new SetPictureLocksOperation { Target = "slide:256/shape:2", Locks = new PictureLocksJson { NoCrop = true, NoMove = false } },
+            new SetPictureCorrectionsOperation { Target = "slide:256/shape:2", Brightness = 20, Contrast = -12.5, Saturation = 150, Temperature = 7200, Sharpness = 25 },
             new EmbedLinkedImagesOperation(),
             new EmbedLinkedImagesOperation { Scope = ["slide:256"], KeepLink = true },
             new SetImageLinkOperation { Target = "slide:256/shape:2", Link = "https://example.com/cat.png" },
@@ -90,7 +91,7 @@ public sealed class PictureSchemaTests
         string[] expected =
         [
             "addPicture", "cropImage", "embedLinkedImages", "removeUnusedImages", "replaceImage", "scalePicture", "setImageLink",
-            "setPictureLocks",
+            "setPictureCorrections", "setPictureLocks",
         ];
         CollectionAssert.AreEqual(expected, samples.Select(static sample => sample.Op).Distinct().Order(StringComparer.Ordinal).ToArray());
     }
@@ -101,6 +102,7 @@ public sealed class PictureSchemaTests
     [DataRow("cropImage", "{\"op\":\"cropImage\",\"target\":\"slide:256/shape:2\",\"trim\":true}")]
     [DataRow("scalePicture", "{\"op\":\"scalePicture\",\"target\":\"slide:256/shape:2\",\"scale\":{\"width\":50}}")]
     [DataRow("setPictureLocks", "{\"op\":\"setPictureLocks\",\"target\":\"slide:256/shape:2\",\"locks\":{\"noFly\":true}}")]
+    [DataRow("setPictureCorrections", "{\"op\":\"setPictureCorrections\",\"target\":\"slide:256/shape:2\",\"brightness\":\"bright\"}")]
     [DataRow("embedLinkedImages", "{\"op\":\"embedLinkedImages\",\"scope\":\"slide:256\"}")]
     [DataRow("setImageLink", "{\"op\":\"setImageLink\",\"target\":\"slide:256/shape:2\"}")]
     [DataRow("removeUnusedImages", "{\"op\":\"removeUnusedImages\",\"target\":\"slide:256\"}")]

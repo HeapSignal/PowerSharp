@@ -210,6 +210,18 @@
         "null"
       ]
     },
+    "chartBackground": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "ownStep",
+        "withFirst",
+        "none",
+        null
+      ]
+    },
     "smartArtBuild": {
       "type": [
         "string",

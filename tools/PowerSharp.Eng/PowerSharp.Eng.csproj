@@ -2,7 +2,7 @@
 
   <!--
     powersharp-eng: repository engineering commands used by CI and by the local build (T02.01.06, spec 02).
-    Subcommands: check-sources, audit-deps, audit-vulnerabilities, verify-packages, lint-workflows, summarize-trx, native-build, native-double-build, compare-packages, run-samples, sbom-convert, release-version, release-notes, verify-tools, measure.
+    Subcommands: check-sources, audit-deps, audit-vulnerabilities, verify-packages, lint-workflows, summarize-trx, native-build, native-double-build, compare-packages, run-samples, sbom-convert, release-version, release-notes, verify-tools, measure, and for the release (docs/dev/release.md) release-gate, release-archive, release-checksums, release-push, release-validate, sign, verify-sbom, verify-provenance.
     Never packed or published (IsPackable stays false). TargetFramework, LangVersion, Nullable, analyzers and
     versions come from the repository root; tools may use implicit usings.
   -->

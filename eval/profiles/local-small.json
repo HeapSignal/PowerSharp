@@ -1,0 +1,5 @@
+{
+  "name": "local-small",
+  "prompts": "compact",
+  "thresholds": { "schemaValidity": 0.8, "lintCleanRate": 0.6, "overflowRate": 0.25, "runIdIntegrity": 0.9, "rubricScore": 0.6, "completed": 0.8 }
+}

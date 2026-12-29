@@ -231,7 +231,8 @@ public sealed class ThemeScriptMap
         return NextSubtag(ref rest).Equals(language, StringComparison.OrdinalIgnoreCase);
     }
 
-    private static string? CodeOfEastAsianLanguage(string? tag)
+    /// <summary>Gets <c>Jpan</c>, <c>Hang</c>, <c>Hant</c> or <c>Hans</c> for a Japanese, Korean or Chinese language tag, else <see langword="null"/>.</summary>
+    internal static string? CodeOfEastAsianLanguage(string? tag)
     {
         if (string.IsNullOrEmpty(tag))
         {

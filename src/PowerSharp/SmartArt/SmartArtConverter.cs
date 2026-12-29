@@ -221,10 +221,18 @@ internal static class SmartArtConverter
 
         EvaluatedRect area = GeometryEvaluator.EvaluateGeometry(source.Geometry ?? PresetGeometry.Create(PresetShape.Rectangle), extent.Width, extent.Height, default).TextRect;
         TextBodyProperties properties = text.Properties;
-        properties.InsetLeft = Inset(properties.InsetLeft, 91_440, left - area.Left);
-        properties.InsetTop = Inset(properties.InsetTop, 45_720, top - area.Top);
-        properties.InsetRight = Inset(properties.InsetRight, 91_440, area.Right - right);
-        properties.InsetBottom = Inset(properties.InsetBottom, 45_720, area.Bottom - bottom);
+        Length? insetLeft = Inset(properties.InsetLeft, 91_440, left - area.Left);
+        Length? insetTop = Inset(properties.InsetTop, 45_720, top - area.Top);
+        Length? insetRight = Inset(properties.InsetRight, 91_440, area.Right - right);
+        Length? insetBottom = Inset(properties.InsetBottom, 45_720, area.Bottom - bottom);
+
+        // Insets cannot be negative, so a text that goes over the text rectangle of the geometry needs a box of its own.
+        if (insetLeft?.Emu < 0 || insetTop?.Emu < 0 || insetRight?.Emu < 0 || insetBottom?.Emu < 0)
+        {
+            return false;
+        }
+
+        (properties.InsetLeft, properties.InsetTop, properties.InsetRight, properties.InsetBottom) = (insetLeft, insetTop, insetRight, insetBottom);
         return true;
 
         static Length? Inset(Length? declared, long standard, double distance)

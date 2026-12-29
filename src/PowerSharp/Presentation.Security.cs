@@ -26,7 +26,27 @@ public sealed partial class Presentation
     /// Gets the security settings: the password encryption (IR-SEC-001). Never <see langword="null"/>; the presentation owns them for its
     /// whole life.
     /// </summary>
-    public SecuritySettings Security => Volatile.Read(ref _security) ?? CreateOwned(ref _security, NewSecurity());
+    public SecuritySettings Security
+    {
+        get
+        {
+            // Only who reads this property can sign or ask for a verification. A program that loads and saves alone then does without the certificate chains,
+            // which bring the HTTP client with them on Linux (T35.08.05).
+            SecuritySettings settings = RecordedSecurity;
+            SignatureList signatures = settings.Signatures;
+            if (signatures.PackageSignatures is null)
+            {
+                signatures.Signer = PackageSigner.Instance;
+                signatures.VbaSignatures = options => _vbaProjectReader is { } reader ? VbaSignatureVerifier.Verify(reader, options) : [];
+                signatures.PackageSignatures = static (package, options, scope) => SignatureVerifier.Verify(package, options, scope);
+            }
+
+            return settings;
+        }
+    }
+
+    /// <summary>Gets the security settings for a loader, which records in them what the file has.</summary>
+    internal SecuritySettings RecordedSecurity => Volatile.Read(ref _security) ?? CreateOwned(ref _security, NewSecurity());
 
     /// <summary>Gets the security settings if they were created, without creating them.</summary>
     internal SecuritySettings? ExistingSecurity => Volatile.Read(ref _security);
@@ -42,8 +62,6 @@ public sealed partial class Presentation
     {
         var settings = new SecuritySettings();
         settings.Signatures.Source = () => SourcePackage;
-        settings.Signatures.Signer = PackageSigner.Instance;
-        settings.Signatures.VbaSignatures = options => _vbaProjectReader is { } reader ? VbaSignatureVerifier.Verify(reader, options) : [];
         return settings;
     }
 

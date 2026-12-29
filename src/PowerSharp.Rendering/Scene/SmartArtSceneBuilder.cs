@@ -271,7 +271,8 @@ internal sealed class SmartArtSceneBuilder : IElementPart
     {
         // Reading the drawing can tell that there is none.
         SmartArtDrawing? cached = diagram.Drawing;
-        if ((cached is not null && diagram.DrawingState == SmartArtDrawingState.Fresh) || element.Shape is not DiagramShape frame)
+        // Some decks have a drawing part without shapes. PowerPoint draws their diagrams anyway.
+        if ((cached is { Shapes.Count: > 0 } && diagram.DrawingState == SmartArtDrawingState.Fresh) || element.Shape is not DiagramShape frame)
         {
             return cached;
         }

@@ -845,3 +845,21 @@ PowerSharp.Export.Web.Lint.WebLintModule
 PowerSharp.Export.Web.Lint.WebLintModule.Name.get -> string!
 PowerSharp.Export.Web.Lint.WebLintModule.Rules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ILintRule!>!
 PowerSharp.Export.Web.Lint.WebLintModule.WebLintModule() -> void
+PowerSharp.Export.Web.HtmlShapeAttributes
+PowerSharp.Export.Web.HtmlShapeAttributes.<Clone>$() -> PowerSharp.Export.Web.HtmlShapeAttributes!
+PowerSharp.Export.Web.HtmlShapeAttributes.Classes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Export.Web.HtmlShapeAttributes.Classes.init -> void
+PowerSharp.Export.Web.HtmlShapeAttributes.Data.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+PowerSharp.Export.Web.HtmlShapeAttributes.Data.init -> void
+PowerSharp.Export.Web.HtmlShapeAttributes.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Ref) -> void
+PowerSharp.Export.Web.HtmlShapeAttributes.Equals(PowerSharp.Export.Web.HtmlShapeAttributes? other) -> bool
+PowerSharp.Export.Web.HtmlShapeAttributes.HtmlShapeAttributes(PowerSharp.AgentInterface.ElementRef! Ref) -> void
+PowerSharp.Export.Web.HtmlShapeAttributes.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Export.Web.HtmlShapeAttributes.Ref.init -> void
+override PowerSharp.Export.Web.HtmlShapeAttributes.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.HtmlShapeAttributes.GetHashCode() -> int
+override PowerSharp.Export.Web.HtmlShapeAttributes.ToString() -> string!
+static PowerSharp.Export.Web.HtmlShapeAttributes.operator !=(PowerSharp.Export.Web.HtmlShapeAttributes? left, PowerSharp.Export.Web.HtmlShapeAttributes? right) -> bool
+static PowerSharp.Export.Web.HtmlShapeAttributes.operator ==(PowerSharp.Export.Web.HtmlShapeAttributes? left, PowerSharp.Export.Web.HtmlShapeAttributes? right) -> bool
+PowerSharp.Export.Web.HtmlExportOptions.ShapeAttributes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Export.Web.HtmlShapeAttributes!>!
+PowerSharp.Export.Web.HtmlExportOptions.ShapeAttributes.init -> void

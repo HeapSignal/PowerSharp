@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout CaptionedPictures. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-28.
+  Observations: corpus/smartart/oracle/picture/CaptionedPictures.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2008/layout/CaptionedPictures">
+  <dgm:title val="Captioned Pictures"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="picture" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="frameGrid">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="gridDirection">
+      <dgm:if name="gridDirectionNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="snake">
+          <dgm:param type="grDir" val="tL"/>
+          <dgm:param type="flowDir" val="row"/>
+          <dgm:param type="contDir" val="sameDir"/>
+          <dgm:param type="off" val="ctr"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="gridDirectionReversed">
+        <dgm:alg type="snake">
+          <dgm:param type="grDir" val="tR"/>
+          <dgm:param type="flowDir" val="row"/>
+          <dgm:param type="contDir" val="sameDir"/>
+          <dgm:param type="off" val="ctr"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="framed" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="framed" refType="h"/>
+      <dgm:constr type="w" for="ch" forName="framedGap" refType="w" fact="0.1"/>
+      <dgm:constr type="sp" refType="w" refFor="ch" refForName="framed" fact="0.1"/>
+      <dgm:constr type="primFontSz" for="des" forName="caption" op="equ" val="36"/>
+      <dgm:constr type="primFontSz" for="des" forName="remarks" op="equ" val="36"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachFramed" axis="ch" ptType="node">
+      <dgm:layoutNode name="framed">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="0.85"/>
+        </dgm:alg>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:choose name="framedKind">
+          <dgm:if name="framedWithRemarks" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="card" refType="w" fact="1"/>
+              <dgm:constr type="h" for="ch" forName="card" refType="h" fact="1"/>
+              <dgm:constr type="l" for="ch" forName="photo" refType="w" fact="0.05"/>
+              <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.9"/>
+              <dgm:constr type="l" for="ch" forName="caption" refType="w" fact="0.05"/>
+              <dgm:constr type="w" for="ch" forName="caption" refType="w" fact="0.9"/>
+              <dgm:constr type="l" for="ch" forName="remarks" refType="w" fact="0.05"/>
+              <dgm:constr type="w" for="ch" forName="remarks" refType="w" fact="0.9"/>
+              <dgm:constr type="t" for="ch" forName="photo" refType="h" fact="0.04"/>
+              <dgm:constr type="h" for="ch" forName="photo" refType="h" fact="0.65"/>
+              <dgm:constr type="t" for="ch" forName="caption" refType="h" fact="0.69"/>
+              <dgm:constr type="h" for="ch" forName="caption" refType="h" fact="0.1"/>
+              <dgm:constr type="t" for="ch" forName="remarks" refType="h" fact="0.79"/>
+              <dgm:constr type="h" for="ch" forName="remarks" refType="h" fact="0.17"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="framedPlain">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="card" refType="w" fact="1"/>
+              <dgm:constr type="h" for="ch" forName="card" refType="h" fact="1"/>
+              <dgm:constr type="l" for="ch" forName="photo" refType="w" fact="0.05"/>
+              <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.9"/>
+              <dgm:constr type="l" for="ch" forName="caption" refType="w" fact="0.05"/>
+              <dgm:constr type="w" for="ch" forName="caption" refType="w" fact="0.9"/>
+              <dgm:constr type="l" for="ch" forName="remarks" refType="w" fact="0.05"/>
+              <dgm:constr type="w" for="ch" forName="remarks" refType="w" fact="0.9"/>
+              <dgm:constr type="t" for="ch" forName="photo" refType="h" fact="0.04"/>
+              <dgm:constr type="h" for="ch" forName="photo" refType="h" fact="0.65"/>
+              <dgm:constr type="t" for="ch" forName="caption" refType="h" fact="0.69"/>
+              <dgm:constr type="h" for="ch" forName="caption" refType="h" fact="0.27"/>
+              <dgm:constr type="t" for="ch" forName="remarks" refType="h" fact="0.79"/>
+              <dgm:constr type="h" for="ch" forName="remarks" refType="h" fact="0.17"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="card" styleLbl="trAlignAcc1">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="photo" styleLbl="alignImgPlace1">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="rect" r:blip="" blipPhldr="1"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:choose name="remarksKind">
+          <dgm:if name="remarksShown" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+            <dgm:layoutNode name="remarks" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="des" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:else name="remarksNone"/>
+        </dgm:choose>
+        <dgm:layoutNode name="caption" styleLbl="revTx">
+          <dgm:varLst>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx"/>
+          <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="self" ptType="node"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:layoutNode>
+      <dgm:forEach name="eachFramedGap" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="framedGap">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

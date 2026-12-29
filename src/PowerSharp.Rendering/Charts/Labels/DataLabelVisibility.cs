@@ -25,7 +25,6 @@ internal static class DataLabelVisibility
     /// <summary>Tells whether the label of a point is drawn that is beyond an end of the axis (<c>c:showDLblsOverMax</c>).</summary>
     internal static bool IsShown(DataLabelAnchor anchor, bool showsBeyondAxis)
     {
-        ArgumentNullException.ThrowIfNull(anchor);
         return showsBeyondAxis || !anchor.IsBeyondAxis;
     }
 }

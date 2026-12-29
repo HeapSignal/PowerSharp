@@ -253,7 +253,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.03.05 — NuGet caching and cold-cache run
 
-- Status: review (first weekly cold-cache run, Monday 2026-12-28 at 03:30 UTC)
+- Status: review (the weekly run of 2026-12-28 restored every job from the feed; the run as a whole was red)
 - Estimate: XS
 - Depends on: T02.03.01
 - Spec: FR-PLT-054
@@ -328,7 +328,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.04.04 — M1 agent-interface steps
 
-- Status: todo
+- Status: review (the steps are in the scenario and pass on osx-arm64; the job aot-smoke has to run on all platforms)
 - Milestone: M1
 - Estimate: S
 - Depends on: T02.04.03, T38.02.05, T38.02.08, S38.03, S38.04, S38.10, T38.16.01
@@ -663,7 +663,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.08.01 — Tag-driven release workflow
 
-- Status: todo
+- Status: review (release.yml is written; the two dry runs on GitHub are missing)
 - Estimate: L
 - Depends on: T02.08.02, T02.08.03, T02.08.04, T02.08.05, T02.08.06, T02.08.07, T02.08.08
 - Spec: FR-PLT-070, FR-PLT-071, FR-PLT-072, FR-PLT-073, FR-PLT-074
@@ -683,7 +683,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.08.03 — Signing stage
 
-- Status: todo
+- Status: review (dry run on GitHub and the run with a test certificate are missing; real signatures wait for D-005)
 - Estimate: M
 - Depends on: none
 - Spec: FR-PLT-073, NFR-NFR-204
@@ -693,7 +693,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.08.04 — NativeAOT MCP binaries and checksums
 
-- Status: todo
+- Status: in-progress (written without linux-arm, for which there is no runner, no cross linker and no lock file; needs a dry run on GitHub)
 - Estimate: M
 - Depends on: T39.08.03, T02.04.07
 - Spec: FR-PLT-071, FR-AIS-093
@@ -703,7 +703,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.08.05 — Build provenance attestations
 
-- Status: todo
+- Status: review (needs a run that publishes or attests, on GitHub)
 - Estimate: S
 - Depends on: none
 - Spec: FR-PLT-072, NFR-NFR-201
@@ -713,7 +713,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.08.06 — NuGet publishing with short-lived credentials
 
-- Status: todo
+- Status: review (needs a dry run on GitHub; the first real prerelease waits for D-011)
 - Estimate: S
 - Depends on: none
 - Spec: FR-PLT-077, FR-PLT-071, NFR-NFR-204
@@ -733,7 +733,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.08.08 — Release notes, dry run and post-release verification
 
-- Status: todo
+- Status: review (needs the first prerelease)
 - Estimate: M
 - Depends on: none
 - Spec: FR-PLT-075, FR-PLT-076, FR-PLT-078
@@ -786,7 +786,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.09.04 — NativeAOT size profiles and assembly sizes
 
-- Status: todo
+- Status: review (the three profiles are tools/aot/LoadSaveProbe.cs and PdfSizeProbe.cs without and with PDF; the job aot-smoke has to run)
 - Milestone: M3
 - Estimate: M
 - Depends on: T02.09.01, T02.04.06
@@ -797,7 +797,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.09.05 — Build-time gates and CI duration warning
 
-- Status: todo
+- Status: review (the gates and the warning are in ci.yml; the first run is missing)
 - Estimate: S
 - Depends on: T02.09.03
 - Spec: NFR-PLT-001, NFR-PLT-003, NFR-PLT-005

@@ -4,11 +4,13 @@ using System.Globalization;
 using PowerSharp.Graphics.Debug;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Fonts;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Diagnostics;
 using PowerSharp.Testing.Imaging;
 using PowerSharp.Testing.Visual;
+using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Rendering.Tests.Visual;
 
@@ -90,7 +92,10 @@ internal sealed class ManagedRasterVisualRenderer(Func<string, Presentation?> fi
                 _ => OutputColorMode.Color,
             },
         };
-        using var session = RenderSession.Create(presentation, own);
+
+        // The provider that sessions share for the fonts of the computer tells nobody which of them are missing; one of its own does.
+        using FontProvider? fonts = own.Fonts == FontOptions.Default ? FontProvider.Create(own.Fonts, sink) : null;
+        using var session = RenderSession.Create(presentation, own, fonts);
         IReadOnlyList<PageRef> pages = session.GetPages(PageSelection.AllSlides with { IncludeHidden = true });
         if (page.PageIndex > pages.Count)
         {

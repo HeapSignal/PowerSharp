@@ -659,6 +659,9 @@
       "$ref": "#/$defs/operation-setPassword"
     },
     {
+      "$ref": "#/$defs/operation-setPictureCorrections"
+    },
+    {
       "$ref": "#/$defs/operation-setPictureLocks"
     },
     {
@@ -14337,6 +14340,18 @@
             "null"
           ]
         },
+        "chartBackground": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "ownStep",
+            "withFirst",
+            "none",
+            null
+          ]
+        },
         "smartArtBuild": {
           "type": [
             "string",
@@ -20116,6 +20131,77 @@
       ],
       "title": "setPassword",
       "description": "The Security operation setPassword: idempotent."
+    },
+    "operation-setPictureCorrections": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setPictureCorrections",
+          "target": "slide:256/shape:2",
+          "brightness": 10,
+          "contrast": 20,
+          "saturation": 120
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setPictureCorrections",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "brightness": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "contrast": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "saturation": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "temperature": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "sharpness": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setPictureCorrections",
+      "description": "The Pictures operation setPictureCorrections: idempotent."
     },
     "operation-setPictureLocks": {
       "type": "object",

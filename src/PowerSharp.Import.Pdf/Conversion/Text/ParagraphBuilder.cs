@@ -83,6 +83,11 @@ internal static class ParagraphBuilder
     // FR-IMP-318: the next word would have fitted with this much to spare, relative to the size. Less can be the difference between two fonts or two applications.
     private const double WellBefore = 1;
 
+    // A line that ends a sentence and is short does not end the paragraph when it had to be short, because there was no room for a space and the next word. A word that is wider than this share of the
+    // block says nothing: there is no room for it on most lines.
+    private const double SpaceWidth = 0.25;
+    private const double MaxWord = 0.35;
+
     // Justified lines end at the same place; those of other text sometimes end within half an em by chance.
     private const double JustifiedTolerance = 0.1;
 
@@ -176,6 +181,7 @@ internal static class ParagraphBuilder
         List<TextLine> current = [lines[0]];
         Fits fits = Fits.Start | Fits.End | Fits.Center;
         bool isList = BulletDetector.Find(lines[0]) is not null;
+        bool isSpread = AreParagraphs(lines, pitch);
         for (int i = 1; i < lines.Count; i++)
         {
             TextLine last = lines[i - 1];
@@ -184,8 +190,8 @@ internal static class ParagraphBuilder
             bool isShort = slack > (1 - ShortLine) * (right - left);
             Fits still = Fit(current, next, fits, block);
             bool isItem = BulletDetector.StartsItem(next, isShort, isList);
-            if (isItem || next.Baseline - last.Baseline > MaxPitch * pitch || Math.Abs(next.Size - last.Size) > MaxSizeChange * Math.Max(last.Size, next.Size)
-                || next.IsRightToLeft != last.IsRightToLeft || (isShort && EndsSentence(last.Text)) || WouldHaveFitted(last, next, slack) || still == Fits.None)
+            if (isItem || isSpread || next.Baseline - last.Baseline > MaxPitch * pitch || Math.Abs(next.Size - last.Size) > MaxSizeChange * Math.Max(last.Size, next.Size)
+                || next.IsRightToLeft != last.IsRightToLeft || (isShort && EndsSentence(last.Text) && !IsShortForNextWord(last, next, slack, right - left)) || WouldHaveFitted(last, next, slack) || still == Fits.None)
             {
                 paragraphs.Add(new TextParagraph(current));
                 current = [];
@@ -241,6 +247,28 @@ internal static class ParagraphBuilder
     private static bool IsRightToLeft(IReadOnlyList<TextLine> lines)
     {
         return 2 * lines.Count(static line => line.IsRightToLeft) > lines.Count;
+    }
+
+    // Paragraphs of a line each have no smaller pitch next to them that shows the space between them, and the block is as wide as the widest of them, so that there seems to be no room for the next word.
+    // They are farther apart than lines are, and each begins as a paragraph does.
+    private static bool AreParagraphs(IReadOnlyList<TextLine> lines, double pitch)
+    {
+        return lines.Count > 1 && pitch > MaxPitch * lines.Max(static line => line.Bottom - line.Top)
+            && Enumerable.Range(1, lines.Count - 1).All(index => StartsParagraph(lines[index - 1].Text, lines[index].Text));
+    }
+
+    // A word in the middle of a sentence can begin with a capital letter, but seldom at the start of each line. Where letters have no case, the sentence in front of the line has to end.
+    private static bool StartsParagraph(string last, string text)
+    {
+        foreach (Rune rune in text.EnumerateRunes())
+        {
+            if (Rune.IsLetterOrDigit(rune))
+            {
+                return Rune.IsUpper(rune) || (!Rune.IsLower(rune) && EndsSentence(last));
+            }
+        }
+
+        return false;
     }
 
     private static double FindPitch(IReadOnlyList<TextLine> lines)
@@ -309,9 +337,21 @@ internal static class ParagraphBuilder
             return false;
         }
 
+        return slack >= GetWordWidth(next) + (WellBefore * Math.Max(last.Size, next.Size));
+    }
+
+    private static bool IsShortForNextWord(TextLine last, TextLine next, double slack, double width)
+    {
+        double word = GetWordWidth(next);
+        return word <= MaxWord * width && slack < word + (SpaceWidth * Math.Max(last.Size, next.Size));
+    }
+
+    // The width of the first word of a line.
+    private static double GetWordWidth(TextLine line)
+    {
         double from = double.PositiveInfinity;
         double to = double.NegativeInfinity;
-        foreach (GlyphBox glyph in next.Glyphs)
+        foreach (GlyphBox glyph in line.Glyphs)
         {
             if (glyph.IsSpace)
             {
@@ -326,7 +366,7 @@ internal static class ParagraphBuilder
             }
         }
 
-        return slack >= to - from + (WellBefore * Math.Max(last.Size, next.Size));
+        return to - from;
     }
 
     private static bool IsWide(string text, bool atEnd)

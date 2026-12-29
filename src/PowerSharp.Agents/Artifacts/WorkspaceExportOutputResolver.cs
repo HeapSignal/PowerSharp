@@ -22,7 +22,7 @@ namespace PowerSharp.Agents;
 internal sealed class WorkspaceExportOutputResolver(ExportService service, Workspace workspace, Action<StoredFile>? onCreated) : IExportOutputResolver
 {
     // The extensions that the exporter knows, with the default of a media type first.
-    private static readonly Dictionary<string, string[]> s_extensions = ReadExtensions();
+    private static Dictionary<string, string[]> Extensions => LazyInitializer.EnsureInitialized(ref field, ReadExtensions);
 
     /// <summary>Gets or sets the version of the deck that is exported, or <see langword="null"/> when it is not the deck of the workspace.</summary>
     internal long? DeckVersion { get; set; }
@@ -48,7 +48,7 @@ internal sealed class WorkspaceExportOutputResolver(ExportService service, Works
     /// <summary>Makes sure that the extension of a name does not claim another type than the file has.</summary>
     internal static string NameFor(string name, string mediaType)
     {
-        if (!s_extensions.TryGetValue(mediaType, out string[]? extensions)
+        if (!Extensions.TryGetValue(mediaType, out string[]? extensions)
             || extensions.Any(extension => name.Length > extension.Length && name.EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
         {
             return name;

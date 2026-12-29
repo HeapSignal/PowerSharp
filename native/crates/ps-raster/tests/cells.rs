@@ -340,3 +340,44 @@ fn a_cancelled_path_ends_before_its_first_row() {
     });
     assert_eq!(result, Err(RasterError::Cancelled));
 }
+
+/// Many cells of a few rows that come from right to left are found by a table; the sums and the order are those of the lists.
+#[test]
+fn a_full_buffer_with_a_table_has_the_sums_of_every_addition() {
+    let bounds = PixelBox {
+        left: -20,
+        top: 5,
+        right: 108,
+        bottom: 8,
+    };
+    let budget = budget();
+    let mut cells = CellBuffer::new();
+    // The second path finds nothing of the first.
+    for round in 0..2 {
+        cells.reset(Some(bounds), &budget).unwrap();
+        let mut expected = std::collections::BTreeMap::<(i32, i32), (i32, i32)>::new();
+        let mut state = 7_u32 + round;
+        for _ in 0..20_000 {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            let draw =
+                |shift: u32, count: i32| i32::try_from(state >> shift & 0xff).unwrap() % count;
+            let (column, line) = (draw(24, 140) - 26, 4 + draw(16, 5));
+            let (cover, area) = (draw(8, 255) - 127, draw(9, 200) - 99);
+            cells.add(column, line, cover, area, &budget).unwrap();
+            if (5..8).contains(&line) && column < 108 {
+                let area = if column < -20 { 0 } else { area };
+                let sums = expected.entry((line, column.max(-20))).or_default();
+                *sums = (sums.0 + cover, sums.1 + area);
+            }
+        }
+        for line in 5..8 {
+            let wanted: Vec<_> = expected
+                .range((line, i32::MIN)..=(line, i32::MAX))
+                .map(|(&(_, column), &(cover, area))| (column, cover, area))
+                .collect();
+            assert_eq!(row(&cells, line), wanted, "row {line}");
+        }
+    }
+    cells.release(&budget);
+    assert_eq!(budget.used(), 0);
+}

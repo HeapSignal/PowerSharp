@@ -27,6 +27,7 @@ namespace PowerSharp.Packaging.FlatOpc;
 internal sealed class FlatOpcSession
 {
     private const int CharChunk = 8192;
+    private const int ByteChunk = 65_536;
     private const string XmlnsNamespace = "http://www.w3.org/2000/xmlns/";
 
     private readonly OpcPackage _package;
@@ -308,7 +309,7 @@ internal sealed class FlatOpcSession
 
         long maxBytes = _scope.Limits.MaxEntryUncompressedBytes;
         char[] chars = ArrayPool<char>.Shared.Rent(CharChunk);
-        byte[] bytes = ArrayPool<byte>.Shared.Rent(CharChunk);
+        byte[] bytes = ArrayPool<byte>.Shared.Rent(ByteChunk);
         bool valid = true;
         try
         {
@@ -317,6 +318,15 @@ internal sealed class FlatOpcSession
             CancellationCheckpoint checkpoint = _scope.CreateCheckpoint(16);
             long total = 0;
             int depth = reader.Depth;
+            while (valid && SafeXml.ReadBase64(reader, ref decoder, bytes, out valid) is { } taken)
+            {
+                checkpoint.Tick();
+                if (valid)
+                {
+                    Append(taken);
+                }
+            }
+
             _ = reader.Read();
             while (!IsEndOf(reader, depth) && !reader.EOF)
             {
@@ -339,13 +349,7 @@ internal sealed class FlatOpcSession
                             break;
                         }
 
-                        total += written;
-                        if (total > maxBytes)
-                        {
-                            _scope.Diagnostics.ThrowLimitExceeded(LimitIds.MaxEntryUncompressedBytes, maxBytes, total, location);
-                        }
-
-                        content.Write(bytes, 0, written);
+                        Append(written);
                     }
                 }
 
@@ -353,6 +357,17 @@ internal sealed class FlatOpcSession
             }
 
             valid &= decoder.IsComplete;
+
+            void Append(int count)
+            {
+                total += count;
+                if (total > maxBytes)
+                {
+                    _scope.Diagnostics.ThrowLimitExceeded(LimitIds.MaxEntryUncompressedBytes, maxBytes, total, location);
+                }
+
+                content.Write(bytes, 0, count);
+            }
         }
         finally
         {

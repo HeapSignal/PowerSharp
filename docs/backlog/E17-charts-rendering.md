@@ -1778,7 +1778,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.28.02 — Allocation and command budgets
 
-- Status: todo
+- Status: in-progress (a typical chart takes 290,288 bytes, the budget is 262,144)
 - Estimate: S
 - Depends on: T17.28.01
 - Spec: NFR-CHR-005, NFR-CHR-007
@@ -1810,7 +1810,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.29.01 — Pooled point geometry
 
-- Status: todo
+- Status: review (the allocation tests pass; the benchmark of the point count has to run on a quiet computer)
 - Estimate: M
 - Depends on: none
 - Spec: NFR-CHR-010
@@ -1840,7 +1840,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.29.04 — Light layout of chart labels
 
-- Status: todo
+- Status: in-progress (a typical chart takes 290,288 bytes, the budget is 262,144)
 - Estimate: M
 - Depends on: T17.29.03
 - Spec: NFR-CHR-001, NFR-CHR-005

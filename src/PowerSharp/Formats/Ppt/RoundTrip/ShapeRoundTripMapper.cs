@@ -78,6 +78,12 @@ internal sealed class ShapeRoundTripMapper(RoundTripPayloads payloads, Presentat
                 break;
         }
 
+        // PowerPoint takes the alternative text of the binary shape: the DrawingML of a file that it wrote has only the first 1,500 characters (measured on ppt-shape-types.ppt).
+        if (source.Properties.GetString(PropertyIds.ShapeDescription) is { } description)
+        {
+            shape.AltText = description;
+        }
+
         // With an overhang, the package describes a binary shape that is a larger picture, which a save does not write again.
         _keeps = overhang is null && IsNear(described, shape.DeclaredTransform);
         return shape;
@@ -315,16 +321,22 @@ internal sealed class ShapeRoundTripMapper(RoundTripPayloads payloads, Presentat
         return text.Length == length && text.AsSpan().IndexOfAnyExcept("_ ￼") < 0;
     }
 
+    // The text of a stand-in has a space where the binary text has a line break.
     private static void CopyCharacters(string source, Paragraph paragraph)
     {
         int position = 0;
-        foreach (InlineItem item in paragraph.Items)
+        for (int i = 0; i < paragraph.Items.Count; i++)
         {
+            InlineItem item = paragraph.Items[i];
             int length = LengthOf(item);
             if (item is Run run)
             {
                 string text = source.Substring(position, length);
-                if (!string.Equals(text, run.Text, StringComparison.Ordinal))
+                if (text.AsSpan().ContainsAny('\v', '\u2028'))
+                {
+                    i += ReplaceRun(paragraph, i, run.Properties, text) - 1;
+                }
+                else if (!string.Equals(text, run.Text, StringComparison.Ordinal))
                 {
                     run.Text = text;
                 }
@@ -332,6 +344,26 @@ internal sealed class ShapeRoundTripMapper(RoundTripPayloads payloads, Presentat
 
             position += length;
         }
+    }
+
+    private static int ReplaceRun(Paragraph paragraph, int index, RunProperties properties, string text)
+    {
+        paragraph.RemoveItemAt(index);
+        int count = 0;
+        for (int start = 0; start < text.Length;)
+        {
+            int end = start;
+            while (end < text.Length && !TextValidation.IsLineBreak(text[end]))
+            {
+                end++;
+            }
+
+            InlineItem part = end > start ? new Run(text[start..end], properties) : new LineBreak(properties);
+            paragraph.InsertItem(index + count++, part);
+            start = Math.Max(end, start + 1);
+        }
+
+        return count;
     }
 
     // A field counts as one character, whatever it shows.

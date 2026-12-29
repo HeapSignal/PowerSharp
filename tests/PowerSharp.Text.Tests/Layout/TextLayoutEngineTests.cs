@@ -50,7 +50,11 @@ public sealed class TextLayoutEngineTests
     [Requirement("NFR-TBL-003")]
     [DataRow(LayoutAnchor.Top, 30f, 90f, true)]
     [DataRow(LayoutAnchor.Top, 100f, 60f, true)]
-    [DataRow(LayoutAnchor.Top, 30f, 40.05f, false)]
+    [DataRow(LayoutAnchor.Top, 30f, 40.05f, true)]
+    [DataRow(LayoutAnchor.Top, 30f, 40f, true)]
+    [DataRow(LayoutAnchor.Top, 30f, 39.995f, true)]
+    [DataRow(LayoutAnchor.Top, 90f, 40f, true)]
+    [DataRow(LayoutAnchor.Top, 90f, 39.98f, false)]
     [DataRow(LayoutAnchor.Top, 30f, 20f, false)]
     [DataRow(LayoutAnchor.Top, 2f, 90f, false)]
     [DataRow(LayoutAnchor.Center, 30f, 90f, false)]
@@ -78,6 +82,7 @@ public sealed class TextLayoutEngineTests
             Assert.AreEqual(expected.Overflow, resized.Overflow);
             Assert.AreEqual(expected.Trace.Available, resized.Trace.Available);
             Assert.AreEqual(expected.Trace.FirstOverflowParagraph, resized.Trace.FirstOverflowParagraph);
+            Assert.AreEqual(expected.Trace.BlockHeightPt, resized.Trace.BlockHeightPt);
             Assert.AreEqual(expected.HitTest(new PointF(12, 20)), resized.HitTest(new PointF(12, 20)));
         }
 

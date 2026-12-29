@@ -14,7 +14,7 @@ namespace PowerSharp.Packaging.Detection;
 internal sealed class DetectionContext
 {
     private readonly byte[] _buffer;
-    private readonly int _length;
+    private int _length;
     private readonly List<string> _evidence = [];
 
     internal DetectionContext(byte[] buffer, int length, Stream? source, long origin, string? fileName, OperationScope? scope)
@@ -55,6 +55,25 @@ internal sealed class DetectionContext
 
     /// <summary>Gets the evidence that was recorded so far.</summary>
     internal IReadOnlyList<string> Evidence => _evidence;
+
+    /// <summary>Completes the prefix of an archive, of which the detector reads only the start when the input can seek.</summary>
+    internal void CompletePrefix()
+    {
+        if (Source is null)
+        {
+            return;
+        }
+
+        try
+        {
+            Source.Position = Origin + _length;
+            FormatDetector.ReadPrefix(Source, _buffer, ref _length, FormatDetector.MaxPrefixBytes);
+        }
+        catch (Exception exception) when (exception is IOException or NotSupportedException or ObjectDisposedException or UnauthorizedAccessException)
+        {
+            AddEvidence("the stream could not be read (" + exception.GetType().Name + ")");
+        }
+    }
 
     /// <summary>Records a fact that was looked at.</summary>
     /// <param name="fact">The fact, in words for people.</param>

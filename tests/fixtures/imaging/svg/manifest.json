@@ -28,8 +28,7 @@
     {
       "path": "static/filters-pixels.svg",
       "sha256": "1a3529bdd46c5754178d5d04d1cac2d3a32a2950f71e90e5b62078cbd5fd1719",
-      "reference": "references/static-filters-pixels.png",
-      "open": "SvgDocument.Interpret has no rasterizer, so a filter that needs pixels is left out with PS1410."
+      "reference": "references/static-filters-pixels.png"
     },
     {
       "path": "static/gradient-linear.svg",
@@ -44,8 +43,7 @@
     {
       "path": "static/image-embedded.svg",
       "sha256": "b194c311047ec89626687131cb8805ccb0842d88070b76defcecfd7f61b01841",
-      "reference": "references/static-image-embedded.png",
-      "open": "SvgDocument.Interpret does not draw image elements."
+      "reference": "references/static-image-embedded.png"
     },
     {
       "path": "static/markers.svg",

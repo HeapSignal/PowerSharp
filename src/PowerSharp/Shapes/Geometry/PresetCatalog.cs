@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using PowerSharp.Resources;
 
 namespace PowerSharp.Shapes.Geometry;
 
@@ -32,7 +33,7 @@ internal static partial class PresetCatalog
     /// <summary>Returns the JSON resource.</summary>
     public static string ReadJson()
     {
-        using var reader = new StreamReader(typeof(PresetCatalog).Assembly.GetManifestResourceStream(ResourceName)!, Encoding.UTF8);
+        using var reader = new StreamReader(EmbeddedResources.Open(ResourceName), Encoding.UTF8);
         return reader.ReadToEnd();
     }
 

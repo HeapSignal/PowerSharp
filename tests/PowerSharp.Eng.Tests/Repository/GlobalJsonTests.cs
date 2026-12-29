@@ -3,6 +3,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using PowerSharp.Eng.Tests.Support;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Eng.Tests.Repository;
 
@@ -92,6 +93,8 @@ public sealed class GlobalJsonTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void DotnetVersion_InTheRepositoryRootIsAnSdk11()
     {
         ProcessResult result = ProcessRunner.Dotnet(["--version"], RepoPaths.Root, new Dictionary<string, string?> { ["DOTNET_ROLL_FORWARD"] = null });

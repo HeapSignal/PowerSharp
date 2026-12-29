@@ -5,6 +5,7 @@ using System.Text;
 using System.Xml.Linq;
 using PowerSharp.Eng.Packaging;
 using PowerSharp.Eng.Tests.Support;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Eng.Tests.Packaging;
 
@@ -21,6 +22,8 @@ public sealed class PackageContentsTests
     private const string LibraryName = SharedPacks.LibraryName;
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void LibraryProject_SetsTheSourceLinkAndSymbolProperties()
     {
         using var repository = new PackableRepository();
@@ -41,6 +44,8 @@ public sealed class PackageContentsTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void AnalyzerProject_EmbedsItsDebugInformationBecauseItHasNoBuildOutputPackage()
     {
         using var repository = new PackableRepository();

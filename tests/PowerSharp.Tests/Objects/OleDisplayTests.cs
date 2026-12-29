@@ -2,10 +2,12 @@
 
 using PowerSharp.Formatting;
 using PowerSharp.Objects;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Formats.Pptx.Objects;
+using PowerSharp.Tests.Pictures;
 
 namespace PowerSharp.Tests.Objects;
 
@@ -40,6 +42,19 @@ public sealed class OleDisplayTests
         frame.DisplayAsIcon = false;
         Assert.AreEqual(s_content, frame.Preview);
         Assert.IsFalse(frame.IsPreviewStale, "The preview shows the content again.");
+    }
+
+    // PowerPoint tiles a picture that says neither how to stretch nor how to tile (seen in PowerPoint for macOS 16.118.1).
+    [TestMethod]
+    public void AddOleObject_StretchesAPreviewWithoutAMode()
+    {
+        var presentation = Presentation.Create();
+        ShapeList shapes = presentation.Slides.Add(presentation.Layouts[0]).Shapes.Shapes;
+        PictureFill plain = Fill.Picture(presentation.Images.Add(ObjectDecks.Png).Reference);
+        PictureFill tiled = plain with { Mode = new TileMode(default, default, Ratio.FromPercent(100), Ratio.FromPercent(100), TileMirroring.None, RectAlignment.TopLeft) };
+
+        Assert.IsInstanceOfType<StretchMode>(shapes.AddOleObject(new OleEmbeddingRequest("text"u8.ToArray(), "notes.txt"), PictureDeck.Box(0, 0, 914_400, 914_400), plain).Preview!.Mode);
+        Assert.AreEqual(tiled, shapes.AddOleObject(new OleEmbeddingRequest("text"u8.ToArray(), "notes.txt"), PictureDeck.Box(0, 0, 914_400, 914_400), tiled).Preview);
     }
 
     [TestMethod]

@@ -1,0 +1,22 @@
+{
+  "format": "powersharp.chat-recording",
+  "version": 1,
+  "name": "generate-shop-plan",
+  "description": "SCRIPTED, not an answer of a model. The first answer is no JSON, the second is good.",
+  "model": {
+    "provider": "scripted",
+    "id": "scripted-local-small"
+  },
+  "turns": [
+    {
+      "response": {
+        "text": "Here is your outline!"
+      }
+    },
+    {
+      "response": {
+        "text": "{\"title\": \"Second shop\", \"slides\": [{\"kind\": \"title\", \"title\": \"A second shop in spring\", \"subtitle\": \"For the board\"}, {\"kind\": \"bullets\", \"title\": \"Two goals for spring\", \"bullets\": [{\"text\": \"Open the second shop\"}, {\"text\": \"Train four people\"}]}, {\"kind\": \"bullets\", \"title\": \"The lease is the largest cost\", \"bullets\": [{\"text\": \"The lease costs 2,400 a month\"}, {\"text\": \"The board decides in January\"}]}]}"
+      }
+    }
+  ]
+}

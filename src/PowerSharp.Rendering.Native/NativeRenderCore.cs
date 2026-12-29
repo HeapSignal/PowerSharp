@@ -141,7 +141,7 @@ internal sealed class NativeCoreHost(
         }
 
         bool enabled = GateTable.IsEnabled(gate, rid, negotiation.CpuFeatures);
-        ImmutableArray<Diagnostic> diagnostics = enabled ? [] : [Info(DiagnosticDescriptors.NativeNotEnabledByGate, null)];
+        ImmutableArray<Diagnostic> diagnostics = enabled ? [] : [Info(DiagnosticDescriptors.NativeNotEnabledByGate, GateTable.Explain(gate, rid, negotiation.CpuFeatures))];
         var status = new NativeCoreStatus(true, negotiation.Version, negotiation.AbiMajor, negotiation.AbiMinor, negotiation.CpuFeatures, enabled, diagnostics);
         return new NativeCore(status, negotiation.Api);
     }

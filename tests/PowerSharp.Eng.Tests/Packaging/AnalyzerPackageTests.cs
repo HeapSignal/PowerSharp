@@ -3,6 +3,7 @@
 using System.IO.Compression;
 using System.Xml.Linq;
 using PowerSharp.Eng.Tests.Support;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Eng.Tests.Packaging;
 
@@ -17,6 +18,8 @@ public sealed class AnalyzerPackageTests
     private const string Name = "PowerSharp.Generators";
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void TheRealGeneratorsProject_HasTheAnalyzerPackageSettings()
     {
         Dictionary<string, string> p = MSBuildRunner.GetProperties(

@@ -1,0 +1,17 @@
+{
+  "format": "powersharp.chat-recording",
+  "version": 1,
+  "name": "generate-water-lesson",
+  "description": "SCRIPTED, not an answer of a model. A good outline in German.",
+  "model": {
+    "provider": "scripted",
+    "id": "scripted-hosted"
+  },
+  "turns": [
+    {
+      "response": {
+        "text": "{\"title\": \"Der Wasserkreislauf\", \"slides\": [{\"kind\": \"title\", \"title\": \"Der Wasserkreislauf\", \"subtitle\": \"Vierte Klasse\"}, {\"kind\": \"bullets\", \"title\": \"So wandert das Wasser\", \"bullets\": [{\"text\": \"Verdunstung: Die Sonne wärmt das Wasser\"}, {\"text\": \"Wolken: Der Dampf wird kalt\"}, {\"text\": \"Regen: Das Wasser fällt zurück\"}]}]}"
+      }
+    }
+  ]
+}

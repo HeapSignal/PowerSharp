@@ -150,6 +150,13 @@ public abstract class ModelList<T> : IReadOnlyList<T>, IJournaledCollection
         OnAttached(item);
         OnInserted(_items.Count - 1, item);
     }
+    /// <summary>Makes room for items that a reader is about to attach.</summary>
+    /// <param name="count">The number of items that the collection will have.</param>
+    internal void Reserve(int count)
+    {
+        _ = _items.EnsureCapacity(count);
+    }
+
     /// <summary>Attaches a detached item to the owner and inserts it at <paramref name="index"/>.</summary>
     /// <param name="index">The position, from 0 to <see cref="Count"/> inclusive.</param>
     /// <param name="item">The item.</param>

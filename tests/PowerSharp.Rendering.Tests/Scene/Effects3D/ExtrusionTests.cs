@@ -166,9 +166,9 @@ public sealed class ExtrusionTests
         scene.Environment.Sink.AssertCodes("PS1005", "PS2403");
     }
 
-    /// <summary>A camera in front of the shape sees no sides, and one behind it another face; that is not drawn, and said.</summary>
+    /// <summary>A camera in front of the shape sees no sides; one that looks from behind sees them, and the far end instead of the front (T10.15.03).</summary>
     [TestMethod]
-    public void WithoutVisibleSides_NothingIsDrawn()
+    public void TheSides_AreDrawnWhereTheCameraSeesThem()
     {
         using ThreeDScene front = Extruded(PresetCamera.OrthographicFront);
         Assert.HasCount(2, Fills(front.Build()));
@@ -177,7 +177,7 @@ public sealed class ExtrusionTests
         using ThreeDScene behind = Extruded(PresetCamera.OrthographicFront);
         var turned = new Rotation3D(default, Angle.FromDegrees(160), default);
         behind.Shape.Format.Scene3D = new Scene3D(new Camera3D(PresetCamera.OrthographicFront, null, null, turned), ThreeDScene.Front.LightRig, null);
-        Assert.HasCount(2, Fills(behind.Build()));
+        Assert.IsGreaterThan(2, Fills(behind.Build()).Length);
     }
 
     [TestMethod]

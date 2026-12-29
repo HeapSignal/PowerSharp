@@ -5,6 +5,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
+using PowerSharp.Conformance.Charts;
 using PowerSharp.Conformance.Pptx;
 using PowerSharp.Conformance.RoundTrip;
 using PowerSharp.Formats.Pptx;
@@ -189,7 +190,7 @@ internal sealed class FeatureCorpus
         AssertRepairs(id, input, []);
         var options = new PowerSharp.SaveOptions { Pptx = new PptxSaveOptions { ForceRewrite = true } };
         IRoundTripSubject subject = RoundTripSubject.Create(format, LoadPackage, (presentation, output) => presentation.Save(output, presentation.SourceFormat ?? DocumentFormat.Pptx, options));
-        RoundTripFileResult result = new RoundTripHarness(subject, PptxNormalizations.Profile).RunFile(id, input);
+        RoundTripFileResult result = ChartEqualForms.Run(subject, id, input);
         Assert.AreEqual(RoundTripOutcome.Passed, result.Outcome, id + " " + result.SkipReason + "\n" + string.Join('\n', result.Failures.Take(20)));
     }
 

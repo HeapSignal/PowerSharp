@@ -97,4 +97,15 @@ public interface IImageProcessingService
     {
         return null;
     }
+
+    /// <summary>Applies picture corrections to an image and encodes it (spec 10 FR-FMT-170). The size stays.</summary>
+    /// <param name="original">The image without corrections.</param>
+    /// <param name="corrections">The corrections in the order in which they are applied: <see cref="Formatting.BrightnessContrastCorrection"/>, <see cref="Formatting.SaturationCorrection"/>,
+    /// <see cref="Formatting.ColorTemperatureCorrection"/> and <see cref="Formatting.SharpenSoftenCorrection"/>.</param>
+    /// <param name="cancellationToken">The token that cancels the work.</param>
+    /// <returns>The encoded image, or <see langword="null"/> when the service does not correct pictures.</returns>
+    ReadOnlyMemory<byte>? ApplyCorrections(PresentationImage original, IReadOnlyList<Formatting.ImageLayerEffect> corrections, CancellationToken cancellationToken)
+    {
+        return null;
+    }
 }

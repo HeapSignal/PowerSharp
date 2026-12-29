@@ -11,7 +11,7 @@ use ps_geom::matrix::Matrix;
 use ps_image::sample::Interpolation;
 use ps_raster::{
     Budget, BudgetError, Cancel, Cancelled, ClipStack, Crew, FillOptions, FillRule, ImageRef,
-    RasterError, SurfaceMut,
+    PixelBox, RasterError, SurfaceMut,
 };
 
 use crate::caches::{Caches, ImageKey};
@@ -138,9 +138,10 @@ pub fn execute(
         scratch,
         target,
         state,
-        clip,
         layers: LayerStack::new(execution.budget),
         caches: &mut caches,
+        wanted: clip.pixels(),
+        clip,
         island: island.transpose()?,
         // The page is a stream too, but no sub-list.
         level: 0,
@@ -161,6 +162,8 @@ pub(crate) struct Executor<'a, 'b, 'c> {
     pub(crate) clip: ClipStack<'a, ClipPath<'a>>,
     pub(crate) layers: LayerStack<'a>,
     pub(crate) caches: &'b mut Caches<'a>,
+    /// The pixels of the target that are wanted.
+    pub(crate) wanted: PixelBox,
     /// Selects the commands of the first stream.
     island: Option<Island<'a>>,
     /// The level of the first stream among the sub-lists.
@@ -215,6 +218,7 @@ impl<'a> Executor<'a, '_, '_> {
         };
         let mut state = State::new(execution.budget, Matrix::IDENTITY);
         state.enter(commands, transform, Scopes::None)?;
+        let clip = ClipStack::new(execution.budget, target.width(), target.height());
         Executor {
             // What a tile has is no background of the page.
             execution: Execution {
@@ -222,7 +226,8 @@ impl<'a> Executor<'a, '_, '_> {
                 grid,
                 ..execution
             },
-            clip: ClipStack::new(execution.budget, target.width(), target.height()),
+            wanted: clip.pixels(),
+            clip,
             layers: LayerStack::new(execution.budget),
             level: self.level.saturating_add(self.state.depth()),
             scratch: &mut *self.scratch,

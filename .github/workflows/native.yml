@@ -43,6 +43,8 @@ on:
     - cron: "45 2 * * *"
     # Weekly: the tests on Android and in the simulator of iOS.
     - cron: "15 5 * * 0"
+  # The release workflow builds the libraries for the tagged commit with this (T02.08.01).
+  workflow_call:
   workflow_dispatch:
     inputs:
       fuzz_seconds:
@@ -142,12 +144,13 @@ jobs:
           bash ../../eng/ci/annotate.sh cargo test --locked --target-dir ../target/fuzz-test
 
   # T26.12.01, T26.12.02: the library of each desktop and server RID, with its symbol file and its size, and the checks of
-  # `cargo xtask build`. The RIDs that the job `checks` does not test are tested here: linux-arm under QEMU, and win-x86 and osx-x64 by
-  # the system, which runs programs of these processors too.
+  # `cargo xtask build`. The RIDs that the job `checks` does not test are tested here: linux-arm under QEMU, and win-x86 by the system,
+  # which runs programs of this processor too. The libraries for macOS are in the job `build-apple`.
   build:
     name: build (${{ matrix.rid }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    # The tests of linux-arm take many times as long under QEMU.
+    timeout-minutes: ${{ matrix.rid == 'linux-arm' && 150 || 45 }}
     strategy:
       fail-fast: false
       matrix:
@@ -185,13 +188,6 @@ jobs:
             target: aarch64-unknown-linux-musl
             test: true
             packages: musl-tools
-          - rid: osx-x64
-            os: macos-latest
-            target: x86_64-apple-darwin
-            test: true
-          - rid: osx-arm64
-            os: macos-latest
-            target: aarch64-apple-darwin
     env:
       RID: ${{ matrix.rid }}
       # The image of the musl legs of nightly.yml.
@@ -300,11 +296,13 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  # T26.12.04: the static libraries for iOS, tvOS and Mac Catalyst. A C program is linked with each of them and the flags of the package.
+  # T26.12.01, T26.12.04: the libraries for macOS, and the static ones for iOS, tvOS and Mac Catalyst. A C program is linked with each of the
+  # static ones and the flags of the package. One job builds them all, because only a few runners with macOS work for a repository at a time:
+  # with a job for each, the last ones waited for more than an hour and were cancelled before they had a runner.
   build-apple:
-    name: build (ios, tvos, maccatalyst)
+    name: build (osx, ios, tvos, maccatalyst)
     runs-on: macos-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -315,17 +313,21 @@ jobs:
           channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
           test -n "$channel"
           rustup toolchain install "$channel" --profile minimal --no-self-update --component llvm-tools \
-            --target aarch64-apple-ios --target aarch64-apple-ios-sim --target x86_64-apple-ios --target aarch64-apple-tvos \
+            --target aarch64-apple-darwin --target x86_64-apple-darwin --target aarch64-apple-ios --target aarch64-apple-ios-sim --target x86_64-apple-ios --target aarch64-apple-tvos \
             --target aarch64-apple-tvos-sim --target aarch64-apple-ios-macabi --target x86_64-apple-ios-macabi
           echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
-      - name: Build the static libraries
+      # The system runs programs of this processor too; the job `checks` tests osx-arm64.
+      - name: Test osx-x64
+        working-directory: native
+        run: bash ../eng/ci/annotate.sh cargo xtask test --rid osx-x64
+      - name: Build the release libraries
         working-directory: native
         run: |
-          for rid in ios-arm64 iossimulator-arm64 iossimulator-x64 tvos-arm64 tvossimulator-arm64 maccatalyst-arm64 maccatalyst-x64; do
+          for rid in osx-arm64 osx-x64 ios-arm64 iossimulator-arm64 iossimulator-x64 tvos-arm64 tvossimulator-arm64 maccatalyst-arm64 maccatalyst-x64; do
             bash ../eng/ci/annotate.sh cargo xtask build --rid "$rid" --out ../artifacts/native-assets
             cat "../artifacts/native-assets/$rid/size-report.json" >> "$GITHUB_STEP_SUMMARY"
           done
-      - name: Upload the libraries and their sizes
+      - name: Upload the libraries, the symbol files and the sizes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: native-assets-apple
@@ -364,7 +366,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Each artifact has a folder for each of its RIDs.
-          for name in win-x64 win-x86 win-arm64 linux-x64 linux-arm64 linux-arm linux-musl-x64 linux-musl-arm64 osx-x64 osx-arm64 android apple; do
+          for name in win-x64 win-x86 win-arm64 linux-x64 linux-arm64 linux-arm linux-musl-x64 linux-musl-arm64 android apple; do
             gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "native-assets-$name" --dir artifacts/native-assets
           done
       - name: Restore the installed cargo tools
@@ -471,7 +473,8 @@ jobs:
   #     another name.
   fuzz:
     name: fuzz (${{ matrix.target }})${{ github.event_name == 'workflow_dispatch' && inputs.fuzz_seconds < 3600 && ', short' || '' }}
-    if: ${{ github.event.schedule == '45 2 * * *' || github.event_name == 'workflow_dispatch' }}
+    # Not in a release, which calls this workflow under its own name and takes the evidence of the nights.
+    if: ${{ github.event.schedule == '45 2 * * *' || (github.event_name == 'workflow_dispatch' && github.workflow == 'native') }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     permissions:
@@ -564,6 +567,9 @@ jobs:
   # compared. The tool prints the hashes, writes them next to the asset and exits 1 when the builds differ.
   reproducibility:
     name: reproducibility (${{ matrix.rid }})
+    # After the job `checks`, whatever it says, so that fewer jobs wait for a runner with macOS at the same time.
+    needs: checks
+    if: ${{ !cancelled() }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -620,6 +626,9 @@ jobs:
   # RID reports on its own: the SARIF files and the pictures of failing scenes are the artifact parity-<rid>.
   parity:
     name: parity (${{ matrix.rid }})
+    # Like `reproducibility`.
+    needs: checks
+    if: ${{ !cancelled() }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
@@ -686,13 +695,48 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # T26.17.06, RR-NAT-004: the pixels of every conformance scene are the same on the four platforms, whatever their kernels are. The tests of
+  # the job `parity` write a line with the SHA-256 of each scene; a platform whose file is missing fails here too.
+  surface-hashes:
+    name: surface hashes
+    needs: parity
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # Downloads the files of the jobs above.
+      actions: read
+      contents: read
+    steps:
+      - name: Compare the hashes of the platforms
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          work="$RUNNER_TEMP/hashes"
+          failed=0
+          for rid in linux-x64 linux-arm64 win-x64 osx-arm64; do
+            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "parity-$rid" --dir "$work/$rid" || true
+            file="$work/$rid/surface-hashes.txt"
+            if [ ! -s "$file" ]; then
+              echo "::error::There are no hashes of $rid."
+              failed=1
+            elif [ -z "${first:-}" ]; then
+              first="$rid"
+            elif ! diff "$work/$first/surface-hashes.txt" "$file" > "$work/difference.txt"; then
+              echo "::error::The scenes of $rid differ from those of $first."
+              cat "$work/difference.txt"
+              failed=1
+            fi
+          done
+          exit "$failed"
+
   # T26.13.04: a failing nightly comparison opens an issue for each page that differs, from the template and with the entry of the
   # report. Not for pull requests and pushes, whose author sees the red job. The job is apart from the comparison, so that only this
   # one may write issues, and it runs no code of the repository.
   parity-issues:
     name: parity issues
     needs: parity
-    if: ${{ failure() && github.event_name == 'schedule' }}
+    if: ${{ failure() && needs.parity.result == 'failure' && github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -810,10 +854,23 @@ jobs:
             dotnet PowerSharp.Rendering.Native.Tests.dll --filter 'FullyQualifiedName~.Interop.|FullyQualifiedName~.Loading.|FullyQualifiedName~.Rendering.|FullyQualifiedName~.Imaging.|FullyQualifiedName~AbiVersionTests|FullyQualifiedName~SmokeTests' --progress off
 
   # T26.14.05, T26.14.07: the crates with `unsafe` code under Miri, which stands for UndefinedBehaviorSanitizer: rustc has none.
+  # All tests together take more than three hours, so each job runs an eighth of the test files (native/xtask/src/miri.rs).
   miri:
-    name: miri
+    name: miri (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - 1/8
+          - 2/8
+          - 3/8
+          - 4/8
+          - 5/8
+          - 6/8
+          - 7/8
+          - 8/8
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -825,7 +882,9 @@ jobs:
           echo "RUSTUP_TOOLCHAIN=$RUST_NIGHTLY" >> "$GITHUB_ENV"
       - name: Test the crates with unsafe code
         working-directory: native
-        run: bash ../eng/ci/annotate.sh cargo xtask test --miri
+        env:
+          PART: ${{ matrix.part }}
+        run: bash ../eng/ci/annotate.sh cargo xtask test --miri --part "$PART"
 
   # T26.17.01: the header against the layout baseline of 32-bit pointers, with MSVC for x86 and gcc for ARM. The tests are
   # compiled and linked, which is when the assertions are checked, but only the Windows ones can run here.

@@ -42,7 +42,7 @@ BeginElement "slide:256/shape:5"
       glyph 18 5.985 (0 0) 1 1
       glyph 1 5.985 (0 0) 2 1
     }
-    paint5 = Solid rgba(0.3293 0.4 0.5645 1)
+    paint5 = Solid rgba(0.329 0.4 0.5645 1)
     DrawGlyphRun run1 fill paint5
     run2 = GlyphRun {
       face face1

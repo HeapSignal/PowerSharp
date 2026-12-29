@@ -39,7 +39,9 @@ public sealed partial class CommandIntegrationTests
         new("validate-strict-json", "validate @deck.pptx @damaged.pptx --strict --json", 1, "cli/findings"),
         new("describe", "describe @deck.pptx", 0),
         new("describe-json", "describe @deck.pptx --detail outline --json", 0, "agent/deck-view"),
-        new("describe-template-json", "describe @deck.pptx --template --json", 0, "agent/template-view"),
+
+        // How much text fits into a placeholder depends on the fonts, so this uses none of the computer.
+        new("describe-template-json", "describe @deck.pptx --template --json --no-system-fonts", 0, "agent/template-view"),
         new("apply", "apply @deck.pptx --ops @ops.json --no-lint -o @out.pptx", 0),
         new("apply-json", "apply @deck.pptx --ops @ops.json --no-lint --dry-run --json", 0, "agent/apply-result"),
         new("apply-rejected-json", "apply @deck.pptx --ops @bad-ops.json --no-lint -o @out.pptx --json", 1, "agent/apply-result"),
@@ -157,6 +159,12 @@ public sealed partial class CommandIntegrationTests
         string folder = Path.TrimEndingDirectorySeparator(cli[string.Empty]);
         foreach (string form in new[] { JsonEncodedText.Encode(folder).ToString(), folder, folder.Replace('\\', '/') })
         {
+            // The snapshots have the separator of Unix behind the folder; JSON doubles that of Windows.
+            if (Path.DirectorySeparatorChar == '\\')
+            {
+                text = text.Replace(form + @"\\", "@/", StringComparison.Ordinal).Replace(form + @"\", "@/", StringComparison.Ordinal);
+            }
+
             text = text.Replace(form, "@", StringComparison.Ordinal);
         }
 

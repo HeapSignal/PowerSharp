@@ -159,6 +159,10 @@ internal sealed class OlePropertySetStream
 /// the other code pages and is the one implemented. Text is cut at its first NUL character.
 /// </para>
 /// <para>
+/// The strings of the heading pairs and of the titles of the parts are packed, as PowerPoint writes them (<see cref="HoldsUnalignedStrings"/>);
+/// a vector of these properties that cannot be read so is read with padded strings, which other programs write.
+/// </para>
+/// <para>
 /// Every offset and size is checked against the section before it is used and nothing is allocated from a count before the count is checked
 /// against the bytes that remain, so damaged input never reads outside its buffer (FR-PPT-261). A property whose offset, size or content is
 /// invalid is skipped with PS2224 and the rest of the section is kept. A header that is not a property set ends the read with PS2224 and no
@@ -190,6 +194,24 @@ internal static class PropertySetReader
     private const int CodePageUtf8 = 65001;
     private const int CodePageAscii = 20127;
     private const int CodePageLatin1 = 28591;
+
+    // GKPIDDSI_HEADINGPAIR and GKPIDDSI_DOCPARTS of the first section of the document summary information.
+    private const uint HeadingPairId = 12;
+    private const uint TitlesOfPartsId = 13;
+
+    private static readonly Guid s_documentSummaryInformation = new("D5CDD502-2E9C-101B-9397-08002B2CF9AE");
+
+    /// <summary>
+    /// Says whether the strings of a vector property are packed instead of padded to 4 bytes: the heading pairs and the titles of the parts in
+    /// the document summary information ([MS-OSHARED] <c>VtVecHeadingPair</c> and <c>VtVecUnalignedLpstr</c>).
+    /// </summary>
+    /// <param name="formatId">The format identifier of the section.</param>
+    /// <param name="id">The property identifier.</param>
+    /// <returns><see langword="true"/> for the two properties.</returns>
+    internal static bool HoldsUnalignedStrings(Guid formatId, uint id)
+    {
+        return id is HeadingPairId or TitlesOfPartsId && formatId == s_documentSummaryInformation;
+    }
 
     /// <summary>
     /// Reads a property set stream.
@@ -426,7 +448,23 @@ internal static class PropertySetReader
             // Neither a value nor the raw bytes of a property reach beyond the start of the next property (or the end of the section).
             ushort varType = BinaryPrimitives.ReadUInt16LittleEndian(section[start..]);
             int position = start + 4;
-            ReadStatus status = ReadBody(varType, section, ref position, limit, 0, true, out OleValue? value);
+            ReadStatus status;
+            OleValue? value;
+            if (HoldsUnalignedStrings(result.FormatId, id) && varType is (OleVarType.Vector | OleVarType.LpStr) or (OleVarType.Vector | OleVarType.Variant))
+            {
+                // [MS-OSHARED] packs the strings of these two properties, and some writers pad them all the same. Read in the wrong way, a string does not end with its NUL character.
+                status = ReadVector(varType, section, ref position, limit, 0, packed: true, out value);
+                if (status != ReadStatus.Ok)
+                {
+                    position = start + 4;
+                    status = ReadBody(varType, section, ref position, limit, 0, true, out value);
+                }
+            }
+            else
+            {
+                status = ReadBody(varType, section, ref position, limit, 0, true, out value);
+            }
+
             switch (status)
             {
                 case ReadStatus.Ok:
@@ -518,7 +556,7 @@ internal static class PropertySetReader
 
             if ((varType & OleVarType.Vector) != 0)
             {
-                return ReadVector(varType, data, ref position, end, depth, out value);
+                return ReadVector(varType, data, ref position, end, depth, packed: false, out value);
             }
 
             return ReadScalar(varType, data, ref position, end, depth, align, out value);
@@ -752,7 +790,7 @@ internal static class PropertySetReader
             return ReadStatus.Ok;
         }
 
-        private ReadStatus ReadVector(ushort varType, ReadOnlySpan<byte> data, ref int position, int end, int depth, out OleValue? value)
+        private ReadStatus ReadVector(ushort varType, ReadOnlySpan<byte> data, ref int position, int end, int depth, bool packed, out OleValue? value)
         {
             value = null;
             ushort baseType = (ushort)(varType & OleVarType.BaseMask);
@@ -779,7 +817,8 @@ internal static class PropertySetReader
             {
                 // The elements of a vector of strings and of variants are padded one by one; those of the fixed types are packed and the
                 // vector as a whole is padded.
-                bool pad = baseType is OleVarType.LpStr or OleVarType.Bstr or OleVarType.LpWStr or OleVarType.Variant;
+                bool pad = !packed && (baseType is OleVarType.LpStr or OleVarType.Bstr or OleVarType.LpWStr or OleVarType.Variant);
+                int start = position;
                 ReadStatus status = baseType == OleVarType.Variant
                     ? ReadVariant(data, ref position, end, depth, pad, out OleValue? element)
                     : ReadScalar(baseType, data, ref position, end, depth, pad, out element);
@@ -788,12 +827,28 @@ internal static class PropertySetReader
                     return status == ReadStatus.Unsupported ? ReadStatus.Unsupported : ReadStatus.Invalid;
                 }
 
+                if (packed && !IsPackedElement(element!, data[start..position]))
+                {
+                    return ReadStatus.Invalid;
+                }
+
                 items.Add(element!);
             }
 
             position = Align(position, end);
             value = OleValue.ForVector(varType, items);
             return ReadStatus.Ok;
+        }
+
+        // A string that fills its size up to the NUL character at its end, or a number: what the heading pairs and the titles of the parts hold.
+        private static bool IsPackedElement(OleValue element, ReadOnlySpan<byte> bytes)
+        {
+            return element.VarType switch
+            {
+                OleVarType.I4 => true,
+                OleVarType.LpStr => bytes[^1] == 0 && bytes.Length > 4,
+                _ => false,
+            };
         }
 
         // The smallest number of bytes of one element of a vector, or 0 for a base type that a vector cannot hold here.

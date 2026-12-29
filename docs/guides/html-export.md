@@ -51,6 +51,14 @@ _ = presentation.SaveAsHtml(output, options);
 
 Text given to the builder as text is escaped. `IHtmlBuilder` also takes markup that you mark as trusted: give it only strings from your own code, never text of a deck or of a user. A hook that throws ends the export (`PS3005`), and a hook must not change the deck.
 
+To set only classes and data attributes on some shapes, use `ShapeAttributes`. An agent can do that too, with the refs of the view, and without any markup:
+
+```json
+{"format":"html","html":{"shapeAttributes":[{"ref":"slide:256/shape:4","classes":["price"],"data":{"region":"north"}}]},"output":{"target":"deck.html"}}
+```
+
+Names that start with `ps-` belong to the export and are refused.
+
 ## Safety
 
 Text and links from the deck are escaped, and addresses with schemes that could run code are dropped. A `Css` value with `@import`, `url()` or a script construct is left out as a whole (`PS3003`). The result names the content security policy that the page needs (`result.ContentSecurityPolicy`); send it as a header when you serve the page.

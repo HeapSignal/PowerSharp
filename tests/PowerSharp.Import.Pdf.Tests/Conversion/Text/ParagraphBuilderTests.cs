@@ -64,6 +64,33 @@ public sealed class ParagraphBuilderTests
         Assert.AreEqual(expected, page.Blocks().Single().Paragraphs.Count);
     }
 
+    // In a narrow column the end of a sentence is often at the end of a line that is short because the next word, one of a usual length, did not fit.
+    [TestMethod]
+    [Requirement("FR-IMP-314")]
+    [DataRow("and here a sentence ends in it.", "Companies", 1)]
+    [DataRow("and here a sentence ends in it.", "We", 2)]
+    public void ASentenceThatEndsWhereTheNextWordHasNoRoom_DoesNotEndTheParagraph(string first, string second, int expected)
+    {
+        using TextPage page = new TextPage().Lines(50, 100, 10, 12, Full, first, second);
+
+        Assert.AreEqual(expected, page.Blocks().Single().Paragraphs.Count);
+    }
+
+    [TestMethod]
+    [Requirement("FR-IMP-314")]
+    [DataRow(20.0, "A drain of forty meters", "Care for seven trees", 3, DisplayName = "far apart, and each begins as a paragraph does")]
+    [DataRow(12.0, "A drain of forty meters", "Care for seven trees", 1, DisplayName = "as near as lines")]
+    [DataRow(20.0, "a drain of forty meters", "Care for seven trees", 1, DisplayName = "lines of a paragraph with wide spacing")]
+    [DataRow(20.0, ".\u05E1\u05E7\u05E8 \u05D4\u05E0\u05D4\u05E8 \u05D4\u05EA\u05D7\u05D9\u05DC \u05D1\u05E9\u05D1\u05D5\u05E2", ".\u05E9\u05E0\u05D9 \u05E6\u05D5\u05D5\u05EA\u05D9\u05DD \u05D4\u05DC\u05DB\u05D5", 3, DisplayName = "sentences in letters without case")]
+    [DataRow(20.0, "\u05E1\u05E7\u05E8 \u05D4\u05E0\u05D4\u05E8 \u05D4\u05EA\u05D7\u05D9\u05DC \u05D1\u05E9\u05D1\u05D5\u05E2", "\u05E9\u05E0\u05D9 \u05E6\u05D5\u05D5\u05EA\u05D9\u05DD \u05D4\u05DC\u05DB\u05D5", 1, DisplayName = "no sentences in letters without case")]
+    public void LinesFarApart_AreParagraphsWhenEachBeginsAsOne(double pitch, string first, string second, int expected)
+    {
+        // The page has its letters from left to right, so the dot of a Hebrew sentence comes first.
+        using TextPage page = new TextPage().Lines(50, 100, 10, pitch, first, second, first);
+
+        Assert.AreEqual(expected, page.Blocks().Single().Paragraphs.Count);
+    }
+
     [TestMethod]
     [Requirement("FR-IMP-318")]
     [DataRow("the next word would fit", "so it is", 2)]

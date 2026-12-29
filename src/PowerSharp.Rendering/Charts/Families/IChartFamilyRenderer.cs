@@ -34,6 +34,9 @@ internal sealed record ChartFamilyContext(ChartRenderInput Input, PlottedGroup G
 {
     /// <summary>Gets the recorder of decisions, or <see langword="null"/> when nobody asks for them.</summary>
     internal ChartLayoutTrace? Trace { get; init; }
+
+    /// <summary>Gets a value indicating whether the placed labels keep what they belong to, because <see cref="LabelCollisionResolver"/> moves them.</summary>
+    internal bool KeepsAnchors { get; init; }
 }
 
 /// <summary>

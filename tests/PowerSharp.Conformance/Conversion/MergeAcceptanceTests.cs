@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using PowerSharp.Conformance.PowerPoint;
 using PowerSharp.Conformance.Pptx;
 using PowerSharp.Conformance.RoundTrip;
 using PowerSharp.Conversion;
@@ -35,8 +36,8 @@ public sealed class MergeAcceptanceTests
         from sections in s_choices
         select (formatting, scaling, sections);
 
-    /// <summary>Gets the files of the corpus that hold a presentation in a package.</summary>
-    public static IEnumerable<string> Files => CorpusApi.Default.Files.Where(static file => file is { IsCached: true, OpensWithoutRepair: true } && file.Format is "pptx" or "pptm" or "ppsx" or "potx").Select(static file => file.Id);
+    /// <summary>Gets the files of the corpus that hold a presentation in a package. One that is not in the cache makes its test inconclusive; without the corpus an empty list would be a failure.</summary>
+    public static IEnumerable<string> Files => CorpusApi.Default.Files.Where(static file => file.OpensWithoutRepair && file.Format is "pptx" or "pptm" or "ppsx" or "potx").Select(static file => file.Id);
 
     [TestMethod]
     [DynamicData(nameof(Merges))]
@@ -59,6 +60,7 @@ public sealed class MergeAcceptanceTests
         MergeResult result = PresentationMerger.Merge(paths, output, options, TestContext.CancellationToken);
 
         byte[] content = File.ReadAllBytes(output);
+        PowerPointDecks.Write("merges", $"merge-{formatting}-{scaling}-{(sections ? "sections" : "plain")}.pptx", content);
         string[] faults = Findings(content, known);
         Assert.IsEmpty(faults, string.Join('\n', faults));
         using var merged = Presentation.Load(content);

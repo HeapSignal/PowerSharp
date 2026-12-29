@@ -20,6 +20,12 @@ internal static class CompositeAlgorithm
         double left = (slot.Width - boxWidth) / 2;
         double top = (slot.Height - boxHeight) / 2;
         LayoutSlot box = slot with { Width = boxWidth, Height = boxHeight };
+        if (left != 0 || top != 0)
+        {
+            // The constraints of the children count in the box with the aspect ratio.
+            pass.Solver.Give(item, boxWidth, boxHeight);
+        }
+
         LayoutBlock block = pass.Flow(item, box, (scale, probe) => Place(pass, item, box, scale, probe));
         return left == 0 && top == 0 ? block : new LayoutBlock(item, block.X + left, block.Y + top, block.Width, block.Height, Move(block.Children, left, top)) { Fits = block.Fits, IsScaled = block.IsScaled };
     }
@@ -68,7 +74,10 @@ internal static class CompositeAlgorithm
                 LayoutBlock block = pass.Arrange(old.Block.Item, new LayoutSlot(width, height, width, height, probe));
                 block.GrewHigher = old.Block.GrewHigher;
                 block.GrewWider = old.Block.GrewWider;
-                placed[i] = new PlacedBlock(block, x, y).Move(-block.X, -block.Y);
+
+                // An aspect ratio puts the content into the middle of the box. The smaller box keeps it there.
+                bool hasRatio = old.Block.Item.Parameters.GetDouble(ParameterId.AspectRatio, 0) > 0;
+                placed[i] = new PlacedBlock(block, x, y).Move(-(hasRatio ? old.Block.X * scaleX : block.X), -(hasRatio ? old.Block.Y * scaleY : block.Y));
             }
 
             bounds = BlockBounds.Of(placed);

@@ -5,6 +5,11 @@
     <PackageTags>powersharp;opc;zip;compound-file;xml;ooxml</PackageTags>
   </PropertyGroup>
 
+  <!-- Small tables for value types (T35.08.05), internal to each assembly. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Primitives\Collections\*.cs" LinkBase="Collections" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
   </ItemGroup>

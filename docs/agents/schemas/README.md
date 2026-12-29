@@ -256,6 +256,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/setOrgChartBranch` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setOrgChartBranch/1.0/setOrgChartBranch.schema.json` |
 | `operations/setParagraphFormat` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setParagraphFormat/1.0/setParagraphFormat.schema.json` |
 | `operations/setPassword` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setPassword/1.0/setPassword.schema.json` |
+| `operations/setPictureCorrections` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setPictureCorrections/1.0/setPictureCorrections.schema.json` |
 | `operations/setPictureLocks` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setPictureLocks/1.0/setPictureLocks.schema.json` |
 | `operations/setPointFormat` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setPointFormat/1.0/setPointFormat.schema.json` |
 | `operations/setPointValue` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setPointValue/1.0/setPointValue.schema.json` |
@@ -577,6 +578,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/setOrgChartBranch`: The SmartArt operation setOrgChartBranch: idempotent.
 - `operations/setParagraphFormat`: The Text operation setParagraphFormat: idempotent.
 - `operations/setPassword`: The Security operation setPassword: idempotent.
+- `operations/setPictureCorrections`: The Pictures operation setPictureCorrections: idempotent.
 - `operations/setPictureLocks`: The Pictures operation setPictureLocks: idempotent.
 - `operations/setPointFormat`: The Charts operation setPointFormat: it changes the presentation and is not idempotent.
 - `operations/setPointValue`: The Charts operation setPointValue: it changes the presentation and is not idempotent.

@@ -879,3 +879,7 @@ PowerSharp.Ai.ToolsetOptions.PdfSourceReader.init -> void
 PowerSharp.Ai.ToolsetOptions.ProvenanceReader.get -> System.Func<PowerSharp.Presentation!, string!>?
 PowerSharp.Ai.ToolsetOptions.ProvenanceReader.init -> void
 virtual PowerSharp.Ai.MarkdownDeckImport.Invoke(string! markdown, string? template, string? splitOn, System.Func<string!, PowerSharp.Presentation?>! findDeck, System.Func<PowerSharp.Presentation!, string!>! keepDeck, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<PowerSharp.AgentInterface.Tools.NewDeckResult!>!
+PowerSharp.Ai.Export.ExportHostServices.RasterBackend.get -> PowerSharp.Rendering.Raster.RasterBackendOptions?
+PowerSharp.Ai.Export.ExportHostServices.RasterBackend.init -> void
+PowerSharp.Ai.ToolsetOptions.RasterBackend.get -> PowerSharp.Rendering.Raster.RasterBackendOptions?
+PowerSharp.Ai.ToolsetOptions.RasterBackend.init -> void

@@ -71,11 +71,7 @@ internal sealed class SlideContainerWriter
         _session.Hooks.StartSlide(writer, entry);
         _semantic.WriteShapeHook(writer, entry, content.Title, isStart: true);
         _ = writer.StartElement(level == 3 ? "h3" : "h2").Attribute("id", titleId);
-        if (!_session.Options.ShowSlideTitles)
-        {
-            _ = writer.Attribute("class", "ps-hidden");
-        }
-
+        _session.ShapeAttributes.Write(writer, content.Title, _session.Options.ShowSlideTitles ? null : "ps-hidden");
         _semantic.WriteTitle(writer, slide, content);
         _ = writer.EndElement().NewLine();
         _semantic.WriteShapeHook(writer, entry, content.Title, isStart: false);

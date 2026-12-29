@@ -270,6 +270,6 @@ internal static class PackageOptionsParser
 }
 
 /// <summary>The source-generated metadata of <see cref="PackageOptionsJson"/>.</summary>
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(PackageOptionsJson))]
 internal sealed partial class PackageOptionsJsonContext : JsonSerializerContext;

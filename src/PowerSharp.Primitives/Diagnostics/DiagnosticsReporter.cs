@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
 
@@ -59,6 +60,9 @@ public sealed partial class DiagnosticsReporter
     /// <summary>The default number of deliveries of an operation before PS0502 and silence (spec 05 section 3.1).</summary>
     public const int DefaultMaxTotal = 10_000;
 
+    // The descriptors are compared one after the other.
+    private const int MaxBelowMinimum = 4;
+
     private readonly Lock _gate = new();
     private readonly IDiagnosticsSink _sink;
     private readonly DiagnosticSeverity _minimumSeverity;
@@ -76,6 +80,8 @@ public sealed partial class DiagnosticsReporter
     private readonly Dictionary<DiagnosticCode, long> _cappedPerCode = [];
     private readonly Dictionary<DiagnosticCode, Tally> _tallies = [];
 
+    // The descriptors below the minimum severity that were raised already: one more of them is only counted, without the lock (NFR-DIA-001).
+    private volatile BelowMinimum[] _belowMinimum = [];
     private volatile int _enabledSeverities;
     private volatile Diagnostic? _abortDiagnostic;
     private int _deliveredTotal;
@@ -256,8 +262,29 @@ public sealed partial class DiagnosticsReporter
         string? elementRef = null)
     {
         ArgumentNullException.ThrowIfNull(descriptor);
+        foreach (BelowMinimum known in _belowMinimum)
+        {
+            if (ReferenceEquals(known.Descriptor, descriptor))
+            {
+                _ = Interlocked.Increment(ref known.Count);
+                return;
+            }
+        }
+
+        ReportRaised(descriptor, location, arguments, deduplicationKey, elementRef);
+    }
+
+    // Apart from the short way above, which would otherwise clear the room of this one on the stack.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void ReportRaised(
+        DiagnosticDescriptor descriptor, DiagnosticLocation? location, ReadOnlySpan<KeyValuePair<string, string>> arguments, string? deduplicationKey, string? elementRef)
+    {
         var raised = new Raised(descriptor, location, arguments, deduplicationKey, elementRef, occurrences: 1);
         Process(ref raised);
+        if (descriptor.DefaultSeverity < _minimumSeverity && !_hasCodeRules)
+        {
+            CountOnly(descriptor);
+        }
     }
 
     /// <summary>
@@ -502,6 +529,19 @@ public sealed partial class DiagnosticsReporter
         }
     }
 
+    // The next occurrences of the descriptor are only counted. The first one is in the tallies.
+    private void CountOnly(DiagnosticDescriptor descriptor)
+    {
+        lock (_gate)
+        {
+            BelowMinimum[] known = _belowMinimum;
+            if (known.Length < MaxBelowMinimum && Array.TrueForAll(known, other => !ReferenceEquals(other.Descriptor, descriptor)))
+            {
+                _belowMinimum = [.. known, new BelowMinimum(descriptor)];
+            }
+        }
+    }
+
     private bool PassesCodeRules(ref Raised raised)
     {
         if (_suppressed is not null && _suppressed.Contains(Pack(raised.Code)))
@@ -631,6 +671,14 @@ public sealed partial class DiagnosticsReporter
 
     private DiagnosticSummary BuildSummary()
     {
+        foreach (BelowMinimum known in _belowMinimum)
+        {
+            long count = Interlocked.Exchange(ref known.Count, 0);
+            ref Tally tally = ref CollectionsMarshal.GetValueRefOrNullRef(_tallies, known.Descriptor.Code);
+            tally.Count = AddSaturating(tally.Count, ClampToInt(count));
+            _dropped = AddSaturating(_dropped, ClampToInt(count));
+        }
+
         if (_tallies.Count == 0)
         {
             return _dropped == 0 ? DiagnosticSummary.Empty : new DiagnosticSummary([], ClampToInt(_dropped));
@@ -645,6 +693,13 @@ public sealed partial class DiagnosticsReporter
 
         Array.Sort(entries, static (a, b) => string.CompareOrdinal(a.Code.Value, b.Code.Value));
         return new DiagnosticSummary(entries, ClampToInt(_dropped));
+    }
+
+    private sealed class BelowMinimum(DiagnosticDescriptor descriptor)
+    {
+        public long Count;
+
+        public DiagnosticDescriptor Descriptor { get; } = descriptor;
     }
 
     private struct Tally

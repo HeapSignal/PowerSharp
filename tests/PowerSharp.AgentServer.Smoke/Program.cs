@@ -4,11 +4,15 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using PowerSharp.Smoke.Scenarios;
 
 namespace PowerSharp.AgentServer.Smoke;
 
-/// <summary>Starts the published agent server, and checks that it is healthy and completes a run (T41.17.04).</summary>
+/// <summary>
+/// Starts the published agent server, and checks that it is healthy and completes a run (T41.17.04). With a web app beside the server, as in the archive
+/// of a release, the first page and its script must load too (T41.17.05).
+/// </summary>
 internal static class Program
 {
     private const string Title = "Made by the smoke test";
@@ -29,6 +33,15 @@ internal static class Program
             using var server = new ServerProcess(Path.GetFullPath(executable), Path.Combine(folder.FullName, "data"), model.Address);
             using var client = new HttpClient { Timeout = ServerProcess.Patience };
             string workspace = string.Empty;
+            bool hasPage = File.Exists(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(executable))!, "wwwroot", "index.html"));
+            var page = new SmokeStep("server-page", host =>
+            {
+                string html = Send(client, HttpMethod.Get, "/");
+                Check(html, "<div id=\"app\">", server);
+                Match script = Regex.Match(html, "<script[^>]* src=\"([^\"]+)\"");
+                SmokeFailureException.ThrowUnless(script.Success, "the page has no script: " + Shorten(html));
+                SmokeFailureException.ThrowUnless(Send(client, HttpMethod.Get, script.Groups[1].Value).Length > 0, "the script of the page is empty");
+            });
             var scenario = new SmokeScenario(
             [
                 new SmokeStep("server-start", host =>
@@ -42,6 +55,7 @@ internal static class Program
                     Check(Send(client, HttpMethod.Get, "/healthz"), "\"ok\"", server);
                     _ = Send(client, HttpMethod.Get, "/readyz");
                 }),
+                .. hasPage ? [page] : Array.Empty<SmokeStep>(),
                 new SmokeStep("server-workspace", host =>
                 {
                     using var created = JsonDocument.Parse(Send(client, HttpMethod.Post, "/api/v1/workspaces", """{"title":"Smoke"}""", HttpStatusCode.Created));

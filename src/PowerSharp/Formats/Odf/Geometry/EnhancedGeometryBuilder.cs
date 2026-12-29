@@ -31,6 +31,10 @@ internal sealed class EnhancedGeometryBuilder
 {
     // Arcs start and end between whole units, and paths may have fractions: such paths count in finer units.
     private const int FineUnits = 256;
+
+    // A view box with this many units on its shorter side is fine enough already: a unit of the widest slide is below the 1/100 mm that LibreOffice counts in. A file that was
+    // written from a path in finer units has such a box, and without the limit the units would become finer by the same factor with each load.
+    private const int EnoughUnits = 65_536;
     private const int QuarterTurn = 5_400_000;
     private const double UnitsPerRadian = 2 * QuarterTurn / Math.PI;
 
@@ -56,7 +60,8 @@ internal sealed class EnhancedGeometryBuilder
         _limits = limits;
         _stretch = EnhancedStretch.Create(space);
         // The logical units become EMU, which are fine enough, and such a path has no size of its own to count in.
-        _scale = _stretch is null && !space.IsLogical && NeedsFineUnits(path) ? FineUnits : 1;
+        bool isFine = space.IsLogical || Math.Min(space.ViewBox.Width, space.ViewBox.Height) >= EnoughUnits;
+        _scale = _stretch is null && !isFine && NeedsFineUnits(path) ? FineUnits : 1;
     }
 
     /// <summary>Gets the space of the shape.</summary>

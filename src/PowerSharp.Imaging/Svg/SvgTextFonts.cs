@@ -6,6 +6,7 @@ using System.Globalization;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Text.Fonts;
+using PowerSharp.Text.Layout;
 using PowerSharp.Text.Shaping;
 
 namespace PowerSharp.Imaging.Svg;
@@ -23,7 +24,7 @@ namespace PowerSharp.Imaging.Svg;
 /// tried; <c>serif</c>, <c>sans-serif</c>, <c>monospace</c>,
 /// <c>cursive</c> and <c>fantasy</c> are tried as the faces in <see cref="GetGenericFamilies"/> in order, and when no family resolves
 /// the first family of the provider is the last resort. A face that lacks bold or italic is drawn with the synthetic bold and oblique that
-/// the resolution asks for (an eighth of a point per em for bold, 12 degrees for oblique, as the other renderers of the library do).
+/// the resolution asks for, those of the text of a slide (<see cref="SyntheticStyles"/>), and bold widens its advances as there.
 /// </para>
 /// <para>
 /// <b>Fallback.</b> A character that the resolved face has no glyph for, other than white space, controls and combining marks (which stay
@@ -33,12 +34,6 @@ namespace PowerSharp.Imaging.Svg;
 /// </remarks>
 internal sealed class SvgFontTextShaper : ISvgTextShaper
 {
-    // An eighth of a point of embolden per em of the font size: visibly bold at body sizes without closing counters.
-    private const float SyntheticBoldWidth = 1f / 32f;
-
-    // The oblique of faces that have no italic: 12 degrees, in radians.
-    private const float SyntheticObliqueAngle = 12f * (MathF.PI / 180f);
-
     private readonly IFontProvider _provider;
     private readonly Dictionary<(string Family, bool Bold, bool Italic), FontResolution?> _resolutions = [];
     private readonly Dictionary<(int CodePoint, bool Bold, bool Italic), FontFace?> _fallbacks = [];
@@ -221,6 +216,7 @@ internal sealed class SvgFontTextShaper : ISvgTextShaper
     {
         TextDirection direction = rightToLeft ? TextDirection.RightToLeft : TextDirection.LeftToRight;
         ShapedText shaped = TextShaper.Shared.Shape(text, start, length, new ShapingRequest(face, font.Size, direction, ScriptTag.Unspecified, LanguageSystemTag.Default, false));
+        SyntheticStyle synthetic = style is null ? SyntheticStyle.None : SyntheticStyles.Create(style.SyntheticBold, style.SyntheticItalic);
         float scale = font.Size / face.UnitsPerEm;
         int count = shaped.GlyphCount;
         uint[] ids = new uint[count];
@@ -231,7 +227,7 @@ internal sealed class SvgFontTextShaper : ISvgTextShaper
         {
             GlyphPosition position = shaped.Positions[i];
             ids[i] = shaped.GlyphIds[i];
-            advances[i] = position.XAdvance * scale;
+            advances[i] = SyntheticStyles.Widen(synthetic, position.XAdvance * scale, font.Size);
             offsets[i] = new PointF(position.XOffset * scale, -position.YOffset * scale);
             Range range = shaped.GetClusterRange(i);
             clusters[i] = new GlyphCluster(range.Start.Value, range.End.Value - range.Start.Value);
@@ -248,9 +244,6 @@ internal sealed class SvgFontTextShaper : ISvgTextShaper
             underline > 0f ? underline : fallbackThickness,
             metrics.StrikeoutPosition * scale,
             strike > 0f ? strike : fallbackThickness);
-        SyntheticStyle synthetic = style is null
-            ? SyntheticStyle.None
-            : new SyntheticStyle(style.SyntheticBold ? SyntheticBoldWidth : 0f, style.SyntheticItalic ? SyntheticObliqueAngle : 0f);
         return new SvgShapedItem(start, length, face, font.Size, synthetic, ids, advances, offsets, clusters, drawn);
     }
 }

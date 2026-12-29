@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using PowerSharp.Collections;
 
 namespace PowerSharp.Equations;
 
@@ -73,13 +74,11 @@ internal static class AccentForms
         new(0x20EF, 0x2192, AccentPosition.Under, true, false, null, "underrightarrow"),
     ];
 
-    private static readonly FrozenDictionary<int, AccentForm> s_byCombining = BuildByCombining();
+    private static readonly KeyTable<int, AccentForm> s_byCombining = BuildByCombining();
 
-    private static readonly FrozenDictionary<(int Spacing, AccentPosition Position), AccentForm> s_bySpacing = BuildBySpacing();
+    private static readonly KeyTable<(int Spacing, AccentPosition Position), AccentForm> s_bySpacing = BuildBySpacing();
 
-    private static readonly FrozenDictionary<string, AccentForm> s_byCommand = BuildByCommand();
-
-    private static readonly FrozenDictionary<string, AccentForm>.AlternateLookup<ReadOnlySpan<char>> s_byCommandLookup = s_byCommand.GetAlternateLookup<ReadOnlySpan<char>>();
+    private static readonly NameTable<AccentForm> s_byCommand = BuildByCommand();
 
     /// <summary>Gets every accent, over accents first, in code point order.</summary>
     public static IReadOnlyList<AccentForm> All => s_all;
@@ -100,7 +99,7 @@ internal static class AccentForms
     /// <returns><see langword="true"/> when the table has the command.</returns>
     public static bool TryGetByCommand(ReadOnlySpan<char> command, out AccentForm form)
     {
-        return s_byCommandLookup.TryGetValue(command, out form);
+        return s_byCommand.TryGetValue(command, out form);
     }
 
     /// <summary>Gets the spacing form of an accent character, for MathML and for the degraded layout.</summary>
@@ -119,31 +118,31 @@ internal static class AccentForms
         return TryGet(accent, out AccentForm form) && form.IsStretchy;
     }
 
-    private static FrozenDictionary<int, AccentForm> BuildByCombining()
+    private static KeyTable<int, AccentForm> BuildByCombining()
     {
-        var map = new Dictionary<int, AccentForm>();
+        var map = new KeyTable<int, AccentForm>(s_all.Length);
         foreach (AccentForm form in s_all)
         {
             map.Add(form.Combining, form);
         }
 
-        return map.ToFrozenDictionary();
+        return map;
     }
 
-    private static FrozenDictionary<(int Spacing, AccentPosition Position), AccentForm> BuildBySpacing()
+    private static KeyTable<(int Spacing, AccentPosition Position), AccentForm> BuildBySpacing()
     {
-        var map = new Dictionary<(int Spacing, AccentPosition Position), AccentForm>();
+        var map = new KeyTable<(int Spacing, AccentPosition Position), AccentForm>(s_all.Length);
         foreach (AccentForm form in s_all)
         {
             map.TryAdd((form.Spacing, form.Position), form);
         }
 
-        return map.ToFrozenDictionary();
+        return map;
     }
 
-    private static FrozenDictionary<string, AccentForm> BuildByCommand()
+    private static NameTable<AccentForm> BuildByCommand()
     {
-        var map = new Dictionary<string, AccentForm>(StringComparer.Ordinal);
+        var map = new NameTable<AccentForm>(StringComparer.Ordinal);
         foreach (AccentForm form in s_all)
         {
             if (form.Command is not null)
@@ -157,7 +156,7 @@ internal static class AccentForms
             }
         }
 
-        return map.ToFrozenDictionary(StringComparer.Ordinal);
+        return map;
     }
 }
 
@@ -230,7 +229,7 @@ internal static class DelimiterForms
         new(0x21D5, "\\Updownarrow", DelimiterRole.Fence, 0x21D5, true),
     ];
 
-    private static readonly FrozenDictionary<int, DelimiterForm> s_byCodePoint = BuildByCodePoint();
+    private static readonly KeyTable<int, DelimiterForm> s_byCodePoint = BuildByCodePoint();
 
     /// <summary>Gets every delimiter, in the order of the table.</summary>
     public static IReadOnlyList<DelimiterForm> All => s_all;
@@ -286,14 +285,14 @@ internal static class DelimiterForms
         return name.SequenceEqual(NullDelimiter);
     }
 
-    private static FrozenDictionary<int, DelimiterForm> BuildByCodePoint()
+    private static KeyTable<int, DelimiterForm> BuildByCodePoint()
     {
-        var map = new Dictionary<int, DelimiterForm>();
+        var map = new KeyTable<int, DelimiterForm>(s_all.Length);
         foreach (DelimiterForm form in s_all)
         {
             map.Add(form.CodePoint, form);
         }
 
-        return map.ToFrozenDictionary();
+        return map;
     }
 }

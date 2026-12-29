@@ -38,7 +38,7 @@ public sealed record HarnessRule(
 
 /// <summary>
 /// The rule tables of the harnesses of spec 36 section 4 (FR-TST-481): round trip, schema, visual, fuzz, veraPDF,
-/// parity and determinism. Each table is a harness; <see cref="Create"/> opens a <see cref="SarifRunBuilder"/> for
+/// parity, determinism and LibreOffice. Each table is a harness; <see cref="Create"/> opens a <see cref="SarifRunBuilder"/> for
 /// it. Area chapters that add rules of their own pass their own table to <see cref="SarifRunBuilder"/>.
 /// </summary>
 public static class HarnessRules
@@ -63,6 +63,9 @@ public static class HarnessRules
 
     /// <summary>The name of the determinism harness (FR-TST-280).</summary>
     public const string DeterminismHarness = "powersharp-determinism";
+
+    /// <summary>The name of the cross-check with LibreOffice (FR-TST-340).</summary>
+    public const string LibreOfficeHarness = "powersharp-libreoffice";
 
     /// <summary>Gets the rules of the round-trip harness.</summary>
     public static IReadOnlyList<HarnessRule> RoundTrip { get; } =
@@ -127,6 +130,14 @@ public static class HarnessRules
         new("PSH-DT-001", "OutputNotIdentical", "Two runs of the same operation produced different bytes.", SarifLevel.Error, "FR-TST-280"),
     ];
 
+    /// <summary>Gets the rules of the cross-check with LibreOffice.</summary>
+    public static IReadOnlyList<HarnessRule> LibreOffice { get; } =
+    [
+        new("PSH-LO-001", "NotOpened", "LibreOffice did not open a file that PowerSharp wrote.", SarifLevel.Error, "FR-TST-340"),
+        new("PSH-LO-002", "NotConverted", "LibreOffice opened a file that PowerSharp wrote and did not convert it.", SarifLevel.Error, "FR-TST-340"),
+        new("PSH-LO-003", "PageCompared", "A page of LibreOffice was compared with that of PowerSharp; the numbers are a second opinion and no fault.", SarifLevel.Note, "FR-TST-340"),
+    ];
+
     /// <summary>Opens a run builder for one of the harnesses of this class.</summary>
     /// <param name="harnessName">One of the <c>...Harness</c> constants.</param>
     /// <param name="harnessVersion">The harness version, or <see langword="null"/>.</param>
@@ -144,6 +155,7 @@ public static class HarnessRules
             VeraPdfHarness => VeraPdf,
             ParityHarness => Parity,
             DeterminismHarness => Determinism,
+            LibreOfficeHarness => LibreOffice,
             _ => throw new ArgumentException($"'{harnessName}' is not a known harness; pass the rule table to SarifRunBuilder instead.", nameof(harnessName)),
         };
         return new SarifRunBuilder(harnessName, rules, harnessVersion);

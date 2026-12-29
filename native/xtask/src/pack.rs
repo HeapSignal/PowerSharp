@@ -12,7 +12,7 @@ use std::process::Command;
 
 use crate::deps;
 use crate::json;
-use crate::rids::{self, Rid};
+use crate::rids::{self, Rid, System};
 use crate::sbom;
 use crate::source;
 use crate::tool::{self, Failure, Outcome};
@@ -68,6 +68,40 @@ fn copy(from: &Path, to: &Path) -> Outcome {
         .map_err(|error| failed(from, &error))
 }
 
+/// The name of the symbol file that belongs to the library of `rid`; a static library has none.
+fn symbols_of(rid: &Rid) -> Option<String> {
+    if rid.is_static() {
+        return None;
+    }
+    Some(match rid.system() {
+        System::Windows => rid.artifact.replace(".dll", ".pdb"),
+        System::MacOs => format!("{}.dSYM", rid.artifact),
+        _ => format!("{}.debug", rid.artifact),
+    })
+}
+
+/// What in `artifacts` cannot go into a package (T26.16.04): a folder that is no RID or has no library, and a library whose symbols are lost.
+fn problems(artifacts: &Path) -> Result<Vec<String>, Failure> {
+    let mut problems = Vec::new();
+    for entry in std::fs::read_dir(artifacts).map_err(|error| failed(artifacts, &error))? {
+        let entry = entry.map_err(|error| failed(artifacts, &error))?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        match rids::find(&name) {
+            Some(rid) if entry.path().join(rid.artifact).is_file() => {
+                if let Some(symbols) = symbols_of(&rid)
+                    && !entry.path().join(&symbols).exists()
+                {
+                    problems.push(format!("{name}: the symbol file {symbols} is missing"));
+                }
+            }
+            Some(rid) => problems.push(format!("{name}: the library {} is missing", rid.artifact)),
+            None => problems.push(format!("{name}: this is no RID of spec 26 section 6.5")),
+        }
+    }
+    problems.sort();
+    Ok(problems)
+}
+
 /// Copies the libraries of `artifacts` to `out` and returns their RIDs.
 fn stage(artifacts: &Path, out: &Path) -> Result<Vec<&'static str>, Failure> {
     let built = built(artifacts);
@@ -75,6 +109,14 @@ fn stage(artifacts: &Path, out: &Path) -> Result<Vec<&'static str>, Failure> {
         return Err(Failure::new(format!(
             "no library in {}; `cargo xtask build --rid <rid> --out <dir>` writes them",
             artifacts.display()
+        )));
+    }
+    let problems = problems(artifacts)?;
+    if !problems.is_empty() {
+        return Err(Failure::new(format!(
+            "{} cannot be packed:\n{}",
+            artifacts.display(),
+            problems.join("\n")
         )));
     }
     for (rid, library) in &built {
@@ -151,7 +193,6 @@ mod tests {
             "win-x64/powersharp_render.pdb",
             "ios-arm64/libpowersharp_render.a",
             "ios-arm64/size-report.json",
-            "plan9-x64/powersharp_render.dll",
         ] {
             let path = artifacts.join(file);
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -163,12 +204,32 @@ mod tests {
             std::fs::read_dir(out.join("runtimes").join(rid).join("native"))
                 .map_or(0, Iterator::count)
         };
-        let counts = [count("win-x64"), count("ios-arm64"), count("plan9-x64")];
+        let counts = [count("win-x64"), count("ios-arm64")];
         let empty = stage(&folder.join("none"), &out);
+        for file in [
+            "plan9-x64/powersharp_render.dll",
+            "linux-x64/libpowersharp_render.so",
+            "osx-x64/other",
+        ] {
+            let path = artifacts.join(file);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, file).unwrap();
+        }
+        let refused = stage(&artifacts, &folder.join("second"));
+        let wrote = folder.join("second").exists();
         std::fs::remove_dir_all(&folder).unwrap();
 
         assert_eq!(staged, Ok(vec!["win-x64", "ios-arm64"]));
-        assert_eq!(counts, [1, 1, 0]);
+        assert_eq!(counts, [1, 1]);
+        let message = refused.unwrap_err().message;
+        for problem in [
+            "plan9-x64: this is no RID",
+            "linux-x64: the symbol file libpowersharp_render.so.debug is missing",
+            "osx-x64: the library libpowersharp_render.dylib is missing",
+        ] {
+            assert!(message.contains(problem), "{message}");
+        }
+        assert!(!wrote);
         assert!(empty.is_err());
     }
 

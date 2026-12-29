@@ -2,6 +2,7 @@
 
 using System.Xml.Linq;
 using PowerSharp.Eng.Tests.Support;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Eng.Tests.Packaging;
 
@@ -30,6 +31,8 @@ public sealed class PackageValidationTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void LibraryProject_EnablesPackageValidationWithoutABaselineBeforeTheFirstRelease()
     {
         using var repository = new PackableRepository();
@@ -43,6 +46,8 @@ public sealed class PackageValidationTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void TheBaselineVersion_ReachesPackageValidationBaselineVersion()
     {
         using var repository = new PackableRepository();
@@ -54,6 +59,8 @@ public sealed class PackageValidationTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void AProjectThatHasNoReleaseYet_CanLeaveItsBaselineEmpty()
     {
         using var repository = new PackableRepository();
@@ -99,6 +106,8 @@ public sealed class PackageValidationTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void ASuppressionFileWithoutAnApprovalRow_FailsWithPspack003()
     {
         using var repository = new PackableRepository();
@@ -113,6 +122,8 @@ public sealed class PackageValidationTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void ASuppressionFileWithAnApprovalRow_PassesTheCheck()
     {
         using var repository = new PackableRepository();
@@ -127,6 +138,8 @@ public sealed class PackageValidationTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void AnApprovalForAnotherProject_DoesNotCover()
     {
         using var repository = new PackableRepository();
@@ -141,6 +154,8 @@ public sealed class PackageValidationTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void AProjectWithoutASuppressionFile_IsNotChecked()
     {
         using var repository = new PackableRepository();

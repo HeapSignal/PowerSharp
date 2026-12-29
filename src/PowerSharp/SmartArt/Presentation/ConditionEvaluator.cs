@@ -41,7 +41,7 @@ internal sealed class ConditionEvaluator(DataNavigator navigator, IterationSelec
         {
             actual = known;
         }
-        else if (selector.Select(context, branch.Iteration) is { } points)
+        else if (selector.Peek(context, branch.Iteration) is { } points)
         {
             actual = Measure(branch, points);
 

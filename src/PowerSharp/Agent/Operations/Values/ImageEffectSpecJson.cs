@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PowerSharp.Collections;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
@@ -69,14 +70,14 @@ internal static class ImageEffectRequest
         .Concat(["backgroundRemoval", "brightnessContrast", "colorTemperature", "saturation", "sharpenSoften"])
         .ToFrozenSet(StringComparer.Ordinal);
 
-    private static readonly FrozenDictionary<string, BlendMode> s_blends = new Dictionary<string, BlendMode>
+    private static readonly NameTable<BlendMode> s_blends = new(StringComparer.Ordinal)
     {
         ["over"] = BlendMode.Over,
         ["mult"] = BlendMode.Multiply,
         ["screen"] = BlendMode.Screen,
         ["darken"] = BlendMode.Darken,
         ["lighten"] = BlendMode.Lighten,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    };
 
     /// <summary>Reads the chain; <see langword="null"/> when a problem was reported.</summary>
     public static IReadOnlyList<ImageEffect>? Parse(SpecReader reader, JsonElement value, string pointer)

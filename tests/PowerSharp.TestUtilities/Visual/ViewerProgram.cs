@@ -54,9 +54,10 @@ public sealed record ViewerProgram(string Path)
     /// <summary>Runs the program and fails the test when it ends with an error.</summary>
     /// <param name="arguments">The arguments.</param>
     /// <param name="ct">Cancels the wait and ends the program.</param>
+    /// <param name="isSuccess">Tells which exit codes are no error; <see langword="null"/> for 0 alone.</param>
     /// <returns>What it wrote to its standard output.</returns>
     /// <exception cref="AssertFailedException">The program cannot be started, does not end or ends with an error.</exception>
-    public async Task<string> RunAsync(IEnumerable<string> arguments, CancellationToken ct)
+    public async Task<string> RunAsync(IEnumerable<string> arguments, CancellationToken ct, Func<int, bool>? isSuccess = null)
     {
         var start = new ProcessStartInfo(Path, arguments)
         {
@@ -83,7 +84,7 @@ public sealed record ViewerProgram(string Path)
             Task<string> error = process.StandardError.ReadToEndAsync(timeout.Token);
             await process.WaitForExitAsync(timeout.Token);
             string text = await output;
-            return process.ExitCode == 0 ? text : throw new AssertFailedException($"{Path} ended with {process.ExitCode}: {await error}");
+            return (isSuccess?.Invoke(process.ExitCode) ?? process.ExitCode == 0) ? text : throw new AssertFailedException($"{Path} ended with {process.ExitCode}: {await error}");
         }
         catch (OperationCanceledException exception)
         {

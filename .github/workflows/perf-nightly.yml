@@ -87,6 +87,13 @@ jobs:
         run: |
           bash eng/ci/annotate.sh taskset -c "$R1_CORES" dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- run --out artifacts/benchmarks/r1
           cat artifacts/benchmarks/r1/results.md >> "$GITHUB_STEP_SUMMARY"
+      # The numbers of the budgets are in eng/perf-budgets.json. Here, and only here, a missed one fails the job (FR-NFR-001).
+      - name: Compare with the budgets
+        run: |
+          result=0
+          dotnet run --project tools/PowerSharp.Bench -c Release -- budgets artifacts/benchmarks/r1/results.json > artifacts/benchmarks/r1/budgets.md || result=$?
+          cat artifacts/benchmarks/r1/budgets.md >> "$GITHUB_STEP_SUMMARY"
+          exit $result
       - name: Upload the results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

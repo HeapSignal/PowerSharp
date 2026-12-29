@@ -73,7 +73,17 @@ public sealed class LatexStructureTests
 
     private static string Function(string name, string argument = "")
     {
-        return Tag("m:func", Tag("m:fName", name) + Tag("m:e", argument));
+        return Tag("m:func", Tag("m:fName", Upright(name)) + Tag("m:e", argument));
+    }
+
+    // A name of several letters is declared upright, also below its scripts and limits: PowerPoint draws it italic otherwise.
+    private static string Upright(string name)
+    {
+        const string Run = "<m:r><m:t>";
+        int start = name.IndexOf(Run, StringComparison.Ordinal);
+        return start >= 0 && char.IsLetter(name[start + Run.Length + 1])
+            ? name.Insert(start + "<m:r>".Length, "<m:rPr><m:sty m:val=\"p\"/></m:rPr>")
+            : name;
     }
 
     private static string LimitBelow(string @base, string limit)

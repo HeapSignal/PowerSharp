@@ -5,6 +5,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
+using PowerSharp.Collections;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.RichText;
@@ -40,7 +41,7 @@ namespace PowerSharp.Equations;
 /// </remarks>
 internal sealed class LatexRunMapper
 {
-    private static readonly FrozenDictionary<string, NamedColor> s_colourNames = BuildColourNames();
+    private static readonly NameTable<NamedColor> s_colourNames = BuildColourNames();
 
     private readonly LatexStructureMapper _owner;
 
@@ -426,9 +427,9 @@ internal sealed class LatexRunMapper
     }
 
     // The tokens of the schema colours are the CSS colour names in camel case (aliceBlue); LaTeX users write them in any case.
-    private static FrozenDictionary<string, NamedColor> BuildColourNames()
+    private static NameTable<NamedColor> BuildColourNames()
     {
-        var names = new Dictionary<string, NamedColor>(StringComparer.OrdinalIgnoreCase);
+        var names = new NameTable<NamedColor>(StringComparer.OrdinalIgnoreCase);
         foreach (NamedColor preset in Enum.GetValues<NamedColor>())
         {
             if (preset != NamedColor.Unknown)
@@ -437,7 +438,7 @@ internal sealed class LatexRunMapper
             }
         }
 
-        return names.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+        return names;
     }
 
     // ------------------------------------------------------------------ helpers

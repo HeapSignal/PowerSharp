@@ -47,7 +47,7 @@ public sealed class LayoutRecommenderTests
         IReadOnlyList<LayoutRecommendation> found = SmartArtLibrary.BuiltIn.RecommendLayouts(
             [new("Boss", [new("Aide", IsAssistant: true), new("Staff")])], new LayoutRecommendationOptions(MaxResults: 10, AllowHiddenNodes: true));
 
-        Assert.AreSequenceEqual([SmartArtLayout.OrganizationChart], found.Select(static entry => entry.Layout).ToArray());
+        Assert.AreSequenceEqual([SmartArtLayout.OrganizationChart, SmartArtLayout.NameAndTitleOrganizationChart], found.Select(static entry => entry.Layout).ToArray());
     }
 
     [TestMethod]
@@ -57,7 +57,7 @@ public sealed class LayoutRecommenderTests
         IReadOnlyList<LayoutRecommendation> found = SmartArtLibrary.BuiltIn.RecommendLayouts(
             [new("A", [new("B", IsAssistant: true)])], new LayoutRecommendationOptions(SmartArtCategory.List, MaxResults: 10));
 
-        Assert.HasCount(2, found);
+        Assert.HasCount(7, found);
         Assert.IsTrue(found.All(static entry => entry.Reasons.Contains("has no place for assistants")));
     }
 

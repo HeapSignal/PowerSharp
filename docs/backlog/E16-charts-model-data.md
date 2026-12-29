@@ -135,7 +135,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.02.01 — Chart round-trip corpus and suite
 
-- Status: todo
+- Status: in-progress (33 files with 960 charts; missing are files of further producers and files that PowerPoint saved as Strict, with user shapes and with links)
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-CHM-001, FR-CHM-410, FR-CHM-412, FR-CHM-413
@@ -145,7 +145,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.02.02 — Schema validation of written chart parts
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T16.02.01, T16.18.04
 - Spec: TR-CHM-002, SR-CHM-131, SR-CHM-132
@@ -155,7 +155,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.02.03 — PowerPoint-open check for chart output
 
-- Status: todo
+- Status: review (the round trip tests pass; the open check in PowerPoint runs with the nightly job, which has not run yet)
 - Estimate: M
 - Depends on: T16.02.02, T16.18.04
 - Spec: TR-CHM-003, FR-CHM-236
@@ -165,7 +165,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.02.04 — Element-coverage audit
 
-- Status: todo
+- Status: in-progress (225 rows of the mapping tables have no check yet, listed in tests/PowerSharp.Conformance/Charts/Generated/open-mapping-rows.txt)
 - Estimate: S
 - Depends on: T16.02.01
 - Spec: TR-CHM-004
@@ -175,7 +175,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.02.05 — Unknown-content injection test
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T16.02.01
 - Spec: TR-CHM-005, FR-CHM-410, FR-CHM-411, SR-CHM-135
@@ -185,7 +185,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.02.06 — Chart output determinism
 
-- Status: todo
+- Status: review (the hashes are written by nightly.yml; a run on a second platform has not been seen yet)
 - Estimate: S
 - Depends on: T16.02.01, T16.17.04, T16.18.04
 - Spec: TR-CHM-006, SR-CHM-137
@@ -195,7 +195,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.02.07 — Strict, shared-part and clone conformance
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T16.02.01
 - Spec: SR-CHM-007, SR-CHM-008, FR-CHM-414, FR-CHM-415
@@ -2423,7 +2423,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.29.06 — Chart model and mapping benchmarks
 
-- Status: todo
+- Status: review (loading reads nothing of the workbook; chart.load.10x1000 and chart.save.10x1000 have to be measured on a quiet computer)
 - Estimate: M
 - Priority: P1
 - Depends on: T16.26.02

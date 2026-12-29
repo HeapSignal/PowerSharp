@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
 namespace PowerSharp.Security.Ciphers;
@@ -102,19 +104,24 @@ internal sealed class Rc4 : IDisposable
             throw new ArgumentException("The destination overlaps the source at another place.", nameof(destination));
         }
 
-        byte[] state = _state;
-        int i = _i;
-        int j = _j;
+        // Every index is a byte and the state has 256 of them, which the compiler does not know: with its checks of the bounds this loop takes twice the time.
+        ref byte state = ref MemoryMarshal.GetArrayDataReference(_state);
+        destination = destination[..source.Length];
+        uint i = (uint)_i;
+        uint j = (uint)_j;
         for (int index = 0; index < source.Length; index++)
         {
-            i = (i + 1) & 0xFF;
-            j = (j + state[i]) & 0xFF;
-            (state[i], state[j]) = (state[j], state[i]);
-            destination[index] = (byte)(source[index] ^ state[(state[i] + state[j]) & 0xFF]);
+            i = (byte)(i + 1);
+            uint first = Unsafe.Add(ref state, i);
+            j = (byte)(j + first);
+            uint second = Unsafe.Add(ref state, j);
+            Unsafe.Add(ref state, i) = (byte)second;
+            Unsafe.Add(ref state, j) = (byte)first;
+            destination[index] = (byte)(source[index] ^ Unsafe.Add(ref state, (uint)(byte)(first + second)));
         }
 
-        _i = i;
-        _j = j;
+        _i = (int)i;
+        _j = (int)j;
     }
 
     /// <summary>XORs the next bytes of the keystream into the data in place.</summary>

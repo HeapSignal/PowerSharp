@@ -31,6 +31,8 @@ on:
   # so COLD_CACHE below is true for the schedule; the cache steps are skipped and every package comes from the feed.
   schedule:
     - cron: "30 3 * * 1"
+  # The release workflow runs all of this for the tagged commit (T02.08.01).
+  workflow_call:
   workflow_dispatch:
     inputs:
       cold-cache:

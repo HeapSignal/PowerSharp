@@ -777,6 +777,31 @@ public sealed class StylesAndTablesReadTests
         AssertCodes(harness, "PS1602");
     }
 
+    // The slides of a presentation are drawn at the same time, and their charts can have one workbook.
+    [TestMethod]
+    public void Resolve_OnManyThreads_GivesTheFormatOfEachIndex()
+    {
+        const int Formats = 5000;
+        int[] ids = [.. Enumerable.Range(0, Formats).Select(static i => i % 2 == 0 ? 2 : 9)];
+        using var harness = new Harness();
+        var styles = new WorkbookStyles(ids, [], null, NumberFormatCulture.Invariant, harness.Scope.Diagnostics, "/xl/styles.xml");
+        using var barrier = new Barrier(8);
+        string?[][] codes = new string?[barrier.ParticipantCount][];
+        Thread[] threads = [.. Enumerable.Range(0, codes.Length).Select(thread => new Thread(() =>
+        {
+            barrier.SignalAndWait();
+            codes[thread] = [.. Enumerable.Range(0, Formats).Select(index => styles.Resolve(index).Code)];
+        }))];
+
+        Array.ForEach(threads, static thread => thread.Start());
+        Array.ForEach(threads, static thread => thread.Join());
+
+        foreach (string?[] found in codes)
+        {
+            CollectionAssert.AreEqual(ids.Select(static id => id == 2 ? "0.00" : "0%").ToArray(), found);
+        }
+    }
+
     [TestMethod]
     public void TwoTablePartsThatNameTheSamePart_AreOneTable()
     {

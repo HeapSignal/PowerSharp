@@ -1,0 +1,111 @@
+# Deploy the agent server
+
+The agent server is one process with the web app, the REST API and the doors for [AG-UI, A2A and MCP](agent-protocols.md). This page is about running it for more than one person. To try it, unpack the archive of a release and start `PowerSharp.AgentServer`: it listens on `http://127.0.0.1:5180`, for you alone, and writes the address with its token.
+
+The way through this page has not been walked on a clean machine yet.
+
+## What you need
+
+| Part | Why |
+|---|---|
+| An OpenID Connect provider | It signs people in and issues the access tokens. The server has no accounts of its own. |
+| A proxy with TLS, or a certificate | Tokens must be encrypted on the way. The server refuses to listen for other machines without. |
+| A directory on a local disk | The data root: decks, conversations and files. |
+| A model with a chat-completions interface | Without one everything works except the agent. |
+
+The release has the server for the installed ASP.NET Core runtime 10 (`portable`) and with a runtime of its own for win-x64, linux-x64, linux-arm64 and osx-arm64. [Check the archive](../dev/release.md#provenance) before you unpack it. There is also a [container recipe](agent-server-container.md).
+
+## Settings
+
+Settings come from `appsettings.json` beside the program, the file of `--config`, variables of the environment that begin with `POWERSHARP_AGENT_SERVER_`, and the command line; the later win. In a variable `__` stands for `:`. The server does not start with a setting that it does not know.
+
+```json
+{
+  "Urls": "http://127.0.0.1:5180",
+  "PublicAddress": "https://decks.example.com",
+  "DataRoot": "/var/lib/powersharp",
+  "Tls": { "TerminatedByProxy": true },
+  "Authentication": {
+    "Mode": "bearer",
+    "Issuer": "https://login.example.com/",
+    "Audience": "powersharp",
+    "KeysAddress": "https://login.example.com/keys",
+    "ClientId": "powersharp-web"
+  },
+  "Model": {
+    "Address": "https://models.example.com/v1",
+    "Name": "<name of the model>",
+    "DisplayName": "Our model"
+  }
+}
+```
+
+Give the key of the model as the variable `POWERSHARP_AGENT_SERVER_Model__Key`, or in a file that only the account of the server can read. Secrets have no switch on the command line, because every user of a machine can see that.
+
+## Sign-in
+
+1. Register an API with the provider. Its identifier is the `Audience`.
+2. Register the web app as a public client with PKCE and the redirect address `https://decks.example.com/`. Its identifier is the `ClientId`.
+3. Set `Issuer` to the exact value of the `iss` claim, and `KeysAddress` to the `jwks_uri` of the provider's `/.well-known/openid-configuration`.
+
+A person is the value of the claim `sub`. Set `Authentication:PrincipalClaim` when your provider has a better identifier that never changes, and do not change it later: the decks belong to that value. `ReadScope`, `WriteScope` and `ExportScope` below `Authentication` name the scopes that a token needs for reading, for changes and for exports; without them a valid token may do everything with the decks of its person.
+
+## Proxy
+
+The answers of the agent are streams that go on for minutes. The proxy must pass each part on at once, must not end a quiet stream early, and must allow the size of your decks. For nginx:
+
+```nginx
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name decks.example.com;
+    ssl_certificate     /etc/ssl/decks.pem;
+    ssl_certificate_key /etc/ssl/decks.key;
+
+    location / {
+        proxy_pass http://127.0.0.1:5180;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_request_buffering off;
+        proxy_read_timeout 1h;
+        client_max_body_size 200m;
+    }
+}
+```
+
+The proxy keeps the `Host`: the server answers only for the host of `PublicAddress` and the names in `AllowedHosts`. Leave the security headers of the server as they are. When the web app comes from another origin, add that to `AllowedOrigins`.
+
+Without a proxy the server speaks TLS itself: `Urls` with `https://*:443`, `Tls:Certificate` with a PKCS #12 file, and its password in `POWERSHARP_AGENT_SERVER_Tls__CertificatePassword`.
+
+## Data and backups
+
+- Everything is below `DataRoot`. One process at a time can use it; a second one does not start. Use a local disk with encryption, and give no other account access: the decks in it are not encrypted by the server.
+- For a backup stop the server and copy the directory, or take a snapshot of the file system. Restore the whole directory, never parts.
+- `--principal-data <ID>` lists what is stored for one person while the server is stopped, and `--delete-all-of-it` with it deletes that.
+
+## Limits
+
+`Limits` has the numbers for runs, streams, requests, uploads and workspaces of each person, and `Limits:Runs` that for all. The defaults suit a team. Raise `client_max_body_size` of the proxy together with `Limits:DeckUploadBytes`.
+
+## What the server protects from, and what it does not
+
+The whole [threat model](../security/threat-model.md) covers the server as components C18 and C19. In short:
+
+| Threat | What the server does | What is left to you |
+|---|---|---|
+| Somebody without a right | Checks issuer, audience, keys and time of every token; answers for the decks of others as if they did not exist | The accounts, scopes and lifetimes of your provider |
+| Text in a deck or from another agent that gives orders | It is data: it changes no tool, right, limit or approval. The agent has no tool for files, programs or the network | Read what you approve. A model can still be led to poor changes that are allowed |
+| A page of another site | Checks host and origin, sends a strict content security policy, delivers files as downloads | TLS, and no other application on the same origin |
+| Overload | Limits for each person and in total | Limits for each address in the proxy |
+| Leaks | Logs have identifiers and no content, unless `LogContent` is on | Access to the data root, the logs and the backups; the terms of the provider of the model, which gets the content of the decks that people work on |
+
+## Upgrade
+
+1. Read the notes of the release, in particular the breaking changes.
+2. Stop the server. It ends the runs and saves every workspace (`ShutdownTimeoutSeconds`).
+3. Copy the data root. A newer server can change the format of its files, and there is no way back without the copy.
+4. Unpack the new version into a new folder, start it with the same settings, and look at `/readyz`.
+
+Tabs that were open have the old web app until they are loaded again. A setting that no longer exists stops the start with its name.

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using PowerSharp.Text.Fonts;
 using PowerSharp.Text.Fonts.OpenType;
 using PowerSharp.Text.Fonts.OpenType.Layout;
@@ -365,6 +366,7 @@ internal sealed class FeaturePlan
 
     private readonly Dictionary<uint, uint> _masks;
     private readonly Dictionary<int, GsubPauseHandler>? _gsubPauses;
+    private IndicFontForms? _indicForms;
 
     /// <summary>Initializes a plan.</summary>
     /// <param name="gsub">The language system chosen in GSUB.</param>
@@ -415,6 +417,14 @@ internal sealed class FeaturePlan
     public GsubPauseHandler? GetGsubPause(int stageIndex)
     {
         return _gsubPauses is not null && _gsubPauses.TryGetValue(stageIndex, out GsubPauseHandler? handler) ? handler : null;
+    }
+
+    /// <summary>Gets what the reordering of Indic syllables asks the font; the answers are kept as long as the plan is.</summary>
+    /// <param name="face">The face of the plan.</param>
+    /// <returns>The forms, which any thread may ask.</returns>
+    public IndicFontForms GetIndicForms(FontFace face)
+    {
+        return Volatile.Read(ref _indicForms) ?? Interlocked.CompareExchange(ref _indicForms, new IndicFontForms(face, this), null) ?? _indicForms;
     }
 
     /// <summary>

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security;
 
@@ -108,6 +109,11 @@ internal sealed record InspectionContext
 
     /// <summary>Gets what <see cref="EncryptedContainerDetector"/> found, with the rejection of a scheme that cannot be handled.</summary>
     internal EncryptedContainerInfo Encryption { get; init; }
+
+    /// <summary>
+    /// Gets the package of the document, when the dispatcher holds it open already: a plain PPTX of the Transitional class in a ZIP archive. A callee reads it instead of opening <see cref="Source"/>, and does not dispose it.
+    /// </summary>
+    internal OpcPackage? Package { get; init; }
 
     /// <summary>
     /// Gets the password that the verifier accepted, for the call that decrypts (<see cref="IPresentationInspector.ReadProperties"/> of encrypted

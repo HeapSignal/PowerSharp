@@ -61,7 +61,7 @@ internal sealed class DocumentPartOperationModule : IOperationModule
 }
 
 /// <summary>The serialization metadata of the operations of this module.</summary>
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(AddCommentOperation))]
 [JsonSerializable(typeof(ReplyToCommentOperation))]
 [JsonSerializable(typeof(EditCommentOperation))]

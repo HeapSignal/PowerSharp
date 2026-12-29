@@ -111,6 +111,7 @@ public sealed class CultureMatrixTests
     [TestMethod]
     public void GlobalizationMode_OfTheTestProject_IsTheOneItClaims()
     {
+        TestGlobalization.RequireProjectSetting();
         string? built = typeof(CultureMatrixTests).Assembly
             .GetCustomAttributes<AssemblyMetadataAttribute>()
             .FirstOrDefault(a => a.Key == "PowerSharp.InvariantGlobalization")?.Value;

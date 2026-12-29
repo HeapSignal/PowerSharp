@@ -128,7 +128,9 @@ internal sealed class ExHyperlinkMapper
         return kind switch
         {
             PptLinkKind.Slide => FindSlide(location) ?? FindSlide(target),
-            PptLinkKind.Presentation => Hyperlink.OpenPresentation(address, SlideLocation.TryRead(location, out SlideLocation place) && place.Number > 0 ? place.Number : 1),
+            PptLinkKind.Presentation => SlideLocation.TryRead(location, out SlideLocation place) && place.Number > 0
+                ? Hyperlink.OpenPresentation(address, place.Number) with { SlideTitleInTarget = place.Title }
+                : Hyperlink.OpenPresentation(address, 1),
             PptLinkKind.File => Hyperlink.OpenFile(address),
             _ => Hyperlink.ToUrl(address, allowUnsafeScheme: true),
         };
@@ -179,7 +181,7 @@ internal sealed class ExHyperlinkMapper
     }
 
     // "identifier,number,title": the number counts from 1 and helps when the identifier is gone.
-    private readonly record struct SlideLocation(uint Id, int Number)
+    private readonly record struct SlideLocation(uint Id, int Number, string? Title)
     {
         internal static bool TryRead(string? location, out SlideLocation place)
         {
@@ -187,14 +189,19 @@ internal sealed class ExHyperlinkMapper
             int comma = text.IndexOf(',');
             bool hasId = uint.TryParse(comma < 0 ? text : text[..comma], NumberStyles.None, CultureInfo.InvariantCulture, out uint id);
             int number = 0;
+            string? title = null;
             if (comma >= 0)
             {
                 ReadOnlySpan<char> rest = text[(comma + 1)..];
                 int second = rest.IndexOf(',');
                 _ = int.TryParse(second < 0 ? rest : rest[..second], NumberStyles.None, CultureInfo.InvariantCulture, out number);
+                ReadOnlySpan<char> name = second < 0 ? default : rest[(second + 1)..];
+
+                // The writer puts this name for a slide whose title nobody knows.
+                title = name.IsEmpty || name.SequenceEqual(FormattableString.Invariant($"Slide {number}")) ? null : name.ToString();
             }
 
-            place = new SlideLocation(id, number);
+            place = new SlideLocation(id, number, title);
             return hasId || number > 0;
         }
     }

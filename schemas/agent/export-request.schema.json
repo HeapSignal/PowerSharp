@@ -195,11 +195,22 @@
         "null"
       ],
       "properties": {
+        "kind": {
+          "enum": [
+            "file",
+            "inline",
+            null
+          ],
+          "description": "Whether a file is written, the default, or the text comes in the result (inline): only for markdown, and at most 1 MiB."
+        },
         "target": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "minLength": 1,
           "maxLength": 4096,
-          "description": "The name of the file. The host decides whether and where it is written."
+          "description": "The name of the file, which every output but an inline one needs. The host decides whether and where it is written."
         },
         "overwrite": {
           "type": [
@@ -209,9 +220,6 @@
           "description": "Whether a file that exists is replaced; the default is false."
         }
       },
-      "required": [
-        "target"
-      ],
       "additionalProperties": false,
       "description": "Where the file goes. Needed unless dryRun is set."
     },

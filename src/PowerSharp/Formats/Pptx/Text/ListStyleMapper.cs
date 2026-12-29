@@ -279,7 +279,7 @@ internal static class ListStyleMapper
         var parent = new TextReadSupport.ParentElement(reader.NamespaceURI, reader.LocalName);
 
         var tracker = new TextReadSupport.ChildTracker();
-        using PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(target, tracker.Map);
+        using PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(target, tracker.Mapping);
         _ = recorder?.RecordUnknownAttributes(static (_, _) => false);
         int index = 0;
         while (!isEmpty && reader.Read())

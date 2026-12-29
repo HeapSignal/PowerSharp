@@ -10,14 +10,16 @@ use ps_geom::matrix::Matrix;
 use ps_paint::pattern::{Layout, draw_image};
 use ps_paint::space::PaintSpace;
 use ps_raster::simd::Kernels;
-use ps_raster::{Cancel, ImageRef, Shader, SurfaceMut};
+use ps_raster::{Cancel, ImageRef, PixelBox, Shader, SurfaceMut};
 use support::{cases, fixture, matrix, numbers, rect, shade, texture};
 
 /// The tile of a layout with an image over all of it.
 fn tile(layout: &Layout, image: &ImageRef<'_>) -> Vec<u8> {
     let mut pixels = vec![0; layout.pixels() as usize * 4];
     let mut target = SurfaceMut::from_slice(&mut pixels, layout.width, layout.height).unwrap();
-    draw_image(image, layout, &mut target, Cancel::NEVER).unwrap();
+    for part in layout.whole().boxes() {
+        draw_image(image, layout, &part, &mut target, Cancel::NEVER).unwrap();
+    }
     pixels
 }
 
@@ -97,4 +99,93 @@ fn a_tile_has_whole_pixels_and_its_transform_fills_them() {
     for (actual, expected) in [(left, 9.0), (top, 0.0), (right, 0.0), (bottom, 1.0)] {
         assert!((actual - expected).abs() < 1e-5, "{actual} {expected}");
     }
+}
+
+/// The shader reads nothing but the part for the pixels that it is asked for: other texels can have any value.
+#[test]
+fn a_part_has_every_texel_that_is_read() {
+    let rect = Rect {
+        x: 0.3,
+        y: -0.7,
+        width: 40.0,
+        height: 30.0,
+    };
+    let (sin, cos) = (0.6, 0.8);
+    let mut smaller = 0;
+    for turn in [
+        Matrix([2.0, 0.0, 0.0, 2.0, 5.4, 0.6]),
+        Matrix([-2.0, 0.0, 0.0, 2.0, 5.4, 0.6]),
+        Matrix([2.0 * cos, 2.0 * sin, -2.0 * sin, 2.0 * cos, 5.4, 0.6]),
+        Matrix([2.0, 0.0, 0.7, 1.5, 100_000.25, -70_000.5]),
+        Matrix([0.0, 3.0, -3.0, 0.0, 0.0, 0.0]),
+    ] {
+        let space = PaintSpace::new(&Matrix::IDENTITY, &turn).unwrap();
+        let layout = Layout::new(&rect, space);
+        let (width, height) = (layout.width, layout.height);
+        let texels = texture(width, height);
+        let whole = ImageRef::from_slice(&texels, width, height).unwrap();
+        for [left, top] in [[0, 0], [-37, 11], [41, -90], [100_013, -70_007], [75, 55]] {
+            let pixels = PixelBox {
+                left,
+                top,
+                right: left + 13,
+                bottom: top + 9,
+            };
+            let part = layout.read_for(&pixels);
+            let mut known = vec![0xA5; texels.len()];
+            let mut count = 0;
+            for kept in part.boxes() {
+                for y in kept.top..kept.bottom {
+                    let at = |x: i32| (y as usize * width as usize + x as usize) * 4;
+                    let row = at(kept.left)..at(kept.right);
+                    known[row.clone()].copy_from_slice(&texels[row]);
+                    count += kept.width() as u64;
+                }
+            }
+            assert_eq!(count, part.pixels());
+            smaller += usize::from(part.pixels() * 2 < layout.pixels());
+            let known = ImageRef::from_slice(&known, width, height).unwrap();
+            for y in pixels.top..pixels.bottom {
+                let row = |tile| {
+                    let mut row = [[0; 4]; 13];
+                    layout
+                        .shader(tile)
+                        .shade(Kernels::best(), left, y, &mut row);
+                    row
+                };
+                assert_eq!(row(known), row(whole), "{turn:?} {left} {top} {y}");
+            }
+        }
+    }
+    assert!(smaller >= 20, "{smaller}");
+}
+
+#[test]
+fn a_part_over_the_end_of_the_tile_has_two_ranges() {
+    let rect = Rect {
+        x: 0.0,
+        y: 0.0,
+        width: 100.0,
+        height: 50.0,
+    };
+    let space = PaintSpace::new(&Matrix::IDENTITY, &Matrix::IDENTITY).unwrap();
+    let layout = Layout::new(&rect, space);
+    let part = |left, right| {
+        let pixels = PixelBox {
+            left,
+            top: 10,
+            right,
+            bottom: 20,
+        };
+        let part = layout.read_for(&pixels);
+        part.boxes()
+            .map(|pixels| [pixels.left, pixels.top, pixels.right, pixels.bottom])
+            .collect::<Vec<_>>()
+    };
+
+    assert_eq!(part(30, 40), [[30, 10, 40, 20]]);
+    // Over the end of the tile: two ranges of columns.
+    assert_eq!(part(95, 110), [[95, 10, 100, 20], [0, 10, 10, 20]]);
+    assert_eq!(part(-10, 5), [[90, 10, 100, 20], [0, 10, 5, 20]]);
+    assert_eq!(part(0, 100), [[0, 10, 100, 20]]);
 }

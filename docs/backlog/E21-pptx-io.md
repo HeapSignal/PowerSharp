@@ -560,7 +560,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.07.05 — Strict acceptance
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T21.07.03, S36.05
 - Spec: FR-PPTX-186
@@ -1088,7 +1088,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.16.07 — LibreOffice cross-check
 
-- Status: todo
+- Status: review (716 files of 179 decks open as before on macOS; needs a green night)
 - Estimate: S
 - Depends on: T21.16.02
 - Spec: TR-PPTX-013

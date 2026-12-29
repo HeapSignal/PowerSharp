@@ -110,6 +110,23 @@ public sealed class EffectTilerTests
         }
     }
 
+    /// <summary>Runs of 16 opaque pixels are copied without the layers below them (T25.16.03). Tiles of 13 have no such run.</summary>
+    [TestMethod]
+    [DataRow("glow")]
+    [DataRow("outer shadow")]
+    [DataRow("outer shadow, transformed")]
+    public void WhatIsBelowOpaqueContent_CanBeLeftOut(string name)
+    {
+        Effect[] effects = Create(name, 8f);
+
+        (byte[] composed, LayerRect composedBounds, double composedTime) = Apply(effects, 13);
+        (byte[] copied, LayerRect bounds, double time) = Apply(effects, EffectTiler.TileSize);
+
+        Assert.AreEqual(composedBounds, bounds);
+        Assert.IsTrue(composed.AsSpan().SequenceEqual(copied));
+        TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{composedTime:F1} ms composed, {time:F1} ms copied"));
+    }
+
     [TestMethod]
     [DataRow(200f, 0f)]
     [DataRow(256f, 0f)]

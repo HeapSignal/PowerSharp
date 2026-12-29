@@ -8,6 +8,7 @@ using System.Text.Json;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Export.Pdf;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Rendering.Raster.Backends;
 
 namespace PowerSharp.Conversion.Export;
 
@@ -38,11 +39,20 @@ internal sealed record ExportOutcome
     /// <summary>Gets the address of the file, or <see langword="null"/>.</summary>
     public Uri? Link { get; init; }
 
+    /// <summary>Gets the text of an inline output, or <see langword="null"/>.</summary>
+    public string? Text { get; init; }
+
+    /// <summary>Gets the number of pictures that an inline output names and that nobody gets.</summary>
+    public int FilesLeftOut { get; init; }
+
     /// <summary>Gets the profile of a PDF file as it was resolved, or <see langword="null"/>.</summary>
     public PdfProfile? Profile { get; init; }
 
     /// <summary>Gets what the export counted, or <see langword="null"/>.</summary>
     public PdfExportStatistics? Statistics { get; init; }
+
+    /// <summary>Gets which raster backends drew the pages, or <see langword="null"/>.</summary>
+    public RasterBackendUsage? Backends { get; init; }
 
     /// <summary>Gets the diagnostics.</summary>
     public IReadOnlyList<Diagnostic> Diagnostics { get; init; } = [];
@@ -78,12 +88,33 @@ internal static class ExportResultJson
                 writer.WriteEndObject();
             }
 
+            if (outcome.Text is { } text)
+            {
+                writer.WriteStartObject("output");
+                writer.WriteString("mediaType", outcome.MediaType);
+                Optional(writer, "sha256", outcome.Sha256);
+                writer.WriteEndObject();
+                writer.WriteString("text", text);
+                if (outcome.FilesLeftOut > 0)
+                {
+                    writer.WriteNumber("filesLeftOut", outcome.FilesLeftOut);
+                }
+            }
+
             Optional(writer, "compliance", outcome.Profile?.Compliance.ToString());
             WriteAdjustments(writer, outcome.Profile);
             WriteDiagnostics(writer, outcome.Diagnostics);
             if (outcome.Statistics is { } statistics)
             {
                 WriteStatistics(writer, statistics);
+            }
+
+            if (outcome.Backends is { } used && used.NativePages + used.ManagedPages > 0)
+            {
+                writer.WriteStartObject("backends");
+                writer.WriteNumber("native", used.NativePages);
+                writer.WriteNumber("managed", used.ManagedPages);
+                writer.WriteEndObject();
             }
 
             writer.WriteStartArray("preflight");

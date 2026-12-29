@@ -113,6 +113,25 @@ public readonly record struct FeatureSettings
         return builder.Build(face, script, language, coordinates);
     }
 
+    /// <summary>Gets the plan of <see cref="CreatePlan"/> for an item, with the features of its script shaper, from the plans that the face keeps.</summary>
+    /// <param name="request">The request.</param>
+    /// <param name="script">The script of the item.</param>
+    /// <param name="shaper">The shaper of the script.</param>
+    /// <returns>The plan.</returns>
+    internal FeaturePlan GetPlan(in ShapingRequest request, ScriptTag script, ScriptShaper shaper)
+    {
+        FeaturePlanCache plans = request.Face.FeaturePlans;
+        var key = new FeaturePlanKey(script, request.Language, request.Direction, request.Vertical, AreLigaturesEnabled, IsKerningEnabled(request.EmSize), SmallCaps, request.Coordinates);
+        if (plans.Find(key) is { } known)
+        {
+            return known;
+        }
+
+        FeaturePlan plan = CreatePlan(request.Face, script, request.Language, request.Direction, request.Vertical, request.EmSize, shaper.AddFeatures, request.Coordinates);
+        plans.Add(key, plan);
+        return plan;
+    }
+
     /// <summary>Applies the settings to a builder that already has the default features: switches features off and small caps on.</summary>
     /// <param name="builder">The builder.</param>
     /// <param name="emSize">The em size in points, for the kerning threshold.</param>

@@ -25,7 +25,8 @@ internal enum ScoreScope
 /// <summary>
 /// A deck that a test makes, with committed pictures of its pages and, once somebody drew it with PowerPoint, the comparison with those. <c>corpus/visual/generated-decks.json</c> has an
 /// entry for each deck; its <c>reference</c> is the tag of the archive of PowerPoint's pictures in the corpus, or null while there is none. With <c>POWERSHARP_VISUAL_OUT</c> set the deck is
-/// written to that folder, for PowerPoint to open.
+/// written to that folder, for PowerPoint to open, and with it a picture of each compared page, that of PowerPoint above ours. With <c>POWERSHARP_VISUAL_REFERENCE</c> set the pictures of PowerPoint come from
+/// that folder, <c>&lt;name&gt;/slide-&lt;n&gt;.png</c>, and not from the corpus: a look at new ones before they are recorded.
 /// </summary>
 /// <param name="Name">The name in the manifest and of the expected pictures.</param>
 /// <param name="Folder">The folder of the test below <c>Visual</c>.</param>
@@ -59,6 +60,9 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
     /// <summary>Gets how much more or less ink a shape may have than in PowerPoint, as a share, or <see langword="null"/> when nothing asks for it.</summary>
     public double? InkTolerance { get; init; }
 
+    /// <summary>Gets a value that tells whether the pages have committed pictures. A large deck that is made for the comparison with PowerPoint alone has none.</summary>
+    public bool HasExpectedPictures { get; init; } = true;
+
     /// <summary>Gets how the names of the shapes start that are not compared with PowerPoint.</summary>
     public string? Ignored { get; init; }
 
@@ -67,7 +71,7 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
     {
         using Presentation deck = Create();
         using var stream = new MemoryStream();
-        deck.Save(stream, DocumentFormat.Pptx);
+        deck.Save(stream, DocumentFormat.Pptx, deck.Fonts.EmbeddedFonts.Count > 0 ? new SaveOptions { Layout = RenderingLayoutServices.Default } : null);
         if (Environment.GetEnvironmentVariable("POWERSHARP_VISUAL_OUT") is { Length: > 0 } folder)
         {
             File.WriteAllBytes(Path.Combine(folder, Name + ".pptx"), stream.ToArray());
@@ -90,28 +94,67 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
     }
 
     /// <summary>
-    /// Compares every page with PowerPoint's picture of it. PowerPoint drew with the fonts of its computer, so this uses the installed ones. Without pictures the test is inconclusive.
+    /// Compares every page with PowerPoint's picture of it. PowerPoint drew with the fonts of its computer, so this uses the installed ones. Without the pictures or the fonts the test is inconclusive.
     /// </summary>
     public void AssertLooksAsInPowerPoint(TestContext context)
     {
         Entry entry = Entries().Single(entry => entry.Name == Name);
-        if (entry.Reference is not { } reference)
+        string? given = Environment.GetEnvironmentVariable("POWERSHARP_VISUAL_REFERENCE") is { Length: > 0 } folder && Directory.Exists(Path.Combine(folder, Name)) ? Path.Combine(folder, Name) : null;
+        string? reference = entry.Reference;
+        using Presentation deck = Load();
+        if (reference is null && given is null)
         {
             Assert.Inconclusive($"{Name}: no reference. Nobody drew the deck with PowerPoint yet; {Manifest} says how.");
             return;
         }
 
-        using Presentation deck = Load();
+        if (PageKind == "slide")
+        {
+            Assert.HasCount(entry.Pages, deck.Slides, $"{Manifest} has another number of pages.");
+        }
+
+        var renderer = new ManagedRasterVisualRenderer(_ => deck, Layout is { } layout ? new RenderOptions { PageLayout = layout } : new RenderOptions());
+        string[] missing =
+        [
+            .. Enumerable.Range(1, entry.Pages)
+                .SelectMany(page => renderer.GetMissingFonts(new VisualPage(Name, PageKind, page), new VisualSettings(PowerPointRenders.Width, 96, "color")))
+                .Distinct(StringComparer.Ordinal),
+        ];
+        if (missing.Length > 0)
+        {
+            Assert.Inconclusive($"{Name}: the reference has fonts that are not here: {string.Join(", ", missing)}");
+        }
+
         List<Score> scores = [];
         for (int page = 1; page <= entry.Pages; page++)
         {
-            RgbaImage expected = ExpectedPictures.Decode(PowerPointRenders.ReferencePng(reference, page));
-            scores.AddRange(Compare(deck, page, expected, Render(deck, page, expected.Width, new RenderOptions())));
+            RgbaImage expected = ExpectedPictures.Decode(given is null ? PowerPointRenders.ReferencePng(reference!, page) : ReadGiven(given, page));
+            RgbaImage actual = Render(deck, page, expected.Width, new RenderOptions());
+            if (Environment.GetEnvironmentVariable("POWERSHARP_VISUAL_OUT") is { Length: > 0 } output)
+            {
+                File.WriteAllBytes(Path.Combine(output, string.Create(CultureInfo.InvariantCulture, $"{Name}-{page}.png")), TestPng.Write(Below(expected, actual)));
+            }
+
+            scores.AddRange(Compare(deck, page, expected, actual));
         }
 
         IReadOnlyList<string> faults = Faults(scores, out string report);
         context.WriteLine(report);
         Assert.IsEmpty(faults, report);
+    }
+
+    private static RgbaImage Below(RgbaImage above, RgbaImage below)
+    {
+        RgbaImage both = new(above.Width, above.Height + below.Height);
+        above.Pixels.CopyTo(both.Pixels, 0);
+        below.Pixels.CopyTo(both.Pixels, above.Pixels.Length);
+        return both;
+    }
+
+    // The number of the page is the end of the name, with or without zeros before it.
+    private static byte[] ReadGiven(string folder, int page)
+    {
+        return File.ReadAllBytes(Directory.GetFiles(folder, "slide-*.png").Single(path => int.Parse(Path.GetFileNameWithoutExtension(path)["slide-".Length..], CultureInfo.InvariantCulture) == page));
     }
 
     /// <summary>Lists the faults of a page that is compared with another picture of it, the worst first.</summary>
@@ -128,7 +171,7 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
     private List<string> Faults(IReadOnlyList<Score> scores, out string report)
     {
         Score[] sorted = [.. scores.OrderBy(static score => score.Ssim)];
-        report = $"{Name}, the worst:\n{string.Join('\n', sorted.Take(10))}";
+        report = $"{Name}, the worst:\n{string.Join('\n', sorted.Take(Environment.GetEnvironmentVariable("POWERSHARP_VISUAL_REFERENCE") is null ? 10 : int.MaxValue))}";
         return [.. sorted.Where(score => score.Ssim < MinimumSsim || (InkTolerance is { } tolerance && Math.Abs(score.Ink - 1) > tolerance)).Select(static score => score.ToString())];
     }
 

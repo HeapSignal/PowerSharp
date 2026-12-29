@@ -30,4 +30,7 @@
     <ProjectReference Include="..\PowerSharp.Conversion\PowerSharp.Conversion.csproj" />
   </ItemGroup>
 
+  <!-- The target PublishMcpBinary: the native binaries of a release (T34.14.01, FR-LOW-159). It comes after ToolPackage.props, whose settings it replaces. -->
+  <Import Project="$(PowerSharpEngDir)McpBinaries.targets" />
+
 </Project>

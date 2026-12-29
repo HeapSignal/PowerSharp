@@ -399,6 +399,10 @@ PowerSharp.Import.Pdf.PdfReadOptions.NotesToComments.get -> bool
 PowerSharp.Import.Pdf.PdfReadOptions.NotesToComments.init -> void
 PowerSharp.Import.Pdf.PdfReadOptions.OutlinesToSections.get -> bool
 PowerSharp.Import.Pdf.PdfReadOptions.OutlinesToSections.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.RebuildFonts.get -> bool
+PowerSharp.Import.Pdf.PdfReadOptions.RebuildFonts.init -> void
+PowerSharp.Import.Pdf.PdfReadOptions.MaxDegreeOfParallelism.get -> int
+PowerSharp.Import.Pdf.PdfReadOptions.MaxDegreeOfParallelism.init -> void
 PowerSharp.Import.Pdf.PdfReadOptions.SemanticPlaceholders.get -> bool
 PowerSharp.Import.Pdf.PdfReadOptions.SemanticPlaceholders.init -> void
 PowerSharp.Import.Pdf.PdfReadOptions.UseStructureTree.get -> bool

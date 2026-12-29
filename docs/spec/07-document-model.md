@@ -808,8 +808,8 @@ PPTX part names, content types, relationship types, element order and writing ru
 | SR-DOM-040 | Comment authors MUST map to the comment authors part `p:cmAuthorLst/p:cmAuthor@id@name@initials@lastIdx@clrIdx`. | P0 | M1 | R |
 | SR-DOM-041 | `UserId` and `ProviderId` of legacy authors MUST map to `p:cmAuthor/p:extLst/p:ext[@uri="{19B8F6BF-5375-455C-9EA6-DF929625EA0E}"]/p15:presenceInfo@userId@providerId`. | P1 | M1 | R |
 | SR-DOM-042 | Legacy comments MUST map to the slide's comments part `p:cmLst/p:cm@authorId@dt@idx` with `p:pos@x@y` (eighth points) and `p:text`. | P0 | M1 | R |
-| SR-DOM-043 | Legacy replies MUST map to `p:cm/p:extLst/p:ext[@uri="{C676402C-5697-4E1C-873F-D02D1690AC5C}"]/p15:threadingInfo@timeZoneBias` with `p15:parentCm@authorId@idx`. | P1 | M1 | R |
-| SR-DOM-044 | `dt` values MUST be parsed as `xsd:dateTime`; a value without an offset MUST take the offset from `timeZoneBias` (minutes, offset = −bias) when present and otherwise be kept as unspecified local time (section 3.3). | P1 | M1 | U, R |
+| SR-DOM-043 | Legacy replies MUST map to `p:cm/p:extLst/p:ext[@uri="{C676402C-5697-4E1C-873F-D02D1690AC5C}"]/p15:threadingInfo@timeZoneBias` with `p15:parentCm@authorId@idx`. `timeZoneBias` MUST be written for every reply: [MS-PPTX] 2.2.10 makes it optional, but PowerPoint for macOS 16.118.1 offers to repair a deck with a reply that has none. A reply that is read without it MUST be reported with PS0410 and MUST be written with one on the next save, `0` when its time has no offset. | P1 | M1 | R |
+| SR-DOM-044 | `dt` values MUST be parsed as `xsd:dateTime`; a value without an offset MUST take the offset from `timeZoneBias` (minutes, offset = −bias) when present and otherwise be kept as unspecified local time (section 3.3). A new or changed time MUST be written as local time without an offset, together with its bias, which is the form PowerPoint writes. | P1 | M1 | U, R |
 
 ### 5.5 Modern comments
 
@@ -981,7 +981,7 @@ The canonical content hash is SHA-256 over the chapter 21 writer's canonical ser
 ### 6.8 Comment storage conversion
 
 - Legacy to modern: the author gets a deterministic `ModernId` if missing; each comment gets a deterministic GUID, `created` from `dt` (offset per SR-DOM-044), status `Active`, `SlideAnchor`, position converted from eighth points to EMU, its text as one paragraph per line; threaded replies move into their parent's reply list.
-- Modern to legacy: the author gets a `LegacyId`; comments get `idx` per FR-DOM-169, `dt` in UTC, position converted to eighth points (shape anchors use the anchored shape's top-left corner); replies become comments with `p15:threadingInfo`. Status, anchors, rich text, dates and assignments that legacy storage cannot hold are dropped and reported once per slide as `PS0721`.
+- Modern to legacy: the author gets a `LegacyId`; comments get `idx` per FR-DOM-169, `dt` as the local time of the comment without an offset, with `p15:threadingInfo@timeZoneBias` (UTC minus local time in minutes, taken from the offset of the comment's own time, never from the time zone of the computer), position converted to eighth points (shape anchors use the anchored shape's top-left corner); replies become comments with `p15:threadingInfo`. Status, anchors, rich text, dates and assignments that legacy storage cannot hold are dropped and reported once per slide as `PS0721`.
 
 ### 6.9 Statistics
 

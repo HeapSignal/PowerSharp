@@ -79,7 +79,7 @@ internal sealed class AlignedLine
     internal void Place(Span<PlacedCluster> placed)
     {
         int next = 0;
-        double pen = _origin;
+        double pen = _origin - _line.StartBlankPt;
         foreach (VisualSegment segment in Segments)
         {
             if (segment.IsHyphen)
@@ -130,7 +130,24 @@ internal static class LineAligner
         double start = line.Area.StartPt + ((available - taken) * GetPosition(style, justification));
         double left = style.RightToLeft ? columnWidth - start - width : start;
         VisualSegment[] segments = VisualOrder.Order(paragraph, line);
-        return new AlignedLine(paragraph, line, left, width, segments, justification.ExtraPt);
+        return new AlignedLine(paragraph, line, left, width, segments, AddSpaces(line, justification.ExtraPt));
+    }
+
+    /// <summary>Adds the spacing of East Asian text to the space that the alignment gives.</summary>
+    private static double[]? AddSpaces(BrokenLine line, double[]? extra)
+    {
+        if (line.SpacesPt is not { } spaces)
+        {
+            return extra;
+        }
+
+        double[] result = new double[spaces.Length];
+        for (int i = 0; i < result.Length; i++)
+        {
+            result[i] = spaces[i] + (extra?[i] ?? 0);
+        }
+
+        return result;
     }
 
     /// <summary>Gets where the free space goes: 0 behind the line, 1 before it. Left and right are absolute, also in right-to-left paragraphs.</summary>

@@ -31,6 +31,8 @@ internal sealed class IterationSelector
     private readonly int _maxResults;
     private readonly long _maxWork;
     private long _work;
+    private List<SmartArtPoint> _peeked = [];
+    private List<SmartArtPoint> _spare = [];
 
     internal IterationSelector(DataNavigator navigator, ResourceLimits limits, CancellationToken cancellationToken = default)
     {
@@ -58,10 +60,31 @@ internal sealed class IterationSelector
         List<SmartArtPoint> current = [context];
         for (int i = 0; i < iteration.Axis.Count && current.Count > 0 && Limit is null; i++)
         {
-            current = Step(current, iteration, i);
+            var found = new List<SmartArtPoint>();
+            Step(current, iteration, i, found);
+            current = found;
         }
 
         return Limit is null ? current : null;
+    }
+
+    /// <summary>Selects as <see cref="Select"/> does, into a list that the next call uses again: a condition that every node asks about all its siblings needs no list per node.</summary>
+    /// <param name="context">The context point.</param>
+    /// <param name="iteration">The iteration.</param>
+    /// <returns>The points until the next call, or <see langword="null"/> when a limit was broken.</returns>
+    internal IReadOnlyList<SmartArtPoint>? Peek(SmartArtPoint context, Iteration iteration)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        _peeked.Clear();
+        _peeked.Add(context);
+        for (int i = 0; i < iteration.Axis.Count && _peeked.Count > 0 && Limit is null; i++)
+        {
+            _spare.Clear();
+            Step(_peeked, iteration, i, _spare);
+            (_peeked, _spare) = (_spare, _peeked);
+        }
+
+        return Limit is null ? _peeked : null;
     }
 
     /// <summary>Finds the place of a point among its siblings that pass the last step of an iteration (<c>pos</c> and <c>revPos</c>).</summary>
@@ -108,7 +131,7 @@ internal sealed class IterationSelector
         return index < values.Count ? values[index] : absent;
     }
 
-    private List<SmartArtPoint> Step(List<SmartArtPoint> current, Iteration iteration, int index)
+    private void Step(List<SmartArtPoint> current, Iteration iteration, int index, List<SmartArtPoint> found)
     {
         _cancellationToken.ThrowIfCancellationRequested();
         AxisType axis = iteration.Axis[index];
@@ -119,7 +142,6 @@ internal sealed class IterationSelector
 
         // The axis self walks no sibling sequence, so nothing is hidden from it.
         bool hides = At(iteration.HideLastTransition, index, true) && axis != AxisType.Self;
-        var found = new List<SmartArtPoint>();
         foreach (SmartArtPoint point in current)
         {
             _work++;
@@ -138,11 +160,9 @@ internal sealed class IterationSelector
             if (_work > _maxWork || found.Count > _maxResults)
             {
                 Limit = new DiagramLimit(nameof(ResourceLimits.SmartArtMaxIterationResults), _work > _maxWork ? _maxWork : _maxResults);
-                return [];
+                return;
             }
         }
-
-        return found;
     }
 
     // Only filters of kinds of nodes can hide a node; the others choose transitions and the like.

@@ -18,8 +18,11 @@ namespace PowerSharp.Rendering.Scene;
 /// <param name="Links">The hyperlinks.</param>
 internal sealed record SceneText(string Ref, TextLayout Layout, Matrix3x2 Transform, RectangleF Available, IReadOnlyList<TextLinkArea> Links)
 {
-    private readonly TextBody? _body;
-    private readonly ISceneTextSource? _source;
+    // Either the body or its source.
+    private readonly object? _body;
+
+    // A page has many texts, and few of them have more than their layout and their place.
+    private readonly Rare? _rare;
 
     internal SceneText(string reference, TextBody body, TextLayout layout, Matrix3x2 transform, RectangleF available, IReadOnlyList<TextLinkArea> links)
         : this(reference, layout, transform, available, links)
@@ -31,20 +34,32 @@ internal sealed record SceneText(string Ref, TextLayout Layout, Matrix3x2 Transf
     internal SceneText(string reference, ISceneTextSource body, TextLayout layout, Matrix3x2 transform, RectangleF available, IReadOnlyList<TextLinkArea> links)
         : this(reference, layout, transform, available, links)
     {
-        _source = body;
+        _body = body;
     }
 
     /// <summary>Gets the text.</summary>
-    internal TextBody Body => _body ?? _source!.GetBody();
+    internal TextBody Body => _body as TextBody ?? ((ISceneTextSource)_body!).GetBody();
 
     /// <summary>Gets the lines that are shown, or <see langword="null"/> for all: a page can have a part of a text.</summary>
-    internal LineRange? Lines { get; init; }
+    internal LineRange? Lines
+    {
+        get => _rare?.Lines;
+        init => _rare = (_rare ?? Rare.None) with { Lines = value };
+    }
 
     /// <summary>Gets what draws the outlines of the text in 3D, or <see langword="null"/> for flat text.</summary>
-    internal Text3DApproximator? ThreeD { get; init; }
+    internal Text3DApproximator? ThreeD
+    {
+        get => _rare?.ThreeD;
+        init => _rare = value is null && _rare is null ? null : (_rare ?? Rare.None) with { ThreeD = value };
+    }
 
     /// <summary>Gets what the cameras of the shape and of its text make of the place of the text, see <see cref="ElementContext.Projection"/>.</summary>
-    internal Matrix3x2? Projection { get; init; }
+    internal Matrix3x2? Projection
+    {
+        get => _rare?.Projection;
+        init => _rare = value is null && _rare is null ? null : (_rare ?? Rare.None) with { Projection = value };
+    }
 
     /// <summary>Gets the text as the camera of its shape sees it, which is around everything that the shape draws.</summary>
     internal SceneText SeenIn(ElementContext element)
@@ -56,6 +71,11 @@ internal sealed record SceneText(string Ref, TextLayout Layout, Matrix3x2 Transf
     internal TextLineFrame GetFrame(ElementContext element, int line, bool isStacked)
     {
         return TextLineFrame.Of(element, Layout, line, Transform) with { IsStacked = isStacked, IsInvisible = ThreeD is not null || element.IsTextInvisible, ThreeD = element.IsTextInvisible ? null : ThreeD };
+    }
+
+    private sealed record Rare(LineRange? Lines, Text3DApproximator? ThreeD, Matrix3x2? Projection)
+    {
+        internal static readonly Rare None = new(null, null, null);
     }
 }
 

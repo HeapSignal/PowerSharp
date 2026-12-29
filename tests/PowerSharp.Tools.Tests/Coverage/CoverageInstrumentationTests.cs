@@ -71,17 +71,18 @@ public sealed class CoverageInstrumentationTests
 
         Task.WaitAll([.. runs]);
 
+        // The package has a native engine for Windows, for macOS and glibc Linux on x64, and for nothing else.
+        bool hasEngine = OperatingSystem.IsWindows() || (RuntimeInformation.ProcessArchitecture != Architecture.Arm64 && !RuntimeInformation.RuntimeIdentifier.Contains("musl", StringComparison.Ordinal));
         for (int i = 0; i < ParallelRuns; i++)
         {
             Assert.AreEqual(0, runs[i].Result.ExitCode, "run " + i.ToString(CultureInfo.InvariantCulture) + Environment.NewLine + runs[i].Result.Output);
             string report = Path.Combine(results[i], "ScratchLib.Tests.cobertura.xml");
             Assert.IsTrue(File.Exists(report), "run " + i.ToString(CultureInfo.InvariantCulture) + " wrote no report: " + runs[i].Result.Output);
             (int lines, int hit) = CountLines(report, "ScratchLib");
-            if (RuntimeInformation.ProcessArchitecture == Architecture.Arm64 && !OperatingSystem.IsWindows())
+            if (!hasEngine)
             {
-                // The package has a native engine for Arm64 on Windows only, so on Linux and macOS a run passes and its report is empty. When
-                // this fails, a new version has the engine: remove the branch.
-                Assert.AreEqual(0, lines, "run " + i.ToString(CultureInfo.InvariantCulture) + ": the engine instruments on Arm64 now");
+                // A run passes there and its report is empty. When this fails, a new version has the engine: change the condition.
+                Assert.AreEqual(0, lines, "run " + i.ToString(CultureInfo.InvariantCulture) + ": the engine instruments on " + RuntimeInformation.RuntimeIdentifier + " now");
                 continue;
             }
 
@@ -91,6 +92,10 @@ public sealed class CoverageInstrumentationTests
 
         // The run leaves the product assembly as it was built: no .orig file, so the next run starts clean.
         Assert.AreEqual(0, Directory.GetFiles(outputFolder, "*.orig").Length, "a coverage run left an instrumented assembly behind");
+        if (!hasEngine)
+        {
+            Assert.Inconclusive("The coverage engine has no support for " + RuntimeInformation.RuntimeIdentifier + "; the runs passed and their reports are empty.");
+        }
     }
 
     private static (int Lines, int Hit) CountLines(string report, string package)

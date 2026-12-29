@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout StackedList. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-28.
+  Observations: corpus/smartart/oracle/list/StackedList.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/hList9">
+  <dgm:title val="Stacked List"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="list" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="stacks">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="stackDirection">
+      <dgm:if name="stackDirectionNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="lin">
+          <dgm:param type="nodeVertAlign" val="t"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="stackDirectionReversed">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromR"/>
+          <dgm:param type="nodeVertAlign" val="t"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="stackPair" refType="w" fact="2.3"/>
+      <dgm:constr type="w" for="ch" forName="stackGap" refType="w" fact="0.2"/>
+      <dgm:constr type="primFontSz" for="des" forName="cardText" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="disc" op="equ" val="65"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachStack" axis="ch" ptType="node">
+      <dgm:layoutNode name="stackPair">
+        <dgm:choose name="pairDirection">
+          <dgm:if name="pairDirectionNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromR"/>
+              <dgm:param type="horzAlign" val="r"/>
+              <dgm:param type="nodeVertAlign" val="t"/>
+              <dgm:param type="vertAlign" val="t"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="pairDirectionReversed">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromL"/>
+              <dgm:param type="horzAlign" val="l"/>
+              <dgm:param type="nodeVertAlign" val="t"/>
+              <dgm:param type="vertAlign" val="t"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="disc" refType="w" fact="0.4347826086956522"/>
+          <dgm:constr type="h" for="ch" forName="disc" refType="w" fact="0.4347826086956522"/>
+          <dgm:constr type="w" for="ch" forName="discOverlap" refType="w" fact="-0.08695652173913045"/>
+          <dgm:constr type="w" for="ch" forName="stack" refType="w" fact="0.6521739130434783"/>
+        </dgm:constrLst>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="stack">
+          <dgm:alg type="lin">
+            <dgm:param type="linDir" val="fromT"/>
+          </dgm:alg>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst>
+            <dgm:constr type="w" for="ch" forName="card" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="card" refType="w" fact="0.667"/>
+            <dgm:constr type="w" for="ch" forName="emptyCard" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="emptyCard" refType="w" fact="0.667"/>
+            <dgm:constr type="h" for="ch" forName="stackTop" refType="w" fact="0.26666667"/>
+          </dgm:constrLst>
+          <dgm:ruleLst/>
+          <dgm:layoutNode name="stackTop">
+            <dgm:alg type="sp"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:choose name="stackCards">
+            <dgm:if name="stackHasCards" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+              <dgm:forEach name="eachCard" axis="ch" ptType="node">
+                <dgm:layoutNode name="card">
+                  <dgm:alg type="composite"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:choose name="cardSide">
+                    <dgm:if name="cardSideNormal" func="var" arg="dir" op="equ" val="norm">
+                      <dgm:constrLst>
+                        <dgm:constr type="w" for="ch" forName="cardBack" refType="w"/>
+                        <dgm:constr type="h" for="ch" forName="cardBack" refType="h"/>
+                        <dgm:constr type="l" for="ch" forName="cardText" refType="w" fact="0.16"/>
+                        <dgm:constr type="w" for="ch" forName="cardText" refType="w" fact="0.84"/>
+                        <dgm:constr type="h" for="ch" forName="cardText" refType="h"/>
+                      </dgm:constrLst>
+                    </dgm:if>
+                    <dgm:else name="cardSideReversed">
+                      <dgm:constrLst>
+                        <dgm:constr type="w" for="ch" forName="cardBack" refType="w"/>
+                        <dgm:constr type="h" for="ch" forName="cardBack" refType="h"/>
+                        <dgm:constr type="l" for="ch" forName="cardText"/>
+                        <dgm:constr type="w" for="ch" forName="cardText" refType="w" fact="0.825"/>
+                        <dgm:constr type="h" for="ch" forName="cardText" refType="h"/>
+                      </dgm:constrLst>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:ruleLst/>
+                  <dgm:layoutNode name="cardBack" styleLbl="bgAccFollowNode1">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="cardText">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="parTxLTRAlign" val="l"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:choose name="cardMargins">
+                      <dgm:if name="cardMarginsNormal" func="var" arg="dir" op="equ" val="norm">
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.56"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.56"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.56"/>
+                        </dgm:constrLst>
+                      </dgm:if>
+                      <dgm:else name="cardMarginsReversed">
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.56"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.56"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.56"/>
+                        </dgm:constrLst>
+                      </dgm:else>
+                    </dgm:choose>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:layoutNode>
+              </dgm:forEach>
+            </dgm:if>
+            <dgm:else name="stackHasNone">
+              <dgm:layoutNode name="emptyCard" styleLbl="bgAccFollowNode1">
+                <dgm:alg type="sp"/>
+                <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:else>
+          </dgm:choose>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="discOverlap">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="disc" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx"/>
+          <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="self" ptType="node"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg"/>
+            <dgm:constr type="tMarg"/>
+            <dgm:constr type="rMarg"/>
+            <dgm:constr type="bMarg"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:layoutNode>
+      <dgm:forEach name="eachStackGap" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="stackGap">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

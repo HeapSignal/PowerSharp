@@ -24,6 +24,9 @@ internal sealed record OutputShape(LayoutItem Item, LayoutBlock Block, Rect2D Bo
     /// <summary>Gets the place of the text, or <see langword="null"/> when the shape has none.</summary>
     internal ShownTextFrame? TextFrame { get; init; }
 
+    /// <summary>Gets the hidden item whose text the shape shows, or <see langword="null"/> when the text is its own.</summary>
+    internal LayoutItem? TextItem { get; init; }
+
     /// <summary>Gets the font size of paragraphs without a bullet, in points.</summary>
     internal double PrimaryPt { get; init; }
 
@@ -66,6 +69,7 @@ internal static class OutputShapeBuilder
     {
         var shapes = new List<OutputShape>();
         Add(root, 0, 0, 0, topFirst: false);
+        MergeHiddenTexts(shapes);
         return Order(shapes);
 
         // The depth is that of the presentation tree, which LayoutPass bounds.
@@ -134,8 +138,42 @@ internal static class OutputShapeBuilder
             TextFrame = paragraphs.Count == 0
                 ? null
                 : TextAlgorithm.Place(
-                    item, bounds, degrees, text.GetRectangle(geometry, bounds.Width, bounds.Height), paragraphs.Any(static paragraph => paragraph.HasBullet), text.GetMargins(item)),
+                    item, bounds, degrees, text.GetRectangle(geometry, bounds.Width, bounds.Height), paragraphs.Any(static paragraph => paragraph.HasBullet), block.Margins ?? text.GetMargins(item)),
         };
+    }
+
+    // Measured in PowerPoint for macOS 16.118: a hidden text goes into the last visible shape before it that shows the same nodes, also in another
+    // container. That shape keeps its geometry, and the text keeps its box.
+    private static void MergeHiddenTexts(List<OutputShape> shapes)
+    {
+        for (int i = shapes.Count - 1; i > 0; i--)
+        {
+            OutputShape hidden = shapes[i];
+            if (!hidden.HidesGeometry || hidden.Item.Algorithm != AlgorithmType.Text)
+            {
+                continue;
+            }
+
+            for (int j = i - 1; j >= 0; j--)
+            {
+                OutputShape visible = shapes[j];
+                if (!visible.HidesGeometry && visible.TextItem is null && visible.Item.Algorithm == AlgorithmType.Space
+                    && visible.Item.Instance.PresentationOf.SequenceEqual(hidden.Item.Instance.PresentationOf))
+                {
+                    double turn = (hidden.TextFrame?.Rotation.Degrees ?? 0) + hidden.Rotation.Degrees - visible.Rotation.Degrees;
+                    shapes[j] = visible with
+                    {
+                        Text = hidden.Text,
+                        TextItem = hidden.Item,
+                        PrimaryPt = hidden.PrimaryPt,
+                        SecondaryPt = hidden.SecondaryPt,
+                        TextFrame = hidden.TextFrame is { } frame ? frame with { Rotation = Angle.FromDegrees(((turn % 360) + 360) % 360) } : null,
+                    };
+                    shapes.RemoveAt(i);
+                    break;
+                }
+            }
+        }
     }
 
     // A hidden shape is there for the text of a node, also while the node has none.

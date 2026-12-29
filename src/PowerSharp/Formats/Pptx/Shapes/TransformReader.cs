@@ -175,7 +175,7 @@ internal static class TransformReader
             _reader = reader;
             _recorder = recorder;
             _isGroup = isGroup;
-            _values = new PptxValueReader(context, reader);
+            _values = reader.GetValues(context);
         }
 
         public Point2D? Offset { get; private set; }

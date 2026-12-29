@@ -11,7 +11,7 @@
 //! | `fuzz --target <name> --seconds <n>` | a campaign of one fuzz target (`native/fuzz`) with the counters of the compiler |
 //! | `pack --artifacts <dir> --out <dir>` | puts the libraries, the notices and the SBOM together for the .NET package |
 //! | `gate --rid <rid>` | exits 3 until S26.15 |
-//! | `repro-check --rid <rid>` | exits 3 until S26.16 |
+//! | `repro-check --rid <rid>` | builds twice in two folders and compares every file |
 //!
 //! Exit status: 0 success, 1 a check or command failed, 2 usage error (unknown command, missing or unknown argument),
 //! 3 command not implemented yet.
@@ -55,7 +55,7 @@ fn run(command: Command) -> Outcome {
         Command::Build { rid, out } => build::run(rid, out),
         Command::Test { rid, bless } => test::run(rid, bless),
         Command::Sanitize => sanitize::run(),
-        Command::Miri => miri::run(),
+        Command::Miri(part) => miri::run(part),
         Command::Fuzz(options) => fuzz::run(&options),
         Command::RunOnAndroid { program, arguments } => android::run_program(&program, &arguments),
         Command::Pack { artifacts, out } => pack::run(&artifacts, &out),

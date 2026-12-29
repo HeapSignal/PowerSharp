@@ -57,7 +57,7 @@ internal static class ContentWidthMeasurer
             else
             {
                 // Vertical text wraps to the height of its cell, so that its lines take one width.
-                layout ??= TableLayoutEngine.Build(table, maximum, cancellationToken).Layout;
+                layout ??= TableLayoutEngine.Measure(table, maximum, cancellationToken);
                 float height = (float)layout.GetCell(cell.Area.Row, cell.Area.Column).Bounds.Height.ToPoints();
                 long lines = ToEmu(maximum.Measure(cell.Cell, cell.Box, new SizeF(0, height)).BlockHeight);
                 text = new ContentWidth(lines, lines);

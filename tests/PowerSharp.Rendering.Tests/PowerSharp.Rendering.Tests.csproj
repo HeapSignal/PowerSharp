@@ -11,6 +11,8 @@
     <!-- T12.11.01: the reference evaluation of the attachment XML, shared with PowerSharp.Tests. -->
     <Compile Include="..\PowerSharp.Tests\Shapes\Geometry\ReferenceGeometry.cs" Link="Shared\ReferenceGeometry.cs" />
     <Compile Include="..\PowerSharp.Tests\Diagnostics\RepositoryFiles.cs" Link="Shared\RepositoryFiles.cs" />
+    <!-- T04.09.04: the deck of the color calibration. -->
+    <Compile Include="..\..\tools\calibration\ColorCalibrationDeck.cs" Link="Shared\ColorCalibrationDeck.cs" />
     <!-- T20.03.02: every transition kind with every option value, shared with PowerSharp.Tests. -->
     <Compile Include="..\PowerSharp.Tests\Formats\Pptx\Animation\TransitionCases.cs" Link="Shared\TransitionCases.cs" />
     <!-- T24.19.06: the runner that compares outputs with those of a child process. -->
@@ -29,9 +31,9 @@
     <ProjectReference Include="..\PowerSharp.Graphics.Testing\PowerSharp.Graphics.Testing.csproj" />
   </ItemGroup>
 
-  <!-- T25.16.05: the dry run of the deck throughput benchmark compiles the sources of the benchmark. -->
+  <!-- T25.16.01 to T25.16.07, T25.17.04: the dry runs of the raster benchmarks compile their sources. -->
   <ItemGroup>
-    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Raster\BenchmarkDeck.cs;..\..\benchmarks\PowerSharp.Benchmarks\Raster\DeckThroughput*.cs" Link="Raster\Output\Benchmark\%(Filename).cs" />
+    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Raster\*.cs" Link="Raster\Output\Benchmark\%(Filename).cs" />
     <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Tables\*.cs" Link="Tables\Benchmark\%(Filename).cs" />
   </ItemGroup>
 

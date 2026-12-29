@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using PowerSharp.Formats.Pptx.CustomParts;
 using PowerSharp.Packaging.Opc;
 
 namespace PowerSharp.Formats.Pptx;
@@ -243,6 +244,13 @@ internal sealed class PartPlan
         var reachable = new HashSet<PartName>();
         var queue = new Queue<PartName>();
         Enqueue(package, candidates, reachable, queue);
+
+        // The one part that needs no relationship.
+        if (candidates.ContainsKey(PowerSharpPartTypes.ProvenancePart) && reachable.Add(PowerSharpPartTypes.ProvenancePart))
+        {
+            queue.Enqueue(PowerSharpPartTypes.ProvenancePart);
+        }
+
         while (queue.Count > 0)
         {
             Enqueue(candidates[queue.Dequeue()].Part.Relationships, candidates, reachable, queue);

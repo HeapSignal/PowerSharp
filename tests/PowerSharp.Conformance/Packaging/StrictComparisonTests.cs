@@ -63,7 +63,7 @@ public sealed class StrictComparisonTests
             presentation.Save(output, DocumentFormat.Pptx, new SaveOptions { Pptx = new PptxSaveOptions { Conformance = OoxmlConformance.Strict } });
             byte[] written = output.ToArray();
 
-            SchemaValidationResult result = new SchemaValidator(sets).Validate(new MemoryStream(written));
+            SchemaValidationResult result = new SchemaValidator(sets).Validate(new MemoryStream(StrictChartPercentages.ToSchemaForm(written)));
             Assert.AreEqual(ConformanceClass.Strict, result.Conformance, deck);
             Assert.IsTrue(result.IsValid, deck + ": " + string.Join('\n', result.Findings.Take(10)));
 

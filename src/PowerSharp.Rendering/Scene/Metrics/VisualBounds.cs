@@ -86,7 +86,7 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
             visual = Unite(visual, geometry.Inflate(outset + contour, outset + contour));
         }
 
-        if (ThreeDEmitter.GetDepth(element) is { } depth)
+        if (ThreeDEmitter.GetExtent(element) is { } depth)
         {
             depth = Vector2.TransformNormal(depth, element.Transform);
             visual = Unite(visual, geometry.Inflate(outset, outset).Offset(depth.X, depth.Y));

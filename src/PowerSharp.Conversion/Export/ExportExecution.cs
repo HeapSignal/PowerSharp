@@ -26,6 +26,9 @@ internal sealed record ExportExecution
     /// <summary>Gets the renderer of images.</summary>
     public RasterBackendKind Backend { get; init; }
 
+    /// <summary>Gets the raster backends of the host, or <see langword="null"/> for those of the options.</summary>
+    public RasterBackendOptions? BackendOptions { get; init; }
+
     /// <summary>Gets the limits, or <see langword="null"/> for those of the exporters.</summary>
     public ResourceLimits? Limits { get; init; }
 
@@ -89,6 +92,7 @@ internal sealed record ExportExecution
     /// <summary>Sets the renderer.</summary>
     public RasterOptions Own(RasterOptions raster)
     {
+        raster = BackendOptions is null ? raster : raster with { BackendOptions = BackendOptions };
         return Backend == RasterBackendKind.Auto ? raster : raster with { Backend = Backend };
     }
 

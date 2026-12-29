@@ -3,6 +3,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Xml.Linq;
+using PowerSharp.Conformance.Charts;
 using PowerSharp.Conformance.Pptx;
 using PowerSharp.Conformance.RoundTrip;
 using PowerSharp.Formats.Pptx;
@@ -72,7 +73,7 @@ public sealed class TextFormattingRoundTripTests
                 static bytes => Presentation.Load(bytes, new LoadOptions { Format = DocumentFormat.Pptx }),
                 static (presentation, output) => presentation.Save(
                     output, presentation.SourceFormat ?? DocumentFormat.Pptx, new SaveOptions { Pptx = new PptxSaveOptions { ForceRewrite = true } }));
-            RoundTripFileResult result = new RoundTripHarness(subject, PptxNormalizations.Profile).RunFile(file.Id, input);
+            RoundTripFileResult result = ChartEqualForms.Run(subject, file.Id, input);
             if (result.Outcome != RoundTripOutcome.Passed && !known.Suppresses("roundtrip-pptx", result))
             {
                 failures.AddRange(result.Failures.Where(failure => formatted.ContainsKey(failure.Part.TrimStart('/'))).Take(6).Select(failure => file.Id + " " + failure));

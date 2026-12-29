@@ -8,6 +8,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Threading;
 using PowerSharp.Formats;
+using PowerSharp.Formats.Pptx.CustomParts;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
@@ -481,7 +482,9 @@ internal static class PptxWriter
     // One entry: an exception of the content abandons the open entry (disposing the ZIP writer drops it) instead of committing what was written.
     private static void WriteContent(DeterministicZipWriter zip, string itemName, string contentType, Action<Stream> write)
     {
-        Stream stream = zip.CreateEntry(itemName, EntryCompression.Default, contentType);
+        // C2PA wants the manifest store as it is, so that a reader finds it without the means to decompress it.
+        bool isStored = string.Equals(contentType, PowerSharpPartTypes.ProvenanceContentType, StringComparison.OrdinalIgnoreCase);
+        Stream stream = zip.CreateEntry(itemName, isStored ? EntryCompression.Store : EntryCompression.Default, contentType);
         try
         {
             write(stream);

@@ -15,13 +15,13 @@ using PowerSharp.Testing;
 
 namespace PowerSharp.Provenance.Tests.Pptx;
 
-/// <summary>Tests of the manifest part of a package (T40.23.04, FR-ENH-162, SR-ENH-001, SR-ENH-004).</summary>
+/// <summary>Tests of the manifest in a package (T40.23.04, T40.23.06, FR-ENH-162, SR-ENH-001, SR-ENH-004).</summary>
 [TestClass]
 [Requirement("FR-ENH-162")]
 [Requirement("SR-ENH-001")]
 public sealed class ProvenancePartTests
 {
-    private const string Item = "powersharp/provenance/manifest.c2pa";
+    private const string Item = "META-INF/content_credential.c2pa";
 
     private static readonly ProvenanceVerifierOptions s_trusting = new() { TrustAnchors = [SignedImages.Root.RawData] };
 
@@ -48,33 +48,27 @@ public sealed class ProvenancePartTests
         Dictionary<string, byte[]> before = Read(plain);
         Dictionary<string, byte[]> after = Read(signed);
         Assert.HasCount(before.Count + 1, after);
-        foreach ((string name, byte[] content) in before.Where(static entry => entry.Key is not ("[Content_Types].xml" or "_rels/.rels")))
+        foreach ((string name, byte[] content) in before.Where(static entry => entry.Key is not "[Content_Types].xml"))
         {
             CollectionAssert.AreEqual(content, after[name], name);
         }
 
-        Assert.Contains("<Override PartName=\"/" + Item + "\" ContentType=\"application/vnd.powersharp.c2pa+cbor\"", Encoding.UTF8.GetString(after["[Content_Types].xml"]));
-        string relationships = Encoding.UTF8.GetString(after["_rels/.rels"]);
-        Assert.Contains("Type=\"http://schemas.powersharp.dev/2026/relationships/provenance\"", relationships);
-        Assert.Contains("Target=\"" + Item + "\"", relationships.Replace("Target=\"/", "Target=\"", StringComparison.Ordinal));
+        Assert.Contains("<Default Extension=\"c2pa\" ContentType=\"application/c2pa\"", Encoding.UTF8.GetString(after["[Content_Types].xml"]));
     }
 
     [TestMethod]
-    public void TheHash_LeavesOutTheStoreAndItsChecksums_AndNothingElse()
+    public void EveryChangedByteOutsideTheStore_IsFound()
     {
         byte[] signed = Embed(Deck("Hash"));
-        Assert.IsTrue(DataHashAssertion.TryReadFromManifestStore(Read(signed)[Item], out DataHashAssertion? assertion));
-
-        Assert.HasCount(3, assertion.Exclusions);
-        Assert.HasCount(2, assertion.Exclusions.Where(static range => range.Length == 4).ToArray());
+        DataHashRange store = PlaceOf(signed);
         for (int i = 0; i < signed.Length; i += i < 4096 || i > signed.Length - 4096 ? 1 : 61)
         {
-            if (assertion.Exclusions.Any(range => i >= range.Start && i < range.End && range.Length > 4))
+            if (i >= store.Start && i < store.End)
             {
                 continue;
             }
 
-            // The end record and the headers are part of it, and so are the two checksums, which have to be those of the store.
+            // The end record and the headers are part of it, and so are the local header of the manifest and its two checksums, which no hash covers.
             byte[] changed = [.. signed];
             changed[i] ^= 0x20;
             Assert.AreNotEqual(ManifestStatus.Valid, ProvenanceVerifier.Verify(changed).Status, "Byte " + i);
@@ -85,8 +79,7 @@ public sealed class ProvenancePartTests
     public void EveryChangedByteOfTheStore_IsFound()
     {
         byte[] signed = Embed(Deck("Store"));
-        Assert.IsTrue(DataHashAssertion.TryReadFromManifestStore(Read(signed)[Item], out DataHashAssertion? assertion));
-        DataHashRange store = assertion.Exclusions.Single(static range => range.Length > 4);
+        DataHashRange store = PlaceOf(signed);
         for (long i = store.Start; i < store.End; i += 7)
         {
             byte[] changed = [.. signed];
@@ -106,8 +99,8 @@ public sealed class ProvenancePartTests
 
         Dictionary<string, byte[]> after = Read(saved.ToArray());
         CollectionAssert.AreEqual(Read(signed)[Item], after[Item], "The store is kept byte for byte.");
-        Assert.Contains("application/vnd.powersharp.c2pa+cbor", Encoding.UTF8.GetString(after["[Content_Types].xml"]));
-        Assert.Contains("relationships/provenance", Encoding.UTF8.GetString(after["_rels/.rels"]));
+        Assert.Contains("\"application/c2pa\"", Encoding.UTF8.GetString(after["[Content_Types].xml"]));
+        Assert.DoesNotContain("c2pa", Encoding.UTF8.GetString(after["_rels/.rels"]), "The entry needs no relationship.");
         Assert.AreEqual("Round trip", deck.Slides[0].GetTitle());
     }
 
@@ -196,6 +189,13 @@ public sealed class ProvenancePartTests
         Assert.AreEqual(ManifestLocation.Pptx, result.Location);
     }
 
+    private static DataHashRange PlaceOf(byte[] signed)
+    {
+        ManifestReader.Extraction found = ZipManifest.Find(new MemoryStream(signed), int.MaxValue);
+        Assert.IsNotNull(found.Store, found.Error);
+        return new DataHashRange(found.Start, found.Length);
+    }
+
     internal static byte[] Deck(string title)
     {
         using var deck = Presentation.Create();
@@ -219,7 +219,7 @@ public sealed class ProvenancePartTests
         });
     }
 
-    private static byte[] Embed(byte[] package)
+    internal static byte[] Embed(byte[] package)
     {
         using var input = new MemoryStream(package, writable: false);
         using var output = new MemoryStream();

@@ -132,6 +132,7 @@ public sealed partial class DeckMutationPathTests
             await using IAsyncEnumerator<WorkspaceEvent> events = test.Host.WatchAsync(TestHost.Ann, test.Workspace).GetAsyncEnumerator();
             _ = await events.NextAsync<WorkspaceReset>();
         },
+        ["AgentHost.UnloadIdleWorkspaceAsync"] = async test => Assert.IsTrue(await test.Host.UnloadIdleWorkspaceAsync()),
         ["AgentHost.DisposeAsync"] = async test => await test.Host.DisposeAsync(),
         ["IWorkspaceCatalog.CreateAsync"] = async test => _ = await test.Host.Workspaces.CreateAsync(TestHost.Ann, "New"),
         ["IWorkspaceCatalog.CreateFromTemplateAsync"] = async test => _ = await test.Host.Workspaces.CreateFromTemplateAsync(TestHost.Ann, "plain"),

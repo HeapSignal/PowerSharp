@@ -157,7 +157,8 @@ internal sealed class PageAnimationWriter(Presentation presentation, PptSaveOpti
         {
             atoms = options.WriteLegacyAnimation && HasTiming(page)
                 ? LegacyAnimationWriter.Create(
-                    PageAnimationMapper.TimingOf(page.Page)!, page.Page.Shapes.FindById, AddSound, color => TextValueConverter.ToColor(color, page.Page.GetEffectiveTheme()))
+                    PageAnimationMapper.TimingOf(page.Page)!, page.Page.Shapes.FindById, AddSound, color => TextValueConverter.ToColor(color, page.Page.GetEffectiveTheme()),
+                    frame => Context!.Stage.AddObject(frame) != 0)
                 : [];
             _atoms.Add(page, atoms);
         }

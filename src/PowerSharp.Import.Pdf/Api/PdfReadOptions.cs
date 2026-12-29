@@ -132,6 +132,22 @@ public sealed record PdfReadOptions
     /// <summary>Gets the fonts that stand for fonts that are not embedded in the file.</summary>
     public FontOptions Fonts { get; init; } = FontOptions.Default;
 
+    /// <summary>
+    /// Gets a value that tells whether fonts of the file that the machine does not have are embedded in the presentation, so that its text keeps its look. A subset of a font has only the characters
+    /// that the pages show.
+    /// </summary>
+    /// <remarks>
+    /// Only TrueType and OpenType fonts whose <c>OS/2</c> table allows it are embedded; the others are replaced as without the option. Letters that change their shape in a word, as in Arabic, are left
+    /// to other fonts. A font that a file has in several parts becomes several typefaces.
+    /// </remarks>
+    public bool RebuildFonts { get; init; }
+
+    /// <summary>
+    /// Gets the largest number of pages that are read at the same time. The default is 1. The slides are the same for every number; where threads are not available the import uses one.
+    /// </summary>
+    /// <remarks>The option is about speed only. Each thread reads the file on its own, so it needs more memory, and the limits of the import hold for each of them.</remarks>
+    public int MaxDegreeOfParallelism { get; init; } = 1;
+
     /// <summary>Gets the limits of the import.</summary>
     public PdfImportLimits Limits { get; init; } = PdfImportLimits.Default;
 
@@ -162,6 +178,7 @@ public sealed record PdfReadOptions
         ArgumentNullException.ThrowIfNull(Picture, nameof(Picture));
         Picture.Validate();
         ArgumentOutOfRangeException.ThrowIfLessThan(MaxShapesPerSlide, 1, nameof(MaxShapesPerSlide));
+        ArgumentOutOfRangeException.ThrowIfLessThan(MaxDegreeOfParallelism, 1, nameof(MaxDegreeOfParallelism));
         RequireDefined(Permissions, nameof(Permissions));
         ArgumentNullException.ThrowIfNull(Fonts, nameof(Fonts));
         Fonts.Validate();

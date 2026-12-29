@@ -9,7 +9,7 @@ using PowerSharp.Testing;
 
 namespace PowerSharp.Fuzz.Tests;
 
-/// <summary>Tests of the fuzz targets of colors in a theme and of the literals of lengths, angles, ratios and colors (T04.13.02, TR-CORE-008, FR-CORE-342).</summary>
+/// <summary>Tests of the fuzz targets of attribute values, of colors in a theme and of the literals of lengths, angles, ratios and colors (T04.13.01, T04.13.02, TR-CORE-008, FR-CORE-342).</summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("TR-CORE-008")]
@@ -43,6 +43,32 @@ public sealed class LiteralTargetTests
         }
     }
 
+    /// <summary>Every codec of attribute values, in one test, because the names come from the registry.</summary>
+    [TestMethod]
+    [Requirement("FR-CORE-340")]
+    public void EveryValueCodec_PassesTheOracle()
+    {
+        IFuzzTarget[] codecs = [.. ValueCodecTarget.CreateAll()];
+
+        Assert.HasCount(19, codecs);
+        foreach (IFuzzTarget codec in codecs)
+        {
+            Seeds_AndTinyInputs_PassTheOracle(codec.Name);
+            Assert.IsGreaterThan(0, codec.Seeds.Max(seed => Run(codec.Name, seed.Span).Elements), codec.Name + " reads none of its seeds.");
+        }
+    }
+
+    [TestMethod]
+    [DataRow("value-coordinate", "914400", 14)] // Seven types, each strict and lenient.
+    [DataRow("value-boolean", "true", 1)]
+    [DataRow("value-hex-color", "#4472C4", 0)]
+    [DataRow("value-w3c-datetime", "2026-02-29", 0)]
+    public void AnAttributeValue_IsReadAsWhatItIs(string name, string text, int accepted)
+    {
+        Assert.AreEqual(accepted, Run(name, Encoding.UTF8.GetBytes(text)).Elements);
+        Assert.AreEqual(accepted, Run(name, Encoding.Unicode.GetBytes(text)).Elements, "The same text in UTF-16.");
+    }
+
     [TestMethod]
     [Requirement("FR-CORE-342")]
     public void TheSeedsOfColors_ReachTheLimitsAndACycle()
@@ -73,6 +99,8 @@ public sealed class LiteralTargetTests
     [Timeout(TestTimeouts.Slow)]
     [DataRow("color-resolution", 1000)]
     [DataRow("literals", 3000)]
+    [DataRow("value-coordinate", 3000)]
+    [DataRow("value-xstring", 3000)]
     public void ShortCampaign_FindsNothingAndGrowsTheCorpus(string name, int inputs)
     {
         IFuzzTarget target = Target(name);

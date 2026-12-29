@@ -110,7 +110,7 @@ internal static class ModifyVerifierHandlers
     internal static void Read(PptxReadContext context, PptxPartReader reader, object owner)
     {
         var presentation = (Presentation)owner;
-        presentation.Security.LoadWriteProtection(ModifyVerifier.Read(reader, context.Scope));
+        presentation.RecordedSecurity.LoadWriteProtection(ModifyVerifier.Read(reader, context.Scope));
     }
 
     /// <summary>Writes the verifier of the presentation, if it has one.</summary>

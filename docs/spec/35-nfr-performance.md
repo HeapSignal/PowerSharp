@@ -247,7 +247,7 @@ Budgets are medians on R1, single-threaded and warm, unless a row says otherwise
 | NFR-NFR-005 | Saving with `ForceRewrite` MUST take at most 20 ms for S, 80 ms for M and 500 ms for L decks, media copied as stored. | P1 | M7 | B |
 | NFR-NFR-006 | Saving an unchanged M deck with verbatim part copy MUST take at most 25 ms plus the time to copy its media bytes. | P1 | M7 | B |
 | NFR-NFR-007 | Load, ten text edits and save of an M deck MUST take at most 120 ms. | P1 | M7 | B |
-| NFR-NFR-008 | `Presentation.Inspect` MUST take at most 2 ms for any size class. | P1 | M7 | B |
+| NFR-NFR-008 | `Presentation.Inspect` MUST take at most 2 ms for any size class. NFR-PPTX-004 asks for 15 ms, and listing the external links reads the relationships of every part, so the time grows with the deck (D-190). | P1 | M7 | B |
 | NFR-NFR-009 | Opening an agile-encrypted M deck (SHA-512, spin count 100,000) MUST add at most 120 ms to the load time. | P2 | M7 | B |
 | NFR-NFR-010 | Loading a flat OPC version of an M deck MUST take at most 90 ms. | P2 | M7 | B |
 
@@ -367,6 +367,8 @@ Budgets are medians on R1, single-threaded and warm, unless a row says otherwise
 | NFR-NFR-143 | Embedded data resources (preset geometries, hatch patterns, themes, glyph lists, CMaps, entity tables) MUST total at most 4 MB compressed. | P2 | M7 | B |
 | NFR-NFR-144 | Each NuGet package MUST be at most 15 MB, except `PowerSharp.Rendering.Native` with all RIDs at most 80 MB. | P2 | M7 | B |
 | NFR-NFR-145 | A PPTX saved by PowerSharp MUST be at most 105% of the size PowerPoint saves for the same content. | P2 | M7 | B |
+
+A program that never meets a format can leave its code out: `PowerSharp.Formats.Ppt.IsSupported` and `PowerSharp.Formats.Odf.IsSupported` (both on by default) are switches for trimmed runtime options; a format that was left out throws `UnsupportedFormatException` with the name of its switch. NativeAOT programs should set `XmlResolverIsNetworkingEnabledByDefault` to `false`, because the library resolves no external XML and the program then has no HTTP client. Whether the probe of NFR-NFR-141 may switch formats off, and whether 60 MB stays the limit of the MCP binary, is tracked as D-194.
 
 ### 9.12 Reliability
 

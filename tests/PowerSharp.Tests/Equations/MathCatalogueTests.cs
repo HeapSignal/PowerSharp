@@ -232,18 +232,56 @@ public sealed class MathCatalogueTests
     }
 
     [TestMethod]
-    public void FunctionOverload_SetsTheNameAsOneUndeclaredRun()
+    public void FunctionOverload_SetsTheNameAsOneUprightRun()
     {
         EquationFunction sin = MathBuilder.Function(EquationFunctionName.Sin, "x");
 
         Assert.AreEqual(
-            "<m:func><m:fName><m:r><m:t>sin</m:t></m:r></m:fName><m:e><m:r><m:t>x</m:t></m:r></m:e></m:func>",
+            "<m:func><m:fName><m:r><m:rPr><m:sty m:val=\"p\"/></m:rPr><m:t>sin</m:t></m:r></m:fName><m:e><m:r><m:t>x</m:t></m:r></m:e></m:func>",
             MathOmmlSketch.Write(sin));
         Assert.AreEqual(MathOmmlSketch.Write(MathBuilder.Function("sin", "x")), MathOmmlSketch.Write(sin));
 
         var run = (EquationRun)sin.Name.Nodes[0];
-        Assert.IsNull(run.Properties.Style);
+        Assert.AreEqual(MathStyle.Plain, run.Properties.Style);
         Assert.IsNull(run.Properties.NormalText);
+    }
+
+    /// <summary>
+    /// PowerPoint for macOS 16.118.1 drew the name of a function without <c>m:sty</c> italic and saved it as italic letters (28 December 2026), so every
+    /// way to create a function declares its name upright, and no way back to text shows the declaration.
+    /// </summary>
+    [TestMethod]
+    public void FunctionNames_AreDeclaredUpright_WhateverCreatesThem()
+    {
+        EquationZone[] zones =
+        [
+            (EquationZone)MathConverter.ParseLatex(@"\lim_{n} x", display: false),
+            (EquationZone)MathConverter.ParseUnicodeMath("lim\u252Cn\u2061x", display: false),
+            (EquationZone)MathConverter.ParseMathML("<math><munder><mi>lim</mi><mi>n</mi></munder><mo>&#x2061;</mo><mi>x</mi></math>"),
+            MathBuilder.Zone(MathBuilder.Text("x").AsArgumentOf(EquationFunctionName.Lim, "n")),
+            MathBuilder.Zone(MathBuilder.Function(MathBuilder.Below("lim", "n"), "x")),
+        ];
+
+        foreach (EquationZone zone in zones)
+        {
+            var name = (EquationLowerLimit)((EquationFunction)zone.Nodes.Single()).Name.Nodes.Single();
+            Assert.AreEqual(MathStyle.Plain, ((EquationRun)name.Base.Nodes.Single()).Properties.Style);
+            Assert.IsNull(((EquationRun)name.Limit.Nodes.Single()).Properties.Style);
+            Assert.AreEqual(@"\lim_{n}{x}", MathConverter.ToLatex(zone));
+        }
+    }
+
+    [TestMethod]
+    public void FunctionName_WithAStyleOfItsOwnOrOneLetter_StaysAsItIs()
+    {
+        var italic = new EquationRun("sin");
+        italic.Properties.Style = MathStyle.Italic;
+
+        _ = MathBuilder.Function(italic, "x");
+        EquationFunction letter = MathBuilder.Function("f", "x");
+
+        Assert.AreEqual(MathStyle.Italic, italic.Properties.Style);
+        Assert.IsNull(((EquationRun)letter.Name.Nodes.Single()).Properties.Style);
     }
 
     [TestMethod]
@@ -251,7 +289,7 @@ public sealed class MathCatalogueTests
     {
         EquationFunction probability = MathBuilder.Function(EquationFunctionName.Pr, "A");
 
-        Assert.AreEqual("<m:func><m:fName><m:r><m:t>Pr</m:t></m:r></m:fName><m:e><m:r><m:t>A</m:t></m:r></m:e></m:func>", MathOmmlSketch.Write(probability));
+        Assert.AreEqual("<m:func><m:fName><m:r><m:rPr><m:sty m:val=\"p\"/></m:rPr><m:t>Pr</m:t></m:r></m:fName><m:e><m:r><m:t>A</m:t></m:r></m:e></m:func>", MathOmmlSketch.Write(probability));
     }
 
     [TestMethod]
@@ -262,7 +300,7 @@ public sealed class MathCatalogueTests
         EquationFunction limit = MathBuilder.Function(name, "f(x)");
 
         const string Expected =
-            "<m:func><m:fName><m:limLow><m:e><m:r><m:t>lim</m:t></m:r></m:e><m:lim><m:r><m:t>x→0</m:t></m:r></m:lim></m:limLow></m:fName>"
+            "<m:func><m:fName><m:limLow><m:e><m:r><m:rPr><m:sty m:val=\"p\"/></m:rPr><m:t>lim</m:t></m:r></m:e><m:lim><m:r><m:t>x→0</m:t></m:r></m:lim></m:limLow></m:fName>"
             + "<m:e><m:r><m:t>f(x)</m:t></m:r></m:e></m:func>";
         Assert.AreEqual(Expected, MathOmmlSketch.Write(limit));
     }

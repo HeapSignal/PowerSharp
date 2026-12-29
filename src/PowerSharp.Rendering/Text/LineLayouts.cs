@@ -18,6 +18,16 @@ internal sealed class LineLayouts(LineLayouter layouter, int maxEntries = TextLa
     private readonly Lock _gate = new();
     private readonly Dictionary<string, TextLayout> _layouts = new(StringComparer.Ordinal);
 
+    /// <summary>Makes room for more texts at once.</summary>
+    /// <param name="count">Their number.</param>
+    internal void Reserve(int count)
+    {
+        lock (_gate)
+        {
+            _ = _layouts.EnsureCapacity(Math.Min(_layouts.Count + count, maxEntries));
+        }
+    }
+
     internal TextLayout GetOrLayout(string text, CancellationToken cancellationToken)
     {
         lock (_gate)

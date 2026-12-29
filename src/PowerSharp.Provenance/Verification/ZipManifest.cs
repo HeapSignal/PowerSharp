@@ -2,9 +2,11 @@
 
 using System;
 using System.Buffers.Binary;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
+using System.Text.Unicode;
 using PowerSharp.Formats.Pptx.CustomParts;
 using PowerSharp.Provenance.Binding;
 using PowerSharp.Provenance.Embedding;
@@ -12,8 +14,8 @@ using PowerSharp.Provenance.Embedding;
 namespace PowerSharp.Provenance.Verification;
 
 /// <summary>
-/// Finds the manifest store in a package of the PPTX family by the headers of its ZIP archive (spec 40 FR-ENH-162). It needs the exact bytes that hold the store and its two CRC-32
-/// fields, which the readers of packages do not tell, and it reads nothing but the directory and that one entry.
+/// Finds the manifest store in a package of the PPTX family by the headers of its ZIP archive (spec 40 FR-ENH-162): the entry that C2PA defines, or the part that earlier builds wrote. It needs the
+/// exact bytes that hold the store and its two CRC-32 fields, which the readers of packages do not tell, and it reads nothing but the directory and that one entry.
 /// </summary>
 internal static class ZipManifest
 {
@@ -23,6 +25,7 @@ internal static class ZipManifest
     private const int MaxDirectoryLength = 64 * 1024 * 1024;
 
     private static readonly string s_name = PowerSharpPartTypes.ProvenancePart.ToZipItemName();
+    private static readonly string s_earlierName = PowerSharpPartTypes.EarlierProvenancePart.ToZipItemName();
 
     /// <summary>Tells whether a file starts like a ZIP archive.</summary>
     internal static bool IsZip(Stream file)
@@ -35,6 +38,38 @@ internal static class ZipManifest
         Span<byte> start = stackalloc byte[4];
         Read(file, 0, start);
         return start.SequenceEqual("PK\u0003\u0004"u8);
+    }
+
+    /// <summary>Tells whether an entry is a manifest store. The names of parts do not depend on the case.</summary>
+    internal static bool IsManifest(string name)
+    {
+        return name.Equals(s_name, StringComparison.OrdinalIgnoreCase) || name.Equals(s_earlierName, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Reads the central directory.</summary>
+    /// <param name="file">The archive: readable and seekable.</param>
+    /// <returns>The headers, their bytes and those of the end record, or <see langword="null"/> when there is no directory.</returns>
+    internal static ZipHeaders? ReadHeaders(Stream file)
+    {
+        if (ReadDirectory(file) is not { } directory)
+        {
+            return null;
+        }
+
+        var headers = new List<ZipHeader>();
+        ReadOnlyMemory<byte> content = directory.Content;
+        int at = 0;
+        while (ReadLength(content.Span[at..]) is var length and > 0)
+        {
+            ReadOnlyMemory<byte> header = content.Slice(at, length);
+            ReadOnlySpan<byte> fields = header.Span;
+            (long compressed, long size, long local) = ReadPlace(fields);
+            ReadOnlyMemory<byte> name = header.Slice(DirectoryHeaderLength, BinaryPrimitives.ReadUInt16LittleEndian(fields[28..]));
+            headers.Add(new ZipHeader(DecodeName(name.Span), name, header[6..28], BinaryPrimitives.ReadUInt32LittleEndian(fields[16..]), compressed, size, local, new DataHashRange(directory.Start + at, length)));
+            at += length;
+        }
+
+        return new ZipHeaders(headers, new DataHashRange(directory.Start, at), directory.End);
     }
 
     /// <summary>Finds the store.</summary>
@@ -51,26 +86,17 @@ internal static class ZipManifest
         ManifestReader.Extraction found = default;
         ReadOnlySpan<byte> content = directory.Content;
         int at = 0;
-        while (content.Length - at >= DirectoryHeaderLength && content[at..].StartsWith("PK\u0001\u0002"u8))
+        while (ReadLength(content[at..]) is var length and > 0)
         {
-            ReadOnlySpan<byte> header = content[at..];
-            int nameLength = BinaryPrimitives.ReadUInt16LittleEndian(header[28..]);
-            int extraLength = BinaryPrimitives.ReadUInt16LittleEndian(header[30..]);
-            int length = DirectoryHeaderLength + nameLength + extraLength + BinaryPrimitives.ReadUInt16LittleEndian(header[32..]);
-            if (length > header.Length)
-            {
-                break;
-            }
-
-            // The names of parts do not depend on the case.
-            if (nameLength == s_name.Length && Encoding.ASCII.GetString(header.Slice(DirectoryHeaderLength, nameLength)).Equals(s_name, StringComparison.OrdinalIgnoreCase))
+            ReadOnlySpan<byte> header = content.Slice(at, length);
+            if (IsManifest(DecodeName(header.Slice(DirectoryHeaderLength, BinaryPrimitives.ReadUInt16LittleEndian(header[28..])))))
             {
                 if (found.Location != ManifestLocation.None)
                 {
                     return ManifestReader.Failed(ManifestLocation.Pptx, "The package has more than one manifest store.");
                 }
 
-                found = ReadEntry(file, header[..length], directory.Start + at, maxSize);
+                found = ReadEntry(file, header, directory.Start + at, maxSize);
                 if (found.Error is not null)
                 {
                     return found;
@@ -88,14 +114,7 @@ internal static class ZipManifest
         int flags = BinaryPrimitives.ReadUInt16LittleEndian(header[8..]);
         int method = BinaryPrimitives.ReadUInt16LittleEndian(header[10..]);
         uint crc = BinaryPrimitives.ReadUInt32LittleEndian(header[16..]);
-        long compressed = BinaryPrimitives.ReadUInt32LittleEndian(header[20..]);
-        long size = BinaryPrimitives.ReadUInt32LittleEndian(header[24..]);
-        long local = BinaryPrimitives.ReadUInt32LittleEndian(header[42..]);
-        if (compressed == uint.MaxValue || size == uint.MaxValue || local == uint.MaxValue)
-        {
-            ReadZip64(header.Slice(DirectoryHeaderLength + BinaryPrimitives.ReadUInt16LittleEndian(header[28..]), BinaryPrimitives.ReadUInt16LittleEndian(header[30..])), ref size, ref compressed, ref local);
-        }
-
+        (long compressed, long size, long local) = ReadPlace(header);
         if (size > maxSize)
         {
             return ManifestReader.TooLarge(ManifestLocation.Pptx, size, maxSize);
@@ -129,6 +148,37 @@ internal static class ZipManifest
         {
             Checksums = [new DataHashRange(local + 14, 4), new DataHashRange(headerStart + 16, 4)],
         };
+    }
+
+    // The length of a header of the directory, or 0 when there is none.
+    private static int ReadLength(ReadOnlySpan<byte> header)
+    {
+        if (header.Length < DirectoryHeaderLength || !header.StartsWith("PK\u0001\u0002"u8))
+        {
+            return 0;
+        }
+
+        int length = DirectoryHeaderLength + BinaryPrimitives.ReadUInt16LittleEndian(header[28..]) + BinaryPrimitives.ReadUInt16LittleEndian(header[30..]) + BinaryPrimitives.ReadUInt16LittleEndian(header[32..]);
+        return length > header.Length ? 0 : length;
+    }
+
+    private static (long Compressed, long Size, long Local) ReadPlace(ReadOnlySpan<byte> header)
+    {
+        long compressed = BinaryPrimitives.ReadUInt32LittleEndian(header[20..]);
+        long size = BinaryPrimitives.ReadUInt32LittleEndian(header[24..]);
+        long local = BinaryPrimitives.ReadUInt32LittleEndian(header[42..]);
+        if (compressed == uint.MaxValue || size == uint.MaxValue || local == uint.MaxValue)
+        {
+            ReadZip64(header.Slice(DirectoryHeaderLength + BinaryPrimitives.ReadUInt16LittleEndian(header[28..]), BinaryPrimitives.ReadUInt16LittleEndian(header[30..])), ref size, ref compressed, ref local);
+        }
+
+        return (compressed, size, local);
+    }
+
+    // Every byte string gives another name, also one that is no UTF-8.
+    private static string DecodeName(ReadOnlySpan<byte> name)
+    {
+        return (Utf8.IsValid(name) ? Encoding.UTF8 : Encoding.Latin1).GetString(name);
     }
 
     private static ManifestReader.Extraction Damaged()
@@ -184,7 +234,7 @@ internal static class ZipManifest
     }
 
     // The end record is the last thing of the archive, behind it only its comment.
-    private static (byte[] Content, long Start)? ReadDirectory(Stream file)
+    private static (byte[] Content, long Start, DataHashRange End)? ReadDirectory(Stream file)
     {
         byte[] tail = new byte[(int)Math.Min(file.Length, EndRecordLength + ushort.MaxValue)];
         long tailStart = file.Length - tail.Length;
@@ -211,7 +261,7 @@ internal static class ZipManifest
 
             byte[] content = new byte[(int)length];
             Read(file, start, content);
-            return (content, start);
+            return (content, start, new DataHashRange(tailStart + i, record.Length));
         }
 
         return null;
@@ -242,9 +292,27 @@ internal static class ZipManifest
         }
     }
 
-    private static void Read(Stream file, long position, Span<byte> buffer)
+    /// <summary>Reads some bytes of a file.</summary>
+    internal static void Read(Stream file, long position, Span<byte> buffer)
     {
         file.Position = position;
         file.ReadExactly(buffer);
     }
 }
+
+/// <summary>The central directory of an archive.</summary>
+/// <param name="Headers">Its headers.</param>
+/// <param name="Directory">The bytes of the headers.</param>
+/// <param name="End">The bytes of the end record with its comment.</param>
+internal readonly record struct ZipHeaders(IReadOnlyList<ZipHeader> Headers, DataHashRange Directory, DataHashRange End);
+
+/// <summary>A header of the central directory.</summary>
+/// <param name="Name">The name of the entry.</param>
+/// <param name="RawName">Its bytes.</param>
+/// <param name="Fields">The fields that the local header repeats in the same order: from the version that is needed to the size of the content.</param>
+/// <param name="Crc">The CRC-32 of the content.</param>
+/// <param name="Compressed">The number of bytes in the archive.</param>
+/// <param name="Size">The size of the content.</param>
+/// <param name="Local">Where the local header is.</param>
+/// <param name="Range">The bytes of the header.</param>
+internal readonly record struct ZipHeader(string Name, ReadOnlyMemory<byte> RawName, ReadOnlyMemory<byte> Fields, uint Crc, long Compressed, long Size, long Local, DataHashRange Range);

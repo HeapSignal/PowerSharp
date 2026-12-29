@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout LinedList. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-28.
+  Observations: corpus/smartart/oracle/list/LinedList.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2008/layout/LinedList">
+  <dgm:title val="Lined List"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="hierarchy" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="ruled">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="lin">
+      <dgm:param type="linDir" val="fromT"/>
+    </dgm:alg>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="ruledRow" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="ruledRow" refType="h"/>
+      <dgm:constr type="w" for="ch" forName="ruledLine" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="ruledLine"/>
+      <dgm:constr type="primFontSz" for="des" forName="firstText" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="secondText" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="thirdText" op="equ" val="65"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachRow" axis="ch" ptType="node">
+      <dgm:layoutNode name="ruledLine" styleLbl="alignNode1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="ruledRow">
+        <dgm:alg type="composite"/>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:choose name="rowKind">
+          <dgm:if name="rowOfColumns" axis="root des" ptType="all node" func="maxDepth" op="gt" val="1">
+            <dgm:choose name="rowSide">
+              <dgm:if name="rowSideNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="ch" forName="rowRoom" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="rowRoom" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="firstText" refType="w" fact="0.0"/>
+                  <dgm:constr type="w" for="ch" forName="firstText" refType="w" fact="0.2"/>
+                  <dgm:constr type="h" for="ch" forName="firstText" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="seconds" refType="w" fact="0.2"/>
+                  <dgm:constr type="w" for="ch" forName="seconds" refType="w" fact="0.8"/>
+                  <dgm:constr type="h" for="ch" forName="seconds" refType="h"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="rowSideReversed">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="ch" forName="rowRoom" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="rowRoom" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="firstText" refType="w" fact="0.8"/>
+                  <dgm:constr type="w" for="ch" forName="firstText" refType="w" fact="0.2"/>
+                  <dgm:constr type="h" for="ch" forName="firstText" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="seconds" refType="w" fact="0.0"/>
+                  <dgm:constr type="w" for="ch" forName="seconds" refType="w" fact="0.8"/>
+                  <dgm:constr type="h" for="ch" forName="seconds" refType="h"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:else name="rowOfText">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="rowRoom" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="rowRoom" refType="h"/>
+              <dgm:constr type="w" for="ch" forName="firstText" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="firstText" refType="h"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="rowRoom">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="firstText" styleLbl="revTx">
+          <dgm:varLst>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="parTxLTRAlign" val="l"/>
+            <dgm:param type="txAnchorVert" val="t"/>
+          </dgm:alg>
+          <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="self" ptType="node"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:choose name="secondsKind">
+          <dgm:if name="secondsShown" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+            <dgm:layoutNode name="seconds">
+              <dgm:alg type="lin">
+                <dgm:param type="linDir" val="fromT"/>
+              </dgm:alg>
+              <dgm:shape><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst>
+                <dgm:constr type="w" for="ch" forName="second" refType="w"/>
+                <dgm:constr type="h" for="ch" forName="second" refType="h"/>
+                <dgm:constr type="h" for="ch" forName="padFirst" refType="h" refFor="ch" refForName="second" fact="0.05"/>
+                <dgm:constr type="h" for="ch" forName="padNext" refType="h" refFor="ch" refForName="second" fact="0.05"/>
+                <dgm:constr type="w" for="ch" forName="secondLine" refType="w"/>
+                <dgm:constr type="h" for="ch" forName="secondLine"/>
+              </dgm:constrLst>
+              <dgm:ruleLst/>
+              <dgm:layoutNode name="padFirst">
+                <dgm:alg type="sp"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+              <dgm:forEach name="eachSecond" axis="ch" ptType="node">
+                <dgm:layoutNode name="second">
+                  <dgm:alg type="composite"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:choose name="secondKind">
+                    <dgm:if name="secondOfColumns" axis="root des" ptType="all node" func="maxDepth" op="gt" val="2">
+                      <dgm:choose name="secondSide">
+                        <dgm:if name="secondSideNormal" func="var" arg="dir" op="equ" val="norm">
+                          <dgm:constrLst>
+                            <dgm:constr type="w" for="ch" forName="secondRoom" refType="w"/>
+                            <dgm:constr type="h" for="ch" forName="secondRoom" refType="h"/>
+                            <dgm:constr type="l" for="ch" forName="secondText" refType="w" fact="0.01875"/>
+                            <dgm:constr type="w" for="ch" forName="secondText" refType="w" fact="0.48125"/>
+                            <dgm:constr type="h" for="ch" forName="secondText" refType="h"/>
+                            <dgm:constr type="l" for="ch" forName="thirds" refType="w" fact="0.5"/>
+                            <dgm:constr type="w" for="ch" forName="thirds" refType="w" fact="0.5"/>
+                            <dgm:constr type="h" for="ch" forName="thirds" refType="h"/>
+                          </dgm:constrLst>
+                        </dgm:if>
+                        <dgm:else name="secondSideReversed">
+                          <dgm:constrLst>
+                            <dgm:constr type="w" for="ch" forName="secondRoom" refType="w"/>
+                            <dgm:constr type="h" for="ch" forName="secondRoom" refType="h"/>
+                            <dgm:constr type="l" for="ch" forName="secondText" refType="w" fact="0.5"/>
+                            <dgm:constr type="w" for="ch" forName="secondText" refType="w" fact="0.48125"/>
+                            <dgm:constr type="h" for="ch" forName="secondText" refType="h"/>
+                            <dgm:constr type="l" for="ch" forName="thirds" refType="w" fact="0.0"/>
+                            <dgm:constr type="w" for="ch" forName="thirds" refType="w" fact="0.5"/>
+                            <dgm:constr type="h" for="ch" forName="thirds" refType="h"/>
+                          </dgm:constrLst>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:if>
+                    <dgm:else name="secondOfText">
+                      <dgm:choose name="secondAlone">
+                        <dgm:if name="secondAloneNormal" func="var" arg="dir" op="equ" val="norm">
+                          <dgm:constrLst>
+                            <dgm:constr type="w" for="ch" forName="secondRoom" refType="w"/>
+                            <dgm:constr type="h" for="ch" forName="secondRoom" refType="h"/>
+                            <dgm:constr type="l" for="ch" forName="secondText" refType="w" fact="0.01875"/>
+                            <dgm:constr type="w" for="ch" forName="secondText" refType="w" fact="0.98125"/>
+                            <dgm:constr type="h" for="ch" forName="secondText" refType="h"/>
+                          </dgm:constrLst>
+                        </dgm:if>
+                        <dgm:else name="secondAloneReversed">
+                          <dgm:constrLst>
+                            <dgm:constr type="w" for="ch" forName="secondRoom" refType="w"/>
+                            <dgm:constr type="h" for="ch" forName="secondRoom" refType="h"/>
+                            <dgm:constr type="l" for="ch" forName="secondText" refType="w" fact="0.0"/>
+                            <dgm:constr type="w" for="ch" forName="secondText" refType="w" fact="0.98125"/>
+                            <dgm:constr type="h" for="ch" forName="secondText" refType="h"/>
+                          </dgm:constrLst>
+                        </dgm:else>
+                      </dgm:choose>
+                    </dgm:else>
+                  </dgm:choose>
+                  <dgm:ruleLst/>
+                  <dgm:layoutNode name="secondRoom">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                  <dgm:layoutNode name="secondText" styleLbl="revTx">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="parTxLTRAlign" val="l"/>
+                      <dgm:param type="txAnchorVert" val="t"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="self" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                  <dgm:choose name="thirdsKind">
+                    <dgm:if name="thirdsShown" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                      <dgm:layoutNode name="thirds">
+                        <dgm:alg type="lin">
+                          <dgm:param type="linDir" val="fromT"/>
+                        </dgm:alg>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst>
+                          <dgm:constr type="w" for="ch" forName="third" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="third" refType="h"/>
+                          <dgm:constr type="w" for="ch" forName="thirdLine" refType="w"/>
+                          <dgm:constr type="h" for="ch" forName="thirdLine"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst/>
+                        <dgm:forEach name="eachThird" axis="ch" ptType="node">
+                          <dgm:layoutNode name="third">
+                            <dgm:alg type="composite"/>
+                            <dgm:shape><dgm:adjLst/></dgm:shape>
+                            <dgm:presOf/>
+                            <dgm:choose name="thirdSide">
+                              <dgm:if name="thirdSideNormal" func="var" arg="dir" op="equ" val="norm">
+                                <dgm:constrLst>
+                                  <dgm:constr type="w" for="ch" forName="thirdRoom" refType="w"/>
+                                  <dgm:constr type="h" for="ch" forName="thirdRoom" refType="h"/>
+                                  <dgm:constr type="l" for="ch" forName="thirdText" refType="w" fact="0.0375"/>
+                                  <dgm:constr type="w" for="ch" forName="thirdText" refType="w" fact="0.9625"/>
+                                  <dgm:constr type="h" for="ch" forName="thirdText" refType="h"/>
+                                </dgm:constrLst>
+                              </dgm:if>
+                              <dgm:else name="thirdSideReversed">
+                                <dgm:constrLst>
+                                  <dgm:constr type="w" for="ch" forName="thirdRoom" refType="w"/>
+                                  <dgm:constr type="h" for="ch" forName="thirdRoom" refType="h"/>
+                                  <dgm:constr type="l" for="ch" forName="thirdText" refType="w" fact="0.0"/>
+                                  <dgm:constr type="w" for="ch" forName="thirdText" refType="w" fact="0.9625"/>
+                                  <dgm:constr type="h" for="ch" forName="thirdText" refType="h"/>
+                                </dgm:constrLst>
+                              </dgm:else>
+                            </dgm:choose>
+                            <dgm:ruleLst/>
+                            <dgm:layoutNode name="thirdRoom">
+                              <dgm:alg type="sp"/>
+                              <dgm:shape><dgm:adjLst/></dgm:shape>
+                              <dgm:presOf/>
+                              <dgm:constrLst/>
+                              <dgm:ruleLst/>
+                            </dgm:layoutNode>
+                            <dgm:layoutNode name="thirdText" styleLbl="revTx">
+                              <dgm:varLst>
+                                <dgm:bulletEnabled val="1"/>
+                              </dgm:varLst>
+                              <dgm:alg type="tx">
+                                <dgm:param type="parTxLTRAlign" val="l"/>
+                                <dgm:param type="txAnchorVert" val="t"/>
+                              </dgm:alg>
+                              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                              <dgm:presOf axis="desOrSelf" ptType="node"/>
+                              <dgm:constrLst>
+                                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                              </dgm:constrLst>
+                              <dgm:ruleLst>
+                                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                              </dgm:ruleLst>
+                            </dgm:layoutNode>
+                          </dgm:layoutNode>
+                          <dgm:forEach name="eachThirdLine" axis="followSib" ptType="sibTrans" cnt="1">
+                            <dgm:layoutNode name="thirdLine">
+                              <dgm:alg type="composite"/>
+                              <dgm:shape><dgm:adjLst/></dgm:shape>
+                              <dgm:presOf/>
+                              <dgm:choose name="thirdLineSide">
+                                <dgm:if name="thirdLineSideNormal" func="var" arg="dir" op="equ" val="norm">
+                                  <dgm:constrLst>
+                                    <dgm:constr type="w" for="ch" forName="ruleRoom" refType="w"/>
+                                    <dgm:constr type="h" for="ch" forName="ruleRoom"/>
+                                    <dgm:constr type="l" for="ch" forName="thirdRule" refType="w" fact="0.0"/>
+                                    <dgm:constr type="w" for="ch" forName="thirdRule" refType="w" fact="0.9625"/>
+                                    <dgm:constr type="h" for="ch" forName="thirdRule"/>
+                                  </dgm:constrLst>
+                                </dgm:if>
+                                <dgm:else name="thirdLineSideReversed">
+                                  <dgm:constrLst>
+                                    <dgm:constr type="w" for="ch" forName="ruleRoom" refType="w"/>
+                                    <dgm:constr type="h" for="ch" forName="ruleRoom"/>
+                                    <dgm:constr type="l" for="ch" forName="thirdRule" refType="w" fact="0.0375"/>
+                                    <dgm:constr type="w" for="ch" forName="thirdRule" refType="w" fact="0.9625"/>
+                                    <dgm:constr type="h" for="ch" forName="thirdRule"/>
+                                  </dgm:constrLst>
+                                </dgm:else>
+                              </dgm:choose>
+                              <dgm:ruleLst/>
+                              <dgm:layoutNode name="ruleRoom">
+                                <dgm:alg type="sp"/>
+                                <dgm:shape><dgm:adjLst/></dgm:shape>
+                                <dgm:presOf/>
+                                <dgm:constrLst/>
+                                <dgm:ruleLst/>
+                              </dgm:layoutNode>
+                              <dgm:layoutNode name="thirdRule" styleLbl="callout">
+                                <dgm:alg type="sp"/>
+                                <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+                                <dgm:presOf/>
+                                <dgm:constrLst/>
+                                <dgm:ruleLst/>
+                              </dgm:layoutNode>
+                            </dgm:layoutNode>
+                          </dgm:forEach>
+                        </dgm:forEach>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                    <dgm:else name="thirdsNone"/>
+                  </dgm:choose>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="secondLine" styleLbl="callout">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:layoutNode name="padNext">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:forEach>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:else name="secondsNone"/>
+        </dgm:choose>
+      </dgm:layoutNode>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

@@ -11,27 +11,46 @@ PowerPoint for macOS writes text on a grid of 0.96 pt and decorations and pictur
 
 ## Warps
 
-First deck: the 41 presets with their default adjustments on a box of 700 by 400 pt, Arial 60 pt, `wrap="square"`, with one, two and three lines. Second deck
-(`tools/LayoutCalibration -- decks`): a box of 400 by 240 pt, embedded Noto Sans 60 pt, `wrap="none"`, "Sample", with one and two lines. The boxes of all contours of the PDF outlines are compared with ours.
+Three decks, all drawn by PowerPoint for macOS. The boxes of all contours of the PDF outlines are compared with ours.
 
-- `WarpParameterization`: normalized arc length. In 31 of the 40 presets that bend, the largest difference is below 0.6 pt with one line, and 0.7 to 1.6 pt in `textCircle`, `textCanUp`,
-  `textWave1`, `textWave2`, `textDeflateTop` and `textRingInside`.
+1. The 41 presets with their default adjustments on a box of 700 by 400 pt, Arial 60 pt, `wrap="square"`, with one, two and three lines.
+2. Seven presets, two texts, sizes of 60 and 30 pt, `wrap` `none` and `square`, on boxes of 400 by 240 and 700 by 400 pt (84 slides).
+3. Four presets on boxes of 38 widths from 60 to 874 pt, 110 pt high.
+
+- `WarpParameterization`: normalized arc length.
 - Presets with four and six paths (`textButtonPour`, `textDeflateInflate`, `textDeflateInflateDeflate`): the lines are dealt to the bands as section 6.14 says, 0.3 pt.
-- In the second deck 21 of the 40 presets agree within 1 pt.
+- `textArchUp`, `textArchDown` and `textCircle`: the other lines follow the ellipse whose radii are longer or shorter by the distance of the lines, and count their length on it. We used the curve that is
+  everywhere as far from the path, which differed by up to 2.1 pt in the box of 700 by 400 pt. This is repaired: `textArchUp` now agrees within 0.7 pt with two and three lines.
 
-Differences on 700 by 400 pt. PowerPoint for Windows agrees with us there as well as in the other presets, as far as its picture shows (a cell of 240 pixels), so nothing is changed:
+### Text that ends before the path
 
-| Preset | Largest difference | |
-|---|---|---|
-| `textRingOutside` | 27 pt | The two paths are not parameterized alike on macOS |
-| `textCirclePour` | 13 pt | The same |
-| `textCanDown` | 11 pt | The same; `textCanUp`, its mirror image, agrees within 1.1 pt |
-| `textArchDown`, `textCircle`, second and third line | 7 pt | Along the path only: the letters of the outer lines are spread by 1 % more |
+On some boxes PowerPoint for macOS draws text between paths up to 2 % shorter than the paths (up to 8 pt at 400 pt, 27 pt in `textRingOutside`), on others not. The second deck shows that neither the text nor its size
+nor `wrap` has a part in it, only the box. The third deck shows on which boxes it happens:
 
-In the second deck the text of `textFadeLeft`, `textFadeRight`, `textInflate`, `textDeflate`, `textCanUp`, `textCanDown` and the four `Pour` presets ends 1 to 2 % before the end of the paths (up to 8 pt). In
-`textFadeRight` and `textInflate` the factor is 0.98, the width of the box divided by the length of the path, as if the text were as long as the box is wide and laid along the path
-without being stretched to it. In the first deck these presets fill the paths. What decides is not known: a deck that varies wrap, box, text and size one by one is still to be measured. The picture of
-PowerPoint for Windows shows it neither in `textInflate` nor in `textCanDown`; `textFadeRight` and `textFadeLeft` end about 1 pt early there.
+| Preset | Widths with the shorter text, of 38 |
+|---|---|
+| `textSlantUp` | 82 |
+| `textFadeRight` | 434 |
+| `textInflate` | 104, 192, 236, 786, 852 |
+| `textCanUp` | 610, 632 |
+
+The text then ends at 48/49 of the path: at 391.84 of 400 pt in `textFadeRight`. PowerPoint seems to walk a path in 49 equal steps and to lose the last one when the sum of the steps, a floating-point number, comes out
+a little too long. When we leave out 1/49 of the upper path, the lower path or both, the same way for all glyphs of a line, the largest differences become:
+
+| Preset, box | As we draw it | With 48/49 of | Then |
+|---|---|---|---|
+| `textRingOutside`, 700 by 400 | 27.0 pt | the upper path | 1.6 pt |
+| `textCirclePour`, 700 by 400 | 12.8 pt | the lower path | 0.5 pt |
+| `textCanDown`, 700 by 400 | 10.0 pt | the lower path | 1.0 pt |
+| `textCanUp`, `textCanDown`, 400 by 240 | 5.7 pt | the lower path | 0.6 pt |
+| `textFadeRight`, `textInflate`, 400 by 240 | 8.2 and 7.8 pt | both | 0.3 and 0.2 pt |
+| `textArchDownPour`, 400 by 240 | 7.2 pt | both | 0.1 pt |
+
+Text along one path shows it line by line. Each letter of the second line of `textArchDown`, and of one line of `textCircle`, lies at 0.978 to 0.983 of its distance from the start, and each letter of all other lines
+at 1.000 to 1.003 (48/49 is 0.980).
+
+This is an accident of the arithmetic and no rule, and PowerPoint for Windows does not show it in the same presets as far as its picture can tell (a cell of 240 pixels). PowerSharp fills the paths on every box.
+With it left aside, the largest difference between two paths is 1.6 pt (`textRingInside`, `textRingOutside`), and 0.7 pt in most presets.
 
 ## Underlines and strikes
 

@@ -114,8 +114,7 @@ internal static class BlipPropertiesMapper
         Ratio contrast = ContrastCurve.ToModel(properties.GetInt32(PropertyIds.PictureContrast, 0x10000));
         if (brightness != 0 || contrast != Ratio.Zero)
         {
-            var bright = new Ratio((int)Math.Round(brightness * (double)Ratio.UnitsPerWhole / 0x8000, MidpointRounding.AwayFromZero));
-            blip = blip.WithEffect(new LuminanceEffect(bright, contrast));
+            blip = blip.WithEffect(new LuminanceEffect(ToBrightness(brightness), contrast));
         }
 
         if (properties.GetBoolean(PropertyIds.BlipBooleans, 2) == true)
@@ -129,6 +128,16 @@ internal static class BlipPropertiesMapper
         }
 
         return blip;
+    }
+
+    // A step of the file is a little more than 3 units, so a whole percent that has the same number in the file is the one that was set.
+    private static Ratio ToBrightness(int value)
+    {
+        const double Whole = 0x8000;
+        Ratio percent = ContrastCurve.ToPercent(value / Whole);
+        return (int)Math.Round(percent.Units * Whole / Ratio.UnitsPerWhole, MidpointRounding.AwayFromZero) == value
+            ? percent
+            : new Ratio((int)Math.Round(value * (double)Ratio.UnitsPerWhole / Whole, MidpointRounding.AwayFromZero));
     }
 
     // WideColorStruct ([MS-PPT] 2.12.6): three values of 16 bits.

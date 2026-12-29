@@ -115,11 +115,11 @@ internal static class BodyPropertiesReader
         int depth = reader.Depth;
         bool isEmpty = reader.IsEmptyElement;
         var parent = new TextReadSupport.ParentElement(reader.NamespaceURI, reader.LocalName);
-        var values = new PptxValueReader(context, reader);
+        PptxValueReader values = reader.GetValues(context);
         ReadAttributes(context, reader, values, target);
 
         var tracker = new TextReadSupport.ChildTracker();
-        using PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(target, tracker.Map);
+        using PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(target, tracker.Mapping);
         _ = recorder?.RecordUnknownAttributes(static (ns, local) => ns.Length == 0 && s_attributes.Contains(local));
         if (isEmpty)
         {

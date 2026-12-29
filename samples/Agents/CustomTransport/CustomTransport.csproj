@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sample for NFR-NFR-261 (T35.16.02), persona of a developer who gives the deck agent a transport of their own: lines of JSON over any pair of streams (T41.17.06). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>CustomTransport</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\DeckAgent\PlannedModel.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\..\src\PowerSharp.Agents\PowerSharp.Agents.csproj" />
+  </ItemGroup>
+
+</Project>

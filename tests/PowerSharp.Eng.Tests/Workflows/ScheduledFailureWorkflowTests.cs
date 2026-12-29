@@ -141,6 +141,7 @@ public sealed partial class ScheduledFailureWorkflowTests
 
     private static string[] Run(string needs, string openIssues)
     {
+        ProcessRunner.Require("jq");
         using TempFolder folder = new();
         string gh = folder.Write("bin/gh", Gh.Replace("\r\n", "\n", StringComparison.Ordinal));
         if (!OperatingSystem.IsWindows())

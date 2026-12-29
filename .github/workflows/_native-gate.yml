@@ -36,7 +36,14 @@ jobs:
       # A workflow file and the name of one of its jobs on each line.
       REQUIRED: |
         native.yml address sanitizer (linux-x64)
-        native.yml miri
+        native.yml miri (1/8)
+        native.yml miri (2/8)
+        native.yml miri (3/8)
+        native.yml miri (4/8)
+        native.yml miri (5/8)
+        native.yml miri (6/8)
+        native.yml miri (7/8)
+        native.yml miri (8/8)
         native.yml fuzz (abi_sequence)
         native.yml fuzz (blur)
         native.yml fuzz (decode)

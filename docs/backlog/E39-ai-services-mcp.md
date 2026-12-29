@@ -1250,7 +1250,7 @@
 
 #### T39.19.01 — Dataset and recordings
 
-- Status: todo
+- Status: in-progress (the dataset and scripted answers are there; recordings of a hosted and a small local model are missing)
 - Estimate: M
 - Depends on: T39.16.04
 - Spec: TR-AIS-004
@@ -1260,7 +1260,7 @@
 
 #### T39.19.02 — Metrics
 
-- Status: todo
+- Status: in-progress (the metrics are computed without a further package, D-192; recordings of real models are missing)
 - Estimate: M
 - Depends on: T39.19.01
 - Spec: TR-AIS-008
@@ -1270,7 +1270,7 @@
 
 #### T39.19.03 — Local-model profile
 
-- Status: todo
+- Status: in-progress (the profile and its thresholds are there; recordings of a small local model are missing)
 - Estimate: S
 - Depends on: T39.19.02, T39.06.06
 - Spec: FR-AIS-151, TR-AIS-008
@@ -1322,7 +1322,7 @@
 
 #### T39.20.03 — Documentation
 
-- Status: todo
+- Status: in-progress (the guide shows the built-in estimate and one of your own; the exact estimator waits for T39.20.01)
 - Estimate: XS
 - Depends on: T39.20.01
 - Spec: FR-AIS-154

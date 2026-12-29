@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Eng.Tests.Support;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Eng.Tests.Repository;
 
@@ -36,6 +37,8 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     [DataRow("v1.2.3", "1.2.3", "1.0.0.0", "1.2.3.0")]
     [DataRow("v1.2.3-preview.4", "1.2.3-preview.4", "1.0.0.0", "1.2.3.0")]
     [DataRow("v2.0.0-rc.1", "2.0.0-rc.1", "2.0.0.0", "2.0.0.0")]
@@ -65,6 +68,8 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void ReleaseTag_WinsOverCiAndTakesTheRunNumberIntoTheFileVersion()
     {
         Dictionary<string, string> p = Evaluate(["-p:PowerSharpReleaseTag=v1.2.3-rc.1", "-p:PowerSharpRunNumber=42"], Ci());
@@ -75,6 +80,8 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     [DataRow("1.2.3")]
     [DataRow("V1.2.3")]
     [DataRow("v1.2")]
@@ -94,6 +101,8 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void InvalidReleaseTag_FailsABuildTargetToo()
     {
         ProcessResult result = MSBuildRunner.Run(Project, ["-t:GetAssemblyAttributes", "-p:PowerSharpReleaseTag=1.2.3"]);
@@ -103,6 +112,8 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void InvalidReleaseTag_NamesTheProject()
     {
         string project = Path.Combine(RepoPaths.Fixtures, "BadVersion", "BadVersion.csproj");
@@ -113,6 +124,8 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void LocalBuild_UsesThePrefixWithDevSuffix()
     {
         Dictionary<string, string> p = Evaluate([]);
@@ -125,6 +138,8 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void CiBuild_UsesThePrefixWithTheRunNumber()
     {
         Dictionary<string, string> p = Evaluate(["-p:PowerSharpRunNumber=17"], Ci());
@@ -137,6 +152,8 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void CiBuild_ReadsTheRunNumberFromGitHubWhenNoPropertyIsGiven()
     {
         Dictionary<string, string> p = Evaluate([], Ci("23"));
@@ -146,6 +163,8 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void RunNumberProperty_WinsOverTheGitHubVariable()
     {
         Dictionary<string, string> p = Evaluate(["-p:PowerSharpRunNumber=5"], Ci("23"));
@@ -153,6 +172,8 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void CiBuildWithoutRunNumber_UsesRunZero()
     {
         Dictionary<string, string> p = Evaluate([], Ci());
@@ -162,6 +183,8 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void FileVersion_WrapsTheRunNumberToSixteenBits()
     {
         Dictionary<string, string> p = Evaluate(["-p:PowerSharpRunNumber=70000"], Ci());
@@ -171,6 +194,8 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     [DataRow("abc")]
     [DataRow("-1")]
     [DataRow("1234567890")]
@@ -184,6 +209,8 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void InformationalVersion_EndsWithTheCommitShaWhenBuilt()
     {
         // SourceLink sets SourceRevisionId during a real build; the SDK target then appends +<sha>.
@@ -199,6 +226,8 @@ public sealed class VersioningTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts the SDK.
+    [Timeout(TestTimeouts.Slow)]
     public void InformationalVersion_OfLocalBuildAlsoGetsTheSha()
     {
         ProcessResult result = MSBuildRunner.Evaluate(Project, s_properties, ["-t:AddSourceRevisionToInformationalVersion", "-p:SourceRevisionId=deadbeef"]);

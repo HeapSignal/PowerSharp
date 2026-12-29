@@ -43,6 +43,14 @@ internal sealed class CommandDispatcher
             new MeasureCommand(),
             new CheckIncrementalCommand(),
             new SizeDiffCommand(),
+            new ReleaseGateCommand(),
+            new ReleaseArchiveCommand(),
+            new ReleaseChecksumsCommand(),
+            new ReleasePushCommand(),
+            new ReleaseValidateCommand(),
+            new SignCommand(),
+            new VerifySbomCommand(),
+            new VerifyProvenanceCommand(),
         ]);
     }
 

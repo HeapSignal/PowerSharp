@@ -5,7 +5,7 @@ What checks the memory safety of the core at run time, and which tool satisfies 
 | Requirement | Part | Tool | Job of `.github/workflows/native.yml` |
 |---|---|---|---|
 | TR-NAT-006 | Unit tests and replays of the fuzz inputs under AddressSanitizer and LeakSanitizer | `cargo xtask test --sanitize address` | `address-sanitizer` |
-| TR-NAT-006 | Crates with `unsafe` code under Miri | `cargo xtask test --miri` | `miri` |
+| TR-NAT-006 | Crates with `unsafe` code under Miri | `cargo xtask test --miri` | `miri`, in eight parts |
 | NFR-NFR-178 | ABI tests under AddressSanitizer | `cargo xtask test --sanitize address` for `ps-abi-tests`, its C harness and the ABI tests of `powersharp-render`; then the tests of the binding with a library that has the checks | `address-sanitizer` |
 | NFR-NFR-178 | Undefined behaviour | Miri. rustc has no UndefinedBehaviorSanitizer, and Miri finds more in Rust code: broken aliasing and provenance, races, and values that were never written | `miri` |
 
@@ -41,6 +41,8 @@ RUSTUP_TOOLCHAIN=nightly-2026-12-01 cargo xtask test --miri
   what does not fit there.
 - Miri runs the scalar kernels: `ps_simd::detect` finds no instruction set there. Its list of crates is checked against the sources, so a crate
   that gets its first `unsafe` has to be added to `xtask/src/miri.rs`.
+- Miri takes hours for all tests, so each job of the workflow runs one share of the test files with `--part 1/8` to `--part 8/8`. The log has
+  the time of each file.
 - Miri skips `ps-abi-tests`, which calls the C harness.
 
 ## Where the kernels are checked
@@ -50,4 +52,4 @@ of every length up to 257 at every place.
 
 ## Before a release
 
-`.github/workflows/_native-gate.yml` refuses a release unless both jobs passed for the same tree of `/native`.
+`.github/workflows/_native-gate.yml` refuses a release unless `address-sanitizer` and every part of `miri` passed for the same tree of `/native`.

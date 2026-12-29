@@ -1,0 +1,4 @@
+# The LibreOffice releases of the checks: name, version, SHA-256 of the archive of The Document Foundation for Linux x86-64 (.deb).
+# "current" and "previous" are the newest releases of the two newest branches (NFR-NFR-241).
+current 26.8.4 85f94dd96f82406b84270e3818666ef3a906a5963105fcf4c8e7724d3e6bff75
+previous 26.2.7 8cd04a88396a9230264ff784ec89cc090cbfd0960c192483ba2b80fa53939416

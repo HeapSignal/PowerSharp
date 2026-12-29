@@ -85,11 +85,15 @@ public sealed class MainMasterReaderTests
         Assert.AreEqual(Length.FromPoints(12), footer.Runs.Single().GetEffective().Size);
     }
 
+    /// <summary>
+    /// PowerPoint draws text of the type "other" with the style of the document environment: 18 points and its indents in ppt-shape-types.ppt, whose master says 13 points (measured with
+    /// PowerPoint for macOS 16). Text of the other types follows the master.
+    /// </summary>
     [TestMethod]
-    public void Load_FreeText_FollowsTheStyleOfTheMasterForItsType()
+    public void Load_FreeText_FollowsTheDocumentOrTheStyleOfTheMasterForItsType()
     {
-        // The document gives other text 18 points and the master 20 points, right aligned; its body text is bold.
-        byte[] other = PptRecords.Atom(0x0FA3, new ByteWriter().U16(1).U32(0x800).U16(2).U32(0x20000).U16(20).ToArray(), 4);
+        // The document gives other text 18 points, right aligned, and the master 20 points, centered; its body text is bold.
+        byte[] other = PptRecords.Atom(0x0FA3, new ByteWriter().U16(1).U32(0x800).U16(1).U32(0x20000).U16(20).ToArray(), 4);
         byte[] body = PptRecords.Atom(0x0FA3, new ByteWriter().U16(1).U32(0).U32(1).U16(1).ToArray(), 1);
         var deck = new PptDeck(other, body);
         deck.DocumentRecords.Add(PptRecords.Container(
@@ -107,8 +111,9 @@ public sealed class MainMasterReaderTests
         TextBody[] bodies = [.. presentation.Slides[0].Shapes.Shapes.Select(static s => ((VectorShape)s).TextBody!)];
         EffectiveParagraphProperties first = bodies[0].Paragraphs[0].GetEffective();
         Assert.AreEqual(ParagraphAlignment.Right, first.Alignment);
-        Assert.AreEqual(Length.FromPoints(20), first.DefaultRun.Size);
-        Assert.IsNull(bodies[0].ListStyle.GetLevel(0)!.Alignment, "Only what differs from the default text style is declared.");
+        Assert.AreEqual(Length.FromPoints(18), first.DefaultRun.Size);
+        Assert.IsNull(bodies[0].ListStyle.GetLevel(0), "The text inherits the default text style of the presentation.");
+        Assert.AreEqual(Length.FromPoints(20), presentation.Masters[0].TextStyles.Other.GetLevel(0)!.DefaultRunProperties.Size);
         Assert.IsTrue(bodies[1].Paragraphs[0].GetEffective().DefaultRun.Bold);
     }
 

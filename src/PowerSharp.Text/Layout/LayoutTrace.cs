@@ -22,7 +22,11 @@ internal readonly record struct AutofitTrial(float FontScale, float LineSpacingR
 /// <param name="Available">The text area along and across the lines, in points.</param>
 /// <param name="FirstOverflowParagraph">The index of the first paragraph that does not fit wholly, or -1.</param>
 /// <param name="Trials">What the autofit tried, in order; empty when it used declared values.</param>
-internal sealed record LayoutTrace(IReadOnlyList<ItemizedParagraph> Paragraphs, IReadOnlyList<(int ParagraphIndex, ItemizedParagraph Label)> Bullets, SizeF Available, int FirstOverflowParagraph, IReadOnlyList<AutofitTrial> Trials);
+internal sealed record LayoutTrace(IReadOnlyList<ItemizedParagraph> Paragraphs, IReadOnlyList<(int ParagraphIndex, ItemizedParagraph Label)> Bullets, SizeF Available, int FirstOverflowParagraph, IReadOnlyList<AutofitTrial> Trials)
+{
+    /// <summary>Gets the height of all lines with the spaces between them, before it was rounded for <see cref="TextLayout.ContentBounds"/>, in points.</summary>
+    internal double BlockHeightPt { get; init; }
+}
 
 /// <summary>A stretch of text that one face draws.</summary>
 /// <param name="ParagraphIndex">The index of the paragraph.</param>

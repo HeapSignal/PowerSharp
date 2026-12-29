@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using PowerSharp.Charts;
+using PowerSharp.OutOfScope;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Spreadsheet;
 
@@ -188,6 +189,11 @@ internal static class ChartOperationChecks
         catch (ChartWorkbookException exception)
         {
             Report(context, ChartErrorCodes.WorkbookNotEditable, "/target", exception.Message, target);
+            return false;
+        }
+        catch (FeatureNotSupportedException exception) when (exception.Code.ToString() == OutOfScopeErrors.MapChartGeodataCode)
+        {
+            _ = OutOfScopeErrors.TryReport(context, OutOfScopeKeys.MapChartGeodata, "", target);
             return false;
         }
         catch (FeatureNotSupportedException exception)

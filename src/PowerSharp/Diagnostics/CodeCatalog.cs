@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Resources;
 
 namespace PowerSharp.Diagnostics;
 
@@ -77,7 +78,7 @@ public static class CodeCatalog
 
     private static Loaded Load()
     {
-        using Stream stream = typeof(CodeCatalog).Assembly.GetManifestResourceStream(ResourceName)
+        using Stream stream = EmbeddedResources.TryOpen(ResourceName)
             ?? throw new InvalidOperationException("The agent catalog " + ResourceName + " is not embedded in the PowerSharp assembly.");
         CatalogFile file;
         try
@@ -198,7 +199,7 @@ public static class CodeCatalog
 }
 
 /// <summary>The source-generated JSON contract of <c>codes.json</c>: reading needs no reflection, so it is safe for NativeAOT and trimming.</summary>
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Skip)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Skip)]
 [JsonSerializable(typeof(CodeCatalog.CatalogFile))]
 internal sealed partial class CodeCatalogJsonContext : JsonSerializerContext
 {

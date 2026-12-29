@@ -1,0 +1,1011 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout StepUpProcess. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-28.
+  Observations: corpus/smartart/oracle/process/StepUpProcess.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2009/3/layout/StepUpProcess">
+  <dgm:title val="Step Up Process"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="process" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="stairs">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="stairsDirection">
+      <dgm:if name="stairsDirectionNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="lin">
+          <dgm:param type="nodeVertAlign" val="b"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="stairsDirectionReversed">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromR"/>
+          <dgm:param type="nodeVertAlign" val="b"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="step" refType="w"/>
+      <dgm:constr type="w" for="ch" forName="landing" refType="w" refFor="ch" refForName="step" fact="0.103"/>
+      <dgm:constr type="primFontSz" for="des" forName="stepText" op="equ" val="65"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachStep" axis="ch" ptType="node">
+      <dgm:layoutNode name="step">
+        <dgm:alg type="composite"/>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:choose name="stepKind">
+          <dgm:if name="stepIsNotLast" axis="followSib" ptType="node" func="cnt" op="gte" val="1">
+            <dgm:choose name="stepSide">
+              <dgm:if name="stepSideNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:choose name="stepRise">
+                  <dgm:if name="stepRise1" axis="self" ptType="node" func="pos" op="equ" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="1.16144"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign0" refType="w" fact="0.83"/>
+                      <dgm:constr type="w" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRise2" axis="self" ptType="node" func="pos" op="equ" val="2">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="1.43438"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign0" refType="w" fact="0.83"/>
+                      <dgm:constr type="w" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRise3" axis="self" ptType="node" func="pos" op="equ" val="3">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="1.7073200000000002"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign0" refType="w" fact="0.83"/>
+                      <dgm:constr type="w" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRise4" axis="self" ptType="node" func="pos" op="equ" val="4">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="1.9802600000000001"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign0" refType="w" fact="0.83"/>
+                      <dgm:constr type="w" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRise5" axis="self" ptType="node" func="pos" op="equ" val="5">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="2.2532"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign0" refType="w" fact="0.83"/>
+                      <dgm:constr type="w" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRise6" axis="self" ptType="node" func="pos" op="equ" val="6">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="2.52614"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign0" refType="w" fact="0.83"/>
+                      <dgm:constr type="w" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRise7" axis="self" ptType="node" func="pos" op="equ" val="7">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="2.79908"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign0" refType="w" fact="0.83"/>
+                      <dgm:constr type="w" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRise8" axis="self" ptType="node" func="pos" op="equ" val="8">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="3.07202"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign0" refType="w" fact="0.83"/>
+                      <dgm:constr type="w" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRise9" axis="self" ptType="node" func="pos" op="equ" val="9">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="3.3449600000000004"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign0" refType="w" fact="0.83"/>
+                      <dgm:constr type="w" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRise10" axis="self" ptType="node" func="pos" op="equ" val="10">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="3.6179000000000006"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign0" refType="w" fact="0.83"/>
+                      <dgm:constr type="w" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRise11" axis="self" ptType="node" func="pos" op="equ" val="11">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="3.89084"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign0" refType="w" fact="0.83"/>
+                      <dgm:constr type="w" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="stepRiseMore">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="4.16378"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign0" refType="w" fact="0.83"/>
+                      <dgm:constr type="w" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:else name="stepSideReversed">
+                <dgm:choose name="stepRiseBack">
+                  <dgm:if name="stepRiseBack1" axis="self" ptType="node" func="pos" op="equ" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="1.16144"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign1" refType="w" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRiseBack2" axis="self" ptType="node" func="pos" op="equ" val="2">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="1.43438"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign1" refType="w" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRiseBack3" axis="self" ptType="node" func="pos" op="equ" val="3">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="1.7073200000000002"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign1" refType="w" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRiseBack4" axis="self" ptType="node" func="pos" op="equ" val="4">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="1.9802600000000001"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign1" refType="w" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRiseBack5" axis="self" ptType="node" func="pos" op="equ" val="5">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="2.2532"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign1" refType="w" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRiseBack6" axis="self" ptType="node" func="pos" op="equ" val="6">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="2.52614"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign1" refType="w" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRiseBack7" axis="self" ptType="node" func="pos" op="equ" val="7">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="2.79908"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign1" refType="w" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRiseBack8" axis="self" ptType="node" func="pos" op="equ" val="8">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="3.07202"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign1" refType="w" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRiseBack9" axis="self" ptType="node" func="pos" op="equ" val="9">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="3.3449600000000004"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign1" refType="w" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRiseBack10" axis="self" ptType="node" func="pos" op="equ" val="10">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="3.6179000000000006"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign1" refType="w" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="stepRiseBack11" axis="self" ptType="node" func="pos" op="equ" val="11">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="3.89084"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign1" refType="w" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="stepRiseBackMore">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="4.16378"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0.27259"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.37166"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                      <dgm:constr type="l" for="ch" forName="upSign1" refType="w" fact="0.0"/>
+                      <dgm:constr type="w" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                      <dgm:constr type="h" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:if name="stepIsOnly" axis="precedSib" ptType="node" func="cnt" op="equ" val="0">
+            <dgm:choose name="onlyStepSide">
+              <dgm:if name="onlyStepSideNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:constrLst>
+                  <dgm:constr type="h" refType="w" fact="1.16144"/>
+                  <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                  <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                  <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                  <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                  <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0.136295"/>
+                  <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                  <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.235365"/>
+                  <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                  <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                  <dgm:constr type="l" for="ch" forName="upSign0" refType="w" fact="0.83"/>
+                  <dgm:constr type="w" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                  <dgm:constr type="h" for="ch" forName="upSign0" refType="w" fact="0.17"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="onlyStepSideReversed">
+                <dgm:constrLst>
+                  <dgm:constr type="h" refType="w" fact="1.16144"/>
+                  <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                  <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                  <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                  <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                  <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0.136295"/>
+                  <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                  <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.235365"/>
+                  <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                  <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                  <dgm:constr type="l" for="ch" forName="upSign1" refType="w" fact="0.0"/>
+                  <dgm:constr type="w" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                  <dgm:constr type="h" for="ch" forName="upSign1" refType="w" fact="0.17"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:else name="stepIsLast">
+            <dgm:choose name="lastStepSide">
+              <dgm:if name="lastStepSideNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:choose name="lastRise">
+                  <dgm:if name="lastRise1" axis="self" ptType="node" func="pos" op="equ" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.88885"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRise2" axis="self" ptType="node" func="pos" op="equ" val="2">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="1.16179"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRise3" axis="self" ptType="node" func="pos" op="equ" val="3">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="1.43473"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRise4" axis="self" ptType="node" func="pos" op="equ" val="4">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="1.7076700000000002"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRise5" axis="self" ptType="node" func="pos" op="equ" val="5">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="1.98061"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRise6" axis="self" ptType="node" func="pos" op="equ" val="6">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="2.25355"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRise7" axis="self" ptType="node" func="pos" op="equ" val="7">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="2.5264900000000003"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRise8" axis="self" ptType="node" func="pos" op="equ" val="8">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="2.79943"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRise9" axis="self" ptType="node" func="pos" op="equ" val="9">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="3.0723700000000003"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRise10" axis="self" ptType="node" func="pos" op="equ" val="10">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="3.3453100000000004"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRise11" axis="self" ptType="node" func="pos" op="equ" val="11">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="3.61825"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="lastRiseMore">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="3.8911900000000004"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread0" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread0" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread0" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="tread0" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.099"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:else name="lastStepSideReversed">
+                <dgm:choose name="lastRiseBack">
+                  <dgm:if name="lastRiseBack1" axis="self" ptType="node" func="pos" op="equ" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="0.88885"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRiseBack2" axis="self" ptType="node" func="pos" op="equ" val="2">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="1.16179"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRiseBack3" axis="self" ptType="node" func="pos" op="equ" val="3">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="1.43473"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRiseBack4" axis="self" ptType="node" func="pos" op="equ" val="4">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="1.7076700000000002"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRiseBack5" axis="self" ptType="node" func="pos" op="equ" val="5">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="1.98061"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRiseBack6" axis="self" ptType="node" func="pos" op="equ" val="6">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="2.25355"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRiseBack7" axis="self" ptType="node" func="pos" op="equ" val="7">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="2.5264900000000003"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRiseBack8" axis="self" ptType="node" func="pos" op="equ" val="8">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="2.79943"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRiseBack9" axis="self" ptType="node" func="pos" op="equ" val="9">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="3.0723700000000003"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRiseBack10" axis="self" ptType="node" func="pos" op="equ" val="10">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="3.3453100000000004"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:if name="lastRiseBack11" axis="self" ptType="node" func="pos" op="equ" val="11">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="3.61825"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="lastRiseBackMore">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" refType="w" fact="3.8911900000000004"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
+                      <dgm:constr type="w" for="ch" forName="tread1" refType="w" fact="0.998"/>
+                      <dgm:constr type="h" for="ch" forName="tread1" refType="w" fact="0.59977"/>
+                      <dgm:constr type="l" for="ch" forName="tread1" refType="w" fact="0.002"/>
+                      <dgm:constr type="t" for="ch" forName="tread1" refType="w" fact="0"/>
+                      <dgm:constr type="l" for="ch" forName="stepText" refType="w" fact="0.0"/>
+                      <dgm:constr type="t" for="ch" forName="stepText" refType="w" fact="0.09907"/>
+                      <dgm:constr type="w" for="ch" forName="stepText" refType="w" fact="0.901"/>
+                      <dgm:constr type="h" for="ch" forName="stepText" refType="w" fact="0.78978"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="room">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:choose name="treadSide">
+          <dgm:if name="treadSideNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:layoutNode name="tread0" styleLbl="alignNode1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="corner" rot="90">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1612"/>
+                  <dgm:adj idx="2" val="0.1611"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:else name="treadSideReversed">
+            <dgm:layoutNode name="tread1" styleLbl="alignNode1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="corner" rot="180">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1612"/>
+                  <dgm:adj idx="2" val="0.1611"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:layoutNode name="stepText" styleLbl="revTx">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="parTxLTRAlign" val="l"/>
+            <dgm:param type="txAnchorVert" val="t"/>
+          </dgm:alg>
+          <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="desOrSelf" ptType="node"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:choose name="stepSign">
+          <dgm:if name="stepSignShown" axis="followSib" ptType="node" func="cnt" op="gte" val="1">
+            <dgm:choose name="signSide">
+              <dgm:if name="signSideNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:layoutNode name="upSign0" styleLbl="alignNode1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="triangle">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="1"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="signSideReversed">
+                <dgm:layoutNode name="upSign1" styleLbl="alignNode1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="triangle" rot="90">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="1"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:else name="stepSignNone"/>
+        </dgm:choose>
+      </dgm:layoutNode>
+      <dgm:forEach name="eachLanding" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="landing">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

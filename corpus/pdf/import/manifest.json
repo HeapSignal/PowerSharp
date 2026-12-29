@@ -1,0 +1,709 @@
+{
+  "schema": 1,
+  "group": "pdf/import",
+  "description": "PDF files whose text is known, with what an external renderer shows of each page (T31.29.01, TR-IMP-007, TR-IMP-008). The paragraphs are in the order in which they are read.",
+  "generator": "tools/CorpusTools/PdfGroundTruth.cs",
+  "archive": "team-authored/pdf-import-files",
+  "producers": {
+    "LibreOffice": "LibreOffice 26.8.4.1 5c56e20be6e87f32decd2f2b2a1193561a2fb49b",
+    "qpdf": "qpdf version 12.4.4"
+  },
+  "renderer": {
+    "name": "Poppler",
+    "version": "pdftoppm version 26.08.0",
+    "dpi": 150,
+    "samples": 4
+  },
+  "missing": "Files of TeX: no TeX is on the computer that made the corpus, and files of others are not taken.",
+  "files": [
+    {
+      "path": "office-report.pdf",
+      "category": "office",
+      "producer": "LibreOffice",
+      "license": "MIT; the pages hold subsets of the fonts Liberation Serif and Liberation Sans (SIL Open Font License 1.1)",
+      "sha256": "7a6d276b23e74fb0aafa083ac56000996bb793c5af1a1669479574f9e310828f",
+      "pages": [
+        {
+          "render": {
+            "path": "renders/office-report-1.png",
+            "sha256": "8deacd23c0ba0ae55a01cb60def3c0835c0714d58ddcc4092ffe090432b02d6c"
+          },
+          "paragraphs": [
+            "River survey",
+            "What was done",
+            "The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved.",
+            "Most of the changes are small, but three of them need work before autumn. The first is the footpath behind the school, which is under water after each heavy rain.",
+            "What was found",
+            "A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019.",
+            "Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site.",
+            "Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return. Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/office-report-2.png",
+            "sha256": "eba1570983b7ce41bc0624db875afc95739ccba35c392fb8ce6e88fc2960d851"
+          },
+          "paragraphs": [
+            "The planting",
+            "Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants.",
+            "Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month.",
+            "Outlook",
+            "Next year the survey will add insects, for which a method is still being chosen. Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month.",
+            "The first is the footpath behind the school, which is under water after each heavy rain."
+          ]
+        }
+      ]
+    },
+    {
+      "path": "office-list.pdf",
+      "category": "office",
+      "producer": "LibreOffice",
+      "license": "MIT; the pages hold subsets of the fonts Liberation Serif and Liberation Sans (SIL Open Font License 1.1)",
+      "sha256": "85728808e96668b974bfd55985487c5320cf6dd2054edf266d71e9b0a8ba2c77",
+      "pages": [
+        {
+          "render": {
+            "path": "renders/office-list-1.png",
+            "sha256": "d86b6fa4c88dab2d3f9bca7981c948e13a495bf3d8efbff78e37de1a54dba4c5"
+          },
+          "paragraphs": [
+            "Things to bring",
+            "They counted birds, measured the water and noted every place where the bank had moved. Most of the changes are small, but three of them need work before autumn.",
+            "• Boots that keep the water out",
+            "• A pencil and the printed form",
+            "• Something to eat for the whole day, because there is no shop near the river",
+            "Things to leave",
+            "Children from the school painted signs with the names of the plants. Each sign has a number that leads to a page with more about the plant."
+          ]
+        }
+      ]
+    },
+    {
+      "path": "office-slides.pdf",
+      "category": "office",
+      "producer": "LibreOffice",
+      "license": "MIT; the pages hold subsets of the fonts Liberation Serif and Liberation Sans (SIL Open Font License 1.1)",
+      "sha256": "92b62011293791ff6083c05056b94026ca2413bbac556707a47b4a8343c64b9e",
+      "pages": [
+        {
+          "render": {
+            "path": "renders/office-slides-1.png",
+            "sha256": "eef386a96ba6e91d5f9e79b1c53b30d2953c4ed9c04b55c5d91cce0af7a56934"
+          },
+          "paragraphs": [
+            "River survey",
+            "Two teams, nine days",
+            "Three places need work",
+            "The report is due in June"
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/office-slides-2.png",
+            "sha256": "63a97597f3d4934940dfa2ae470a8b889fbf827ada9458b0648d7527a8d66845"
+          },
+          "paragraphs": [
+            "What it costs",
+            "A drain of forty meters: 12,500 euros",
+            "Care for seven trees: 1,900 euros",
+            "A new gate for the weir: 31,000 euros"
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/office-slides-3.png",
+            "sha256": "b26bd6f688badcae268496387aca0a35640a4f8532f4c97b96f75c31139a055e"
+          },
+          "paragraphs": [
+            "What comes next",
+            "The meeting of the first Monday decides about the offers",
+            "Work begins in June and ends before the fish return"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "tagged-report.pdf",
+      "category": "tagged",
+      "producer": "LibreOffice",
+      "license": "MIT; the pages hold subsets of the fonts Liberation Serif and Liberation Sans (SIL Open Font License 1.1)",
+      "sha256": "8a9485cd98e5f14939e0d5281abf449c1c5e85c8071331f2b5eb7e2253d37982",
+      "pages": [
+        {
+          "render": {
+            "path": "renders/tagged-report-1.png",
+            "sha256": "8deacd23c0ba0ae55a01cb60def3c0835c0714d58ddcc4092ffe090432b02d6c"
+          },
+          "paragraphs": [
+            "River survey",
+            "What was done",
+            "The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved.",
+            "Most of the changes are small, but three of them need work before autumn. The first is the footpath behind the school, which is under water after each heavy rain.",
+            "What was found",
+            "A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019.",
+            "Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site.",
+            "Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return. Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/tagged-report-2.png",
+            "sha256": "eba1570983b7ce41bc0624db875afc95739ccba35c392fb8ce6e88fc2960d851"
+          },
+          "paragraphs": [
+            "The planting",
+            "Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants.",
+            "Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month.",
+            "Outlook",
+            "Next year the survey will add insects, for which a method is still being chosen. Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month.",
+            "The first is the footpath behind the school, which is under water after each heavy rain."
+          ]
+        }
+      ]
+    },
+    {
+      "path": "tagged-slides.pdf",
+      "category": "tagged",
+      "producer": "PowerSharp",
+      "license": "MIT; the pages hold subsets of the font Noto Sans (SIL Open Font License 1.1)",
+      "sha256": "908852b1b96cd062b44b41ef234efe241cc660fcd8a91eabe746397a97ef8e89",
+      "pages": [
+        {
+          "render": {
+            "path": "renders/tagged-slides-1.png",
+            "sha256": "315ab1f20bfcd2365e222f133fa7e2edf8b2c7183457b946bfe92d4534a3446b"
+          },
+          "paragraphs": [
+            "What was measured",
+            "The level of the water on nine days",
+            "The width of the river at each bridge",
+            "The number of birds in every section"
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/tagged-slides-2.png",
+            "sha256": "e659bf1435faa7727adec68cff11c940ffb99f48b9bfcc7b4fabf5f3f6b90238"
+          },
+          "paragraphs": [
+            "Who took part",
+            "Twelve volunteers of the town",
+            "Two teachers and their classes"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "columns-two.pdf",
+      "category": "multi-column",
+      "producer": "LibreOffice",
+      "license": "MIT; the pages hold subsets of the fonts Liberation Serif and Liberation Sans (SIL Open Font License 1.1)",
+      "sha256": "66d4fde1e643db2c91f9e53f0930856c5bd72a2c51e834766665bfc477c33fc1",
+      "pages": [
+        {
+          "render": {
+            "path": "renders/columns-two-1.png",
+            "sha256": "115e810b9f72988bdd1fdf912b5b669471de408dd3a5c42a235019b1fa549cc3"
+          },
+          "paragraphs": [
+            "News of the river, part 1",
+            "The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill.",
+            "Most of the changes are small, but three of them need work before autumn. The first is the footpath behind the school, which is under water after each heavy rain. A drain of forty meters would solve this at a cost of about 12,500 euros.",
+            "The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019. Nobody noticed, because the level of the pond only fell by a hand's width.",
+            "Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site.",
+            "We recommend the one that can start in June, as the work must end before the fish return. Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring.",
+            "Children from the school painted signs with the names of the plants. Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen.",
+            "Next year the survey will add insects, for which a method is still being chosen. Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-two-2.png",
+            "sha256": "abbd71680aeb9a4e8288702534205c09ad9a9afdd5d408969228c63b1011e0c6"
+          },
+          "paragraphs": [
+            "News of the river, part 2",
+            "They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019. Nobody noticed, because the level of the pond only fell by a hand's width.",
+            "The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return. Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves.",
+            "Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring.",
+            "Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen.",
+            "Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month. The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved.",
+            "They counted birds, measured the water and noted every place where the bank had moved. Most of the changes are small, but three of them need work before autumn.",
+            "A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-two-3.png",
+            "sha256": "bd19e863fbc896dbeaef7572ec0383bf71e1d50dda74025b97ad2faa1fcc9e1d"
+          },
+          "paragraphs": [
+            "News of the river, part 3",
+            "The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants. Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month.",
+            "The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen.",
+            "The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved.",
+            "Most of the changes are small, but three of them need work before autumn. The first is the footpath behind the school, which is under water after each heavy rain. A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow.",
+            "The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third.",
+            "Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex).",
+            "We recommend the one that can start in June, as the work must end before the fish return. Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-two-4.png",
+            "sha256": "b0527ba5f0d427e8de02ef0d508555a5ea9f5da9693402438a8b3d583cde5ef4"
+          },
+          "paragraphs": [
+            "News of the river, part 4",
+            "Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved.",
+            "The first is the footpath behind the school, which is under water after each heavy rain. A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow.",
+            "They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019. Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site.",
+            "The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex).",
+            "Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants.",
+            "Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen. Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month.",
+            "Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month. The survey began in the last week of March, when the snow had left the lower fields."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-two-5.png",
+            "sha256": "673c5fa1408c8226da755767cca40a6e1d435d66ffc135014495a820c333355d"
+          },
+          "paragraphs": [
+            "News of the river, part 5",
+            "The third is the weir itself, whose gate has not closed fully since 2019. Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site.",
+            "Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return. Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring.",
+            "The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants.",
+            "The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen. Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month.",
+            "The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved. Most of the changes are small, but three of them need work before autumn.",
+            "Most of the changes are small, but three of them need work before autumn. The first is the footpath behind the school, which is under water after each heavy rain.",
+            "The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-two-6.png",
+            "sha256": "abf624966ef7e967b7daa51a579fb3500a9163331bc25d476bf74ff1764832d4"
+          },
+          "paragraphs": [
+            "News of the river, part 6",
+            "Children from the school painted signs with the names of the plants. Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen.",
+            "Next year the survey will add insects, for which a method is still being chosen. Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month.",
+            "Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved. Most of the changes are small, but three of them need work before autumn.",
+            "The first is the footpath behind the school, which is under water after each heavy rain. A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third.",
+            "They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019.",
+            "The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return.",
+            "Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants. Each sign has a number that leads to a page with more about the plant."
+          ]
+        }
+      ]
+    },
+    {
+      "path": "columns-two-breaks.pdf",
+      "category": "multi-column",
+      "producer": "LibreOffice",
+      "license": "MIT; the pages hold subsets of the fonts Liberation Serif and Liberation Sans (SIL Open Font License 1.1)",
+      "sha256": "807a934f9c9264d852d17b50747ecf00b607225c22aa34f22262a10278175188",
+      "pages": [
+        {
+          "render": {
+            "path": "renders/columns-two-breaks-1.png",
+            "sha256": "e9516b57cc5d7a1d7267fbe22ba0c882d732765d64e1aed2fe5193b3cf7eb637"
+          },
+          "paragraphs": [
+            "News of the river, part 1",
+            "The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill.",
+            "Most of the changes are small, but three of them need work before autumn. The first is the footpath behind the school, which is under water after each heavy rain. A drain of forty meters would solve this at a cost of about 12,500 euros.",
+            "The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019. Nobody noticed, because the level of the pond only fell by a hand's width.",
+            "Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site.",
+            "We recommend the one that can start in June, as the work must end before the fish return. Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring.",
+            "Children from the school painted signs with the names of the plants. Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-two-breaks-2.png",
+            "sha256": "979c49e6810a6065b51c0a8b1e7db0b6c3c9a9141aacf378751dbbca72d8224e"
+          },
+          "paragraphs": [
+            "News of the river, part 2",
+            "They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019. Nobody noticed, because the level of the pond only fell by a hand's width.",
+            "The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return. Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves.",
+            "Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring.",
+            "Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen.",
+            "Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month. The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved.",
+            "They counted birds, measured the water and noted every place where the bank had moved. Most of the changes are small, but three of them need work before autumn."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-two-breaks-3.png",
+            "sha256": "4ead80993ee4384957567c7d2c5d1669080f16f3dbd6436282705d0572189685"
+          },
+          "paragraphs": [
+            "News of the river, part 3",
+            "The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants. Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month.",
+            "The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen.",
+            "The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved.",
+            "Most of the changes are small, but three of them need work before autumn. The first is the footpath behind the school, which is under water after each heavy rain. A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow.",
+            "The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third.",
+            "Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex)."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-two-breaks-4.png",
+            "sha256": "99f5896a9dab0a98943191a92f2197335e7668b31b1f5a9d34f1646fc7cbd0e9"
+          },
+          "paragraphs": [
+            "News of the river, part 4",
+            "Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved.",
+            "The first is the footpath behind the school, which is under water after each heavy rain. A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow.",
+            "They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019. Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site.",
+            "The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex).",
+            "Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants.",
+            "Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen. Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-two-breaks-5.png",
+            "sha256": "fb546aa0b8c0c41c095f01b87a3dfefe2c55a42eae3cff2992563f4c8bbc359d"
+          },
+          "paragraphs": [
+            "News of the river, part 5",
+            "The third is the weir itself, whose gate has not closed fully since 2019. Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site.",
+            "Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return. Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring.",
+            "The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants.",
+            "The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen. Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month.",
+            "The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved. Most of the changes are small, but three of them need work before autumn.",
+            "Most of the changes are small, but three of them need work before autumn. The first is the footpath behind the school, which is under water after each heavy rain."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-two-breaks-6.png",
+            "sha256": "4cc64c1221636734eaf8e0563e649948394ce12b4ac4c0f77870a65d105d81f8"
+          },
+          "paragraphs": [
+            "News of the river, part 6",
+            "Children from the school painted signs with the names of the plants. Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen.",
+            "Next year the survey will add insects, for which a method is still being chosen. Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month.",
+            "Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved. Most of the changes are small, but three of them need work before autumn.",
+            "The first is the footpath behind the school, which is under water after each heavy rain. A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third.",
+            "They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019.",
+            "The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-two-breaks-7.png",
+            "sha256": "11a0f61123bee09dc8b9376892f646bcfe1b7000a5c179855a407e39dc8394ff"
+          },
+          "paragraphs": [
+            "News of the river, part 7",
+            "They counted birds, measured the water and noted every place where the bank had moved. Most of the changes are small, but three of them need work before autumn.",
+            "A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third.",
+            "The third is the weir itself, whose gate has not closed fully since 2019. Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex).",
+            "Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return.",
+            "The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants. Each sign has a number that leads to a page with more about the plant.",
+            "The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen. Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month. The survey began in the last week of March, when the snow had left the lower fields."
+          ]
+        }
+      ]
+    },
+    {
+      "path": "columns-three.pdf",
+      "category": "multi-column",
+      "producer": "LibreOffice",
+      "license": "MIT; the pages hold subsets of the fonts Liberation Serif and Liberation Sans (SIL Open Font License 1.1)",
+      "sha256": "9108048794b96720993db57f5039b536fb698c4260a704626412a1153ca08f5f",
+      "pages": [
+        {
+          "render": {
+            "path": "renders/columns-three-1.png",
+            "sha256": "b13eca0186593f587878b3f6295a2508d2d0af141c0b38903a7fd84068371c4b"
+          },
+          "paragraphs": [
+            "News of the river, part 1",
+            "The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill.",
+            "Most of the changes are small, but three of them need work before autumn. The first is the footpath behind the school, which is under water after each heavy rain. A drain of forty meters would solve this at a cost of about 12,500 euros.",
+            "The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019. Nobody noticed, because the level of the pond only fell by a hand's width.",
+            "Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site.",
+            "We recommend the one that can start in June, as the work must end before the fish return. Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring.",
+            "Children from the school painted signs with the names of the plants. Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen.",
+            "Next year the survey will add insects, for which a method is still being chosen. Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month.",
+            "Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved. Most of the changes are small, but three of them need work before autumn.",
+            "The first is the footpath behind the school, which is under water after each heavy rain. A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-three-2.png",
+            "sha256": "a23cc7d319d3697a9e4b5acfe90a80b02cb76e969d3bada7076e70cc985769a3"
+          },
+          "paragraphs": [
+            "News of the river, part 2",
+            "They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019. Nobody noticed, because the level of the pond only fell by a hand's width.",
+            "The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return. Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves.",
+            "Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring.",
+            "Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen.",
+            "Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month. The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved.",
+            "They counted birds, measured the water and noted every place where the bank had moved. Most of the changes are small, but three of them need work before autumn.",
+            "A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third.",
+            "The third is the weir itself, whose gate has not closed fully since 2019. Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex).",
+            "Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-three-3.png",
+            "sha256": "23e230a416252b451ce112c14d97055eb7520a63a4e6d028ac815873e57af600"
+          },
+          "paragraphs": [
+            "News of the river, part 3",
+            "The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants. Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month.",
+            "The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen.",
+            "The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved.",
+            "Most of the changes are small, but three of them need work before autumn. The first is the footpath behind the school, which is under water after each heavy rain. A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow.",
+            "The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third.",
+            "Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex).",
+            "We recommend the one that can start in June, as the work must end before the fish return. Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants.",
+            "Children from the school painted signs with the names of the plants. Each sign has a number that leads to a page with more about the plant.",
+            "Next year the survey will add insects, for which a method is still being chosen. Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month. The survey began in the last week of March, when the snow had left the lower fields."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-three-4.png",
+            "sha256": "d9d982f7b42ca732f840e6e1bf9b949a9ce7d6902239d577558a217817a49545"
+          },
+          "paragraphs": [
+            "News of the river, part 4",
+            "Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved.",
+            "The first is the footpath behind the school, which is under water after each heavy rain. A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow.",
+            "They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019. Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site.",
+            "The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex).",
+            "Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants.",
+            "Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen. Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month.",
+            "Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month. The survey began in the last week of March, when the snow had left the lower fields.",
+            "They counted birds, measured the water and noted every place where the bank had moved. Most of the changes are small, but three of them need work before autumn. The first is the footpath behind the school, which is under water after each heavy rain.",
+            "A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-three-5.png",
+            "sha256": "ddcd7867f18513d18389fe631681a7c2c7c99d5603e7965a8dca73849640821f"
+          },
+          "paragraphs": [
+            "News of the river, part 5",
+            "The third is the weir itself, whose gate has not closed fully since 2019. Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site.",
+            "Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return. Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring.",
+            "The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants.",
+            "The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen. Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month.",
+            "The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved. Most of the changes are small, but three of them need work before autumn.",
+            "Most of the changes are small, but three of them need work before autumn. The first is the footpath behind the school, which is under water after each heavy rain.",
+            "The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019.",
+            "Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return.",
+            "We recommend the one that can start in June, as the work must end before the fish return. Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-three-6.png",
+            "sha256": "cb87e58d4402091057e81a7daf74c975d57e7c760afaf7cda6e0ce978be532bf"
+          },
+          "paragraphs": [
+            "News of the river, part 6",
+            "Children from the school painted signs with the names of the plants. Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen.",
+            "Next year the survey will add insects, for which a method is still being chosen. Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month.",
+            "Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved. Most of the changes are small, but three of them need work before autumn.",
+            "The first is the footpath behind the school, which is under water after each heavy rain. A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third.",
+            "They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019.",
+            "The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return.",
+            "Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants. Each sign has a number that leads to a page with more about the plant.",
+            "Each sign has a number that leads to a page with more about the plant. The pages were read 1,904 times in the first month.",
+            "Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month. The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill."
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/columns-three-7.png",
+            "sha256": "07ce17e77787313f8bb28056961f185da37ff4340bc27ec6b603ee93c99d92d2"
+          },
+          "paragraphs": [
+            "News of the river, part 7",
+            "They counted birds, measured the water and noted every place where the bank had moved. Most of the changes are small, but three of them need work before autumn.",
+            "A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third.",
+            "The third is the weir itself, whose gate has not closed fully since 2019. Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex).",
+            "Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return.",
+            "The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants. Each sign has a number that leads to a page with more about the plant.",
+            "The pages were read 1,904 times in the first month. Next year the survey will add insects, for which a method is still being chosen. Anyone who wants to help can write to the office or come to the meeting on the first Monday of the month. The survey began in the last week of March, when the snow had left the lower fields.",
+            "The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill.",
+            "Most of the changes are small, but three of them need work before autumn. The first is the footpath behind the school, which is under water after each heavy rain. A drain of forty meters would solve this at a cost of about 12,500 euros.",
+            "The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019. Nobody noticed, because the level of the pond only fell by a hand's width."
+          ]
+        }
+      ]
+    },
+    {
+      "path": "vector-drawings.pdf",
+      "category": "vector",
+      "producer": "PowerSharp",
+      "license": "MIT; the pages hold subsets of the Noto fonts (SIL Open Font License 1.1)",
+      "sha256": "1e77040e7d72b4e0e399aa1fb693f5b15619b8e520ea7f58a3dc92bf2e966893",
+      "pages": [
+        {
+          "render": {
+            "path": "renders/vector-drawings-1.png",
+            "sha256": "c5c7c5fe07e3daf2f153e9e3f8dbd2bfb49a96d0581f35c006d958b1825fc967"
+          },
+          "paragraphs": [
+            "Levels of nine days"
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/vector-drawings-2.png",
+            "sha256": "7a479cdf92b505b10b232921d47d02f602d2f2505d29fd2ea089735ba4836d6a"
+          },
+          "paragraphs": [
+            "Shapes of the bank"
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/vector-drawings-3.png",
+            "sha256": "1f78832b490ffcbcb091c41500ed34083416c564e5f3c05803b6dfa426f7c30a"
+          },
+          "paragraphs": []
+        }
+      ]
+    },
+    {
+      "path": "cjk-slides.pdf",
+      "category": "cjk",
+      "producer": "PowerSharp",
+      "license": "MIT; the pages hold subsets of the Noto fonts (SIL Open Font License 1.1)",
+      "sha256": "5ef40f76165fb25dc07847b72996c699c9532d2fc7f315c0a23495745e35f1bf",
+      "pages": [
+        {
+          "render": {
+            "path": "renders/cjk-slides-1.png",
+            "sha256": "0da5259103846f6ba9af5f8d5e45c1b1f021233285af3ab4f8764bc5c082328d"
+          },
+          "paragraphs": [
+            "河流调查",
+            "河流调查于三月最后一周开始,当时低处田野的积雪已经融化。",
+            "两个小组从桥边一直走到旧磨坊,记录了水位、鸟类和河岸的变化。"
+          ]
+        },
+        {
+          "render": {
+            "path": "renders/cjk-slides-2.png",
+            "sha256": "1f98e1adb69b178b8a304a6ead996ef572cf0f07e1808178e2399f23aa56b88d"
+          },
+          "paragraphs": [
+            "结果",
+            "大多数变化很小,但有三处需要在秋天之前维修。",
+            "学校后面的小路在每次大雨之后都会被水淹没。",
+            "志愿者沿着北岸种植了240株灌木,其中212株已经长出叶子。"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "rtl-arabic.pdf",
+      "category": "rtl",
+      "producer": "LibreOffice",
+      "license": "MIT; the pages hold subsets of the Noto fonts (SIL Open Font License 1.1)",
+      "sha256": "b15ffac5ed6ed20e329c4ec69c55c4941c083663f6ab1c80c6f240bfa76709e7",
+      "pages": [
+        {
+          "render": {
+            "path": "renders/rtl-arabic-1.png",
+            "sha256": "103244d9a4495c4761baa44f4d0661ec45226f38014b744c8f58485d644b71db"
+          },
+          "paragraphs": [
+            "مسح النهر",
+            "بدأ مسح النهر في الأسبوع الأخير من شهر مارس بعد ذوبان الثلج في الحقول المنخفضة.",
+            "سار فريقان من الجسر إلى الطاحونة القديمة وسجلا مستوى الماء وأنواع الطيور.",
+            "معظم التغييرات صغيرة لكن ثلاثة منها تحتاج إلى عمل قبل الخريف.",
+            "الطريق خلف المدرسة يغمره الماء بعد كل مطر غزير."
+          ]
+        }
+      ]
+    },
+    {
+      "path": "rtl-hebrew.pdf",
+      "category": "rtl",
+      "producer": "LibreOffice",
+      "license": "MIT; the pages hold subsets of the Noto fonts (SIL Open Font License 1.1)",
+      "sha256": "e56cf217bab15937f630c9ce618e71ac9bf8669fe357481d46bab211246ba268",
+      "pages": [
+        {
+          "render": {
+            "path": "renders/rtl-hebrew-1.png",
+            "sha256": "1a3016e4a891723a7841f84e2db160f0462546c6eb1bb5b89ce678ce4c5acf41"
+          },
+          "paragraphs": [
+            "סקר הנהר",
+            "סקר הנהר התחיל בשבוע האחרון של חודש מרץ כאשר השלג נמס בשדות הנמוכים.",
+            "שני צוותים הלכו מן הגשר עד הטחנה הישנה ורשמו את מפלס המים ואת מיני הציפורים.",
+            "רוב השינויים קטנים אבל שלושה מהם דורשים עבודה לפני הסתיו.",
+            "השביל מאחורי בית הספר מוצף אחרי כל גשם חזק."
+          ]
+        }
+      ]
+    },
+    {
+      "path": "scanned-page.pdf",
+      "category": "scanned",
+      "producer": "PowerSharp",
+      "license": "MIT; the pages hold subsets of the Noto fonts (SIL Open Font License 1.1)",
+      "sha256": "7fb0316669375c6ab26f1c38f7364ef309ee54862223fe915a2c418bea93946d",
+      "hasNoText": true,
+      "pages": [
+        {
+          "render": {
+            "path": "renders/scanned-page-1.png",
+            "sha256": "0feb201b3ba744ac7a2d1846410469142c0ddc6242acc70ece946e1d6842a7d3"
+          },
+          "paragraphs": [
+            "Minutes of the meeting",
+            "The town has asked two companies for an offer, and both have visited the site. Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return.",
+            "Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves. The loss is lower than in other years, which we put down to the wet spring. Children from the school painted signs with the names of the plants."
+          ]
+        }
+      ]
+    },
+    {
+      "path": "encrypted-report.pdf",
+      "category": "encrypted",
+      "producer": "LibreOffice",
+      "license": "MIT; the pages hold subsets of the fonts Liberation Serif and Liberation Sans (SIL Open Font License 1.1)",
+      "sha256": "22e3969f0f6b44322b4a59f7977c4d98cd06539551aa54d0292f602bf23c1186",
+      "password": "river",
+      "pages": [
+        {
+          "render": {
+            "path": "renders/encrypted-report-1.png",
+            "sha256": "8deacd23c0ba0ae55a01cb60def3c0835c0714d58ddcc4092ffe090432b02d6c"
+          },
+          "paragraphs": [
+            "River survey",
+            "What was done",
+            "The survey began in the last week of March, when the snow had left the lower fields. Two teams walked the river from the bridge to the old mill. They counted birds, measured the water and noted every place where the bank had moved.",
+            "Most of the changes are small, but three of them need work before autumn. The first is the footpath behind the school, which is under water after each heavy rain.",
+            "What was found",
+            "A drain of forty meters would solve this at a cost of about 12,500 euros. The second is the row of willows near the weir: seven of the nineteen trees are hollow. They can stay if their crowns are cut back by a third. The third is the weir itself, whose gate has not closed fully since 2019.",
+            "Nobody noticed, because the level of the pond only fell by a hand's width. The town has asked two companies for an offer, and both have visited the site.",
+            "Their prices differ by less than five percent (see the table of the annex). We recommend the one that can start in June, as the work must end before the fish return. Volunteers planted 240 shrubs along the northern bank; 212 of them have grown leaves."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -40,7 +40,7 @@ public static class TableLayoutEngine
             options.Diagnostics.CreateReporter().Report(DiagnosticDescriptors.FrameWidthDiffersFromSum, elementRef: element);
         }
 
-        return Build(table, CellTextMeasurer.Create(SharedFonts.For(table.Presentation, options.Fonts), cancellationToken: cancellationToken), cancellationToken).Layout;
+        return Measure(table, CellTextMeasurer.Create(SharedFonts.For(table.Presentation, options.Fonts), cancellationToken: cancellationToken), cancellationToken);
     }
 
     /// <summary>Tells whether the frame has another width than the grid, by more than 0.01 points (PS1304).</summary>
@@ -55,8 +55,24 @@ public static class TableLayoutEngine
         return table.Transform?.Extent is { } extent && Math.Abs(extent.Width.Emu - width) > RowHeightSolver.Tolerance;
     }
 
+    /// <summary>
+    /// Lays out a table without keeping the texts of its cells. Of each text only its box remains, so that the layouts of large tables do not outlive their cell: they are what the time of
+    /// the garbage collector goes to (NFR-TBL-003).
+    /// </summary>
+    internal static TableLayout Measure(Table table, CellTextMeasurer measurer, CancellationToken cancellationToken)
+    {
+        return LayOut(table, measurer, texts: null, cancellationToken);
+    }
+
     /// <summary>Lays out a table and keeps the texts of its cells.</summary>
     internal static TableContentLayout Build(Table table, CellTextMeasurer measurer, CancellationToken cancellationToken)
+    {
+        var texts = new List<CellText?>();
+        TableLayout layout = LayOut(table, measurer, texts, cancellationToken);
+        return new TableContentLayout(layout, texts!);
+    }
+
+    private static TableLayout LayOut(Table table, CellTextMeasurer measurer, List<CellText?>? texts, CancellationToken cancellationToken)
     {
         List<PlacedCell> cells = FindCells(table, cancellationToken);
         long[] widths = GetColumnWidths(table, cells);
@@ -67,20 +83,22 @@ public static class TableLayoutEngine
         }
 
         // Only text with horizontal lines can make a row higher. Its width is known, so it is laid out first, in the declared height.
-        var texts = new CellText?[cells.Count];
+        var extents = new CellExtent?[cells.Count];
         var needs = new TrackNeed[cells.Count];
         for (int i = 0; i < cells.Count; i++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             PlacedCell cell = cells[i];
             long needed = MinTextExtent;
+            CellText? text = null;
             if (cell.Box.VerticalType == LayoutVerticalType.Horizontal)
             {
-                CellText text = measurer.Measure(cell.Cell, cell.Box, new SizeF(Points(Sum(widths, cell.Area.Column, cell.Area.ColumnSpan)), Points(Sum(heights, cell.Area.Row, cell.Area.RowSpan))));
-                texts[i] = text;
+                text = measurer.Measure(cell.Cell, cell.Box, new SizeF(Points(Sum(widths, cell.Area.Column, cell.Area.ColumnSpan)), Points(Sum(heights, cell.Area.Row, cell.Area.RowSpan))));
+                extents[i] = CellExtent.Of(text);
                 needed = Length.FromPoints(text.BlockHeight).Emu;
             }
 
+            texts?.Add(text);
             needs[i] = new TrackNeed(cell.Area.Row, cell.Area.RowSpan, needed + cell.MarginHeight);
         }
 
@@ -98,7 +116,6 @@ public static class TableLayoutEngine
         }
 
         var layouts = new CellLayout[cells.Count];
-        var shown = new CellText[cells.Count];
         for (int i = 0; i < cells.Count; i++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -110,18 +127,29 @@ public static class TableLayoutEngine
                 rowOffsets[area.Row],
                 new Length(Sum(widths, area.Column, area.ColumnSpan)),
                 new Length(height));
-            CellText? text = texts[i];
-            if (text is null)
+            var rectangle = new SizeF(Points(bounds.Width.Emu), Points(height));
+            CellExtent extent;
+            if (extents[i] is { } known && height == Sum(declared, area.Row, area.RowSpan))
             {
-                text = measurer.Measure(cell.Cell, cell.Box, new SizeF(Points(bounds.Width.Emu), Points(height)));
+                extent = known;
             }
-            else if (height != Sum(declared, area.Row, area.RowSpan))
+            else if (texts is null && extents[i] is { Limits: { } limits } same && limits.Allow(rectangle))
             {
-                text = measurer.Resize(text, Points(height));
+                extent = same with { Fits = true };
+            }
+            else
+            {
+                // The formatting depends only on the width, so that a cell that was measured gives the same text again.
+                CellText text = texts?[i] is { } first ? measurer.Resize(first, rectangle.Height) : measurer.Measure(cell.Cell, cell.Box, rectangle);
+                if (texts is not null)
+                {
+                    texts[i] = text;
+                }
+
+                extent = CellExtent.Of(text);
             }
 
-            shown[i] = text;
-            RectangleF lines = text.GetBounds();
+            RectangleF lines = extent.Bounds;
             layouts[i] = new CellLayout(
                 area.Row,
                 area.Column,
@@ -130,12 +158,10 @@ public static class TableLayoutEngine
                 bounds,
                 new Rect2D(bounds.X + Length.FromPoints(lines.X), bounds.Y + Length.FromPoints(lines.Y), Length.FromPoints(lines.Width), Length.FromPoints(lines.Height)),
                 new Length(needs[i].Required),
-                !text.Layout.Overflow.Fits);
+                !extent.Fits);
         }
 
-        return new TableContentLayout(
-            new TableLayout(columnOffsets, rowOffsets, ToLengths(widths), ToLengths(heights), new Size2D(new Length(width), new Length(Sum(heights, 0, heights.Length))), layouts),
-            shown);
+        return new TableLayout(columnOffsets, rowOffsets, ToLengths(widths), ToLengths(heights), new Size2D(new Length(width), new Length(Sum(heights, 0, heights.Length))), layouts);
     }
 
     /// <summary>Finds the cells that are shown: the origins of merged areas and the cells outside of them.</summary>
@@ -212,6 +238,19 @@ public static class TableLayoutEngine
     private static float Points(long emu)
     {
         return (float)new Length(emu).ToPoints();
+    }
+}
+
+/// <summary>What the layout of a table takes from the text of a cell.</summary>
+/// <param name="Bounds">The box of the lines.</param>
+/// <param name="Fits">Whether the text fits into the cell.</param>
+/// <param name="Limits">In which heights the lines stay where they are, or <see langword="null"/> when they have to be laid out again.</param>
+internal readonly record struct CellExtent(RectangleF Bounds, bool Fits, ResizeLimits? Limits)
+{
+    internal static CellExtent Of(CellText text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return new CellExtent(text.GetBounds(), text.Layout.Overflow.Fits, text.Layout.GetResizeLimits(text.Input.Box));
     }
 }
 

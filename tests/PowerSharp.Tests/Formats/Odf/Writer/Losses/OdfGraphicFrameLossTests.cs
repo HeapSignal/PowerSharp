@@ -96,10 +96,22 @@ public sealed class OdfGraphicFrameLossTests
 
     [TestMethod]
     [Requirement("FR-ODP-405")]
-    public void SmartArt_WithALayoutService_BecomesItsShapes()
+    [DataRow(false, DisplayName = "no drawing")]
+    [DataRow(true, DisplayName = "drawing without shapes")]
+    public void SmartArt_WithALayoutService_BecomesItsShapes(bool hasEmptyDrawing)
     {
         var service = new OneShapeLayout();
-        (ConversionReport report, Presentation loaded, _) = Save(static slide => slide.Shapes.Shapes.AddSmartArt(s_bounds).Name = "Diagram", layout: new LayoutServices { SmartArt = service });
+        (ConversionReport report, Presentation loaded, _) = Save(
+            slide =>
+            {
+                DiagramShape frame = slide.Shapes.Shapes.AddSmartArt(s_bounds);
+                frame.Name = "Diagram";
+                if (hasEmptyDrawing)
+                {
+                    frame.Diagram.LoadLater(static () => new SmartArtDrawing([]));
+                }
+            },
+            layout: new LayoutServices { SmartArt = service });
         using (loaded)
         {
             ConversionLoss loss = Loss(report, "PS2347");

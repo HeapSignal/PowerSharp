@@ -119,6 +119,8 @@ internal sealed partial class ZipClassifier : IContainerClassifier
             {
                 return byDirectory;
             }
+
+            context.CompletePrefix();
         }
 
         return ClassifyPrefix(context);
@@ -448,7 +450,7 @@ internal sealed partial class ZipClassifier : IContainerClassifier
         string? declared;
         try
         {
-            ContentTypesReadResult types = ContentTypesReader.Read(() => archive.OpenEntry(contentTypes), [target], null, allowRecovery: true, scope);
+            ContentTypesReadResult types = ContentTypesReader.Read(() => archive.OpenEntry(contentTypes), [target], null, allowRecovery: true, scope, length: contentTypes.UncompressedSize, isPartial: true);
             if (types.State != ContentTypesStreamState.Read)
             {
                 context.AddEvidence("'[Content_Types].xml' could not be read as a content-types document");
@@ -484,7 +486,7 @@ internal sealed partial class ZipClassifier : IContainerClassifier
         try
         {
             using Stream stream = archive.OpenEntry(relationships);
-            collection = RelationshipsReader.Read(stream, PartName.PackageRelationships, scope);
+            collection = RelationshipsReader.Read(stream, PartName.PackageRelationships, scope, new RelationshipsReadOptions { ContentLength = relationships.UncompressedSize });
         }
         catch (Exception exception) when (IsStructureFailure(exception))
         {

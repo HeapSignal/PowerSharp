@@ -734,7 +734,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.09.05 — Arrowhead visual tests
 
-- Status: review (the decks and tests are there; the reference pictures of PowerPoint are missing)
+- Status: review (323 of 324 arrowheads pass with PowerPoint for macOS; the small and long `straight` arrow has 0.9754)
 - Estimate: S
 - Depends on: T10.09.03, S36.04
 - Spec: TR-FMT-007
@@ -806,7 +806,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.10.06 — Composition-order calibration
 
-- Status: todo
+- Status: review (all 36 combinations pass 0.95 with the order of section 6.12; no other order was drawn and scored)
 - Estimate: L
 - Depends on: T10.10.05, S36.04
 - Spec: RR-FMT-032, FR-FMT-133, TR-FMT-008
@@ -981,13 +981,13 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.13.02 — Re-baking and image-layer consistency
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T10.13.01, T10.03.06
 - Spec: FR-FMT-170
 - Files: src/PowerSharp/Formatting/ImageEffects/PictureCorrectionEditor.cs
 - Done when: Editing corrections applies them to the original image, replaces the main blip, keeps the original in the image layer and updates `a14:imgProps`; artistic effects stay preserve-only.
-- Tests: tests/PowerSharp.Tests/Formatting/ImageEffects/PictureCorrectionEditorTests.cs round-trips edited files.
+- Tests: tests/PowerSharp.Rendering.Tests/Images/PictureCorrectionEditorTests.cs round-trips edited files.
 
 #### T10.13.03 — Sketched line rendering
 
@@ -1074,37 +1074,37 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.15.01 — Camera rotation and projection
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T10.04.04
 - Spec: RR-FMT-037
-- Files: src/PowerSharp.Rendering/Scene/ThreeD/CameraProjection.cs
+- Files: src/PowerSharp.Rendering/Scene/Effects3D/AffineCameraProjector.cs, src/PowerSharp.Rendering/Scene/Effects3D/CameraTransform.cs
 - Done when: Preset or explicit rotations and orthographic, oblique and perspective projections transform the front face (affine where possible).
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/ThreeD/CameraProjectionTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects3D/AffineCameraProjectorTests.cs, tests/PowerSharp.Rendering.Tests/Scene/Effects3D/CameraPresetTests.cs.
 
 #### T10.15.02 — Perspective mesh warp
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T10.15.01, S25.06
 - Spec: RR-FMT-037
-- Files: src/PowerSharp.Rendering/Scene/ThreeD/PerspectiveWarp.cs
-- Done when: Perspective faces render as raster islands warped through an 8×8 mesh of affine patches.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/ThreeD/PerspectiveWarpTests.cs.
+- Files: src/PowerSharp.Rendering/Scene/Effects3D/ProjectiveIslandWarp.cs
+- Done when: Perspective faces render as raster islands warped by the exact projective map of each pixel (it replaces an 8×8 mesh of affine patches).
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects3D/ProjectiveIslandWarpTests.cs.
 
 #### T10.15.03 — Extrusion and back bevels
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T10.15.01
 - Spec: RR-FMT-037
-- Files: src/PowerSharp.Rendering/Scene/ThreeD/ExtrusionBuilder.cs
+- Files: src/PowerSharp.Rendering/Scene/Effects3D/ExtrusionApproximator.cs, src/PowerSharp.Rendering/Scene/Effects3D/BackBevel.cs, src/PowerSharp.Rendering/Scene/Effects3D/Viewpoint.cs
 - Done when: Extrusion sides are swept along the projected depth vector, shaded and drawn back to front behind the front face; bottom bevels render on the back face.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/ThreeD/ExtrusionBuilderTests.cs.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects3D/ExtrusionTests.cs, tests/PowerSharp.Rendering.Tests/Scene/Effects3D/BackBevelTests.cs.
 
 #### T10.15.04 — Level B visual tests
 
-- Status: todo
+- Status: in-progress (the deck and its test exist; missing are the pictures of PowerPoint)
 - Estimate: S
 - Depends on: T10.15.03, S36.04
 - Spec: TR-FMT-010

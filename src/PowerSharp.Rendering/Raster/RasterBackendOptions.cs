@@ -5,6 +5,7 @@ using PowerSharp.Graphics.Images;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Rendering.Raster.Backends;
 using PowerSharp.Rendering.Raster.Compositing;
 
 namespace PowerSharp.Rendering.Raster;
@@ -97,6 +98,9 @@ public sealed record RasterBackendOptions
     /// not set. The output is byte-identical at every width (RR-RAS-012); the option exists for the equivalence tests and for diagnosing.
     /// </summary>
     internal int? ForcedSimdWidth { get; init; } = RasterSimd.ReadForcedWidthSwitch();
+
+    /// <summary>Gets what counts the pages of a call and keeps what the native backend reports, or <see langword="null"/>.</summary>
+    internal RasterBackendUsage? Usage { get; init; }
 
     /// <summary>Checks the options.</summary>
     /// <exception cref="ArgumentException">

@@ -58,6 +58,8 @@ internal sealed record CellText(TextBody Body, CellBox Box, TextLayout Layout)
 /// </summary>
 internal sealed class CellTextMeasurer
 {
+    private const int MaxLayouts = 64;
+
     private readonly TextLayoutInputBuilder _inputs;
     private readonly Func<TextLayoutInput, TextLayout> _layOut;
 
@@ -85,8 +87,9 @@ internal sealed class CellTextMeasurer
     /// <param name="cancellationToken">Cancels the layout.</param>
     internal static CellTextMeasurer Create(IFontProvider fonts, TextLayoutOptions? options = null, CancellationToken cancellationToken = default)
     {
-        // Cells with the same text, format and size, such as the empty ones, are laid out once.
-        var cache = new TextLayoutCache();
+        // Cells with the same text, format and size, such as the empty ones, are laid out once. Texts that differ would only fill a larger cache: what a measurer of this kind
+        // lays out is measured and not drawn (NFR-TBL-003).
+        var cache = new TextLayoutCache(MaxLayouts);
         options ??= TextLayoutOptions.Default;
         return new CellTextMeasurer(
             new TextLayoutInputBuilder(measurer: new MathInlineObjectProvider(fonts)),

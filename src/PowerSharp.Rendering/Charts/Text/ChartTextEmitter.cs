@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene;
@@ -23,7 +24,8 @@ internal sealed class ChartTextEmitter(ElementContext element, Matrix3x2 toPage)
         }
 
         Matrix3x2 place = block.Layout.FrameTransform * GetPlace(block, box) * toPage;
-        var text = new SceneText(element.Ref, block, block.Layout, place, TextMetricsBuilder.GetAvailable(new(block.Lines.Width, block.Lines.Height), block.Box), block.Input.IsRich ? TextBodyEmitter.GetLinks(block.Body, block.Layout) : []);
+        IReadOnlyList<TextLinkArea> links = block.Input.IsRich ? TextBodyEmitter.GetLinks(block.Body, block.Layout) : Array.Empty<TextLinkArea>();
+        var text = new SceneText(element.Ref, block, block.Layout, place, TextMetricsBuilder.GetAvailable(new(block.Lines.Width, block.Lines.Height), block.Box), links);
         TextBodyEmitter.Emit(element, text, TextBodyEmitter.IsStacked(block.Box.VerticalType), clip: null);
     }
 

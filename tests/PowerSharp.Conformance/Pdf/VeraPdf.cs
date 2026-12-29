@@ -2,79 +2,82 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Xml.Linq;
+using System.Reflection;
+using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PowerSharp.Testing;
+using PowerSharp.Testing.Conformance;
+using PowerSharp.Testing.Reporting;
 
 namespace PowerSharp.Conformance.Pdf;
 
 /// <summary>
-/// Runs veraPDF, the validator of spec 02 section 2.2 that only CI has. <c>POWERSHARP_VERAPDF</c> names its command line program; without it
-/// the validation is inconclusive. <c>POWERSHARP_VERAPDF_REPORTS</c> names the directory that keeps the reports of failed files.
+/// Runs veraPDF over files that a test holds in memory, with <see cref="PdfValidation"/>, and keeps the results for the dashboard: with <c>POWERSHARP_HARNESS_LOGS</c> the findings of the run go into
+/// <c>verapdf.sarif</c> in that folder (FR-TST-343, FR-TST-481).
 /// </summary>
-internal static class VeraPdf
+[TestClass]
+public static class VeraPdf
 {
-    public const string CommandVariable = "POWERSHARP_VERAPDF";
-    public const string ReportsVariable = "POWERSHARP_VERAPDF_REPORTS";
+    public const string CommandVariable = PdfValidation.CommandVariable;
 
-    public static bool IsAvailable => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(CommandVariable));
+    private const string LogVariable = "POWERSHARP_HARNESS_LOGS";
 
-    /// <summary>Validates a file.</summary>
+    private static readonly Lock s_gate = new();
+    private static readonly SarifRunBuilder s_log = HarnessRules.Create(HarnessRules.VeraPdfHarness);
+    private static readonly HashSet<string> s_files = new(StringComparer.Ordinal);
+    private static string? s_version;
+
+    public static bool IsAvailable => PdfValidation.IsAvailable;
+
+    /// <summary>Validates a file that declares the conformance; one that does not fails the test, with or without veraPDF.</summary>
     /// <param name="file">The bytes of the PDF file.</param>
     /// <param name="flavour">The veraPDF flavour, for example <c>2b</c> or <c>ua1</c>.</param>
-    /// <param name="name">A name for the report.</param>
-    /// <returns>The failed rules as "specification clause test", empty when the file conforms.</returns>
+    /// <param name="name">The corpus ID or another name for the report.</param>
+    /// <returns>The failed rules as text, empty when the file conforms.</returns>
     public static IReadOnlyList<string> Validate(byte[] file, string flavour, string name)
     {
-        if (!IsAvailable)
+        PdfProfile profile = PdfProfiles.Get(flavour);
+        PdfValidation.AssertDeclares(file, profile, name);
+        VeraPdfReport report = ValidateAnyFile(file, flavour, name);
+        lock (s_gate)
         {
-            Assert.Inconclusive("Set " + CommandVariable + " to the veraPDF command to validate (the nightly workflow does).");
+            PdfValidation.AddTo(s_log, name, profile, report);
+            _ = s_files.Add(name + " " + flavour);
+            s_version ??= report.Version;
         }
 
-        DirectoryInfo directory = Directory.CreateTempSubdirectory("verapdf");
-        try
+        return [.. report.Findings.Select(static finding => finding.ToString())];
+    }
+
+    /// <summary>Validates a file whatever it declares, which only the controls of the job need. The result is not logged.</summary>
+    /// <param name="file">The bytes of the PDF file.</param>
+    /// <param name="flavour">The veraPDF flavour.</param>
+    /// <param name="name">A name for the report.</param>
+    /// <returns>The report.</returns>
+    public static VeraPdfReport ValidateAnyFile(byte[] file, string flavour, string name)
+    {
+        using var directory = new TestTempDirectory();
+        string path = Path.Combine(directory.Path, "file.pdf");
+        File.WriteAllBytes(path, file);
+        return PdfValidation.ValidateAsync(path, PdfProfiles.Get(flavour), name).GetAwaiter().GetResult();
+    }
+
+    [AssemblyCleanup]
+    public static void WriteLog()
+    {
+        if (s_files.Count == 0 || Environment.GetEnvironmentVariable(LogVariable) is not { Length: > 0 } folder)
         {
-            string path = Path.Combine(directory.FullName, "file.pdf");
-            File.WriteAllBytes(path, file);
-            var start = new ProcessStartInfo(Environment.GetEnvironmentVariable(CommandVariable)!) { RedirectStandardOutput = true };
-            foreach (string argument in (string[])["--format", "xml", "--flavour", flavour, path])
-            {
-                start.ArgumentList.Add(argument);
-            }
-
-            using Process process = Process.Start(start)!;
-            string report = process.StandardOutput.ReadToEnd();
-            process.WaitForExit();
-            XElement? validation = XDocument.Parse(report).Descendants("validationReport").SingleOrDefault();
-            Assert.IsNotNull(validation, string.Create(CultureInfo.InvariantCulture, $"veraPDF ended with {process.ExitCode} and no validation report."));
-            List<string> failed =
-            [
-                .. validation.Descendants("rule")
-                    .Where(static rule => (string?)rule.Attribute("status") == "failed")
-                    .Select(static rule => (string?)rule.Attribute("specification") + " " + (string?)rule.Attribute("clause") + " " + (string?)rule.Attribute("testNumber")),
-            ];
-            if ((string?)validation.Attribute("isCompliant") != "true")
-            {
-                if (failed.Count == 0)
-                {
-                    failed.Add("not compliant");
-                }
-
-                if (Environment.GetEnvironmentVariable(ReportsVariable) is { Length: > 0 } reports)
-                {
-                    _ = Directory.CreateDirectory(reports);
-                    File.WriteAllText(Path.Combine(reports, string.Concat(name.Select(static c => char.IsAsciiLetterOrDigit(c) || c is '-' or '.' ? c : '_')) + "-" + flavour + ".xml"), report);
-                }
-            }
-
-            return failed;
+            return;
         }
-        finally
+
+        string version = typeof(Presentation).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown";
+        SarifRun run = s_log.WithInvocation(new HarnessInvocation("pdf-exports", new Dictionary<string, string> { ["PowerSharp"] = version, ["veraPDF"] = s_version ?? "unknown" })
         {
-            directory.Delete(recursive: true);
-        }
+            Counts = new Dictionary<string, double> { ["files"] = s_files.Count },
+        }).Build();
+        SarifLog.Create(run).WriteTo(Path.Combine(folder, "verapdf.sarif"));
+        Accessibility.AccessibilityLog.WriteTo(folder, s_version);
     }
 }

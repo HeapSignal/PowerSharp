@@ -99,6 +99,27 @@ public sealed class TextWarpEngineTests
         Assert.IsLessThan(Unite(GetOutlines(small.BuildSlide(0))).Bottom, ink.Top);
     }
 
+    /// <summary>Text along a path is not wrapped at the width of the box, as in PowerPoint; text between two paths is.</summary>
+    [TestMethod]
+    [Requirement("FR-SCN-144")]
+    [DataRow(TextWarpPreset.ArchUp, 6, false)]
+    [DataRow(TextWarpPreset.ArchUp, 40, false)]
+    [DataRow(TextWarpPreset.Circle, 40, false)]
+    [DataRow(TextWarpPreset.Button, 40, false)]
+    [DataRow(TextWarpPreset.Plain, 40, true)]
+    public void TextAlongAPath_IsNotWrapped(TextWarpPreset preset, int words, bool wraps)
+    {
+        string text = string.Join(' ', Enumerable.Repeat("HHHH", words));
+        using TestSceneEnvironment open = NewScene(text, preset, out _);
+        using TestSceneEnvironment wrapped = NewScene(text, preset, out VectorShape shape);
+        shape.TextBody!.Properties.Wrap = TextWrapping.Square;
+
+        RectangleF[] expected = [.. GetOutlines(open.BuildSlide(0)).Select(static path => path.Bounds)];
+        RectangleF[] actual = [.. GetOutlines(wrapped.BuildSlide(0)).Select(static path => path.Bounds)];
+
+        Assert.AreEqual(wraps, !expected.SequenceEqual(actual));
+    }
+
     /// <summary>The lines are dealt out to the paths or bands, more to the first ones.</summary>
     [TestMethod]
     [DataRow(1, 3, "1 0 0")]

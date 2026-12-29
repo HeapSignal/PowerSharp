@@ -18,6 +18,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Rendering.Raster;
 using PowerSharp.Shapes.Geometry;
 using DrawnFormat = PowerSharp.Graphics.Images.ImageFormat;
 
@@ -250,7 +251,15 @@ internal sealed class VectorImageCache
             }
 
             var document = SvgDocument.Load(image.ReadAllBytes().Span, new SvgLoadOptions { Diagnostics = page.Options.Diagnostics }, page.CancellationToken);
-            return document.Interpret(new SvgInterpretOptions { Fonts = page.Snapshot.Fonts, Diagnostics = page.Options.Diagnostics }, page.CancellationToken);
+            BlobStore blobs = page.Snapshot.Presentation.Blobs;
+            var svg = new SvgInterpretOptions
+            {
+                Fonts = page.Snapshot.Fonts,
+                Blobs = blobs,
+                Rasterizer = new ManagedRasterBackend(RasterBackendOptions.ForImagesOf(blobs)),
+                Diagnostics = page.Options.Diagnostics,
+            };
+            return document.Interpret(svg, page.CancellationToken);
         }
         catch (Exception exception) when (exception is ImageDecodeException or ResourceLimitExceededException)
         {

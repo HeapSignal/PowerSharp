@@ -4,6 +4,8 @@ using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Binding;
 using PowerSharp.Binding.Expressions;
+using PowerSharp.Enhancements;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Conformance;
 using PowerSharp.Testing.Snapshots;
@@ -54,6 +56,7 @@ public sealed class BindingFixtureTests
 
         byte[] saved = BindingDecks.Save(bound);
         SchemaAssert.Valid(saved);
+        Keep(name, saved);
         using var reloaded = Presentation.Load(saved);
 
         CollectionAssert.AreEqual(saved, BindingDecks.Save(reloaded));
@@ -70,6 +73,35 @@ public sealed class BindingFixtureTests
         foreach (string filter in BindingFilters.Names)
         {
             Assert.Contains("| " + filter, text);
+        }
+    }
+
+    [TestMethod]
+    [DataRow(nameof(EnhancementLimits.MaxGeneratedParagraphs))]
+    [DataRow(nameof(EnhancementLimits.MaxGeneratedSlides))]
+    [DataRow(nameof(EnhancementLimits.MaxBindingNestingDepth))]
+    [DataRow(BindingLimits.InsertedCharactersName)]
+    [DataRow(nameof(ResourceLimits.MaxChartSeries))]
+    [DataRow(nameof(ResourceLimits.MaxChartDataPoints))]
+    public void TheFixtures_ReachEveryLimit(string limit)
+    {
+        int count = 0;
+        foreach (BindingFixture fixture in BindingTemplateBuilder.All.Where(static fixture => fixture.Code == "PSA4002"))
+        {
+            using Presentation template = fixture.Build();
+            BindingException exception = Assert.ThrowsExactly<BindingException>(() => template.Bind(BindingDecks.Json(fixture.Data), fixture.Options));
+            count += exception.Message.Contains("limit " + limit + " of", StringComparison.Ordinal) ? 1 : 0;
+        }
+
+        Assert.AreEqual(1, count);
+    }
+
+    // The files for the PowerPoint check of docs/testing/manual/powerpoint-acceptance.md.
+    private static void Keep(string name, byte[] saved)
+    {
+        if (Environment.GetEnvironmentVariable("POWERSHARP_POWERPOINT_DECKS") is { Length: > 0 } folder)
+        {
+            File.WriteAllBytes(Path.Combine(folder, "binding-" + name + ".pptx"), saved);
         }
     }
 

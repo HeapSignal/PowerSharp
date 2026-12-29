@@ -22,7 +22,7 @@ public sealed class CommandDispatcherTests
         (int exitCode, string output, _) = Run("help");
 
         Assert.AreEqual(0, exitCode);
-        foreach (string command in new[] { "check-sources", "audit-deps", "verify-packages", "lint-workflows", "summarize-trx", "native-build", "native-double-build", "compare-packages", "run-samples", "sbom-convert", "release-version", "release-notes", "verify-tools", "measure", "check-incremental", "size-diff" })
+        foreach (string command in new[] { "check-sources", "audit-deps", "verify-packages", "lint-workflows", "summarize-trx", "native-build", "native-double-build", "compare-packages", "run-samples", "sbom-convert", "release-version", "release-notes", "verify-tools", "measure", "check-incremental", "size-diff", "release-gate", "release-archive", "release-checksums", "release-push", "release-validate", "sign", "verify-sbom", "verify-provenance" })
         {
             StringAssert.Contains(output, command, StringComparison.Ordinal);
         }
@@ -52,7 +52,7 @@ public sealed class CommandDispatcherTests
     {
         List<string> names = [.. CommandDispatcher.CreateDefault().Commands.Select(static command => command.Name)];
 
-        Assert.HasCount(17, names);
+        Assert.HasCount(25, names);
         CollectionAssert.AreEqual(names.Order(StringComparer.Ordinal).ToList(), names);
     }
 }

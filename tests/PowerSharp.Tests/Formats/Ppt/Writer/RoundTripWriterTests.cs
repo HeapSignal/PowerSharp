@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.IO.Compression;
+using System.Text;
 using System.Xml.Linq;
 using PowerSharp.Animation;
 using PowerSharp.Formats.Ppt;
@@ -107,6 +109,48 @@ public sealed class RoundTripWriterTests
 
         Assert.AreEqual(ColorSpec.FromHex("AB12CD"), again.ThemeOverride!.Colors!.Accent1);
         Assert.AreEqual((ThemeColorSlot.Dark1, ThemeColorSlot.Light1), (again.ColorMapOverride!.Background1, again.ColorMapOverride.Text1));
+    }
+
+    // PowerPoint drops a layout that has a p:extLst and makes a blank one of it, so the name and the placeholders of the layout were gone.
+    [TestMethod]
+    [Requirement("FR-PPT-332")]
+    public void LayoutOfAContentMaster_HasNoExtensionList()
+    {
+        const string Extension = "<p:extLst><p:ext uri=\"{BB962C8B-B14F-4D97-AF65-F5344CB8AC3E}\"><p14:creationId xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\" val=\"5\"/></p:ext></p:extLst>";
+        using var pptx = new MemoryStream();
+        using (var created = Presentation.Create())
+        {
+            created.Save(pptx, DocumentFormat.Pptx);
+        }
+
+        using (var package = new ZipArchive(pptx, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            ZipArchiveEntry entry = package.GetEntry("ppt/slideLayouts/slideLayout1.xml")!;
+            string xml;
+            using (var reader = new StreamReader(entry.Open()))
+            {
+                xml = reader.ReadToEnd();
+            }
+
+            Assert.Contains("</p:cSld>", xml);
+            using Stream output = entry.Open();
+            output.SetLength(0);
+            output.Write(Encoding.UTF8.GetBytes(xml.Replace("</p:cSld>", Extension + "</p:cSld>", StringComparison.Ordinal)));
+        }
+
+        using var presentation = Presentation.Load(pptx.ToArray());
+        string? name = presentation.Masters[0].Layouts[0].Name;
+
+        var written = WrittenPpt.Write(presentation);
+
+        foreach (byte[] payload in Payloads(written.Records, RecordType.RoundTripContentMasterInfo12Atom))
+        {
+            using var layout = new ZipArchive(new MemoryStream(payload));
+            using var part = new StreamReader(layout.GetEntry("drs/slideLayouts/slideLayout1.xml")!.Open());
+            Assert.DoesNotContain("<p:extLst", part.ReadToEnd());
+        }
+
+        Assert.AreEqual(name, written.Presentation.Masters[0].Layouts[0].Name);
     }
 
     [TestMethod]

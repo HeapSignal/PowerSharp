@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using System.IO.Compression;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
@@ -8,7 +9,9 @@ using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Shapes;
@@ -359,6 +362,64 @@ public sealed class DuplicateIdRepairTests
         string[] ids = WrittenIds(written);
         Assert.AreEqual(ids.Length, ids.Distinct(StringComparer.Ordinal).Count(), "Written IDs: " + string.Join(',', ids));
         AssertSequence(ids, "1", "2", "3", "4", "5", "6", "7");
+    }
+
+    // The slide is not edited after the load, so nothing but the repair says that its part must not be copied.
+    [TestMethod]
+    [Requirement("FR-SHP-273")]
+    public void Save_ARepairedDeckThatIsNotEdited_WritesTheNewIds()
+    {
+        byte[] file = DeckWithDuplicateIds();
+        AssertSequence(SlideIds(file), "1", "2", "2", "3");
+        using var deck = Presentation.Load(file);
+        using var output = new MemoryStream();
+
+        deck.Save(output, DocumentFormat.Pptx);
+
+        AssertSequence(SlideIds(output.ToArray()), "1", "2", "4", "3");
+    }
+
+    private static byte[] DeckWithDuplicateIds()
+    {
+        using var deck = Presentation.Create();
+        Slide slide = deck.Slides.Add(deck.Layouts[0]);
+        slide.Shapes.Shapes.Clear();
+        for (int i = 0; i < 3; i++)
+        {
+            _ = slide.Shapes.Shapes.AddTextBox(Rect2D.FromEdges(Length.FromInches(1), Length.FromInches(1 + i), Length.FromInches(5), Length.FromInches(1.5 + i)), "Box " + i.ToString(CultureInfo.InvariantCulture));
+        }
+
+        using var stream = new MemoryStream();
+        deck.Save(stream, DocumentFormat.Pptx);
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            ZipArchiveEntry entry = zip.GetEntry(SlidePart[1..])!;
+            XElement root;
+            using (Stream part = entry.Open())
+            {
+                root = XElement.Load(part);
+            }
+
+            string[] ids = ["1", "2", "2", "3"];
+            XElement[] properties = [.. root.Descendants(XName.Get("cNvPr", P))];
+            for (int i = 0; i < ids.Length; i++)
+            {
+                properties[i].SetAttributeValue("id", ids[i]);
+            }
+
+            entry.Delete();
+            using Stream changed = zip.CreateEntry(SlidePart[1..]).Open();
+            root.Save(changed);
+        }
+
+        return stream.ToArray();
+    }
+
+    private static string[] SlideIds(byte[] package)
+    {
+        using var zip = new ZipArchive(new MemoryStream(package));
+        using Stream part = zip.GetEntry(SlidePart[1..])!.Open();
+        return WrittenIds(XElement.Load(part));
     }
 
     // ---- the diagnostic ----

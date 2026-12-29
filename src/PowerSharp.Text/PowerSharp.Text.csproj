@@ -31,10 +31,11 @@
     the check mode of the generator verifies the committed files).
   -->
   <ItemGroup>
-    <EmbeddedResource Include="Unicode\LineBreaking\Data\thai.wlist" LogicalName="PowerSharp.Text.Unicode.LineBreaking.Data.thai.wlist" />
-    <EmbeddedResource Include="Unicode\LineBreaking\Data\lao.wlist" LogicalName="PowerSharp.Text.Unicode.LineBreaking.Data.lao.wlist" />
-    <EmbeddedResource Include="Unicode\LineBreaking\Data\khmer.wlist" LogicalName="PowerSharp.Text.Unicode.LineBreaking.Data.khmer.wlist" />
-    <EmbeddedResource Include="Unicode\LineBreaking\Data\myanmar.wlist" LogicalName="PowerSharp.Text.Unicode.LineBreaking.Data.myanmar.wlist" />
+    <Compile Include="..\PowerSharp\Resources\EmbeddedResources.cs" Link="Resources\EmbeddedResources.cs" />
+    <CompressedResource Include="Unicode\LineBreaking\Data\thai.wlist" LogicalName="PowerSharp.Text.Unicode.LineBreaking.Data.thai.wlist" />
+    <CompressedResource Include="Unicode\LineBreaking\Data\lao.wlist" LogicalName="PowerSharp.Text.Unicode.LineBreaking.Data.lao.wlist" />
+    <CompressedResource Include="Unicode\LineBreaking\Data\khmer.wlist" LogicalName="PowerSharp.Text.Unicode.LineBreaking.Data.khmer.wlist" />
+    <CompressedResource Include="Unicode\LineBreaking\Data\myanmar.wlist" LogicalName="PowerSharp.Text.Unicode.LineBreaking.Data.myanmar.wlist" />
   </ItemGroup>
 
   <PropertyGroup>

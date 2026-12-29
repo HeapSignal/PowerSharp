@@ -24,6 +24,7 @@ public sealed class HarnessRulesTests
         yield return (HarnessRules.VeraPdfHarness, HarnessRules.VeraPdf);
         yield return (HarnessRules.ParityHarness, HarnessRules.Parity);
         yield return (HarnessRules.DeterminismHarness, HarnessRules.Determinism);
+        yield return (HarnessRules.LibreOfficeHarness, HarnessRules.LibreOffice);
     }
 
     public static string TableName(System.Reflection.MethodInfo method, object[] data)

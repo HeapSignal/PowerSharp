@@ -46,6 +46,9 @@ internal sealed class PdfFontFactory
         _substitutes = new SubstituteFonts(provider, store.Guard);
     }
 
+    /// <summary>Gets what makes fonts for the presentation of the programs of the file, or <see langword="null"/> when they are only replaced.</summary>
+    public FontRebuilder? Rebuilder { get; init; }
+
     /// <summary>Gets the fonts that were replaced, for <see cref="ImportReport.FontSubstitutions"/>.</summary>
     public IReadOnlyList<FontSubstitution> Substitutions => _substitutes.Substitutions;
 
@@ -90,7 +93,17 @@ internal sealed class PdfFontFactory
     public SubstituteFont FindEditable(PdfFont font)
     {
         ArgumentNullException.ThrowIfNull(font);
-        return font.Substitute ?? _substitutes.Find(font.Descriptor, StandardFonts.Find(font.Names), _programs.Load(font.Descriptor)?.Face, reason: "notAvailable");
+        return font.Substitute ?? _substitutes.Find(
+            font.Descriptor, StandardFonts.Find(font.Names), LoadProgram(font)?.Face, reason: "notAvailable", rebuild: Rebuilder is { } rebuilder ? () => rebuilder.Find(font) : null);
+    }
+
+    /// <summary>Gets the program that the file has for a font.</summary>
+    /// <param name="font">The font.</param>
+    /// <returns>The program, or <see langword="null"/> when none is embedded or it cannot be used.</returns>
+    public EmbeddedProgram? LoadProgram(PdfFont font)
+    {
+        ArgumentNullException.ThrowIfNull(font);
+        return _programs.Load(font.Descriptor);
     }
 
     /// <summary>Gets the font for text that has none in the file.</summary>

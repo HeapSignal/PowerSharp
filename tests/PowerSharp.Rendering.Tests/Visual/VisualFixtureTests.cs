@@ -3,6 +3,7 @@
 using PowerSharp.Rendering.Tests.Visual.DocumentModel;
 using PowerSharp.Rendering.Tests.Visual.Formatting;
 using PowerSharp.Rendering.Tests.Visual.Imaging;
+using PowerSharp.Rendering.Tests.Visual.Objects;
 using PowerSharp.Rendering.Tests.Visual.Scene;
 using PowerSharp.Rendering.Tests.Visual.Shapes;
 using PowerSharp.Rendering.Tests.Visual.Text;
@@ -20,8 +21,12 @@ public sealed class VisualFixtureTests
 {
     private static readonly VisualFixture[] s_fixtures =
     [
-        ArrowheadVisualTests.Fixture, ThreeDLevelATests.Fixture, ConnectorArrangementTests.Fixture, LayoutVisualTests.Fixture, ThreeDVisualTests.Fixture, EffectDagVisualTests.Fixture,
+        ArrowheadVisualTests.Fixture, ThreeDLevelATests.Fixture, ThreeDLevelBTests.Fixture, ConnectorArrangementTests.Fixture, LayoutVisualTests.Fixture, FontVisualTests.Fixture, FontVisualTests.Colors, ThreeDVisualTests.Fixture, EffectDagVisualTests.Fixture,
         SketchLineVisualTests.Fixture, ImageEffectVisualTests.Fixture, NotesHandoutVisualTests.Notes, .. NotesHandoutVisualTests.Handouts,
+        PresetReferenceTests.Fixture, TransformVisualTests.Fixture,
+        FormattingReferenceDecks.Gradients, FormattingReferenceDecks.PictureFills, FormattingReferenceDecks.Lines, FormattingReferenceDecks.Effects, EffectCompositionStudy.Fixture, RecolorVisualTests.Fixture,
+        FeatureFixtureVisualTests.Warps, FeatureFixtureVisualTests.Effects, FeatureFixtureVisualTests.PresetShadows,
+        ObjectReferenceTests.Ink, ObjectReferenceTests.Posters,
     ];
 
     [TestMethod]
@@ -39,7 +44,7 @@ public sealed class VisualFixtureTests
     [TestMethod]
     public void EveryPageOfTheManifest_HasItsExpectedPicture()
     {
-        foreach (VisualFixture fixture in s_fixtures)
+        foreach (VisualFixture fixture in s_fixtures.Where(static fixture => fixture.HasExpectedPictures))
         {
             int pages = VisualFixture.Entries().Single(entry => entry.Name == fixture.Name).Pages;
             string folder = RepositoryFiles.Path($"tests/PowerSharp.Rendering.Tests/Visual/{fixture.Folder}/Expected");

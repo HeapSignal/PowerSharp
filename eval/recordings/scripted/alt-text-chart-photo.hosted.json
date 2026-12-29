@@ -1,0 +1,17 @@
+{
+  "format": "powersharp.chat-recording",
+  "version": 1,
+  "name": "alt-text-chart-photo",
+  "description": "SCRIPTED, not an answer of a model. A good text.",
+  "model": {
+    "provider": "scripted",
+    "id": "scripted-hosted"
+  },
+  "turns": [
+    {
+      "response": {
+        "text": "{\"altText\": \"Column chart of sales that grew by 12 percent in the second quarter\", \"decorative\": false, \"confidence\": 0.9}"
+      }
+    }
+  ]
+}

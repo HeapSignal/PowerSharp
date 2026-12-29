@@ -16,7 +16,8 @@ internal sealed record FileRun(OpenOutcome Outcome, OpenedFile? Opened, string? 
 /// steps of a file, and an end of the run as soon as PowerPoint needs a person.
 /// </summary>
 /// <param name="session">The session.</param>
-/// <param name="workFolder">The folder of the copies. PowerPoint writes its lock files there; nothing in it may be committed.</param>
+/// <param name="workFolder">The folder of the copies. PowerPoint writes its lock files there; nothing in it may be committed. The copies lie directly in it: macOS asks a person for each
+/// new folder that PowerPoint uses, also for a new one in a folder that was allowed.</param>
 /// <param name="timeout">The time for one file.</param>
 /// <param name="time">The clock.</param>
 internal sealed class FileRunner(IPowerPointSession session, string workFolder, TimeSpan timeout, TimeProvider time)
@@ -57,9 +58,8 @@ internal sealed class FileRunner(IPowerPointSession session, string workFolder, 
         // The name is unique, because the session knows its presentation by it.
         string stem = "powersharp-" + Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture);
         string folder = Path.Combine(workFolder, stem);
-        string pictures = Path.Combine(folder, "pages");
-        string path = Path.Combine(folder, stem + "." + format);
-        _ = Directory.CreateDirectory(pictures);
+        string path = folder + "." + format;
+        _ = Directory.CreateDirectory(folder);
         File.WriteAllBytes(path, content);
         File.SetAttributes(path, FileAttributes.ReadOnly);
 
@@ -75,7 +75,7 @@ internal sealed class FileRunner(IPowerPointSession session, string workFolder, 
         try
         {
             opened = session.Open(path, Left());
-            work?.Invoke(opened, pictures, Left);
+            work?.Invoke(opened, folder, Left);
             result = new FileRun(OpenOutcome.Opened, opened, null);
         }
         catch (PowerPointException exception) when (exception.Failure == PowerPointFailure.NoAnswer)
@@ -83,7 +83,7 @@ internal sealed class FileRunner(IPowerPointSession session, string workFolder, 
             GoOn(exception);
             if (Stopped is null)
             {
-                Delete(folder);
+                Delete(stem);
             }
 
             // Otherwise PowerPoint still has the copy open, perhaps with a question to a person, so it stays.
@@ -119,7 +119,7 @@ internal sealed class FileRunner(IPowerPointSession session, string workFolder, 
             Stopped ??= "PowerPoint changed a write-protected copy.";
         }
 
-        Delete(folder);
+        Delete(stem);
         return result;
     }
 
@@ -138,13 +138,16 @@ internal sealed class FileRunner(IPowerPointSession session, string workFolder, 
         return message;
     }
 
-    private static void Delete(string folder)
+    // The folder of the pictures, the copy, what the session wrote beside it, and the lock file, whose name has "~$" in place of the first two letters.
+    private void Delete(string stem)
     {
+        string folder = Path.Combine(workFolder, stem);
         try
         {
-            foreach (string file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
+            foreach (string file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Concat(Directory.EnumerateFiles(workFolder, "*" + stem[2..] + "*")).ToArray())
             {
                 File.SetAttributes(file, FileAttributes.Normal);
+                File.Delete(file);
             }
 
             Directory.Delete(folder, recursive: true);

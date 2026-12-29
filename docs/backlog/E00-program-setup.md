@@ -166,7 +166,7 @@ Repository hygiene, contribution templates, the decision log, standards index, a
 
 #### T00.05.01 — Release gate check
 
-- Status: todo
+- Status: review (`powersharp-eng release-gate` refuses while D-001 or D-011 is open, tested; the dry run on GitHub is missing)
 - Estimate: S
 - Depends on: T02.08.01
 - Spec: FR-GEN-006

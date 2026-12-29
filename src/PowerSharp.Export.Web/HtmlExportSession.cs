@@ -57,6 +57,7 @@ internal sealed class HtmlExportSession : IDisposable
         Options = options;
         _version = presentation.Version;
         _output = output is null ? null : new CountingOutput(this, output);
+        ShapeAttributes = new ShapeAttributeWriter(options.ShapeAttributes);
         Registry = new WebResourceRegistry(_output, HtmlDocumentHeader.ProductVersion, options.ResourceUrl);
         Csp = new ContentSecurityPolicyBuilder();
         Policy = new ResourcePolicyEvaluator(options, Registry, Csp, () => Reporter!);
@@ -107,6 +108,9 @@ internal sealed class HtmlExportSession : IDisposable
     public ContentSecurityPolicyBuilder Csp { get; }
 
     public ResourcePolicyEvaluator Policy { get; }
+
+    /// <summary>Gets what the caller sets on the elements of single shapes.</summary>
+    public ShapeAttributeWriter ShapeAttributes { get; }
 
     public WebPictureWriter Pictures { get; }
 

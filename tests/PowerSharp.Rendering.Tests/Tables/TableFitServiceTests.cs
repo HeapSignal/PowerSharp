@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Formats;
+using PowerSharp.Formats.Ppt;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Tables;
@@ -67,6 +68,32 @@ public sealed class TableFitServiceTests
             Assert.AreEqual(new TableFitReport(1, 1), service.Apply(saved, AutofitRecompute.Dirty, CancellationToken.None));
             Assert.AreEqual(new TableFitReport(0, 0), service.Apply(saved, AutofitRecompute.Dirty, CancellationToken.None));
             Assert.AreEqual(new TableFitReport(1, 0), service.Apply(saved, AutofitRecompute.Always, CancellationToken.None));
+        }
+    }
+
+    /// <summary>PowerPoint makes the text of a PPT table smaller when its rows are lower than their content, where it makes the rows of a PPTX table higher.</summary>
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void A_save_to_PPT_writes_the_rows_as_high_as_their_content(bool roundTrip)
+    {
+        using var deck = new TableTestDeck();
+        Table table = deck.Add([100], [20, 60]);
+        TableTestDeck.Write(table[0, 0], "a");
+        TableTestDeck.Write(table[1, 0], "a");
+        (Presentation unedited, _) = Save(deck, LayoutServices.None);
+        using (unedited)
+        {
+            using var stream = new MemoryStream();
+            unedited.Save(stream, DocumentFormat.Ppt, new SaveOptions { Layout = RenderingLayoutServices.Create(deck.Fonts), Ppt = new PptSaveOptions { WriteRoundTripRecords = roundTrip } });
+            Assert.AreEqual(20, unedited.Slides[0].Shapes.Shapes.OfType<Table>().Single().Rows[0].Height.ToPoints(), "The model keeps what it states.");
+            stream.Position = 0;
+            using var saved = Presentation.Load(stream);
+
+            Table read = saved.Slides[0].Shapes.Shapes.OfType<Table>().Single();
+            Assert.AreEqual(31.2, read.Rows[0].Height.ToPoints(), 0.1);
+            Assert.AreEqual(60, read.Rows[1].Height.ToPoints(), 0.1);
+            Assert.AreEqual(91.2, read.GetEffectiveFrame().Value.Height.ToPoints(), 0.1);
         }
     }
 

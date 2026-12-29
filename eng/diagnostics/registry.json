@@ -12859,7 +12859,7 @@
       "kind": "operationError",
       "chapter": 31,
       "message": "Import source unavailable.",
-      "remediation": "Name a blob registered by the host, a data: URI, or a path inside the allowed roots",
+      "remediation": "Name a blob that the host registered, a data: URI within the size limit, or a path inside the allowed folders; describe_import_source shows whether the source can be read.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12870,7 +12870,7 @@
       "kind": "operationError",
       "chapter": 31,
       "message": "Source invalid or unsupported.",
-      "remediation": "Check the source kind with describe_import_source",
+      "remediation": "Check the kind of the file with describe_import_source, and use the operation for it: importPdfPages, importHtml or importHtmlSlides, importWorkbookTable or importWorkbookChart.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12881,7 +12881,7 @@
       "kind": "operationError",
       "chapter": 31,
       "message": "Source is encrypted.",
-      "remediation": "Ask the user to supply the password to the host; agents never pass passwords",
+      "remediation": "Ask the user to give the password to the host, or for a copy without a password. Operations never take a password.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -12894,7 +12894,7 @@
       "kind": "operationError",
       "chapter": 31,
       "message": "Page selection invalid.",
-      "remediation": "Use one-based pages within the page count reported by describe_import_source",
+      "remediation": "Use one-based pages such as \"1-3,5,9-\" within the page count that describe_import_source reports, or \"all\".",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12905,7 +12905,7 @@
       "kind": "operationError",
       "chapter": 31,
       "message": "PDF permissions deny the mode.",
-      "remediation": "Use picture mode if printing is allowed, or ask for the owner password",
+      "remediation": "Use mode \"picture\" if the file allows printing, or ask the user for the owner password, which the host has to hold.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12916,7 +12916,7 @@
       "kind": "operationError",
       "chapter": 31,
       "message": "Worksheet not found.",
-      "remediation": "Choose one of the names in expected",
+      "remediation": "Choose one of the sheet names that the error lists in expected; describe_import_source lists them too.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12927,7 +12927,7 @@
       "kind": "operationError",
       "chapter": 31,
       "message": "Cell range invalid.",
-      "remediation": "Use a single-area A1 reference or a defined name",
+      "remediation": "Give a single area in A1 form such as \"Sheet1!A1:D20\", or a defined name of the workbook, that has cells which are shown.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12938,7 +12938,7 @@
       "kind": "operationError",
       "chapter": 31,
       "message": "Cell range too large.",
-      "remediation": "Import a smaller range or split it across slides",
+      "remediation": "Import a smaller range, or split it across several slides with one importWorkbookTable operation each.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12949,7 +12949,7 @@
       "kind": "operationError",
       "chapter": 31,
       "message": "Chart not found.",
-      "remediation": "Choose one of the chart names in expected",
+      "remediation": "Choose one of the chart names or indexes that the error lists in expected, or import another chart if it was deleted from the workbook.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12960,7 +12960,7 @@
       "kind": "operationError",
       "chapter": 31,
       "message": "Input too large for one operation.",
-      "remediation": "Split the import into several operations",
+      "remediation": "Split the import into several operations: fewer pages of a PDF file, or a part of the HTML document each.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12971,7 +12971,7 @@
       "kind": "operationError",
       "chapter": 31,
       "message": "Layout unsuitable.",
-      "remediation": "Pick a layout with a body placeholder from describe_template",
+      "remediation": "Pick a layout with a body placeholder from describe_template, or leave the member layout out to use the default.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12982,7 +12982,7 @@
       "kind": "operationError",
       "chapter": 31,
       "message": "Text boxes cannot be merged.",
-      "remediation": "Merge text boxes of one slide and one group only",
+      "remediation": "Merge only text boxes of one slide that are in the same group; leave out pictures, placeholders and shapes with a geometry of their own.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12993,7 +12993,7 @@
       "kind": "operationError",
       "chapter": 31,
       "message": "Mode unavailable in this host.",
-      "remediation": "Use editable mode",
+      "remediation": "Use mode \"editable\" or \"auto\". The modes \"picture\" and \"pictureWithText\" need a host that can draw pages.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -13004,7 +13004,7 @@
       "kind": "operationError",
       "chapter": 31,
       "message": "Target not refreshable.",
-      "remediation": "Re-import with recordProvenance: true",
+      "remediation": "Import the table or chart again with recordProvenance true from a source of the same kind, and delete the old one; later refreshImported can update it.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -16053,7 +16053,7 @@
       "chapter": 31,
       "severity": "info",
       "message": "Slide created by PDF import holds many shapes.",
-      "remediation": "deleteSlide plus importPdfPages with mode: \"pictureWithText\" for the same page (needs provenance)",
+      "remediation": "Import the page again with importPdfPages and mode \"pictureWithText\", and delete this slide; the finding names the page of the file.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -16068,7 +16068,7 @@
       "chapter": 31,
       "severity": "warning",
       "message": "Text contains U+FFFD or private-use characters produced by import.",
-      "remediation": "Re-import the page with textMode: \"outlines\" or \"hybrid\"",
+      "remediation": "Import the page again with importPdfPages and textMode \"outlines\" or \"hybrid\", or correct the text by hand with setText.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -16080,7 +16080,7 @@
       "chapter": 31,
       "severity": "info",
       "message": "Fragmented text: adjacent single-line text boxes with the same formatting that read as one paragraph or column.",
-      "remediation": "mergeTextBoxes with those targets",
+      "remediation": "Apply the suggested mergeTextBoxes operation, which makes one text box of the lines in reading order.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -16092,7 +16092,7 @@
       "chapter": 31,
       "severity": "info",
       "message": "Imported page picture without a text layer (not searchable).",
-      "remediation": "Re-import with mode: \"pictureWithText\" (with an OCR-capable host)",
+      "remediation": "Import the page again with importPdfPages and mode \"pictureWithText\" in a host that can recognize text, or write alternative text for the picture.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -16104,7 +16104,7 @@
       "chapter": 31,
       "severity": "info",
       "message": "Chart imported without an embedded workbook (data not editable).",
-      "remediation": "refreshImported with embedWorkbook: \"full\" or re-import",
+      "remediation": "Import the chart again with importWorkbookChart and embedWorkbook \"full\" or \"referencedRanges\" if its data has to be editable.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -16116,7 +16116,7 @@
       "chapter": 31,
       "severity": "info",
       "message": "Imported text uses a font that was substituted on import.",
-      "remediation": "formatText with a theme font",
+      "remediation": "Set a font of the theme with formatText, or install the font on the computers that show the deck.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [

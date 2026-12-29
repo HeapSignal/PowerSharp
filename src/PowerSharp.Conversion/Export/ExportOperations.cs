@@ -21,6 +21,7 @@ using PowerSharp.Export.Pdf.Requests;
 using PowerSharp.Export.Svg;
 using PowerSharp.Export.Svg.Requests;
 using PowerSharp.Export.Web;
+using PowerSharp.Export.Web.Requests;
 using PowerSharp.Export.Xps;
 using PowerSharp.Export.Xps.Requests;
 using PowerSharp.Primitives.Diagnostics;
@@ -30,6 +31,7 @@ using PowerSharp.Rendering.Animation;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Rendering.Export.Requests;
 using PowerSharp.Rendering.Raster;
+using PowerSharp.Rendering.Raster.Backends;
 using PowerSharp.Security;
 using PowerSharp.Shapes;
 
@@ -92,9 +94,9 @@ public sealed partial class ExportOperations : IPresentationExporter
             try
             {
                 ExportOutputRequest? output = plan.Request.Output;
-                if (output is not null && execution.Files is null)
+                if (output is not null && execution.Files is null && !plan.IsInline)
                 {
-                    target = await host.Outputs.ResolveAsync(output.Target, output.Overwrite ?? false, ct).ConfigureAwait(false)
+                    target = await host.Outputs.ResolveAsync(output.Target!, output.Overwrite ?? false, ct).ConfigureAwait(false)
                         ?? throw Refuse(ExportErrorCodes.OutputRefused, "/output/target", "The host refuses the target.");
                 }
 
@@ -161,7 +163,11 @@ public sealed partial class ExportOperations : IPresentationExporter
             throw Refuse(ExportErrorCodes.OutputRefused, "/output", "The request names no output.", ["output.target"]);
         }
 
-        if (read.Output is { } output)
+        if (read.Output is { Kind: ExportOutputKind.Inline } inline)
+        {
+            CheckInline(inline, plan, takesFiles);
+        }
+        else if (read.Output is { } output)
         {
             if (string.IsNullOrWhiteSpace(output.Target) || output.Target.Length > MaxTargetLength)
             {
@@ -174,6 +180,25 @@ public sealed partial class ExportOperations : IPresentationExporter
                 throw SeveralFiles(plan);
             }
         }
+    }
+
+    // The text in the result (FR-WEB-346). Markdown is the one format that a model reads as it is.
+    private static void CheckInline(ExportOutputRequest output, Plan plan, bool takesFiles)
+    {
+        if (plan.Format.Format != ExportFormat.Markdown || takesFiles)
+        {
+            throw Refuse(
+                ExportErrorCodes.OutputRefused, "/output/kind", "The format " + plan.Format.Name + " goes into a file and not into the result.", ["file"],
+                "Give output.target, or use the format markdown for text in the result.");
+        }
+
+        if (output.Target is not null || output.Overwrite is not null)
+        {
+            throw new RefusedException(ExportRequestJson.Error(
+                PsaCodes.SchemaViolation, output.Target is not null ? "/output/target" : "/output/overwrite", "An inline output is no file.", ["kind: inline alone"], hint: "Leave the member out, or leave out kind to write a file."));
+        }
+
+        plan.IsInline = true;
     }
 
     private static ExportFormatEntry FindFormat(JsonElement json)
@@ -473,17 +498,24 @@ public sealed partial class ExportOperations : IPresentationExporter
         }
 
         var sink = new CollectingDiagnosticsSink();
+        var backends = new RasterBackendUsage();
+        execution = execution with { BackendOptions = (execution.BackendOptions ?? host.RasterBackend ?? RasterBackendOptions.Default) with { Usage = backends } };
         LimitedStream? output = null;
         try
         {
             Preflight(presentation, plan, execution, limit.Token);
             IDiagnosticsSink all = execution.Diagnostics is { } also ? DiagnosticsSinks.Composite(sink, also) : sink;
+            if (plan.IsInline)
+            {
+                return RunInline(presentation, plan, all, sink, host, execution, RequireTimeLeft, limit.Token);
+            }
+
             if (target is null)
             {
                 // The files of the command line. Their owner commits them when all is well.
                 DispatchResult several = Write(presentation, plan, null, all, host, execution, limit.Token);
                 RequireTimeLeft();
-                return ExportResultJson.Write(plan.Outcome(written: true, several.PageCount) with { BytesWritten = execution.Files!.Length, Diagnostics = sink.Diagnostics });
+                return ExportResultJson.Write(plan.Outcome(written: true, several.PageCount) with { BytesWritten = execution.Files!.Length, Backends = backends, Diagnostics = WithBackends(sink, backends) });
             }
 
             Stream stream = await target.OpenAsync(plan.MediaType, limit.Token).ConfigureAwait(false);
@@ -503,7 +535,8 @@ public sealed partial class ExportOperations : IPresentationExporter
                 Sha256 = digest,
                 Link = target.Link,
                 Statistics = (result.Result as PdfExportResult)?.Statistics,
-                Diagnostics = sink.Diagnostics,
+                Backends = backends,
+                Diagnostics = WithBackends(sink, backends),
             });
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
@@ -547,8 +580,42 @@ public sealed partial class ExportOperations : IPresentationExporter
         }
     }
 
+    // An automatic choice of the backend reports nothing while it renders; the result says why the native one was not used. What the native
+    // backend reports for many pages is in it once (FR-NAT-261).
+    private static IReadOnlyList<Diagnostic> WithBackends(CollectingDiagnosticsSink sink, RasterBackendUsage backends)
+    {
+        IReadOnlyList<Diagnostic> found = sink.Diagnostics;
+        IReadOnlyList<Diagnostic> notes = backends.Diagnostics;
+        return notes.Count == 0 ? found : [.. notes, .. found.Where(static diagnostic => !RasterBackendUsage.IsOfNativeCore(diagnostic.Code))];
+    }
+
+    private static JsonElement RunInline(
+        Presentation presentation, Plan plan, IDiagnosticsSink all, CollectingDiagnosticsSink sink, ExportHostServices host, ExportExecution execution, Action requireTimeLeft, CancellationToken ct)
+    {
+        var text = new InlineMarkdownResult();
+        try
+        {
+            DispatchResult result = Write(presentation, plan, null, all, host, execution, ct, text);
+            requireTimeLeft();
+            return ExportResultJson.Write(plan.Outcome(written: false, result.PageCount) with
+            {
+                BytesWritten = text.Length,
+                Sha256 = Convert.ToHexStringLower(SHA256.HashData(text.Bytes)),
+                Text = text.Text,
+                FilesLeftOut = text.FilesLeftOut,
+                Diagnostics = sink.Diagnostics,
+            });
+        }
+        catch (Exception exception) when (text.IsTooLong && exception is not RefusedException)
+        {
+            throw Refuse(
+                ExportErrorCodes.OverBudget, "/output/kind", "The Markdown is longer than a result can be.", ["at most " + MessageText.Invariant(InlineMarkdownResult.MaxBytes) + " bytes"],
+                "Export fewer slides, leave out the notes, or write a file with output.target.");
+        }
+    }
+
     private static DispatchResult Write(
-        Presentation presentation, Plan plan, Stream? stream, IDiagnosticsSink sink, ExportHostServices host, ExportExecution execution, CancellationToken ct)
+        Presentation presentation, Plan plan, Stream? stream, IDiagnosticsSink sink, ExportHostServices host, ExportExecution execution, CancellationToken ct, IExportOutput? inline = null)
     {
         ExportFormatEntry format = plan.Format;
         ConvertOptions options = (execution with { Charts = plan.Request.Charts?.ToOptions() ?? execution.Charts }).Apply(new ConvertOptions
@@ -569,7 +636,7 @@ public sealed partial class ExportOperations : IPresentationExporter
         // Names in a ZIP file are made here and not from the deck.
         string name = plan.IsZip && plan.Markdown is { } markdown ? markdown.FileName : (execution.Files is null ? "presentation" : execution.BaseName) + plan.Extension;
         using ZipExportOutput? zip = plan.IsZip ? new ZipExportOutput(stream!, leaveOpen: true) : null;
-        IExportOutput output = execution.Files ?? (IExportOutput?)zip ?? new Converter.SingleOutput(stream!);
+        IExportOutput output = execution.Files ?? inline ?? (IExportOutput?)zip ?? new Converter.SingleOutput(stream!);
         if (format.Format is not { } known)
         {
             var signed = SealedOutput.For(presentation, output);
@@ -682,6 +749,9 @@ public sealed partial class ExportOperations : IPresentationExporter
         public SecretValue? OwnerPassword { get; set; }
 
         public bool IsZip { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the text goes into the result in place of a file.</summary>
+        public bool IsInline { get; set; }
 
         /// <summary>Gets or sets the findings of the preflight.</summary>
         public IReadOnlyList<JsonElement> Findings { get; set; } = [];

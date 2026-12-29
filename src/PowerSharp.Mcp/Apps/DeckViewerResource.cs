@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using PowerSharp.Mcp.Hosting;
 using PowerSharp.Mcp.Server;
+using PowerSharp.Resources;
 
 namespace PowerSharp.Mcp.Apps;
 
@@ -62,7 +63,7 @@ internal static class DeckViewerResource
 
     private static string Load()
     {
-        using Stream stream = typeof(DeckViewerResource).Assembly.GetManifestResourceStream(FileName) ?? throw new InvalidOperationException("The deck viewer is not embedded.");
+        using Stream stream = EmbeddedResources.Open(FileName);
         using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false);
         return reader.ReadToEnd();
     }

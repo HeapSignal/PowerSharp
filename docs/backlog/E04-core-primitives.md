@@ -629,7 +629,7 @@
 
 #### T04.09.01 — Calibration deck generator
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.21.01
 - Spec: TR-CORE-005
@@ -639,7 +639,7 @@
 
 #### T04.09.02 — Swatch sampling and comparison
 
-- Status: review (finished; waits for T04.09.01, the generator of the deck)
+- Status: done
 - Estimate: S
 - Depends on: T04.09.01, T36.15.01
 - Spec: TR-CORE-005
@@ -649,7 +649,7 @@
 
 #### T04.09.03 — Decide spaces and tie rule
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T04.09.02, T04.03.07
 - Spec: FR-CORE-176, FR-CORE-198
@@ -659,7 +659,7 @@
 
 #### T04.09.04 — Calibration regression test
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T04.09.03
 - Spec: TR-CORE-005, FR-CORE-175
@@ -764,7 +764,7 @@
 
 #### T04.11.02 — CI determinism job
 
-- Status: todo
+- Status: review (the golden hash passes on three platforms; missing are osx-arm64 and a finished night of the other platforms)
 - Estimate: S
 - Depends on: T04.11.01
 - Spec: TR-CORE-007
@@ -839,7 +839,7 @@
 
 #### T04.13.01 — Fuzz targets for value codecs
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T04.05.08, T36.06.02
 - Spec: TR-CORE-008, FR-CORE-340
@@ -849,7 +849,7 @@
 
 #### T04.13.02 — Fuzz targets for color resolution and literals
 
-- Status: in-progress (color-resolution needs 650,000 more inputs)
+- Status: done
 - Estimate: S
 - Depends on: T04.10.02, T36.06.02
 - Spec: TR-CORE-008, FR-CORE-342

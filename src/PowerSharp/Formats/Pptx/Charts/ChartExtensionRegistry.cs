@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Linq;
+using System.Runtime.InteropServices;
 using PowerSharp.Charts;
 using PowerSharp.Formats.Pptx.Charts.Extensions;
 using PowerSharp.Formats.Pptx.Preservation;
@@ -50,10 +51,10 @@ internal sealed record ChartExtension(
 /// <summary>The extensions of chart parts that have a mapping (spec 16 table 5.9, SR-CHM-080). Every other extension is preserved as it is, in its place in the list.</summary>
 internal static class ChartExtensionRegistry
 {
-    private static readonly FrozenDictionary<string, ImmutableArray<ChartExtension>> s_byHost = All
+    private static readonly FrozenDictionary<string, ChartExtension[]> s_byHost = All
         .SelectMany(static extension => extension.Hosts.Select(host => (Host: host, Extension: extension)))
         .GroupBy(static entry => entry.Host, StringComparer.Ordinal)
-        .ToFrozenDictionary(static hosts => hosts.Key, static hosts => hosts.Select(static entry => entry.Extension).ToImmutableArray(), StringComparer.Ordinal);
+        .ToFrozenDictionary(static hosts => hosts.Key, static hosts => hosts.Select(static entry => entry.Extension).ToArray(), StringComparer.Ordinal);
 
     /// <summary>Gets the extensions in the order of the table.</summary>
     public static ImmutableArray<ChartExtension> All =>
@@ -72,7 +73,7 @@ internal static class ChartExtensionRegistry
     /// <returns>The extensions in the order of the table.</returns>
     public static ImmutableArray<ChartExtension> GetExtensions(string host)
     {
-        return s_byHost.GetValueOrDefault(host, []);
+        return ImmutableCollectionsMarshal.AsImmutableArray(s_byHost.GetValueOrDefault(host, []));
     }
 
     /// <summary>Finds the mapping of an extension.</summary>

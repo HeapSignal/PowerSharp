@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Threading;
 using System.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -15,11 +16,32 @@ namespace PowerSharp.Equations;
 /// <summary>The named characters of the W3C entity set, the only names besides those of XML that MathML input may use (FR-MTH-232).</summary>
 internal static partial class MathMLEntities
 {
+    // The names in ordinal order, and their replacements.
+    private static string[][]? s_table;
+
     public static bool TryGet(string name, out string value)
     {
-        int index = Array.BinarySearch(s_names, name, StringComparer.Ordinal);
-        value = index >= 0 ? s_values[index] : string.Empty;
+        string[][] table = LazyInitializer.EnsureInitialized(ref s_table, Read);
+        int index = Array.BinarySearch(table[0], name, StringComparer.Ordinal);
+        value = index >= 0 ? table[1][index] : string.Empty;
         return index >= 0;
+    }
+
+    private static string[][] Read()
+    {
+        string[] names = new string[Count];
+        string[] values = new string[Count];
+        ReadOnlySpan<byte> left = Data;
+        for (int i = 0; i < Count; i++)
+        {
+            int name = left.IndexOf((byte)1);
+            int end = left.IndexOf((byte)2);
+            names[i] = Encoding.UTF8.GetString(left[..name]);
+            values[i] = Encoding.UTF8.GetString(left[(name + 1)..end]);
+            left = left[(end + 1)..];
+        }
+
+        return [names, values];
     }
 }
 

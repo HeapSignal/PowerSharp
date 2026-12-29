@@ -541,7 +541,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.07.05 — PowerPoint verification of repaired files
 
-- Status: todo
+- Status: review (PowerPoint for macOS opened the repaired decks; the Windows runner is missing)
 - Estimate: S
 - Depends on: T09.07.03, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: SR-SHP-082
@@ -1284,7 +1284,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.18.03 — Schema validation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T09.18.02, S36.05
 - Spec: TR-SHP-015
@@ -1294,7 +1294,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.18.04 — PowerPoint open check
 
-- Status: todo
+- Status: in-progress (PowerPoint for macOS opened 120 rewritten corpus decks; the Windows runner and a result for each file are missing)
 - Estimate: S
 - Depends on: T09.18.02
 - Spec: SR-SHP-082
@@ -1644,7 +1644,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.23.03 — Transform and group visual tests
 
-- Status: todo
+- Status: review (252 corners and the pages pass with PowerPoint for macOS; T09.23.01 is open)
 - Estimate: S
 - Depends on: T09.23.01
 - Spec: TR-SHP-005

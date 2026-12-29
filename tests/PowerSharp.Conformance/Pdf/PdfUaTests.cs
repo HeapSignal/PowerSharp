@@ -87,6 +87,12 @@ public sealed class PdfUaTests
         return deck;
     }
 
+    /// <summary>The deck of <see cref="RichDeck"/> with an embedded file.</summary>
+    public static Presentation DeckWithAttachment()
+    {
+        return Build("attachment");
+    }
+
     [TestMethod]
     [DynamicData(nameof(Checkpoints))]
     [Timeout(120_000, CooperativeCancellation = true)]

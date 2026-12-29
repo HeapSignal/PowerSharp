@@ -2,6 +2,7 @@
   "solution": {
     "path": "..\\..\\PowerSharp.slnx",
     "projects": [
+      "eval\\PowerSharp.Eval.Tests\\PowerSharp.Eval.Tests.csproj",
       "tests\\PowerSharp.Agent.Scenarios\\PowerSharp.Agent.Scenarios.csproj",
       "tests\\PowerSharp.Agent.Tests\\PowerSharp.Agent.Tests.csproj",
       "tests\\PowerSharp.AgentServer.Tests\\PowerSharp.AgentServer.Tests.csproj",

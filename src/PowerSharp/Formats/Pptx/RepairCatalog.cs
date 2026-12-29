@@ -5,6 +5,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Threading;
+using PowerSharp.Collections;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -66,7 +67,7 @@ internal static class RepairCatalog
         new(DiagnosticDescriptors.MasterWithoutLayouts, "Master without layouts", "Add a blank layout from the default content", true),
     ];
 
-    private static readonly FrozenDictionary<DiagnosticCode, RepairRow> s_byCode = BuildIndex();
+    private static readonly KeyTable<DiagnosticCode, RepairRow> s_byCode = BuildIndex();
 
     /// <summary>Gets the rows of the catalog in code order.</summary>
     public static ImmutableArray<RepairRow> Rows => s_rows;
@@ -102,15 +103,15 @@ internal static class RepairCatalog
         return TryGet(code, out RepairRow? row) && row!.StrictFails;
     }
 
-    private static FrozenDictionary<DiagnosticCode, RepairRow> BuildIndex()
+    private static KeyTable<DiagnosticCode, RepairRow> BuildIndex()
     {
-        var index = new Dictionary<DiagnosticCode, RepairRow>(s_rows.Length);
+        var index = new KeyTable<DiagnosticCode, RepairRow>(s_rows.Length);
         foreach (RepairRow row in s_rows)
         {
             index.Add(row.Code, row);
         }
 
-        return index.ToFrozenDictionary();
+        return index;
     }
 }
 

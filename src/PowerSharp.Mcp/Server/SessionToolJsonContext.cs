@@ -40,7 +40,7 @@ internal sealed record CloseArguments
 
 internal sealed record NoArguments;
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow)]
 [JsonSerializable(typeof(OpenArguments))]
 [JsonSerializable(typeof(CreateArguments))]
 [JsonSerializable(typeof(SaveArguments))]

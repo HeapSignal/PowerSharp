@@ -2,6 +2,7 @@
 
 using System;
 using System.Buffers;
+using System.Collections.Generic;
 using PowerSharp.Text.Fonts;
 using PowerSharp.Text.Fonts.OpenType.Layout;
 
@@ -77,8 +78,10 @@ internal sealed class GsubApplier : ILookupRecursion
         GdefTable? gdef = face.Gdef;
         SetGlyphClasses(buffer, gdef);
         GsubApplier? applier = face.Gsub is { } gsub ? new GsubApplier(buffer, gsub, gdef) : null;
-        foreach (FeatureStage stage in plan.SubstitutionStages)
+        IReadOnlyList<FeatureStage> stages = plan.SubstitutionStages;
+        for (int i = 0; i < stages.Count; i++)
         {
+            FeatureStage stage = stages[i];
             applier?.ApplyStage(stage);
 
             // The work of a script shaper at a pause (the Indic final reordering) runs on a face without GSUB too.
@@ -116,8 +119,10 @@ internal sealed class GsubApplier : ILookupRecursion
     public void ApplyStage(FeatureStage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        foreach (PlannedLookup lookup in stage.Lookups)
+        IReadOnlyList<PlannedLookup> lookups = stage.Lookups;
+        for (int i = 0; i < lookups.Count; i++)
         {
+            PlannedLookup lookup = lookups[i];
             if (_buffer.LimitExceeded)
             {
                 return;
@@ -167,30 +172,57 @@ internal sealed class GsubApplier : ILookupRecursion
 
     private void ApplyForward(LayoutLookup lookup, uint mask)
     {
+        // The glyphs at which the lookup cannot apply are copied in one piece, and a pass without any other glyph changes nothing.
         ShapingBuffer buffer = _buffer;
+        GlyphDigest digest = lookup.GetDigest();
+        int next = FindCandidate(0, mask, digest);
+        if (next == buffer.Count)
+        {
+            return;
+        }
+
         buffer.ClearOutput();
+        buffer.MoveTo(next);
         while (buffer.Index < buffer.Count && !buffer.LimitExceeded)
         {
             ref GlyphInfo current = ref buffer.Current;
-            if ((current.Mask & mask) != 0 && !_matcher.Filter.Ignores(current) && ApplyOnce(lookup))
+            if ((current.Mask & mask) != 0 && digest.MayContain(current.GlyphId) && !_matcher.Filter.Ignores(current) && ApplyOnce(lookup))
             {
                 continue;
             }
 
-            buffer.NextGlyph();
+            next = FindCandidate(buffer.Index + 1, mask, digest);
+            buffer.MoveTo(buffer.BacktrackLength + next - buffer.Index);
         }
 
         buffer.SwapBuffers();
     }
 
+    /// <summary>Gets the index of the first glyph of the input, from an index on, at which a lookup can apply; the glyph count when there is none.</summary>
+    private int FindCandidate(int from, uint mask, GlyphDigest digest)
+    {
+        ReadOnlySpan<GlyphInfo> infos = _buffer.Info;
+        for (int i = from; i < infos.Length; i++)
+        {
+            ref readonly GlyphInfo info = ref infos[i];
+            if ((info.Mask & mask) != 0 && digest.MayContain(info.GlyphId))
+            {
+                return i;
+            }
+        }
+
+        return infos.Length;
+    }
+
     private void ApplyBackward(LayoutLookup lookup, uint mask)
     {
         ShapingBuffer buffer = _buffer;
+        GlyphDigest digest = lookup.GetDigest();
         for (int i = buffer.Count - 1; i >= 0 && !buffer.LimitExceeded; i--)
         {
             buffer.Index = i;
             ref GlyphInfo current = ref buffer.Current;
-            if ((current.Mask & mask) != 0 && !_matcher.Filter.Ignores(current))
+            if ((current.Mask & mask) != 0 && digest.MayContain(current.GlyphId) && !_matcher.Filter.Ignores(current))
             {
                 ApplyOnce(lookup);
             }

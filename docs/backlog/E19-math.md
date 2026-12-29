@@ -1064,7 +1064,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.19.03 — Math lint fixtures
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T19.19.01, T19.19.02
 - Spec: TR-MTH-010
@@ -1086,17 +1086,17 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.20.01 — Equation deck
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: TR-MTH-002
-- Files: corpus/reference/math/equation-deck.pptx, docs/research/math/equation-deck.md
-- Done when: A team-authored deck in PowerPoint covers every structure, property, inline and display math, tables and notes with math.
+- Files: tests/PowerSharp.Conformance/Corpora/MathDecks.cs, corpus/math/manifest.json
+- Done when: Decks made by code cover every structure, property, inline and display math, tables and notes with math. The deck that PowerPoint writes (TR-MTH-002) is on the list of files to author (T36.19.01).
 - Tests: Used by T19.20.02 and the visual tests.
 
 #### T19.20.02 — Math round-trip suite
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T19.20.01
 - Spec: TR-MTH-002
@@ -1106,7 +1106,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.20.03 — Math schema validation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T19.20.02
 - Spec: TR-MTH-003
@@ -1168,7 +1168,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.21.03 — Fallback picture verification
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T19.20.01
 - Spec: FR-MTH-212
@@ -1178,7 +1178,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.21.04 — Tagged PDF formulas
 
-- Status: todo
+- Status: review (needs a green night of the job `verapdf`)
 - Estimate: S
 - Depends on: T19.20.01, S27.01
 - Spec: TR-MTH-012
@@ -1281,7 +1281,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.23.05 — Read equations within the budget
 
-- Status: todo
+- Status: review (written; the budget has to be shown on a quiet computer)
 - Estimate: M
 - Depends on: T19.23.03
 - Spec: NFR-MTH-003

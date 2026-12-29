@@ -257,13 +257,14 @@ jobs:
             "$ALPINE_SDK_IMAGE" tail -f /dev/null
           docker exec "$CONTAINER" uname -m
           docker exec "$CONTAINER" cat /etc/alpine-release
-      # Fonts for the tests that look at drawn text, bash and curl for dotnet-install, git for the repository (the workspace belongs to another user than root). The .NET 10
+      # Fonts for the tests that look at drawn text, bash and curl for dotnet-install, jq for the scripts of eng/ci, ICU for the tests that switch the invariant
+      # globalization off, git for the repository (the workspace belongs to another user than root). The .NET 10
       # SDK goes into the same dotnet folder; --skip-non-versioned-files keeps the `dotnet` host of SDK 11, and global.json
       # still selects SDK 11.0.101.
       - name: Install the .NET 10 SDK next to SDK 11
         run: |
           docker exec "$CONTAINER" sh -eu -c '
-            apk add --no-cache bash curl git font-liberation
+            apk add --no-cache bash curl git jq font-liberation icu-libs icu-data-full
             git config --global --add safe.directory /work
             curl -fsSL --retry 5 https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
             dotnet_root=$(dirname "$(readlink -f "$(command -v dotnet)")")
@@ -276,7 +277,8 @@ jobs:
         env:
           RID: ${{ matrix.rid }}
           PART: ${{ matrix.part }}
-        run: bash eng/ci/annotate.sh docker exec "$CONTAINER" dotnet run tools/Build/Build.cs -- test --ci --rid "$RID" --part "$PART"
+        # The image sets the variable, which wins over the setting of each test project; without it the projects decide as on the other platforms.
+        run: bash eng/ci/annotate.sh docker exec "$CONTAINER" env -u DOTNET_SYSTEM_GLOBALIZATION_INVARIANT dotnet run tools/Build/Build.cs -- test --ci --rid "$RID" --part "$PART"
       # The summary is written inside the workspace and appended to the job summary here: the summary file of a step is
       # not reachable from the container.
       - name: Summarize the test results
@@ -991,7 +993,20 @@ jobs:
         run: |
           export POWERSHARP_VERAPDF="$PWD/artifacts/verapdf/verapdf"
           export POWERSHARP_VERAPDF_REPORTS="$PWD/artifacts/verapdf/reports"
-          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.Pdf.VeraPdfTests|FullyQualifiedName~PowerSharp.Conformance.Pdf.PdfUaTests|FullyQualifiedName~PowerSharp.Conformance.Pdf.PadesValidationTests|FullyQualifiedName~ConversionMatrixTests.PdfOfEveryInput_PassesVeraPdf"
+          export POWERSHARP_HARNESS_LOGS="$PWD/artifacts/harness/verapdf"
+          status=0
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.TestUtilities.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Testing.Tests.PdfValidationTests" || status=1
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.Pdf.VeraPdfTests|FullyQualifiedName~PowerSharp.Conformance.Pdf.PdfUaTests|FullyQualifiedName~PowerSharp.Conformance.Pdf.PadesValidationTests|FullyQualifiedName~PowerSharp.Conformance.Accessibility.PdfUaTests|FullyQualifiedName~PowerSharp.Conformance.Charts.ChartPdfUaTests|FullyQualifiedName~PowerSharp.Conformance.EquationDecks.MathPdfUaTests|FullyQualifiedName~ConversionMatrixTests.PdfOfEveryInput_PassesVeraPdf" || status=1
+          if [ -f "$POWERSHARP_HARNESS_LOGS/accessibility.md" ]; then cat "$POWERSHARP_HARNESS_LOGS/accessibility.md" >> "$GITHUB_STEP_SUMMARY"; fi
+          exit "$status"
+      - name: Upload the harness logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: harness-verapdf
+          path: artifacts/harness/verapdf
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Upload the veraPDF reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1003,9 +1018,15 @@ jobs:
   # The round-tripped corpus in a headless LibreOffice against the originals (T21.16.07, spec 21 TR-PPTX-013): a file that LibreOffice opens as it was and not as PowerSharp wrote it
   # fails the job. The corpus is not public: a runner without its cache says how many files are missing.
   libreoffice:
-    name: LibreOffice cross-check
+    name: LibreOffice cross-check (${{ matrix.release }})
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        release: [current, previous]
+    env:
+      LIBREOFFICE_IMAGE: powersharp-libreoffice:${{ matrix.release }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1023,11 +1044,15 @@ jobs:
           key: nuget-nightly-libreoffice-${{ hashFiles('**/packages.lock.json') }}
           restore-keys: |
             nuget-nightly-libreoffice-
-      - name: Install LibreOffice
+      # The two newest releases in containers of eng/containers/libreoffice (T36.13.01). The wrapper runs the container like an installed program; it mounts /tmp itself.
+      - name: Build the LibreOffice container
         run: |
+          docker build -f eng/containers/libreoffice/Dockerfile --build-arg "RELEASE=${{ matrix.release }}" -t "$LIBREOFFICE_IMAGE" .
           sudo apt-get update
-          # The script of the interoperability checks runs inside LibreOffice, which takes the provider for Python scripts; Debian has it in a package of its own.
-          sudo apt-get install -y --no-install-recommends libreoffice-impress libreoffice-script-provider-python python3-uno
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          echo "SOFFICE=$PWD/eng/containers/libreoffice/soffice" >> "$GITHUB_ENV"
+          echo "LIBREOFFICE_MOUNTS=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          "$PWD/eng/containers/libreoffice/soffice" --version
       - name: Open the round-tripped corpus
         run: |
           code=0
@@ -1036,16 +1061,40 @@ jobs:
           tail -n 1 "$RUNNER_TEMP/libreoffice.log" >> "$GITHUB_STEP_SUMMARY"
           if [ "$code" -eq 3 ]; then code=0; fi
           exit "$code"
+      # T36.13.02, T36.13.03: decks that the tests make, so that the job needs no corpus.
+      - name: Compare written decks
+        if: ${{ !cancelled() }}
+        run: |
+          export POWERSHARP_HARNESS_LOGS="$PWD/artifacts/harness/libreoffice"
+          status=0
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance.Tests -c Release --filter "FullyQualifiedName~LibreOfficeRunnerTests" || status=1
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~LibreOfficeCrossCheckTests" || status=1
+          if [ -f "$POWERSHARP_HARNESS_LOGS/libreoffice.md" ]; then cat "$POWERSHARP_HARNESS_LOGS/libreoffice.md" >> "$GITHUB_STEP_SUMMARY"; fi
+          exit "$status"
+      # T35.15.03, NFR-NFR-241, NFR-NFR-243.
+      - name: Open the compatibility corpus
+        if: ${{ !cancelled() }}
+        run: dotnet run -c Release tools/CompatRunner/LibreOfficeOpenCheck.cs -- --out "$RUNNER_TEMP/compat"
       # T23.25.05, TR-ODP-009: PowerSharp encrypts and LibreOffice opens, and the other way round.
       - name: Exchange encrypted OpenDocument files
         if: ${{ !cancelled() }}
         run: bash eng/ci/annotate.sh bash eng/interop/odf-encryption-both-ways.sh "$RUNNER_TEMP/odf-encryption" dotnet test --project tests/PowerSharp.Tests -c Release
+      - name: Upload the harness logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: harness-libreoffice-${{ matrix.release }}
+          path: artifacts/harness/libreoffice
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Upload the report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: libreoffice-report
-          path: ${{ runner.temp }}/libreoffice/report.tsv
+          name: libreoffice-report-${{ matrix.release }}
+          path: |
+            ${{ runner.temp }}/libreoffice/report.tsv
+            ${{ runner.temp }}/compat/compat-libreoffice.tsv
           if-no-files-found: ignore
           retention-days: 14
 
@@ -1338,7 +1387,7 @@ jobs:
       - name: Open the outputs in PowerPoint
         run: |
           $env:POWERSHARP_REFERENCE_RENDER = "$PWD\tools\reference-render\bin\Release\net10.0\powersharp-reference-render.dll"
-          dotnet test --project tests/PowerSharp.Conformance -c Release --results-directory artifacts/powerpoint --report-trx --filter "FullyQualifiedName~PowerSharp.Conformance.RoundTrip.PowerPointOpenCheckTests|FullyQualifiedName~MergeAcceptanceTests.EveryMerge_OpensInPowerPoint"
+          dotnet test --project tests/PowerSharp.Conformance -c Release --results-directory artifacts/powerpoint --report-trx --filter "FullyQualifiedName~PowerSharp.Conformance.RoundTrip.PowerPointOpenCheckTests|FullyQualifiedName~ChartPowerPointOpenTests|FullyQualifiedName~MergeAcceptanceTests.EveryMerge_OpensInPowerPoint|FullyQualifiedName~NoServiceSaveTests.EveryLayout_OpensInPowerPoint"
       # The dashboard does not wait for this job, because the runner can be off; the summary of the run has the result.
       - name: Write the summary
         if: ${{ !cancelled() }}
@@ -1377,6 +1426,10 @@ jobs:
           - suite: reliability
             project: PowerSharp.Integration.Tests
             tests: PowerSharp.Integration.Tests.Reliability
+          # The text of 10,000 slides, and eight threads that lay out for ten minutes (T12.24.05).
+          - suite: text
+            project: PowerSharp.Text.Tests
+            tests: PowerSharp.Text.Tests.Stress
     env:
       POWERSHARP_RELIABILITY: "1"
     steps:
@@ -1804,7 +1857,7 @@ jobs:
   # counted, never listed, and never reach an issue (FR-TST-503).
   dashboard:
     name: dashboard
-    needs: [test, test-musl, visual]
+    needs: [test, test-musl, visual, verapdf, libreoffice]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 45

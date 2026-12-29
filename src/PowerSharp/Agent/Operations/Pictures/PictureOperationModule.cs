@@ -35,6 +35,9 @@ internal sealed class PictureOperationModule : IOperationModule
         new OperationDescriptor<SetPictureLocksOperation>(
             "setPictureLocks", "Pictures", OperationFlags.Idempotent, PictureOperationJsonContext.Default.SetPictureLocksOperation,
             static () => Schema("setPictureLocks"), SetPictureLocksOperations.Validate, SetPictureLocksOperations.Apply),
+        new OperationDescriptor<SetPictureCorrectionsOperation>(
+            "setPictureCorrections", "Pictures", OperationFlags.Idempotent, PictureOperationJsonContext.Default.SetPictureCorrectionsOperation,
+            static () => Schema("setPictureCorrections"), SetPictureCorrectionsOperations.Validate, SetPictureCorrectionsOperations.Apply),
         new OperationDescriptor<EmbedLinkedImagesOperation>(
             "embedLinkedImages", "Pictures", OperationFlags.Idempotent, PictureOperationJsonContext.Default.EmbedLinkedImagesOperation,
             static () => Schema("embedLinkedImages"), LinkOperations.ValidateEmbed, LinkOperations.ApplyEmbed),
@@ -60,12 +63,13 @@ internal sealed class PictureOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(AddPictureOperation))]
 [JsonSerializable(typeof(ReplaceImageOperation))]
 [JsonSerializable(typeof(CropImageOperation))]
 [JsonSerializable(typeof(ScalePictureOperation))]
 [JsonSerializable(typeof(SetPictureLocksOperation))]
+[JsonSerializable(typeof(SetPictureCorrectionsOperation))]
 [JsonSerializable(typeof(EmbedLinkedImagesOperation))]
 [JsonSerializable(typeof(SetImageLinkOperation))]
 [JsonSerializable(typeof(RemoveUnusedImagesOperation))]
@@ -94,6 +98,7 @@ internal static class PictureSchemaConstraints
             new(typeof(CropImageOperation), null, """{ "examples": [ { "op": "cropImage", "target": "slide:256/shape:2", "aspectRatio": "1:1", "shape": "ellipse" } ] }"""),
             new(typeof(ScalePictureOperation), null, """{ "examples": [ { "op": "scalePicture", "target": "slide:256/shape:2", "scale": { "width": 50, "height": 50 } } ] }"""),
             new(typeof(SetPictureLocksOperation), null, """{ "examples": [ { "op": "setPictureLocks", "target": "slide:256/shape:2", "locks": { "noCrop": true } } ] }"""),
+            new(typeof(SetPictureCorrectionsOperation), null, """{ "examples": [ { "op": "setPictureCorrections", "target": "slide:256/shape:2", "brightness": 10, "contrast": 20, "saturation": 120 } ] }"""),
             new(typeof(EmbedLinkedImagesOperation), null, """{ "examples": [ { "op": "embedLinkedImages" } ] }"""),
             new(typeof(SetImageLinkOperation), null, """{ "examples": [ { "op": "setImageLink", "target": "slide:256/shape:2", "link": "images/photo.png" } ] }"""),
             new(typeof(CompressImagesOperation), null, """{ "examples": [ { "op": "compressImages", "targetPpi": 150 } ] }"""),

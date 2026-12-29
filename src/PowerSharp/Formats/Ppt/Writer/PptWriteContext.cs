@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Tables;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Shapes;
 using PowerSharp.Tables;
@@ -125,7 +126,12 @@ internal sealed class PptWriteContext : IDisposable
         ArgumentNullException.ThrowIfNull(table);
         if (!_tables.TryGetValue(table, out TableGroupWriter? group))
         {
-            group = TableGroupWriter.Create(table);
+            // PowerPoint does not make the rows of a PPT file higher: it makes text that is too high for them smaller (measured with PowerPoint 16 for macOS). A table that is still the one
+            // of a PPT file has the heights that PowerPoint gave it.
+            IReadOnlyList<Length>? rows = Presentation.PptShapePackages?.IsCurrent(table) == true || table.Rows.Count == 0 || table.Columns.Count == 0
+                ? null
+                : (Services.TableFit as ITableRowMeasurer)?.MeasureRows(table, Scope.Cancellation);
+            group = TableGroupWriter.Create(table, rows);
             _tables.Add(table, group);
         }
 

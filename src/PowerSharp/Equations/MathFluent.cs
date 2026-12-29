@@ -661,6 +661,7 @@ public static class MathFluent
             new MathBuilder.Slot(nameBase, MathSpec.FromText(name.ToText()), nameParameter),
             new MathBuilder.Slot(limitArgument, limit, "limit"),
             new MathBuilder.Slot(function.Base, argument, "node"));
+        MathFunctionNameStyle.Declare(function.Name);
         return function;
     }
 }

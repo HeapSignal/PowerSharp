@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -163,11 +164,11 @@ public sealed class AgentUiStateContractTests
         Assert.IsTrue(result.IsValid, string.Join("; ", result.Violations));
     }
 
-    // The published schemas are in the core assembly.
+    // The published schemas are in the core assembly, compressed.
     private static JsonSchemaValidator Schema(string name)
     {
-        string resource = typeof(Presentation).Assembly.GetManifestResourceNames().Single(item => item.EndsWith("." + name + ".schema.json", StringComparison.Ordinal));
-        using Stream stream = typeof(Presentation).Assembly.GetManifestResourceStream(resource)!;
+        string resource = typeof(Presentation).Assembly.GetManifestResourceNames().Single(item => item.EndsWith("." + name + ".schema.json.deflate", StringComparison.Ordinal));
+        using var stream = new DeflateStream(typeof(Presentation).Assembly.GetManifestResourceStream(resource)!, CompressionMode.Decompress);
         using var reader = new StreamReader(stream, Encoding.UTF8);
         using var document = JsonDocument.Parse(reader.ReadToEnd());
         return JsonSchemaValidator.Create(document.RootElement.Clone());

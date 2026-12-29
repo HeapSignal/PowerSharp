@@ -7,10 +7,12 @@ using PowerSharp;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Pictures;
+using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Resources;
+using PowerSharp.Rendering.Images;
 using PowerSharp.Rendering.Images.Compression;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
@@ -66,6 +68,15 @@ natural.ResetSize(ResetSizeMode.NaturalSizeFitToSlide);
 
 `FocalPoint.Choose(image, FocalPointMode.Auto, service)` finds the part of the image that stands out, for `CropToFill` to keep in view. The service is `RenderingLayoutServices.Default.Images` of `PowerSharp.Rendering`.
 
+## Corrections
+
+`SetPictureCorrections` of `PowerSharp.Rendering.Images` changes brightness, contrast, saturation, color temperature and sharpness. The corrected image is what every application shows; the original stays in the file, and the next correction starts from it, so corrections never add up and quality is not lost. Neutral values bring the original back.
+
+```csharp
+covering.SetPictureCorrections(new PictureCorrectionValues(Brightness: new Ratio(20_000), Contrast: new Ratio(-10_000)));
+PictureCorrectionValues corrections = covering.Fill.Blip.GetPictureCorrections();
+```
+
 ## SVG with a fallback
 
 An SVG picture is stored with a raster image for applications that cannot show SVG. Give the raster yourself, as here, or pass an image processing service in `AddSvgOptions` to have it rendered; with neither, the fallback is a transparent pixel and PS1413 is reported.
@@ -112,7 +123,7 @@ int removed = presentation.Images.RemoveUnused();
 
 ## The same changes as operations
 
-Agents and tools use operations. An operation addresses a shape by its reference. The picture operations are `addPicture`, `replaceImage`, `cropImage`, `scalePicture`, `setPictureLocks`, `embedLinkedImages`, `setImageLink`, `compressImages` and `removeUnusedImages`; their schemas are in [the published schemas](../agents/schemas/README.md). `compressPresentation` does the usual steps against a large file in one operation: pictures, embedded fonts, unused media and unused layouts.
+Agents and tools use operations. An operation addresses a shape by its reference. The picture operations are `addPicture`, `replaceImage`, `cropImage`, `scalePicture`, `setPictureLocks`, `setPictureCorrections`, `embedLinkedImages`, `setImageLink`, `compressImages` and `removeUnusedImages`; their schemas are in [the published schemas](../agents/schemas/README.md). `compressPresentation` does the usual steps against a large file in one operation: pictures, embedded fonts, unused media and unused layouts.
 
 ```csharp
 string target = ElementRef.Of(contained).ToString();

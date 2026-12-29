@@ -40,6 +40,22 @@ public sealed class NodeFormatTests
     }
 
     [TestMethod]
+    public void NodeThatAnEditHides_HasNoShapeAnyMore()
+    {
+        using var deck = new LayoutKit.Deck("A B C", Node("root", Each(On("ch", "node", count: "2"), Shown("item", On("self", "node")))));
+        SmartArtItem last = deck.Diagram.Nodes[2];
+        SmartArtItem second = deck.Diagram.Nodes[1];
+        Assert.HasCount(1, second.Format.Shapes);
+        Assert.IsEmpty(last.Format.Shapes);
+
+        Assert.IsTrue(last.MoveUp());
+
+        // The presentation points of before the move still show the second node.
+        Assert.IsEmpty(second.Format.Shapes);
+        Assert.HasCount(1, last.Format.Shapes);
+    }
+
+    [TestMethod]
     public void Overrides_AreWrittenToThePresentationPoint_AndResetRemovesThem()
     {
         using LayoutKit.Deck deck = TwoShapes();

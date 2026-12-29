@@ -47,14 +47,14 @@ internal static class VisionRenderer
             if (memoKey is { } known && memo.TryGet(known, out CachedVision? remembered)
                 && CachingRenderer.ReadEncoded(store, remembered!.Key, remembered.Width, remembered.Height, ct) is { } data)
             {
-                return Finish(new VisionImage(data, remembered.Width, remembered.Height, options.Format), slide, presentation.Version, options, remembered);
+                return Finish(new VisionImage(data.Data, remembered.Width, remembered.Height, options.Format) { Use = data.Use }, slide, presentation.Version, options, remembered);
             }
 
             clock = new ClockProbe(scene.Time);
             scene = CachingRenderer.SceneOptions(scene) with { Time = clock };
         }
 
-        using var dispatch = new RasterDispatch(presentation, RasterOf(options.Format, options.JpegQuality, options.Simulation), scene, fonts);
+        using var dispatch = new RasterDispatch(presentation, RasterOf(options.Format, options.JpegQuality, options.Simulation, options.RasterBackend), scene, fonts);
         (ScenePage built, VisionView view, IReadOnlyList<MarkMapEntry> entries) = BuildPage(dispatch.Session, slide, page, options, overlay, ct);
         var marks = new MarkMap(options.MarkScope, view.Width, view.Height, entries);
         if (store is not null && CachingRenderer.TryHash(built.DisplayList) is { } hash)
@@ -68,15 +68,17 @@ internal static class VisionRenderer
 
             if (CachingRenderer.ReadEncoded(store, key, view.Width, view.Height, ct) is { } data)
             {
-                return Finish(new VisionImage(data, view.Width, view.Height, options.Format), slide, dispatch.Session.PresentationVersion, options, computed);
+                VisionImage kept = new(data.Data, view.Width, view.Height, options.Format) { Use = data.Use, BackendDiagnostics = dispatch.Usage.Diagnostics };
+                return Finish(kept, slide, dispatch.Session.PresentationVersion, options, computed);
             }
 
             using RenderedImage drawn = dispatch.Render(built, view.Region, view.Width, view.Height, ct);
             VisionImage fresh = new(drawn, options.Format, view.ScaleX, view.Region, ElementRef.Of(slide), marks)
             {
                 Fingerprints = options.Marks ? null : SlideFingerprint.Of(slide),
+                BackendDiagnostics = dispatch.Usage.Diagnostics,
             };
-            CachingRenderer.WriteEncoded(store, key, view.Width, view.Height, fresh.Data, ct);
+            CachingRenderer.WriteEncoded(store, key, view.Width, view.Height, fresh.Data, fresh.Use, ct);
             return fresh;
         }
 
@@ -84,6 +86,7 @@ internal static class VisionRenderer
         return new VisionImage(image, options.Format, view.ScaleX, view.Region, ElementRef.Of(slide), marks)
         {
             Fingerprints = options.Marks ? null : SlideFingerprint.Of(slide),
+            BackendDiagnostics = dispatch.Usage.Diagnostics,
         };
     }
 
@@ -127,6 +130,8 @@ internal static class VisionRenderer
             DeckVersion = version,
             Slide = ElementRef.Of(slide),
             Marks = cached.Marks,
+            Use = data.Use,
+            BackendDiagnostics = data.BackendDiagnostics,
             Fingerprints = options.Marks ? null : SlideFingerprint.Of(slide),
         };
     }
@@ -139,9 +144,9 @@ internal static class VisionRenderer
     }
 
     /// <summary>Gets the options of the pixels.</summary>
-    internal static RasterOptions RasterOf(VisionImageFormat format, int jpegQuality, VisionSimulation simulation)
+    internal static RasterOptions RasterOf(VisionImageFormat format, int jpegQuality, VisionSimulation simulation, RasterBackendOptions? backend = null)
     {
-        return new RasterOptions { Format = format == VisionImageFormat.Jpeg ? RasterFormat.Jpeg : RasterFormat.Png, JpegQuality = jpegQuality, Simulation = simulation };
+        return new RasterOptions { Format = format == VisionImageFormat.Jpeg ? RasterFormat.Jpeg : RasterFormat.Png, JpegQuality = jpegQuality, Simulation = simulation, BackendOptions = backend };
     }
 }
 

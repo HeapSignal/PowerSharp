@@ -741,7 +741,7 @@ public enum HiddenReason { DepthNotShown, TypeFiltered, CountLimited, ConditionE
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-SMA-220 | `DiagramShape.ConvertToShapes` MUST replace the frame with a `ShapeGroup` at the same z-position with the frame's `cNvPr` ID, name, alt text, title and decorative flag, and the frame's position and size. | P1 | M4 | U |
+| FR-SMA-220 | `DiagramShape.ConvertToShapes` MUST replace the frame with a `ShapeGroup` at the same z-position with the frame's `cNvPr` ID, name, alt text, title and decorative flag, and the frame's position and size. A drawing without shapes counts as missing when a layout service is given. | P1 | M4 | U |
 | FR-SMA-221 | Each drawing shape MUST become a `VectorShape` with its geometry, shape properties, style reference and a copy of its text. | P1 | M4 | U |
 | FR-SMA-222 | When a shape has `dsp:txXfrm`, the converted shape MUST place its text with body insets equal to the text rectangle when the rectangle lies inside the unrotated shape, and otherwise MUST emit a separate text box shape. | P1 | M4 | U |
 | FR-SMA-223 | Conversion MUST use the drawing when it is fresh, the layout service when it is not, and MUST throw `InvalidOperationException` (operation error PSA1811) when neither is available. | P1 | M4 | U |
@@ -1148,8 +1148,8 @@ Scene construction ([24](24-scene-construction.md)) asks this chapter for the ou
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | RR-SMA-001 | A SmartArt frame MUST render as its output shapes in z-order, mapped from frame-relative drawing coordinates (SR-SMA-102) to the page by the frame transform. | P0 | M4 | V |
-| RR-SMA-002 | With a `Fresh` drawing, rendering MUST use the cached drawing shapes and MUST NOT run the layout engine. | P0 | M4 | U |
-| RR-SMA-003 | With a `Stale` or `Absent` drawing, rendering MUST run the layout engine and render its output; if the engine fails, rendering MUST fall back to the stale cached drawing when one exists (PS1805) and otherwise draw nothing for the frame. | P1 | M4 | V |
+| RR-SMA-002 | With a `Fresh` drawing that has shapes, rendering MUST use the cached drawing shapes and MUST NOT run the layout engine. | P0 | M4 | U |
+| RR-SMA-003 | With a `Stale` or `Absent` drawing, or with a drawing part without shapes, rendering MUST run the layout engine and render its output; if the engine fails, rendering MUST fall back to the stale cached drawing when one exists (PS1805) and otherwise draw nothing for the frame. | P1 | M4 | V |
 | RR-SMA-004 | Each output shape MUST be rendered through the [24] shape pipeline (geometry, fill, line, effects, 3D, text) exactly as an auto shape with the same properties. | P0 | M4 | V |
 | RR-SMA-005 | A shape with a text transform (`dsp:txXfrm` or its engine equivalent) MUST lay out and draw its text in that rectangle and rotation instead of the shape's own text rectangle. | P0 | M4 | V |
 | RR-SMA-006 | Style references MUST resolve against the theme of the hosting part, and scheme colors through the hosting slide's color map. | P0 | M4 | V |
@@ -1245,7 +1245,7 @@ Corpus (`corpus/smartart/`, licensed per S36.02): team-created PowerPoint files 
 | TR-SMA-002 | Every corpus diagram (at least 300 diagrams over at least 60 layouts) MUST round-trip with no semantic XML difference in its five parts, including frames placed at varied slide positions to confirm SR-SMA-102. | P0 | M4 | R |
 | TR-SMA-003 | Files created and edited through every typed edit and operation MUST open in PowerPoint without repair (Windows runner with PowerPoint, nightly). | P0 | M4 | M |
 | TR-SMA-004 | Every written diagram part MUST validate against the ECMA-376 `dgm` and [MS-ODRAWXML] `dsp` schemas. | P0 | M4 | C |
-| TR-SMA-005 | For each P0 and P1 layout, engine output for the corpus files MUST match the drawing PowerPoint wrote: same shape count and preset types, each shape's bounds within 1.5% of the frame's larger dimension, rotation within 0.5°, fitted font size within 1 pt and colors within ΔE2000 1. | P1 | M4 | V |
+| TR-SMA-005 | For each P0 and P1 layout, engine output for the corpus files MUST match the drawing PowerPoint wrote: same shape count and preset types, each shape's bounds within 1.5% of the frame's larger dimension, the room that the margins leave the text (text box less insets) likewise, rotation of the shape and of its text box within 0.5°, fitted font size within 1 pt and colors within ΔE2000 1. | P1 | M4 | V |
 | TR-SMA-006 | Visual regression of the SmartArt visual set against PowerPoint renders MUST reach median SSIM ≥ 0.97 and p05 ≥ 0.93, with fill colors within ΔE2000 2. | P1 | M4 | V |
 | TR-SMA-007 | Editing scenario tests MUST compare data-model XML snapshots for add, insert, remove (both modes), move, promote, demote, assistant, text, formatting, layout, colors, quick style and reversal. | P0 | M4 | U |
 | TR-SMA-008 | Builder tests MUST use synthetic definitions that exercise every axis, point filter, function, operator, list-valued iteration, `forEach@ref` and `choose`/`else` path. | P1 | M4 | U |
@@ -1400,7 +1400,7 @@ Accessibility of the frame is covered by the generic rules: PSL3810 (missing alt
 1. Identifiers of team-authored definitions. Should library definitions carry PowerPoint's built-in `uniqueId` URNs (interoperability identifiers only, so PowerPoint treats them as the built-in entries) or PowerSharp URNs? Proposed default: PowerPoint's identifiers, with no Microsoft definition text copied. Measured: PowerPoint uses such a definition as it is, and reports and saves its identifier with the suffix `#1`. Decides: owner with counsel (FR-GEN-006). Tracked as D-043.
 2. Unit of absolute lengths in `dgm:constr@val`. Settled by T18.18.01: millimeters, and points for font sizes and margins ([engine notes](../smartart/engine-notes.md#units)).
 3. Units of the `prSet` `cust*` attributes. Settled by T18.18.01 with team-created files whose attributes were set in the data part: 100,000 is 100 %, sizes are EMU and angles 1/60,000 degree ([engine notes](../smartart/engine-notes.md#units)).
-4. Does PowerPoint regenerate the drawing for every layout family when the drawing part is omitted (TR-SMA-017)? Proposed default: yes; if a family fails, the default save policy for it becomes `KeepStale` with PS1806. Decides: E18, then owner if the default changes.
+4. Does PowerPoint regenerate the drawing for every layout family when the drawing part is omitted (TR-SMA-017)? Answered for the ten P0 layouts by T18.27.06 in PowerPoint 16.118.1 for macOS: yes. PowerPoint for Windows was not tried; if a family fails there, the default save policy for it becomes `KeepStale` with PS1806. Decides: E18, then owner if the default changes.
 5. Can PowerSharp write data models without presentation points and let PowerPoint rebuild them? Proposed default: no; always rebuild them (FR-SMA-207). Decides: E18.
 6. Node addressing in [38]. Proposed: `node:` takes the node key of section 3.6, and `node#<n>` is added as an input alias. Decides: API review with the E38 owner. Resolved (lead, 2026-11-07): adopted in [38](38-ai-agent-interface.md) §4.1 (`node:` key, `node#n` alias, FR-AIX-210).
 7. Promote semantics. Proposed default: outline semantics (following siblings become children), matching the PowerPoint text pane; to be confirmed by TR-SMA-007 against PowerPoint. Decides: E18 with API review.

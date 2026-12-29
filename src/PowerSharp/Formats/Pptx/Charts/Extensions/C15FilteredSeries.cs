@@ -7,7 +7,8 @@ namespace PowerSharp.Formats.Pptx.Charts.Extensions;
 /// <summary>The series that a filter hides, which stand in extensions of their chart group, one in each (SR-CHM-037).</summary>
 internal static class C15FilteredSeries
 {
-    private const string Item = "c15:ser";
+    /// <summary>The element of a hidden series, which has the extensions of <c>c:ser</c>.</summary>
+    public const string Item = "c15:ser";
 
     private static readonly ChartSchema s_series = new(Item);
 
@@ -65,6 +66,7 @@ internal static class C15FilteredSeries
         if (series is not null)
         {
             series.SetIsFiltered(true);
+            series.WasReadHidden = true;
             group.SeriesList.AttachLastForRead(series);
         }
 

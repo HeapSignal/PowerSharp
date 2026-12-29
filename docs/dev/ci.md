@@ -16,6 +16,8 @@ Every job calls `tools/Build/Build.cs` ([building.md](building.md)), so each job
 | `nightly` | Nightly | Tier 2 systems, [linux-arm in a 32-bit container](#platform-hosts-of-the-smoke-scenario), short fuzzing runs, what made the NativeAOT programs of `ci` larger since the day before (`eng/ci/compare-aot-size.sh`), the pictures of the renderer and [their trend](../testing/visual.md#the-trend-of-the-scores), the round trip of the corpus files that may be passed on, veraPDF, benchmarks, the time of a clean build and of one without a change ([budgets](../../eng/build-budgets.json)), the [trend store](../perf/methodology.md#trend-store), dashboard | `Build.cs test` and `aot` on the system |
 | `perf-nightly` | Called by `nightly`, once the reference computer R1 exists | The benchmarks of the harness on R1 | [r1-runbook.md](../perf/r1-runbook.md) |
 | `fuzz-nightly` | Nightly | The fuzzing campaign | [fuzzing.md](../testing/fuzzing.md) |
+| `release` | Tags `v*`, by hand as a dry run | Everything of a release ([release.md](release.md)) | `eng/release/*`, `powersharp-eng` |
+| `native-gate` | Called by `release`, by hand | Where the native core is on by default ([native-gate.md](../perf/native-gate.md)) | `powersharp-bench native-gate` |
 | `culture-matrix`, `weekly` | Schedule | Cultures; [Tier 3 platforms](#platform-hosts-of-the-smoke-scenario), time zone and determinism runs | The commands in the files |
 | `unicode-check` | Mondays | Opens an issue when Unicode has a newer release than the pinned one ([steps](../../eng/unicode/README.md#adopting-a-new-unicode-version)) | `bash eng/ci/check-unicode.sh <folder>` |
 | `scorecard` | Mondays | OpenSSF Scorecard: at least 7.0 in all, and an issue for each check below 5 ([scorecard.md](../security/scorecard.md)) | `dotnet run tools/supply-chain/Scorecard.cs -- --results <file> --out <folder>` |
@@ -96,7 +98,7 @@ Every platform runs the steps of `tests/PowerSharp.Smoke.Scenarios` and prints o
 | `linux-riscv64`, `linux-loongarch64` | `weekly`, `emulated` | Best effort: published with the runtime, run by `qemu-riscv64` and `qemu-loongarch64` |
 | Android | `weekly`, `android` | `tests/PowerSharp.Smoke.Android`: an APK for each of the four ABIs, `eng/ci/android-smoke.sh` runs the one for x64 on an emulator |
 | iOS, tvOS, Mac Catalyst | `weekly`, `apple` | `tests/PowerSharp.Smoke.Apple`: runs in a simulator of iOS and as an app of Mac Catalyst; the builds for devices are only built |
-| Browser | `weekly`, `browser-wasm` | `tests/PowerSharp.Smoke.Browser` in headless Chromium |
+| Browser | `weekly`, `browser-wasm` | `tests/PowerSharp.Smoke.Browser` in headless Chromium. `tools/WasmHeadlessRunner` also compares what `tests/PowerSharp.Rendering.Wasm.Tests` and the canvas sample draw there |
 | WASI | `weekly`, `wasi` | Best effort: `tests/PowerSharp.Smoke.Wasi` under wasmtime |
 
 A best-effort job never fails the workflow; look at its summary. The Tier 3 hosts reference `tests/PowerSharp.Smoke.Scenarios.NoServer`, the scenario without the three libraries that need ASP.NET Core.

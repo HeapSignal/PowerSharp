@@ -191,6 +191,6 @@ internal sealed class IndicShaper : ScriptShaper
     /// <summary>The pause after <c>ccmp</c> and <c>locl</c>: initial reordering of every syllable and the masks of the form features.</summary>
     private static void InitialReorder(ShapingBuffer buffer, FontFace face, FeaturePlan plan)
     {
-        IndicReordering.InitialReorder(buffer, new IndicFontForms(face, plan), IndicMasks.From(plan));
+        IndicReordering.InitialReorder(buffer, plan.GetIndicForms(face), IndicMasks.From(plan));
     }
 }

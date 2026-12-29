@@ -724,7 +724,7 @@ public sealed class SlideAnimationPlayer : IDisposable                          
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-WEB-399 | SWF export MUST NOT be provided; a request for format `swf` MUST fail with `PSA2701` and a hint pointing to HTML5 export and [37](37-out-of-scope.md). | P3 | M6 | U |
+| FR-WEB-399 | SWF export MUST NOT be provided; a request for format `swf` MUST fail with `PSA3701` and a hint pointing to HTML5 export and [37](37-out-of-scope.md). | P3 | M6 | U |
 
 ## 5. Serialization mapping
 
@@ -1033,7 +1033,7 @@ How a request maps to the options:
 - `layout: slidePerFile`, `slideEmbedding: external`, `fonts.embedding: link`, `media.files: link`, `html5.resources: link` and `html5.player.externalScript` write files next to the page, so the target MUST end in `.zip` (`PSA2704`).
 - `media.files` is refused for `html5` (`PSA3805`), because `resources` decides it.
 - `markdown.fileName` names the file in a ZIP file; another target has its own name.
-- `html.shapeAttributes` is not in the schema until an option exists (T30.25.02).
+- `html.shapeAttributes` sets `HtmlExportOptions.ShapeAttributes`; an unknown ref is `PSA3002`.
 - Not in requests, because they are code or belong to the host: `Pages`, `Rendering`, `Runtime`, `ResourcePolicy`, `ResourceUrl`, `Hooks`, `ImageSaving`, and `Content` of the frames.
 
 ### 12.2 Read-only requests

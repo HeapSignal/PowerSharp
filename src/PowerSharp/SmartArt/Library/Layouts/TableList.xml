@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout TableList. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-28.
+  Observations: corpus/smartart/oracle/list/TableList.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/hList3">
+  <dgm:title val="Table List"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="list" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="table">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="composite"/>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="head" refType="w" fact="1"/>
+      <dgm:constr type="h" for="ch" forName="head" refType="h" fact="0.3"/>
+      <dgm:constr type="w" for="ch" forName="columns" refType="w"/>
+      <dgm:constr type="t" for="ch" forName="columns" refType="h" fact="0.3"/>
+      <dgm:constr type="h" for="ch" forName="columns" refType="h" fact="0.63"/>
+      <dgm:constr type="w" for="ch" forName="foot" refType="w"/>
+      <dgm:constr type="t" for="ch" forName="foot" refType="h" fact="0.93"/>
+      <dgm:constr type="h" for="ch" forName="foot" refType="h" fact="0.07"/>
+      <dgm:constr type="primFontSz" for="ch" forName="head" val="65"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="firstNode" axis="ch" ptType="node" cnt="1">
+      <dgm:layoutNode name="head" styleLbl="dkBgShp">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="self" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="columns">
+        <dgm:choose name="columnDirection">
+          <dgm:if name="columnDirectionNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="lin"/>
+          </dgm:if>
+          <dgm:else name="columnDirectionReversed">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromR"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="column" refType="w" fact="1"/>
+          <dgm:constr type="h" for="ch" forName="column" refType="h" fact="1"/>
+          <dgm:constr type="w" for="ch" forName="emptyColumn" refType="w" fact="1"/>
+          <dgm:constr type="h" for="ch" forName="emptyColumn" refType="h" fact="1"/>
+          <dgm:constr type="primFontSz" for="ch" forName="column" op="equ" val="65"/>
+        </dgm:constrLst>
+        <dgm:ruleLst/>
+        <dgm:choose name="columnCount">
+          <dgm:if name="columnsOfChildren" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+            <dgm:forEach name="eachColumn" axis="ch" ptType="node">
+              <dgm:layoutNode name="column" styleLbl="node1">
+                <dgm:varLst>
+                  <dgm:bulletEnabled val="1"/>
+                </dgm:varLst>
+                <dgm:alg type="tx"/>
+                <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                <dgm:presOf axis="desOrSelf" ptType="node"/>
+                <dgm:constrLst>
+                  <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                  <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                  <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                  <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                </dgm:constrLst>
+                <dgm:ruleLst>
+                  <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                </dgm:ruleLst>
+              </dgm:layoutNode>
+            </dgm:forEach>
+          </dgm:if>
+          <dgm:else name="columnEmpty">
+            <dgm:layoutNode name="emptyColumn" styleLbl="node1">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="foot" styleLbl="dkBgShp">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

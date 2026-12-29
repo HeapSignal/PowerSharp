@@ -18,7 +18,8 @@ namespace PowerSharp.Fuzz.Provenance;
 /// </summary>
 internal sealed class ManifestTarget : IFuzzTarget
 {
-    private const string Item = "powersharp/provenance/manifest.c2pa";
+    private const string Item = "META-INF/content_credential.c2pa";
+    private const string EarlierItem = "powersharp/provenance/manifest.c2pa";
 
     private static readonly byte[] s_asset = Encoding.ASCII.GetBytes("the file beside the manifest");
 
@@ -54,8 +55,8 @@ internal sealed class ManifestTarget : IFuzzTarget
 
     /// <inheritdoc />
     public IReadOnlyList<string> Dictionary { get; } =
-        ["jumb", "jumd", "cbor", "json", "bfdb", "bidb", "caBX", "c2pa", "c2pa.claim.v2", "c2pa.assertions", "c2pa.signature", "c2pa.hash.data", "c2pa.actions.v2", "self#jumbf=", "exclusions", "sha256", "pad",
-            "/C2PA_Manifest", "stream\n", "PK\u0001\u0002", "PK\u0003\u0004", "PK\u0005\u0006", Item];
+        ["jumb", "jumd", "cbor", "json", "bfdb", "bidb", "caBX", "c2pa", "c2pa.claim.v2", "c2pa.assertions", "c2pa.signature", "c2pa.hash.data", "c2pa.hash.collection.data", "uris", "uri", "zip_central_directory_hash", "c2pa.actions.v2", "self#jumbf=", "exclusions", "sha256", "pad",
+            "/C2PA_Manifest", "stream\n", "PK\u0001\u0002", "PK\u0003\u0004", "PK\u0005\u0006", Item, EarlierItem];
 
     /// <inheritdoc />
     public bool CheckDeterminism => true;

@@ -1,0 +1,19 @@
+<Project>
+  <!--
+    The agent server of a release (T41.17.05, eng/release/AgentServerArchive.proj) is the same project, built once more with the property
+    AgentServerArchiveRid: "portable" for the installed runtime of .NET, or a runtime identifier for a server that brings its own. That build is no
+    NativeAOT executable, so its restore has another result. It has folders and a lock file of its own, which must be known before the SDK is imported.
+  -->
+  <PropertyGroup Condition="'$(AgentServerArchiveRid)' != ''">
+    <BaseIntermediateOutputPath>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'artifacts', 'agent-server', 'obj', '$(AgentServerArchiveRid)'))</BaseIntermediateOutputPath>
+    <BaseOutputPath>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'artifacts', 'agent-server', 'bin', '$(AgentServerArchiveRid)'))</BaseOutputPath>
+    <NuGetLockFilePath>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', '..', 'eng', 'release', 'agent-server', '$(AgentServerArchiveRid).lock.json'))</NuGetLockFilePath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(AgentServerArchiveRid)' != '' and '$(AgentServerArchiveRid)' != 'portable'">
+    <RuntimeIdentifier>$(AgentServerArchiveRid)</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+</Project>

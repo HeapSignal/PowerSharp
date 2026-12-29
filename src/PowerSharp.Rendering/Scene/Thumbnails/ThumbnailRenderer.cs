@@ -41,7 +41,7 @@ internal static class ThumbnailRenderer
         using (drawn)
         {
             RasterImage small = Resampler.Resample(drawn.Pixels, width, height, ResampleFilter.Box);
-            return new RenderedImage(new ConvertedPixels(small), drawn.Format, drawn.Dpi / multiple, options, drawn.PresentationVersion, drawn.Backend, dispatch.BackendOptions.Diagnostics);
+            return new RenderedImage(new ConvertedPixels(small), drawn.Format, drawn.Dpi / multiple, options, drawn.PresentationVersion, drawn.Use, dispatch.BackendOptions.Diagnostics);
         }
     }
 

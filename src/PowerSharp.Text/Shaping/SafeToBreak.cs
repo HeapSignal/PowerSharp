@@ -58,21 +58,14 @@ internal static class SafeToBreak
             return;
         }
 
-        int smallest = int.MaxValue;
-        for (int k = start; k < end; k++)
-        {
-            smallest = Math.Min(smallest, Glyph(buffer, k).Cluster);
-        }
-
+        // The glyphs written before the cursor, then those read after it.
+        int backtrack = buffer.BacktrackLength;
+        Span<GlyphInfo> written = start < backtrack ? buffer.Output[start..Math.Min(end, backtrack)] : default;
+        Span<GlyphInfo> ahead = end > backtrack ? buffer.Info.Slice(buffer.Index + Math.Max(start - backtrack, 0), end - Math.Max(start, backtrack)) : default;
+        int smallest = Math.Min(SmallestCluster(written), SmallestCluster(ahead));
         GlyphProperties flags = applied ? Break : GlyphProperties.UnsafeToConcat;
-        for (int k = start; k < end; k++)
-        {
-            ref GlyphInfo glyph = ref Glyph(buffer, k);
-            if (glyph.Cluster != smallest)
-            {
-                glyph.Properties |= flags;
-            }
-        }
+        MarkOthers(written, smallest, flags);
+        MarkOthers(ahead, smallest, flags);
     }
 
     /// <summary>
@@ -124,9 +117,26 @@ internal static class SafeToBreak
         }
     }
 
-    private static ref GlyphInfo Glyph(ShapingBuffer buffer, int position)
+    private static int SmallestCluster(ReadOnlySpan<GlyphInfo> glyphs)
     {
-        int backtrack = buffer.BacktrackLength;
-        return ref position < backtrack ? ref buffer.GetBacktrack(position) : ref buffer.Info[buffer.Index + position - backtrack];
+        int smallest = int.MaxValue;
+        foreach (ref readonly GlyphInfo glyph in glyphs)
+        {
+            smallest = Math.Min(smallest, glyph.Cluster);
+        }
+
+        return smallest;
+    }
+
+    private static void MarkOthers(Span<GlyphInfo> glyphs, int smallest, GlyphProperties flags)
+    {
+        for (int i = 0; i < glyphs.Length; i++)
+        {
+            ref GlyphInfo glyph = ref glyphs[i];
+            if (glyph.Cluster != smallest)
+            {
+                glyph.Properties |= flags;
+            }
+        }
     }
 }

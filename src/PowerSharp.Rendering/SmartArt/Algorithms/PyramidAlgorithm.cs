@@ -12,13 +12,14 @@ namespace PowerSharp.Rendering.SmartArt.Algorithms;
 /// <remarks>
 /// The levels are measured in PowerPoint 16.0 build 20625: the pyramid is as wide as its box without the part of the accents (<c>pyraAcctRatio</c>, 0.33 by
 /// default), also when there are none; levels with a height of their own make it smaller in the same proportion; <c>linDir</c> <c>fromT</c> turns it upside down.
-/// The places of the accents follow the names of the parameters: PowerPoint did not take a definition of ours that names its accents.
+/// PowerPoint does not take a definition of ours that names its accents, so their places are those of its own Basic Pyramid (PowerPoint for macOS 16.118): the
+/// background begins at the narrow corner of its level and follows its slope, and the text begins at the wide corner.
 /// </remarks>
 internal static class PyramidAlgorithm
 {
     internal static LayoutBlock Arrange(LayoutPass pass, LayoutItem item, LayoutSlot slot)
     {
-        LayoutItem[] levels = [.. item.Children.Where(static child => !SpaceAlgorithm.IsGap(child))];
+        LayoutItem[] levels = [.. item.Children.Where(static child => !SpaceAlgorithm.IsGap(child) || child is { Algorithm: AlgorithmType.Space, Instance.HasShape: true })];
         return pass.Flow(item, slot, (_, probe) => Place(pass, item, slot, levels, probe));
     }
 
@@ -27,7 +28,9 @@ internal static class PyramidAlgorithm
         double[] heights = new double[levels.Length];
         for (int i = 0; i < heights.Length; i++)
         {
-            heights[i] = Math.Max(0, pass.Solver.Get(levels[i], ConstraintType.Height));
+            heights[i] = levels[i].Algorithm == AlgorithmType.Space && !pass.Solver.IsSet(levels[i], ConstraintType.Height)
+                ? ConstraintSolver.DefaultSize
+                : Math.Max(0, pass.Solver.Get(levels[i], ConstraintType.Height));
         }
 
         double sum = heights.Sum();
@@ -60,7 +63,7 @@ internal static class PyramidAlgorithm
             var level = new Level(levelWidth, size, shorter > 0 ? inset / shorter : 0, pointsDown);
             placed[index] = new PlacedBlock(ArrangeLevel(pass, levels[index], slot, level, probe, hasAccents ? accents : null, x, whole, inset), left + (hasAccents ? 0 : x), top + from)
             {
-                Rotation = pointsDown && !hasAccents && levels[index].Algorithm == AlgorithmType.Text ? 180 : 0,
+                Rotation = pointsDown && !hasAccents && levels[index].Algorithm is AlgorithmType.Text or AlgorithmType.Space ? 180 : 0,
             };
             from += size;
         }
@@ -70,37 +73,58 @@ internal static class PyramidAlgorithm
 
     private static LayoutBlock ArrangeLevel(LayoutPass pass, LayoutItem child, LayoutSlot slot, Level level, bool probe, Accents? accents, double x, double whole, double inset)
     {
-        if (accents is null && child.Algorithm == AlgorithmType.Text)
+        if (accents is null)
         {
-            return ArrangeShape(pass, child, level, probe);
+            // Only a shape that is a level itself gets the slope. What is in a container has the places that the container gives it.
+            return child.Algorithm is AlgorithmType.Text or AlgorithmType.Space
+                ? ArrangeShape(pass, child, level, probe)
+                : pass.ArrangeChild(child, level.Width, level.Height, slot with { Width = level.Width, Height = level.Height }, probe);
         }
 
-        double boxWidth = accents is null ? level.Width : whole;
-        double shift = accents is null ? 0 : x;
         var blocks = new List<PlacedBlock>();
         foreach (LayoutItem part in child.Children)
         {
-            // The step follows the slope at the middle of the level; a stack starts at the base of the pyramid.
-            bool isBackground = accents is not null && part.Name == accents.Background;
-            if (accents is not null && (isBackground || part.Name == accents.Text))
+            bool isBackground = part.Name == accents.Background;
+            if (isBackground || part.Name == accents.Text)
             {
-                double pyramid = accents.IsBefore ? shift + (inset / 2) : shift + level.Width - (inset / 2);
-                double edge = accents.IsStacked && !isBackground ? accents.IsBefore ? whole * pass.Solver.Get(child.Parent!, ConstraintType.PyramidAccentRatio) : whole * (1 - pass.Solver.Get(child.Parent!, ConstraintType.PyramidAccentRatio)) : pyramid;
+                // A stack of texts begins at the base of the pyramid.
+                double ratio = pass.Solver.Get(child.Parent!, ConstraintType.PyramidAccentRatio);
+                double corner = isBackground ? inset : 0;
+                double edge = accents.IsStacked && !isBackground ? whole * (accents.IsBefore ? ratio : 1 - ratio) : accents.IsBefore ? x + corner : x + level.Width - corner;
                 double start = accents.IsBefore ? 0 : Math.Min(edge, whole);
                 double width = accents.IsBefore ? Math.Max(0, edge) : whole - start;
-                blocks.Add(new PlacedBlock(pass.ArrangeChild(part, width, level.Height, slot with { Width = width, Height = level.Height }, probe), start, 0));
+                LayoutBlock block = pass.ArrangeChild(part, width, level.Height, slot with { Width = width, Height = level.Height }, probe);
+                blocks.Add(new PlacedBlock(isBackground ? Slope(block, inset, level, accents.IsBefore) : block, start, 0) { Rotation = isBackground && IsTurned(part, level) ? 180 : 0 });
             }
-            else if (accents is null || part.Name == accents.Level || string.IsNullOrEmpty(accents.Level))
+            else if (part.Name == accents.Level || string.IsNullOrEmpty(accents.Level))
             {
-                blocks.Add(new PlacedBlock(ArrangeShape(pass, part, level, probe), shift, 0) { Rotation = level.PointsDown && part.Algorithm == AlgorithmType.Text ? 180 : 0 });
+                blocks.Add(new PlacedBlock(ArrangeShape(pass, part, level, probe), x, 0) { Rotation = level.PointsDown && part.Algorithm is AlgorithmType.Text or AlgorithmType.Space ? 180 : 0 });
             }
             else
             {
-                blocks.Add(new PlacedBlock(pass.ArrangeChild(part, level.Width, level.Height, slot with { Width = level.Width, Height = level.Height }, probe), shift, 0));
+                blocks.Add(new PlacedBlock(pass.ArrangeChild(part, level.Width, level.Height, slot with { Width = level.Width, Height = level.Height }, probe), x, 0));
             }
         }
 
-        return new LayoutBlock(child, 0, 0, boxWidth, level.Height, blocks);
+        return new LayoutBlock(child, 0, 0, whole, level.Height, blocks);
+    }
+
+    // The background of an accent lies along the slope of its level. In a pyramid whose point is at the top it is turned by half a circle.
+    private static LayoutBlock Slope(LayoutBlock block, double inset, Level level, bool isBefore)
+    {
+        if (block.Item.Instance.Shape?.Type != "nonIsoscelesTrapezoid")
+        {
+            return block;
+        }
+
+        double shorter = Math.Min(block.Width, block.Height);
+        double slope = shorter > 0 ? inset / shorter : 0;
+        return new LayoutBlock(block.Item, block.X, block.Y, block.Width, block.Height, block.Children) { Adjustments = level.PointsDown != isBefore ? [slope, 0] : [0, slope] };
+    }
+
+    private static bool IsTurned(LayoutItem background, Level level)
+    {
+        return !level.PointsDown && background.Instance.Shape?.Type == "nonIsoscelesTrapezoid";
     }
 
     // The shape of a level: a trapezoid gets the slope of the pyramid.

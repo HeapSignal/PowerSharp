@@ -1,0 +1,592 @@
+[
+  {
+    "id": "join-out-of-range",
+    "path": "^/p:sld/p:cSld/p:spTree/p:sp/p:spPr/a:ln/a:round$",
+    "kinds": [
+      "UnexpectedElement"
+    ],
+    "cause": "Three lines of the deck have a join number that its enumeration does not have, on purpose. PowerPoint states no join, the reader the round one, which is the default of the format.",
+    "decks": {
+      "ppt-shape-formats": 3
+    }
+  },
+  {
+    "id": "creation-id",
+    "path": "^/p:sld/p:cSld/p:spTree/.*/p:cNvPr/a:extLst$|/a:gridCol/a:extLst$|/a:tr/a:extLst$",
+    "kinds": [
+      "MissingElement"
+    ],
+    "cause": "PowerPoint gives each shape, column and row a creation ID of its own with every conversion. A PPT file has none.",
+    "decks": {
+      "ppt-animation": 194,
+      "ppt-animation-builds": 224,
+      "ppt-animation-legacy": 145,
+      "ppt-animation-legacy-text": 145,
+      "ppt-basic-legacy": 12,
+      "ppt-browse": 3,
+      "ppt-links": 35,
+      "ppt-media": 7,
+      "ppt-ole": 5,
+      "ppt-review": 4,
+      "ppt-round-trip": 42,
+      "ppt-shape-custom-geometry": 484,
+      "ppt-shape-formats": 478,
+      "ppt-shape-types": 640,
+      "ppt-shape-word-art": 484,
+      "ppt-text-legacy": 22,
+      "ppt-views": 2
+    }
+  },
+  {
+    "id": "hidden-format",
+    "path": "^/p:sld/p:cSld/p:spTree/.*/p:spPr/a:extLst$|/a:blip/a:extLst$",
+    "kinds": [
+      "MissingElement"
+    ],
+    "cause": "Extension lists with the fill, line and effects that a shape would have if they were switched on. They draw nothing.",
+    "decks": {
+      "ppt-animation-builds": 56,
+      "ppt-animation-legacy": 10,
+      "ppt-animation-legacy-text": 10,
+      "ppt-basic-legacy": 4,
+      "ppt-browse": 3,
+      "ppt-media": 14,
+      "ppt-review": 4,
+      "ppt-shape-custom-geometry": 64,
+      "ppt-shape-formats": 84,
+      "ppt-shape-types": 54,
+      "ppt-shape-word-art": 74,
+      "ppt-text-legacy": 19,
+      "ppt-views": 2
+    }
+  },
+  {
+    "id": "shape-id",
+    "path": "/p:cNvPr@id$|/p:spTgt@spid$|/p:bldP@spid$",
+    "kinds": [
+      "AttributeValue"
+    ],
+    "cause": "PowerPoint numbers the shapes of these slides again from 2. The reader keeps the identifiers of the file, and the animations name the same shapes.",
+    "decks": {
+      "ppt-animation": 7,
+      "ppt-animation-builds": 40,
+      "ppt-animation-legacy": 25,
+      "ppt-animation-legacy-text": 25,
+      "ppt-links": 8,
+      "ppt-media": 9,
+      "ppt-round-trip": 17,
+      "ppt-shape-custom-geometry": 326,
+      "ppt-shape-formats": 320,
+      "ppt-shape-types": 637,
+      "ppt-shape-word-art": 6
+    }
+  },
+  {
+    "id": "relationship-id",
+    "path": "@r:(embed|link|id)$",
+    "kinds": [
+      "AttributeValue"
+    ],
+    "cause": "The number of the relationship and the name of the part differ. The parts are the same.",
+    "decks": {
+      "ppt-animation": 1,
+      "ppt-animation-legacy": 4,
+      "ppt-animation-legacy-text": 4,
+      "ppt-links": 2,
+      "ppt-media": 2,
+      "ppt-review": 2,
+      "ppt-shape-custom-geometry": 35,
+      "ppt-shape-formats": 35,
+      "ppt-shape-word-art": 35,
+      "ppt-transitions": 1
+    }
+  },
+  {
+    "id": "time-node-id",
+    "path": "/p:cTn@id$|/p:cond/p:tn@val$",
+    "kinds": [
+      "AttributeValue"
+    ],
+    "cause": "The time nodes have other numbers, because the reader writes the node of the media in front of the sequences.",
+    "decks": {
+      "ppt-animation-legacy": 485,
+      "ppt-animation-legacy-text": 485,
+      "ppt-media": 18
+    }
+  },
+  {
+    "id": "media-node-order",
+    "path": "/p:cTn/p:childTnLst/p:seq$",
+    "kinds": [
+      "ChildOrder"
+    ],
+    "cause": "The node of a medium is in front of the sequences here and behind them in PowerPoint. Both run at the same time.",
+    "decks": {
+      "ppt-animation-legacy": 5,
+      "ppt-animation-legacy-text": 5,
+      "ppt-media": 3
+    }
+  },
+  {
+    "id": "legacy-node-type",
+    "path": "/p:par/p:cTn@nodeType$",
+    "kinds": [
+      "MissingAttribute"
+    ],
+    "cause": "PowerPoint names the node types clickPar and withGroup, which mark the levels of the tree for its animation pane.",
+    "decks": {
+      "ppt-animation": 219,
+      "ppt-animation-legacy": 385,
+      "ppt-animation-legacy-text": 385,
+      "ppt-media": 12
+    }
+  },
+  {
+    "id": "empty-animation",
+    "path": "/p:cTn/p:childTnLst/p:anim$",
+    "kinds": [
+      "MissingElement"
+    ],
+    "cause": "PowerPoint adds an animation without attribute and value for the random effect of PowerPoint 97. It changes nothing.",
+    "decks": {
+      "ppt-animation-legacy": 1,
+      "ppt-animation-legacy-text": 1
+    }
+  },
+  {
+    "id": "sound-without-data",
+    "path": "^/p:sld/p:cSld/p:spTree/p:pic/p:nvPicPr/p:nvPr/a:wavAudioFile$",
+    "kinds": [
+      "MissingElement"
+    ],
+    "cause": "The sound collection of the file has the name of this sound and no data. PowerPoint plays the other sound of the same name.",
+    "decks": {
+      "ppt-animation-legacy": 1,
+      "ppt-animation-legacy-text": 1
+    }
+  },
+  {
+    "id": "media-extension",
+    "path": "^/p:sld/p:cSld/p:spTree/p:pic/p:nvPicPr/p:nvPr/p:extLst$",
+    "kinds": [
+      "UnexpectedElement"
+    ],
+    "cause": "The reader writes the medium also with the element of PowerPoint 2010.",
+    "decks": {
+      "ppt-media": 4
+    }
+  },
+  {
+    "id": "media-name",
+    "path": "^/p:sld/p:cSld/p:spTree/p:pic/p:nvPicPr/p:cNvPr@name$",
+    "kinds": [
+      "AttributeValue"
+    ],
+    "cause": "PowerPoint names a medium after its file. The reader keeps the name of the shape.",
+    "decks": {
+      "ppt-media": 4
+    }
+  },
+  {
+    "id": "ole-markup",
+    "path": "^/p:sld/p:cSld/p:spTree/p:graphicFrame/a:graphic/a:graphicData/(mc:AlternateContent|p:oleObj)$",
+    "kinds": [
+      "MissingElement",
+      "UnexpectedElement"
+    ],
+    "cause": "PowerPoint wraps an OLE object into a choice with a VML drawing. The reader writes the object with its picture.",
+    "decks": {
+      "ppt-ole": 10
+    }
+  },
+  {
+    "id": "ole-frame",
+    "path": "^/p:sld/p:cSld/p:spTree/p:graphicFrame/p:xfrm/a:ext@cx$",
+    "kinds": [
+      "AttributeValue"
+    ],
+    "cause": "One EMU of rounding.",
+    "decks": {
+      "ppt-round-trip": 1
+    }
+  },
+  {
+    "id": "macro-address",
+    "path": "/a:hlinkClick@action$",
+    "kinds": [
+      "AttributeValue"
+    ],
+    "cause": "The backslashes of a program name are percent-encoded here. PowerPoint reads both forms.",
+    "decks": {
+      "ppt-links": 3
+    }
+  },
+  {
+    "id": "camera-rounding",
+    "path": "/a:camera/a:rot(@lat)?$",
+    "kinds": [
+      "UnexpectedElement",
+      "AttributeValue"
+    ],
+    "cause": "The camera states a rotation of zero, or one that differs by a sixty-thousandth of a degree.",
+    "decks": {
+      "ppt-shape-formats": 20
+    }
+  },
+  {
+    "id": "locks",
+    "path": "/(a:spLocks|a:picLocks|a:grpSpLocks|a:graphicFrameLocks)(@.*)?$|/p:cNvSpPr@txBox$",
+    "kinds": [
+      "MissingElement",
+      "MissingAttribute",
+      "UnexpectedAttribute"
+    ],
+    "cause": "Editing locks that the PPT file does not state, which PowerPoint sets for shapes of old files, and the mark of a text box.",
+    "decks": {
+      "ppt-animation": 15,
+      "ppt-animation-builds": 56,
+      "ppt-animation-legacy": 5,
+      "ppt-animation-legacy-text": 5,
+      "ppt-basic-legacy": 12,
+      "ppt-browse": 3,
+      "ppt-links": 8,
+      "ppt-media": 7,
+      "ppt-ole": 5,
+      "ppt-review": 4,
+      "ppt-round-trip": 20,
+      "ppt-shape-custom-geometry": 353,
+      "ppt-shape-formats": 347,
+      "ppt-shape-types": 640,
+      "ppt-shape-word-art": 121,
+      "ppt-text-legacy": 22,
+      "ppt-views": 2
+    }
+  },
+  {
+    "id": "black-and-white-mode",
+    "path": "@bwMode$",
+    "kinds": [
+      "MissingAttribute"
+    ],
+    "cause": "PowerPoint states the automatic mode for black and white, which is the default.",
+    "decks": {
+      "ppt-animation-builds": 56,
+      "ppt-animation-legacy": 5,
+      "ppt-animation-legacy-text": 5,
+      "ppt-basic-legacy": 4,
+      "ppt-browse": 3,
+      "ppt-media": 7,
+      "ppt-review": 4,
+      "ppt-round-trip": 1,
+      "ppt-shape-custom-geometry": 353,
+      "ppt-shape-formats": 347,
+      "ppt-shape-types": 640,
+      "ppt-shape-word-art": 77,
+      "ppt-text-legacy": 18,
+      "ppt-views": 2
+    }
+  },
+  {
+    "id": "picture-defaults",
+    "path": "/a:srcRect$|/a:stretch/a:fillRect$|/a:blipFill@(dpi|rotWithShape)$",
+    "kinds": [
+      "MissingElement",
+      "MissingAttribute"
+    ],
+    "cause": "Elements and attributes of a picture fill with their default values.",
+    "decks": {
+      "ppt-animation-legacy": 10,
+      "ppt-animation-legacy-text": 10,
+      "ppt-media": 14,
+      "ppt-shape-custom-geometry": 66,
+      "ppt-shape-formats": 66,
+      "ppt-shape-word-art": 66,
+      "ppt-text-legacy": 2
+    }
+  },
+  {
+    "id": "geometry-guides",
+    "path": "/a:custGeom/",
+    "kinds": [
+      "MissingElement",
+      "UnexpectedElement",
+      "MissingAttribute",
+      "UnexpectedAttribute",
+      "AttributeValue",
+      "ChildOrder"
+    ],
+    "cause": "PowerPoint writes the formulas of the PPT file as guides, in units of the shape, and arcs as curves. The reader writes the same outline with guides and arcs of DrawingML; DrawingPairTests compares the outlines.",
+    "decks": {
+      "ppt-shape-custom-geometry": 2082,
+      "ppt-shape-types": 4167
+    }
+  },
+  {
+    "id": "adjust-default",
+    "path": "/a:prstGeom/a:avLst/a:gd$",
+    "kinds": [
+      "UnexpectedElement"
+    ],
+    "cause": "An adjust value that is the default.",
+    "decks": {
+      "ppt-shape-custom-geometry": 6,
+      "ppt-shape-formats": 6,
+      "ppt-shape-word-art": 6
+    }
+  },
+  {
+    "id": "connector-style",
+    "path": "^/p:sld/p:cSld/p:spTree/p:cxnSp/p:(style|spPr/a:(ln|noFill))$",
+    "kinds": [
+      "MissingElement",
+      "UnexpectedElement"
+    ],
+    "cause": "PowerPoint writes the style of a connector, the reader the line that the style gives.",
+    "decks": {
+      "ppt-shape-custom-geometry": 18,
+      "ppt-shape-formats": 18,
+      "ppt-shape-word-art": 18
+    }
+  },
+  {
+    "id": "text-field-id",
+    "path": "/a:fld@id$",
+    "kinds": [
+      "AttributeValue"
+    ],
+    "cause": "The identifier of a text field is a new one with each conversion.",
+    "decks": {
+      "ppt-basic-legacy": 1,
+      "ppt-round-trip": 1,
+      "ppt-text-legacy": 15
+    }
+  },
+  {
+    "id": "language",
+    "path": "/(a:rPr|a:endParaRPr)@(lang|altLang)$|/a:r/a:rPr$|/a:fld/a:(rPr|pPr)$|/a:p/a:endParaRPr$|/a:p/a:pPr$",
+    "kinds": [
+      "MissingElement",
+      "MissingAttribute"
+    ],
+    "cause": "PowerPoint writes the language of the text also where the file states none, and elements that say no more than that or repeat defaults.",
+    "decks": {
+      "ppt-animation": 27,
+      "ppt-basic-legacy": 54,
+      "ppt-browse": 6,
+      "ppt-links": 25,
+      "ppt-review": 8,
+      "ppt-round-trip": 30,
+      "ppt-shape-custom-geometry": 320,
+      "ppt-shape-formats": 314,
+      "ppt-shape-types": 637,
+      "ppt-shape-word-art": 49,
+      "ppt-text-legacy": 129,
+      "ppt-views": 4
+    }
+  },
+  {
+    "id": "own-levels-6-to-9",
+    "path": "/a:lstStyle/a:lvl[6-9]pPr$",
+    "kinds": [
+      "MissingElement"
+    ],
+    "cause": "PowerPoint writes the levels 6 to 9, which the PPT format does not have, with the values of level 5.",
+    "decks": {
+      "ppt-animation-builds": 76,
+      "ppt-basic-legacy": 16,
+      "ppt-browse": 12,
+      "ppt-review": 16,
+      "ppt-text-legacy": 72,
+      "ppt-views": 8
+    }
+  },
+  {
+    "id": "font-details",
+    "path": "@(charset|panose|pitchFamily)$",
+    "kinds": [
+      "MissingAttribute",
+      "AttributeValue"
+    ],
+    "cause": "PowerPoint takes the details of a font from the installed font. The reader writes what the file states.",
+    "decks": {
+      "ppt-animation-builds": 285,
+      "ppt-basic-legacy": 2,
+      "ppt-shape-word-art": 120,
+      "ppt-text-legacy": 80
+    }
+  },
+  {
+    "id": "list-style-theme-font",
+    "path": "/a:lstStyle/a:lvl\\dpPr/a:defRPr(/.*)?$",
+    "kinds": [
+      "MissingElement",
+      "UnexpectedElement",
+      "AttributeValue"
+    ],
+    "cause": "PowerPoint writes the font, the size and the color of the placeholder into its list style, the reader the reference to the theme font that has the same name.",
+    "decks": {
+      "ppt-animation-builds": 380,
+      "ppt-basic-legacy": 17,
+      "ppt-browse": 12,
+      "ppt-review": 16,
+      "ppt-text-legacy": 72,
+      "ppt-views": 8
+    }
+  },
+  {
+    "id": "list-style-line-breaking",
+    "path": "/a:lstStyle/a:lvl\\dpPr(@.*)?$",
+    "kinds": [
+      "UnexpectedElement",
+      "UnexpectedAttribute"
+    ],
+    "cause": "The reader writes the indents and the line-breaking rules of the text into the list style, PowerPoint into the paragraphs or nowhere where they are the inherited ones.",
+    "decks": {
+      "ppt-animation-builds": 76,
+      "ppt-basic-legacy": 16,
+      "ppt-round-trip": 18,
+      "ppt-shape-custom-geometry": 1280,
+      "ppt-shape-formats": 1256,
+      "ppt-shape-types": 2548,
+      "ppt-text-legacy": 1
+    }
+  },
+  {
+    "id": "indents-in-the-list-style",
+    "path": "/a:p/a:pPr@(marL|indent)$",
+    "kinds": [
+      "MissingAttribute"
+    ],
+    "cause": "The indents are in the list style of the shape here and in each paragraph in PowerPoint.",
+    "decks": {
+      "ppt-text-legacy": 80
+    }
+  },
+  {
+    "id": "explicit-text-values",
+    "path": "/(a:pPr|a:rPr|a:endParaRPr|a:br|a:fld|a:lvl\\dpPr)(/.*|@.*)?$",
+    "kinds": [
+      "UnexpectedElement",
+      "UnexpectedAttribute",
+      "MissingElement",
+      "MissingAttribute",
+      "AttributeValue"
+    ],
+    "cause": "PowerPoint states every value of the text that it finds in the DrawingML copy of the shape or in the PPT records, the reader only what differs from the inherited value; and a color or font that is the one of the theme is the reference to the theme in one of the files and the value in the other. The empty paragraphs of shapes whose copy the reader refuses belong here: PowerPoint keeps the text part of such a copy.",
+    "decks": {
+      "ppt-animation": 5907,
+      "ppt-animation-builds": 13920,
+      "ppt-animation-legacy": 9780,
+      "ppt-animation-legacy-text": 9780,
+      "ppt-basic-legacy": 10,
+      "ppt-browse": 3,
+      "ppt-links": 864,
+      "ppt-review": 4,
+      "ppt-round-trip": 520,
+      "ppt-shape-custom-geometry": 7036,
+      "ppt-shape-formats": 6982,
+      "ppt-shape-types": 5826,
+      "ppt-shape-word-art": 12902,
+      "ppt-text-legacy": 22,
+      "ppt-views": 2
+    }
+  },
+  {
+    "id": "explicit-body-values",
+    "path": "/a:bodyPr(@.*|/.*)?$",
+    "kinds": [
+      "UnexpectedElement",
+      "UnexpectedAttribute",
+      "MissingElement",
+      "MissingAttribute",
+      "AttributeValue"
+    ],
+    "cause": "PowerPoint states every value of the text box, also the defaults. The reader states what the PPT file states.",
+    "decks": {
+      "ppt-animation": 3536,
+      "ppt-animation-legacy": 2660,
+      "ppt-animation-legacy-text": 2660,
+      "ppt-basic-legacy": 74,
+      "ppt-links": 585,
+      "ppt-round-trip": 423,
+      "ppt-shape-custom-geometry": 2394,
+      "ppt-shape-formats": 2416,
+      "ppt-shape-types": 18,
+      "ppt-shape-word-art": 7,
+      "ppt-text-legacy": 30
+    }
+  },
+  {
+    "id": "line-defaults",
+    "path": "/a:ln(@algn|@cap|@cmpd|/a:(headEnd|tailEnd)(@.*)?)$",
+    "kinds": [
+      "MissingElement",
+      "MissingAttribute"
+    ],
+    "cause": "Parts of a line with their default values.",
+    "decks": {
+      "ppt-shape-custom-geometry": 960,
+      "ppt-shape-formats": 926,
+      "ppt-shape-types": 1479
+    }
+  },
+  {
+    "id": "no-fill",
+    "path": "^/p:sld/p:cSld/p:spTree/(p:sp|p:pic)/p:spPr/(a:noFill|a:effectLst)$",
+    "kinds": [
+      "MissingElement",
+      "UnexpectedElement"
+    ],
+    "cause": "A shape without a style has no fill and no effects, so an element that says so changes nothing.",
+    "decks": {
+      "ppt-round-trip": 2,
+      "ppt-shape-formats": 21,
+      "ppt-shape-types": 54
+    }
+  },
+  {
+    "id": "placeholder-geometry",
+    "path": "^/p:sld/p:cSld/p:spTree/p:(sp|pic)/p:spPr/(a:prstGeom|a:xfrm)$",
+    "kinds": [
+      "UnexpectedElement"
+    ],
+    "cause": "The reader writes the rectangle and the box of a placeholder or picture also where they are the inherited ones.",
+    "decks": {
+      "ppt-animation": 15,
+      "ppt-basic-legacy": 12,
+      "ppt-links": 8,
+      "ppt-round-trip": 19,
+      "ppt-text-legacy": 7
+    }
+  },
+  {
+    "id": "missing-master-shape",
+    "path": "^/p:sld/p:cSld/p:spTree/p:sp/p:spPr/(a:solidFill|a:ln)$",
+    "kinds": [
+      "MissingElement"
+    ],
+    "cause": "The masters of these two decks lost shapes that placeholders still name. PowerPoint then draws the white fill and the black line that the format has as defaults, the reader keeps the inherited format. The decks are at fault, not the reader.",
+    "decks": {
+      "ppt-basic-legacy": 16,
+      "ppt-shape-custom-geometry": 1,
+      "ppt-shape-formats": 1,
+      "ppt-shape-types": 3,
+      "ppt-shape-word-art": 1,
+      "ppt-text-legacy": 6
+    }
+  },
+  {
+    "id": "style-of-the-round-trip-shape",
+    "path": "^/p:sld/p:cSld/p:spTree/p:sp/p:style$",
+    "kinds": [
+      "UnexpectedElement"
+    ],
+    "cause": "The reader keeps the style of the DrawingML copy. PowerPoint leaves it out where the shape states its fill, line and font itself, so the style has no effect.",
+    "decks": {
+      "ppt-shape-custom-geometry": 1,
+      "ppt-shape-formats": 1,
+      "ppt-shape-types": 3,
+      "ppt-shape-word-art": 1
+    }
+  }
+]

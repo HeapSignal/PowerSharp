@@ -1,10 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
+using PowerSharp.Collections;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
@@ -32,7 +33,7 @@ internal sealed class LineSpecJsonConverter : JsonConverter<LineSpecJson>
 /// <summary>A parsed <see cref="LineSpecJson"/>: the change of the declared line.</summary>
 internal sealed record LineRequest(Func<LineProperties?, LineProperties?> Change)
 {
-    internal static readonly FrozenDictionary<string, PresetLineDash> Dashes = new Dictionary<string, PresetLineDash>
+    internal static NameTable<PresetLineDash> Dashes => LazyInitializer.EnsureInitialized(ref field, static () => new NameTable<PresetLineDash>(StringComparer.Ordinal)
     {
         ["solid"] = PresetLineDash.Solid,
         ["dot"] = PresetLineDash.Dot,
@@ -45,31 +46,31 @@ internal sealed record LineRequest(Func<LineProperties?, LineProperties?> Change
         ["sysDot"] = PresetLineDash.SystemDot,
         ["sysDashDot"] = PresetLineDash.SystemDashDot,
         ["sysDashDotDot"] = PresetLineDash.SystemDashDotDot,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    });
 
-    internal static readonly FrozenDictionary<string, LineCap> Caps = new Dictionary<string, LineCap>
+    internal static NameTable<LineCap> Caps => LazyInitializer.EnsureInitialized(ref field, static () => new NameTable<LineCap>(StringComparer.Ordinal)
     {
         ["flat"] = LineCap.Flat,
         ["round"] = LineCap.Round,
         ["square"] = LineCap.Square,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    });
 
-    internal static readonly FrozenDictionary<string, CompoundLine> Compounds = new Dictionary<string, CompoundLine>
+    internal static NameTable<CompoundLine> Compounds => LazyInitializer.EnsureInitialized(ref field, static () => new NameTable<CompoundLine>(StringComparer.Ordinal)
     {
         ["single"] = CompoundLine.Single,
         ["double"] = CompoundLine.Double,
         ["thickThin"] = CompoundLine.ThickThin,
         ["thinThick"] = CompoundLine.ThinThick,
         ["triple"] = CompoundLine.Triple,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    });
 
-    internal static readonly FrozenDictionary<string, PenAlignment> PenAlignments = new Dictionary<string, PenAlignment>
+    internal static NameTable<PenAlignment> PenAlignments => LazyInitializer.EnsureInitialized(ref field, static () => new NameTable<PenAlignment>(StringComparer.Ordinal)
     {
         ["center"] = PenAlignment.Center,
         ["inset"] = PenAlignment.Inset,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    });
 
-    internal static readonly FrozenDictionary<string, LineEndType> EndTypes = new Dictionary<string, LineEndType>
+    internal static NameTable<LineEndType> EndTypes => LazyInitializer.EnsureInitialized(ref field, static () => new NameTable<LineEndType>(StringComparer.Ordinal)
     {
         ["none"] = LineEndType.None,
         ["triangle"] = LineEndType.Triangle,
@@ -77,29 +78,29 @@ internal sealed record LineRequest(Func<LineProperties?, LineProperties?> Change
         ["diamond"] = LineEndType.Diamond,
         ["oval"] = LineEndType.Oval,
         ["arrow"] = LineEndType.Arrow,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    });
 
-    internal static readonly FrozenDictionary<string, LineEndSize> EndSizes = new Dictionary<string, LineEndSize>
+    internal static NameTable<LineEndSize> EndSizes => LazyInitializer.EnsureInitialized(ref field, static () => new NameTable<LineEndSize>(StringComparer.Ordinal)
     {
         ["small"] = LineEndSize.Small,
         ["medium"] = LineEndSize.Medium,
         ["large"] = LineEndSize.Large,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    });
 
-    internal static readonly FrozenDictionary<string, SketchedLineStyle> Sketches = new Dictionary<string, SketchedLineStyle>
+    internal static NameTable<SketchedLineStyle> Sketches => LazyInitializer.EnsureInitialized(ref field, static () => new NameTable<SketchedLineStyle>(StringComparer.Ordinal)
     {
         ["none"] = SketchedLineStyle.None,
         ["curved"] = SketchedLineStyle.Curved,
         ["freehand"] = SketchedLineStyle.Freehand,
         ["scribble"] = SketchedLineStyle.Scribble,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    });
 
-    private static readonly FrozenDictionary<string, int> s_joins = new Dictionary<string, int>
+    private static NameTable<int> Joins => LazyInitializer.EnsureInitialized(ref field, static () => new NameTable<int>(StringComparer.Ordinal)
     {
         ["round"] = 0,
         ["bevel"] = 1,
         ["miter"] = 2,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+    });
 
     public static LineRequest? Parse(SpecReader reader, JsonElement value, string pointer)
     {
@@ -141,7 +142,7 @@ internal sealed record LineRequest(Func<LineProperties?, LineProperties?> Change
         LineCap? cap = reader.Token(value, "cap", pointer, Caps, PsaCodes.SchemaViolation);
         CompoundLine? compound = reader.Token(value, "compound", pointer, Compounds, PsaCodes.SchemaViolation);
         PenAlignment? alignment = reader.Token(value, "alignment", pointer, PenAlignments, PsaCodes.SchemaViolation);
-        int? join = reader.Token(value, "join", pointer, s_joins, PsaCodes.SchemaViolation);
+        int? join = reader.Token(value, "join", pointer, Joins, PsaCodes.SchemaViolation);
         double? limit = reader.Number(value, "miterLimit", pointer, 1, 20_000, PsaCodes.ValueOutOfRange);
         if (limit is not null && join is 0 or 1)
         {

@@ -22,6 +22,11 @@ internal static class AffineCameraProjector
     // A camera that looks straight at the shape leaves it as it is; the rotations of files are rounded.
     private const float Tolerance = 1e-5f;
 
+    // The share of its area that the front keeps in the view; below it the sides would have to become endless in the space of the shape.
+    private const float LeastShare = 0.01f;
+
+    private const float LeastDepth = 0.01f;
+
     /// <summary>Gets what the camera of a shape makes of the place of the shape.</summary>
     /// <param name="shape">The shape, whose flips count.</param>
     /// <param name="format">Its formatting.</param>
@@ -30,7 +35,7 @@ internal static class AffineCameraProjector
     /// <returns>A matrix from the page to the page, or <see langword="null"/> when the shape has no camera or one that changes nothing.</returns>
     internal static Matrix3x2? GetProjection(Shape shape, EffectiveShapeFormat format, Matrix3x2 transform, SizeF size)
     {
-        return GetProjection(shape, format.Scene3D.Value, format.Shape3D.Value?.Z, transform, size);
+        return GetProjection(shape, format.Scene3D.Value, GetSeen(format, size)?.Z, transform, size);
     }
 
     /// <summary>Gets what a camera makes of the place of a shape or of its text.</summary>
@@ -76,22 +81,68 @@ internal static class AffineCameraProjector
     }
 
     /// <summary>
+    /// Gets the 3D format of a shape as its camera sees it. Behind a shape that is turned by more than a quarter the far end stands in place of the front: it is nearer to the viewer by the depth,
+    /// and the bevels change places.
+    /// </summary>
+    internal static Shape3D? GetSeen(EffectiveShapeFormat format, SizeF size)
+    {
+        Shape3D? body = format.Shape3D.Value;
+        return body is not null && format.Scene3D.Value is { } scene && IsBehind(scene, body, size)
+            ? body with { Z = GetExtrusion(body) is { Emu: not 0 } depth ? (body.Z ?? default) - depth : body.Z, Top = body.Bottom, Bottom = body.Top }
+            : body;
+    }
+
+    /// <summary>
     /// Gets where the back of an extruded shape is seen, as the way there from its front in the space of the shape, before the camera projects it. For a perspective camera it is that of the
     /// middle of the shape.
     /// </summary>
     /// <param name="shape">The shape, whose flips count.</param>
     /// <param name="format">Its formatting.</param>
     /// <param name="size">The size of the box in points.</param>
-    /// <returns><see langword="null"/> when there is no extrusion, when the front hides it, or when the camera does not see the front.</returns>
+    /// <returns><see langword="null"/> when there is no extrusion, when the front hides it, or when the camera looks along the front.</returns>
     internal static Vector2? GetDepth(Shape shape, EffectiveShapeFormat format, SizeF size)
     {
-        if (GetDepth(format.Scene3D.Value, format.Shape3D.Value, size) is not { } depth)
+        return GetWay(shape, format, size, format.Shape3D.Value?.ExtrusionHeight?.ToPoints() ?? 0);
+    }
+
+    /// <summary>Gets the way to the farthest point of the body of a shape, which is behind the extrusion by the height of the bevel there; else as <see cref="GetDepth(Shape, EffectiveShapeFormat, SizeF)"/>.</summary>
+    internal static Vector2? GetExtent(Shape shape, EffectiveShapeFormat format, SizeF size)
+    {
+        return format.Shape3D.Value is null || format.Scene3D.Value is null ? null
+            : GetWay(shape, format, size, Math.Max(format.Shape3D.Value.ExtrusionHeight?.ToPoints() ?? 0, 0) + BackBevel.GetHeight(GetSeen(format, size)?.Bottom));
+    }
+
+    /// <summary>Gets where the body of a shape is seen from.</summary>
+    /// <param name="shape">The shape, whose flips count.</param>
+    /// <param name="format">Its formatting.</param>
+    /// <param name="size">The size of the box in points.</param>
+    /// <param name="isExact">Whether the map of a perspective camera brings the front to the page, and not the parallel view that is closest to it.</param>
+    /// <returns><see langword="null"/> when the camera looks along the front, or straight at it from everywhere.</returns>
+    internal static Viewpoint? GetViewpoint(Shape shape, EffectiveShapeFormat format, SizeF size, bool isExact)
+    {
+        float depth = Math.Max((float)(format.Shape3D.Value?.ExtrusionHeight?.ToPoints() ?? 0), 0);
+        if (depth <= 0)
+        {
+            // Only a bevel is behind the front.
+            depth = 1;
+        }
+
+        if (!isExact || !IsFitted(format.Scene3D.Value!.Camera))
+        {
+            return GetWay(shape, format, size, depth) is { } way ? Viewpoint.Parallel(way, depth) : null;
+        }
+
+        var camera = CameraTransform.Create(format.Scene3D.Value.Camera);
+        float height = GetSeen(format, size)?.Z is { } z ? (float)z.ToPoints() : 0;
+        if (!(Math.Abs(camera.GetAffine(size, height).GetDeterminant()) > LeastShare * camera.Zoom * camera.Zoom))
         {
             return null;
         }
 
-        ShapePlacement? frame = shape.GetEffectiveFrame().Value;
-        return depth * new Vector2(frame?.FlipHorizontal == true ? -1 : 1, frame?.FlipVertical == true ? -1 : 1);
+        Vector3 eye = camera.GetEye(size);
+        var middle = new Vector2(size.Width / 2, size.Height / 2);
+        float distance = Math.Abs(eye.Z - height);
+        return distance > LeastDepth ? Viewpoint.Perspective(new Vector2(eye.X, eye.Y) + middle, distance).Mirror(GetFlip(shape), new Vector2(size.Width, size.Height)) : null;
     }
 
     /// <summary>Gets where the back of an extrusion is seen when the box is not flipped, see <see cref="GetDepth(Shape, EffectiveShapeFormat, SizeF)"/>.</summary>
@@ -99,28 +150,52 @@ internal static class AffineCameraProjector
     /// <param name="body">The 3D format with the extrusion.</param>
     /// <param name="size">The size in points of the box that the camera looks at.</param>
     /// <param name="middle">Where the middle of the extruded shape is, from the middle of that box.</param>
+    /// <returns><see langword="null"/> also when the camera does not see the front.</returns>
     internal static Vector2? GetDepth(Scene3D? scene, Shape3D? body, SizeF size, Vector2 middle = default)
     {
-        // The share of its area that the front keeps in the view; below it the sides would have to become endless in the space of the shape.
-        const float LeastShare = 0.01f;
-        const float LeastDepth = 0.01f;
-        if (scene is null || body?.ExtrusionHeight is not { Emu: > 0 } extrusion)
+        return scene is null || body?.ExtrusionHeight is not { Emu: > 0 } extrusion ? null : GetWay(CameraTransform.Create(scene.Camera), size, body.Z is { } z ? (float)z.ToPoints() : 0, (float)extrusion.ToPoints(), middle);
+    }
+
+    private static Vector2? GetWay(Shape shape, EffectiveShapeFormat format, SizeF size, double length)
+    {
+        if (!(length > 0) || format.Scene3D.Value is not { } scene || format.Shape3D.Value is not { } body)
         {
             return null;
         }
 
-        float height = body.Z is { } z ? (float)z.ToPoints() : 0;
-        var camera = CameraTransform.Create(scene.Camera);
+        float height = GetSeen(format, size)?.Z is { } z ? (float)z.ToPoints() : 0;
+        return GetWay(CameraTransform.Create(scene.Camera), size, height, IsBehind(scene, body, size) ? -(float)length : (float)length, default) is { } way ? way * GetFlip(shape) : null;
+    }
+
+    // The length is negative for a camera that sees the shape from behind.
+    private static Vector2? GetWay(CameraTransform camera, SizeF size, float height, float length, Vector2 middle)
+    {
         Matrix3x2 view = camera.GetAffine(size, height);
-        float share = view.GetDeterminant();
+        float share = length < 0 ? -view.GetDeterminant() : view.GetDeterminant();
         if (!(share > LeastShare * camera.Zoom * camera.Zoom) || !Matrix3x2.Invert(view, out Matrix3x2 back))
         {
             return null;
         }
 
-        Vector2 seen = camera.Project(new Vector3(middle, height - (float)extrusion.ToPoints()), size) - camera.Project(new Vector3(middle, height), size);
+        Vector2 seen = camera.Project(new Vector3(middle, height - length), size) - camera.Project(new Vector3(middle, height), size);
         var depth = Vector2.TransformNormal(seen, back);
         return depth.Length() > LeastDepth ? depth : null;
+    }
+
+    private static bool IsBehind(Scene3D scene, Shape3D body, SizeF size)
+    {
+        return !IsPlain(scene.Camera) && CameraTransform.Create(scene.Camera).GetAffine(size, body.Z is { } z ? (float)z.ToPoints() : 0).GetDeterminant() < 0;
+    }
+
+    private static Length GetExtrusion(Shape3D body)
+    {
+        return body.ExtrusionHeight is { Emu: > 0 } depth ? depth : default;
+    }
+
+    private static Vector2 GetFlip(Shape shape)
+    {
+        ShapePlacement? frame = shape.GetEffectiveFrame().Value;
+        return new Vector2(frame?.FlipHorizontal == true ? -1 : 1, frame?.FlipVertical == true ? -1 : 1);
     }
 
     /// <summary>Tells whether the view of a camera is only fitted, because lines that are parallel in it are not on the slide.</summary>

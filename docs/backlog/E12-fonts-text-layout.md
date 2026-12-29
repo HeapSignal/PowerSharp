@@ -1626,7 +1626,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.23.03 — Visual fixtures for layout features
 
-- Status: review (the decks and tests are there; the reference pictures of PowerPoint are missing)
+- Status: review (pages 1, 3, 4 and 5 have 0.954 to 0.988 against PowerPoint for macOS; page 2, underlines, has 0.949 of 0.95 because PowerPoint for macOS rounds the dash unit to whole points and our patterns were measured on Windows; a reference of Windows is missing)
 - Estimate: M
 - Depends on: T12.11.04
 - Spec: TR-LYT-008
@@ -1636,7 +1636,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.23.04 — Visual fixtures for colour, variable fonts and scripts
 
-- Status: todo
+- Status: in-progress (scripts and variable fonts pass against PowerPoint for macOS; color fonts and Han, Kana and Hangul need PowerPoint on Windows)
 - Estimate: M
 - Depends on: T12.23.03
 - Spec: TR-LYT-008
@@ -1688,7 +1688,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.24.03 — Layout and autofit benchmarks
 
-- Status: todo
+- Status: review (written; needs the numbers of a quiet run)
 - Estimate: S
 - Depends on: T12.10.02, T12.24.06
 - Spec: NFR-LYT-005, NFR-LYT-007, TR-LYT-013
@@ -1698,7 +1698,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.24.04 — Discovery, subsetting and decoding benchmarks
 
-- Status: todo
+- Status: review (written; needs the numbers of a quiet run)
 - Milestone: M3
 - Estimate: S
 - Depends on: T12.06.07, T12.06.05, T12.24.06
@@ -1709,7 +1709,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.24.05 — Soak, concurrency and stress
 
-- Status: todo
+- Status: in-progress (the soak of 10,000 slides passes; the ten-minute stress waits for the nightly job `reliability (text)`)
 - Estimate: M
 - Depends on: T12.24.03
 - Spec: NFR-LYT-009, NFR-LYT-010, TR-LYT-014
@@ -1876,7 +1876,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.27.03 — JLREQ, CLREQ and KLREQ modes
 
-- Status: todo
+- Status: review (written and tested; the rules have to be compared with the W3C documents, D-191)
 - Estimate: L
 - Depends on: none
 - Spec: FR-LYT-213

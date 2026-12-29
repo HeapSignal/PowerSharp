@@ -4,6 +4,7 @@ using System;
 using System.Collections.Frozen;
 using System.Globalization;
 using System.Xml;
+using PowerSharp.Collections;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
@@ -278,7 +279,7 @@ internal static class OdfNamespaces
         new(OdfNamespace.PowerSharp, "ps", PowerSharpUri),
     ];
 
-    private static readonly FrozenDictionary<string, OdfNamespace> s_byUri = BuildByUri();
+    private static readonly NameTable<OdfNamespace> s_byUri = BuildByUri();
 
     // Indexed by the value of OdfNamespace; the entries for Unknown and LegacyOpenOffice stay null.
     private static readonly NamespaceEntry?[] s_byNamespace = BuildByNamespace();
@@ -367,15 +368,15 @@ internal static class OdfNamespaces
         return (uint)index < (uint)s_byNamespace.Length ? s_byNamespace[index] : null;
     }
 
-    private static FrozenDictionary<string, OdfNamespace> BuildByUri()
+    private static NameTable<OdfNamespace> BuildByUri()
     {
-        var map = new System.Collections.Generic.Dictionary<string, OdfNamespace>(s_entries.Length, StringComparer.Ordinal);
+        var map = new NameTable<OdfNamespace>(StringComparer.Ordinal);
         foreach (NamespaceEntry entry in s_entries)
         {
             map.Add(entry.Uri, entry.Namespace);
         }
 
-        return map.ToFrozenDictionary(StringComparer.Ordinal);
+        return map;
     }
 
     private static NamespaceEntry?[] BuildByNamespace()

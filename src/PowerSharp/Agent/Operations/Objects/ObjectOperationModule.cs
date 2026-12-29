@@ -70,7 +70,7 @@ internal sealed class ObjectOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow)]
 [JsonSerializable(typeof(AddOleObjectOperation))]
 [JsonSerializable(typeof(AddActiveXControlOperation))]
 [JsonSerializable(typeof(SetActiveXPropertiesOperation))]

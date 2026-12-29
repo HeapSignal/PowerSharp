@@ -5,8 +5,10 @@ using PowerSharp.Animation;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Tables;
+using PowerSharp.Media;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
+using PowerSharp.Tests.Formats.Pptx.Animation;
 using PowerSharp.Tests.Pictures;
 
 namespace PowerSharp.Tests.Formats.Ppt.Writer;
@@ -56,6 +58,44 @@ public sealed class LegacyAnimationWriterTests
         AssertAtom(shapes[0], effect: 0, direction: 0, order: 2, automatic: true, delay: 2000);
         AssertAtom(shapes[1], effect: 0x0A, direction: 3, order: 1, automatic: false, delay: 0);
         Assert.IsFalse(shapes[2].Has(RecordType.AnimationInfo));
+    }
+
+    /// <summary>The atoms are those that PowerPoint 16 for macOS writes. Without them it dropped the main sequence of a sound that a click on it plays too (measured).</summary>
+    [TestMethod]
+    [Requirement("FR-PPT-327")]
+    [DataRow(MediaStart.InClickSequence, 1, false, 0x0100, 0)]
+    [DataRow(MediaStart.Automatically, 1, false, 0x0104, 0)]
+    [DataRow(MediaStart.InClickSequence, 3, true, 0x1100, 3)]
+    [DataRow(MediaStart.InClickSequence, int.MaxValue, false, 0x0100, 999)]
+    public void SoundInTheMainSequence_HasAnAtomThatPlaysIt(MediaStart start, int slides, bool hides, int flags, int count)
+    {
+        using var presentation = Presentation.Create();
+        ShapeList shapes = presentation.Slides.Add(presentation.Masters[0].Layouts.Single(static layout => layout.LayoutType == SlideLayoutKind.Blank)).Shapes.Shapes;
+        MediaAsset asset = presentation.Media.Add(new MemoryStream(AnimationDeck.CreateWave(3)), "audio/wav");
+        AudioShape frame = shapes.AddAudio(new EmbeddedWave(asset, "bell.wav"), PictureDeck.Box(914_400, 914_400, 914_400, 914_400));
+        frame.Playback = MediaPlayback.Default with { Start = start, PlayAcrossSlides = slides, HideWhenNotPlaying = hides };
+
+        var written = WrittenPpt.Write(presentation);
+
+        byte[] expected = new byte[28];
+        expected[3] = 7;
+        BitConverter.GetBytes(flags).CopyTo(expected, 4);
+        expected[16] = 1;
+        BitConverter.GetBytes((ushort)count).CopyTo(expected, 18);
+        CollectionAssert.AreEqual(expected, ShapesOf(written)[0][RecordType.OfficeArtClientData][RecordType.AnimationInfo][RecordType.AnimationInfoAtom].Body);
+        Assert.AreEqual(frame.Playback, ((AudioShape)written.Presentation.Slides[0].Shapes.Shapes[0]).Playback);
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-327")]
+    public void SoundThatOnlyAClickPlays_HasNoAtom()
+    {
+        using var presentation = Presentation.Create();
+        ShapeList shapes = presentation.Slides.Add(presentation.Masters[0].Layouts.Single(static layout => layout.LayoutType == SlideLayoutKind.Blank)).Shapes.Shapes;
+        MediaAsset asset = presentation.Media.Add(new MemoryStream(AnimationDeck.CreateWave(3)), "audio/wav");
+        shapes.AddAudio(new EmbeddedWave(asset, "bell.wav"), PictureDeck.Box(914_400, 914_400, 914_400, 914_400)).Playback = MediaPlayback.Default with { Start = MediaStart.WhenClicked };
+
+        Assert.IsFalse(WrittenPpt.Write(presentation).Slides[0].Has(RecordType.AnimationInfo));
     }
 
     [TestMethod]

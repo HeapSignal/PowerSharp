@@ -33,7 +33,14 @@ internal sealed class RasterDispatch : IDisposable
         // The store has the pictures; the pages that they are drawn from are not kept too.
         scene = scene with { Cache = null };
         RasterBackendOptions given = raster.BackendOptions ?? RasterBackendOptions.Default;
-        var diagnostics = new DiagnosticsReporter(given.Diagnostics ?? scene.Diagnostics ?? DiagnosticsSinks.Null);
+        Usage = given.Usage ?? new RasterBackendUsage();
+        IDiagnosticsSink? sink = given.Diagnostics ?? scene.Diagnostics;
+        if (given.Backends?.Native is not null || raster.Backend == RasterBackendKind.Native)
+        {
+            sink = Usage.Listen(sink);
+        }
+
+        var diagnostics = new DiagnosticsReporter(sink ?? DiagnosticsSinks.Null);
         RasterEncoder.RequireSupported(raster.Format, diagnostics);
         Session = SessionIslands.CreateSession(presentation, scene, fonts, CacheSwitch.Enabled, given.Limits);
         try
@@ -41,10 +48,19 @@ internal sealed class RasterDispatch : IDisposable
             _backend = given with
             {
                 ImageMaterializer = given.ImageMaterializer ?? Session.ImageMaterializer,
-                Diagnostics = given.Diagnostics ?? scene.Diagnostics,
+                Diagnostics = sink,
+                Usage = Usage,
             };
             _raster = raster with { BackendOptions = _backend };
             _engine = RasterBackendSelector.Select(_raster, diagnostics);
+            if (_engine.Kind != RasterBackendKind.Native && _raster.Backend != RasterBackendKind.Managed && _backend.Backends?.Native is IRasterBackendLoadReport load)
+            {
+                // An automatic choice reports nothing; the results of tools say it (FR-NAT-261).
+                foreach (Diagnostic diagnostic in load.LoadDiagnostics)
+                {
+                    Usage.Keep(diagnostic);
+                }
+            }
         }
         catch
         {
@@ -54,6 +70,9 @@ internal sealed class RasterDispatch : IDisposable
     }
 
     internal RenderSession Session { get; }
+
+    /// <summary>Gets what drew the pages of this dispatch, and what the native backend reported.</summary>
+    internal RasterBackendUsage Usage { get; }
 
     /// <summary>Gets the options of the pixels, with what the session added to them.</summary>
     internal RasterOptions Raster => _raster;

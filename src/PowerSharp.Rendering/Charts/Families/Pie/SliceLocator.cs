@@ -79,23 +79,23 @@ internal sealed class SliceLocator : ChartPointLocator
         {
             foreach (PieSlice slice in rings[i])
             {
-                anchors[(i, slice.Point)] = slice.Hole > 0 ? OfRing(slice) : new SliceLabelAnchor(slice);
+                anchors[(i, slice.Point)] = slice.Hole > 0 ? OfRing(slice) : new SliceLabelAnchor(slice).ToAnchor();
             }
         }
 
         foreach ((int point, ChartRect bounds) in bars)
         {
             var middle = new ChartPlace(bounds.CenterX, bounds.CenterY);
-            anchors[(0, point)] = new FixedLabelAnchor(middle, middle, false);
+            anchors[(0, point)] = new FixedLabelAnchor(middle, middle, false).ToAnchor();
         }
 
         return anchors;
     }
 
-    private static FixedLabelAnchor OfRing(PieSlice slice)
+    private static DataLabelAnchor OfRing(PieSlice slice)
     {
         System.Numerics.Vector2 middle = slice.PointAt(slice.Middle, (slice.Hole + slice.Radius) / 2);
         var place = new ChartPlace(middle.X, middle.Y);
-        return new FixedLabelAnchor(place, place, false);
+        return new FixedLabelAnchor(place, place, false).ToAnchor();
     }
 }

@@ -37,7 +37,7 @@ internal sealed class RenderingOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(SetBlackWhiteModeOperation))]
 [JsonSerializable(typeof(SetBackgroundGraphicsVisibleOperation))]
 internal sealed partial class RenderingOperationJsonContext : JsonSerializerContext;

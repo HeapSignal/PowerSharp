@@ -53,27 +53,37 @@ internal sealed class LinkRegionEmitter : IElementPart
 /// <remarks>The regions of one hyperlink share one <see cref="LinkTarget"/> object, which tells them from those of another hyperlink with an equal target.</remarks>
 internal sealed class TextLinkEmitter
 {
+    private static readonly TextLinkEmitter s_none = new(null!, null!, null);
+
     private readonly DisplayListBuilder _builder;
     private readonly SceneText _text;
     private readonly List<(TextLinkArea Area, LinkTarget Target)>? _links;
 
-    /// <summary>Finds the targets of the hyperlinks of a text and reports those that are dropped.</summary>
-    internal TextLinkEmitter(PageBuildState page, SceneText text)
+    private TextLinkEmitter(DisplayListBuilder builder, SceneText text, List<(TextLinkArea Area, LinkTarget Target)>? links)
     {
-        _builder = page.Builder;
+        _builder = builder;
         _text = text;
-        if (!page.Options.EmitLinks)
+        _links = links;
+    }
+
+    /// <summary>Finds the targets of the hyperlinks of a text and reports those that are dropped.</summary>
+    internal static TextLinkEmitter Of(PageBuildState page, SceneText text)
+    {
+        if (!page.Options.EmitLinks || text.Links.Count == 0)
         {
-            return;
+            return s_none;
         }
 
+        List<(TextLinkArea Area, LinkTarget Target)>? links = null;
         foreach (TextLinkArea area in text.Links)
         {
             if (LinkTargetMapper.Resolve(area.Hyperlink, page, text.Ref) is { } target)
             {
-                (_links ??= []).Add((area, target));
+                (links ??= []).Add((area, target));
             }
         }
+
+        return links is null ? s_none : new TextLinkEmitter(page.Builder, text, links);
     }
 
     /// <summary>Gets a value that tells whether the text has a link.</summary>
@@ -83,7 +93,12 @@ internal sealed class TextLinkEmitter
     /// <param name="line">The index of the line.</param>
     internal void Emit(int line)
     {
-        foreach ((TextLinkArea area, LinkTarget target) in _links ?? [])
+        if (_links is null)
+        {
+            return;
+        }
+
+        foreach ((TextLinkArea area, LinkTarget target) in _links)
         {
             if (area.GetRectangles(_text.Layout, line) is { Count: > 0 } rectangles)
             {
@@ -95,8 +110,13 @@ internal sealed class TextLinkEmitter
     /// <summary>Marks the link on a part of a line; a hyperlink always has whole runs. The space of the layout is current.</summary>
     internal void Emit(TextSegment segment)
     {
+        if (_links is null)
+        {
+            return;
+        }
+
         LayoutLine line = _text.Layout.Lines[segment.Line];
-        foreach ((TextLinkArea area, LinkTarget target) in _links ?? [])
+        foreach ((TextLinkArea area, LinkTarget target) in _links)
         {
             if (area.Paragraph == line.ParagraphIndex && segment.Unit.Start >= area.Start && segment.Unit.Start < area.Start + area.Length && segment.Right > segment.Left)
             {

@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Conformance.Import;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
 using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
@@ -39,7 +40,12 @@ public sealed class DeterminismHashTests
             return;
         }
 
-        List<string> lines = [.. DeterminismDecks.Built().Concat(DeterminismTests.CorpusInputs()).SelectMany(static input => DeterminismHashes.Lines(input.Name, input.Data))];
+        List<string> lines =
+        [
+            .. DeterminismDecks.Built().Concat(DeterminismTests.CorpusInputs()).SelectMany(static input => DeterminismHashes.Lines(input.Name, input.Data)),
+            .. ImportDeterminismTests.Sources().SelectMany(static source => DeterminismHashes.Lines(source.Name, source.Data, ImportDeterminismTests.Subject)),
+            .. Charts.ChartDeterminismTests.Decks().SelectMany(static deck => DeterminismHashes.InputLines(deck.Name, deck.Data)),
+        ];
         Assert.IsNotEmpty(lines);
         File.WriteAllLines(file, lines);
     }

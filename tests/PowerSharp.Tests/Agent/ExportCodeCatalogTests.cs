@@ -9,17 +9,18 @@ using PowerSharp.Tests.Diagnostics;
 
 namespace PowerSharp.Tests.Agent;
 
-/// <summary>The codes of exports: each has a cause and a remediation, in the embedded catalog and on its page (T27.23.04).</summary>
+/// <summary>The codes of exports and imports: each has a cause and a remediation, in the embedded catalog and on its page (T27.23.04, T31.30.07).</summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-PDF-489")]
 [Requirement("FR-XPS-112")]
 [Requirement("FR-SVG-155")]
 [Requirement("FR-WEB-347")]
+[Requirement("FR-IMP-505")]
 [Requirement("FR-AIX-091")]
 public sealed class ExportCodeCatalogTests
 {
-    private static readonly string[] s_blocks = ["PS27", "PSA27", "PSL27", "PS28", "PSA28", "PSL28", "PS29", "PSA29", "PSL29", "PS30", "PSA30", "PSL30"];
+    private static readonly string[] s_blocks = ["PS27", "PSA27", "PSL27", "PS28", "PSA28", "PSL28", "PS29", "PSA29", "PSL29", "PS30", "PSA30", "PSL30", "PS31", "PSA31", "PSL31"];
 
     public static IEnumerable<string> Blocks => s_blocks;
 

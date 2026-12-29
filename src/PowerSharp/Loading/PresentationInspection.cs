@@ -150,13 +150,27 @@ internal static class PresentationInspection
     {
         // FR-PKG-462: the package-level facts come from the package inspector, which reads the directory and the relationships parts only and
         // classifies the content as the format detector does. A package that is not a presentation fails below, as before.
-        PackageInfo package = PackageInspector.InspectWithin(stream, scope, source.FileName, ZipRecoveryMode.OnFailure);
+        PackageInfo package = PackageInspector.InspectWithin(stream, scope, source.FileName, ZipRecoveryMode.OnFailure, out OpcPackage? open);
+        using (open)
+        {
+            return InspectOpen(source, stream, options, inspectors, scope, package, open);
+        }
+    }
+
+    private static PresentationFileInfo InspectOpen(
+        InspectionSource source, Stream stream, InspectOptions options, InspectorTable inspectors, OperationScope scope, PackageInfo package, OpcPackage? open)
+    {
         EncryptedContainerInfo encryption = package.Format is DetectedFormat.EncryptedOoxml or DetectedFormat.EncryptedPpt or DetectedFormat.Odp or DetectedFormat.Otp
             ? EncryptedContainerDetector.Classify(Rewound(stream), scope, source.FileName)
             : EncryptedContainerInfo.NotEncrypted;
         DocumentFormat format = ToDocumentFormat(package.Format, encryption);
         bool isEncryptedPackage = package.Format == DetectedFormat.EncryptedOoxml;
-        var context = new InspectionContext(Rewound(stream), format, source.FileName, options, scope, encryption);
+        var context = new InspectionContext(Rewound(stream), format, source.FileName, options, scope, encryption)
+        {
+            // The security half and the inspector of PPTX read the package that is open. One of the Strict class has other relationship types, which each of them reads in its own way.
+            Package = package.Format is DetectedFormat.Pptx or DetectedFormat.Pptm or DetectedFormat.Ppsx or DetectedFormat.Ppsm or DetectedFormat.Potx or DetectedFormat.Potm
+                && package.Conformance == ConformanceClass.Transitional ? open : null,
+        };
         InspectionSecurityFacts? security = null;
         if (format == DocumentFormat.Unknown)
         {

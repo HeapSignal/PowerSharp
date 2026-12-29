@@ -1860,7 +1860,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.26.03 — Warp, effect and preset-shadow fixtures
 
-- Status: todo
+- Status: in-progress (effects and preset shadows pass with PowerPoint for macOS; the warps RingOutside 0.853, RingInside 0.861 and Triangle 0.886 are below 0.90)
 - Priority: P1
 - Estimate: M
 - Depends on: T24.26.02, T24.03.08, T24.04.02
@@ -1927,7 +1927,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.27.02 — Slide scene benchmarks
 
-- Status: todo
+- Status: review (written; the budget has to be shown on a quiet computer)
 - Estimate: M
 - Depends on: T24.27.01, T24.14.03, T24.03.08, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-SCN-001, NFR-SCN-006, NFR-SCN-007, TR-SCN-019
@@ -1937,7 +1937,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.27.03 — Notes and handout page benchmarks
 
-- Status: todo
+- Status: review (written; the budget has to be shown on a quiet computer)
 - Milestone: M3
 - Estimate: S
 - Depends on: T24.27.01, T24.09.05, T24.11.04, T35.02.03, T35.02.05, T35.02.06, T35.02.07
@@ -1948,7 +1948,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.27.04 — Allocation and memory checks
 
-- Status: todo
+- Status: in-progress (retained lists are measured; the third build of the typical slide allocates 817 KB of 512 KB and no test checks that limit)
 - Estimate: M
 - Depends on: T24.27.01, T24.08.02
 - Spec: NFR-SCN-001, NFR-SCN-004, NFR-SCN-005
@@ -1958,7 +1958,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.27.05 — Parallel scaling
 
-- Status: todo
+- Status: review (written; the budget has to be shown on a quiet computer)
 - Estimate: M
 - Depends on: T24.27.01, T24.19.01, T35.02.03, T35.02.05, T35.02.06, T35.02.07
 - Spec: NFR-SCN-002
@@ -1968,7 +1968,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.27.06 — NativeAOT and trimming gate for scene code
 
-- Status: todo
+- Status: review (the scene code runs in the smoke program on osx-arm64; the job aot-smoke has to run on all platforms)
 - Estimate: S
 - Depends on: T24.20.02, T02.04.05
 - Spec: NFR-SCN-008

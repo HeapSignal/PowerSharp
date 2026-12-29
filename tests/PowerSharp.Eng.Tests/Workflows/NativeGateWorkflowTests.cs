@@ -33,9 +33,11 @@ public sealed class NativeGateWorkflowTests
         string[] lines = [.. Read("_native-gate.yml").Split("REQUIRED: |\n")[1].Split('\n').TakeWhile(static line => line.StartsWith("        ", StringComparison.Ordinal)).Select(static line => line.Trim())];
 
         string[] fuzz = [.. lines.Where(static line => line.StartsWith("native.yml fuzz (", StringComparison.Ordinal))];
-        Assert.HasCount(7, lines);
+        string[] miri = [.. lines.Where(static line => line.StartsWith("native.yml miri (", StringComparison.Ordinal))];
+        Assert.HasCount(14, lines);
         Assert.HasCount(5, fuzz);
-        foreach (string line in lines.Except(fuzz))
+        Assert.HasCount(8, miri);
+        foreach (string line in lines.Except(fuzz).Except(miri))
         {
             string[] parts = line.Split(' ', 2);
             StringAssert.Contains(Read(parts[0]), $"\n    name: {parts[1]}\n", StringComparison.Ordinal);
@@ -44,7 +46,8 @@ public sealed class NativeGateWorkflowTests
         // A job of a matrix has the name of its target, and one that ran for less than an hour has more behind it.
         string workflow = Read("native.yml");
         StringAssert.Contains(workflow, "\n    name: fuzz (${{ matrix.target }})${{ github.event_name == 'workflow_dispatch' && inputs.fuzz_seconds < 3600 && ', short' || '' }}\n", StringComparison.Ordinal);
-        foreach (string line in fuzz)
+        StringAssert.Contains(workflow, "\n    name: miri (${{ matrix.part }})\n", StringComparison.Ordinal);
+        foreach (string line in fuzz.Concat(miri))
         {
             StringAssert.Contains(workflow, $"\n          - {line.Split('(', ')')[1]}\n", StringComparison.Ordinal);
         }
@@ -52,7 +55,7 @@ public sealed class NativeGateWorkflowTests
 
     [TestMethod]
     [DataRow("test --sanitize address")]
-    [DataRow("test --miri")]
+    [DataRow("test --miri --part \"$PART\"")]
     public void NativeWorkflow_RunsTheCheck(string command)
     {
         StringAssert.Contains(Read("native.yml"), "cargo xtask " + command + "\n", StringComparison.Ordinal);

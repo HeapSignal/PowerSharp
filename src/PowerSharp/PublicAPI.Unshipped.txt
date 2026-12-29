@@ -22542,6 +22542,25 @@ PowerSharp.Charts.RegionMapSettings.RegionLabels.get -> PowerSharp.Charts.Region
 PowerSharp.Charts.RegionMapSettings.RegionLabels.set -> void
 PowerSharp.Charts.RegionMapSettings.ValueColors.get -> PowerSharp.Charts.ValueColorScale?
 PowerSharp.Charts.RegionMapSettings.ValueColors.set -> void
+PowerSharp.Charts.GeoPoint
+PowerSharp.Charts.GeoPoint.Deconstruct(out double Latitude, out double Longitude) -> void
+PowerSharp.Charts.GeoPoint.Equals(PowerSharp.Charts.GeoPoint other) -> bool
+PowerSharp.Charts.GeoPoint.GeoPoint() -> void
+PowerSharp.Charts.GeoPoint.GeoPoint(double Latitude, double Longitude) -> void
+PowerSharp.Charts.GeoPoint.Latitude.get -> double
+PowerSharp.Charts.GeoPoint.Latitude.init -> void
+PowerSharp.Charts.GeoPoint.Longitude.get -> double
+PowerSharp.Charts.GeoPoint.Longitude.init -> void
+PowerSharp.Charts.RegionGeometry
+PowerSharp.Charts.RegionGeometry.Id.get -> string?
+PowerSharp.Charts.RegionGeometry.Id.init -> void
+PowerSharp.Charts.RegionGeometry.Name.get -> string!
+PowerSharp.Charts.RegionGeometry.RegionGeometry(string! name, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.GeoPoint>!>! rings) -> void
+PowerSharp.Charts.RegionGeometry.Rings.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.GeoPoint>!>!
+PowerSharp.Charts.RegionMapSettings.SetGeometry(string! provider, PowerSharp.Charts.RegionMapArea area, System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.RegionGeometry!>! regions, string? attribution = null) -> void
+override PowerSharp.Charts.GeoPoint.GetHashCode() -> int
+static PowerSharp.Charts.GeoPoint.operator !=(PowerSharp.Charts.GeoPoint left, PowerSharp.Charts.GeoPoint right) -> bool
+static PowerSharp.Charts.GeoPoint.operator ==(PowerSharp.Charts.GeoPoint left, PowerSharp.Charts.GeoPoint right) -> bool
 PowerSharp.Charts.SunburstSettings
 PowerSharp.Charts.TreemapSettings
 PowerSharp.Charts.TreemapSettings.ParentLabelLayout.get -> PowerSharp.Charts.ParentLabelLayout
@@ -22597,6 +22616,8 @@ static PowerSharp.Charts.ValueColorScale.operator ==(PowerSharp.Charts.ValueColo
 ~override PowerSharp.Charts.BinLimit.ToString() -> string
 ~override PowerSharp.Charts.ColorScalePosition.Equals(object obj) -> bool
 ~override PowerSharp.Charts.ColorScalePosition.ToString() -> string
+~override PowerSharp.Charts.GeoPoint.Equals(object obj) -> bool
+~override PowerSharp.Charts.GeoPoint.ToString() -> string
 PowerSharp.Presentation.NormalizeRuns(PowerSharp.RichText.RunNormalizationOptions? options = null) -> PowerSharp.RichText.RunNormalizationResult!
 PowerSharp.Presentation.RemoveRedundantFormatting() -> int
 PowerSharp.RichText.Paragraph.NormalizeRuns(PowerSharp.RichText.RunNormalizationOptions? options = null) -> PowerSharp.RichText.RunNormalizationResult!
@@ -24486,6 +24507,8 @@ PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.AngleDegre
 PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.AngleDegrees.init -> void
 PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.AutoReverse.get -> bool?
 PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.AutoReverse.init -> void
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.ChartBackground.get -> string?
+PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.ChartBackground.init -> void
 PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.ChartBuild.get -> string?
 PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.ChartBuild.init -> void
 PowerSharp.AgentInterface.Operations.Animations.SetAnimationOperation.Class.get -> string?
@@ -29656,3 +29679,50 @@ override PowerSharp.Formats.InkSnapshot.GetHashCode() -> int
 override PowerSharp.Formats.InkSnapshot.ToString() -> string!
 static PowerSharp.Formats.InkSnapshot.operator !=(PowerSharp.Formats.InkSnapshot? left, PowerSharp.Formats.InkSnapshot? right) -> bool
 static PowerSharp.Formats.InkSnapshot.operator ==(PowerSharp.Formats.InkSnapshot? left, PowerSharp.Formats.InkSnapshot? right) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation!
+override PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.Equals(PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.SetPictureCorrectionsOperation() -> void
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation
+static PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.operator !=(PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation? left, PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.operator ==(PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation? left, PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.Brightness.get -> double?
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.Brightness.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.Contrast.get -> double?
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.Contrast.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.Saturation.get -> double?
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.Saturation.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.Temperature.get -> int?
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.Temperature.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.Sharpness.get -> double?
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureCorrectionsOperation.Sharpness.init -> void
+PowerSharp.Formatting.PictureCorrectionValues
+PowerSharp.Formatting.PictureCorrectionValues.PictureCorrectionValues(PowerSharp.Primitives.Ratio Brightness = default(PowerSharp.Primitives.Ratio), PowerSharp.Primitives.Ratio Contrast = default(PowerSharp.Primitives.Ratio), PowerSharp.Primitives.Ratio? Saturation = null, int? Temperature = null, PowerSharp.Primitives.Ratio Sharpness = default(PowerSharp.Primitives.Ratio)) -> void
+PowerSharp.Formatting.PictureCorrectionValues.Deconstruct(out PowerSharp.Primitives.Ratio Brightness, out PowerSharp.Primitives.Ratio Contrast, out PowerSharp.Primitives.Ratio? Saturation, out int? Temperature, out PowerSharp.Primitives.Ratio Sharpness) -> void
+PowerSharp.Formatting.PictureCorrectionValues.Equals(PowerSharp.Formatting.PictureCorrectionValues? other) -> bool
+PowerSharp.Formatting.PictureCorrectionValues.IsNeutral.get -> bool
+override PowerSharp.Formatting.PictureCorrectionValues.Equals(object? obj) -> bool
+override PowerSharp.Formatting.PictureCorrectionValues.GetHashCode() -> int
+override PowerSharp.Formatting.PictureCorrectionValues.ToString() -> string!
+static PowerSharp.Formatting.PictureCorrectionValues.operator !=(PowerSharp.Formatting.PictureCorrectionValues? left, PowerSharp.Formatting.PictureCorrectionValues? right) -> bool
+static PowerSharp.Formatting.PictureCorrectionValues.operator ==(PowerSharp.Formatting.PictureCorrectionValues? left, PowerSharp.Formatting.PictureCorrectionValues? right) -> bool
+PowerSharp.Formatting.PictureCorrectionValues.Brightness.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.PictureCorrectionValues.Brightness.init -> void
+PowerSharp.Formatting.PictureCorrectionValues.Contrast.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.PictureCorrectionValues.Contrast.init -> void
+PowerSharp.Formatting.PictureCorrectionValues.Saturation.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.Formatting.PictureCorrectionValues.Saturation.init -> void
+PowerSharp.Formatting.PictureCorrectionValues.Temperature.get -> int?
+PowerSharp.Formatting.PictureCorrectionValues.Temperature.init -> void
+PowerSharp.Formatting.PictureCorrectionValues.Sharpness.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Formatting.PictureCorrectionValues.Sharpness.init -> void
+PowerSharp.Formatting.PictureCorrectionEditor
+static PowerSharp.Formatting.PictureCorrectionEditor.GetPictureCorrections(this PowerSharp.Formatting.Blip! blip) -> PowerSharp.Formatting.PictureCorrectionValues!
+static PowerSharp.Formatting.PictureCorrectionEditor.WithPictureCorrections(this PowerSharp.Formatting.Blip! blip, PowerSharp.Formatting.PictureCorrectionValues! corrections, PowerSharp.Presentation! presentation, PowerSharp.Pictures.IImageProcessingService! service, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Formatting.Blip!
+PowerSharp.Pictures.IImageProcessingService.ApplyCorrections(PowerSharp.Pictures.PresentationImage! original, System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.ImageLayerEffect!>! corrections, System.Threading.CancellationToken cancellationToken) -> System.ReadOnlyMemory<byte>?
+PowerSharp.Formatting.PictureCorrectionValues.<Clone>$() -> PowerSharp.Formatting.PictureCorrectionValues!

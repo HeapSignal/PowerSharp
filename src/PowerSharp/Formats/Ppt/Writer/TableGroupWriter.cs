@@ -3,6 +3,7 @@
 using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
@@ -49,6 +50,9 @@ internal sealed class TableGroupWriter
     /// <summary>Gets the shapes in the order of the file.</summary>
     internal IReadOnlyList<TablePart> Parts => _parts;
 
+    /// <summary>Gets the heights of the rows when the content makes one of them higher than the table states, or <see langword="null"/>.</summary>
+    internal IReadOnlyList<Length>? GrownHeights { get; private set; }
+
     /// <summary>Gets the frame of the group: the grid, not the size that the frame of the table states.</summary>
     /// <param name="frame">The frame of the table.</param>
     /// <returns>The frame in whole master units.</returns>
@@ -61,8 +65,9 @@ internal sealed class TableGroupWriter
 
     /// <summary>Plans the shapes of a table.</summary>
     /// <param name="table">The table.</param>
+    /// <param name="rows">The heights of the rows with the growth that their content causes, or <see langword="null"/> for those that the table states.</param>
     /// <returns>The plan.</returns>
-    internal static TableGroupWriter Create(Table table)
+    internal static TableGroupWriter Create(Table table, IReadOnlyList<Length>? rows = null)
     {
         ArgumentNullException.ThrowIfNull(table);
         ShapePlacement frame = table.GetEffectiveFrame().Value;
@@ -75,10 +80,11 @@ internal sealed class TableGroupWriter
         var heights = new Length[table.Rows.Count];
         for (int i = 0; i < heights.Length; i++)
         {
-            heights[i] = table.Rows[i].Height;
+            heights[i] = rows is null ? table.Rows[i].Height : Length.Max(table.Rows[i].Height, rows[i]);
         }
 
         var writer = new TableGroupWriter(table, ToEdges(frame.X, widths), ToEdges(frame.Y, heights));
+        writer.GrownHeights = rows is not null && heights.Where((height, i) => height != table.Rows[i].Height).Any() ? heights : null;
         writer.Plan();
         return writer;
     }

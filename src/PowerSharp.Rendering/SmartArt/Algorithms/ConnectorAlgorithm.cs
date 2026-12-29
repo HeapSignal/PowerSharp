@@ -35,7 +35,9 @@ internal static class ConnectorAlgorithm
     /// <param name="placed">The other children; the connectors are added in the order of the presentation tree.</param>
     /// <param name="isRing">Whether the last child is a neighbor of the first.</param>
     /// <param name="center">The center of the circle that the children are on.</param>
-    internal static void Add(LayoutPass pass, LayoutItem item, List<PlacedBlock> placed, bool isRing, (double X, double Y)? center = null)
+    /// <param name="sizeOf">The size that the container gives a connector, or 0 for that of its constraints.</param>
+    internal static void Add(
+        LayoutPass pass, LayoutItem item, List<PlacedBlock> placed, bool isRing, (double X, double Y)? center = null, Func<LayoutItem, (double Width, double Height)>? sizeOf = null)
     {
         if (!item.Children.Any(static child => child.Algorithm == AlgorithmType.Connector))
         {
@@ -52,7 +54,8 @@ internal static class ConnectorAlgorithm
             }
             else if (child.Algorithm == AlgorithmType.Connector)
             {
-                placed.Add(Nothing(child));
+                (double width, double height) = sizeOf?.Invoke(child) ?? default;
+                placed.Add(new PlacedBlock(new LayoutBlock(child, 0, 0, width, height), 0, 0));
             }
         }
 
@@ -90,9 +93,9 @@ internal static class ConnectorAlgorithm
 
             from = FindNamed(connector, ParameterId.SourceNode, before, i, -1, isRing) ?? from;
             to = FindNamed(connector, ParameterId.DestinationNode, before, i, 1, isRing) ?? to;
-            // Heights that follow the width of the connector follow the width that the container left it.
+            // What follows the width or height of the connector follows the size that the container left it.
             (double width, double height) = (connector.GivenWidth, connector.GivenHeight);
-            pass.Solver.Give(connector, before[i].Block.Width > 0 ? before[i].Block.Width : width, height);
+            pass.Solver.Give(connector, before[i].Block.Width > 0 ? before[i].Block.Width : width, before[i].Block.Height > 0 ? before[i].Block.Height : height);
             placed[i] = Connect(pass, connector, from, to, center: center);
             pass.Solver.Give(connector, width, height);
         }
@@ -138,7 +141,7 @@ internal static class ConnectorAlgorithm
     /// <param name="connector">The connector.</param>
     /// <param name="from">The shape at its begin.</param>
     /// <param name="to">The shape at its end.</param>
-    /// <param name="scale">How much a hierarchy shrank; only constraints with <c>op="equ"</c> shrink with it.</param>
+    /// <param name="scale">How much a hierarchy shrank. The height of the connector shrinks with it, and other constraints only with <c>op="equ"</c>.</param>
     /// <param name="center">The center of the circle that the shapes are on.</param>
     internal static PlacedBlock Connect(LayoutPass pass, LayoutItem connector, ConnectorTarget from, ConnectorTarget to, double scale = 1, (double X, double Y)? center = null)
     {
@@ -148,7 +151,7 @@ internal static class ConnectorAlgorithm
         pass.Solver.Store.Forget();
         double beginPadding = Get(ConstraintType.BeginPadding);
         double endPadding = Get(ConstraintType.EndPadding);
-        double height = Math.Max(0, Get(ConstraintType.Height));
+        double height = Math.Max(0, pass.Solver.Get(connector, ConstraintType.Height) * (pass.Solver.IsSet(connector, ConstraintType.Height) ? scale : 1));
         double bend = Get(ConstraintType.BendDistance, distance * DefaultBendDistance);
         SmartArtDrawnShape? shape = connector.Instance.Shape;
         var look = new ConnectorLook(
@@ -162,7 +165,8 @@ internal static class ConnectorAlgorithm
             Get(ConstraintType.ArrowheadWidth, height * DefaultHeadWidth),
             Get(ConstraintType.ArrowheadHeight, height),
             connector.Parameters.GetEnum(ParameterId.BendPoint, DiagramBendPoint.Default),
-            bend);
+            bend,
+            pass.Solver.IsSet(connector, ConstraintType.Diameter) ? Get(ConstraintType.Diameter) : 0);
         pass.Solver.Connection = null;
         pass.Solver.Store.Forget();
         ConnectorRoute route = ConnectorRouting.Route(look, begin, end, beginPadding, endPadding);
@@ -217,6 +221,37 @@ internal static class ConnectorAlgorithm
         {
             PlacedBlock block = next.Block.Move(next.X, next.Y);
             if (string.Equals(block.Block.Item.Name, name, StringComparison.Ordinal))
+            {
+                return new ConnectorTarget(BlockBounds.Of([block]), block.Block.Item);
+            }
+
+            for (int i = block.Block.Children.Count - 1; i >= 0; i--)
+            {
+                pending.Push((block.Block.Children[i], block.X, block.Y));
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Finds the shape that a connector of a hierarchy goes to: the first one in the box of a root that shows data.</summary>
+    /// <param name="placed">The root with what belongs to it.</param>
+    /// <param name="box">The item that is the box of the root.</param>
+    internal static ConnectorTarget? FindShown(PlacedBlock placed, LayoutItem box)
+    {
+        var pending = new Stack<(PlacedBlock Block, double X, double Y)>();
+        pending.Push((placed, 0, 0));
+        bool isInside = false;
+        while (pending.TryPop(out (PlacedBlock Block, double X, double Y) next))
+        {
+            PlacedBlock block = next.Block.Move(next.X, next.Y);
+            if (!isInside && block.Block.Item == box)
+            {
+                pending.Clear();
+                isInside = true;
+            }
+
+            if (isInside && block.Block.Item.Instance is { HasShape: true, PresentationOf.Count: > 0 })
             {
                 return new ConnectorTarget(BlockBounds.Of([block]), block.Block.Item);
             }
@@ -298,7 +333,7 @@ internal static class ConnectorAlgorithm
                 DiagramConnectorPoint.BottomRight => new ConnectorPoint(box.Right, box.Bottom),
                 DiagramConnectorPoint.TopLeft => new ConnectorPoint(box.Left, box.Top),
                 DiagramConnectorPoint.TopRight => new ConnectorPoint(box.Right, box.Top),
-                DiagramConnectorPoint.Radial when center is { } middle => OnCircle(from, to, middle),
+                DiagramConnectorPoint.Radial when center is { } middle => OnCircle(from, to, middle, isEnd: id == ParameterId.EndPoints),
                 _ => Outline(from, ((to.Box.Left + to.Box.Right) / 2) - centerX, ((to.Box.Top + to.Box.Bottom) / 2) - centerY),
             };
         }
@@ -347,7 +382,7 @@ internal static class ConnectorAlgorithm
     }
 
     // Where the circle through the shapes leaves a circle as wide as the shape, toward the other one.
-    private static ConnectorPoint OnCircle(ConnectorTarget target, ConnectorTarget other, (double X, double Y) center)
+    private static ConnectorPoint OnCircle(ConnectorTarget target, ConnectorTarget other, (double X, double Y) center, bool isEnd)
     {
         (double x, double y) = Middle(target.Box);
         (double otherX, double otherY) = Middle(other.Box);
@@ -359,7 +394,10 @@ internal static class ConnectorAlgorithm
         }
 
         double turn = 2 * DeterministicMath.Asin(Math.Min(1, target.Box.Width / 4 / radius));
-        bool isClockwise = (fromX * (otherY - center.Y)) - (fromY * (otherX - center.X)) >= 0;
+
+        // Two shapes on opposite sides are the same way apart in both directions; the connector then runs clockwise from the first to the second.
+        double side = (fromX * (otherY - center.Y)) - (fromY * (otherX - center.X));
+        bool isClockwise = Math.Abs(side) <= 1e-9 * radius * radius ? !isEnd : side > 0;
         (double sine, double cosine) = DeterministicMath.SinCos(isClockwise ? turn : -turn);
         return new ConnectorPoint(center.X + (fromX * cosine) - (fromY * sine), center.Y + (fromX * sine) + (fromY * cosine));
 

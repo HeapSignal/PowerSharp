@@ -9,6 +9,7 @@ using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Values;
@@ -42,9 +43,14 @@ namespace PowerSharp.Formats.Pptx.Mapping;
 /// threading information, which is minutes west of UTC, so that the offset is the negated bias; a value without an offset and without a bias is read with the
 /// offset zero and is unspecified local time. The model has no flag for unspecified local time (<c>IsLocalTimeUnspecified</c> of spec 07 section 3.3 is not a member of
 /// <see cref="Comment"/>), so the mapper remembers the lexical form of <c>dt</c> and the bias of every comment that it read, and writes them back while
-/// <see cref="Comment.Created"/> is unchanged; a changed or new time is written in UTC with a <c>Z</c> suffix and millisecond precision
-/// (<c>2026-12-11T09:30:15.250Z</c>), as spec 07 section 6.8 asks of the conversion to legacy storage. The bias is bounded to 14 hours, the largest offset of a
-/// <see cref="DateTimeOffset"/>, and is clamped with PS0411 beyond it.
+/// <see cref="Comment.Created"/> is unchanged. A changed or new time is written as PowerPoint writes it: the local time with milliseconds and without an offset
+/// (<c>2026-12-11T09:30:15.250</c>), and the offset as the bias of the threading information, because PowerPoint drops an offset or a <c>Z</c> in <c>dt</c>. The bias is bounded
+/// to 14 hours, the largest offset of a <see cref="DateTimeOffset"/>, and is clamped with PS0411 beyond it.
+/// </para>
+/// <para>
+/// <b>The bias of a reply.</b> The schema of [MS-PPTX] 2.2.10 makes <c>timeZoneBias</c> optional, but PowerPoint offers to repair a deck with a reply that has none (measured with
+/// PowerPoint for macOS 16.118; a comment that is no reply needs none). A reply is therefore always written with a bias, that of the offset of its time or 0, and one that is read
+/// without a bias is reported with PS0410 and its part is written again on the next save.
 /// </para>
 /// <para>
 /// <b>Repairs.</b> An <c>authorId</c> that no author of the presentation has (or a missing one) creates a placeholder author named <c>Unknown</c> with empty initials
@@ -350,7 +356,13 @@ internal static class LegacyCommentsMapper
 
         if (dtText is null && created is { } value)
         {
-            dtText = FormatUtc(value);
+            dtText = value.ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss'.'fff", CultureInfo.InvariantCulture);
+            bias = BiasOf(value);
+        }
+
+        if (parent is not null && bias is null)
+        {
+            bias = created is { } time ? BiasOf(time) : 0;
         }
 
         return new WriteItem(
@@ -363,9 +375,10 @@ internal static class LegacyCommentsMapper
             bias);
     }
 
-    private static string FormatUtc(DateTimeOffset value)
+    // Minutes west of UTC.
+    private static int BiasOf(DateTimeOffset value)
     {
-        return value.ToUniversalTime().ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss'.'fff'Z'", CultureInfo.InvariantCulture);
+        return -(int)value.Offset.TotalMinutes;
     }
 
     private static void WriteComment(PptxXmlWriter writer, PreservedXmlEmitter emitter, WriteItem item)
@@ -407,7 +420,7 @@ internal static class LegacyCommentsMapper
         writer.EndElement();
     }
 
-    // The threading information is there for a reply and for a comment whose time came with a bias.
+    // The threading information is there for a reply, for a new time and for a time that came with a bias.
     private static bool HasThreadingInfo(object owner)
     {
         var item = (WriteItem)owner;
@@ -680,10 +693,20 @@ internal static class LegacyCommentsMapper
             {
                 // The reports come after the last element, so they share one location; the key tells the comments apart.
                 _reader.Report(s_invalidValue, deduplicationKey: "commentParentMissing:" + staged.Author.LegacyId?.ToString(CultureInfo.InvariantCulture) + ":" + staged.Idx.ToString(CultureInfo.InvariantCulture));
+                NoteRepair();
                 Create(staged, created, parent: null);
             }
 
             _pending.Clear();
+        }
+
+        // The model has another content than the part, so the bytes of the part must not be copied on the next save.
+        private void NoteRepair()
+        {
+            if (_reader.PartName is { } name)
+            {
+                _context.PartRepaired?.Invoke(PartName.Parse(name));
+            }
         }
 
         private void ReadComment()
@@ -707,6 +730,8 @@ internal static class LegacyCommentsMapper
                         DiagnosticDescriptors.CommentIndexRepaired,
                         deduplicationKey: "commentIndexRepaired:" + ((uint)authorId).ToString(CultureInfo.InvariantCulture) + ":" + ((uint)idx).ToString(CultureInfo.InvariantCulture));
                 }
+
+                NoteRepair();
             }
 
             var holder = new Comment(0, author, string.Empty, CommentStorage.Legacy, null, null);
@@ -787,6 +812,7 @@ internal static class LegacyCommentsMapper
 
             string key = id is { } value ? value.ToString(CultureInfo.InvariantCulture) : "missing";
             _reader.Report(DiagnosticDescriptors.CommentAuthorMissing, deduplicationKey: "commentAuthorMissing:" + key);
+            NoteRepair();
             uint? legacyId = id is { } declared && !authors.IsLegacyIdUsed(declared) ? declared : null;
             Commenter author = authors.AddLoaded(PlaceholderAuthorName, string.Empty, legacyId, modernId: null, userId: null, providerId: null, authors.Count);
             if (legacyId is null)
@@ -808,6 +834,14 @@ internal static class LegacyCommentsMapper
             DateTimeOffset? created = ResolveCreated(staged);
             if (staged.ParentKey is { } key)
             {
+                if (staged.Bias is null)
+                {
+                    _reader.Report(
+                        s_invalidValue,
+                        deduplicationKey: "commentBiasMissing:" + staged.Author.LegacyId?.ToString(CultureInfo.InvariantCulture) + ":" + staged.Idx.ToString(CultureInfo.InvariantCulture));
+                    NoteRepair();
+                }
+
                 if (_created.TryGetValue(key, out Comment? parent))
                 {
                     Create(staged, created, parent.Parent ?? parent);

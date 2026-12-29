@@ -104,14 +104,16 @@ public sealed class PlotAreaRoundTripTests
         Assert.AreEqual("<c:doughnutChart>" + Vary + S + "<c:firstSliceAng val=\"45\"/><c:holeSize val=\"60\"/></c:doughnutChart>", ChartWriting.Element(ChartWriting.Write(chart), "doughnutChart"));
     }
 
+    // PowerPoint offers to repair a Strict file with the percent strings of the schema (docs/testing/manual/strict-output.md).
     [TestMethod]
-    public void StrictOutput_HasPercentages()
+    [Requirement("FR-PPTX-186")]
+    public void StrictOutput_HasIntegers()
     {
         Presentation presentation = new ChartDeck { PlotArea = "<c:barChart>" + S + "<c:gapWidth val=\"70\"/>" + Ids + "</c:barChart>" + Axes }.Load();
         ((BarChartGroup)ChartDeck.FrameOf(presentation).Chart.PlotArea.Groups[0]).Overlap = -10;
         byte[] saved = ChartDeck.Save(presentation, new SaveOptions { Pptx = new PptxSaveOptions { Conformance = OoxmlConformance.Strict } });
         string xml = ChartDeck.Text(saved, "ppt/charts/chart1.xml");
-        Assert.Contains("<c:gapWidth val=\"70%\" /><c:overlap val=\"-10%\" />", xml);
+        Assert.Contains("<c:gapWidth val=\"70\" /><c:overlap val=\"-10\" />", xml);
         Assert.Contains("http://purl.oclc.org/ooxml/drawingml/chart", xml);
         Assert.AreEqual((70, -10), (Group(saved).GapWidth, Group(saved).Overlap));
 

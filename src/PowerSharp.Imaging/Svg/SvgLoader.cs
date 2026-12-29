@@ -115,7 +115,6 @@ internal sealed class SvgLoader
             IgnoreComments = true,
             IgnoreProcessingInstructions = true,
             ConformanceLevel = ConformanceLevel.Document,
-            ValidationType = ValidationType.None,
             CloseInput = false,
             Async = false,
         };

@@ -3,6 +3,7 @@
 using System.Text.Json;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Resources;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Diagnostics;
@@ -86,7 +87,7 @@ public sealed class CodeCatalogTests
     [Requirement("SR-DIA-004")]
     public void Catalog_IsEmbeddedAndIsTheGeneratedFile()
     {
-        using Stream? stream = typeof(CodeCatalog).Assembly.GetManifestResourceStream(ResourceName);
+        using Stream? stream = EmbeddedResources.TryOpen(ResourceName);
 
         Assert.IsNotNull(stream, "codes.json is not embedded as " + ResourceName);
         using var copy = new MemoryStream();

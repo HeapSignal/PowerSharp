@@ -1,0 +1,38 @@
+<Project>
+  <!--
+    Embeds files compressed (T35.08.05, NFR-NFR-140, NFR-NFR-141): a schema or a definition is text that compresses to a tenth, and every program
+    that contains the assembly carries all of its resources, NativeAOT programs too.
+
+      <CompressedResource Include="file" LogicalName="Name" />
+
+    becomes the embedded resource "Name.deflate" with the content of the file, compressed with deflate. PowerSharp.Resources.EmbeddedResources
+    opens it by "Name". The compressed files are written to obj/compressed-resources/ when the file they come from is newer.
+  -->
+  <UsingTask TaskName="PowerSharpDeflateFiles" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)DeflateFilesTask.cs" />
+    </Task>
+  </UsingTask>
+
+  <PropertyGroup>
+    <_PowerSharpCompressedFolder>$(BaseIntermediateOutputPath)compressed-resources/</_PowerSharpCompressedFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The names are known without running a target, so the resources of an incremental build stay the same. -->
+    <_PowerSharpCompressedResource Include="@(CompressedResource)">
+      <CompressedPath>$(_PowerSharpCompressedFolder)%(LogicalName).deflate</CompressedPath>
+      <LogicalName>%(LogicalName).deflate</LogicalName>
+    </_PowerSharpCompressedResource>
+    <EmbeddedResource Include="@(_PowerSharpCompressedResource->'%(CompressedPath)')" WithCulture="false" Type="Non-Resx" Visible="false" />
+  </ItemGroup>
+
+  <Target Name="PowerSharpCompressResources"
+          BeforeTargets="AssignTargetPaths;SplitResourcesByCulture;PrepareResources;CoreCompile"
+          Inputs="@(_PowerSharpCompressedResource);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)DeflateFilesTask.cs"
+          Outputs="@(_PowerSharpCompressedResource->'%(CompressedPath)')">
+    <PowerSharpDeflateFiles SourceFiles="@(_PowerSharpCompressedResource)" DestinationFiles="@(_PowerSharpCompressedResource->'%(CompressedPath)')" />
+    <ItemGroup>
+      <FileWrites Include="@(_PowerSharpCompressedResource->'%(CompressedPath)')" />
+    </ItemGroup>
+  </Target>
+</Project>

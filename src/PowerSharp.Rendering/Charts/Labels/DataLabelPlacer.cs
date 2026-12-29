@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -14,7 +15,8 @@ namespace PowerSharp.Rendering.Charts;
 /// <param name="parameters">The distances.</param>
 /// <param name="notes">Takes what was wrong with the file (PS1704).</param>
 /// <param name="trace">Records the decisions, or <see langword="null"/>.</param>
-internal sealed class DataLabelPlacer(ChartTextMeasurer text, ChartRect chart, ChartLayoutParameters parameters, ICollection<string> notes, ChartLayoutTrace? trace = null)
+/// <param name="keepsAnchors">Whether the labels keep what they belong to, because they are moved later.</param>
+internal sealed class DataLabelPlacer(ChartTextMeasurer text, ChartRect chart, ChartLayoutParameters parameters, ICollection<string> notes, ChartLayoutTrace? trace = null, bool keepsAnchors = false)
 {
     /// <summary>The space between the text and the sides of its box, both sides together.</summary>
     internal const double SidePadding = 6;
@@ -35,9 +37,22 @@ internal sealed class DataLabelPlacer(ChartTextMeasurer text, ChartRect chart, C
     internal PlacedDataLabel[] Place(PlottedSeries series, IReadOnlyList<(DataLabelInput Label, DataLabelAnchor Anchor)> labels, bool hasLeaderLines, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(labels);
-        var sizes = new (ChartTextBlock Block, double Width, double Height, double Key)[labels.Count];
+        (ChartTextBlock Block, double Width, double Height, double Key)[] sizes = ArrayPool<(ChartTextBlock Block, double Width, double Height, double Key)>.Shared.Rent(labels.Count);
+        try
+        {
+            return Place(series, labels, sizes, hasLeaderLines, ct);
+        }
+        finally
+        {
+            Array.Clear(sizes, 0, labels.Count);
+            ArrayPool<(ChartTextBlock Block, double Width, double Height, double Key)>.Shared.Return(sizes);
+        }
+    }
+
+    private PlacedDataLabel[] Place(PlottedSeries series, IReadOnlyList<(DataLabelInput Label, DataLabelAnchor Anchor)> labels, (ChartTextBlock Block, double Width, double Height, double Key)[] sizes, bool hasLeaderLines, CancellationToken ct)
+    {
         var fitted = new List<int>();
-        for (int i = 0; i < sizes.Length; i++)
+        for (int i = 0; i < labels.Count; i++)
         {
             if (i % LabelsPerCheck == 0)
             {
@@ -46,7 +61,7 @@ internal sealed class DataLabelPlacer(ChartTextMeasurer text, ChartRect chart, C
 
             (DataLabelInput label, DataLabelAnchor anchor) = labels[i];
             sizes[i] = Measure(label, ct);
-            if (label.Position is null or DataLabelPosition.BestFit && anchor is SliceLabelAnchor)
+            if (label.Position is null or DataLabelPosition.BestFit && anchor.Kind == DataLabelAnchorKind.Slice)
             {
                 fitted.Add(i);
             }
@@ -59,8 +74,8 @@ internal sealed class DataLabelPlacer(ChartTextMeasurer text, ChartRect chart, C
         }
 
         double[]? moved = trace is null ? null : new double[fitted.Count];
-        ChartRect[] best = PieLabelResolver.Place([.. fitted.Select(i => (((SliceLabelAnchor)labels[i].Anchor).Slice, sizes[i].Width + sizes[i].Key, sizes[i].Height))], chart, parameters.DataLabelGap, moved);
-        var placed = new PlacedDataLabel[sizes.Length];
+        ChartRect[] best = PieLabelResolver.Place([.. fitted.Select(i => (labels[i].Anchor.Slice, sizes[i].Width + sizes[i].Key, sizes[i].Height))], chart, parameters.DataLabelGap, moved);
+        var placed = new PlacedDataLabel[labels.Count];
         int next = 0;
         for (int i = 0; i < placed.Length; i++)
         {
@@ -103,7 +118,7 @@ internal sealed class DataLabelPlacer(ChartTextMeasurer text, ChartRect chart, C
         ChartRect box = bounds with { X = bounds.X + size.Key, Width = size.Width };
         return new PlacedDataLabel(label, series, new ChartPlacedText(size.Block, box, label.Style))
         {
-            Anchor = anchor,
+            Anchor = keepsAnchors ? anchor : null,
             Box = bounds,
             Key = label.Key?.GetBounds(bounds.X, box.CenterY, size.Block.LineHeight),
             Leader = hasLeaderLines && (isMoved || best is not null) ? LeaderLines.Create(anchor.GetLeaderStart(box), bounds, parameters.LeaderLineMinDistance) : null,

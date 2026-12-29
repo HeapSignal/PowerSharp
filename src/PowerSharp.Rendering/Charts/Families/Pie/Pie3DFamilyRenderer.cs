@@ -89,7 +89,7 @@ internal sealed class Pie3DFamilyRenderer : ChartFamilyRenderer
             ChartPlace other = pie.Projection.Project(ToSpace(slice, slice.Middle, pie.Height - y));
             ChartPlace center = pie.Projection.Project(new ScenePoint(slice.CenterX, y, -slice.CenterY));
             bool isFront = y > 0 ? edge.Y > center.Y : edge.Y < center.Y;
-            return new SolidSliceLabelAnchor(center, edge, isFront ? other : edge);
+            return new SolidSliceLabelAnchor(center, edge, isFront ? other : edge).ToAnchor();
         });
         double part = GetPart(context.Parameters.Geometry);
         locator.Shapes = (series, point) =>
@@ -236,10 +236,9 @@ internal sealed class Pie3DFamilyRenderer : ChartFamilyRenderer
 /// <param name="Center">The middle of the disc.</param>
 /// <param name="Edge">The middle of the arc.</param>
 /// <param name="Outline">The point of the outline of the pie at the middle of the arc.</param>
-internal sealed record SolidSliceLabelAnchor(ChartPlace Center, ChartPlace Edge, ChartPlace Outline) : DataLabelAnchor(false)
+internal readonly record struct SolidSliceLabelAnchor(ChartPlace Center, ChartPlace Edge, ChartPlace Outline)
 {
-    /// <inheritdoc/>
-    internal override ChartPlace GetMiddle(DataLabelPosition? position, double width, double height, double gap)
+    internal ChartPlace GetMiddle(DataLabelPosition? position, double width, double height, double gap)
     {
         (double x, double y) = (Edge.X - Center.X, Edge.Y - Center.Y);
         double length = Math.Sqrt((x * x) + (y * y));
@@ -260,9 +259,8 @@ internal sealed record SolidSliceLabelAnchor(ChartPlace Center, ChartPlace Edge,
         return new ChartPlace(Center.X + offset.X + (unitX * distance), Center.Y + offset.Y + (unitY * distance));
     }
 
-    /// <inheritdoc/>
-    internal override ChartPlace GetLeaderStart(ChartRect box)
+    internal DataLabelAnchor ToAnchor()
     {
-        return Outline;
+        return new DataLabelAnchor(DataLabelAnchorKind.SolidSlice) { First = Center, Second = Edge, Third = Outline };
     }
 }

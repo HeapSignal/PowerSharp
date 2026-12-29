@@ -10,7 +10,6 @@
 // Exit codes: 0 success, 1 the table is out of date, 2 usage error.
 #:project ../../src/PowerSharp.Rendering/PowerSharp.Rendering.csproj
 #:property PublishAot=false
-#:property RestorePackagesWithLockFile=false
 #:property InvariantGlobalization=true
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 

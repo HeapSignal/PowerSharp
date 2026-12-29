@@ -58,7 +58,14 @@ public sealed class LayoutVisualTests
             AddLabel(slide, x, 14, 124, kinds[i].ToString());
             bool isStacked = kinds[i] is VerticalTextKind.WordArtVertical or VerticalTextKind.WordArtVerticalRtl;
             AddText(slide, "latin", x, 34, 118, 230, isStacked ? "Stack\nof two" : "First line\nThe second line is longer than the box is high", 15).TextBody!.Properties.VerticalType = kinds[i];
-            AddText(slide, "mixed", x, 280, 118, 230, isStacked ? "東京A1\n中文" : "東京は2026年、(縦書き)のABC「テスト」です。", 16).TextBody!.Properties.VerticalType = kinds[i];
+            VectorShape mixed = AddText(slide, "mixed", x, 280, 118, 230, isStacked ? "東京A1\n中文" : "東京は2026年、(縦書き)のABC「テスト」です。", 16);
+            mixed.TextBody!.Properties.VerticalType = kinds[i];
+            SetEastAsian(mixed);
+            foreach (Run run in mixed.TextBody.Paragraphs.SelectMany(static paragraph => paragraph.Runs))
+            {
+                // PowerPoint keeps "、" and "」" away from the start of a line only in text whose language is Japanese.
+                run.Properties.Language = "ja-JP";
+            }
         }
     }
 
@@ -111,6 +118,8 @@ public sealed class LayoutVisualTests
         {
             Indent(every.TextBody!.Paragraphs[i].Properties, new Bullet.AutoNumber(kinds[i], 2), 0);
         }
+
+        SetEastAsian(every);
     }
 
     private static void Columns(Slide slide)
@@ -159,6 +168,15 @@ public sealed class LayoutVisualTests
         AddText(slide, "shrunk", 640, 218, 200, 100, Words, 20).TextBody!.Properties.Autofit = new Autofit.Normal(Ratio.FromPercent(62.5), Ratio.FromPercent(20));
         AddLabel(slide, 640, 345, 250, "A word that is wider than the box");
         _ = AddText(slide, "long word", 640, 363, 120, 100, "Incomprehensibilities, extraordinarily", 20);
+    }
+
+    // A font that PowerPoint and PowerSharp both find on macOS. Without a name each takes the replacement of its own.
+    private static void SetEastAsian(VectorShape shape)
+    {
+        foreach (Run run in shape.TextBody!.Paragraphs.SelectMany(static paragraph => paragraph.Runs))
+        {
+            run.Properties.EastAsian = new TextFont("Arial Unicode MS");
+        }
     }
 
     private static void Indent(ParagraphProperties properties, Bullet bullet, int level)

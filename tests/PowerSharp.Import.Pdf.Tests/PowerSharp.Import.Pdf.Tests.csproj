@@ -19,6 +19,11 @@
     <Compile Include="..\PowerSharp.Imaging.Tests\Color\IccTestProfile.cs" Link="Color\IccTestProfile.cs" />
   </ItemGroup>
 
+  <!-- The reader of the corpus of the PDF import, which the accuracy tests share (T31.29.01). -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Conformance\Import\PdfImportCorpus.cs" Link="Shared\PdfImportCorpus.cs" />
+  </ItemGroup>
+
   <!-- The checker of the published schemas (T31.28.05). -->
   <ItemGroup>
     <Compile Include="..\..\tools\PowerSharp.SchemaGen.Tests\JsonSchemaCheck.cs" Link="Shared\JsonSchemaCheck.cs" />

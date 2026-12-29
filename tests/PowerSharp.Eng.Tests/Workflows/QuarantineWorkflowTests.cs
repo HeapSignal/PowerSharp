@@ -158,6 +158,7 @@ public sealed class QuarantineWorkflowTests
 
     private static string[] Run(TempFolder folder, string openIssues, string request, string pullRequest, bool issues = true, string refusal = "", int exitCode = 0)
     {
+        ProcessRunner.Require("jq");
         string gh = folder.Write("bin/gh", Gh.Replace("\r\n", "\n", StringComparison.Ordinal));
         if (!OperatingSystem.IsWindows())
         {

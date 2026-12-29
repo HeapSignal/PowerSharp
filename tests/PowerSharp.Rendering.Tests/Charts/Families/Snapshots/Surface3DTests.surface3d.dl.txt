@@ -711,7 +711,7 @@ BeginElement "slide:256/shape:5"
       FillPath path196 paint106 NonZero
       StrokePath path196 stroke1 paint106
       path197 = M 355.5488 135.8914 L 346.0237 116.2734 L 334.156 117.3557 L 331.7678 123.9412 L 352.9355 136.153 Z
-      paint107 = Solid rgba(0.647 0.2078 0.353 1)
+      paint107 = Solid rgba(0.643 0.2078 0.353 1)
       FillPath path197 paint107 NonZero
       StrokePath path197 stroke1 paint107
       path198 = M 346.0237 116.2734 L 339.4548 102.744 L 334.156 117.3557 Z

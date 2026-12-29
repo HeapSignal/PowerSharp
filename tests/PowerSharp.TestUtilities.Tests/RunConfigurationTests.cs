@@ -73,6 +73,8 @@ public sealed class RunConfigurationTests
     [Requirement("FR-TST-008")]
     public void InvariantGlobalization_TestProject_RuntimeFollowsTheBuildSetting()
     {
+        TestGlobalization.RequireProjectSetting();
+
         Assert.AreEqual(BuiltInvariant(), TestGlobalization.IsInvariant);
     }
 

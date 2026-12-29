@@ -78,7 +78,7 @@ public sealed class NightlyTrendJobTests
         Assert.Contains("--filter \"TestCategory=Visual\"", visual);
         Assert.Contains("--name visual-history ", visual);
         Assert.Contains("\n          name: visual-history\n", visual);
-        Assert.Contains("\n    needs: [test, test-musl, visual]\n", dashboard);
+        Assert.Contains("\n    needs: [test, test-musl, visual, verapdf, libreoffice]\n", dashboard);
         Assert.Contains("--name visual-history ", dashboard);
         Assert.Contains("--visual-trend artifacts/visual-trend/visual-trend.json", dashboard);
         Assert.Contains("--today \"$(date -u +%F)\"", dashboard);

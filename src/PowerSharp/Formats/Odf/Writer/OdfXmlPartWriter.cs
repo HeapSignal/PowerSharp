@@ -148,7 +148,7 @@ internal static class OdfXmlPartWriter
             }
         }
 
-        Copy(body.ToReadOnlyStream(), output, rootName, versionText, used, scope, partName);
+        Copy(body.GetBuffer().AsSpan(0, (int)body.Length), output, rootName, versionText, used);
     }
 
     // The body is written under a root that declares every namespace of the table, so that nothing in it declares one again.
@@ -209,7 +209,7 @@ internal static class OdfXmlPartWriter
         }
     }
 
-    private static void Copy(Stream body, Stream output, string rootName, string versionText, HashSet<OdfNamespace> used, OperationScope scope, string partName)
+    private static void Copy(ReadOnlySpan<byte> body, Stream output, string rootName, string versionText, HashSet<OdfNamespace> used)
     {
         NamespaceDeclarations declarations = CreateDeclarations();
         foreach (OdfNamespace ns in s_declarable)
@@ -220,25 +220,37 @@ internal static class OdfXmlPartWriter
             }
         }
 
-        using XmlReader reader = OdfXmlReaderFactory.Create(body, scope, partName);
-        using XmlWriter writer = SafeXml.CreateWriter(output, s_partOptions);
-        writer.WriteStartElement(OfficePrefix, rootName, OdfNamespaces.OfficeUri);
-        declarations.WriteTo(writer);
-        writer.WriteAttributeString(OfficePrefix, "version", OdfNamespaces.OfficeUri, versionText);
-
-        // The reader is on the root of the buffer; its children, with the declarations of the foreign namespaces that they carry, are copied.
-        if (reader.MoveToContent() == XmlNodeType.Element)
+        // The same writer with the same settings made the body, and only the declarations on the root differ, so the children are copied as the bytes that they are, with the declarations of the foreign
+        // namespaces that they carry. The root goes through memory: a writer on the output would write once more when it is disposed after a failed or cancelled write, and hide that exception.
+        ReadOnlySpan<byte> children = Children(body);
+        using var root = new MemoryStream(4096);
+        using (XmlWriter writer = SafeXml.CreateWriter(root, s_partOptions))
         {
-            int depth = reader.Depth;
-            reader.Read();
-            while (!reader.EOF && reader.Depth > depth)
+            writer.WriteStartElement(OfficePrefix, rootName, OdfNamespaces.OfficeUri);
+            declarations.WriteTo(writer);
+            writer.WriteAttributeString(OfficePrefix, "version", OdfNamespaces.OfficeUri, versionText);
+            if (children.IsEmpty)
             {
-                writer.WriteNode(reader, defattr: true);
+                writer.WriteEndElement();
+            }
+            else
+            {
+                writer.WriteFullEndElement();
             }
         }
 
-        writer.WriteEndElement();
-        writer.Flush();
+        ReadOnlySpan<byte> tags = root.GetBuffer().AsSpan(0, (int)root.Length);
+        int end = children.IsEmpty ? tags.Length : tags.LastIndexOf((byte)'<');
+        output.Write(tags[..end]);
+        output.Write(children);
+        output.Write(tags[end..]);
+    }
+
+    // What is between the start tag and the end tag of the root. The root has only declarations with the names of the namespaces of the table, in which no '>' is.
+    private static ReadOnlySpan<byte> Children(ReadOnlySpan<byte> body)
+    {
+        int start = body.IndexOf((byte)'>') + 1;
+        return body[start - 2] == (byte)'/' ? default : body[start..body.LastIndexOf((byte)'<')];
     }
 
     private static NamespaceDeclarations CreateDeclarations()

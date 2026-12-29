@@ -85,6 +85,20 @@ internal static class ManifestPreparation
     /// <exception cref="InvalidOperationException">The store would be larger than <see cref="Enhancements.EnhancementLimits.MaxManifestBytes"/>.</exception>
     internal static int Reserve(ProvenanceManifest manifest, IProvenanceSigner signer, int exclusions, ProvenanceEmbeddingOptions options)
     {
+        // Numbers that take the most bytes in CBOR.
+        DataHashRange[] ranges = [.. Enumerable.Range(0, exclusions).Select(static index => new DataHashRange(long.MaxValue / 2, long.MaxValue / 4))];
+        return Reserve(manifest, signer, unbound => DataHashBinding.Bind(unbound, new byte[SHA256.HashSizeInBytes], ranges), options);
+    }
+
+    /// <summary>Measures the space that a store needs with another binding.</summary>
+    /// <param name="manifest">The manifest without its binding.</param>
+    /// <param name="signer">The signer. Its key is not used.</param>
+    /// <param name="bind">Adds a binding of the final size.</param>
+    /// <param name="options">The options.</param>
+    /// <returns>The number of bytes.</returns>
+    /// <exception cref="InvalidOperationException">The store would be larger than <see cref="Enhancements.EnhancementLimits.MaxManifestBytes"/>.</exception>
+    internal static int Reserve(ProvenanceManifest manifest, IProvenanceSigner signer, Func<ProvenanceManifest, ProvenanceManifest> bind, ProvenanceEmbeddingOptions options)
+    {
         long size;
         if (options.ReservedSize is { } wanted)
         {
@@ -95,14 +109,12 @@ internal static class ManifestPreparation
             int signatures = 0;
             byte[] placeholder = CoseSign1.CreatePlaceholderParts(signer).Encode();
 
-            // Numbers that take the most bytes in CBOR.
-            DataHashRange[] ranges = [.. Enumerable.Range(0, exclusions).Select(static index => new DataHashRange(long.MaxValue / 2, long.MaxValue / 4))];
             var writer = new ManifestStoreWriter(options.TimeProvider, claim =>
             {
                 signatures++;
                 return placeholder;
             });
-            size = writer.Write(DataHashBinding.Bind(manifest, new byte[SHA256.HashSizeInBytes], ranges)).Length + Slack;
+            size = writer.Write(bind(manifest)).Length + Slack;
             size += (long)signatures * (SignatureGrowth(signer) + (options.TimestampClient is null ? 0 : TimestampReserve));
         }
 

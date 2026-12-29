@@ -9,7 +9,7 @@
 
 ## Scope
 
-The epic covers `ManagedRasterBackend` and everything it needs under `src/PowerSharp.Rendering/Raster/`: the backend contract, display-list validation, command execution and pooled surfaces under raster limits; Wang flattening, 24.8 fixed-point cell accumulation, fill rules, non-antialiased coverage, span compositing and clips; glyph runs with synthetic styles and a coverage-mask cache; strokes, hairlines, thin strokes and dashes; every paint kind, including rectangle and shape gradients with exact distance transforms and, at M3, the sweep gradients and composite operators that `COLR` v1 colour glyphs need; image sampling with mip-mapped high quality, exact edge coverage and the missing-image placeholder; layers with the 16 blend modes, isolation, soft masks and the effects of spec 03 §4.5; the raster island renderer; `RasterOptions` sizing, backgrounds, pixel formats, black-and-white conversion and vision simulation; `RenderedImage` encoding with the metadata of spec §5, `SaveAsTiff` and `SaveAsImages`; browser-wasm behaviour and a Blazor demo; backend selection with native fallback; conformance goldens, analytic reference tests, visual regression, fuzzing, performance budgets, SIMD and tiling optimizations; JSON option contracts for agents; docs and samples.
+The epic covers `ManagedRasterBackend` and everything it needs under `src/PowerSharp.Rendering/Raster/`: the backend contract, display-list validation, command execution and pooled surfaces under raster limits; Wang flattening, 24.8 fixed-point cell accumulation, fill rules, non-antialiased coverage, span compositing and clips; glyph runs with synthetic styles and a coverage-mask cache; strokes, hairlines, thin strokes and dashes; every paint kind, including rectangle and shape gradients with exact distance transforms and, at M3, the sweep gradients and composite operators that `COLR` v1 colour glyphs need; image sampling with mip-mapped high quality, exact edge coverage and the missing-image placeholder; layers with the 16 blend modes, isolation, soft masks and the effects of spec 03 §4.5; the raster island renderer; `RasterOptions` sizing, backgrounds, pixel formats, black-and-white conversion and vision simulation; `RenderedImage` encoding with the metadata of spec §5, `SaveAsTiff` and `SaveAsImages`; browser-wasm behaviour and a browser demo; backend selection with native fallback; conformance goldens, analytic reference tests, visual regression, fuzzing, performance budgets, SIMD and tiling optimizations; JSON option contracts for agents; docs and samples.
 
 Out of scope: display-list types, path geometry, reference evaluators and the fallback planner (E03); scene construction and the chapter 24 entry points such as `RenderToImage`, `RenderThumbnail` and `RenderPages` (E24); codecs, resampling, quantization, dithering and colour-vision kernels (E14, used here); the Rust core and its .NET binding (E26); animated GIF and frame-sequence exports (E30); the PDF, XPS, SVG and EMF backends (E27–E29), which call the island renderer defined here.
 
@@ -891,18 +891,18 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.11.03 — browser-wasm render test in a headless browser
 
-- Status: todo
+- Status: review (all 97 surfaces are right in Chrome with vectors and with scalar kernels; the build without vectors and the weekly run are missing)
 - Priority: P1
 - Estimate: M
 - Depends on: T25.11.02, T03.11.01, T25.13.02
 - Spec: TR-RAS-013, FR-RAS-351
 - Files: tests/PowerSharp.Rendering.Wasm.Tests/PowerSharp.Rendering.Wasm.Tests.csproj, tests/PowerSharp.Rendering.Wasm.Tests/Program.cs, tools/WasmHeadlessRunner/WasmHeadlessRunner.cs, .github/workflows/weekly.yml
-- Done when: A browser-wasm test app, built single-threaded once with `WasmEnableSIMD` and once without, renders the S03.11 typical slide display list and every S03.12 conformance scene at 96 DPI with the managed backend and prints the SHA-256 of each surface; `WasmHeadlessRunner` (a C# file-based app) serves the published app on localhost, runs it in headless Chromium, collects the hashes from the console and compares them with the committed linux-x64 hashes of S25.13, failing on any difference; the weekly workflow runs both builds.
+- Done when: A browser-wasm test app, built single-threaded once with `WasmEnableSIMD` and once without, renders the S03.11 typical slide display list and every S03.12 conformance scene at 96 DPI with the managed backend and prints the SHA-256 of each surface; `WasmHeadlessRunner` (a C# file-based app) serves the published app on localhost, runs it in headless Chromium, collects the hashes from the console and compares them with the committed linux-x64 hashes of S25.13, failing on any difference; the weekly workflow runs both builds. The typical slide has its hash in `tests/PowerSharp.Rendering.Wasm.Tests/hashes.json`, which `HashCompareTests` checks on every platform.
 - Tests: The runner's comparison in the weekly workflow; a deliberately changed expected hash makes it fail, recorded in the PR.
 
 #### T25.11.04 — browser-wasm render trend
 
-- Status: todo
+- Status: review (median, warning, trend entry and summary work; waits for the weekly run)
 - Milestone: M6
 - Priority: P2
 - Estimate: S
@@ -1011,7 +1011,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.13.04 — Cross-RID determinism job
 
-- Status: review (first run of the comparison of raster hashes in the job determinism of ci.yml)
+- Status: review (the raster surfaces are equal on three platforms and a missing one fails; osx-arm64 has not been seen on GitHub yet)
 - Estimate: S
 - Depends on: T25.13.03, T02.03.02, T02.03.03
 - Spec: TR-RAS-015, RR-RAS-012
@@ -1193,7 +1193,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.16.01 — Raster benchmark scenes
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T03.11.01, S25.06, T25.10.02, T25.10.03, T25.10.04
 - Spec: TR-RAS-014, NFR-RAS-001, NFR-RAS-002, NFR-RAS-003, NFR-RAS-004, NFR-RAS-008
@@ -1203,7 +1203,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.16.02 — Render-plus-encode benchmarks
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T25.16.01
@@ -1214,7 +1214,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.16.03 — Span-loop profiling and optimization
 
-- Status: todo
+- Status: in-progress (Arm64 is profiled in docs/performance/raster-profile.md; the profile on x64 is missing)
 - Estimate: L
 - Depends on: T25.16.01, T25.13.02, T25.14.08
 - Spec: NFR-RAS-001, NFR-RAS-002, NFR-RAS-003
@@ -1224,7 +1224,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.16.04 — Memory and allocation measurements
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: M
 - Depends on: T25.16.01
@@ -1256,7 +1256,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.16.07 — Warm glyph-cache re-render benchmark
 
-- Status: todo
+- Status: done
 - Priority: P2
 - Estimate: S
 - Depends on: T25.16.01, T25.10.05
@@ -1433,45 +1433,45 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 - Priority: P2
 - Depends on: T25.11.02
 - Spec: FR-RAS-352
-- Story: As a web developer, I want a Blazor WebAssembly sample that renders slides in the browser, so that I can see and copy a working client-side rendering path.
+- Story: As a web developer, I want a WebAssembly sample that renders slides in the browser, so that I can see and copy a working client-side rendering path.
 - Acceptance criteria:
   1. The sample opens a PPTX chosen by the user and shows each slide on a canvas rendered by the managed backend, with no server round trip.
   2. The browser rendering path, its font requirements and its limits are documented.
   3. The sample builds and passes a headless smoke test in the weekly workflow.
 
-#### T25.20.01 — Blazor WebAssembly sample project
+#### T25.20.01 — Browser rendering sample project
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: S24.01, S21.01
 - Spec: FR-RAS-352
-- Files: samples/PowerSharp.Samples.BrowserRendering/PowerSharp.Samples.BrowserRendering.csproj, samples/PowerSharp.Samples.BrowserRendering/Program.cs, samples/PowerSharp.Samples.BrowserRendering/Pages/Index.razor, samples/PowerSharp.Samples.BrowserRendering/wwwroot/fonts/README.md
-- Done when: A standalone Blazor WebAssembly app (`WasmEnableSIMD`, trimming, invariant globalization) loads a PPTX from a file input into memory, builds pages with `RenderSession`, renders the selected slide with `ManagedRasterBackend` at the canvas size, offers previous and next navigation, and shows the render time and diagnostics; fonts come from a font provider over OFL-licensed fonts bundled with the sample together with their licence files, because browsers expose no system fonts.
+- Files: samples/PowerSharp.Samples.BrowserRendering/PowerSharp.Samples.BrowserRendering.csproj, samples/PowerSharp.Samples.BrowserRendering/Program.cs, samples/PowerSharp.Samples.BrowserRendering/DeckViewer.cs, samples/PowerSharp.Samples.BrowserRendering/wwwroot/index.html, samples/PowerSharp.Samples.BrowserRendering/wwwroot/main.js
+- Done when: A standalone app of `Microsoft.NET.Sdk.WebAssembly` (`WasmEnableSIMD`, trimming, invariant globalization; no Blazor, D-183) loads a PPTX from a file input into memory, builds pages with `RenderSession`, renders the selected slide with `ManagedRasterBackend` at the canvas size, offers previous and next navigation, and shows the render time and diagnostics; fonts come from a font provider over OFL-licensed fonts bundled with the sample together with their licence files, because browsers expose no system fonts.
 - Tests: The headless smoke test of T25.20.03.
 
 #### T25.20.02 — Canvas display
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T25.20.01
 - Spec: FR-RAS-352
-- Files: samples/PowerSharp.Samples.BrowserRendering/wwwroot/canvas.js, samples/PowerSharp.Samples.BrowserRendering/Interop/CanvasInterop.cs
-- Done when: The straight-alpha RGBA pixels of `RenderedImage.Pixels` are copied into a canvas `ImageData` with one bulk memory transfer through `[JSImport]` interop (no PNG encoding), the canvas is sized in device pixels (CSS size × `devicePixelRatio`), and the slide is re-rendered when the canvas size changes.
+- Files: samples/PowerSharp.Samples.BrowserRendering/wwwroot/canvas.js, samples/PowerSharp.Samples.BrowserRendering/wwwroot/main.js, samples/PowerSharp.Samples.BrowserRendering/Program.cs
+- Done when: The straight-alpha RGBA pixels of `RenderedImage.Pixels` reach a canvas `ImageData` as one array, through the file system that the runtime has in memory and without an image format in between (`[JSImport]` needs `AllowUnsafeBlocks`, which FR-PLT-026 allows in four libraries only); the canvas is sized in device pixels (CSS size × `devicePixelRatio`), and the slide is re-rendered when the canvas size changes.
 - Tests: The smoke test of T25.20.03 reads the canvas pixels back and hashes them.
 
 #### T25.20.03 — Headless smoke test of the sample
 
-- Status: todo
+- Status: review (passes in Chrome and fails for a changed hash; waits for the weekly run)
 - Estimate: S
 - Depends on: T25.20.02, T25.11.03
 - Spec: FR-RAS-352
 - Files: tools/WasmHeadlessRunner/WasmHeadlessRunner.cs, .github/workflows/weekly.yml
-- Done when: `WasmHeadlessRunner` gains a mode that publishes the sample, opens a bundled team-authored test deck, renders slide 1, reads the canvas pixels and compares their hash with the managed linux-x64 render of the same slide at the same size; the weekly workflow runs it.
+- Done when: `WasmHeadlessRunner` has a mode that opens a deck, which the runner builds with the library, in the published sample, reads the canvas pixels of both slides at two sizes and compares their hashes with the managed render of the same slides at the same sizes in its own process (linux-x64 in the weekly workflow); the weekly workflow runs it.
 - Tests: The weekly workflow job; a changed expected hash makes it fail.
 
 #### T25.20.04 — Browser rendering guide
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T25.20.01
 - Spec: FR-RAS-352

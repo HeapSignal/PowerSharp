@@ -46,7 +46,8 @@ namespace PowerSharp.Formats.Ole;
 /// </para>
 /// <para>
 /// <b>Vectors.</b> The elements of a vector of fixed-size types are packed and the vector as a whole is padded; the elements of a vector
-/// of strings and of variants are each padded to 4 bytes, and a variant element carries its own 2-byte type and 2 bytes of padding.
+/// of strings and of variants are each padded to 4 bytes, and a variant element carries its own 2-byte type and 2 bytes of padding. The
+/// heading pairs and the titles of the parts are the exception: their strings are packed ([MS-OSHARED]), and only the vector is padded.
 /// </para>
 /// <para>
 /// <b>Limits.</b> A section with more than <c>maxProperties</c> properties, and a stream that grows beyond <c>maxBytes</c>, stop the write
@@ -280,7 +281,16 @@ internal static class PropertySetWriter
                 entry++;
                 if (property.Value is { } value)
                 {
-                    WriteTyped(sink, value, 0, true);
+                    if (value.IsVector && PropertySetReader.HoldsUnalignedStrings(section.FormatId, property.Id))
+                    {
+                        sink.WriteUInt16(value.VarType);
+                        sink.WriteUInt16(0);
+                        WriteVector(sink, value, 0, packed: true);
+                    }
+                    else
+                    {
+                        WriteTyped(sink, value, 0, true);
+                    }
                 }
                 else
                 {
@@ -355,7 +365,7 @@ internal static class PropertySetWriter
         {
             if (value.IsVector)
             {
-                WriteVector(sink, value, depth);
+                WriteVector(sink, value, depth, packed: false);
                 return;
             }
 
@@ -493,7 +503,7 @@ internal static class PropertySetWriter
             }
         }
 
-        private void WriteVector(Sink sink, OleValue value, int depth)
+        private void WriteVector(Sink sink, OleValue value, int depth, bool packed)
         {
             IReadOnlyList<OleValue> items = value.Items ?? throw Mismatch(value);
             ushort baseType = value.BaseType;
@@ -502,9 +512,11 @@ internal static class PropertySetWriter
 
             // The elements of a vector of strings and of variants are padded one by one; those of the fixed types are packed and the
             // vector as a whole is padded.
-            bool pad = baseType is OleVarType.LpStr or OleVarType.Bstr or OleVarType.LpWStr or OleVarType.Variant;
+            bool padded = baseType is OleVarType.LpStr or OleVarType.Bstr or OleVarType.LpWStr or OleVarType.Variant;
             foreach (OleValue item in items)
             {
+                // Only strings in the code page are packed; [MS-OSHARED] pads those of UTF-16.
+                bool pad = padded && (!packed || item.VarType == OleVarType.LpWStr);
                 if (baseType == OleVarType.Variant)
                 {
                     if (depth >= MaxVariantDepth)

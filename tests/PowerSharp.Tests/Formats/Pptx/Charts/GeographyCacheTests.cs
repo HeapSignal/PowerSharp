@@ -70,6 +70,6 @@ public sealed class GeographyCacheTests
     {
         Chart chart = ChartExText.Load(ChartExText.Space(ChartExText.Series("regionMap")));
         ((RegionMapSettings)chart.Series.Single().Extended!).Area = RegionMapArea.World;
-        Assert.Contains("<cx:geography viewedRegionType=\"world\" cultureLanguage=\"\" cultureRegion=\"\" attribution=\"\"/>", ChartExText.Write(chart));
+        Assert.Contains("<cx:geography viewedRegionType=\"world\" cultureLanguage=\"en-US\" cultureRegion=\"\" attribution=\"\"/>", ChartExText.Write(chart));
     }
 }

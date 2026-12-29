@@ -1,0 +1,17 @@
+<Project>
+  <!--
+    The native binary of a .NET tool (eng/McpBinaries.targets) is the same project, built once more with the property McpBinaryRid. That build has
+    folders of its own, because its restore has another result than that of the .NET tool, and a lock file for each runtime identifier, so that a
+    machine fetches only the compiler that it needs. The folders must be known before the SDK is imported: the Directory.Build.props of the project
+    sets ToolBinaryFolder and imports this file.
+  -->
+  <PropertyGroup Condition="'$(McpBinaryRid)' != ''">
+    <RuntimeIdentifier>$(McpBinaryRid)</RuntimeIdentifier>
+    <PublishAot>true</PublishAot>
+    <SelfContained>true</SelfContained>
+    <BaseIntermediateOutputPath>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'artifacts', '$(ToolBinaryFolder)', 'obj', '$(McpBinaryRid)'))</BaseIntermediateOutputPath>
+    <BaseOutputPath>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'artifacts', '$(ToolBinaryFolder)', 'bin', '$(McpBinaryRid)'))</BaseOutputPath>
+    <NuGetLockFilePath>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '$(ToolBinaryFolder)', '$(McpBinaryRid).lock.json'))</NuGetLockFilePath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

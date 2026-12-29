@@ -1,0 +1,4 @@
+<Project>
+  <!-- The offline evaluation of the AI features (T39.19): test code that is never packed, with the settings of tests/. -->
+  <Import Project="$(MSBuildThisFileDirectory)../tests/Directory.Build.props" />
+</Project>

@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Primitives.Progress;
+using PowerSharp.Rendering.Raster;
 
 namespace PowerSharp.Ai.Export;
 
@@ -50,4 +51,7 @@ public sealed record ExportHostServices(IExportOutputResolver Outputs, IExportSe
 
     /// <summary>Gets what receives the progress, page by page, or <see langword="null"/>.</summary>
     public IProgress<ProgressInfo>? Progress { get; init; }
+
+    /// <summary>Gets the raster backends that draw the pages of image files, or <see langword="null"/> for the managed one alone (FR-NAT-260).</summary>
+    public RasterBackendOptions? RasterBackend { get; init; }
 }

@@ -4,16 +4,16 @@
 //
 //   dotnet run tools/SmartArtIdentity/LayoutOracle.cs -- write --base <deck> --out <dir> [--library <dir>] [--oracle <dir>] [--layouts <names>]
 //   dotnet run tools/SmartArtIdentity/LayoutOracle.cs -- vary --in <dir> [--library <dir>] [--oracle <dir>] [--layouts <names>]
-//   dotnet run tools/SmartArtIdentity/LayoutOracle.cs -- read --in <dir> [--check] [--oracle <dir>] [--layouts <names>]
+//   dotnet run tools/SmartArtIdentity/LayoutOracle.cs -- read --in <dir> [--check [--tolerance <EMU>]] [--oracle <dir>] [--layouts <names>]
 //
 // The cases (nodes, frame, direction, branch style) are in corpus/smartart/oracle/*/<layout>.json; README.md there has the form.
 //   1. write makes cases.pptx, with one slide for each case. The files have no layout definition, so PowerPoint uses its own. With --library
 //      (src/PowerSharp/SmartArt/Library) they hold the definitions of PowerSharp under another identifier, so that PowerPoint lays ours out.
-//   2. Save-Decks.ps1 lets PowerPoint lay "cases" out.
+//   2. Save-Decks.ps1 lets PowerPoint lay "cases" out. PowerPoint for macOS writes the same positions; there a script saves the deck as cases-out.pptx.
 //   3. vary makes variants.pptx from the saved deck: it writes the direction and the branch style of the cases that have one into the presentation points that
 //      PowerPoint made, and leaves the drawing out. Save-Decks.ps1 saves "variants".
-//   4. read takes the shapes from the two drawings and writes them into the oracle files. --check compares instead: positions and sizes within 2 EMU,
-//      everything else exactly. It proves with the decks of --library that ours give the same result.
+//   4. read takes the shapes from the two drawings and writes them into the oracle files. --check compares instead: positions and sizes within 2 EMU
+//      (or --tolerance, for layouts that docs/smartart/engine-notes.md lists with a difference), everything else exactly, and prints the largest difference. It proves with the decks of --library that ours give the same result.
 //
 // Exit codes: 0 success, 1 a case differs, 2 usage error.
 #:include ProbeDeck.cs
@@ -23,12 +23,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
 
-const int Tolerance = 2;
 string[] saved = ["cases-out.pptx", "variants-out.pptx"];
 var json = new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 Dictionary<string, string> options = [];
@@ -39,6 +39,7 @@ for (int i = 1; i < args.Length; i++)
 
 string oracle = options.GetValueOrDefault("--oracle", Path.Combine("corpus", "smartart", "oracle"));
 string? library = options.GetValueOrDefault("--library");
+Limits.Tolerance = int.Parse(options.GetValueOrDefault("--tolerance", "2"), CultureInfo.InvariantCulture);
 string[]? only = options.GetValueOrDefault("--layouts")?.Split(',');
 if (!Directory.Exists(oracle))
 {
@@ -56,8 +57,8 @@ switch (args.FirstOrDefault())
             entry.Key,
             ProbeDeck.Data([.. entry.Case["nodes"]!.AsArray().Select(Node)], Identifier(entry.Layout), ProbeDeck.QuickStyles + "simple1", ProbeDeck.ColorStyles + "accent1_2"),
             Definition(entry.Layout),
-            null,
-            null,
+            Style("QuickStyles", "SimpleFill"),
+            Style("Colors", "ColoredFillAccent1"),
             Numbers(entry.Case["frame"]!)))]);
         return 0;
     case "vary" when options.ContainsKey("--in"):
@@ -100,7 +101,7 @@ void Vary(string directory)
             (variables.Length > 0 ? variables[0] : throw new InvalidDataException(slide.Name + ": no branch style")).SetAttributeValue("val", (string)branch["style"]!);
         }
 
-        slides.Add(new ProbeSlide(slide.Name, slide.Data.ToString(SaveOptions.DisableFormatting), Definition(layout), null, null, Numbers(test["frame"]!)));
+        slides.Add(new ProbeSlide(slide.Name, slide.Data.ToString(SaveOptions.DisableFormatting), Definition(layout), Style("QuickStyles", "SimpleFill"), Style("Colors", "ColoredFillAccent1"), Numbers(test["frame"]!)));
     }
 
     // write left the base there.
@@ -140,7 +141,7 @@ int Read(string directory, bool check)
 
     if (check)
     {
-        Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{equal} of {count} cases equal"));
+        Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{equal} of {count} cases equal, largest difference {Limits.Largest} EMU"));
         return equal == count ? 0 : 1;
     }
 
@@ -162,14 +163,29 @@ IEnumerable<(string Key, JsonObject Layout, JsonObject Case)> Cases()
     return layouts.SelectMany(static layout => layout.Content["cases"]!.AsArray().Select(test => ((string)layout.Content["layout"]! + "~" + (string)test!["name"]!, layout.Content, test!.AsObject())));
 }
 
+// PowerPoint remembers a definition by its identifier for a while, also after its deck was closed. A part of the hash of our definition keeps it from laying out
+// an older version.
 string Identifier(JsonObject layout)
 {
-    return library is null ? (string)layout["uniqueId"]! : "urn:powersharp:check/" + (string)layout["layout"]!;
+    return library is null
+        ? (string)layout["uniqueId"]!
+        : "urn:powersharp:check/" + (string)layout["layout"]! + "/" + Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(DefinitionPath(layout))))[..8];
+}
+
+string DefinitionPath(JsonObject layout)
+{
+    return Path.Combine(library!, "Layouts", (string)layout["layout"]! + ".xml");
 }
 
 string? Definition(JsonObject layout)
 {
-    return library is null ? null : File.ReadAllText(Path.Combine(library, "Layouts", (string)layout["layout"]! + ".xml")).Replace($"uniqueId=\"{(string)layout["uniqueId"]!}\"", $"uniqueId=\"{Identifier(layout)}\"", StringComparison.Ordinal);
+    return library is null ? null : File.ReadAllText(DefinitionPath(layout)).Replace($"uniqueId=\"{(string)layout["uniqueId"]!}\"", $"uniqueId=\"{Identifier(layout)}\"", StringComparison.Ordinal);
+}
+
+// The styles are ours and always in the file, so that the layout definition is the only part that PowerPoint adds.
+static string Style(string folder, string member)
+{
+    return File.ReadAllText(Path.Combine("src", "PowerSharp", "SmartArt", "Library", folder, member + ".xml"));
 }
 
 static ProbeNode Node(JsonNode? node)
@@ -272,11 +288,19 @@ static string Compare(JsonArray expected, JsonArray actual)
         }
     }
 
-    return string.Join(' ', expected.Select(Key)) == string.Join(' ', actual.Select(Key)) ? string.Empty : "the shapes are the same but in another order";
+    return expected.Zip(actual).All(static pair => (string)pair.First!["geometry"]! == (string)pair.Second!["geometry"]! && FirstText(pair.First) == FirstText(pair.Second) && Near(Numbers(pair.First["box"]!), Numbers(pair.Second["box"]!)))
+        ? string.Empty : "the shapes are the same but in another order";
 
     static bool Near(int[] first, int[] second)
     {
-        return first.Length == second.Length && first.Zip(second).All(static pair => Math.Abs(pair.First - pair.Second) <= Tolerance);
+        int difference = first.Length == second.Length ? first.Zip(second).Select(static pair => Math.Abs(pair.First - pair.Second)).DefaultIfEmpty().Max() : int.MaxValue;
+        if (difference > Limits.Tolerance)
+        {
+            return false;
+        }
+
+        Limits.Largest = Math.Max(Limits.Largest, difference);
+        return true;
     }
 
     static string Commands(string path)
@@ -289,10 +313,25 @@ static string Compare(JsonArray expected, JsonArray actual)
         return [.. path.Split(['M', 'L', 'A', 'C', 'Q', ' ', ','], StringSplitOptions.RemoveEmptyEntries).Select(static number => int.Parse(number, CultureInfo.InvariantCulture))];
     }
 
+    static string FirstText(JsonNode? shape)
+    {
+        return (string?)shape!["paragraphs"]?.AsArray().FirstOrDefault()?["text"] ?? string.Empty;
+    }
+
     // Rounded to 100 EMU: the text and the geometry tell most shapes apart, the position the rest.
     static string Key(JsonNode? shape)
     {
         int[] box = Numbers(shape!["box"]!);
-        return string.Create(CultureInfo.InvariantCulture, $"{(string)shape["geometry"]!}|{shape["paragraphs"]?.AsArray().FirstOrDefault()?["text"]}|{(box[0] + 50) / 100:D8}|{(box[1] + 50) / 100:D8}");
+        return string.Create(CultureInfo.InvariantCulture, $"{(string)shape["geometry"]!}|{FirstText(shape)}|{(box[0] + 50) / 100:D8}|{(box[1] + 50) / 100:D8}");
     }
+}
+
+/// <summary>How far a position may be from the one of PowerPoint, and the largest difference that was found within it, in EMU.</summary>
+internal static class Limits
+{
+    /// <summary>Gets or sets the tolerance.</summary>
+    internal static int Tolerance { get; set; }
+
+    /// <summary>Gets or sets the largest difference.</summary>
+    internal static int Largest { get; set; }
 }

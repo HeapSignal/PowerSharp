@@ -93,7 +93,7 @@ Output:
 
 ```text
 6495ED
-3380CC
+337FCC
 BCBCBC
 True
 ```

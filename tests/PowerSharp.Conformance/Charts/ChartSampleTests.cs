@@ -19,6 +19,8 @@ namespace PowerSharp.Conformance.Charts;
 public sealed class ChartSampleTests
 {
     [TestMethod]
+    [TestCategory(TestCategories.Slow)] // It starts a program.
+    [Timeout(TestTimeouts.Slow)]
     [DataRow("CreateCharts")]
     [DataRow("EditChartData")]
     [DataRow("AgentChartBatch")]

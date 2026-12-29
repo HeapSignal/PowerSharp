@@ -14,8 +14,9 @@ namespace PowerSharp.ReferenceRenderTool;
 /// <param name="currentDirectory">The current directory.</param>
 /// <param name="time">The clock.</param>
 /// <param name="createSession">Makes the session of this platform; <see langword="null"/> when PowerPoint does not exist on it. Nothing is started before a command needs it.</param>
+/// <param name="openPdfFolder">Makes the session of a folder with PDF files of PowerPoint.</param>
 /// <param name="readFonts">Lists the installed fonts.</param>
-internal sealed class Cli(TextWriter output, TextWriter error, string currentDirectory, TimeProvider time, Func<IPowerPointSession?> createSession, Func<string, TestFontSet, FontInventory> readFonts)
+internal sealed class Cli(TextWriter output, TextWriter error, string currentDirectory, TimeProvider time, Func<IPowerPointSession?> createSession, Func<string, IPowerPointSession> openPdfFolder, Func<string, TestFontSet, FontInventory> readFonts)
 {
     /// <summary>Exit code for success.</summary>
     public const int Success = 0;
@@ -33,9 +34,11 @@ internal sealed class Cli(TextWriter output, TextWriter error, string currentDir
         Usage: powersharp-reference-render <command> [options]
 
         Commands:
-          render (--subset <name> | --query <tag query> | --id <corpus id> ...) [--notes] [--handouts] [--dry-run]
+          render (--subset <name> | --query <tag query> | --id <corpus id> ...) [--notes] [--handouts] [--pdf <dir>] [--dry-run]
               Open the corpus files in PowerPoint, export their slides as PNG files and record them as truth baselines.
               --dry-run lists what would be opened and what is left out, and does not start PowerPoint.
+              --pdf takes the PDF files that PowerPoint for macOS wrote before, <sha256 of the corpus file>.pdf, and does not
+              start PowerPoint. The folder also has powerpoint.json: version, build, osVersion and date of the export.
           regenerate [--force]
               When the build of PowerPoint changed, render every file that has truth baselines of this platform again and
               write truth-changes.md and truth-changes.json: what PowerPoint changed, apart from the results of PowerSharp.
@@ -74,7 +77,7 @@ internal sealed class Cli(TextWriter output, TextWriter error, string currentDir
         string[] recording = [.. common, "--store", "--runner"];
         (string[] values, string[] flags) = args[0] switch
         {
-            "render" => ((string[])[.. recording, "--subset", "--query", "--id"], (string[])["--record", "--notes", "--handouts", "--dry-run"]),
+            "render" => ((string[])[.. recording, "--subset", "--query", "--id", "--pdf"], (string[])["--record", "--notes", "--handouts", "--dry-run"]),
             "regenerate" => (recording, ["--record", "--force"]),
             "open-check" => ([.. common, "--folder"], []),
             _ => ([], []),
@@ -118,7 +121,7 @@ internal sealed class Cli(TextWriter output, TextWriter error, string currentDir
             return Fail("--timeout is a number of seconds from 1 to 600");
         }
 
-        using IPowerPointSession? session = createSession();
+        using IPowerPointSession? session = Option(options, "--pdf") is { } pdf ? openPdfFolder(Path.GetFullPath(pdf, currentDirectory)) : createSession();
         if (session is null)
         {
             return Fail("PowerPoint exists for Windows and macOS only");

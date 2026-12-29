@@ -6,6 +6,7 @@
 //
 // "-" is standard input or standard output, which is also the output when none is named. Messages go to standard error, so that standard output
 // holds nothing but the PDF. Exit codes: 0 success, 1 the input could not be converted, 2 wrong arguments.
+// "--ready" instead of an input makes the handler say "ready" where it would read a presentation, and end. benchmarks/PowerSharp.Startup/ServerlessColdStart measures the cold start with it.
 // Without arguments the handler converts a presentation of its own and says what came out, so that it can be tried without a file.
 
 using System;
@@ -20,6 +21,12 @@ using PowerSharp.Primitives.Geometry;
 if (args.Length == 0)
 {
     RunDemonstration();
+    return 0;
+}
+
+if (args is ["--ready"])
+{
+    Console.WriteLine("ready");
     return 0;
 }
 

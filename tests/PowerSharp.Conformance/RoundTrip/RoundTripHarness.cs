@@ -39,6 +39,9 @@ public sealed class RoundTripHarness
         _catalog = catalog;
     }
 
+    /// <summary>Gets the most differences that are reported for one part. A caller that filters them has to see all of them.</summary>
+    public int MaxDifferences { get; init; } = 1000;
+
     private CorpusCatalog Catalog => _catalog ?? CorpusApi.Default;
 
     /// <summary>Runs the files of a subset of the corpus.</summary>
@@ -78,7 +81,7 @@ public sealed class RoundTripHarness
 
         if (first is not null)
         {
-            comparison = PackageComparer.Compare(input, first, _profile);
+            comparison = PackageComparer.Compare(input, first, _profile, MaxDifferences);
             failures.AddRange(comparison.Failures);
             byte[]? second = LoadAndSave(first, "second", failures, out refusal);
             if (refusal is not null)

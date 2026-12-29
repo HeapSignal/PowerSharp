@@ -58,16 +58,34 @@ public static class AnimationIntents
     /// <param name="intent">The intent.</param>
     /// <param name="target">The shape, or <see langword="null"/> for the default of the intent.</param>
     /// <param name="options">What changes the defaults.</param>
-    /// <returns>The result of the batch.</returns>
+    /// <returns>The result of the batch, whose one operation is <c>animateIntent</c>: its refs are the effects, and its data has <c>intentTableVersion</c> and <c>expansion</c>.</returns>
     /// <exception cref="ArgumentException">The target does not fit the intent.</exception>
     public static ApplyResult Apply(Slide slide, AnimationIntent intent, Shape? target = null, AnimationIntentOptions? options = null)
     {
-        IReadOnlyList<SetAnimationOperation> operations = Expand(slide, intent, target, options);
-        return slide.Presentation!.Apply([.. operations]);
+        options ??= new AnimationIntentOptions();
+        _ = Expand(slide, intent, target, options);
+        return slide.Presentation!.Apply(
+        [
+            new AnimateIntentOperation
+            {
+                Intent = AnimationOperationSupport.CamelCase(intent),
+                Target = (target is null ? ElementRef.Of(slide) : ElementRef.Of(target)).ToString(),
+                Preset = options.Preset,
+                DurationMs = options.Duration is { } duration ? (long)duration.TotalMilliseconds : null,
+                Pacing = options.IsAutomatic ? "auto" : null,
+                GapMs = options.IsAutomatic ? (long)options.Gap.TotalMilliseconds : null,
+            },
+        ]);
     }
 
     internal static IReadOnlyList<SetAnimationOperation>? TryExpand(Slide slide, AnimationIntent intent, Shape? target, AnimationIntentOptions options, out string? problem)
     {
+        if (target is not null && target.FindAncestor<SlideBase>() != slide)
+        {
+            problem = "The target is not a shape of the slide.";
+            return null;
+        }
+
         IntentRow row = IntentTable.Of(intent);
         string preset = options.Preset ?? row.Preset;
         if (EffectPresets.FindByName(preset, row.Class) is null)
@@ -123,13 +141,13 @@ public static class AnimationIntents
                     return null;
                 }
 
-                string type = chart.Chart.Type.ToString();
-                if (options.Preset is null && !(type.Contains("Bar", StringComparison.Ordinal) || type.Contains("Column", StringComparison.Ordinal) || type.Contains("Area", StringComparison.Ordinal)))
+                // By family, because the names mislead: a pie with a second plot of bars is a pie.
+                if (options.Preset is null && ChartTypes.GetTraits(chart.Chart.Type).Family is not (ChartFamily.Column or ChartFamily.Bar or ChartFamily.Area))
                 {
                     preset = "fade";
                 }
 
-                return [Make(chosen, "onClick") with { ChartBuild = intent == AnimationIntent.BuildChartBySeries ? "bySeries" : "byCategory", Subtype = preset == "wipe" ? "bottom" : null }];
+                return [Make(chosen, "onClick") with { ChartBuild = intent == AnimationIntent.BuildChartBySeries ? "bySeries" : "byCategory", ChartBackground = "withFirst", Subtype = preset == "wipe" ? "bottom" : null }];
             case AnimationIntent.EmphasizeShape:
                 if (chosen is null)
                 {

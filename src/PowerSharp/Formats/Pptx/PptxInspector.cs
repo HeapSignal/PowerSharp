@@ -43,7 +43,17 @@ internal sealed class PptxInspector : IPresentationInspector
     public PresentationFacts Inspect(InspectionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
+        if (context.Package is { } open)
+        {
+            return Inspect(context, open);
+        }
+
         using OpcPackage package = Open(context);
+        return Inspect(context, package);
+    }
+
+    private static PresentationFacts Inspect(InspectionContext context, OpcPackage package)
+    {
         OpcPart? main = Target(package, package.Relationships, PartKind.Presentation);
         var facts = new PresentationFacts
         {

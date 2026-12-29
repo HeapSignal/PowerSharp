@@ -343,8 +343,7 @@ def bmps():
 
     numbers = [b | g << 8 | r << 16 for r, g, b in RGB]
     for header in (12, 40, 52, 56, 64, 108, 124):
-        more = {"open": "The header of OS/2 2.x is priority P2 (FR-IMG-310) and not decoded."} if header == 64 else {}
-        yield entry(f"bmp-header-{header}", "bmp", bmp(header, 24, rows(numbers, 24)), "rgba8", [shown(RGB)], **more)
+        yield entry(f"bmp-header-{header}", "bmp", bmp(header, 24, rows(numbers, 24)), "rgba8", [shown(RGB)])
     yield entry("bmp-top-down", "bmp", bmp(40, 24, rows(numbers, 24, True), top_down=True), "rgba8", [shown(RGB)])
     yield entry("bmp-32", "bmp", bmp(40, 32, rows(numbers, 32)), "rgba8", [shown(RGB)])
 
@@ -463,8 +462,7 @@ def tiffs():
     yield entry("tiff-big-endian", "tiff", convert([rgb], "-c", "lzw", "-B"), "rgba8", [truth])
     yield entry("tiff-bigtiff", "tiff", convert([rgb], "-c", "zip", "-8"), "rgba8", [truth])
     yield entry("tiff-bigtiff-big-endian", "tiff", convert([rgb], "-c", "packbits", "-8", "-B"), "rgba8", [truth])
-    yield entry("tiff-fill-order-2", "tiff", convert([rgb], "-c", "lzw", "-f", "lsb2msb"), "rgba8", [truth],
-                **{"open": "The reader turns the bits of FillOrder 2 round for the CCITT compressions only (FR-IMG-334); libtiff does it for LZW too."})
+    yield entry("tiff-fill-order-2", "tiff", convert([rgb], "-c", "lzw", "-f", "lsb2msb"), "rgba8", [truth])
 
     for name, switches in (("jpeg-ycbcr", ["-c", "jpeg:90"]), ("jpeg-rgb", ["-c", "jpeg:r:90"]), ("jpeg-tiles", ["-c", "jpeg:90", "-t", "-w", "16", "-l", "16"])):
         data = convert([rgb], *switches)

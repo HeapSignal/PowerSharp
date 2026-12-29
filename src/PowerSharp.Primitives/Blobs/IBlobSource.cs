@@ -47,4 +47,16 @@ public interface IBlobSource
         memory = default;
         return false;
     }
+
+    /// <summary>Gets the id of the content when it is known, without reading the content.</summary>
+    /// <param name="id">The SHA-256 id when the method returns <see langword="true"/>; <c>default</c> otherwise.</param>
+    /// <returns>
+    /// <see langword="true"/> for the blobs of a <see cref="BlobStore"/>. The default implementation returns <see langword="false"/>;
+    /// callers then use <see cref="BlobId.Compute(Stream)"/>.
+    /// </returns>
+    bool TryGetId(out BlobId id)
+    {
+        id = default;
+        return false;
+    }
 }

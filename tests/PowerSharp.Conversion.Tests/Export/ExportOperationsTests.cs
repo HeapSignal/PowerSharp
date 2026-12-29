@@ -24,6 +24,29 @@ public sealed class ExportOperationsTests
     public TestContext TestContext { get; set; } = null!;
 
     [TestMethod]
+    [Requirement("FR-WEB-346")]
+    public async Task Markdown_InTheResult_IsTheTextOfTheFile_AndWritesNone()
+    {
+        using Presentation presentation = FormatDispatchTests.Deck(2);
+        var host = new ExportHost();
+        _ = await RunAsync(presentation, """{"format":"markdown","markdown":{"profile":"llmFriendly"},"output":{"target":"a.zip"}}""", host);
+        using var package = new ZipArchive(new MemoryStream(host.Files["a.zip"]));
+        using var reader = new StreamReader(package.Entries.Single(static entry => entry.FullName.EndsWith(".md", StringComparison.Ordinal)).Open());
+        string file = await reader.ReadToEndAsync(TestContext.CancellationToken);
+        host.Files.Clear();
+
+        JsonElement result = await RunAsync(presentation, """{"format":"markdown","markdown":{"profile":"llmFriendly"},"output":{"kind":"inline"}}""", host);
+
+        Assert.IsFalse(result.TryGetProperty("error", out _), result.ToString());
+        Assert.AreEqual(file, result.GetProperty("text").GetString());
+        Assert.IsFalse(result.GetProperty("written").GetBoolean());
+        Assert.AreEqual(2, result.GetProperty("pageCount").GetInt32());
+        Assert.AreEqual("text/markdown", result.GetProperty("output").GetProperty("mediaType").GetString()!.Split(';')[0]);
+        Assert.IsFalse(result.GetProperty("output").TryGetProperty("target", out _));
+        Assert.IsEmpty(host.Files);
+    }
+
+    [TestMethod]
     [Requirement("FR-PDF-484")]
     [DataRow("pdf", "a.pdf", 2)]
     [DataRow("xps", "a.xps", 2)]
@@ -89,6 +112,13 @@ public sealed class ExportOperationsTests
     [TestMethod]
     [Requirement("FR-PDF-481")]
     [Requirement("FR-PDF-482")]
+    [DataRow("""{"format":"pdf","output":{"kind":"inline"}}""", "PSA2704", "/output/kind")]
+    [DataRow("""{"format":"markdown","output":{"kind":"inline","target":"a.md"}}""", "PSA3805", "/output/target")]
+    [DataRow("""{"format":"markdown","output":{"kind":"inline","overwrite":true}}""", "PSA3805", "/output/overwrite")]
+    [DataRow("""{"format":"markdown","output":{"kind":"mail"}}""", "PSA3805", "/output/kind")]
+    [DataRow("""{"format":"markdown","output":{}}""", "PSA2704", "/output/target")]
+    [DataRow("""{"format":"html","html":{"hooks":{}},"output":{"target":"a.html"}}""", "PSA3004", "/html/hooks")]
+    [DataRow("""{"format":"html","html":{"shapeAttributes":[{"ref":"slide:256/shape:999","classes":["a"]}]},"output":{"target":"a.html"}}""", "PSA3002", "/html/shapeAttributes/0/ref")]
     [DataRow("""{"output":{"target":"a"}}""", "PSA3805", "/format")]
     [DataRow("""[]""", "PSA3805", "")]
     [DataRow("""{"format":"docx","output":{"target":"a"}}""", "PSA2701", "/format")]

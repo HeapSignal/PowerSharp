@@ -71,7 +71,9 @@ public sealed class SmartArtNodeFormat
     {
         SmartArtDiagram diagram = _node.Diagram;
         List<SmartArtPoint> points = SmartArtShapePoints.OfNode(diagram.Data, _node.Point);
-        if (points.Count == 0 && diagram.Presentation is not null && diagram.RebuildPresentation())
+
+        // Points that are older than the nodes can show a node that the layout has no place for any more. The next build takes them away, and a format on them too.
+        if ((points.Count == 0 || (diagram.IsPresentationStale && !diagram.Data.IsShown(_node.Point, diagram))) && diagram.Presentation is not null && diagram.RebuildPresentation())
         {
             points = SmartArtShapePoints.OfNode(diagram.Data, _node.Point);
         }

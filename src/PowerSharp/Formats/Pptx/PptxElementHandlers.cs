@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Xml;
+using PowerSharp.Collections;
 using PowerSharp.Security.Protection;
 
 namespace PowerSharp.Formats.Pptx;
@@ -137,7 +138,7 @@ internal sealed class PptxElementHandlerRow
 /// </remarks>
 internal sealed class PptxElementHandlerTable
 {
-    private readonly FrozenDictionary<PartKind, PptxElementHandlerRow[]> _byKind;
+    private readonly KeyTable<PartKind, PptxElementHandlerRow[]> _byKind;
 
     /// <summary>Initializes a table over rows.</summary>
     /// <param name="rows">The rows.</param>
@@ -176,13 +177,13 @@ internal sealed class PptxElementHandlerTable
         }
 
         Rows = [.. all];
-        var frozen = new Dictionary<PartKind, PptxElementHandlerRow[]>(byKind.Count);
+        var frozen = new KeyTable<PartKind, PptxElementHandlerRow[]>(byKind.Count);
         foreach (KeyValuePair<PartKind, List<PptxElementHandlerRow>> pair in byKind)
         {
             frozen.Add(pair.Key, [.. pair.Value]);
         }
 
-        _byKind = frozen.ToFrozenDictionary();
+        _byKind = frozen;
     }
 
     /// <summary>Gets the rows of the table, in the order they were given.</summary>

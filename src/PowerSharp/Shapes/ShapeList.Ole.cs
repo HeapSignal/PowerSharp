@@ -34,7 +34,7 @@ public sealed partial class ShapeList
             ObjectName = data.ObjectName,
             DisplayAsIcon = true,
             ImageSize = extent,
-            Preview = preview ?? OleEmbeddingFactory.Icon(presentation, data.ObjectName!, data.ProgId, extent),
+            Preview = Stretched(preview) ?? OleEmbeddingFactory.Icon(presentation, data.ObjectName!, data.ProgId, extent),
             DeclaredTransform = transform,
         };
         return InsertNew(Count, frame, "Object");
@@ -60,11 +60,17 @@ public sealed partial class ShapeList
             ProgId = progId,
             DisplayAsIcon = preview is null,
             ImageSize = extent,
-            Preview = preview ?? OleEmbeddingFactory.Icon(presentation, progId, progId, extent),
+            Preview = Stretched(preview) ?? OleEmbeddingFactory.Icon(presentation, progId, progId, extent),
             DeclaredTransform = transform,
         };
         return InsertNew(Count, frame, "Object");
     }
 
 #pragma warning restore RS0026
+
+    // PowerPoint tiles a picture that declares neither mode, which no preview is meant to do.
+    private static PictureFill? Stretched(PictureFill? preview)
+    {
+        return preview is { Mode: null } ? preview with { Mode = new StretchMode(default(RelativeRect)) } : preview;
+    }
 }

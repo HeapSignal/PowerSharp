@@ -7,6 +7,7 @@ using PowerSharp.Graphics;
 using PowerSharp.Imaging;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Imaging.Svg;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Text;
@@ -58,7 +59,9 @@ internal static class SvgFallbackRenderer
     internal static RasterImage Draw(ReadOnlyMemory<byte> data, int pixelWidth, int pixelHeight, IFontProvider? fonts, CancellationToken cancellationToken)
     {
         SvgDocument document = Load(data, cancellationToken);
-        VectorImage vector = document.Interpret(new SvgInterpretOptions { Fonts = fonts ?? PowerSharpTextDefaults.FontProvider }, cancellationToken);
-        return new ManagedRasterBackend().Rasterize(vector.Content, new PixelSize(pixelWidth, pixelHeight), cancellationToken);
+        using var blobs = new BlobStore();
+        var backend = new ManagedRasterBackend(RasterBackendOptions.ForImagesOf(blobs));
+        VectorImage vector = document.Interpret(new SvgInterpretOptions { Fonts = fonts ?? PowerSharpTextDefaults.FontProvider, Blobs = blobs, Rasterizer = backend }, cancellationToken);
+        return backend.Rasterize(vector.Content, new PixelSize(pixelWidth, pixelHeight), cancellationToken);
     }
 }

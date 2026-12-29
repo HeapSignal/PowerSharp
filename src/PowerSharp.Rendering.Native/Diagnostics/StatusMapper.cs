@@ -94,8 +94,8 @@ internal static class StatusMapper
         }
     }
 
-    /// <summary>Decides, reports the diagnostic and throws when the decision says so; returns the action otherwise.</summary>
-    internal static NativeStatusAction Apply(in NativeCallResult call, DiagnosticsReporter reporter, CancellationToken cancellationToken)
+    /// <summary>Decides, reports the diagnostic and throws when the decision says so; returns the decision otherwise.</summary>
+    internal static StatusDecision Apply(in NativeCallResult call, DiagnosticsReporter reporter, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(reporter);
         StatusDecision decision = Decide(call);
@@ -119,7 +119,7 @@ internal static class StatusMapper
                 break;
         }
 
-        return decision.Action;
+        return decision;
     }
 
     /// <summary>The header name of a status; a status this binding does not know is treated as an internal error.</summary>

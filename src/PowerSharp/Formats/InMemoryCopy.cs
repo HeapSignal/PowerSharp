@@ -27,7 +27,7 @@ internal static class InMemoryCopy
         var copy = Presentation.Load(stream.ToArray(), new LoadOptions { Password = security?.Password, Fonts = presentation.LoadedFonts });
         if (security is { WasEncryptedToOpenPgp: true })
         {
-            copy.Security.RecordOpenPgp();
+            copy.RecordedSecurity.RecordOpenPgp();
         }
 
         return copy;

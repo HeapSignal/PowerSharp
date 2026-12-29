@@ -1,9 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Rendering.Raster.Backends;
 using PowerSharp.Rendering.Raster.Output.Encoding;
 using PowerSharp.Rendering.Raster.Output.PostProcessing;
 
@@ -21,7 +23,7 @@ public sealed class RenderedImage : IDisposable
     private readonly RasterOptions _options;
     private readonly IDiagnosticsSink? _diagnostics;
 
-    internal RenderedImage(ConvertedPixels pixels, RasterPixelFormat format, float dpi, RasterOptions options, long presentationVersion, RasterBackendKind backend, IDiagnosticsSink? diagnostics)
+    internal RenderedImage(ConvertedPixels pixels, RasterPixelFormat format, float dpi, RasterOptions options, long presentationVersion, BackendUse backend, IDiagnosticsSink? diagnostics)
     {
         _pixels = pixels;
         _format = format;
@@ -29,7 +31,7 @@ public sealed class RenderedImage : IDisposable
         _diagnostics = diagnostics;
         Dpi = dpi;
         PresentationVersion = presentationVersion;
-        Backend = backend;
+        Use = backend;
     }
 
     /// <summary>Gets the width in pixels.</summary>
@@ -51,11 +53,20 @@ public sealed class RenderedImage : IDisposable
     public long PresentationVersion { get; }
 
     /// <summary>Gets the raster backend that drew the page, <see cref="RasterBackendKind.Managed"/> or <see cref="RasterBackendKind.Native"/>.</summary>
-    public RasterBackendKind Backend { get; }
+    public RasterBackendKind Backend => Use.Kind;
+
+    /// <summary>
+    /// Gets the code of the diagnostic that says why the managed backend drew a page that the native one was asked for, such as <c>PS2604</c>, or
+    /// <see langword="null"/>. It is also <see langword="null"/> for a page that the native backend leaves to the managed one without a report.
+    /// </summary>
+    public DiagnosticCode? BackendFallback => Use.Fallback;
 
     /// <summary>Gets the size, formats, backend and presentation version of the image in one object, for example for the result of a tool. It stays usable after the image is disposed.</summary>
     /// <exception cref="ObjectDisposedException">The image was disposed.</exception>
-    public RasterImageInfo Info => new(Width, Height, Dpi, _options.Format, _format, Backend, PresentationVersion);
+    public RasterImageInfo Info => new(Width, Height, Dpi, _options.Format, _format, Backend, PresentationVersion) { BackendFallback = BackendFallback?.Value };
+
+    /// <summary>Gets what drew the page.</summary>
+    internal BackendUse Use { get; }
 
     /// <summary>Gets the pixel format of the output, which <see cref="Pixels"/> holds.</summary>
     internal RasterPixelFormat Format => _format;
@@ -73,6 +84,38 @@ public sealed class RenderedImage : IDisposable
     public void Save(Stream output, RasterFormat? format = null)
     {
         ArgumentNullException.ThrowIfNull(output);
+        Save(output, format, Reporter());
+    }
+
+    /// <summary>Makes the file of the image in memory, on the thread that rendered it, so that only the bytes are left to write in page order.</summary>
+    /// <param name="format">The file format.</param>
+    /// <returns>The file and what its writer reported.</returns>
+    internal EncodedPage EncodePage(RasterFormat format)
+    {
+        // The formats without compression need the size of their pixels, the others much less.
+        long pixels = (long)Width * Height;
+        var content = new MemoryStream((int)Math.Min((format == RasterFormat.Bmp ? pixels * 4 : pixels / 4) + 4096, int.MaxValue / 2));
+        var reported = new CollectingDiagnosticsSink();
+        Save(content, format, new DiagnosticsReporter(reported));
+        return new EncodedPage(content, reported.Diagnostics);
+    }
+
+    /// <summary>Writes a file that <see cref="EncodePage"/> made, and reports what its writer reported.</summary>
+    /// <param name="page">The file.</param>
+    /// <param name="output">The stream.</param>
+    internal void Write(EncodedPage page, Stream output)
+    {
+        DiagnosticsReporter reporter = Reporter();
+        foreach (Diagnostic diagnostic in page.Diagnostics)
+        {
+            reporter.Report(diagnostic);
+        }
+
+        output.Write(page.Content.GetBuffer(), 0, (int)page.Content.Length);
+    }
+
+    private void Save(Stream output, RasterFormat? format, DiagnosticsReporter reporter)
+    {
         RasterFormat used = format ?? _options.Format;
         if (!Enum.IsDefined(used))
         {
@@ -80,7 +123,7 @@ public sealed class RenderedImage : IDisposable
         }
 
         ObjectDisposedException.ThrowIf(Pixels.IsDisposed, this);
-        RasterEncoder.Write(_pixels, _format, Dpi, used, _options, Reporter(), output);
+        RasterEncoder.Write(_pixels, _format, Dpi, used, _options, reporter, output);
     }
 
     /// <summary>
@@ -124,3 +167,8 @@ public sealed class RenderedImage : IDisposable
         return new DiagnosticsReporter(_diagnostics ?? DiagnosticsSinks.Null);
     }
 }
+
+/// <summary>The file of a page in memory.</summary>
+/// <param name="Content">The bytes.</param>
+/// <param name="Diagnostics">What the writer of the file reported.</param>
+internal readonly record struct EncodedPage(MemoryStream Content, IReadOnlyList<Diagnostic> Diagnostics);

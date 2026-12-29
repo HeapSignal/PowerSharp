@@ -9,11 +9,9 @@ using System.Numerics;
 using System.Runtime.Intrinsics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using System.Threading;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Geometry;
-using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
@@ -21,9 +19,7 @@ using PowerSharp.Graphics.Testing;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
-using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
-using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster;
 
 namespace PowerSharp.Rendering.Tests.Raster.Conformance;
@@ -40,7 +36,7 @@ internal sealed class SceneRenders : IDisposable
     private readonly BlobStore _blobs = new();
     private readonly Dictionary<string, DisplayList> _pages = new(StringComparer.Ordinal);
     private readonly int? _width;
-    private readonly TypicalPictures _pictures;
+    private readonly TypicalSlidePictures _pictures;
     private readonly RequiredImages _images;
 
     /// <summary>Loads scenes.</summary>
@@ -68,7 +64,7 @@ internal sealed class SceneRenders : IDisposable
         _width = width;
         var vectors = new ManagedRasterBackend(new RasterBackendOptions { ForcedSimdWidth = width });
         var decoder = new ImageMaterializer(new ImageMaterializerOptions { Blobs = _blobs, Rasterizer = vectors, PlaceholderForUndecodable = false });
-        _pictures = new TypicalPictures(decoder);
+        _pictures = new TypicalSlidePictures(decoder);
         _images = new RequiredImages(_pictures);
     }
 
@@ -166,46 +162,5 @@ internal sealed class SceneRenders : IDisposable
     {
         using var document = JsonDocument.Parse(File.ReadAllBytes(System.IO.Path.Combine(ConformanceScenes.SceneDirectory, "golden", "hashes.json")));
         return document.RootElement.GetProperty("surfaces").EnumerateObject().ToDictionary(static surface => surface.Name, static surface => surface.Value.GetString()!, StringComparer.Ordinal);
-    }
-
-    /// <summary>The pictures of the typical slide are names without content; they become a pattern with an alpha channel. Everything else is decoded.</summary>
-    private sealed class TypicalPictures(IImageMaterializer inner) : IImageMaterializer, IDisposable
-    {
-        private static readonly BlobId[] s_pictures = [BlobId.Compute("typical slide picture 1"u8), BlobId.Compute("typical slide picture 2"u8)];
-
-        // The memory of the pictures is not what these tests look at.
-        private readonly ResourceBudget _budget = new(ResourceLimits.Server, new DiagnosticsReporter(new CollectingDiagnosticsSink()), CancellationToken.None);
-
-        public void Dispose()
-        {
-            _budget.Dispose();
-        }
-
-        public MaterializedImage Materialize(ImageResource image, Size2I targetPixelSize, CancellationToken cancellationToken = default)
-        {
-            int picture = Array.FindIndex(s_pictures, id => image.Source.Equals(id));
-            if (picture < 0)
-            {
-                return inner.Materialize(image, targetPixelSize, cancellationToken);
-            }
-
-            const int Width = 61;
-            const int Height = 47;
-            RentedBuffer<byte> buffer = _budget.Buffers.Rent<byte>(Width * Height * 4);
-            for (int y = 0; y < Height; y++)
-            {
-                for (int x = 0; x < Width; x++)
-                {
-                    int alpha = 255 - ((x + (y * picture)) % 200);
-                    Span<byte> pixel = buffer.Span.Slice(((y * Width) + x) * 4, 4);
-                    pixel[0] = (byte)(x * 4 * alpha / 255);
-                    pixel[1] = (byte)(y * 5 * alpha / 255);
-                    pixel[2] = (byte)(((x ^ y) & 63) * 4 * alpha / 255);
-                    pixel[3] = (byte)alpha;
-                }
-            }
-
-            return new MaterializedImage(buffer, new Size2I(Width, Height), Width * 4);
-        }
     }
 }

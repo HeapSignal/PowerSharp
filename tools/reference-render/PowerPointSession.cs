@@ -8,7 +8,9 @@ namespace PowerSharp.ReferenceRenderTool;
 /// <param name="Version">The version, for example <c>16.0</c>.</param>
 /// <param name="Build">The build.</param>
 /// <param name="OsVersion">The version of the operating system.</param>
-internal sealed record PowerPointInfo(string Version, string Build, string OsVersion);
+/// <param name="Date">The date of the export, <c>yyyy-MM-dd</c>, or <see langword="null"/> for today.</param>
+/// <param name="DrawnBy">The program and its version that draws the pictures from the PDF files of PowerPoint, or <see langword="null"/> when PowerPoint writes pictures.</param>
+internal sealed record PowerPointInfo(string Version, string Build, string OsVersion, string? Date = null, string? DrawnBy = null);
 
 /// <summary>What PowerPoint says about a file that it opened.</summary>
 /// <param name="Slides">The number of slides.</param>
@@ -46,9 +48,9 @@ internal sealed class PowerPointException(PowerPointFailure failure, string mess
 }
 
 /// <summary>
-/// One run of PowerPoint, in which many files are opened one after another (spec 36 section 6.9). There are two: <see cref="WindowsPowerPointSession"/> with COM automation and
-/// <see cref="MacPowerPointSession"/> with AppleScript. Neither answers, closes or avoids a dialog of the operating system or of PowerPoint, and neither touches a presentation
-/// that it did not open. Every member takes the time it may use and throws a <see cref="PowerPointException"/>.
+/// One run of PowerPoint, in which many files are opened one after another (spec 36 section 6.9). There are two that control PowerPoint:
+/// <see cref="WindowsPowerPointSession"/> with COM automation and <see cref="MacPowerPointSession"/> with AppleScript. Neither answers, closes or avoids a dialog of the operating
+/// system or of PowerPoint, and neither touches a presentation that it did not open. <see cref="PdfFolderSession"/> starts no PowerPoint and takes the PDF files that it wrote before. Every member takes the time it may use and throws a <see cref="PowerPointException"/>.
 /// </summary>
 internal interface IPowerPointSession : IDisposable
 {
@@ -77,7 +79,7 @@ internal interface IPowerPointSession : IDisposable
     /// <summary>Exports the pages of the open file as PNG files.</summary>
     /// <param name="pageKind">The kind of the pages: one of <see cref="BaselineManifest.PageKinds"/>.</param>
     /// <param name="folder">An empty folder for the files.</param>
-    /// <param name="width">The width in pixels. A platform that has no such setting ignores it, so the caller measures the files.</param>
+    /// <param name="width">The width in pixels. The caller measures the files.</param>
     /// <param name="timeout">The time it may take.</param>
     void Export(string pageKind, string folder, int width, TimeSpan timeout);
 

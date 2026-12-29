@@ -292,7 +292,7 @@ public sealed class WorkerLimitTests
             parent.Kill();
             _ = parent.WaitForExit(s_wait);
 
-            Assert.IsTrue(worker.WaitForExit(s_wait), "The worker outlived its killed parent.");
+            Assert.IsTrue(HasEnded(worker), "The worker outlived its killed parent.");
         }
         finally
         {
@@ -300,6 +300,41 @@ public sealed class WorkerLimitTests
             {
                 parent.Kill(entireProcessTree: true);
             }
+        }
+    }
+
+    // The first process of the system inherits the worker. In a container that is a program that does not ask for the result of its children, so that a worker that has ended stays in the table of the
+    // processes (as a zombie), and WaitForExit, which looks for its number there, waits for ever.
+    private static bool HasEnded(Process worker)
+    {
+        long start = Stopwatch.GetTimestamp();
+        while (Stopwatch.GetElapsedTime(start) < s_wait)
+        {
+            if (worker.WaitForExit(50) || IsZombie(worker.Id))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsZombie(int processId)
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return false;
+        }
+
+        try
+        {
+            // "number (name) state ...": the name can have a parenthesis of its own.
+            string text = File.ReadAllText(string.Create(CultureInfo.InvariantCulture, $"/proc/{processId}/stat"));
+            return text[(text.LastIndexOf(')') + 1)..].TrimStart().StartsWith('Z');
+        }
+        catch (IOException)
+        {
+            return true; // It is gone.
         }
     }
 

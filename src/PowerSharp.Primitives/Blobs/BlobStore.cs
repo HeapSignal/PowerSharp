@@ -640,8 +640,9 @@ public sealed class BlobStore : IDisposable
             }
             else if (_blobs.TryAdd(id, backing))
             {
-                // Readers find the blob only through the lock, so they see the counters.
+                // Readers find the blob only through the lock, so they see the counters and the id.
                 backing.Metrics = Metrics;
+                backing.Id = id;
                 added = true;
                 if (backing.Kind == BlobBackingKind.TemporaryFile)
                 {

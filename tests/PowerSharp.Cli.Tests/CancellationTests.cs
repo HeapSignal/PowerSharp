@@ -20,11 +20,14 @@ public sealed class CancellationTests
         using var cli = new CliRunner();
         string deck = cli.Deck("in/deck.pptx", slides: 40);
         _ = Directory.CreateDirectory(cli["out"]);
-        CliRun run;
-        using (var began = new Timer(_ => Watch(), null, 0, 1))
-        {
-            run = cli.Run(cancellation, "convert", deck, "--to", format, "-o", cli["out"] + "/");
-        }
+        bool ended = false;
+
+        // A thread of its own: the conversion can keep every thread of the pool busy until it ends.
+        var watcher = new Thread(Watch);
+        watcher.Start();
+        CliRun run = cli.Run(cancellation, "convert", deck, "--to", format, "-o", cli["out"] + "/");
+        Volatile.Write(ref ended, true);
+        watcher.Join();
 
         Assert.AreEqual(ExitCodes.Cancelled, run.ExitCode, run.Error);
         Assert.Contains("Cancelled", run.Error);
@@ -33,9 +36,13 @@ public sealed class CancellationTests
 
         void Watch()
         {
-            if (Directory.EnumerateFileSystemEntries(cli["out"]).Any())
+            while (!Volatile.Read(ref ended))
             {
-                _ = cancellation.Signal();
+                if (Directory.EnumerateFileSystemEntries(cli["out"]).Any())
+                {
+                    _ = cancellation.Signal();
+                    return;
+                }
             }
         }
     }

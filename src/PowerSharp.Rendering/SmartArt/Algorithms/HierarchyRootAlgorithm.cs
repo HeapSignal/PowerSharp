@@ -198,8 +198,11 @@ internal static class HierarchyRootAlgorithm
 
             HierarchyUnit unit = part.Block.Units[next];
             PlacedBlock target = new PlacedBlock(unit.Block.ToBlock(), unit.X, unit.Y).Move(part.X, part.Y);
-            ConnectorTarget from = ConnectorAlgorithm.Find(root, ConnectorAlgorithm.Name(connector, ParameterId.SourceNode)) ?? rootTarget;
+            ConnectorTarget from = ConnectorAlgorithm.Find(root, ConnectorAlgorithm.Name(connector, ParameterId.SourceNode))
+                ?? ConnectorAlgorithm.FindShown(root, rootTarget.Item)
+                ?? rootTarget;
             ConnectorTarget to = ConnectorAlgorithm.Find(target, ConnectorAlgorithm.Name(connector, ParameterId.DestinationNode))
+                ?? ConnectorAlgorithm.FindShown(target, unit.Block.RootItem)
                 ?? new ConnectorTarget(HierarchyBlock.Move(unit.Root, part.X, part.Y), unit.Block.RootItem);
 
             // The block of the children is moved as a whole later.

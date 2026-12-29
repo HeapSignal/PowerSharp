@@ -1572,7 +1572,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.26.01 — Effective-value benchmarks
 
-- Status: todo
+- Status: review (written; needs the numbers of a quiet run)
 - Estimate: S
 - Depends on: T11.03.07
 - Spec: NFR-TXT-001, NFR-TXT-002, TR-TXT-017
@@ -1592,7 +1592,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.26.03 — Search, reader and projection benchmarks
 
-- Status: todo
+- Status: review (written; needs the numbers of a quiet run)
 - Estimate: S
 - Depends on: T11.26.01
 - Spec: NFR-TXT-004, NFR-TXT-005, NFR-TXT-006, NFR-TXT-007

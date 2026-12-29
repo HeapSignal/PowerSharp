@@ -2,6 +2,7 @@
 
 using System.Globalization;
 using System.Text.Json;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.SmartArt;
@@ -22,6 +23,8 @@ namespace PowerSharp.Rendering.Tests.SmartArt.Library;
 /// </summary>
 internal static class LayoutOracle
 {
+    private static readonly byte[] s_png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=");
+
     public static IEnumerable<object[]> Cases(string family, string layout)
     {
         using JsonDocument document = Read(family, layout);
@@ -38,6 +41,31 @@ internal static class LayoutOracle
 
         OracleReport report = CheckPositions(family, layout, name);
         Assert.IsTrue(report.Passes, name + ": " + report);
+    }
+
+    /// <summary>Gives every node a picture and compares the places again: a picture fills its placeholder and moves nothing.</summary>
+    public static void AssertPictures(string family, SmartArtLayout layout, string name)
+    {
+        using JsonDocument document = Read(family, layout.ToString());
+        using var deck = new FitTestDeck();
+        (DiagramShape frame, _, JsonElement test) = Create(deck, document, layout, name);
+        IReadOnlyList<SmartArtItem> nodes = frame.Diagram.Nodes;
+        string empty = Boxes(frame, test, nodes.Count);
+        PresentationImage image = deck.Presentation.Images.Add(s_png);
+        foreach (SmartArtItem node in nodes)
+        {
+            node.SetPicture(image);
+        }
+
+        Assert.AreEqual(empty, Boxes(frame, test, nodes.Count));
+        Assert.IsTrue(nodes.All(node => node.Picture?.Image?.Id == image.Id));
+    }
+
+    private static string Boxes(DiagramShape frame, JsonElement test, int pictures)
+    {
+        IReadOnlyList<OutputShape> shapes = Run(frame, test).Shapes;
+        Assert.AreEqual(pictures, shapes.Count(static shape => shape.IsPicturePlaceholder));
+        return string.Join('|', shapes.Select(static shape => shape.Bounds));
     }
 
     private static OracleReport CheckPositions(string family, SmartArtLayout layout, string name)
@@ -64,11 +92,20 @@ internal static class LayoutOracle
 
     private static OracleReport CheckPositions(DiagramShape frame, JsonElement test)
     {
-        long[] box = [.. test.GetProperty("frame").EnumerateArray().Select(static value => value.GetInt64())];
-        var sink = new CollectingDiagnosticsSink();
-        SmartArtLayoutEngine.Result result = SmartArtLayoutEngine.Run(
-            frame.Diagram, new Length(box[2]), new Length(box[3]), static () => SharedFonts.Provider, new DiagnosticsReporter(sink), CancellationToken.None);
-        return Oracle.LayoutOracle.Compare(Oracle.LayoutOracle.Read(test), Oracle.LayoutOracle.Read(result.Shapes), Math.Max(box[2], box[3]));
+        long[] box = FrameOf(test);
+        return Oracle.LayoutOracle.Compare(Oracle.LayoutOracle.Read(test), Oracle.LayoutOracle.Read(Run(frame, test).Shapes), Math.Max(box[2], box[3]));
+    }
+
+    private static SmartArtLayoutEngine.Result Run(DiagramShape frame, JsonElement test)
+    {
+        long[] box = FrameOf(test);
+        return SmartArtLayoutEngine.Run(
+            frame.Diagram, new Length(box[2]), new Length(box[3]), static () => SharedFonts.Provider, new DiagnosticsReporter(new CollectingDiagnosticsSink()), CancellationToken.None);
+    }
+
+    private static long[] FrameOf(JsonElement test)
+    {
+        return [.. test.GetProperty("frame").EnumerateArray().Select(static value => value.GetInt64())];
     }
 
     private static (DiagramShape Frame, LayoutDefinition Definition, JsonElement Test) Create(FitTestDeck deck, JsonDocument document, SmartArtLayout layout, string name)
@@ -109,11 +146,28 @@ internal static class LayoutOracle
             shape.TryGetProperty("paragraphs", out JsonElement paragraphs) ? string.Join('|', paragraphs.EnumerateArray().Select(static paragraph => paragraph.GetProperty("text").GetString())) : string.Empty)).Order(StringComparer.Ordinal);
     }
 
-    // The shapes that show: those with a visible geometry, and those without one that have a text.
+    // The shapes that show: those with a visible geometry, and those without one that have a text. A hidden text goes into the last visible space before it that shows
+    // the same nodes (docs/smartart/engine-notes.md).
     private static IEnumerable<string> Actual(PresentationBuild build)
     {
-        return build.Instances.Where(static instance => instance.HasShape && (!instance.Shape!.HideGeometry || Text(instance).Length > 0))
-            .Select(static instance => Describe(instance.StyleLabel, Text(instance))).Order(StringComparer.Ordinal);
+        var shapes = new List<(PresentationInstance Instance, string Text, bool IsFilled)>();
+        foreach (PresentationInstance instance in build.Instances.Where(static instance => instance.HasShape))
+        {
+            string text = Text(instance);
+            bool isHidden = instance.Shape!.HideGeometry;
+            int target = !isHidden || instance.Algorithm?.Type != AlgorithmType.Text ? -1 : shapes.FindLastIndex(shape =>
+                !shape.IsFilled && shape.Instance is { Shape.HideGeometry: false, Algorithm.Type: AlgorithmType.Space } && shape.Instance.PresentationOf.SequenceEqual(instance.PresentationOf));
+            if (target >= 0)
+            {
+                shapes[target] = (shapes[target].Instance, text, true);
+            }
+            else if (!isHidden || text.Length > 0)
+            {
+                shapes.Add((instance, text, false));
+            }
+        }
+
+        return shapes.Select(static shape => Describe(shape.Instance.StyleLabel, shape.Text)).Order(StringComparer.Ordinal);
     }
 
     private static string Text(PresentationInstance instance)

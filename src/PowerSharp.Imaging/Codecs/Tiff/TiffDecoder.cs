@@ -222,7 +222,7 @@ internal sealed class TiffDecoder : IImageDecoder
                         damaged = true;
                     }
 
-                    if (layout.LeastSignificantBitFirst && layout.Bits < 8)
+                    if (layout.LeastSignificantBitFirst && layout.Bits < 8 && !IsPacked(layout.Compression))
                     {
                         ReverseBits(target[..written]);
                     }
@@ -287,8 +287,28 @@ internal sealed class TiffDecoder : IImageDecoder
         }
     }
 
+    // PackBits, LZW and deflate: FillOrder 2 is the order of the bits in the file, so it is undone before the data is unpacked.
+    private static bool IsPacked(int compression)
+    {
+        return compression is TiffTags.CompressionPackBits or TiffTags.CompressionLzw or TiffTags.CompressionDeflate or TiffTags.CompressionOldDeflate;
+    }
+
     private static int Decompress(ReadOnlySpan<byte> packed, TiffPageLayout layout, Span<byte> target, Span<byte> workspace, ref byte[] reversed)
     {
+        if (layout.LeastSignificantBitFirst && IsPacked(layout.Compression))
+        {
+            // TIFF 6.0 advises against FillOrder 2 here and does not say what it means; the files that exist have every byte turned round after the compression.
+            if (reversed.Length < packed.Length)
+            {
+                reversed = new byte[packed.Length];
+            }
+
+            Span<byte> turned = reversed.AsSpan(0, packed.Length);
+            packed.CopyTo(turned);
+            ReverseBits(turned);
+            packed = turned;
+        }
+
         switch (layout.Compression)
         {
             case TiffTags.CompressionPackBits:

@@ -7,6 +7,8 @@ using PowerSharp.Export.Svg.Emf;
 using PowerSharp.Imaging;
 using PowerSharp.Imaging.Svg;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives.Blobs;
+using PowerSharp.Rendering.Raster;
 using PowerSharp.Text;
 using PowerSharp.Text.Fonts;
 
@@ -31,7 +33,17 @@ public static class SvgImageEmfExtensions
         options ??= EmfExportOptions.Default;
         options.Validate();
         ct.ThrowIfCancellationRequested();
-        VectorImage vector = SvgDocument.Load(image.Data.Span, new SvgLoadOptions(), ct).Interpret(new SvgInterpretOptions { Fonts = fonts ?? PowerSharpTextDefaults.FontProvider, Diagnostics = options.Runtime.Diagnostics }, ct);
-        return EmfDocumentWriter.WriteList(vector.Content, output, options, ct);
+
+        // The pictures in the SVG and the results of its filters live as long as the export.
+        using var blobs = new BlobStore();
+        var interpret = new SvgInterpretOptions
+        {
+            Fonts = fonts ?? PowerSharpTextDefaults.FontProvider,
+            Diagnostics = options.Runtime.Diagnostics,
+            Blobs = blobs,
+            Rasterizer = new ManagedRasterBackend(RasterBackendOptions.ForImagesOf(blobs)),
+        };
+        VectorImage vector = SvgDocument.Load(image.Data.Span, new SvgLoadOptions(), ct).Interpret(interpret, ct);
+        return EmfDocumentWriter.WriteList(vector.Content, output, options, ct, blobs);
     }
 }

@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using PowerSharp.Animation;
+using PowerSharp.Collections;
 
 namespace PowerSharp.Formats.Odf.Tables;
 
@@ -263,9 +264,9 @@ internal static class AnimationPresetTable
         ("out-from-screen-center", 36),
     ];
 
-    private static readonly Lazy<FrozenDictionary<string, AnimationPresetRow>> s_byName = new(static () => s_rows.ToFrozenDictionary(static row => row.Name, StringComparer.Ordinal));
-    private static readonly Lazy<FrozenDictionary<(EffectClass, int), string>> s_byPreset = new(static () => s_rows.ToFrozenDictionary(static row => (row.Class, row.PresetId), static row => row.Name));
-    private static readonly Lazy<FrozenDictionary<string, int>> s_bySubtypeName = new(static () => s_subtypes.ToFrozenDictionary(static row => row.Name, static row => row.Subtype, StringComparer.Ordinal));
+    private static readonly Lazy<NameTable<AnimationPresetRow>> s_byName = new(CreateByName);
+    private static readonly Lazy<KeyTable<(EffectClass, int), string>> s_byPreset = new(CreateByPreset);
+    private static readonly Lazy<NameTable<int>> s_bySubtypeName = new(CreateBySubtypeName);
 
     /// <summary>Gets the rows.</summary>
     public static IReadOnlyList<AnimationPresetRow> Rows => s_rows;
@@ -334,5 +335,38 @@ internal static class AnimationPresetTable
     private static string? FirstName(int subtype)
     {
         return s_subtypes.FirstOrDefault(row => row.Subtype == subtype).Name;
+    }
+
+    private static NameTable<AnimationPresetRow> CreateByName()
+    {
+        var table = new NameTable<AnimationPresetRow>(StringComparer.Ordinal);
+        foreach (AnimationPresetRow row in s_rows)
+        {
+            table.Add(row.Name, row);
+        }
+
+        return table;
+    }
+
+    private static KeyTable<(EffectClass, int), string> CreateByPreset()
+    {
+        var table = new KeyTable<(EffectClass, int), string>(s_rows.Length);
+        foreach (AnimationPresetRow row in s_rows)
+        {
+            table.Add((row.Class, row.PresetId), row.Name);
+        }
+
+        return table;
+    }
+
+    private static NameTable<int> CreateBySubtypeName()
+    {
+        var table = new NameTable<int>(StringComparer.Ordinal);
+        foreach ((string name, int subtype) in s_subtypes)
+        {
+            table.Add(name, subtype);
+        }
+
+        return table;
     }
 }

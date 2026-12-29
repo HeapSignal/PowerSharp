@@ -39,9 +39,9 @@ public sealed class SuggestedFixTests
         AssertReduces(presentation, rule);
     }
 
-    // No layout with a definition holds more nodes than another of its category, so the nodes go to copies of the slide.
+    // No layout of processes holds more than 12 nodes, so the nodes go to copies of the slide.
     [TestMethod]
-    [DataRow(9, "1-8;9-9")]
+    [DataRow(13, "1-8;9-13")]
     [DataRow(20, "1-8;9-16;17-20")]
     public void PSL1801_SplitsTheNodesOverCopiesOfTheSlide(int nodes, string expected)
     {

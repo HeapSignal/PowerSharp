@@ -183,7 +183,7 @@ internal static class TextBodyReader
         var tracker = new TextReadSupport.ChildTracker();
         bool hasBodyPr = false;
         bool hasListStyle = false;
-        using (PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(holder, tracker.Map))
+        using (PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(holder, tracker.Mapping))
         {
             _ = recorder?.RecordUnknownAttributes(static (_, _) => false);
             int index = 0;
@@ -296,7 +296,7 @@ internal static class TextBodyReader
         PptxPartReader reader = state.Reader;
         PreservedXmlRecorder? recorder = state.Recorder;
         var paragraph = new Paragraph();
-        var items = new List<InlineItem>();
+        List<InlineItem> items = state.TakeItems();
 
         // As for the body: the payloads of the paragraph wait on a holder until the items are attached.
         var holder = new PayloadHolder();
@@ -307,7 +307,7 @@ internal static class TextBodyReader
         bool hasProperties = false;
         bool hasEndProperties = false;
         TextPreservation.ParagraphAlternates? alternates = null;
-        using (PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(holder, tracker.Map))
+        using (PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(holder, tracker.Mapping))
         {
             _ = recorder?.RecordUnknownAttributes(static (_, _) => false);
 
@@ -386,12 +386,14 @@ internal static class TextBodyReader
             }
         }
 
+        paragraph.ReserveItems(items.Count);
         foreach (InlineItem item in items)
         {
             paragraph.InsertItem(paragraph.Items.Count, item);
         }
 
         alternates?.Complete();
+        state.ReturnItems(items);
         MovePayloads(holder, paragraph);
         return paragraph;
     }
@@ -595,6 +597,8 @@ internal static class TextBodyReader
     {
         private readonly IHyperlinkReadHost _host;
         private long _textLength;
+        private List<InlineItem>? _items = [];
+        private TextReadSupport.ChildTracker? _tracker;
         private Func<string, int, TextReadSupport.ChildTracker, bool>? _runChildReader;
         private Run? _run;
         private string? _runText;
@@ -633,6 +637,20 @@ internal static class TextBodyReader
         public HashSet<ModelNode> Present { get; } = new(ReferenceEqualityComparer.Instance);
 
         public Dictionary<RunProperties, RunPropertiesReadResult> HyperlinkExtensions { get; } = new(ReferenceEqualityComparer.Instance);
+
+        // The list in which a paragraph collects its items. The paragraphs of a body use the same one after each other.
+        public List<InlineItem> TakeItems()
+        {
+            List<InlineItem> items = _items ?? [];
+            _items = null;
+            return items;
+        }
+
+        public void ReturnItems(List<InlineItem> items)
+        {
+            items.Clear();
+            _items = items;
+        }
 
         // Claims a single child for the element that the reader is on. A second element is a duplicate: it is dropped with PS1103.
         public bool Claim(ref bool taken)
@@ -681,31 +699,39 @@ internal static class TextBodyReader
             int depth = reader.Depth;
             bool isEmpty = reader.IsEmptyElement;
             var parent = new TextReadSupport.ParentElement(reader.NamespaceURI, reader.LocalName);
-            var tracker = new TextReadSupport.ChildTracker();
-            using PreservedXmlRecorder.FrameScope frame = Recorder is null ? default : Recorder.Enter(node, tracker.Map);
-            _ = Recorder?.RecordUnknownAttributes(isKnownAttribute);
-            int index = 0;
-            while (!isEmpty && reader.Read())
+
+            // The frame of the element is over when the tracker goes to the next element.
+            TextReadSupport.ChildTracker tracker = _tracker ?? new TextReadSupport.ChildTracker();
+            _tracker = null;
+            using (PreservedXmlRecorder.FrameScope frame = Recorder is null ? default : Recorder.Enter(node, tracker.Mapping))
             {
-                if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth)
+                _ = Recorder?.RecordUnknownAttributes(isKnownAttribute);
+                int index = 0;
+                while (!isEmpty && reader.Read())
                 {
-                    break;
-                }
+                    if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth)
+                    {
+                        break;
+                    }
 
-                if (reader.NodeType != XmlNodeType.Element)
-                {
-                    continue;
-                }
+                    if (reader.NodeType != XmlNodeType.Element)
+                    {
+                        continue;
+                    }
 
-                int childDepth = reader.Depth;
-                if (!(TextReadSupport.IsDrawingMl(reader) && handler(reader.LocalName, index, tracker)))
-                {
-                    TextReadSupport.Preserve(Recorder, reader, parent, index);
-                }
+                    int childDepth = reader.Depth;
+                    if (!(TextReadSupport.IsDrawingMl(reader) && handler(reader.LocalName, index, tracker)))
+                    {
+                        TextReadSupport.Preserve(Recorder, reader, parent, index);
+                    }
 
-                TextReadSupport.FinishChild(reader, childDepth);
-                index++;
+                    TextReadSupport.FinishChild(reader, childDepth);
+                    index++;
+                }
             }
+
+            tracker.Clear();
+            _tracker = tracker;
         }
 
         // Reads the content of a:t with every white-space character (SR-TXT-124), counting it against MaxTextLength. An element inside is not text: it is skipped with PS1103. Of an

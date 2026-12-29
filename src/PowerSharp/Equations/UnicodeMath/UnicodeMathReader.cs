@@ -445,6 +445,7 @@ internal sealed class UnicodeMathReader
                 }
 
                 Fill(function.Name, Operand(piece, strip: false));
+                MathFunctionNameStyle.Declare(function.Name);
                 Eat(' ');
                 Enter();
                 Fill(function.Base, StartsPrimary(Stop.None) ? Body(Scripted([])) : []);

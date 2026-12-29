@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
 using PowerSharp.Formats.Pptx;
@@ -362,8 +363,8 @@ public sealed class LegacyCommentsMapperTests
     {
         string xml = List(
             Comment(0, null, 1, "root")
-            + Comment(1, null, 1, "reply", extension: Threading(null, 0, 1))
-            + Comment(0, null, 2, "reply to the reply", extension: Threading(null, 1, 1)));
+            + Comment(1, null, 1, "reply", extension: Threading(0, 0, 1))
+            + Comment(0, null, 2, "reply to the reply", extension: Threading(0, 1, 1)));
 
         using var loaded = new Loaded(xml);
 
@@ -380,7 +381,7 @@ public sealed class LegacyCommentsMapperTests
     public void Read_AReplyThatComesBeforeItsParent_IsAttachedOnceTheParentExists()
     {
         string xml = List(
-            Comment(1, null, 1, "reply", extension: Threading(null, 0, 1))
+            Comment(1, null, 1, "reply", extension: Threading(0, 0, 1))
             + Comment(0, null, 1, "root"));
 
         using var loaded = new Loaded(xml);
@@ -396,8 +397,8 @@ public sealed class LegacyCommentsMapperTests
     public void Read_AReplyWithoutAParent_OrWithItselfAsTheParent_BecomesATopLevelCommentWithPs0410()
     {
         string xml = List(
-            Comment(0, null, 1, "lost", extension: Threading(null, 0, 77))
-            + Comment(1, null, 1, "self", extension: Threading(null, 1, 1)));
+            Comment(0, null, 1, "lost", extension: Threading(0, 0, 77))
+            + Comment(1, null, 1, "self", extension: Threading(0, 1, 1)));
 
         using var loaded = new Loaded(xml);
 
@@ -480,7 +481,7 @@ public sealed class LegacyCommentsMapperTests
             + Comment(0, null, 1, "again")
             + Comment(0, null, 5, "five")
             + Comment(1, null, 1, "grace")
-            + Comment(1, null, 2, "answer", extension: Threading(null, 0, 1)));
+            + Comment(1, null, 2, "answer", extension: Threading(0, 0, 1)));
 
         using var loaded = new Loaded(xml);
 
@@ -533,10 +534,12 @@ public sealed class LegacyCommentsMapperTests
 
         string expected = Declaration
             + "<p:cmLst xmlns:p=\"" + P + "\" xmlns:p15=\"" + P15 + "\">"
-            + "<p:cm authorId=\"0\" dt=\"2026-12-11T08:30:15.250Z\" idx=\"1\"><p:pos x=\"8\" y=\"16\" /><p:text>Check &lt;this&gt; &amp; that</p:text></p:cm>"
-            + "<p:cm authorId=\"1\" dt=\"2026-12-11T09:00:00.000Z\" idx=\"1\"><p:pos x=\"0\" y=\"0\" /><p:text>Agreed</p:text>"
-            + "<p:extLst><p:ext uri=\"" + ThreadingUri + "\"><p15:threadingInfo><p15:parentCm authorId=\"0\" idx=\"1\" /></p15:threadingInfo></p:ext></p:extLst></p:cm>"
-            + "<p:cm authorId=\"0\" dt=\"2026-12-12T00:00:00.000Z\" idx=\"2\"><p:pos x=\"0\" y=\"0\" /><p:text>Later</p:text></p:cm>"
+            + "<p:cm authorId=\"0\" dt=\"2026-12-11T09:30:15.250\" idx=\"1\"><p:pos x=\"8\" y=\"16\" /><p:text>Check &lt;this&gt; &amp; that</p:text>"
+            + "<p:extLst><p:ext uri=\"" + ThreadingUri + "\"><p15:threadingInfo timeZoneBias=\"-60\" /></p:ext></p:extLst></p:cm>"
+            + "<p:cm authorId=\"1\" dt=\"2026-12-11T09:00:00.000\" idx=\"1\"><p:pos x=\"0\" y=\"0\" /><p:text>Agreed</p:text>"
+            + "<p:extLst><p:ext uri=\"" + ThreadingUri + "\"><p15:threadingInfo timeZoneBias=\"0\"><p15:parentCm authorId=\"0\" idx=\"1\" /></p15:threadingInfo></p:ext></p:extLst></p:cm>"
+            + "<p:cm authorId=\"0\" dt=\"2026-12-12T00:00:00.000\" idx=\"2\"><p:pos x=\"0\" y=\"0\" /><p:text>Later</p:text>"
+            + "<p:extLst><p:ext uri=\"" + ThreadingUri + "\"><p15:threadingInfo timeZoneBias=\"0\" /></p:ext></p:extLst></p:cm>"
             + "</p:cmLst>";
         Assert.AreEqual(expected, text);
         Assert.AreEqual(2u, ada.LegacyIndexes.LastIdx);
@@ -574,7 +577,7 @@ public sealed class LegacyCommentsMapperTests
     }
 
     [TestMethod]
-    public void Write_SubMillisecondTimes_AreTruncatedToMillisecondsInUtc()
+    public void Write_SubMillisecondTimes_AreTruncatedToMilliseconds()
     {
         using var presentation = Presentation.Create(new CreateOptions { IdSeed = s_seed });
         Commenter ada = presentation.Commenters.Add("Ada", "A");
@@ -584,7 +587,9 @@ public sealed class LegacyCommentsMapperTests
             "t",
             new CommentOptions { Storage = CommentStorage.Legacy, Created = new DateTimeOffset(2026, 1, 2, 23, 30, 0, TimeSpan.FromHours(-5)).AddTicks(9_999) });
 
-        Assert.IsTrue(WritePart(slide, partNode: null).Contains("dt=\"2026-01-03T04:30:00.000Z\"", StringComparison.Ordinal));
+        string text = WritePart(slide, partNode: null);
+        Assert.IsTrue(text.Contains("dt=\"2026-01-02T23:30:00.000\"", StringComparison.Ordinal), text);
+        Assert.IsTrue(text.Contains("timeZoneBias=\"300\"", StringComparison.Ordinal), text);
     }
 
     [TestMethod]
@@ -659,7 +664,7 @@ public sealed class LegacyCommentsMapperTests
     }
 
     [TestMethod]
-    public void Write_AfterTheTimeChanged_WritesUtcAndDropsTheBias()
+    public void Write_AfterTheTimeChanged_WritesTheLocalTimeAndItsBias()
     {
         string xml = Declaration
             + "<p:cmLst xmlns:p=\"" + P + "\" xmlns:p15=\"" + P15 + "\">"
@@ -671,9 +676,131 @@ public sealed class LegacyCommentsMapperTests
         loaded.Comments[0].Created = new DateTimeOffset(2020, 5, 6, 7, 8, 9, TimeSpan.FromHours(2));
 
         string text = loaded.Write();
-        Assert.IsTrue(text.Contains("dt=\"2020-05-06T05:08:09.000Z\"", StringComparison.Ordinal), text);
-        Assert.IsFalse(text.Contains("timeZoneBias", StringComparison.Ordinal), text);
-        Assert.IsFalse(text.Contains("extLst", StringComparison.Ordinal), text);
+        Assert.IsTrue(text.Contains("dt=\"2020-05-06T07:08:09.000\"", StringComparison.Ordinal), text);
+        Assert.IsTrue(text.Contains("timeZoneBias=\"-120\"", StringComparison.Ordinal), text);
+    }
+
+    // PowerPoint offers to repair a deck with a reply whose threading information has no bias; the schema of [MS-PPTX] does not ask for one.
+    [TestMethod]
+    public void Write_AReply_AlwaysHasABias()
+    {
+        using var presentation = Presentation.Create(new CreateOptions { IdSeed = s_seed });
+        Commenter ada = presentation.Commenters.Add("Ada", "A");
+        Slide slide = AddSlide(presentation);
+        Comment comment = slide.Comments.Add(ada, "t", new CommentOptions { Storage = CommentStorage.Legacy });
+        comment.Created = null;
+        comment.AddReply(ada, "no time", At(1, 0, 0, 0)).Created = null;
+        _ = comment.AddReply(ada, "a time", At(1, 0, 0, 90));
+
+        string text = WritePart(slide, partNode: null);
+
+        Assert.AreEqual(2, XElement.Parse(text).Descendants(XName.Get("threadingInfo", P15)).Count(static info => info.Attribute("timeZoneBias") is not null), text);
+        Assert.IsTrue(text.Contains("timeZoneBias=\"0\"><p15:parentCm", StringComparison.Ordinal), text);
+        Assert.IsTrue(text.Contains("timeZoneBias=\"-90\"><p15:parentCm", StringComparison.Ordinal), text);
+    }
+
+    [TestMethod]
+    [DataRow("2012-02-14T10:23:36", 0)]
+    [DataRow("2012-02-14T10:23:36Z", 0)]
+    [DataRow("2012-02-14T10:23:36+05:30", -330)]
+    public void Read_AReplyWithoutABias_IsReportedAndWrittenWithOne(string dt, int expected)
+    {
+        using var loaded = new Loaded(List(Comment(0, "2012-02-14T10:00:00", 1, "a") + Comment(1, dt, 1, "b", extension: Threading(null, 0, 1))));
+
+        loaded.Sink.AssertCodes("PS0410");
+        string text = loaded.Write();
+        Assert.IsTrue(text.Contains("timeZoneBias=\"" + expected + "\"><p15:parentCm authorId=\"0\" idx=\"1\" />", StringComparison.Ordinal), text);
+        Assert.IsTrue(text.Contains("dt=\"" + dt + "\"", StringComparison.Ordinal), text);
+    }
+
+    [TestMethod]
+    public void Read_ACommentThatIsNoReply_NeedsNoBias()
+    {
+        using var loaded = new Loaded(List(Comment(0, "2012-02-14T10:00:00", 1, "a") + Comment(1, "2012-02-14T10:00:00", 1, "b", extension: Threading(5, 0, 1))));
+
+        loaded.Sink.AssertCodes();
+    }
+
+    // The deck is not edited after the load, so nothing but the repair says that the part must not be copied.
+    [TestMethod]
+    public void Save_ADeckWithAReplyWithoutABias_RepairsThePart()
+    {
+        using var presentation = Presentation.Create(new CreateOptions { IdSeed = s_seed });
+        Commenter ada = presentation.Commenters.Add("Ada", "A");
+        _ = AddSlide(presentation).Comments.Add(ada, "t", new CommentOptions { Storage = CommentStorage.Legacy, Created = At(1, 0, 0, 0) }).AddReply(ada, "r", At(2, 0, 0, 0));
+        using var file = new MemoryStream();
+        presentation.CommentStorage = CommentStorage.Legacy;
+        presentation.Save(file, DocumentFormat.Pptx);
+        const string Name = "ppt/comments/comment1.xml";
+        using (var zip = new ZipArchive(file, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            string xml = ReadEntry(zip, Name).Replace(" timeZoneBias=\"0\"", string.Empty, StringComparison.Ordinal);
+            Assert.IsFalse(xml.Contains("timeZoneBias", StringComparison.Ordinal), xml);
+            zip.GetEntry(Name)!.Delete();
+            using var writer = new StreamWriter(zip.CreateEntry(Name).Open());
+            writer.Write(xml);
+        }
+
+        using var again = Presentation.Load(file.ToArray());
+        using var output = new MemoryStream();
+        again.Save(output, DocumentFormat.Pptx);
+
+        using var saved = new ZipArchive(new MemoryStream(output.ToArray()));
+        string repaired = ReadEntry(saved, Name);
+        Assert.IsTrue(repaired.Contains("timeZoneBias=\"0\"><p15:parentCm", StringComparison.Ordinal), repaired);
+    }
+
+    // The bias is UTC minus the local time, as in the parts that PowerPoint writes; the moment and the offset both come back.
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(-300)]
+    [DataRow(330)]
+    public void WriteAndRead_ANewTime_GivesTheSameMoment(int offsetMinutes)
+    {
+        using var presentation = Presentation.Create(new CreateOptions { IdSeed = s_seed });
+        Commenter ada = presentation.Commenters.Add("Ada", "A");
+        Slide slide = AddSlide(presentation);
+        DateTimeOffset time = At(23, 30, 15, offsetMinutes);
+        _ = slide.Comments.Add(ada, "t", new CommentOptions { Storage = CommentStorage.Legacy, Created = time }).AddReply(ada, "r", time.AddHours(1));
+
+        using var loaded = new Loaded(WritePart(slide, partNode: null));
+
+        AssertInstant(time, loaded.Comments[0].Created);
+        AssertInstant(time.AddHours(1), loaded.Comments[0].Replies.Single().Created);
+        loaded.Sink.AssertNone();
+    }
+
+    [TestMethod]
+    public void Save_ADeckWithCorrectReplies_KeepsTheBytesOfThePart()
+    {
+        const string Name = "ppt/comments/comment1.xml";
+        string xml = List(Comment(0, "2012-02-14T10:00:00.5", 1, "a", extension: Threading(360)) + Comment(0, "2012-02-14T10:01:00Z", 2, "b", extension: Threading(360, 0, 1)));
+        using var presentation = Presentation.Create(new CreateOptions { IdSeed = s_seed });
+        Commenter ada = presentation.Commenters.Add("Ada", "A");
+        Comment comment = AddSlide(presentation).Comments.Add(ada, "t", new CommentOptions { Storage = CommentStorage.Legacy, Created = At(1, 0, 0, 0) });
+        _ = comment.AddReply(ada, "r", At(2, 0, 0, 0));
+        using var file = new MemoryStream();
+        presentation.CommentStorage = CommentStorage.Legacy;
+        presentation.Save(file, DocumentFormat.Pptx);
+        using (var zip = new ZipArchive(file, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            zip.GetEntry(Name)!.Delete();
+            using var writer = new StreamWriter(zip.CreateEntry(Name).Open());
+            writer.Write(xml);
+        }
+
+        using var again = Presentation.Load(file.ToArray());
+        using var output = new MemoryStream();
+        again.Save(output, DocumentFormat.Pptx);
+
+        using var saved = new ZipArchive(new MemoryStream(output.ToArray()));
+        Assert.AreEqual(xml, ReadEntry(saved, Name));
+    }
+
+    private static string ReadEntry(ZipArchive zip, string name)
+    {
+        using var reader = new StreamReader(zip.GetEntry(name)!.Open());
+        return reader.ReadToEnd();
     }
 
     [TestMethod]

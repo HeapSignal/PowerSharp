@@ -1,0 +1,924 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout BasicTarget. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-28.
+  Observations: corpus/smartart/oracle/relationship/BasicTarget.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/target1">
+  <dgm:title val="Basic Target"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="relationship" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="target">
+    <dgm:varLst>
+      <dgm:chMax val="5"/>
+      <dgm:dir/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="composite">
+      <dgm:param type="ar" val="1.25"/>
+    </dgm:alg>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="targetCount">
+      <dgm:if name="targetPlaces1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+        <dgm:choose name="targetSide1">
+          <dgm:if name="targetSide1Normal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="ring1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="ring1" refType="h" fact="0.25"/>
+              <dgm:constr type="w" for="ch" forName="ring1" refType="w" fact="0.6"/>
+              <dgm:constr type="h" for="ch" forName="ring1" refType="h" fact="0.75"/>
+              <dgm:constr type="l" for="ch" forName="label1" refType="w" fact="0.7"/>
+              <dgm:constr type="t" for="ch" forName="label1" refType="h" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="label1" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label1" refType="h" fact="0.3125"/>
+              <dgm:constr type="l" for="ch" forName="rod1" refType="w" fact="0.625"/>
+              <dgm:constr type="t" for="ch" forName="rod1" refType="h" fact="0.15625"/>
+              <dgm:constr type="w" for="ch" forName="rod1" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod1" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spoke1" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="spoke1" refType="h" fact="0.156"/>
+              <dgm:constr type="w" for="ch" forName="spoke1" refType="w" fact="0.32475"/>
+              <dgm:constr type="h" for="ch" forName="spoke1" refType="h" fact="0.469"/>
+              <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="targetSide1Reversed">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="ring1" refType="w" fact="0.4"/>
+              <dgm:constr type="t" for="ch" forName="ring1" refType="h" fact="0.25"/>
+              <dgm:constr type="w" for="ch" forName="ring1" refType="w" fact="0.6"/>
+              <dgm:constr type="h" for="ch" forName="ring1" refType="h" fact="0.75"/>
+              <dgm:constr type="l" for="ch" forName="label1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="label1" refType="h" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="label1" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label1" refType="h" fact="0.3125"/>
+              <dgm:constr type="l" for="ch" forName="rod1" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="rod1" refType="h" fact="0.15625"/>
+              <dgm:constr type="w" for="ch" forName="rod1" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod1" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spokeBack1" refType="w" fact="0.37525"/>
+              <dgm:constr type="t" for="ch" forName="spokeBack1" refType="h" fact="0.156"/>
+              <dgm:constr type="w" for="ch" forName="spokeBack1" refType="w" fact="0.32475"/>
+              <dgm:constr type="h" for="ch" forName="spokeBack1" refType="h" fact="0.469"/>
+              <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:if name="targetPlaces2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+        <dgm:choose name="targetSide2">
+          <dgm:if name="targetSide2Normal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="ring1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="ring1" refType="h" fact="0.25"/>
+              <dgm:constr type="w" for="ch" forName="ring1" refType="w" fact="0.6"/>
+              <dgm:constr type="h" for="ch" forName="ring1" refType="h" fact="0.75"/>
+              <dgm:constr type="l" for="ch" forName="ring2" refType="w" fact="0.2"/>
+              <dgm:constr type="t" for="ch" forName="ring2" refType="h" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="ring2" refType="w" fact="0.2"/>
+              <dgm:constr type="h" for="ch" forName="ring2" refType="h" fact="0.25"/>
+              <dgm:constr type="l" for="ch" forName="label1" refType="w" fact="0.7"/>
+              <dgm:constr type="t" for="ch" forName="label1" refType="h" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="label1" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label1" refType="h" fact="0.3125"/>
+              <dgm:constr type="l" for="ch" forName="rod1" refType="w" fact="0.625"/>
+              <dgm:constr type="t" for="ch" forName="rod1" refType="h" fact="0.15625"/>
+              <dgm:constr type="w" for="ch" forName="rod1" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod1" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spoke1" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="spoke1" refType="h" fact="0.156"/>
+              <dgm:constr type="w" for="ch" forName="spoke1" refType="w" fact="0.32475"/>
+              <dgm:constr type="h" for="ch" forName="spoke1" refType="h" fact="0.469"/>
+              <dgm:constr type="l" for="ch" forName="label2" refType="w" fact="0.7"/>
+              <dgm:constr type="t" for="ch" forName="label2" refType="h" fact="0.3125"/>
+              <dgm:constr type="w" for="ch" forName="label2" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label2" refType="h" fact="0.3125"/>
+              <dgm:constr type="l" for="ch" forName="rod2" refType="w" fact="0.625"/>
+              <dgm:constr type="t" for="ch" forName="rod2" refType="h" fact="0.46875"/>
+              <dgm:constr type="w" for="ch" forName="rod2" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod2" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spoke2" refType="w" fact="0.44325"/>
+              <dgm:constr type="t" for="ch" forName="spoke2" refType="h" fact="0.469199"/>
+              <dgm:constr type="w" for="ch" forName="spoke2" refType="w" fact="0.1815"/>
+              <dgm:constr type="h" for="ch" forName="spoke2" refType="h" fact="0.3283"/>
+              <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="targetSide2Reversed">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="ring1" refType="w" fact="0.4"/>
+              <dgm:constr type="t" for="ch" forName="ring1" refType="h" fact="0.25"/>
+              <dgm:constr type="w" for="ch" forName="ring1" refType="w" fact="0.6"/>
+              <dgm:constr type="h" for="ch" forName="ring1" refType="h" fact="0.75"/>
+              <dgm:constr type="l" for="ch" forName="ring2" refType="w" fact="0.6"/>
+              <dgm:constr type="t" for="ch" forName="ring2" refType="h" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="ring2" refType="w" fact="0.2"/>
+              <dgm:constr type="h" for="ch" forName="ring2" refType="h" fact="0.25"/>
+              <dgm:constr type="l" for="ch" forName="label1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="label1" refType="h" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="label1" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label1" refType="h" fact="0.3125"/>
+              <dgm:constr type="l" for="ch" forName="rod1" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="rod1" refType="h" fact="0.15625"/>
+              <dgm:constr type="w" for="ch" forName="rod1" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod1" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spokeBack1" refType="w" fact="0.37525"/>
+              <dgm:constr type="t" for="ch" forName="spokeBack1" refType="h" fact="0.156"/>
+              <dgm:constr type="w" for="ch" forName="spokeBack1" refType="w" fact="0.32475"/>
+              <dgm:constr type="h" for="ch" forName="spokeBack1" refType="h" fact="0.469"/>
+              <dgm:constr type="l" for="ch" forName="label2" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="label2" refType="h" fact="0.3125"/>
+              <dgm:constr type="w" for="ch" forName="label2" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label2" refType="h" fact="0.3125"/>
+              <dgm:constr type="l" for="ch" forName="rod2" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="rod2" refType="h" fact="0.46875"/>
+              <dgm:constr type="w" for="ch" forName="rod2" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod2" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spokeBack2" refType="w" fact="0.37525"/>
+              <dgm:constr type="t" for="ch" forName="spokeBack2" refType="h" fact="0.469199"/>
+              <dgm:constr type="w" for="ch" forName="spokeBack2" refType="w" fact="0.1815"/>
+              <dgm:constr type="h" for="ch" forName="spokeBack2" refType="h" fact="0.3283"/>
+              <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:if name="targetPlaces3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+        <dgm:choose name="targetSide3">
+          <dgm:if name="targetSide3Normal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="ring1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="ring1" refType="h" fact="0.25"/>
+              <dgm:constr type="w" for="ch" forName="ring1" refType="w" fact="0.6"/>
+              <dgm:constr type="h" for="ch" forName="ring1" refType="h" fact="0.75"/>
+              <dgm:constr type="l" for="ch" forName="ring2" refType="w" fact="0.12"/>
+              <dgm:constr type="t" for="ch" forName="ring2" refType="h" fact="0.4"/>
+              <dgm:constr type="w" for="ch" forName="ring2" refType="w" fact="0.36"/>
+              <dgm:constr type="h" for="ch" forName="ring2" refType="h" fact="0.45"/>
+              <dgm:constr type="l" for="ch" forName="ring3" refType="w" fact="0.24"/>
+              <dgm:constr type="t" for="ch" forName="ring3" refType="h" fact="0.55"/>
+              <dgm:constr type="w" for="ch" forName="ring3" refType="w" fact="0.12"/>
+              <dgm:constr type="h" for="ch" forName="ring3" refType="h" fact="0.15"/>
+              <dgm:constr type="l" for="ch" forName="label1" refType="w" fact="0.7"/>
+              <dgm:constr type="t" for="ch" forName="label1" refType="h" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="label1" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label1" refType="h" fact="0.21875"/>
+              <dgm:constr type="l" for="ch" forName="rod1" refType="w" fact="0.625"/>
+              <dgm:constr type="t" for="ch" forName="rod1" refType="h" fact="0.109375"/>
+              <dgm:constr type="w" for="ch" forName="rod1" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod1" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spoke1" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="spoke1" refType="h" fact="0.109501"/>
+              <dgm:constr type="w" for="ch" forName="spoke1" refType="w" fact="0.3247"/>
+              <dgm:constr type="h" for="ch" forName="spoke1" refType="h" fact="0.5155"/>
+              <dgm:constr type="l" for="ch" forName="label2" refType="w" fact="0.7"/>
+              <dgm:constr type="t" for="ch" forName="label2" refType="h" fact="0.21875"/>
+              <dgm:constr type="w" for="ch" forName="label2" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label2" refType="h" fact="0.21875"/>
+              <dgm:constr type="l" for="ch" forName="rod2" refType="w" fact="0.625"/>
+              <dgm:constr type="t" for="ch" forName="rod2" refType="h" fact="0.328125"/>
+              <dgm:constr type="w" for="ch" forName="rod2" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod2" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spoke2" refType="w" fact="0.386"/>
+              <dgm:constr type="t" for="ch" forName="spoke2" refType="h" fact="0.327987"/>
+              <dgm:constr type="w" for="ch" forName="spoke2" refType="w" fact="0.2387"/>
+              <dgm:constr type="h" for="ch" forName="spoke2" refType="h" fact="0.4017"/>
+              <dgm:constr type="l" for="ch" forName="label3" refType="w" fact="0.7"/>
+              <dgm:constr type="t" for="ch" forName="label3" refType="h" fact="0.4375"/>
+              <dgm:constr type="w" for="ch" forName="label3" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label3" refType="h" fact="0.21875"/>
+              <dgm:constr type="l" for="ch" forName="rod3" refType="w" fact="0.625"/>
+              <dgm:constr type="t" for="ch" forName="rod3" refType="h" fact="0.546875"/>
+              <dgm:constr type="w" for="ch" forName="rod3" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod3" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spoke3" refType="w" fact="0.47175"/>
+              <dgm:constr type="t" for="ch" forName="spoke3" refType="h" fact="0.546749"/>
+              <dgm:constr type="w" for="ch" forName="spoke3" refType="w" fact="0.1527"/>
+              <dgm:constr type="h" for="ch" forName="spoke3" refType="h" fact="0.287"/>
+              <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="targetSide3Reversed">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="ring1" refType="w" fact="0.4"/>
+              <dgm:constr type="t" for="ch" forName="ring1" refType="h" fact="0.25"/>
+              <dgm:constr type="w" for="ch" forName="ring1" refType="w" fact="0.6"/>
+              <dgm:constr type="h" for="ch" forName="ring1" refType="h" fact="0.75"/>
+              <dgm:constr type="l" for="ch" forName="ring2" refType="w" fact="0.52"/>
+              <dgm:constr type="t" for="ch" forName="ring2" refType="h" fact="0.4"/>
+              <dgm:constr type="w" for="ch" forName="ring2" refType="w" fact="0.36"/>
+              <dgm:constr type="h" for="ch" forName="ring2" refType="h" fact="0.45"/>
+              <dgm:constr type="l" for="ch" forName="ring3" refType="w" fact="0.64"/>
+              <dgm:constr type="t" for="ch" forName="ring3" refType="h" fact="0.55"/>
+              <dgm:constr type="w" for="ch" forName="ring3" refType="w" fact="0.12"/>
+              <dgm:constr type="h" for="ch" forName="ring3" refType="h" fact="0.15"/>
+              <dgm:constr type="l" for="ch" forName="label1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="label1" refType="h" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="label1" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label1" refType="h" fact="0.21875"/>
+              <dgm:constr type="l" for="ch" forName="rod1" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="rod1" refType="h" fact="0.109375"/>
+              <dgm:constr type="w" for="ch" forName="rod1" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod1" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spokeBack1" refType="w" fact="0.3753"/>
+              <dgm:constr type="t" for="ch" forName="spokeBack1" refType="h" fact="0.109501"/>
+              <dgm:constr type="w" for="ch" forName="spokeBack1" refType="w" fact="0.3247"/>
+              <dgm:constr type="h" for="ch" forName="spokeBack1" refType="h" fact="0.5155"/>
+              <dgm:constr type="l" for="ch" forName="label2" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="label2" refType="h" fact="0.21875"/>
+              <dgm:constr type="w" for="ch" forName="label2" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label2" refType="h" fact="0.21875"/>
+              <dgm:constr type="l" for="ch" forName="rod2" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="rod2" refType="h" fact="0.328125"/>
+              <dgm:constr type="w" for="ch" forName="rod2" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod2" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spokeBack2" refType="w" fact="0.3753"/>
+              <dgm:constr type="t" for="ch" forName="spokeBack2" refType="h" fact="0.327987"/>
+              <dgm:constr type="w" for="ch" forName="spokeBack2" refType="w" fact="0.2387"/>
+              <dgm:constr type="h" for="ch" forName="spokeBack2" refType="h" fact="0.4017"/>
+              <dgm:constr type="l" for="ch" forName="label3" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="label3" refType="h" fact="0.4375"/>
+              <dgm:constr type="w" for="ch" forName="label3" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label3" refType="h" fact="0.21875"/>
+              <dgm:constr type="l" for="ch" forName="rod3" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="rod3" refType="h" fact="0.546875"/>
+              <dgm:constr type="w" for="ch" forName="rod3" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod3" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spokeBack3" refType="w" fact="0.37555"/>
+              <dgm:constr type="t" for="ch" forName="spokeBack3" refType="h" fact="0.546749"/>
+              <dgm:constr type="w" for="ch" forName="spokeBack3" refType="w" fact="0.1527"/>
+              <dgm:constr type="h" for="ch" forName="spokeBack3" refType="h" fact="0.287"/>
+              <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:if name="targetPlaces4" axis="ch" ptType="node" func="cnt" op="equ" val="4">
+        <dgm:choose name="targetSide4">
+          <dgm:if name="targetSide4Normal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="ring1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="ring1" refType="h" fact="0.25"/>
+              <dgm:constr type="w" for="ch" forName="ring1" refType="w" fact="0.6"/>
+              <dgm:constr type="h" for="ch" forName="ring1" refType="h" fact="0.75"/>
+              <dgm:constr type="l" for="ch" forName="ring2" refType="w" fact="0.08575"/>
+              <dgm:constr type="t" for="ch" forName="ring2" refType="h" fact="0.357187"/>
+              <dgm:constr type="w" for="ch" forName="ring2" refType="w" fact="0.4285"/>
+              <dgm:constr type="h" for="ch" forName="ring2" refType="h" fact="0.535625"/>
+              <dgm:constr type="l" for="ch" forName="ring3" refType="w" fact="0.17145"/>
+              <dgm:constr type="t" for="ch" forName="ring3" refType="h" fact="0.464313"/>
+              <dgm:constr type="w" for="ch" forName="ring3" refType="w" fact="0.2571"/>
+              <dgm:constr type="h" for="ch" forName="ring3" refType="h" fact="0.321375"/>
+              <dgm:constr type="l" for="ch" forName="ring4" refType="w" fact="0.25715"/>
+              <dgm:constr type="t" for="ch" forName="ring4" refType="h" fact="0.571437"/>
+              <dgm:constr type="w" for="ch" forName="ring4" refType="w" fact="0.0857"/>
+              <dgm:constr type="h" for="ch" forName="ring4" refType="h" fact="0.107125"/>
+              <dgm:constr type="l" for="ch" forName="label1" refType="w" fact="0.7"/>
+              <dgm:constr type="t" for="ch" forName="label1" refType="h" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="label1" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label1" refType="h" fact="0.179375"/>
+              <dgm:constr type="l" for="ch" forName="rod1" refType="w" fact="0.625"/>
+              <dgm:constr type="t" for="ch" forName="rod1" refType="h" fact="0.089687"/>
+              <dgm:constr type="w" for="ch" forName="rod1" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod1" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spoke1" refType="w" fact="0.295"/>
+              <dgm:constr type="t" for="ch" forName="spoke1" refType="h" fact="0.09"/>
+              <dgm:constr type="w" for="ch" forName="spoke1" refType="w" fact="0.33"/>
+              <dgm:constr type="h" for="ch" forName="spoke1" refType="h" fact="0.53"/>
+              <dgm:constr type="l" for="ch" forName="label2" refType="w" fact="0.7"/>
+              <dgm:constr type="t" for="ch" forName="label2" refType="h" fact="0.179375"/>
+              <dgm:constr type="w" for="ch" forName="label2" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label2" refType="h" fact="0.179375"/>
+              <dgm:constr type="l" for="ch" forName="rod2" refType="w" fact="0.625"/>
+              <dgm:constr type="t" for="ch" forName="rod2" refType="h" fact="0.269062"/>
+              <dgm:constr type="w" for="ch" forName="rod2" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod2" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spoke2" refType="w" fact="0.36625"/>
+              <dgm:constr type="t" for="ch" forName="spoke2" refType="h" fact="0.269124"/>
+              <dgm:constr type="w" for="ch" forName="spoke2" refType="w" fact="0.2585"/>
+              <dgm:constr type="h" for="ch" forName="spoke2" refType="h" fact="0.43525"/>
+              <dgm:constr type="l" for="ch" forName="label3" refType="w" fact="0.7"/>
+              <dgm:constr type="t" for="ch" forName="label3" refType="h" fact="0.35875"/>
+              <dgm:constr type="w" for="ch" forName="label3" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label3" refType="h" fact="0.179375"/>
+              <dgm:constr type="l" for="ch" forName="rod3" refType="w" fact="0.625"/>
+              <dgm:constr type="t" for="ch" forName="rod3" refType="h" fact="0.448437"/>
+              <dgm:constr type="w" for="ch" forName="rod3" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod3" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spoke3" refType="w" fact="0.4255"/>
+              <dgm:constr type="t" for="ch" forName="spoke3" refType="h" fact="0.448313"/>
+              <dgm:constr type="w" for="ch" forName="spoke3" refType="w" fact="0.1995"/>
+              <dgm:constr type="h" for="ch" forName="spoke3" refType="h" fact="0.332"/>
+              <dgm:constr type="l" for="ch" forName="label4" refType="w" fact="0.7"/>
+              <dgm:constr type="t" for="ch" forName="label4" refType="h" fact="0.538125"/>
+              <dgm:constr type="w" for="ch" forName="label4" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label4" refType="h" fact="0.179375"/>
+              <dgm:constr type="l" for="ch" forName="rod4" refType="w" fact="0.625"/>
+              <dgm:constr type="t" for="ch" forName="rod4" refType="h" fact="0.627812"/>
+              <dgm:constr type="w" for="ch" forName="rod4" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod4" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spoke4" refType="w" fact="0.48525"/>
+              <dgm:constr type="t" for="ch" forName="spoke4" refType="h" fact="0.627737"/>
+              <dgm:constr type="w" for="ch" forName="spoke4" refType="w" fact="0.1394"/>
+              <dgm:constr type="h" for="ch" forName="spoke4" refType="h" fact="0.2282"/>
+              <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="targetSide4Reversed">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="ring1" refType="w" fact="0.4"/>
+              <dgm:constr type="t" for="ch" forName="ring1" refType="h" fact="0.25"/>
+              <dgm:constr type="w" for="ch" forName="ring1" refType="w" fact="0.6"/>
+              <dgm:constr type="h" for="ch" forName="ring1" refType="h" fact="0.75"/>
+              <dgm:constr type="l" for="ch" forName="ring2" refType="w" fact="0.48575"/>
+              <dgm:constr type="t" for="ch" forName="ring2" refType="h" fact="0.357187"/>
+              <dgm:constr type="w" for="ch" forName="ring2" refType="w" fact="0.4285"/>
+              <dgm:constr type="h" for="ch" forName="ring2" refType="h" fact="0.535625"/>
+              <dgm:constr type="l" for="ch" forName="ring3" refType="w" fact="0.57145"/>
+              <dgm:constr type="t" for="ch" forName="ring3" refType="h" fact="0.464313"/>
+              <dgm:constr type="w" for="ch" forName="ring3" refType="w" fact="0.2571"/>
+              <dgm:constr type="h" for="ch" forName="ring3" refType="h" fact="0.321375"/>
+              <dgm:constr type="l" for="ch" forName="ring4" refType="w" fact="0.65715"/>
+              <dgm:constr type="t" for="ch" forName="ring4" refType="h" fact="0.571437"/>
+              <dgm:constr type="w" for="ch" forName="ring4" refType="w" fact="0.0857"/>
+              <dgm:constr type="h" for="ch" forName="ring4" refType="h" fact="0.107125"/>
+              <dgm:constr type="l" for="ch" forName="label1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="label1" refType="h" fact="0.0"/>
+              <dgm:constr type="w" for="ch" forName="label1" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label1" refType="h" fact="0.179375"/>
+              <dgm:constr type="l" for="ch" forName="rod1" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="rod1" refType="h" fact="0.089687"/>
+              <dgm:constr type="w" for="ch" forName="rod1" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod1" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spokeBack1" refType="w" fact="0.375"/>
+              <dgm:constr type="t" for="ch" forName="spokeBack1" refType="h" fact="0.09"/>
+              <dgm:constr type="w" for="ch" forName="spokeBack1" refType="w" fact="0.33"/>
+              <dgm:constr type="h" for="ch" forName="spokeBack1" refType="h" fact="0.53"/>
+              <dgm:constr type="l" for="ch" forName="label2" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="label2" refType="h" fact="0.179375"/>
+              <dgm:constr type="w" for="ch" forName="label2" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label2" refType="h" fact="0.179375"/>
+              <dgm:constr type="l" for="ch" forName="rod2" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="rod2" refType="h" fact="0.269062"/>
+              <dgm:constr type="w" for="ch" forName="rod2" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod2" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spokeBack2" refType="w" fact="0.37525"/>
+              <dgm:constr type="t" for="ch" forName="spokeBack2" refType="h" fact="0.269124"/>
+              <dgm:constr type="w" for="ch" forName="spokeBack2" refType="w" fact="0.2585"/>
+              <dgm:constr type="h" for="ch" forName="spokeBack2" refType="h" fact="0.43525"/>
+              <dgm:constr type="l" for="ch" forName="label3" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="label3" refType="h" fact="0.35875"/>
+              <dgm:constr type="w" for="ch" forName="label3" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label3" refType="h" fact="0.179375"/>
+              <dgm:constr type="l" for="ch" forName="rod3" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="rod3" refType="h" fact="0.448437"/>
+              <dgm:constr type="w" for="ch" forName="rod3" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod3" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spokeBack3" refType="w" fact="0.375"/>
+              <dgm:constr type="t" for="ch" forName="spokeBack3" refType="h" fact="0.448313"/>
+              <dgm:constr type="w" for="ch" forName="spokeBack3" refType="w" fact="0.1995"/>
+              <dgm:constr type="h" for="ch" forName="spokeBack3" refType="h" fact="0.332"/>
+              <dgm:constr type="l" for="ch" forName="label4" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="label4" refType="h" fact="0.538125"/>
+              <dgm:constr type="w" for="ch" forName="label4" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label4" refType="h" fact="0.179375"/>
+              <dgm:constr type="l" for="ch" forName="rod4" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="rod4" refType="h" fact="0.627812"/>
+              <dgm:constr type="w" for="ch" forName="rod4" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod4" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spokeBack4" refType="w" fact="0.37535"/>
+              <dgm:constr type="t" for="ch" forName="spokeBack4" refType="h" fact="0.627737"/>
+              <dgm:constr type="w" for="ch" forName="spokeBack4" refType="w" fact="0.1394"/>
+              <dgm:constr type="h" for="ch" forName="spokeBack4" refType="h" fact="0.2282"/>
+              <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:else name="targetPlacesMany">
+        <dgm:choose name="targetSide5">
+          <dgm:if name="targetSide5Normal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="ring1" refType="w" fact="-0.0"/>
+              <dgm:constr type="t" for="ch" forName="ring1" refType="h" fact="0.2181"/>
+              <dgm:constr type="w" for="ch" forName="ring1" refType="w" fact="0.6"/>
+              <dgm:constr type="h" for="ch" forName="ring1" refType="h" fact="0.75"/>
+              <dgm:constr type="l" for="ch" forName="ring2" refType="w" fact="0.06665"/>
+              <dgm:constr type="t" for="ch" forName="ring2" refType="h" fact="0.301412"/>
+              <dgm:constr type="w" for="ch" forName="ring2" refType="w" fact="0.4667"/>
+              <dgm:constr type="h" for="ch" forName="ring2" refType="h" fact="0.583375"/>
+              <dgm:constr type="l" for="ch" forName="ring3" refType="w" fact="0.1333"/>
+              <dgm:constr type="t" for="ch" forName="ring3" refType="h" fact="0.384725"/>
+              <dgm:constr type="w" for="ch" forName="ring3" refType="w" fact="0.3334"/>
+              <dgm:constr type="h" for="ch" forName="ring3" refType="h" fact="0.41675"/>
+              <dgm:constr type="l" for="ch" forName="ring4" refType="w" fact="0.2"/>
+              <dgm:constr type="t" for="ch" forName="ring4" refType="h" fact="0.4681"/>
+              <dgm:constr type="w" for="ch" forName="ring4" refType="w" fact="0.2"/>
+              <dgm:constr type="h" for="ch" forName="ring4" refType="h" fact="0.25"/>
+              <dgm:constr type="l" for="ch" forName="ring5" refType="w" fact="0.26665"/>
+              <dgm:constr type="t" for="ch" forName="ring5" refType="h" fact="0.551412"/>
+              <dgm:constr type="w" for="ch" forName="ring5" refType="w" fact="0.0667"/>
+              <dgm:constr type="h" for="ch" forName="ring5" refType="h" fact="0.083375"/>
+              <dgm:constr type="l" for="ch" forName="label1" refType="w" fact="0.7"/>
+              <dgm:constr type="t" for="ch" forName="label1" refType="h" fact="0.0319"/>
+              <dgm:constr type="w" for="ch" forName="label1" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label1" refType="h" fact="0.1324"/>
+              <dgm:constr type="l" for="ch" forName="rod1" refType="w" fact="0.625"/>
+              <dgm:constr type="t" for="ch" forName="rod1" refType="h" fact="0.0981"/>
+              <dgm:constr type="w" for="ch" forName="rod1" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod1" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spoke1" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="spoke1" refType="h" fact="0.0981"/>
+              <dgm:constr type="w" for="ch" forName="spoke1" refType="w" fact="0.3245"/>
+              <dgm:constr type="h" for="ch" forName="spoke1" refType="h" fact="0.495"/>
+              <dgm:constr type="l" for="ch" forName="label2" refType="w" fact="0.7"/>
+              <dgm:constr type="t" for="ch" forName="label2" refType="h" fact="0.1719"/>
+              <dgm:constr type="w" for="ch" forName="label2" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label2" refType="h" fact="0.1324"/>
+              <dgm:constr type="l" for="ch" forName="rod2" refType="w" fact="0.625"/>
+              <dgm:constr type="t" for="ch" forName="rod2" refType="h" fact="0.2381"/>
+              <dgm:constr type="w" for="ch" forName="rod2" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod2" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spoke2" refType="w" fact="0.3498"/>
+              <dgm:constr type="t" for="ch" forName="spoke2" refType="h" fact="0.23795"/>
+              <dgm:constr type="w" for="ch" forName="spoke2" refType="w" fact="0.275"/>
+              <dgm:constr type="h" for="ch" forName="spoke2" refType="h" fact="0.41215"/>
+              <dgm:constr type="l" for="ch" forName="label3" refType="w" fact="0.7"/>
+              <dgm:constr type="t" for="ch" forName="label3" refType="h" fact="0.3119"/>
+              <dgm:constr type="w" for="ch" forName="label3" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label3" refType="h" fact="0.1324"/>
+              <dgm:constr type="l" for="ch" forName="rod3" refType="w" fact="0.625"/>
+              <dgm:constr type="t" for="ch" forName="rod3" refType="h" fact="0.3781"/>
+              <dgm:constr type="w" for="ch" forName="rod3" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod3" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spoke3" refType="w" fact="0.394"/>
+              <dgm:constr type="t" for="ch" forName="spoke3" refType="h" fact="0.3781"/>
+              <dgm:constr type="w" for="ch" forName="spoke3" refType="w" fact="0.231"/>
+              <dgm:constr type="h" for="ch" forName="spoke3" refType="h" fact="0.325"/>
+              <dgm:constr type="l" for="ch" forName="label4" refType="w" fact="0.7"/>
+              <dgm:constr type="t" for="ch" forName="label4" refType="h" fact="0.4489"/>
+              <dgm:constr type="w" for="ch" forName="label4" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label4" refType="h" fact="0.1324"/>
+              <dgm:constr type="l" for="ch" forName="rod4" refType="w" fact="0.625"/>
+              <dgm:constr type="t" for="ch" forName="rod4" refType="h" fact="0.5151"/>
+              <dgm:constr type="w" for="ch" forName="rod4" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod4" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spoke4" refType="w" fact="0.446"/>
+              <dgm:constr type="t" for="ch" forName="spoke4" refType="h" fact="0.5151"/>
+              <dgm:constr type="w" for="ch" forName="spoke4" refType="w" fact="0.179"/>
+              <dgm:constr type="h" for="ch" forName="spoke4" refType="h" fact="0.248"/>
+              <dgm:constr type="l" for="ch" forName="label5" refType="w" fact="0.7"/>
+              <dgm:constr type="t" for="ch" forName="label5" refType="h" fact="0.5819"/>
+              <dgm:constr type="w" for="ch" forName="label5" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label5" refType="h" fact="0.1324"/>
+              <dgm:constr type="l" for="ch" forName="rod5" refType="w" fact="0.625"/>
+              <dgm:constr type="t" for="ch" forName="rod5" refType="h" fact="0.6481"/>
+              <dgm:constr type="w" for="ch" forName="rod5" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod5" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spoke5" refType="w" fact="0.495"/>
+              <dgm:constr type="t" for="ch" forName="spoke5" refType="h" fact="0.6481"/>
+              <dgm:constr type="w" for="ch" forName="spoke5" refType="w" fact="0.13"/>
+              <dgm:constr type="h" for="ch" forName="spoke5" refType="h" fact="0.175"/>
+              <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="targetSide5Reversed">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="ring1" refType="w" fact="0.4"/>
+              <dgm:constr type="t" for="ch" forName="ring1" refType="h" fact="0.2181"/>
+              <dgm:constr type="w" for="ch" forName="ring1" refType="w" fact="0.6"/>
+              <dgm:constr type="h" for="ch" forName="ring1" refType="h" fact="0.75"/>
+              <dgm:constr type="l" for="ch" forName="ring2" refType="w" fact="0.46665"/>
+              <dgm:constr type="t" for="ch" forName="ring2" refType="h" fact="0.301412"/>
+              <dgm:constr type="w" for="ch" forName="ring2" refType="w" fact="0.4667"/>
+              <dgm:constr type="h" for="ch" forName="ring2" refType="h" fact="0.583375"/>
+              <dgm:constr type="l" for="ch" forName="ring3" refType="w" fact="0.5333"/>
+              <dgm:constr type="t" for="ch" forName="ring3" refType="h" fact="0.384725"/>
+              <dgm:constr type="w" for="ch" forName="ring3" refType="w" fact="0.3334"/>
+              <dgm:constr type="h" for="ch" forName="ring3" refType="h" fact="0.41675"/>
+              <dgm:constr type="l" for="ch" forName="ring4" refType="w" fact="0.6"/>
+              <dgm:constr type="t" for="ch" forName="ring4" refType="h" fact="0.4681"/>
+              <dgm:constr type="w" for="ch" forName="ring4" refType="w" fact="0.2"/>
+              <dgm:constr type="h" for="ch" forName="ring4" refType="h" fact="0.25"/>
+              <dgm:constr type="l" for="ch" forName="ring5" refType="w" fact="0.66665"/>
+              <dgm:constr type="t" for="ch" forName="ring5" refType="h" fact="0.551412"/>
+              <dgm:constr type="w" for="ch" forName="ring5" refType="w" fact="0.0667"/>
+              <dgm:constr type="h" for="ch" forName="ring5" refType="h" fact="0.083375"/>
+              <dgm:constr type="l" for="ch" forName="label1" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="label1" refType="h" fact="0.0319"/>
+              <dgm:constr type="w" for="ch" forName="label1" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label1" refType="h" fact="0.1324"/>
+              <dgm:constr type="l" for="ch" forName="rod1" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="rod1" refType="h" fact="0.0981"/>
+              <dgm:constr type="w" for="ch" forName="rod1" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod1" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spokeBack1" refType="w" fact="0.3755"/>
+              <dgm:constr type="t" for="ch" forName="spokeBack1" refType="h" fact="0.0981"/>
+              <dgm:constr type="w" for="ch" forName="spokeBack1" refType="w" fact="0.3245"/>
+              <dgm:constr type="h" for="ch" forName="spokeBack1" refType="h" fact="0.495"/>
+              <dgm:constr type="l" for="ch" forName="label2" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="label2" refType="h" fact="0.1719"/>
+              <dgm:constr type="w" for="ch" forName="label2" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label2" refType="h" fact="0.1324"/>
+              <dgm:constr type="l" for="ch" forName="rod2" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="rod2" refType="h" fact="0.2381"/>
+              <dgm:constr type="w" for="ch" forName="rod2" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod2" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spokeBack2" refType="w" fact="0.3752"/>
+              <dgm:constr type="t" for="ch" forName="spokeBack2" refType="h" fact="0.23795"/>
+              <dgm:constr type="w" for="ch" forName="spokeBack2" refType="w" fact="0.275"/>
+              <dgm:constr type="h" for="ch" forName="spokeBack2" refType="h" fact="0.41215"/>
+              <dgm:constr type="l" for="ch" forName="label3" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="label3" refType="h" fact="0.3119"/>
+              <dgm:constr type="w" for="ch" forName="label3" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label3" refType="h" fact="0.1324"/>
+              <dgm:constr type="l" for="ch" forName="rod3" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="rod3" refType="h" fact="0.3781"/>
+              <dgm:constr type="w" for="ch" forName="rod3" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod3" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spokeBack3" refType="w" fact="0.375"/>
+              <dgm:constr type="t" for="ch" forName="spokeBack3" refType="h" fact="0.3781"/>
+              <dgm:constr type="w" for="ch" forName="spokeBack3" refType="w" fact="0.231"/>
+              <dgm:constr type="h" for="ch" forName="spokeBack3" refType="h" fact="0.325"/>
+              <dgm:constr type="l" for="ch" forName="label4" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="label4" refType="h" fact="0.4489"/>
+              <dgm:constr type="w" for="ch" forName="label4" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label4" refType="h" fact="0.1324"/>
+              <dgm:constr type="l" for="ch" forName="rod4" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="rod4" refType="h" fact="0.5151"/>
+              <dgm:constr type="w" for="ch" forName="rod4" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod4" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spokeBack4" refType="w" fact="0.375"/>
+              <dgm:constr type="t" for="ch" forName="spokeBack4" refType="h" fact="0.5151"/>
+              <dgm:constr type="w" for="ch" forName="spokeBack4" refType="w" fact="0.179"/>
+              <dgm:constr type="h" for="ch" forName="spokeBack4" refType="h" fact="0.248"/>
+              <dgm:constr type="l" for="ch" forName="label5" refType="w" fact="0.0"/>
+              <dgm:constr type="t" for="ch" forName="label5" refType="h" fact="0.5819"/>
+              <dgm:constr type="w" for="ch" forName="label5" refType="w" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="label5" refType="h" fact="0.1324"/>
+              <dgm:constr type="l" for="ch" forName="rod5" refType="w" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="rod5" refType="h" fact="0.6481"/>
+              <dgm:constr type="w" for="ch" forName="rod5" refType="w" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="rod5" refType="h" fact="0.0"/>
+              <dgm:constr type="l" for="ch" forName="spokeBack5" refType="w" fact="0.375"/>
+              <dgm:constr type="t" for="ch" forName="spokeBack5" refType="h" fact="0.6481"/>
+              <dgm:constr type="w" for="ch" forName="spokeBack5" refType="w" fact="0.13"/>
+              <dgm:constr type="h" for="ch" forName="spokeBack5" refType="h" fact="0.175"/>
+              <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:forEach name="ringOf1" axis="ch" ptType="node" st="1" cnt="1">
+      <dgm:layoutNode name="ring1" styleLbl="lnNode1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="ringOf2" axis="ch" ptType="node" st="2" cnt="1">
+      <dgm:layoutNode name="ring2" styleLbl="lnNode1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="ringOf3" axis="ch" ptType="node" st="3" cnt="1">
+      <dgm:layoutNode name="ring3" styleLbl="lnNode1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="ringOf4" axis="ch" ptType="node" st="4" cnt="1">
+      <dgm:layoutNode name="ring4" styleLbl="lnNode1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="ringOf5" axis="ch" ptType="node" st="5" cnt="1">
+      <dgm:layoutNode name="ring5" styleLbl="lnNode1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="member1" axis="ch" ptType="node" st="1" cnt="1">
+      <dgm:layoutNode name="label1" styleLbl="revTx">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx">
+          <dgm:param type="parTxLTRAlign" val="l"/>
+        </dgm:alg>
+        <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:choose name="labelMargins1">
+          <dgm:if name="labelMarginsNormal1" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.56"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="labelMarginsReversed1">
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.56"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="rod1" styleLbl="callout">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:choose name="spokeSide1">
+        <dgm:if name="spokeSide1Normal" func="var" arg="dir" op="equ" val="norm">
+          <dgm:layoutNode name="spoke1" styleLbl="callout">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="line" rot="90"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+        <dgm:else name="spokeSide1Reversed">
+          <dgm:layoutNode name="spokeBack1" styleLbl="callout">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="line" rot="180"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:else>
+      </dgm:choose>
+    </dgm:forEach>
+    <dgm:forEach name="member2" axis="ch" ptType="node" st="2" cnt="1">
+      <dgm:layoutNode name="label2" styleLbl="revTx">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx">
+          <dgm:param type="parTxLTRAlign" val="l"/>
+        </dgm:alg>
+        <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:choose name="labelMargins2">
+          <dgm:if name="labelMarginsNormal2" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.56"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="labelMarginsReversed2">
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.56"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="rod2" styleLbl="callout">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:choose name="spokeSide2">
+        <dgm:if name="spokeSide2Normal" func="var" arg="dir" op="equ" val="norm">
+          <dgm:layoutNode name="spoke2" styleLbl="callout">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="line" rot="90"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+        <dgm:else name="spokeSide2Reversed">
+          <dgm:layoutNode name="spokeBack2" styleLbl="callout">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="line" rot="180"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:else>
+      </dgm:choose>
+    </dgm:forEach>
+    <dgm:forEach name="member3" axis="ch" ptType="node" st="3" cnt="1">
+      <dgm:layoutNode name="label3" styleLbl="revTx">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx">
+          <dgm:param type="parTxLTRAlign" val="l"/>
+        </dgm:alg>
+        <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:choose name="labelMargins3">
+          <dgm:if name="labelMarginsNormal3" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.56"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="labelMarginsReversed3">
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.56"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="rod3" styleLbl="callout">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:choose name="spokeSide3">
+        <dgm:if name="spokeSide3Normal" func="var" arg="dir" op="equ" val="norm">
+          <dgm:layoutNode name="spoke3" styleLbl="callout">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="line" rot="90"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+        <dgm:else name="spokeSide3Reversed">
+          <dgm:layoutNode name="spokeBack3" styleLbl="callout">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="line" rot="180"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:else>
+      </dgm:choose>
+    </dgm:forEach>
+    <dgm:forEach name="member4" axis="ch" ptType="node" st="4" cnt="1">
+      <dgm:layoutNode name="label4" styleLbl="revTx">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx">
+          <dgm:param type="parTxLTRAlign" val="l"/>
+        </dgm:alg>
+        <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:choose name="labelMargins4">
+          <dgm:if name="labelMarginsNormal4" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.56"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="labelMarginsReversed4">
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.56"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="rod4" styleLbl="callout">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:choose name="spokeSide4">
+        <dgm:if name="spokeSide4Normal" func="var" arg="dir" op="equ" val="norm">
+          <dgm:layoutNode name="spoke4" styleLbl="callout">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="line" rot="90"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+        <dgm:else name="spokeSide4Reversed">
+          <dgm:layoutNode name="spokeBack4" styleLbl="callout">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="line" rot="180"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:else>
+      </dgm:choose>
+    </dgm:forEach>
+    <dgm:forEach name="member5" axis="ch" ptType="node" st="5" cnt="1">
+      <dgm:layoutNode name="label5" styleLbl="revTx">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx">
+          <dgm:param type="parTxLTRAlign" val="l"/>
+        </dgm:alg>
+        <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:choose name="labelMargins5">
+          <dgm:if name="labelMarginsNormal5" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.56"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="labelMarginsReversed5">
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.56"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="rod5" styleLbl="callout">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:choose name="spokeSide5">
+        <dgm:if name="spokeSide5Normal" func="var" arg="dir" op="equ" val="norm">
+          <dgm:layoutNode name="spoke5" styleLbl="callout">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="line" rot="90"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+        <dgm:else name="spokeSide5Reversed">
+          <dgm:layoutNode name="spokeBack5" styleLbl="callout">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="line" rot="180"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:else>
+      </dgm:choose>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

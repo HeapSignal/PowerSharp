@@ -36,4 +36,10 @@ public sealed record SafeXmlReaderOptions(XmlDtdPolicy Dtd = XmlDtdPolicy.Prohib
     /// other encodings turn it off. The part is read leniently either way.
     /// </summary>
     public bool ReportNonUtfEncoding { get; init; } = true;
+
+    /// <summary>
+    /// Gets the local name, in ASCII, of the elements whose content is base64 text that the consumer reads with <see cref="SafeXml.ReadBase64"/>, or
+    /// <see langword="null"/> (the default) for a document without such elements.
+    /// </summary>
+    public string? Base64Element { get; init; }
 }

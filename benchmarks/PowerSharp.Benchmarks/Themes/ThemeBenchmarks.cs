@@ -59,17 +59,10 @@ public static class ThemeBenchmarks
     {
         using Presentation deck = SlideEditingBenchmarks.Deck(1);
         EffectiveTheme theme = deck.Slides[0].GetEffectiveTheme();
-        ColorSpec spec = ColorSpec.FromScheme(ThemeColorName.Accent1).WithTransforms([ColorTransform.Tint(new Ratio(60_000)), ColorTransform.Shade(new Ratio(80_000))]);
         (double time, long bytes) = BudgetResult.Best(
             5,
             () => theme,
-            target =>
-            {
-                for (int i = 0; i < colors; i++)
-                {
-                    _ = target.Resolve(spec);
-                }
-            },
+            target => ResolveColors(target, colors),
             dispose: false);
         return new BudgetResult("NFR-THM-002 resolve scheme colors", time, bytes, 20, 0);
     }
@@ -108,8 +101,20 @@ public static class ThemeBenchmarks
         return new BudgetResult("NFR-THM-004 apply a theme", time, bytes, 20, 0);
     }
 
+    /// <summary>Resolves one scheme color with two transforms again and again.</summary>
+    /// <param name="theme">The theme.</param>
+    /// <param name="colors">How often.</param>
+    internal static void ResolveColors(EffectiveTheme theme, int colors)
+    {
+        ColorSpec spec = ColorSpec.FromScheme(ThemeColorName.Accent1).WithTransforms([ColorTransform.Tint(new Ratio(60_000)), ColorTransform.Shade(new Ratio(80_000))]);
+        for (int i = 0; i < colors; i++)
+        {
+            _ = theme.Resolve(spec);
+        }
+    }
+
     // The theme of the default template with custom colors added until the XML has about 40 KB.
-    private static byte[] LargeTheme()
+    internal static byte[] LargeTheme()
     {
         const string Ns = "http://schemas.openxmlformats.org/drawingml/2006/main";
         string colors = string.Concat(Enumerable.Range(0, 620).Select(static i => $"<a:custClr name=\"Color {i:000}\"><a:srgbClr val=\"{i:X6}\"/></a:custClr>"));

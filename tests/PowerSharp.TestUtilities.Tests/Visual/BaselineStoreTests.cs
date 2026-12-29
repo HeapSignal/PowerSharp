@@ -183,7 +183,7 @@ public sealed class BaselineStoreTests
         }
 
         JsonNode definitions = schema["$defs"]!;
-        ReferenceProvenance origin = new(ReferenceProvenance.MacOS, "27.3", "manual", "2026-12-25", new string('c', 64), false, "Display P3");
+        ReferenceProvenance origin = new(ReferenceProvenance.MacOS, "27.3", "manual", "2026-12-25", new string('c', 64), false, "Display P3", "pdftoppm 26.08.0");
         JsonNode provenance = JsonNode.Parse(BaselineManifest.Empty.With(Entry(BaselineManifest.PowerPoint, new string('a', 64)) with { Provenance = origin }).ToJson())!["entries"]![0]!["provenance"]!;
         Same(definitions["provenance"]!, provenance);
         entry["provenance"] = provenance.DeepClone();

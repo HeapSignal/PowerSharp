@@ -30,6 +30,9 @@ internal sealed class FunctionReader
         _streams = streams;
     }
 
+    /// <summary>Gets a value that tells whether a function of type 4 was read, which reports a fault when it is evaluated.</summary>
+    public bool HasPrograms { get; private set; }
+
     /// <summary>Reads a function.</summary>
     /// <param name="value">The function or a reference to it.</param>
     /// <returns>The function, or <see langword="null"/> when it is not valid. The caller reports that.</returns>
@@ -81,10 +84,15 @@ internal sealed class FunctionReader
             0 when range is not null && value is PdfStream stream => ReadSampled(stream, domain, range),
             2 when domain.Length == 2 => ReadExponential(dictionary, domain, range),
             3 when domain.Length == 2 => ReadStitching(dictionary, domain, range, depth),
-            4 when range is not null && value is PdfStream stream =>
-                PostScriptCalculator.Compile(_streams.Decode(stream).Data.Span, domain, range, _store.Guard, _store.Limits),
+            4 when range is not null && value is PdfStream stream => ReadProgram(stream, domain, range),
             _ => null,
         };
+    }
+
+    private PostScriptCalculator? ReadProgram(PdfStream stream, double[] domain, double[] range)
+    {
+        HasPrograms = true;
+        return PostScriptCalculator.Compile(_streams.Decode(stream).Data.Span, domain, range, _store.Guard, _store.Limits);
     }
 
     private PdfFunction? ReadSampled(PdfStream stream, double[] domain, double[] range)

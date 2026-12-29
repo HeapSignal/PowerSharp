@@ -8,6 +8,7 @@ using PowerSharp.Charts;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Formats.Ppt.Text;
 using PowerSharp.Formats.Ppt.Timing;
+using PowerSharp.Media;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Shapes;
@@ -19,8 +20,9 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// <see cref="LegacyAnimationConverter"/>.
 /// </summary>
 /// <remarks>
-/// A shape has one atom, for its first entrance in the main sequence that the legacy effect table has. Exits, emphasis, motion paths, triggers and later entrances of a shape are in the
-/// extended timing only.
+/// A shape has one atom, for its first entrance in the main sequence that the legacy effect table has, or for the call in that sequence that plays a sound or movie. PowerPoint drops the
+/// main sequence of a sound that a click on it plays too when the atom is missing (measured). Exits, emphasis, motion paths, triggers and later entrances of a shape are in the extended
+/// timing only.
 /// </remarks>
 internal static class LegacyAnimationWriter
 {
@@ -28,20 +30,26 @@ internal static class LegacyAnimationWriter
     private const byte FirstLevelBuild = 2;
     private const int LevelCount = 5;
     private const byte FirstChartBuild = 7;
+    private const int PlayPreset = 1;
     private const uint NoDimColor = 0x07000000;
+
+    // What PowerPoint writes for a sound that plays to the end of the show.
+    private const ushort AllSlides = 999;
 
     /// <summary>Makes the atoms.</summary>
     /// <param name="timing">The timing of the page.</param>
     /// <param name="findShape">Finds a shape of the page.</param>
     /// <param name="addSound">Adds a sound to the file and gives its number, or 0.</param>
     /// <param name="toColor">Gives the form of a color in the atom.</param>
+    /// <param name="hasObject">Whether the file has the sound or movie of a frame.</param>
     /// <returns>The body of the atom of each shape that has one.</returns>
-    internal static Dictionary<Shape, byte[]> Create(SlideTiming timing, Func<uint, Shape?> findShape, Func<string?, BlobId?, uint> addSound, Func<ColorSpec, ColorIndexStruct> toColor)
+    internal static Dictionary<Shape, byte[]> Create(SlideTiming timing, Func<uint, Shape?> findShape, Func<string?, BlobId?, uint> addSound, Func<ColorSpec, ColorIndexStruct> toColor, Func<MediaShape, bool> hasObject)
     {
         ArgumentNullException.ThrowIfNull(timing);
         ArgumentNullException.ThrowIfNull(findShape);
         ArgumentNullException.ThrowIfNull(addSound);
         ArgumentNullException.ThrowIfNull(toColor);
+        ArgumentNullException.ThrowIfNull(hasObject);
         var atoms = new Dictionary<Shape, byte[]>(ReferenceEqualityComparer.Instance);
         if (timing.IsReadOnly || !timing.HasRoot)
         {
@@ -50,6 +58,16 @@ internal static class LegacyAnimationWriter
 
         foreach (AnimationEffect effect in timing.MainSequence.Effects)
         {
+            if (effect.Preset is { Class: EffectClass.MediaCall, PresetId: PlayPreset }
+                && effect.Target is ShapeTarget { ShapeId: var mediaId }
+                && findShape(mediaId) is MediaShape frame
+                && !atoms.ContainsKey(frame)
+                && hasObject(frame))
+            {
+                atoms.Add(frame, CreatePlay(effect, frame, atoms.Count + 1));
+                continue;
+            }
+
             if (effect.Preset is not { Class: EffectClass.Entrance } preset
                 || effect.Target is not ShapeTarget { ShapeId: var id }
                 || findShape(id) is not { } shape
@@ -59,15 +77,7 @@ internal static class LegacyAnimationWriter
                 continue;
             }
 
-            byte[] atom = new byte[LegacyAnimationAtom.Length];
-            LegacyAnimationAtom.AtomFlags flags = LegacyAnimationAtom.AtomFlags.None;
-            if (effect.Trigger != EffectTrigger.OnClick)
-            {
-                flags |= LegacyAnimationAtom.AtomFlags.Automatic;
-                BinaryPrimitives.WriteInt32LittleEndian(atom.AsSpan(12), (int)Math.Clamp(effect.Timing.Delay.TotalMilliseconds, 0, int.MaxValue));
-            }
-
-            BinaryPrimitives.WriteUInt32LittleEndian(atom, NoDimColor);
+            byte[] atom = Start(effect, atoms.Count + 1, out LegacyAnimationAtom.AtomFlags flags);
             switch (effect.AfterAnimation)
             {
                 case { Kind: AfterAnimationKind.Dim, Color: { } color }:
@@ -98,7 +108,6 @@ internal static class LegacyAnimationWriter
             (atom[20], bool isReverse, bool hasBackground) = GetBuild(timing, shape, effect);
             flags |= (isReverse ? LegacyAnimationAtom.AtomFlags.Reverse : 0) | (hasBackground ? LegacyAnimationAtom.AtomFlags.AnimateBackground : 0);
             BinaryPrimitives.WriteUInt32LittleEndian(atom.AsSpan(4), (uint)flags);
-            BinaryPrimitives.WriteInt16LittleEndian(atom.AsSpan(16), (short)Math.Min(atoms.Count + 1, short.MaxValue));
             BinaryPrimitives.WriteUInt16LittleEndian(atom.AsSpan(18), 1);
             atom[21] = kind;
             atom[22] = direction;
@@ -107,6 +116,32 @@ internal static class LegacyAnimationWriter
         }
 
         return atoms;
+    }
+
+    private static byte[] Start(AnimationEffect effect, int order, out LegacyAnimationAtom.AtomFlags flags)
+    {
+        byte[] atom = new byte[LegacyAnimationAtom.Length];
+        flags = LegacyAnimationAtom.AtomFlags.None;
+        if (effect.Trigger != EffectTrigger.OnClick)
+        {
+            flags = LegacyAnimationAtom.AtomFlags.Automatic;
+            BinaryPrimitives.WriteInt32LittleEndian(atom.AsSpan(12), (int)Math.Clamp(effect.Timing.Delay.TotalMilliseconds, 0, int.MaxValue));
+        }
+
+        BinaryPrimitives.WriteUInt32LittleEndian(atom, NoDimColor);
+        BinaryPrimitives.WriteInt16LittleEndian(atom.AsSpan(16), (short)Math.Min(order, short.MaxValue));
+        return atom;
+    }
+
+    // The atom has no build and no effect, which says that the shape is there from the start.
+    private static byte[] CreatePlay(AnimationEffect effect, MediaShape frame, int order)
+    {
+        byte[] atom = Start(effect, order, out LegacyAnimationAtom.AtomFlags flags);
+        MediaPlayback playback = frame.Playback;
+        flags |= LegacyAnimationAtom.AtomFlags.Play | (playback.HideWhenNotPlaying ? LegacyAnimationAtom.AtomFlags.Hide : 0);
+        BinaryPrimitives.WriteUInt32LittleEndian(atom.AsSpan(4), (uint)flags);
+        BinaryPrimitives.WriteUInt16LittleEndian(atom.AsSpan(18), playback.PlayAcrossSlides <= 1 ? (ushort)0 : (ushort)Math.Min(playback.PlayAcrossSlides, AllSlides));
+        return atom;
     }
 
     private static (byte Build, bool IsReverse, bool HasBackground) GetBuild(SlideTiming timing, Shape shape, AnimationEffect effect)

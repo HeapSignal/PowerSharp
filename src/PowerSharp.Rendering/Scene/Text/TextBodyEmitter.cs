@@ -112,7 +112,7 @@ internal sealed class TextBodyEmitter : IElementPart
 
         using BuilderScope scope = element.Builder.Transform(text.Transform);
         using BuilderScope clipping = TextClipEmitter.Push(element.Builder, clip);
-        using var flow = new TextFlow(element, text);
+        using var flow = TextFlow.Of(element, text);
         EmitLines(element, text, isStacked, flow);
     }
 
@@ -130,7 +130,7 @@ internal sealed class TextBodyEmitter : IElementPart
     {
         TextLayout layout = text.Layout;
         IReadOnlyList<TextDecoration> decorations = layout.GetDecorations();
-        var links = new TextLinkEmitter(element.Page, text);
+        var links = TextLinkEmitter.Of(element.Page, text);
         int nextDecoration = 0;
         int nextRun = 0;
         int nextObject = 0;

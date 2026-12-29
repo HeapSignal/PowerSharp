@@ -19,9 +19,11 @@ public static class BenchmarkCli
         + "  gate <baseline.json> <candidate.json> [--label l] [--description file] [--regressions file]\n"
         + "  select              --changed file [--areas eng/benchmark-areas.json]\n"
         + "  trend <results.json> --store folder --branch name\n"
+        + "  budgets <results.json> [--budgets eng/perf-budgets.json]\n"
         + "  check-budgets       [--spec docs/spec/35-nfr-performance.md]\n"
         + "  startup             [--out folder] [--input deck] [--samples N]\n"
-        + "exit codes: 0 success, 1 regressions, unmeasured budgets or skipped benchmarks, 2 usage error\n";
+        + ReleaseCommands.Usage
+        + "exit codes: 0 success, 1 regressions, missed or unmeasured budgets or skipped benchmarks, 2 usage error\n";
 
     public static int Run(IReadOnlyList<string> args, BenchmarkCatalog catalog, TextWriter output, TextWriter error)
     {
@@ -35,11 +37,17 @@ public static class BenchmarkCli
         for (int i = 0; i < args.Count; i++)
         {
             string arg = args[i];
+            if (arg is "--help" or "-h")
+            {
+                output.Write(Usage);
+                return 0;
+            }
+
             if (arg is "--quick" or "--cold")
             {
                 options[arg] = [];
             }
-            else if (arg is "--filter" or "--category" or "--tag" or "--size" or "--budget" or "--out" or "--parallel" or "--samples" or "--spec" or "--input" or "--trace" or "--label" or "--description" or "--regressions" or "--changed" or "--areas" or "--store" or "--branch")
+            else if (arg is "--filter" or "--category" or "--tag" or "--size" or "--budget" or "--out" or "--parallel" or "--samples" or "--spec" or "--input" or "--trace" or "--label" or "--description" or "--regressions" or "--changed" or "--areas" or "--store" or "--branch" or "--budgets" || ReleaseCommands.Options.Contains(arg))
             {
                 if (i + 1 >= args.Count)
                 {
@@ -54,6 +62,12 @@ public static class BenchmarkCli
 
                 values.Add(args[++i]);
             }
+            else if (arg.StartsWith('-'))
+            {
+                // An option that is not known must not be ignored: "run" without a filter works for hours.
+                error.WriteLine($"powersharp-bench: unknown option {arg}");
+                return 2;
+            }
             else
             {
                 words.Add(arg);
@@ -65,6 +79,11 @@ public static class BenchmarkCli
         {
             Directory.CreateDirectory(folder);
             return TraceCapture.Capture(Path.Combine(folder, traced + ".nettrace"), SelfCommand(["run", "--filter", traced, "--out", folder]), error);
+        }
+
+        if (words.Count > 0 && ReleaseCommands.Has(words[0]))
+        {
+            return ReleaseCommands.Run(words, options, output, error);
         }
 
         BenchmarkFilter filter = new()
@@ -110,6 +129,9 @@ public static class BenchmarkCli
 
             case "trend" when words.Count == 2 && Value(options, "--store") is { } store && Value(options, "--branch") is { } branch:
                 return CompareAndAppend(words[1], new TrendStore(store), branch, output, error);
+
+            case "budgets" when words.Count == 2:
+                return JudgeBudgets(words[1], Value(options, "--budgets") ?? PerfBudgets.DefaultPath, output, error);
 
             case "check-budgets":
                 string spec = Value(options, "--spec") ?? "docs/spec/35-nfr-performance.md";
@@ -291,6 +313,40 @@ public static class BenchmarkCli
             return entries.Any(static entry => entry.Verdict == ComparisonVerdict.Regression) ? 1 : 0;
         }
         catch (Exception exception) when (exception is IOException or JsonException or ArgumentException)
+        {
+            error.WriteLine($"powersharp-bench: {exception.Message}");
+            return 2;
+        }
+    }
+
+    // Judges the budgets as far as the run has their benchmarks. The rest is no matter of a nightly run but of a release (T35.09.05).
+    private static int JudgeBudgets(string results, string file, TextWriter output, TextWriter error)
+    {
+        try
+        {
+            IReadOnlyList<BenchmarkResult> measured = ResultWriter.FromJson(File.ReadAllText(results)).Results;
+            var ids = measured.Select(static result => result.Id).ToHashSet(StringComparer.Ordinal);
+            var budgets = PerfBudgets.Parse(File.ReadAllText(file));
+            PerfBudget[] inRun =
+            [
+                .. budgets.Budgets
+                    .Select(budget => new PerfBudget(budget.Id) { Checks = [.. budget.Checks.Where(check => ids.Contains(check.Benchmark) && (check.Over is null || ids.Contains(check.Over)))] })
+                    .Where(static budget => budget.Checks.Count > 0),
+            ];
+            IReadOnlyList<BudgetOutcome> outcomes = BudgetJudge.Judge(budgets with { Budgets = inRun }, measured);
+            output.WriteLine("| Budget | Limit | Measured | |");
+            output.WriteLine("|---|---|---|---|");
+            foreach (BudgetOutcome outcome in outcomes.OrderBy(static outcome => outcome.State == BudgetState.Met))
+            {
+                output.WriteLine($"| {outcome.Id} | {string.Join("<br>", outcome.Limits)} | {string.Join("<br>", outcome.Measured)} | {(outcome.State == BudgetState.Met ? "met" : "**missed**")} |");
+            }
+
+            int missed = outcomes.Count(static outcome => outcome.State != BudgetState.Met);
+            output.WriteLine();
+            output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{outcomes.Count - missed} of {outcomes.Count} budgets with a benchmark in this run are met."));
+            return missed == 0 ? 0 : 1;
+        }
+        catch (Exception exception) when (exception is IOException or JsonException)
         {
             error.WriteLine($"powersharp-bench: {exception.Message}");
             return 2;

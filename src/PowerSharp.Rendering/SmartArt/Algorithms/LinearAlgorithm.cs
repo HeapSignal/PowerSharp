@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using PowerSharp.Rendering.SmartArt.Constraints;
 using PowerSharp.SmartArt;
 
 namespace PowerSharp.Rendering.SmartArt.Algorithms;
@@ -18,12 +20,11 @@ internal static class LinearAlgorithm
         FlowDirection direction = Reversal.OfLinear(item, defaultDirection);
         bool isUniform = item.Parameters.GetEnum(ParameterId.Fallback, DiagramFallbackDimension.OneDimensional) == DiagramFallbackDimension.TwoDimensional;
 
-        // The lengths of children that their text made longer: a smaller scale shrinks these and does not let them grow again.
-        double[] grown = new double[item.Children.Count];
-        return pass.Flow(item, slot, (scale, probe) => Place(pass, item, slot, direction, isUniform, scale, probe, grown));
+        var lengths = new Lengths(item.Children.Count);
+        return pass.Flow(item, slot, (scale, probe) => Place(pass, item, slot, direction, isUniform, scale, probe, lengths));
     }
 
-    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, FlowDirection direction, bool isUniform, double scale, bool probe, double[] grown)
+    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, FlowDirection direction, bool isUniform, double scale, bool probe, Lengths lengths)
     {
         bool isRow = direction.IsRow;
         double scaleX = isRow || isUniform ? scale : 1;
@@ -31,12 +32,27 @@ internal static class LinearAlgorithm
         var blocks = new LayoutBlock[item.Children.Count];
         double length = 0;
         double thickness = 0;
+
+        double[] grown = lengths.Grown;
         for (int i = 0; i < blocks.Length; i++)
         {
             LayoutItem child = item.Children[i];
             (double width, double height) = pass.SizeOf(child, slot, scaleX, scaleY, cuts: !isUniform);
+            if (child.Children.Count > 0 && !SpaceAlgorithm.IsGap(child) && child.Algorithm != AlgorithmType.Text && !pass.Solver.IsSet(child, isRow ? ConstraintType.Height : ConstraintType.Width))
+            {
+                // A container without a thickness of its own has all the room across the flow.
+                (width, height) = isRow ? (width, slot.Height) : (slot.Width, height);
+            }
+
             LayoutBlock block;
-            if (scale < 1 && grown[i] > 0)
+            double place = lengths.Given.Length > 0 ? lengths.Given[i] * scale : 0;
+            if (scale < 1 && place > 0)
+            {
+                // The text can have all of its place, and needs less of it when it got smaller.
+                width = Math.Min(pass.SizeOf(child, slot, 1, 1).Width, place);
+                block = pass.Arrange(child, new LayoutSlot(width, height, place, slot.Height, probe));
+            }
+            else if (scale < 1 && grown[i] > 0)
             {
                 (width, height) = isRow ? (grown[i] * scale, height) : (width, grown[i] * scale);
                 block = pass.Arrange(child, isRow ? new LayoutSlot(width, height, width, slot.Height, probe) : new LayoutSlot(width, height, slot.Width, height, probe));
@@ -48,12 +64,17 @@ internal static class LinearAlgorithm
 
             if (scale == 1)
             {
-                grown[i] = isRow ? (block.GrewWider ? block.Width : 0) : (block.GrewHigher ? block.Height : 0);
+                // A child that shares the length of one that grew has it already and does not grow itself.
+                bool grew = isRow
+                    ? block.GrewWider || pass.Solver.Store.TryGetShared(child, ConstraintType.Width, out _)
+                    : block.GrewHigher || pass.Solver.Store.TryGetShared(child, ConstraintType.Height, out _);
+                grown[i] = !grew ? 0 : isRow ? block.Width : block.Height;
             }
 
             blocks[i] = block;
             length += isRow ? block.Width : block.Height;
-            if (!SpaceAlgorithm.IsGap(child))
+            // Space that has a shape is as thick as the shape.
+            if (!SpaceAlgorithm.IsGap(child) || child is { Algorithm: AlgorithmType.Space, Instance.HasShape: true })
             {
                 thickness = Math.Max(thickness, isRow ? block.Height : block.Width);
             }
@@ -62,8 +83,19 @@ internal static class LinearAlgorithm
         double boxLength = isRow ? slot.Width : slot.Height;
         double boxThickness = isRow ? slot.Height : slot.Width;
 
+        if (scale == 1 && isRow && !probe && lengths.Given.Length == 0)
+        {
+            lengths.Given = FindGiven(pass, item, blocks);
+        }
+
+        // Text that got smaller and gave back width still counts with all that it had.
+        double counted = lengths.Given.Length == 0 ? length : blocks.Select((block, i) => lengths.Given[i] > 0 ? lengths.Given[i] * scale : block.Width).Sum();
+
         // Shrinking the length alone cannot make the row thinner.
-        bool fits = length <= boxLength + LayoutPass.FitTolerance && (thickness <= boxThickness + LayoutPass.FitTolerance || (scale < 1 && !isUniform));
+        bool fits = counted <= boxLength + LayoutPass.FitTolerance && (thickness <= boxThickness + LayoutPass.FitTolerance || (scale < 1 && !isUniform));
+
+        // A row that shrinks in both directions does so until what is in it needs no scale of its own.
+        fits &= !isUniform || blocks.All(static block => block.IsWhole);
         double left = isRow ? Alignment.Horizontal(item, slot.Width, length) : Alignment.Horizontal(item, slot.Width, thickness);
         double top = isRow ? Alignment.Vertical(item, slot.Height, thickness) : Alignment.Vertical(item, slot.Height, length);
         var placed = new List<PlacedBlock>(blocks.Length);
@@ -78,6 +110,44 @@ internal static class LinearAlgorithm
         }
 
         ConnectorAlgorithm.Connect(pass, item, placed, isRing: false);
-        return new LayoutBlock(item, left, top, isRow ? length : thickness, isRow ? thickness : length, placed) { Fits = fits, Slack = boxLength - length };
+        return new LayoutBlock(item, left, top, isRow ? length : thickness, isRow ? thickness : length, placed) { Fits = fits, Slack = boxLength - counted };
+    }
+
+    // The widths that children had before smaller text gave a part of them back; nothing when no text did. Where children share a font size, the text that needs the
+    // smallest one asked first, and the others only grow for that size: they have the width of that text.
+    private static double[] FindGiven(LayoutPass pass, LayoutItem item, LayoutBlock[] blocks)
+    {
+        if (!blocks.Any(static block => block.GreatestWidth > block.Width + LayoutPass.Tolerance))
+        {
+            return [];
+        }
+
+        double[] given = [.. blocks.Select(static block => block.GreatestWidth)];
+        bool sharesFont = pass.Solver.Groups.Any(group => group.Declarer == item && ConstraintSolver.IsFontSize(group.Constraint.Type));
+        foreach (ConstraintBinding group in pass.Solver.Groups.Where(group => group.Declarer == item && group.Constraint.Type == ConstraintType.Width))
+        {
+            int[] members = [.. Enumerable.Range(0, blocks.Length).Where(i => given[i] > 0 && group.Targets.Contains(blocks[i].Item))];
+            if (members.Length > 0)
+            {
+                double least = sharesFont ? members.Min(i => blocks[i].PrimaryPt) : double.PositiveInfinity;
+                double width = members.Where(i => blocks[i].PrimaryPt <= least).Max(i => given[i]);
+                foreach (int i in members)
+                {
+                    given[i] = width;
+                }
+            }
+        }
+
+        return given;
+    }
+
+    // What the text of the children did to their lengths, from one layout of the flow to the next.
+    private sealed class Lengths(int count)
+    {
+        /// <summary>Gets the lengths of children that their text made longer: a smaller scale shrinks these and does not let them grow again.</summary>
+        internal double[] Grown { get; } = new double[count];
+
+        /// <summary>Gets or sets the widths that the children had before smaller text gave a part of them back; it is empty when none did.</summary>
+        internal double[] Given { get; set; } = [];
     }
 }

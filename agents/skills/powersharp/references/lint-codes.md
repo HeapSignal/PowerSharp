@@ -186,12 +186,12 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL3004` MarkdownFlavorCannotExpressConstructsDeck (info): Choose the flavor github, which has tables, strikethrough and math, or accept the simpler form.
 - `PSL3005` EstimatedGIFSizeOrFrameCount (warning): Export fewer slides, a smaller frame size or a lower frame rate, or leave out the animations of shapes.
 - `PSL3006` TextInFontsExcludedFromEmbedding (info): Give the text an embeddable font with formatText, or take the family off the excluded ones. Otherwise readers see a font of their system or outlines.
-- `PSL3101` SlideCreatedByPDFImportHolds (info): deleteSlide plus importPdfPages with mode: "pictureWithText" for the same page (needs provenance)
-- `PSL3102` TextContainsUFFFDOrPrivate (warning): Re-import the page with textMode: "outlines" or "hybrid"
-- `PSL3103` FragmentedText (info): mergeTextBoxes with those targets
-- `PSL3104` ImportedPagePictureWithoutTextLayer (info): Re-import with mode: "pictureWithText" (with an OCR-capable host)
-- `PSL3105` ChartImportedWithoutEmbeddedWorkbook (info): refreshImported with embedWorkbook: "full" or re-import
-- `PSL3106` ImportedTextUsesFont (info): formatText with a theme font
+- `PSL3101` SlideCreatedByPDFImportHolds (info): Import the page again with importPdfPages and mode "pictureWithText", and delete this slide; the finding names the page of the file.
+- `PSL3102` TextContainsUFFFDOrPrivate (warning): Import the page again with importPdfPages and textMode "outlines" or "hybrid", or correct the text by hand with setText.
+- `PSL3103` FragmentedText (info): Apply the suggested mergeTextBoxes operation, which makes one text box of the lines in reading order.
+- `PSL3104` ImportedPagePictureWithoutTextLayer (info): Import the page again with importPdfPages and mode "pictureWithText" in a host that can recognize text, or write alternative text for the picture.
+- `PSL3105` ChartImportedWithoutEmbeddedWorkbook (info): Import the chart again with importWorkbookChart and embedWorkbook "full" or "referencedRanges" if its data has to be editable.
+- `PSL3106` ImportedTextUsesFont (info): Set a font of the theme with formatText, or install the font on the computers that show the deck.
 - `PSL3201` EncryptionIsWeak (warning): Set the password again with `setPassword`, agile encryption and the defaults; the host has to know the secret.
 - `PSL3202` SignatureIsInvalidOrPendingChanges (warning): Apply the suggested `removeSignatures`, and sign again with `signPresentation` after the last edit.
 - `PSL3203` NoSensitivityLabelAlthoughLintOptionsSecurity (error): Apply the suggested `setSensitivityLabel`, or set the label that fits the content.
@@ -504,20 +504,20 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA3004` RequestSuppliesHooksTrustedHTMLScripts: Leave the member out. Only code that uses the library can set it.
 - `PSA3005` ConvertTextToHtmlTargetHasNoTextBody: Use a ref in expected, which are the nearest elements with text, or read the deck again.
 - `PSA3006` RenderAnimationFramesTimesOrStepsAreOut: Use times and steps inside the ranges in expected, which are those of the slide.
-- `PSA3101` ImportSourceUnavailable2: Name a blob registered by the host, a data: URI, or a path inside the allowed roots
-- `PSA3102` SourceInvalidOrUnsupported: Check the source kind with describe_import_source
-- `PSA3103` SourceIsEncrypted: Ask the user to supply the password to the host; agents never pass passwords
-- `PSA3104` PageSelectionInvalid: Use one-based pages within the page count reported by describe_import_source
-- `PSA3105` PDFPermissionsDenyMode: Use picture mode if printing is allowed, or ask for the owner password
-- `PSA3106` WorksheetNotFound: Choose one of the names in expected
-- `PSA3107` CellRangeInvalid: Use a single-area A1 reference or a defined name
-- `PSA3108` CellRangeTooLarge: Import a smaller range or split it across slides
-- `PSA3109` ChartNotFound: Choose one of the chart names in expected
-- `PSA3110` InputTooLargeForOneOperation: Split the import into several operations
-- `PSA3111` LayoutUnsuitable: Pick a layout with a body placeholder from describe_template
-- `PSA3112` TextBoxesCannotBeMerged: Merge text boxes of one slide and one group only
-- `PSA3113` ModeUnavailableInThisHost: Use editable mode
-- `PSA3114` TargetNotRefreshable: Re-import with recordProvenance: true
+- `PSA3101` ImportSourceUnavailable2: Name a blob that the host registered, a data: URI within the size limit, or a path inside the allowed folders; describe_import_source shows whether the source can be read.
+- `PSA3102` SourceInvalidOrUnsupported: Check the kind of the file with describe_import_source, and use the operation for it: importPdfPages, importHtml or importHtmlSlides, importWorkbookTable or importWorkbookChart.
+- `PSA3103` SourceIsEncrypted: Ask the user to give the password to the host, or for a copy without a password. Operations never take a password.
+- `PSA3104` PageSelectionInvalid: Use one-based pages such as "1-3,5,9-" within the page count that describe_import_source reports, or "all".
+- `PSA3105` PDFPermissionsDenyMode: Use mode "picture" if the file allows printing, or ask the user for the owner password, which the host has to hold.
+- `PSA3106` WorksheetNotFound: Choose one of the sheet names that the error lists in expected; describe_import_source lists them too.
+- `PSA3107` CellRangeInvalid: Give a single area in A1 form such as "Sheet1!A1:D20", or a defined name of the workbook, that has cells which are shown.
+- `PSA3108` CellRangeTooLarge: Import a smaller range, or split it across several slides with one importWorkbookTable operation each.
+- `PSA3109` ChartNotFound: Choose one of the chart names or indexes that the error lists in expected, or import another chart if it was deleted from the workbook.
+- `PSA3110` InputTooLargeForOneOperation: Split the import into several operations: fewer pages of a PDF file, or a part of the HTML document each.
+- `PSA3111` LayoutUnsuitable: Pick a layout with a body placeholder from describe_template, or leave the member layout out to use the default.
+- `PSA3112` TextBoxesCannotBeMerged: Merge only text boxes of one slide that are in the same group; leave out pictures, placeholders and shapes with a geometry of their own.
+- `PSA3113` ModeUnavailableInThisHost: Use mode "editable" or "auto". The modes "picture" and "pictureWithText" need a host that can draw pages.
+- `PSA3114` TargetNotRefreshable: Import the table or chart again with recordProvenance true from a source of the same kind, and delete the old one; later refreshImported can update it.
 - `PSA3201` UnknownSecret: Use the name of a secret that the host registered. Never put the secret itself in an operation.
 - `PSA3202` UnknownCertificate: Use the name of a certificate whose private key the host holds.
 - `PSA3203` ApprovalRequired: Ask the person or the host application to approve the operation, and send the batch again.

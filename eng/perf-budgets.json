@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "format": [
+    "The budgets of spec 35 section 9 as numbers, read by powersharp-bench release-gate and release-report (T35.09.04, T35.09.05). The specification stays authoritative; PerfBudgetsTests compares the IDs.",
+    "checks[]: benchmark, and per (the operations that one run does). maxMs limits the median, and twice of it the 95th percentile.",
+    "With over, another benchmark, maxMs limits what is added to it, and maxRatio and minRatio the quotient.",
+    "With measurement, a figure of the benchmark, max (plus maxPlus: other figures times a factor), min and minPerSecond (of the median) limit that instead.",
+    "heldBy: another check of a release holds the budget, or the rest of it. open: what nothing measures yet; the budget then counts as not met."
+  ],
+  "budgets": [
+    { "id": "NFR-NFR-001", "checks": [{"benchmark": "load.pptx.S", "maxMs": 15}] },
+    { "id": "NFR-NFR-002", "checks": [{"benchmark": "load.pptx.M", "maxMs": 60}] },
+    { "id": "NFR-NFR-003", "checks": [{"benchmark": "load.pptx.L", "maxMs": 350}] },
+    { "id": "NFR-NFR-004", "checks": [{"benchmark": "load.pptx.XL", "maxMs": 2500}] },
+    { "id": "NFR-NFR-005", "checks": [
+      {"benchmark": "save.pptx.rewrite.S", "maxMs": 20},
+      {"benchmark": "save.pptx.rewrite.M", "maxMs": 80},
+      {"benchmark": "save.pptx.rewrite.L", "maxMs": 500}
+    ] },
+    { "id": "NFR-NFR-006", "checks": [{"benchmark": "save.pptx.unchanged.M", "maxMs": 25}] },
+    { "id": "NFR-NFR-007", "checks": [{"benchmark": "scenario.pptx.loadeditsave.M", "maxMs": 120}] },
+    { "id": "NFR-NFR-008", "checks": [
+      {"benchmark": "inspect.pptx.XS", "maxMs": 2},
+      {"benchmark": "inspect.pptx.S", "maxMs": 2},
+      {"benchmark": "inspect.pptx.M", "maxMs": 2},
+      {"benchmark": "inspect.pptx.L", "maxMs": 2},
+      {"benchmark": "inspect.pptx.XL", "maxMs": 2}
+    ] },
+    { "id": "NFR-NFR-009", "checks": [{"benchmark": "load.pptx.encrypted.M", "maxMs": 120, "over": "load.pptx.M"}] },
+    { "id": "NFR-NFR-010", "checks": [{"benchmark": "load.fopc.M", "maxMs": 90}] },
+    { "id": "NFR-NFR-020", "checks": [{"benchmark": "render.1080p", "maxMs": 30}] },
+    { "id": "NFR-NFR-021", "checks": [{"benchmark": "render.4k", "maxMs": 100}] },
+    { "id": "NFR-NFR-022", "checks": [{"benchmark": "render.thumbnail", "maxMs": 5}] },
+    { "id": "NFR-NFR-023", "checks": [
+      {"benchmark": "encode.png.1080p", "maxMs": 25},
+      {"benchmark": "encode.jpeg.1080p", "maxMs": 12}
+    ] },
+    { "id": "NFR-NFR-024", "checks": [{"benchmark": "render.first.S", "maxMs": 120}] },
+    { "id": "NFR-NFR-025", "checks": [{"benchmark": "render.effects.1080p", "maxMs": 80}] },
+    { "id": "NFR-NFR-026", "checks": [{"benchmark": "scene.typical", "maxMs": 3}] },
+    { "id": "NFR-NFR-027", "checks": [
+      {"benchmark": "render.chart.1080p", "maxMs": 40},
+      {"benchmark": "render.smartart.1080p", "maxMs": 40}
+    ] },
+    { "id": "NFR-NFR-040", "checks": [
+      {"benchmark": "export.pdf.XS", "maxMs": 12},
+      {"benchmark": "export.pdf.M", "maxMs": 900}
+    ] },
+    { "id": "NFR-NFR-041", "checks": [
+      {"benchmark": "export.pdfa2b.M", "over": "export.pdf.M", "maxRatio": 1.2},
+      {"benchmark": "export.pdfua.M", "over": "export.pdf.M", "maxRatio": 1.25}
+    ] },
+    { "id": "NFR-NFR-042", "checks": [
+      {"benchmark": "export.xps.XS", "maxMs": 15},
+      {"benchmark": "export.svg.XS", "maxMs": 10},
+      {"benchmark": "export.emf.XS", "maxMs": 10}
+    ] },
+    { "id": "NFR-NFR-043", "checks": [
+      {"benchmark": "export.html5.M", "maxMs": 1500},
+      {"benchmark": "export.markdown.M", "maxMs": 100}
+    ] },
+    { "id": "NFR-NFR-044", "checks": [{"benchmark": "export.pdf.islands3", "maxMs": 40, "over": "export.pdf.shapes3"}] },
+    { "id": "NFR-NFR-050", "checks": [
+      {"benchmark": "font.open.latin", "maxMs": 3},
+      {"benchmark": "font.outline.warm.x1000", "maxMs": 0.002, "per": 1000}
+    ] },
+    { "id": "NFR-NFR-051", "checks": [
+      {"benchmark": "font.shape.latin.100000", "measurement": "glyphs", "minPerSecond": 3000000},
+      {"benchmark": "font.shape.arabic.100000", "measurement": "glyphs", "minPerSecond": 1000000},
+      {"benchmark": "font.shape.devanagari.100000", "measurement": "glyphs", "minPerSecond": 800000}
+    ] },
+    { "id": "NFR-NFR-052", "checks": [
+      {"benchmark": "unicode.linebreak.1MB", "maxMs": 20},
+      {"benchmark": "unicode.bidi.1MB", "maxMs": 33.3}
+    ] },
+    { "id": "NFR-NFR-053", "checks": [
+      {"benchmark": "font.layout.paragraph.100words", "maxMs": 0.15},
+      {"benchmark": "font.layout.autofit.300words", "maxMs": 2}
+    ] },
+    { "id": "NFR-NFR-054", "checks": [
+      {"benchmark": "font.subset.cjk.500", "maxMs": 40},
+      {"benchmark": "font.subset.latin.100", "maxMs": 2}
+    ] },
+    { "id": "NFR-NFR-055", "checks": [{"benchmark": "font.fallback.warm.x1000", "maxMs": 0.005, "per": 1000}] },
+    { "id": "NFR-NFR-056", "checks": [{"benchmark": "font.cache.outline.M", "measurement": "outlineHitsPercent", "min": 95}] },
+    { "id": "NFR-NFR-060", "checks": [{"benchmark": "imaging.png.decode.12mp", "maxMs": 70}] },
+    { "id": "NFR-NFR-061", "checks": [
+      {"benchmark": "imaging.jpeg.decode.12mp", "maxMs": 60},
+      {"benchmark": "imaging.jpeg.encode.1080p", "maxMs": 12}
+    ], "open": "no benchmark decodes a progressive JPEG of 12 MP" },
+    { "id": "NFR-NFR-062", "open": "no benchmark decodes a GIF frame of 1 MP, or a TIFF or BMP of 12 MP" },
+    { "id": "NFR-NFR-063", "open": "no benchmark reads an EMF, EMF+ or WMF file of 1 MB" },
+    { "id": "NFR-NFR-064", "open": "no benchmark parses an SVG of 500 KB" },
+    { "id": "NFR-NFR-065", "open": "no benchmark scales 12 MP down to 2 MP" },
+    { "id": "NFR-NFR-070", "checks": [
+      {"benchmark": "load.ppt.M", "maxMs": 110},
+      {"benchmark": "save.ppt.M", "maxMs": 140}
+    ] },
+    { "id": "NFR-NFR-071", "checks": [
+      {"benchmark": "load.odp.M", "maxMs": 100},
+      {"benchmark": "save.odp.M", "maxMs": 120},
+      {"benchmark": "load.fodp.M", "maxMs": 130}
+    ] },
+    { "id": "NFR-NFR-072", "checks": [{"benchmark": "load.ppt.encrypted.M", "over": "load.ppt.M", "maxRatio": 1.1}] },
+    { "id": "NFR-NFR-073", "checks": [{"benchmark": "detect.pptx.M", "maxMs": 0.2}] },
+    { "id": "NFR-NFR-080", "checks": [
+      {"benchmark": "agent.describe.Outline.M", "maxMs": 5},
+      {"benchmark": "agent.describe.Content.M", "maxMs": 30},
+      {"benchmark": "agent.describe.Layout.M", "maxMs": 40},
+      {"benchmark": "agent.describe.Style.M", "maxMs": 60},
+      {"benchmark": "agent.describe.Full.M", "maxMs": 90}
+    ] },
+    { "id": "NFR-NFR-081", "checks": [
+      {"benchmark": "agent.prompttext.M", "maxMs": 8},
+      {"benchmark": "agent.describe.budgeted4000.M", "maxMs": 18}
+    ] },
+    { "id": "NFR-NFR-082", "checks": [{"benchmark": "agent.ref.M", "maxMs": 0.002}] },
+    { "id": "NFR-NFR-083", "checks": [
+      {"benchmark": "agent.apply.single.M", "maxMs": 0.5},
+      {"benchmark": "agent.apply.batch50.M", "maxMs": 20},
+      {"benchmark": "agent.apply.dryrun50.M", "maxMs": 20}
+    ] },
+    { "id": "NFR-NFR-084", "checks": [
+      {"benchmark": "agent.lint.structural.M", "maxMs": 15},
+      {"benchmark": "agent.lint.layout.M", "maxMs": 400}
+    ] },
+    { "id": "NFR-NFR-085", "checks": [
+      {"benchmark": "agent.vision.1568", "maxMs": 50},
+      {"benchmark": "agent.contactsheet.M", "maxMs": 1200}
+    ] },
+    { "id": "NFR-NFR-086", "checks": [{"benchmark": "agent.build.outline20", "maxMs": 250}] },
+    { "id": "NFR-NFR-087", "checks": [{"benchmark": "agent.chunk.M", "maxMs": 20}] },
+    { "id": "NFR-NFR-088", "checks": [
+      {"benchmark": "mcp.tools_list", "maxMs": 5},
+      {"benchmark": "mcp.describe_slide.M", "maxMs": 50},
+      {"benchmark": "mcp.apply_operations10.M", "maxMs": 30},
+      {"benchmark": "mcp.render_slide.M", "maxMs": 120},
+      {"benchmark": "mcp.open_presentation.M", "maxMs": 120}
+    ] },
+    { "id": "NFR-NFR-089", "checks": [{"benchmark": "mcp.session_memory.M", "measurement": "heapAfterUseBytes", "max": 83886080}] },
+    { "id": "NFR-NFR-090", "checks": [{"benchmark": "agent.undo.batch50.M", "maxMs": 5}] },
+    { "id": "NFR-NFR-100", "checks": [{"benchmark": "memory.model.M", "measurement": "heapAfterLoadBytes", "max": 16777216, "maxPlus": {"xmlPartsBytes": 3}}] },
+    { "id": "NFR-NFR-101", "checks": [{"benchmark": "memory.model.M", "measurement": "heapAfterReadingBytes", "max": 0, "maxPlus": {"shapes": 2048, "textCharacters": 4}}] },
+    { "id": "NFR-NFR-102", "open": "no benchmark has the peak heap of the PDF export of an L and an XL deck yet (T35.07)" },
+    { "id": "NFR-NFR-103", "open": "no benchmark has the peak memory of rendering a deck to image files yet (T35.07)" },
+    { "id": "NFR-NFR-104", "open": "no benchmark has saving a deck with a media part of 1 GB yet (T35.07)" },
+    { "id": "NFR-NFR-105", "open": "no benchmark has the allocation for each slide of steady rendering yet (T35.07)" },
+    { "id": "NFR-NFR-106", "open": "no benchmark has the generation 2 collections of steady conversion yet (T35.07)" },
+    { "id": "NFR-NFR-107", "open": "no benchmark has the memory of the blob store above its limit yet (T35.07)" },
+    { "id": "NFR-NFR-120", "checks": [{"benchmark": "scaling.decks.w8", "over": "scaling.decks.w1", "measurement": "itemsPerSecond", "minRatio": 6.4}] },
+    { "id": "NFR-NFR-121", "checks": [{"benchmark": "scaling.slides.w8", "over": "scaling.slides.w1", "measurement": "itemsPerSecond", "minRatio": 5}] },
+    { "id": "NFR-NFR-122", "checks": [
+      {"benchmark": "scaling.decks.w8", "measurement": "contentionShareOfCpuPercent", "max": 2},
+      {"benchmark": "scaling.slides.w8", "measurement": "contentionShareOfCpuPercent", "max": 2}
+    ] },
+    { "id": "NFR-NFR-123", "checks": [{"benchmark": "scaling.decks.w8", "over": "scaling.decks.w1", "measurement": "sharedCachesBytes", "maxRatio": 1.25}] },
+    { "id": "NFR-NFR-130", "checks": [{"benchmark": "startup.load.jit", "maxMs": 500}] },
+    { "id": "NFR-NFR-131", "checks": [
+      {"benchmark": "startup.load.aot", "maxMs": 40},
+      {"benchmark": "startup.render.aot", "maxMs": 120}
+    ] },
+    { "id": "NFR-NFR-132", "checks": [
+      {"benchmark": "startup.discover.aot", "maxMs": 100},
+      {"benchmark": "startup.discover.jit", "maxMs": 800}
+    ] },
+    { "id": "NFR-NFR-133", "checks": [{"benchmark": "startup.convert.aot", "maxMs": 400}] },
+    { "id": "NFR-NFR-134", "heldBy": "TypeInitializerTests of tests/PowerSharp.Architecture.Tests" },
+    { "id": "NFR-NFR-140", "heldBy": "tools/SizeCheck --check core-assembly" },
+    { "id": "NFR-NFR-141", "heldBy": "tools/SizeCheck --check aot-load-save,aot-render-pdf,mcp-binary" },
+    { "id": "NFR-NFR-142", "heldBy": "tools/SizeCheck --check native-core" },
+    { "id": "NFR-NFR-143", "heldBy": "tools/SizeCheck --check embedded-data" },
+    { "id": "NFR-NFR-144", "heldBy": "tools/SizeCheck --check package,native-package" },
+    { "id": "NFR-NFR-145", "heldBy": "SavedSizeTests of tests/PowerSharp.Conformance" },
+    { "id": "NFR-NFR-150", "open": "no soak of 24 hours has run (T35.10.01)" },
+    { "id": "NFR-NFR-270", "checks": [
+      {"benchmark": "telemetry.load.listened", "over": "telemetry.load.silent", "maxRatio": 1.03},
+      {"benchmark": "telemetry.render.listened", "over": "telemetry.render.silent", "maxRatio": 1.03}
+    ], "open": "the cost without a listener is not compared with a build without instrumentation" },
+    { "id": "NFR-NFR-273", "checks": [{"benchmark": "diag.raise.collecting.x1000", "maxMs": 0.001, "per": 1000}] },
+    { "id": "NFR-NFR-280", "heldBy": "powersharp-bench native-gate" },
+    { "id": "NFR-NFR-282", "heldBy": "powersharp-bench native-gate" }
+  ]
+}

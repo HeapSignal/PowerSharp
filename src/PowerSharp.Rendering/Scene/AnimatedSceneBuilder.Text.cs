@@ -56,8 +56,8 @@ internal sealed partial class AnimatedSceneBuilder
         List<AnimatedLine>[] lines = GetLines(element, text, isStacked, paragraphs);
         Dictionary<TextRangeState, RectangleF> boxes = GetBoxes(text, paragraphs, lines);
         ILookup<int, PositionedBullet> bullets = text.Layout.Bullets.ToLookup(static bullet => bullet.LineIndex);
-        var links = new TextLinkEmitter(element.Page, text);
-        using var flow = new TextFlow(element, text);
+        var links = TextLinkEmitter.Of(element.Page, text);
+        using var flow = TextFlow.Of(element, text);
         for (int i = 0; i < paragraphs.Length; i++)
         {
             if (lines[i].Count == 0)

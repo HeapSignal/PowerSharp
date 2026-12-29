@@ -42,11 +42,11 @@ internal sealed class Area3DFamilyRenderer : SpaceFamilyRenderer
             }
 
             ChartProjection projection = areas.Space.Projection;
-            return new FixedLabelAnchor(projection.Project(areas.Space.Raise(x, (top + bottom) / 2, (front + back) / 2)), projection.Project(areas.Space.Raise(x, top, front)), areas.Axes.IsBeyond(end));
+            return new FixedLabelAnchor(projection.Project(areas.Space.Raise(x, (top + bottom) / 2, (front + back) / 2)), projection.Project(areas.Space.Raise(x, top, front)), areas.Axes.IsBeyond(end)).ToAnchor();
         });
         locator.Shapes = (series, point) =>
         {
-            if (locator.GetAnchor(series, point) is not FixedLabelAnchor { IsBeyondAxis: var isBeyond, Start: var top })
+            if (locator.GetAnchor(series, point) is not { IsBeyondAxis: var isBeyond, Second: var top })
             {
                 return null;
             }

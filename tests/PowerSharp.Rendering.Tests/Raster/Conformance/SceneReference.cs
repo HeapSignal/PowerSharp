@@ -34,6 +34,9 @@ internal sealed class SceneReference
     private readonly Dictionary<int, RgbaImage> _coverage = [];
     private readonly Dictionary<int, RgbaImage> _drawn = [];
 
+    // One for all pixels: with a new one for each of them, a scene made millions of objects and stood still while other tests collected garbage.
+    private readonly Stack<(PremultipliedColorD Color, LayerParams Layer)> _backdrops = [];
+
     /// <summary>Prepares the reference of a scene.</summary>
     /// <param name="page">The scene.</param>
     /// <param name="dpi">The resolution.</param>
@@ -94,7 +97,8 @@ internal sealed class SceneReference
             return null;
         }
 
-        foreach ((double dx, double dy) in new[] { (-Near, -Near), (Near, -Near), (-Near, Near), (Near, Near) })
+        ReadOnlySpan<(double X, double Y)> corners = [(-Near, -Near), (Near, -Near), (-Near, Near), (Near, Near)];
+        foreach ((double dx, double dy) in corners)
         {
             if (Color(x, y, dx, dy) is not { } other || Largest(color, other) > 1.0)
             {
@@ -104,7 +108,8 @@ internal sealed class SceneReference
 
         ReadOnlySpan<byte> pixel = image.Pixels.AsSpan(((y * image.Width) + x) * 4, 4);
         int difference = 0;
-        foreach ((double expected, byte actual) in new[] { (color.R, pixel[0]), (color.G, pixel[1]), (color.B, pixel[2]), (color.A, pixel[3]) })
+        ReadOnlySpan<(double Expected, byte Actual)> channels = [(color.R, pixel[0]), (color.G, pixel[1]), (color.B, pixel[2]), (color.A, pixel[3])];
+        foreach ((double expected, byte actual) in channels)
         {
             difference = Math.Max(difference, Math.Abs(actual - (int)Math.Floor((Math.Clamp(expected, 0.0, 1.0) * 255.0) + 0.5)));
         }
@@ -120,7 +125,7 @@ internal sealed class SceneReference
     private PremultipliedColorD? Color(int x, int y, double dx, double dy)
     {
         var point = new PointF((float)((x + 0.5 + dx) / _scale), (float)((y + 0.5 + dy) / _scale));
-        var backdrops = new Stack<(PremultipliedColorD Color, LayerParams Layer)>();
+        _backdrops.Clear();
         PremultipliedColorD color = default;
         ReadOnlySpan<Command> commands = _page.Commands;
         for (int i = 0; i < commands.Length; i++)
@@ -150,11 +155,11 @@ internal sealed class SceneReference
                         throw new NotSupportedException("The reference knows layers with an opacity, a blend mode and an operator.");
                     }
 
-                    backdrops.Push((color, layer));
+                    _backdrops.Push((color, layer));
                     color = default;
                     break;
                 case Opcode.PopLayer:
-                    (PremultipliedColorD backdrop, LayerParams parameters) = backdrops.Pop();
+                    (PremultipliedColorD backdrop, LayerParams parameters) = _backdrops.Pop();
                     color = Compositor.Composite(color, backdrop, parameters.Opacity, parameters.Blend, parameters.Composite);
                     break;
                 default:

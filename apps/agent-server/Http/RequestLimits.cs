@@ -7,16 +7,18 @@ using PowerSharp.Agents;
 using PowerSharp.AgentServer.Api;
 using PowerSharp.AgentServer.Auth;
 using PowerSharp.AgentServer.Composition;
+using PowerSharp.AgentServer.Hosting;
 
 namespace PowerSharp.AgentServer.Http;
 
 /// <summary>
 /// Enforces the limits of an endpoint before it is called (FR-AGT-358): the names in the query, the size of the body, the requests of a minute and what may be open at a time.
 /// </summary>
-internal sealed class RequestLimits(RequestDelegate next, ServerOptions options, RunLimiter limiter, HostComposition composition)
+internal sealed class RequestLimits(RequestDelegate next, ServerOptions options, RunLimiter limiter, HostComposition composition, MemoryLimit memory)
 {
     // How long a client waits before it asks again whether a run, a stream or an upload has ended. Nobody knows when it does.
     private const int BusyRetrySeconds = 5;
+    private const int MemoryRetrySeconds = 30;
 
     public async Task InvokeAsync(HttpContext context)
     {
@@ -70,6 +72,13 @@ internal sealed class RequestLimits(RequestDelegate next, ServerOptions options,
         }
 
         OpenKind? kind = rules.IsRun ? OpenKind.Run : rules.IsStream ? OpenKind.Stream : rules.Body == RequestBody.File ? OpenKind.Upload : null;
+        if (kind is OpenKind.Run or OpenKind.Upload && memory.IsFull)
+        {
+            context.Response.Headers.RetryAfter = MemoryRetrySeconds.ToString(CultureInfo.InvariantCulture);
+            await ProblemDocuments.WriteAsync(context, StatusCodes.Status503ServiceUnavailable, "The server has no memory for more work at the moment. Try again later.");
+            return;
+        }
+
         using IDisposable? lease = kind is { } open ? limiter.TryOpen(identity.Principal, open) : null;
         if (kind is null || lease is not null)
         {

@@ -155,7 +155,7 @@ message and you install it. Exit status: 0 success, 1 a check or command failed,
 | `fuzz --target <name> --seconds <n>` | Runs a fuzz target for n seconds of the processor with the corpus of `fuzz/corpus/<name>`, which it reduces afterwards. Findings go to `target/fuzz/findings` |
 | `pack --artifacts <dir> --out <dir>` | Puts the libraries of `<artifacts>/<rid>/`, the notices (cargo-about) and the SBOM of the crates together for `dotnet pack -p:PowerSharpNativeAssets=<out>` |
 | `gate --rid <rid>` | Not implemented yet (S26.15), exit 3 |
-| `repro-check --rid <rid>` | Not implemented yet (S26.16), exit 3 |
+| `repro-check --rid <rid>` | Copies `native/` to two folders, builds the library in each with its own `CARGO_HOME` and target folder, and compares the SHA-256 of every file; a difference names the file and its first byte |
 
 `--rid` takes any RID of the table; for a RID other than the machine's own, the Rust target must already be installed
 (`rustup target add <triple>`), and `test` runs the tests of that target through whatever runner the cargo configuration

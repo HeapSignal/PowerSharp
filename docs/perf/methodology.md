@@ -16,6 +16,7 @@ The machines are in [machines.md](machines.md), traces in [tracing.md](tracing.m
 | `gate <baseline.json> <candidate.json>` | The pull-request gate: fails on a regression unless `--label perf-accepted` and a `Perf justification:` line in the `--description` file; `--regressions <file>` writes the IDs that regressed |
 | `select --changed <file>` | The quick benchmarks that run the code of the changed files named in the file, by `eng/benchmark-areas.json` |
 | `trend <results.json> --store <folder> --branch <name>` | Compares a run with the baseline of the [trend store](#trend-store) and adds it to the store |
+| `budgets <results.json>` | Compares the results with the numbers of the budgets in `eng/perf-budgets.json`; exit code 1 when one is missed. `perf-nightly` runs it on R1 |
 | `check-budgets` | Budgets of spec 35 section 9 that no benchmark declares |
 | `startup` | Publishes the start-up app, `powersharp-mcp` and `powersharp`, and times them from the start of the process; `--input` is the deck of size S, `--samples` the processes for each scenario |
 
@@ -30,6 +31,7 @@ Results go to `artifacts/perf/results.json` (schema `schemas/perf/benchmark-resu
 - A budget is an upper bound on time, memory or size for a named operation and input.
 - Budgets are medians on R1, single-threaded and warm, unless the row says otherwise.
 - A budget is met only when the median is at or below it **and** the 95th percentile is at most twice it.
+- The numbers are in `eng/perf-budgets.json`, each with its benchmark and the figure that it is about. A budget of what something adds or of a ratio names the second benchmark there.
 - Absolute budgets are judged on R1 only. CI runners gate relative regressions against baselines of the same runner class (FR-NFR-001).
 
 ## Warm measurements
@@ -69,12 +71,16 @@ end of `powersharp convert`. The job `startup-benchmarks` of the nightly workflo
 - What is neither time nor allocation is in `measurements` of a result, a list of named figures. `memory.model.<size>` has the managed heap that a
   deck of the size class keeps after loading and after every slide was read, the size of its XML parts, and the memory for each shape, where all that
   the deck keeps counts as memory of its shapes, so the true value is lower (NFR-NFR-100, NFR-NFR-101).
+- `peakHeapBytes` of `memory.export.pdf.<size>`, `memory.render.images.M` and `memory.save.media1GB` is the largest managed heap, the deck included, while the whole deck is exported, drawn or saved once;
+  the timed operation of the exports is only the first 20 slides (NFR-NFR-102 to 104). `memory.steady.*` has the allocation of a slide, the part of it in the large object heap and the collections of
+  generation 2 (NFR-NFR-105, NFR-NFR-106).
+- Benchmarks that compare two ways of doing something, such as `conversion.pdf.M`, let both take turns and report the difference as a figure.
 - Allocation is deterministic for an input and runtime and is compared without statistics.
 
 ## Scaling
 
 `scaling.decks.wN` converts one M deck to PDF on each of N workers and `scaling.slides.wN` renders the slides of one M deck with a degree of
-parallelism of N, for N = 1, 2, 4 and 8. `run` starts a process with server GC for them and adds their results to its own. Read from `measurements`:
+parallelism of N, for N = 1, 2, 4 and 8. `scaling.convert.wN` converts 200 files with `ConvertBatch` and `scaling.scene.wN` builds the pages of a deck with 100 slides; their speedups are ratios of medians. `run` starts a process with server GC for them and adds their results to its own. Read from `measurements`:
 
 - the speedup is `itemsPerSecond` divided by that of `w1` (NFR-NFR-120, NFR-NFR-121); it means something only on a computer with 8 cores for the
   8 workers and no other work;

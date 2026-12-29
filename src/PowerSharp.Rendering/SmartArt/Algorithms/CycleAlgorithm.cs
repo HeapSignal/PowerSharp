@@ -12,6 +12,8 @@ namespace PowerSharp.Rendering.SmartArt.Algorithms;
 /// <remarks>
 /// Measured in PowerPoint 16.0 build 20625: the circle is the largest whose children fit the box, but not larger than the box itself when it is whole, and
 /// <c>diam</c> only makes it smaller. Children shrink until no two of their boxes overlap, turned or not. The rectangle around the children is aligned, not the circle.
+/// Measured in PowerPoint for macOS 16.118: neighbors on the circle keep <c>sibSp</c>, which shrinks with them, between their outlines on the line between their
+/// centers, and an <c>sp</c> item has a place on the circle like any other child. <c>sp</c> is the same between the child in the center and those on the circle.
 /// </remarks>
 internal static class CycleAlgorithm
 {
@@ -43,12 +45,12 @@ internal static class CycleAlgorithm
         var ring = new List<LayoutBlock>();
         foreach (LayoutItem child in item.Children)
         {
-            if (SpaceAlgorithm.IsGap(child))
+            if (child.Algorithm == AlgorithmType.Connector)
             {
                 continue;
             }
 
-            (double width, double height) = pass.SizeOf(child, slot, scale, scale);
+            (double width, double height) = pass.SizeOf(child, slot, scale, scale, cuts: false);
             LayoutBlock block = pass.ArrangeChild(child, width, height, slot, probe);
             if (hasCenter && center is null)
             {
@@ -90,7 +92,9 @@ internal static class CycleAlgorithm
             });
         }
 
-        fits = fits && !HasOverlap(pass, placed);
+        double spacing = pass.Solver.IsSet(item, ConstraintType.SiblingSpacing) ? pass.Solver.Get(item, ConstraintType.SiblingSpacing) * scale : 0;
+        double centerSpacing = center is not null && pass.Solver.IsSet(item, ConstraintType.Spacing) ? pass.Solver.Get(item, ConstraintType.Spacing) * scale : 0;
+        fits = fits && !HasOverlap(pass, placed) && (centerSpacing <= 0 || HasCenterSpacing(placed, centerSpacing)) && (spacing <= 0 || HasSpacing(placed, center is null ? 0 : 1, Math.Abs(span) >= 360, spacing));
         var bounds = BlockBounds.Of(placed);
         double moveX = Alignment.Horizontal(item, slot.Width, bounds.Width) - bounds.Left;
         double moveY = Alignment.Vertical(item, slot.Height, bounds.Height) - bounds.Top;
@@ -99,7 +103,9 @@ internal static class CycleAlgorithm
             placed[i] = placed[i].Move(moveX, moveY);
         }
 
-        ConnectorAlgorithm.Add(pass, item, placed, isRing: true, (moveX, moveY));
+        pass.Solver.Ring = (item, radius * 2);
+        ConnectorAlgorithm.Add(pass, item, placed, isRing: true, (moveX, moveY), connector => SizeOfConnector(pass, connector, slot, scale));
+        pass.Solver.Ring = null;
         return new LayoutBlock(item, bounds.Left + moveX, bounds.Top + moveY, bounds.Width, bounds.Height, placed) { Fits = fits };
     }
 
@@ -107,6 +113,12 @@ internal static class CycleAlgorithm
     private static double FindRadius(LayoutPass pass, LayoutSlot slot, List<LayoutBlock> ring, (double X, double Y)[] points, LayoutBlock? center, bool isWhole)
     {
         double radius = isWhole && ring.Count > 1 ? Math.Min(slot.Width, slot.Height) / 2 : double.PositiveInfinity;
+        if (center is not null)
+        {
+            Limit(0, slot.Width - center.Width);
+            Limit(0, slot.Height - center.Height);
+        }
+
         for (int i = 0; i < ring.Count; i++)
         {
             for (int j = 0; j < ring.Count && pass.Solver.Count(); j++)
@@ -152,6 +164,58 @@ internal static class CycleAlgorithm
         }
 
         return false;
+    }
+
+    // Whether the neighbors on the circle are far enough from each other, measured along the line between their centers.
+    private static bool HasSpacing(List<PlacedBlock> placed, int first, bool isWhole, double spacing)
+    {
+        int count = placed.Count - first;
+        for (int i = 0; count > 1 && i < (isWhole ? count : count - 1); i++)
+        {
+            if (!IsApart(placed[first + i], placed[first + ((i + 1) % count)], spacing))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Whether every child on the circle is far enough from the one in the center.
+    private static bool HasCenterSpacing(List<PlacedBlock> placed, double spacing)
+    {
+        for (int i = 1; i < placed.Count; i++)
+        {
+            if (!IsApart(placed[0], placed[i], spacing))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsApart(PlacedBlock one, PlacedBlock other, double spacing)
+    {
+        (double x, double y) = (other.CenterX - one.CenterX, other.CenterY - one.CenterY);
+        double distance = Math.Sqrt((x * x) + (y * y));
+        return distance > 0 && distance * (1 - Reach(one.Block, x, y) - Reach(other.Block, x, y)) >= spacing - LayoutPass.Tolerance;
+    }
+
+    // The part of a line from the center of a shape that is in the shape.
+    private static double Reach(LayoutBlock block, double x, double y)
+    {
+        double across = block.Width > 0 ? Math.Abs(x) * 2 / block.Width : double.PositiveInfinity;
+        double down = block.Height > 0 ? Math.Abs(y) * 2 / block.Height : double.PositiveInfinity;
+        double size = block.Item.Instance.Shape?.Type == "ellipse" ? Math.Sqrt((across * across) + (down * down)) : Math.Max(across, down);
+        return size > 0 ? 1 / size : 0;
+    }
+
+    // A connector shrinks with the shapes.
+    private static (double Width, double Height) SizeOfConnector(LayoutPass pass, LayoutItem connector, LayoutSlot slot, double scale)
+    {
+        bool hasSize = pass.Solver.IsSet(connector, ConstraintType.Width) || pass.Solver.IsSet(connector, ConstraintType.Height);
+        return hasSize ? pass.SizeOf(connector, slot, scale, scale) : default;
     }
 
     // custRadScaleRad scales the radius, and custRadScaleInc moves along the circle by a part of the angle between two children.

@@ -227,6 +227,9 @@ public sealed partial class DataSeries : ChartElement
     /// <summary>Gets a value indicating whether a chart filter hides the series. It is kept and not plotted.</summary>
     public bool IsFiltered => _isFiltered;
 
+    /// <summary>Gets or sets a value indicating whether the file has the series among the hidden ones, so that its references keep the form they have there.</summary>
+    internal bool WasReadHidden { get; set; }
+
     internal ChartGroup? GroupOrNull => Parent as ChartGroup;
 
     internal SparseChartElements<DataPointFormat> PointFormatList { get; }
@@ -416,6 +419,7 @@ public sealed partial class DataSeries : ChartElement
 
     internal void SetIsFiltered(bool isFiltered)
     {
+        WasReadHidden &= isFiltered;
         _ = ModelProperty.Set(this, ref _isFiltered, isFiltered);
     }
 
@@ -483,6 +487,7 @@ public sealed partial class DataSeries : ChartElement
         var copy = new DataSeries(_index, _order, cloner.Clone(Name), cloner.Clone(Categories), cloner.Clone(Values))
         {
             _isFiltered = _isFiltered,
+            WasReadHidden = WasReadHidden,
             _uniqueId = _uniqueId,
             _smooth = _smooth,
             _invertIfNegative = _invertIfNegative,

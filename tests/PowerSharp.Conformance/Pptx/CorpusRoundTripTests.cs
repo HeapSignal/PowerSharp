@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using PowerSharp.Conformance.Charts;
 using PowerSharp.Conformance.RoundTrip;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Testing;
@@ -58,7 +59,9 @@ public sealed class CorpusRoundTripTests
             file.Format,
             static input => Presentation.Load(input, new LoadOptions { Format = DocumentFormat.Pptx }),
             (presentation, output) => presentation.Save(output, presentation.SourceFormat ?? DocumentFormat.Pptx, options));
-        RoundTripFileResult result = new RoundTripHarness(subject, PptxNormalizations.Profile).RunFile(id, file.ReadAllBytes());
+        RoundTripFileResult result = forceRewrite
+            ? ChartEqualForms.Run(subject, id, file.ReadAllBytes())
+            : new RoundTripHarness(subject, PptxNormalizations.Profile).RunFile(id, file.ReadAllBytes());
 
         TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{id}: {result.Outcome}, {result.Failures.Count} differences; accepted {string.Join(' ', result.AcceptedCounts.Keys)}"));
         var known = KnownIssueList.Load(CorpusApi.Default.RepositoryRoot);

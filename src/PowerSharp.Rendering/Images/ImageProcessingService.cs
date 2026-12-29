@@ -2,11 +2,14 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
+using PowerSharp.Formatting;
 using PowerSharp.Imaging;
 using PowerSharp.Imaging.Codecs;
 using PowerSharp.Imaging.Codecs.Jpeg;
+using PowerSharp.Imaging.Effects;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Pictures;
 using PowerSharp.Pictures.Compression;
@@ -124,6 +127,46 @@ internal sealed class ImageProcessingService(IFontProvider? fonts = null) : IIma
     public FocalPoint? EstimateSaliency(PresentationImage image, CancellationToken cancellationToken)
     {
         return AutoFocalPoint.Estimate(image, cancellationToken);
+    }
+
+    // The corrections are defined on sRGB. A JPEG image stays one, with little loss; everything else becomes PNG.
+    public ReadOnlyMemory<byte>? ApplyCorrections(PresentationImage original, IReadOnlyList<ImageLayerEffect> corrections, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(original);
+        ArgumentNullException.ThrowIfNull(corrections);
+        const int Quality = 95;
+        ReadOnlyMemory<byte> data = original.ReadAllBytes();
+        var image = RasterImage.Decode(data.Span, new DecodeOptions(), cancellationToken);
+        try
+        {
+            foreach (ImageLayerEffect correction in corrections)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                RasterImage corrected = Correct(image, correction);
+                image.Dispose();
+                image = corrected;
+            }
+
+            using var output = new MemoryStream();
+            image.Encode(output, ImageSniffer.DetectFormat(data.Span) == ImageFormat.Jpeg ? new JpegEncoderOptions(Quality) : new PngEncoderOptions(), cancellationToken);
+            return output.ToArray();
+        }
+        finally
+        {
+            image.Dispose();
+        }
+    }
+
+    private static RasterImage Correct(RasterImage image, ImageLayerEffect correction)
+    {
+        return correction switch
+        {
+            BrightnessContrastCorrection light => PictureCorrections.AdjustBrightnessContrast(image, light.Brightness.Percent / 100, light.Contrast.Percent / 100),
+            SaturationCorrection saturation => PictureCorrections.AdjustSaturation(image, saturation.Saturation.Percent / 100),
+            ColorTemperatureCorrection temperature => PictureCorrections.AdjustTemperature(image, temperature.Kelvin),
+            SharpenSoftenCorrection sharpness => PictureCorrections.SharpenSoften(image, sharpness.Amount.Percent / 100),
+            _ => throw new ArgumentException("Only picture corrections can be applied.", nameof(correction)),
+        };
     }
 
     // The stored pixels, without applying the orientation of the file: the pictures of a presentation show them as they are stored.

@@ -315,9 +315,11 @@ internal sealed class ChartDataEditor
     private T Execute<T>(Func<ChartDataEditor, T> edit)
     {
         using var batch = ChangeBatch.Begin(Chart.Data);
+        Dictionary<DataSeries, HashSet<string>>? regions = MapChartGeodataGuard.Remember(Chart);
         T result = edit(this);
         if (_workbook is null)
         {
+            MapChartGeodataGuard.RequireRegions(Chart, regions);
             ChartLimits.Check(Chart);
             return result;
         }
@@ -342,6 +344,7 @@ internal sealed class ChartDataEditor
             }
         }
 
+        MapChartGeodataGuard.RequireRegions(Chart, regions);
         ChartLimits.Check(Chart);
         return result;
     }

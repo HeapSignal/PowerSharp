@@ -45,7 +45,7 @@ public sealed class HtmlImportOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(ImportHtmlOperation))]
 [JsonSerializable(typeof(ImportHtmlSlidesOperation))]
 internal sealed partial class HtmlImportOperationJsonContext : JsonSerializerContext;

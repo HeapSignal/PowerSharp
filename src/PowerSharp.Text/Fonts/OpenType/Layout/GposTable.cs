@@ -660,9 +660,20 @@ internal sealed class PairPositioningSubtable : LookupSubtable
     /// <returns><see langword="true"/> when the subtable has a value for the pair.</returns>
     public bool TryGetPair(ushort first, ushort second, out ValueRecord firstValue, out ValueRecord secondValue)
     {
+        return TryGetPair(Coverage.IndexOf(first), first, second, out firstValue, out secondValue);
+    }
+
+    /// <summary>Gets the adjustments of a pair whose first glyph was found in the coverage.</summary>
+    /// <param name="index">The coverage index of the first glyph; negative when it is not covered.</param>
+    /// <param name="first">The first glyph.</param>
+    /// <param name="second">The second glyph.</param>
+    /// <param name="firstValue">The adjustment of the first glyph.</param>
+    /// <param name="secondValue">The adjustment of the second glyph.</param>
+    /// <returns><see langword="true"/> when the subtable has the pair.</returns>
+    public bool TryGetPair(int index, ushort first, ushort second, out ValueRecord firstValue, out ValueRecord secondValue)
+    {
         firstValue = default;
         secondValue = default;
-        int index = Coverage.IndexOf(first);
         if (index < 0)
         {
             return false;

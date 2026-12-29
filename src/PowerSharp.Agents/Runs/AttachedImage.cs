@@ -10,6 +10,7 @@ using PowerSharp.Imaging;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Imaging.Svg;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
@@ -92,12 +93,14 @@ internal static class AttachedImage
 
     private static RasterImage? Draw(ReadOnlyMemory<byte> data, ImageLimits limits, CancellationToken cancellationToken)
     {
-        VectorImage vector = SvgDocument.Load(data.Span, new SvgLoadOptions { Limits = limits }, cancellationToken).Interpret(new SvgInterpretOptions { Limits = limits }, cancellationToken);
+        using var blobs = new BlobStore();
+        var backend = new ManagedRasterBackend(RasterBackendOptions.ForImagesOf(blobs));
+        VectorImage vector = SvgDocument.Load(data.Span, new SvgLoadOptions { Limits = limits }, cancellationToken).Interpret(new SvgInterpretOptions { Limits = limits, Blobs = blobs, Rasterizer = backend }, cancellationToken);
         if (!(vector.Size.Width > 0 && vector.Size.Height > 0))
         {
             return null;
         }
 
-        return new ManagedRasterBackend().Rasterize(vector.Content, Fit(vector.Size.Width, vector.Size.Height, canGrow: true), cancellationToken);
+        return backend.Rasterize(vector.Content, Fit(vector.Size.Width, vector.Size.Height, canGrow: true), cancellationToken);
     }
 }

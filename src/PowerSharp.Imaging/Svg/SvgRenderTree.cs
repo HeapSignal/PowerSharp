@@ -57,6 +57,12 @@ internal sealed record SvgRenderOptions
     /// <summary>Gets the rasterizer, sink and resolution of filters (task T14.19.03), or <see langword="null"/>: filtered elements are then drawn unfiltered (PS1410).</summary>
     internal SvgFilterSettings? Filters { get; init; }
 
+    /// <summary>Gets the pictures of <c>image</c> elements, or <see langword="null"/>: the elements are then not drawn.</summary>
+    internal SvgPictures? Pictures { get; init; }
+
+    /// <summary>Gets how many SVG images contain the document: 0 for the outermost, whose external references may be loaded (FR-IMG-518).</summary>
+    internal int PictureDepth { get; init; }
+
     /// <summary>Gets how a glyph of a font is interpreted, or <see langword="null"/> for a picture.</summary>
     internal SvgGlyphOptions? Glyph { get; init; }
 
@@ -519,16 +525,19 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
             case "text":
                 EnterText(item, element, style, context);
                 break;
+            case "image":
+                EnterImage(item, element, style, context);
+                break;
             default:
                 EnterShape(item, element, style, context);
                 break;
         }
     }
 
-    // The elements that the walk renders: containers, use, text and the shapes (image comes with its task).
-    private static bool IsRendered(string name)
+    // The elements that the walk renders: containers, use, text, the shapes and, when there is something to load them, images.
+    private bool IsRendered(string name)
     {
-        return name is "g" or "a" or "switch" or "svg" or "use" or "text" || SvgShapes.IsShape(name);
+        return name is "g" or "a" or "switch" or "svg" or "use" or "text" || (name == "image" && _options.Pictures is not null) || SvgShapes.IsShape(name);
     }
 
     private void EnterGroup(in WorkItem item, SvgElement element, SvgStyle style, in SvgLengthContext context, SvgElement? onlyChild)
@@ -761,6 +770,63 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
         Close(opened);
     }
 
+    // An image: the picture is scaled into the viewport of the element, as a nested svg, and clipped to it.
+    private void EnterImage(in WorkItem item, SvgElement element, SvgStyle style, in SvgLengthContext context)
+    {
+        if (!SvgPainter.IsVisible(style) || !TryGetTransform(element, style, context, out Matrix3x2 transform))
+        {
+            return;
+        }
+
+        SvgCompositing compositing = SvgPainter.GetCompositing(style);
+        SvgPictures pictures = _options.Pictures!;
+        if (compositing.IsInvisible || pictures.Source.Load(element, _options.PictureDepth, _cancellation) is not { } content)
+        {
+            return;
+        }
+
+        SvgImagePlacement placement = SvgImageElement.Place(element, style, context, content.Width, content.Height);
+        if (!placement.IsRenderable)
+        {
+            return;
+        }
+
+        SvgViewport viewport = placement.Viewport;
+        int opened = 0;
+        Matrix3x2 userToViewport = transform * item.UserToViewport;
+        Path geometry = CreateRectangle(viewport.Bounds);
+        if (TryPushTransform(transform, ref opened)
+            && TryOpenClipMask(item, element, style, userToViewport, geometry, compositing, ref opened, out bool layered)
+            && TryOpenFilter(item, element, style, userToViewport, geometry, compositing, layered, ref opened, out bool filtered))
+        {
+            if (!layered && !filtered && compositing.NeedsGroupLayer)
+            {
+                PushLayer(compositing.ToLayerParams(), ref opened);
+            }
+
+            if (viewport.Clips)
+            {
+                PushClip(viewport.Bounds, style, ref opened);
+            }
+
+            DisplayListBuilder builder = _builder!;
+            if (content.Kind == SvgImageKind.Raster)
+            {
+                Matrix3x2 unitToUser = Matrix3x2.CreateScale((float)content.Width, (float)content.Height) * viewport.Transform;
+                if (IsFinite(unitToUser))
+                {
+                    builder.DrawImage(pictures.AddImage(builder, content, _cancellation), unitToUser, new RectangleF(0f, 0f, 1f, 1f), placement.Interpolation, 1f);
+                }
+            }
+            else if (IsFinite(viewport.Transform))
+            {
+                builder.DrawList(pictures.AddDrawing(builder, content, _cancellation), viewport.Transform);
+            }
+        }
+
+        Close(opened);
+    }
+
     private void EnterShape(in WorkItem item, SvgElement element, SvgStyle style, in SvgLengthContext context)
     {
         if (!SvgPainter.IsVisible(style) || !TryGetTransform(element, style, context, out Matrix3x2 transform))
@@ -908,7 +974,7 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
     }
 
     // A container without a child that the walk renders emits nothing, not even its transform or layer.
-    private static bool HasRenderableChild(SvgElement element)
+    private bool HasRenderableChild(SvgElement element)
     {
         foreach (SvgNode node in element.Nodes)
         {

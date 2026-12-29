@@ -1081,7 +1081,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.14.01 — Describe benchmarks
 
-- Status: review (measured here; the first night of the benchmarks has to show it)
+- Status: done
 - Estimate: S
 - Depends on: T35.02.06
 - Spec: NFR-AIX-001
@@ -1091,7 +1091,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.14.02 — Apply and engine overhead benchmarks
 
-- Status: review (measured here; the first night of the benchmarks has to show it)
+- Status: done
 - Estimate: S
 - Depends on: T35.02.06
 - Spec: NFR-AIX-002, NFR-AIX-004
@@ -1101,7 +1101,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.14.03 — AOT smoke steps for refs, aliases and undo
 
-- Status: todo
+- Status: review (the steps pass on osx-arm64; the forms theme:, caption:, bookmark: and trace: have no resolver, which the step expects; the job aot-smoke has to run)
 - Estimate: S
 - Depends on: T02.04.04
 - Spec: NFR-AIX-003

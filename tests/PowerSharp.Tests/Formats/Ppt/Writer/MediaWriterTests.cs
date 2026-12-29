@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Formats.Ppt;
+using PowerSharp.Formats.Ppt.Actions;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Writer;
 using PowerSharp.Media;
@@ -81,7 +82,8 @@ public sealed class MediaWriterTests
         Assert.IsTrue(written.Document[RecordType.ExternalObjectList].Has((RecordType)type));
         var actual = (MediaShape)written.Presentation.Slides[0].Shapes.Shapes.Single();
         Assert.AreEqual(frame.GetType(), actual.GetType());
-        Assert.AreEqual(target, ((LinkedMedia)actual.Source).Target.OriginalString);
+        Assert.AreEqual(source.Target, ((LinkedMedia)actual.Source).Target);
+        Assert.AreEqual(ExHyperlinkMapper.ToTarget(target), ((LinkedMedia)actual.Source).Target.OriginalString, "A drive is a file address, as in the files of PowerPoint.");
     }
 
     // The frames of a PPT have no markup of a PPTX yet, and were written as pictures without media.

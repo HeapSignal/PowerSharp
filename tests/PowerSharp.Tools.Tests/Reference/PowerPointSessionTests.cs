@@ -18,19 +18,46 @@ public sealed class PowerPointSessionTests
     [TestMethod]
     public void Mac_GoesThroughAFile()
     {
+        using TestTempDirectory folder = new();
+        _ = folder.WriteAllText("deck-1-out.pdf", "%PDF");
+        string deck = Path.Combine(folder.Path, "deck-1.pptx");
         Scripts scripts = new("false\t16.118.1\t26121929\n", "3\t96000\ttrue\n", string.Empty, string.Empty, string.Empty);
-        using (MacPowerPointSession session = new(scripts.Run))
+        using (MacPowerPointSession session = new(scripts.Run, new PdfPictures(Draw)))
         {
             PowerPointInfo info = session.Start(s_minute);
-            OpenedFile file = session.Open("/work/deck-1.pptx", s_minute);
+            OpenedFile file = session.Open(deck, s_minute);
             session.Export("slide", "/work/pages", 1920, s_minute);
             session.Close(s_minute);
 
-            Assert.AreEqual(("16.118.1", "26121929"), (info.Version, info.Build));
+            Assert.AreEqual(("16.118.1", "26121929", "pdftoppm 26.08.0"), (info.Version, info.Build, info.DrawnBy));
             Assert.AreEqual(new OpenedFile(3, 960, true), file);
         }
 
-        CollectionAssert.AreEqual((string[])["60", "60 /work/deck-1.pptx deck-1", "60 /work/pages deck-1", "60 deck-1", "30"], scripts.Arguments);
+        CollectionAssert.AreEqual((string[])["60", $"60 {deck} deck-1", $"60 {Path.Combine(folder.Path, "deck-1-out.pdf")} deck-1", "60 deck-1", "30"], scripts.Arguments);
+    }
+
+    // PowerPoint looks for a path that a script gives it inside of the tell block in another place.
+    [TestMethod]
+    public void Mac_ResolvesTheFileBeforeItAsksPowerPoint()
+    {
+        string open = MacPowerPointSession.Scripts.Single(static script => script.Contains("open theFile", StringComparison.Ordinal));
+
+        int resolved = open.IndexOf("set theFile to (POSIX file (item 2 of argv)) as alias", StringComparison.Ordinal);
+
+        Assert.IsTrue(resolved >= 0 && resolved < open.IndexOf("tell application", StringComparison.Ordinal), open);
+    }
+
+    [TestMethod]
+    [DataRow(true, null)]
+    [DataRow(false, 1)]
+    [DataRow(false, null)]
+    public void Pictures_WithoutPopplerOrWithADamagedFile_Fail(bool missing, int? exitCode)
+    {
+        PdfPictures pictures = new((_, _, _) => missing ? throw new System.ComponentModel.Win32Exception(2) : new ScriptResult(exitCode, string.Empty, "Syntax Error"));
+
+        PowerPointException exception = Assert.ThrowsExactly<PowerPointException>(() => pictures.Draw("a.pdf", "x", 1920, s_minute));
+
+        Assert.AreEqual(missing ? PowerPointFailure.Unavailable : PowerPointFailure.Refused, exception.Failure);
     }
 
     // PowerPoint was open before: the session leaves it open.
@@ -38,7 +65,7 @@ public sealed class PowerPointSessionTests
     public void Mac_QuitsOnlyThePowerPointThatItStarted()
     {
         Scripts scripts = new("true\t16.118.1\t26121929\n");
-        using (MacPowerPointSession session = new(scripts.Run))
+        using (MacPowerPointSession session = new(scripts.Run, new PdfPictures(Draw)))
         {
             _ = session.Start(s_minute);
         }
@@ -55,7 +82,7 @@ public sealed class PowerPointSessionTests
     [DataRow(null, PowerPointFailure.NoAnswer)]
     public void Mac_ErrorsOfOpen_AreToldApart(string? message, object failure)
     {
-        using MacPowerPointSession session = new((_, _, _) => new ScriptResult(message is null ? null : 1, string.Empty, message + "\n"));
+        using MacPowerPointSession session = new((_, _, _) => new ScriptResult(message is null ? null : 1, string.Empty, message + "\n"), new PdfPictures(Draw));
 
         PowerPointException exception = Assert.ThrowsExactly<PowerPointException>(() => session.Open("/work/deck-1.pptx", s_minute));
 
@@ -71,7 +98,7 @@ public sealed class PowerPointSessionTests
         {
             calls++;
             return calls == 1 ? new ScriptResult(0, "false\t1\t2\n", string.Empty) : new ScriptResult(null, string.Empty, string.Empty);
-        });
+        }, new PdfPictures(Draw));
         _ = session.Start(s_minute);
         _ = Assert.ThrowsExactly<PowerPointException>(() => session.Open("/work/deck-1.pptx", s_minute));
 
@@ -95,7 +122,7 @@ public sealed class PowerPointSessionTests
             }
         }
 
-        Assert.HasCount(1, MacPowerPointSession.Scripts.Where(static script => script.Contains("save p in theFolder as save as PNG", StringComparison.Ordinal)));
+        Assert.HasCount(1, MacPowerPointSession.Scripts.Where(static script => script.Contains("save p in theFile as save as PDF", StringComparison.Ordinal)));
         Assert.HasCount(1, MacPowerPointSession.Scripts.Where(static script => script.Contains("saving no", StringComparison.Ordinal)));
     }
 
@@ -170,6 +197,11 @@ public sealed class PowerPointSessionTests
 
         CollectionAssert.AreEqual((int[])[7], stopped);
         _ = session.Open("y", s_minute);
+    }
+
+    private static ScriptResult Draw(string program, IReadOnlyList<string> arguments, TimeSpan timeout)
+    {
+        return new ScriptResult(0, string.Empty, arguments[0] == "-v" ? "pdftoppm version 26.08.0\n" : string.Empty);
     }
 
     private sealed class Scripts(params string[] outputs)

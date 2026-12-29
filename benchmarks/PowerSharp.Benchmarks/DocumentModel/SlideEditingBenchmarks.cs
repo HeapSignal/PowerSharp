@@ -57,6 +57,14 @@ public static class SlideEditingBenchmarks
         return deck;
     }
 
+    /// <summary>A deck like <see cref="Deck"/> with four sections.</summary>
+    internal static Presentation SectionedDeck(int slides)
+    {
+        Presentation deck = Deck(slides);
+        AddSections(deck);
+        return deck;
+    }
+
     private static void AddSections(Presentation deck)
     {
         for (int i = 0; i < 4; i++)

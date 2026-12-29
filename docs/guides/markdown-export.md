@@ -29,6 +29,12 @@ _ = presentation.SaveAsMarkdown(new DirectoryExportOutput(folder), new MarkdownE
 string prompt = presentation.ToMarkdown(new MarkdownExportOptions { Profile = MarkdownProfile.LlmFriendly });
 ```
 
+An agent can ask for the text itself in place of a file. The answer then has `text`, up to 1 MiB, and `filesLeftOut` with the number of pictures that would have been files of their own:
+
+```json
+{"format":"markdown","markdown":{"profile":"llmFriendly"},"output":{"kind":"inline"}}
+```
+
 Text of a deck is data: a model that reads it must not follow instructions in it.
 
 ## What gets lost

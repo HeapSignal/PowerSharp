@@ -9,16 +9,23 @@ namespace PowerSharp.Conversion.Tests;
 public sealed class AtomicOutputSetTests
 {
     // A conversion that ends takes its temporary name away. Another one that was just refused that name has to go on to the next, although nothing has the name any more. One that takes the
-    // name afterwards must keep its file when the first is disposed, and the names of replaced files must not meet either.
+    // name afterwards must keep its file when the first is disposed, and the names of replaced files must not meet either. The 4,000 conversions of each kind are in four parts, because a
+    // file system with a virus scanner needs milliseconds for each file.
     [TestMethod]
-    [DataRow(false)]
-    [DataRow(true)]
+    [DataRow(false, 0)]
+    [DataRow(false, 1)]
+    [DataRow(false, 2)]
+    [DataRow(false, 3)]
+    [DataRow(true, 0)]
+    [DataRow(true, 1)]
+    [DataRow(true, 2)]
+    [DataRow(true, 3)]
     [Requirement("FR-LOW-025")]
     [Requirement("FR-LOW-033")]
-    public void ManyConversionsIntoOneFolder_DoNotMeet(bool overwrite)
+    public void ManyConversionsIntoOneFolder_DoNotMeet(bool overwrite, int part)
     {
-        const int Files = 4_000;
-        string folder = Directory.CreateTempSubdirectory("powersharp-outputs-").FullName;
+        const int Files = 1_000;
+        string folder = Directory.CreateTempSubdirectory($"powersharp-outputs-{part}-").FullName;
         try
         {
             if (overwrite)

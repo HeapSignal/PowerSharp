@@ -130,7 +130,15 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
         {
             // A height that follows the width of the child itself is scaled with it already.
             double scaled = HeightFor(child, width);
-            height = Math.Abs(scaled - height) > Tolerance ? scaled : height * scaleY;
+            bool followsWidth = Math.Abs(scaled - height) > Tolerance;
+            double whole = height;
+            height = followsWidth ? scaled : height * scaleY;
+
+            // So is a width that follows the height, where only heights are scaled.
+            if (scaleX == 1 && !followsWidth && WidthFor(child, whole) is var own && WidthFor(child, height) is var following && Math.Abs(following - own) > Tolerance)
+            {
+                width = cuts ? Cut(following, slot.Width) : following;
+            }
         }
 
         return (width, cuts ? Cut(height, slot.Height) : height);
@@ -215,14 +223,16 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
             return new LayoutBlock(item, 0, 0, slot.Width, slot.Height, ArrangeInside(item, slot.Width, slot.Height));
         }
 
-        (double width, double height, double overflow) = TextFitter.Fit(this, item, slot);
+        (double width, double height, double overflow, double greatestWidth) = TextFitter.Fit(this, item, slot);
         return new LayoutBlock(item, 0, 0, width, height, ArrangeInside(item, width, height))
         {
             OverflowPt = overflow,
             PrimaryPt = solver.Get(item, ConstraintType.PrimaryFontSize),
             SecondaryPt = solver.Get(item, ConstraintType.SecondaryFontSize),
+            Margins = text.GetMargins(item),
             GrewHigher = height > slot.Height + Tolerance,
             GrewWider = width > slot.Width + Tolerance,
+            GreatestWidth = greatestWidth,
         };
     }
 
@@ -241,6 +251,15 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
         double height = solver.Get(child, ConstraintType.Height);
         solver.Give(child, givenWidth, givenHeight);
         return height;
+    }
+
+    private double WidthFor(LayoutItem child, double height)
+    {
+        (double givenWidth, double givenHeight) = (child.GivenWidth, child.GivenHeight);
+        solver.Give(child, givenWidth, height);
+        double width = solver.Get(child, ConstraintType.Width);
+        solver.Give(child, givenWidth, givenHeight);
+        return width;
     }
 
     // Only space can be negative; it makes its neighbors overlap.

@@ -121,6 +121,7 @@ internal sealed class PageShapeSink : IPptShapeSink
             return;
         }
 
+        TextStyleTable table = IsFreeText(shape, source) ? _context.Defaults.Styles.Table : _styles.Table;
         TextExtensions? extensions = context.TextData is { } data ? TextExtensionMapper.ReadShape(context.Reader, data) : null;
         if (Slide is not null && source.OutlineIndex is { } index && _context.OutlineExtensions.TryGetValue((Slide.SlideId, index), out TextExtensions? outline))
         {
@@ -134,7 +135,7 @@ internal sealed class PageShapeSink : IPptShapeSink
             if (isFurniture)
             {
                 // The paragraphs in the DrawingML of dates, footers and slide numbers repeat all that they inherit, so they come from the binary text as in PowerPoint.
-                _context.Filler.Fill(text, source, _page, _styles.Table, extensions);
+                _context.Filler.Fill(text, source, _page, table, extensions);
                 if (isMaster || _kind == PageKind.Layout)
                 {
                     TextPropertySets.PromoteFirstParagraph(text);
@@ -144,12 +145,12 @@ internal sealed class PageShapeSink : IPptShapeSink
             }
 
             var binary = new TextBody();
-            _context.Filler.Fill(binary, source, _page, _styles.Table, extensions);
+            _context.Filler.Fill(binary, source, _page, table, extensions);
             if (!ShapeRoundTripMapper.TryMergeText(text, binary))
             {
                 DocumentReports.Report(_context.Reporter, DiagnosticDescriptors.RoundTripRecordOrMetroBlobChecksum, source.Offset, "text");
                 _context.Presentation.PptShapePackages?.Doubt(shape);
-                _context.Filler.Fill(text, source, _page, _styles.Table, extensions);
+                _context.Filler.Fill(text, source, _page, table, extensions);
             }
 
             return;
@@ -158,6 +159,7 @@ internal sealed class PageShapeSink : IPptShapeSink
         TextBody body = TextBodyOwner.Ensure(owner);
         if ((shape.Placeholder is null || isMaster)
             && MasterStyleSelector.Select(_kind, shape.Placeholder?.Type, isTableCell: false) == TextStyleSelection.PresentationDefault
+            && !IsFreeText(shape, source)
             && StyleOf(TextTables.GetBaseType((PptTextType)source.TextType)) is { } style)
         {
             _context.FreeStyles.Apply(style, body.ListStyle);
@@ -172,7 +174,7 @@ internal sealed class PageShapeSink : IPptShapeSink
             _styles.Apply(type, body.ListStyle, _context.Text, _context.Defaults.Pictures);
         }
 
-        _context.Filler.Fill(body, source, _page, _styles.Table, extensions);
+        _context.Filler.Fill(body, source, _page, table, extensions);
         if (isFurniture && (isMaster || _kind == PageKind.Layout))
         {
             TextPropertySets.PromoteFirstParagraph(body);
@@ -228,6 +230,13 @@ internal sealed class PageShapeSink : IPptShapeSink
         {
             _animated.Add(new AnimatedShape(context.Shape, context.ShapeId, atom));
         }
+    }
+
+    // PowerPoint gives text of the type "other" outside of placeholders the style of the document environment, not the one of the master (measured with PowerPoint for macOS 16 on a
+    // master whose style has another size and other indents; PowerPoint for Windows writes no difference for such shapes either).
+    private static bool IsFreeText(Shape shape, TextSource source)
+    {
+        return shape.Placeholder is null && TextTables.GetBaseType((PptTextType)source.TextType) == PptTextType.Other;
     }
 
     private static bool IsHeaderFooterItem(PlaceholderRole type)

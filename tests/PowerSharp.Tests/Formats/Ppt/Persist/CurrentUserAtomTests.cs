@@ -367,6 +367,19 @@ public sealed class CurrentUserAtomTests
         CollectionAssert.AreEqual(s_ps2204, run.Codes);
     }
 
+    /// <summary>The 32 bytes that PowerPoint for macOS writes when its user has no name: <c>recLen</c> is 0x1C, and all fields are there.</summary>
+    [TestMethod]
+    public void TryParse_EmptyNameOfPowerPointForMacOS_IsNotReported()
+    {
+        byte[] stream = Convert.FromHexString("0000F60F1C000000140000005FC091E37A8D00000000F4030300000108000000");
+
+        var run = new Run(stream);
+
+        Assert.IsTrue(run.Succeeded);
+        Assert.AreEqual((0x8D7Au, string.Empty, 8u), (run.Atom!.OffsetToCurrentEdit, run.Atom.UserName, run.Atom.RelVersion));
+        Assert.AreEqual(0, run.Sink.Count);
+    }
+
     [TestMethod]
     public void TryParse_RecLenShorterThanTheFields_DoesNotHideTheOffset()
     {

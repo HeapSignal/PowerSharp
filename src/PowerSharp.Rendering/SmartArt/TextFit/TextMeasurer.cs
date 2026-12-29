@@ -100,6 +100,7 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
     {
         return new TextMargins(Margin(item, ConstraintType.LeftMargin), Margin(item, ConstraintType.TopMargin), Margin(item, ConstraintType.RightMargin), Margin(item, ConstraintType.BottomMargin));
     }
+
     private float Margin(LayoutItem item, ConstraintType type)
     {
         return (float)Math.Max(0, solver.Get(item, type));

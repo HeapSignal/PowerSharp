@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Primitives.Diagnostics;
@@ -431,5 +432,15 @@ internal sealed class OdfStyleResolver
         _scope.Diagnostics.Report(DiagnosticDescriptors.StyleInheritanceCycle, first.Location, deduplicationKey: key);
     }
 
-    private readonly record struct PropertyKey(OdfStyle Style, OdfPropertyGroup Group, string NamespaceUri, string LocalName, bool IncludeDefault);
+    private readonly record struct PropertyKey(OdfStyle Style, OdfPropertyGroup Group, string NamespaceUri, string LocalName, bool IncludeDefault)
+    {
+        // A deck asks tens of thousands of times, and the general hash of the two names was a tenth of its load. The names come from the tables of this library and not from the document, so the length
+        // and some letters are enough to tell them apart, and no file can make them collide.
+        public override int GetHashCode()
+        {
+            int length = LocalName.Length;
+            int name = length == 0 ? 0 : length + (LocalName[0] << 5) + (LocalName[length / 2] << 12) + (LocalName[length - 1] << 19);
+            return (RuntimeHelpers.GetHashCode(Style) * 31) ^ (name * 397) ^ (((int)Group << 1) + (NamespaceUri.Length << 6) + (IncludeDefault ? 1 : 0));
+        }
+    }
 }

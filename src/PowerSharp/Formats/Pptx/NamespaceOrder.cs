@@ -4,6 +4,7 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Xml;
+using PowerSharp.Collections;
 using PowerSharp.Packaging.Xml;
 
 namespace PowerSharp.Formats.Pptx;
@@ -41,7 +42,7 @@ internal sealed class NamespaceOrder
         "mc", "p14", "p15", "p188", "a14", "a16", "adec", "ahyp", "asvg", "thm15", "m", "c", "dgm", "pic",
     ];
 
-    private static readonly FrozenDictionary<string, int> s_knownRank = CreateKnownRank();
+    private static readonly NameTable<int> s_knownRank = CreateKnownRank();
     private static readonly FrozenDictionary<string, string> s_knownNamespaces = CreateKnownNamespaces();
 
     private readonly NamespaceDeclarations _bindings = new();
@@ -197,10 +198,10 @@ internal sealed class NamespaceOrder
         return OtherRankBase + firstSeen;
     }
 
-    private static FrozenDictionary<string, int> CreateKnownRank()
+    private static NameTable<int> CreateKnownRank()
     {
         // After the root (rank 0): a, r, then the fixed list.
-        var rank = new Dictionary<string, int>(StringComparer.Ordinal)
+        var rank = new NameTable<int>(StringComparer.Ordinal)
         {
             ["a"] = 1,
             ["r"] = 2,
@@ -210,7 +211,7 @@ internal sealed class NamespaceOrder
             rank[s_knownAfterRelationships[i]] = 3 + i;
         }
 
-        return rank.ToFrozenDictionary(StringComparer.Ordinal);
+        return rank;
     }
 
     private static FrozenDictionary<string, string> CreateKnownNamespaces()
