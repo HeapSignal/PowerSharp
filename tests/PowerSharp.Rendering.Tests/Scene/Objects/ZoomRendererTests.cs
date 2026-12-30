@@ -1,7 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Formatting;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Objects;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Testing;
 
@@ -22,6 +26,22 @@ public sealed class ZoomRendererTests
 
         Assert.AreEqual(1, ObjectTestScene.Count(page, Opcode.DrawImage));
         Assert.AreEqual(1, ObjectTestScene.Count(page, Opcode.Link));
+    }
+
+    // As PowerPoint does it: the line of a zoom lies around its image, like that of a picture.
+    [TestMethod]
+    public void TheLineOfAZoom_LiesOutsideOfTheImage()
+    {
+        using var scene = new TestSceneEnvironment(slides: 2);
+        SlideZoomShape zoom = scene.Presentation.Slides[0].Shapes.Shapes.AddSlideZoom(scene.Presentation.Slides[1], TestSceneEnvironment.Box(10, 20, 160, 90));
+        zoom.Image = ObjectTestScene.ZoomPicture(scene);
+        zoom.FrameFormat.Line = new LineProperties { Width = Length.FromPoints(4), Fill = Fill.Solid(ColorSpec.FromHex("303038")) };
+
+        ScenePage page = scene.BuildSlide(0);
+
+        // The middle of the line, 2 points away from the image on each side.
+        RectangleF bounds = page.DisplayList.Resources.Paths[page.Commands(Opcode.StrokePath).Single().AsStrokePath().Path].Bounds;
+        Assert.AreEqual((164f, 94f), (bounds.Width, bounds.Height));
     }
 
     // As PowerPoint does it: the picture of a zoom is a fill like any other.
