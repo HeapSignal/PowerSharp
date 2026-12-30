@@ -75,9 +75,20 @@ public sealed class SvgPathException : PowerSharpException
 }
 
 /// <summary>An error found by <see cref="SvgPathParser"/>, before it is turned into an <see cref="SvgPathException"/>.</summary>
-/// <param name="Offset">The zero-based UTF-16 offset of the problem.</param>
-/// <param name="Expected">What the grammar expects there; empty for a limit.</param>
-/// <param name="Found">What was found there, already sanitized; empty for a limit.</param>
-/// <param name="IsLimitExceeded">Whether the data is over a limit of FR-SHP-306.</param>
-/// <param name="Reason">For a limit, the reason as a sentence without a final period; <see langword="null"/> otherwise.</param>
-internal readonly record struct SvgPathError(int Offset, string Expected, string Found, bool IsLimitExceeded = false, string? Reason = null);
+/// <param name="offset">The zero-based UTF-16 offset of the problem.</param>
+/// <param name="expected">What the grammar expects there; empty for a limit.</param>
+/// <param name="found">What was found there, already sanitized; empty for a limit.</param>
+/// <param name="isLimitExceeded">Whether the data is over a limit of FR-SHP-306.</param>
+/// <param name="reason">For a limit, the reason as a sentence without a final period; <see langword="null"/> otherwise.</param>
+internal readonly struct SvgPathError(int offset, string expected, string found, bool isLimitExceeded = false, string? reason = null)
+{
+    public int Offset { get; } = offset;
+
+    public string Expected { get; } = expected;
+
+    public string Found { get; } = found;
+
+    public bool IsLimitExceeded { get; } = isLimitExceeded;
+
+    public string? Reason { get; } = reason;
+}

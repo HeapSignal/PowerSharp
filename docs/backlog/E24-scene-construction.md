@@ -1840,7 +1840,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.26.01 — Scene visual corpus and PowerPoint references
 
-- Status: todo
+- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
 - Estimate: M
 - Depends on: none
 - Spec: TR-SCN-002
@@ -1850,7 +1850,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.26.02 — SSIM thresholds and reporting
 
-- Status: todo
+- Status: in-progress (limits, exceptions with an issue, report and pictures of differences are tested with a deck of the test; the comparison is inconclusive until `T24.26.01` gives decks with the tags `feature:scene-corpus-<name>` and `-reference`)
 - Estimate: S
 - Depends on: T24.26.01
 - Spec: TR-SCN-002
@@ -1860,7 +1860,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.26.03 — Warp, effect and preset-shadow fixtures
 
-- Status: in-progress (effects and preset shadows pass with PowerPoint for macOS; the warps RingOutside 0.853, RingInside 0.861 and Triangle 0.886 are below 0.90)
+- Status: in-progress (effects and preset shadows pass with PowerPoint for macOS; the warps RingOutside 0.853, RingInside 0.861 and Triangle 0.886 are below 0.90, because PowerPoint loses the last point of a path at some sizes)
 - Priority: P1
 - Estimate: M
 - Depends on: T24.26.02, T24.03.08, T24.04.02
@@ -1871,7 +1871,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.26.04 — Notes, handout and comments golden images
 
-- Status: todo
+- Status: in-progress (approved pictures for both placements of notes, both placements of comments on slides and notes pages, and all nine kinds of handout; missing: PowerPoint's print output of notes pages and handouts, and a review of the new pictures by a person. The deck is built by the test, so there is no `page-layouts.pptx`)
 - Milestone: M3
 - Estimate: M
 - Depends on: T24.26.02, T24.09.05, T24.11.03, T24.10.02
@@ -1882,7 +1882,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.26.05 — Black-and-white and tagged-output fixtures
 
-- Status: todo
+- Status: in-progress (approved pictures of every `bwMode` in both modes and structure dumps of the accessible deck; the step `pictures` prints the deck on the Windows PC; missing: the run, and a script that cuts the PDF into pictures)
 - Milestone: M3
 - Estimate: M
 - Depends on: T24.26.02, T24.13.04, T24.15.06, T24.15.07
@@ -1893,7 +1893,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.26.06 — Calibration study for open questions 1–4
 
-- Status: todo
+- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
 - Estimate: L
 - Depends on: T24.26.02, T24.01.05, T24.02.02, T24.02.07, T24.02.08, T24.03.04
 - Spec: TR-SCN-002, TR-SCN-006, TR-SCN-007
@@ -1948,7 +1948,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.27.04 — Allocation and memory checks
 
-- Status: in-progress (retained lists are measured; the third build of the typical slide allocates 817 KB of 512 KB and no test checks that limit)
+- Status: done
 - Estimate: M
 - Depends on: T24.27.01, T24.08.02
 - Spec: NFR-SCN-001, NFR-SCN-004, NFR-SCN-005

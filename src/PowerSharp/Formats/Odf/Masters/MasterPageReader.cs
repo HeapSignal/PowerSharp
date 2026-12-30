@@ -19,6 +19,23 @@ using PowerSharp.Shapes;
 
 namespace PowerSharp.Formats.Odf.Masters;
 
+/// <summary>The parts of the look of a shape.</summary>
+[Flags]
+internal enum OdfShapeLooks
+{
+    /// <summary>None.</summary>
+    None = 0,
+
+    /// <summary>The fill.</summary>
+    Fill = 1,
+
+    /// <summary>The line.</summary>
+    Line = 2,
+
+    /// <summary>The effects.</summary>
+    Effects = 4,
+}
+
 /// <summary>A <c>style:master-page</c> as it was read, before it is known which master and layout it becomes (FR-ODP-085, FR-ODP-089).</summary>
 internal sealed class OdfMasterPage
 {
@@ -49,6 +66,9 @@ internal sealed class OdfMasterPage
     /// <summary>Gets the name of that layout, or <see langword="null"/>.</summary>
     public string? LayoutMarkerName { get; init; }
 
+    /// <summary>Gets what the placeholders of the page have beyond the outline styles of the page, by presentation class and whether they are on the notes page.</summary>
+    public Dictionary<(string Class, bool IsNotes), OdfShapeLooks> OwnLooks { get; } = [];
+
     /// <summary>Gets the type of that layout (<c>ps:layout-type</c>), or <see langword="null"/>.</summary>
     public string? LayoutTypeToken { get; init; }
 
@@ -63,6 +83,9 @@ internal sealed class OdfMasterPage
 
     /// <summary>Gets the node that holds what the page has and nothing maps, until its master exists.</summary>
     public ModelNode Extras { get; } = new VectorShape();
+
+    /// <summary>Gets or sets the notes page of the master page as the file has it, when it has the size of the notes of the presentation, whose notes master comes from another master page.</summary>
+    public PreservedPayload? Notes { get; set; }
 
     /// <summary>Gets the text styles of the page, which become those of its master.</summary>
     public MasterTextStyles? TextStyles { get; set; }

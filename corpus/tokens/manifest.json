@@ -14,6 +14,12 @@
       "url": "https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken",
       "sha256": "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d",
       "license": "MIT"
+    },
+    {
+      "name": "r50k_base",
+      "url": "https://openaipublic.blob.core.windows.net/encodings/r50k_base.tiktoken",
+      "sha256": "306cd27f03c1a714eca7108e03d66b7dc042abe8c258b44c199a7ed9838dd930",
+      "license": "MIT"
     }
   ],
   "files": [

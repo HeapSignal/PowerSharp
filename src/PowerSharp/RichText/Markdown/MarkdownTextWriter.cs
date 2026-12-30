@@ -535,15 +535,39 @@ namespace PowerSharp.RichText.Markdown
             Close,
         }
 
-        private sealed record Token(string Value, TokenKind Kind)
+        private sealed class Token(string value, TokenKind kind)
         {
+            public string Value { get; } = value;
+
+            public TokenKind Kind { get; } = kind;
+
             public bool EncodeFirst { get; set; }
 
             public bool EncodeLast { get; set; }
         }
 
-        private readonly record struct Segment(string Text, MarkdownStyles Styles, MarkdownLink? Link, bool Raw);
+        private readonly struct Segment(string text, MarkdownStyles styles, MarkdownLink? link, bool raw)
+        {
+            public string Text { get; init; } = text;
 
-        private sealed record ListState(bool Ordered, int StartAt, int Next, char Delimiter, int ContentColumn);
+            public MarkdownStyles Styles { get; } = styles;
+
+            public MarkdownLink? Link { get; } = link;
+
+            public bool Raw { get; } = raw;
+        }
+
+        private sealed class ListState(bool ordered, int startAt, int next, char delimiter, int contentColumn)
+        {
+            public bool Ordered { get; } = ordered;
+
+            public int StartAt { get; } = startAt;
+
+            public int Next { get; } = next;
+
+            public char Delimiter { get; } = delimiter;
+
+            public int ContentColumn { get; } = contentColumn;
+        }
     }
 }

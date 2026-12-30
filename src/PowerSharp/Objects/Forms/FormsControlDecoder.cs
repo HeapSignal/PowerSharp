@@ -182,7 +182,7 @@ internal static class FormsControlDecoder
 
     private static readonly ImmutableArray<Field> s_textProperties =
     [
-        new(0, "FontName", Kind.Text, DefaultText: "MS Sans Serif"),
+        new(0, "FontName", Kind.Text, defaultText: "MS Sans Serif"),
         new(1, "FontEffects", Kind.UInt32),
         new(2, "FontHeight", Kind.UInt32, 160),
         new(4, "FontCharSet", Kind.Byte, 1),
@@ -196,16 +196,16 @@ internal static class FormsControlDecoder
     [
         new(1, 1, "Enabled", All),
         new(2, 1, "Locked", Morph | FormsClass.CommandButton),
-        new(3, 1, "BackStyle", All, IsNumber: true),
+        new(3, 1, "BackStyle", All, isNumber: true),
         new(10, 1, "ColumnHeads", Lists),
         new(11, 1, "IntegralHeight", Buttons | FormsClass.ListBox | FormsClass.TextBox),
         new(12, 1, "MatchRequired", FormsClass.ComboBox),
-        new(13, 1, "Alignment", FormsClass.CheckBox | FormsClass.OptionButton, IsNumber: true),
+        new(13, 1, "Alignment", FormsClass.CheckBox | FormsClass.OptionButton, isNumber: true),
         new(14, 1, "Editable", FormsClass.ComboBox | FormsClass.TextBox),
-        new(15, 4, "IMEMode", All, IsNumber: true),
-        new(19, 1, "DragBehavior", FormsClass.ComboBox | FormsClass.TextBox, IsNumber: true),
+        new(15, 4, "IMEMode", All, isNumber: true),
+        new(19, 1, "DragBehavior", FormsClass.ComboBox | FormsClass.TextBox, isNumber: true),
         new(20, 1, "EnterKeyBehavior", FormsClass.TextBox),
-        new(21, 1, "EnterFieldBehavior", FormsClass.ComboBox | FormsClass.TextBox, IsNumber: true),
+        new(21, 1, "EnterFieldBehavior", FormsClass.ComboBox | FormsClass.TextBox, isNumber: true),
         new(22, 1, "TabKeyBehavior", FormsClass.TextBox),
         new(23, 1, "WordWrap", Morph | FormsClass.CommandButton | FormsClass.Label),
         new(25, 1, "BordersSuppress", Morph),
@@ -591,7 +591,31 @@ internal static class FormsControlDecoder
         return buffer.ToArray();
     }
 
-    private readonly record struct Field(int Bit, string Name, Kind Kind, long Default = 0, FormsClass Classes = All, string? DefaultText = null);
+    private readonly struct Field(int bit, string name, Kind kind, long @default = 0, FormsClass classes = All, string? defaultText = null)
+    {
+        public int Bit { get; } = bit;
 
-    private readonly record struct BitField(int Bit, int Count, string Name, FormsClass Classes, bool IsNumber = false);
+        public string Name { get; } = name;
+
+        public Kind Kind { get; } = kind;
+
+        public long Default { get; } = @default;
+
+        public FormsClass Classes { get; } = classes;
+
+        public string? DefaultText { get; } = defaultText;
+    }
+
+    private readonly struct BitField(int bit, int count, string name, FormsClass classes, bool isNumber = false)
+    {
+        public int Bit { get; } = bit;
+
+        public int Count { get; } = count;
+
+        public string Name { get; } = name;
+
+        public FormsClass Classes { get; } = classes;
+
+        public bool IsNumber { get; } = isNumber;
+    }
 }

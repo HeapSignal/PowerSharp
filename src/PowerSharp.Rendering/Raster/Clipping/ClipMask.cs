@@ -132,13 +132,19 @@ internal sealed class ClipMask : IDisposable
             // 64-bit arithmetic: a damaged span cannot overflow.
             int start = (int)Math.Max((long)span.X, Left);
             int end = (int)Math.Min((long)span.X + span.Length, Right);
-            for (int x = start; x < end; x++)
+            while (start < end)
             {
-                byte mask = row[x - Left];
+                // Most of a mask is runs of one value: nothing, or everything.
+                ReadOnlySpan<byte> rest = row[(start - Left)..(end - Left)];
+                byte mask = rest[0];
+                int length = rest.Length > 1 && rest[1] == mask ? rest.IndexOfAnyExcept(mask) : 1;
+                length = length < 0 ? rest.Length : length;
                 if (mask != 0)
                 {
-                    output.Add(x, 1, Div255.Multiply(span.Coverage, mask));
+                    output.Add(start, length, Div255.Multiply(span.Coverage, mask));
                 }
+
+                start += length;
             }
         }
     }

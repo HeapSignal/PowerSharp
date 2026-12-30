@@ -20,14 +20,20 @@ namespace PowerSharp.Security.Encryption;
 /// What <see cref="EncryptionInfoReader"/> made of an <c>EncryptionInfo</c> stream: the scheme with the version it was selected by, and the typed
 /// descriptor of that scheme.
 /// </summary>
-/// <param name="Container">
+/// <param name="container">
 /// The classification of the version and flags (FR-SEC-002), with <see cref="EncryptedContainerInfo.Rejection"/> set when the stream cannot be
 /// used: PS3207 for extensible encryption and other schemes that are not supported, PS3208 for a damaged or inconsistent descriptor.
 /// </param>
-/// <param name="Agile">The agile descriptor, or <see langword="null"/> when the scheme is not agile or the stream is rejected.</param>
-/// <param name="Standard">The standard descriptor, or <see langword="null"/> when the scheme is not standard or the stream is rejected.</param>
-internal sealed record EncryptionInfoReadResult(EncryptedContainerInfo Container, AgileEncryptionInfo? Agile, StandardEncryptionInfo? Standard)
+/// <param name="agile">The agile descriptor, or <see langword="null"/> when the scheme is not agile or the stream is rejected.</param>
+/// <param name="standard">The standard descriptor, or <see langword="null"/> when the scheme is not standard or the stream is rejected.</param>
+internal sealed class EncryptionInfoReadResult(EncryptedContainerInfo container, AgileEncryptionInfo? agile, StandardEncryptionInfo? standard)
 {
+    public EncryptedContainerInfo Container { get; } = container;
+
+    public AgileEncryptionInfo? Agile { get; } = agile;
+
+    public StandardEncryptionInfo? Standard { get; } = standard;
+
     /// <summary>Gets the reason the stream cannot be used, or <see langword="null"/> when a descriptor was read.</summary>
     internal EncryptionRejection? Rejection => Container.Rejection;
 }
@@ -766,5 +772,10 @@ internal static class EncryptionInfoReader
             null);
     }
 
-    private sealed record RawIntegrity(ImmutableArray<byte> EncryptedHmacKey, ImmutableArray<byte> EncryptedHmacValue);
+    private sealed class RawIntegrity(ImmutableArray<byte> encryptedHmacKey, ImmutableArray<byte> encryptedHmacValue)
+    {
+        public ImmutableArray<byte> EncryptedHmacKey { get; } = encryptedHmacKey;
+
+        public ImmutableArray<byte> EncryptedHmacValue { get; } = encryptedHmacValue;
+    }
 }

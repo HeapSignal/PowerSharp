@@ -14,6 +14,8 @@ public sealed partial class Presentation
 {
     private PptxSourcePackage? _sourcePackage;
     private Stream? _ownedSourceStream;
+    private IDisposable? _keptSource;
+    private Stream? _keptStream;
 
     /// <summary>Gets the PPTX package the presentation was loaded from, or <see langword="null"/> when it was created or loaded from another format.</summary>
     internal PptxSourcePackage? SourcePackage => Volatile.Read(ref _sourcePackage);
@@ -39,11 +41,43 @@ public sealed partial class Presentation
         Interlocked.Exchange(ref _sourcePackage, null)?.Dispose();
     }
 
+    /// <summary>Gives the presentation the file that its pictures and media are read from, when it is no PPTX file. The readers of PPT and ODP call it when the load is complete.</summary>
+    /// <param name="source">What reads the file; the presentation disposes it with itself.</param>
+    /// <param name="isUsed">Whether something is read from it later; otherwise it is disposed now, and the presentation does not need the file any more.</param>
+    /// <param name="original">The stream of the caller when the file is read from it, or <see langword="null"/> when it was copied.</param>
+    internal void KeepSource(IDisposable source, bool isUsed, Stream? original)
+    {
+        if (!isUsed)
+        {
+            source.Dispose();
+            return;
+        }
+
+        _keptSource = source;
+        _keptStream = original;
+    }
+
+    /// <summary>Refuses to save to the stream that the presentation is read from.</summary>
+    /// <param name="output">The stream to save to.</param>
+    /// <param name="parameterName">The name of the parameter for the exception.</param>
+    /// <exception cref="ArgumentException">It is that stream.</exception>
+    internal void ThrowIfReadFrom(Stream output, string parameterName)
+    {
+        if (OriginalStream is { } original && ReferenceEquals(original, output))
+        {
+            throw new ArgumentException(
+                "The presentation is still read from this stream, so it cannot be saved to it. Save to another stream, or load with SourceAccess.CopyToTemp or SourceAccess.LoadIntoMemory.",
+                parameterName);
+        }
+    }
+
+    private Stream? OriginalStream => SourcePackage is { } package ? package.OriginalStream : _keptStream;
+
     // The entry point that opened a stream hands it over after the load: the presentation keeps it as long as its package is read from it and closes it at once otherwise
     // (the source was copied or read into memory, or the format keeps nothing of its source).
     private void AdoptSourceStream(Stream stream)
     {
-        if (SourcePackage is { OriginalStream: not null })
+        if (OriginalStream is not null)
         {
             _ownedSourceStream = stream;
         }
@@ -67,6 +101,7 @@ public sealed partial class Presentation
     private void DisposeSource()
     {
         Volatile.Read(ref _sourcePackage)?.Dispose();
+        Interlocked.Exchange(ref _keptSource, null)?.Dispose();
         Interlocked.Exchange(ref _ownedSourceStream, null)?.Dispose();
     }
 }

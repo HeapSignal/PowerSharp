@@ -8,10 +8,17 @@ using PowerSharp.RichText;
 namespace PowerSharp.Binding;
 
 /// <summary>One part of the new text of a paragraph: a part of the old text, or a value.</summary>
-/// <param name="Start">The first offset of the old text; for a value, the offset of its tag.</param>
-/// <param name="End">The offset after the last character of the old text.</param>
-/// <param name="Value">The value, or <see langword="null"/> for old text.</param>
-internal readonly record struct TextPiece(int Start, int End, string? Value);
+/// <param name="start">The first offset of the old text; for a value, the offset of its tag.</param>
+/// <param name="end">The offset after the last character of the old text.</param>
+/// <param name="value">The value, or <see langword="null"/> for old text.</param>
+internal readonly struct TextPiece(int start, int end, string? value)
+{
+    public int Start { get; } = start;
+
+    public int End { get; } = end;
+
+    public string? Value { get; } = value;
+}
 
 /// <summary>
 /// Writes a paragraph anew from parts of its old text and values (FR-ENH-040, FR-ENH-050). A value takes the formatting of the run in which its tag starts, a line feed in it is
@@ -106,7 +113,7 @@ internal static class TokenReplacer
         {
             if (text.Length > 0)
             {
-                outputs.Add(new Output(source, text.ToString(), IsBreak: false));
+                outputs.Add(new Output(source, text.ToString(), isBreak: false));
                 _ = text.Clear();
             }
         }
@@ -119,7 +126,7 @@ internal static class TokenReplacer
             {
                 _ = text.Append(value, start, end - start);
                 Flush();
-                outputs.Add(new Output(item, null, IsBreak: true));
+                outputs.Add(new Output(item, null, isBreak: true));
                 start = end + 1;
             }
 
@@ -146,7 +153,7 @@ internal static class TokenReplacer
                 {
                     Flush();
                     source = -1;
-                    outputs.Add(new Output(item, null, IsBreak: false));
+                    outputs.Add(new Output(item, null, isBreak: false));
                     continue;
                 }
 
@@ -159,5 +166,12 @@ internal static class TokenReplacer
     }
 
     // A null text keeps the item as it is.
-    private readonly record struct Output(int Source, string? Text, bool IsBreak);
+    private readonly struct Output(int source, string? text, bool isBreak)
+    {
+        public int Source { get; } = source;
+
+        public string? Text { get; } = text;
+
+        public bool IsBreak { get; } = isBreak;
+    }
 }

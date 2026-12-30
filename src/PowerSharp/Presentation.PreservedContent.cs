@@ -42,6 +42,9 @@ public sealed partial class Presentation
     /// <summary>Gets or sets what is known of the DrawingML packages in the binary file, or <see langword="null"/>; the loader sets it once.</summary>
     internal ShapePackageStates? PptShapePackages { get; set; }
 
+    /// <summary>Gets or sets the records of the binary file that still say what the presentation says, or <see langword="null"/>; the loader sets it once.</summary>
+    internal PptSourceRecords? PptRecords { get; set; }
+
     private ImmutableHashSet<PartName> _removedPreservedParts = [];
     private ImmutableDictionary<PartName, BlobId> _replacedParts = ImmutableDictionary<PartName, BlobId>.Empty;
     private ImmutableDictionary<string, string> _replacedTargets = ImmutableDictionary.Create<string, string>(StringComparer.Ordinal);

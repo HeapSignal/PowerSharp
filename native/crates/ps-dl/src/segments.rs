@@ -18,6 +18,18 @@ impl<'a> Segments<'a> {
         Self { verbs, points }
     }
 
+    /// The verbs.
+    #[must_use]
+    pub const fn verbs(&self) -> &'a [Verb] {
+        self.verbs
+    }
+
+    /// The points of the verbs, one after the other.
+    #[must_use]
+    pub const fn points(&self) -> &'a [Point] {
+        self.points
+    }
+
     fn take<const N: usize>(&mut self) -> Option<[Point; N]> {
         let (points, rest) = self.points.split_first_chunk()?;
         self.points = rest;

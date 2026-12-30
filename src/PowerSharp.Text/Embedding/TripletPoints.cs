@@ -3,6 +3,7 @@
 using System;
 using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using PowerSharp.Text.Fonts.OpenType;
 
 namespace PowerSharp.Text.Embedding;
@@ -73,10 +74,11 @@ internal sealed class TripletPoints
             (_flags, _xs, _ys) = (new byte[size], new byte[(2 * size) + 2], new byte[(2 * size) + 2]);
         }
 
-        byte[] output = _flags;
-        byte[] xs = _xs;
-        byte[] ys = _ys;
-        Encoding[] encodings = s_encodings;
+        // The arrays have room for every point, two bytes for each coordinate and two more; the encodings are 128 and the index has 7 bits. So nothing below needs a check of its own.
+        ref byte output = ref MemoryMarshal.GetArrayDataReference(_flags);
+        ref byte xs = ref MemoryMarshal.GetArrayDataReference(_xs);
+        ref byte ys = ref MemoryMarshal.GetArrayDataReference(_ys);
+        ref Encoding encodings = ref MemoryMarshal.GetArrayDataReference(s_encodings);
         ReadOnlySpan<byte> rest = data.Data[data.Position..];
         int position = 0;
         int xPosition = 0;
@@ -90,7 +92,7 @@ internal sealed class TripletPoints
         for (int p = 0; p < flags.Length; p++)
         {
             int flag = flags[p];
-            Encoding encoding = encodings[flag & 0x7F];
+            ref readonly Encoding encoding = ref Unsafe.Add(ref encodings, flag & 0x7F);
             uint word = rest.Length - position >= sizeof(uint) ? BinaryPrimitives.ReadUInt32BigEndian(rest[position..]) : ReadTail(rest[position..]);
             position += encoding.Bytes;
             if (position > rest.Length)
@@ -111,13 +113,13 @@ internal sealed class TripletPoints
             yMin = Math.Min(yMin, y);
             xMax = Math.Max(xMax, x);
             yMax = Math.Max(yMax, y);
-            int bits = Write(xs, ref xPosition, dx) | (Write(ys, ref yPosition, dy) << 1);
-            output[p] = (byte)(bits | (OnCurvePoint ^ (flag >> 7)));
+            int bits = Write(ref xs, ref xPosition, dx) | (Write(ref ys, ref yPosition, dy) << 1);
+            Unsafe.Add(ref output, p) = (byte)(bits | (OnCurvePoint ^ (flag >> 7)));
         }
 
         if (overlaps && count > 0)
         {
-            output[0] |= OverlapSimple;
+            output |= OverlapSimple;
         }
 
         (_count, _xLength, _yLength) = (count, xPosition, yPosition);
@@ -164,14 +166,15 @@ internal sealed class TripletPoints
 
     // Writes a delta: nothing for 0, one byte for its size up to 255, else an int16. Returns the bits for x of the flag; those for y are one place higher.
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static int Write(byte[] output, ref int position, int delta)
+    private static int Write(ref byte output, ref int position, int delta)
     {
         int size = Math.Abs(delta);
         int isZero = (size - 1) >>> 31;
         int isShort = (size - 256) >>> 31;
         int isPositive = -delta >>> 31;
         int value = delta + (((size << 8) - delta) & -isShort);
-        BinaryPrimitives.WriteUInt16BigEndian(output.AsSpan(position), unchecked((ushort)value));
+        ushort bytes = BitConverter.IsLittleEndian ? BinaryPrimitives.ReverseEndianness(unchecked((ushort)value)) : unchecked((ushort)value);
+        Unsafe.WriteUnaligned(ref Unsafe.Add(ref output, position), bytes);
         position += 2 - isShort - isZero;
         return ((isShort - isZero) << 1) | ((isZero | (isShort & isPositive)) << 4);
     }

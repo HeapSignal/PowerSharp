@@ -28,12 +28,20 @@ internal enum OdfAnimatedValueKind
 }
 
 /// <summary>A row of table 5.11.</summary>
-/// <param name="Name">The <c>smil:attributeName</c>.</param>
-/// <param name="Attribute">The attribute of the model.</param>
-/// <param name="Kind">How its values are written.</param>
-/// <param name="IsTextStyle">Whether it belongs to the text, so that the behavior overrides the style of the child elements.</param>
-internal sealed record AnimatedAttributeRow(string Name, AnimatedAttribute Attribute, OdfAnimatedValueKind Kind = OdfAnimatedValueKind.Expression, bool IsTextStyle = false)
+/// <param name="name">The <c>smil:attributeName</c>.</param>
+/// <param name="attribute">The attribute of the model.</param>
+/// <param name="kind">How its values are written.</param>
+/// <param name="isTextStyle">Whether it belongs to the text, so that the behavior overrides the style of the child elements.</param>
+internal sealed class AnimatedAttributeRow(string name, AnimatedAttribute attribute, OdfAnimatedValueKind kind = OdfAnimatedValueKind.Expression, bool isTextStyle = false)
 {
+    public string Name { get; } = name;
+
+    public AnimatedAttribute Attribute { get; } = attribute;
+
+    public OdfAnimatedValueKind Kind { get; } = kind;
+
+    public bool IsTextStyle { get; } = isTextStyle;
+
     /// <summary>Gets the type of the values in the model.</summary>
     public AnimateValueType ValueType => Kind switch
     {
@@ -61,7 +69,7 @@ internal static class AnimatedAttributeTable
         new("skewY", AnimatedAttribute.Yshear),
         new("opacity", AnimatedAttribute.StyleOpacity),
         new("visibility", AnimatedAttribute.StyleVisibility, OdfAnimatedValueKind.Text),
-        new("color", AnimatedAttribute.StyleColor, OdfAnimatedValueKind.Color, IsTextStyle: true),
+        new("color", AnimatedAttribute.StyleColor, OdfAnimatedValueKind.Color, isTextStyle: true),
         new("fill-color", AnimatedAttribute.FillColorShorthand, OdfAnimatedValueKind.Color),
         new("fill-color", AnimatedAttribute.FillColor, OdfAnimatedValueKind.Color),
         new("fill", AnimatedAttribute.FillType, OdfAnimatedValueKind.Text),
@@ -69,17 +77,17 @@ internal static class AnimatedAttributeTable
         new("stroke-color", AnimatedAttribute.StrokeColor, OdfAnimatedValueKind.Color),
         new("stroke", AnimatedAttribute.StrokeOn, OdfAnimatedValueKind.Switch),
         new("dim", AnimatedAttribute.PptC, OdfAnimatedValueKind.Color),
-        new("font-family", AnimatedAttribute.StyleFontFamily, OdfAnimatedValueKind.Text, IsTextStyle: true),
-        new("font-size", AnimatedAttribute.StyleFontSize, OdfAnimatedValueKind.Percentage, IsTextStyle: true),
-        new("font-weight", AnimatedAttribute.StyleFontWeight, OdfAnimatedValueKind.Text, IsTextStyle: true),
-        new("font-style", AnimatedAttribute.StyleFontStyle, OdfAnimatedValueKind.Text, IsTextStyle: true),
-        new("text-underline", AnimatedAttribute.StyleTextDecorationUnderline, OdfAnimatedValueKind.Switch, IsTextStyle: true),
-        new("char-color", AnimatedAttribute.StyleColor, OdfAnimatedValueKind.Color, IsTextStyle: true),
-        new("char-font-name", AnimatedAttribute.StyleFontFamily, OdfAnimatedValueKind.Text, IsTextStyle: true),
-        new("char-height", AnimatedAttribute.StyleFontSize, OdfAnimatedValueKind.Percentage, IsTextStyle: true),
-        new("char-weight", AnimatedAttribute.StyleFontWeight, OdfAnimatedValueKind.Text, IsTextStyle: true),
-        new("char-posture", AnimatedAttribute.StyleFontStyle, OdfAnimatedValueKind.Text, IsTextStyle: true),
-        new("char-underline", AnimatedAttribute.StyleTextDecorationUnderline, OdfAnimatedValueKind.Switch, IsTextStyle: true),
+        new("font-family", AnimatedAttribute.StyleFontFamily, OdfAnimatedValueKind.Text, isTextStyle: true),
+        new("font-size", AnimatedAttribute.StyleFontSize, OdfAnimatedValueKind.Percentage, isTextStyle: true),
+        new("font-weight", AnimatedAttribute.StyleFontWeight, OdfAnimatedValueKind.Text, isTextStyle: true),
+        new("font-style", AnimatedAttribute.StyleFontStyle, OdfAnimatedValueKind.Text, isTextStyle: true),
+        new("text-underline", AnimatedAttribute.StyleTextDecorationUnderline, OdfAnimatedValueKind.Switch, isTextStyle: true),
+        new("char-color", AnimatedAttribute.StyleColor, OdfAnimatedValueKind.Color, isTextStyle: true),
+        new("char-font-name", AnimatedAttribute.StyleFontFamily, OdfAnimatedValueKind.Text, isTextStyle: true),
+        new("char-height", AnimatedAttribute.StyleFontSize, OdfAnimatedValueKind.Percentage, isTextStyle: true),
+        new("char-weight", AnimatedAttribute.StyleFontWeight, OdfAnimatedValueKind.Text, isTextStyle: true),
+        new("char-posture", AnimatedAttribute.StyleFontStyle, OdfAnimatedValueKind.Text, isTextStyle: true),
+        new("char-underline", AnimatedAttribute.StyleTextDecorationUnderline, OdfAnimatedValueKind.Switch, isTextStyle: true),
     ];
 
     private static readonly FrozenDictionary<string, AnimatedAttributeRow> s_byName =

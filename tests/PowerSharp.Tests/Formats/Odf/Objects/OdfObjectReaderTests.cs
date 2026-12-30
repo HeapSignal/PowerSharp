@@ -162,7 +162,8 @@ public sealed class OdfObjectReaderTests
         using var run = OdfPackageRun.Open(("Object 1", new byte[4], string.Empty), ("ObjectReplacements/Object 1", svm, string.Empty));
         var frame = (EmbeddedObjectShape)run.Shape(OdfPackageRun.Frame(Object("object-ole") + Replacement()));
         Assert.IsNull(frame.Preview);
-        Assert.IsTrue(frame.Preserved.Any(static p => p.LocalName == "image"));
+        run.Read.Document.SourceShapes.Complete(run.Read.Presentation);
+        Assert.IsTrue(run.Read.Document.SourceShapes.FindContent(frame)!.Elements.Any(static element => element.LocalName == "image"));
         Assert.AreEqual(1, run.Read.Count("PS2320"));
         Assert.AreEqual(0, run.Read.Count("PS2306"));
         CollectionAssert.AreEqual(svm, run.Blob(run.Images.Undecoded["ObjectReplacements/Object 1"]));

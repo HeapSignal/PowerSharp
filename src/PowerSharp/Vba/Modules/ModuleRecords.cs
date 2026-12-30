@@ -128,7 +128,14 @@ internal sealed class DirModulesSection
 }
 
 /// <summary>A module that <see cref="ModuleReader"/> built, with the <c>dir</c> records it came from.</summary>
-/// <param name="Module">The module, not yet attached to a project.</param>
-/// <param name="Record">The module's records of the <c>dir</c> stream, which a writer needs for what the model does not hold (the documentation strings, the help context, the read-only flag and the unknown records).</param>
-/// <param name="StreamName">The name of the module stream that held the source, or <see langword="null"/> when the project has no such stream and the module is empty.</param>
-internal sealed record ModuleReadResult(MacroModule Module, DirModuleRecord Record, string? StreamName);
+/// <param name="module">The module, not yet attached to a project.</param>
+/// <param name="record">The module's records of the <c>dir</c> stream, which a writer needs for what the model does not hold (the documentation strings, the help context, the read-only flag and the unknown records).</param>
+/// <param name="streamName">The name of the module stream that held the source, or <see langword="null"/> when the project has no such stream and the module is empty.</param>
+internal sealed class ModuleReadResult(MacroModule module, DirModuleRecord record, string? streamName)
+{
+    public MacroModule Module { get; } = module;
+
+    public DirModuleRecord Record { get; } = record;
+
+    public string? StreamName { get; } = streamName;
+}

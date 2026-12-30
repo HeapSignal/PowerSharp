@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -155,7 +156,7 @@ internal static class PolymorphicOperationResolver
 /// The source-generated core contracts of the operation registry: <see cref="DeckOperation"/>, which the registry makes polymorphic, and the
 /// lists of operations that a request envelope holds. Property names are camelCase, like those of every operation (spec 38 section 6.1).
 /// </summary>
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, GenerationMode = JsonSourceGenerationMode.Metadata)]
-[JsonSerializable(typeof(DeckOperation))]
-[JsonSerializable(typeof(IReadOnlyList<DeckOperation>))]
-internal sealed partial class OperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonContract(typeof(DeckOperation))]
+[JsonContract(typeof(IReadOnlyList<DeckOperation>))]
+internal sealed partial class OperationJsonContext : JsonContractContext;

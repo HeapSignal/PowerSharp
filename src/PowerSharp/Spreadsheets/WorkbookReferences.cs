@@ -24,11 +24,17 @@ internal enum ReferenceProblem
 }
 
 /// <summary>The cells that a reference leads to.</summary>
-/// <param name="Sheet">The worksheet.</param>
-/// <param name="Range">The rows and columns; the last row is before the first one when a whole row or column has no cell in use.</param>
-/// <param name="IsClipped">Whether the reference names whole rows or columns, of which only those in use count.</param>
-internal readonly record struct ResolvedReference(WorkbookSheet Sheet, GridRange Range, bool IsClipped)
+/// <param name="sheet">The worksheet.</param>
+/// <param name="range">The rows and columns; the last row is before the first one when a whole row or column has no cell in use.</param>
+/// <param name="isClipped">Whether the reference names whole rows or columns, of which only those in use count.</param>
+internal readonly struct ResolvedReference(WorkbookSheet sheet, GridRange range, bool isClipped)
 {
+    public WorkbookSheet Sheet { get; } = sheet;
+
+    public GridRange Range { get; } = range;
+
+    public bool IsClipped { get; } = isClipped;
+
     internal long CellCount => Range.LastRow < Range.FirstRow || Range.LastColumn < Range.FirstColumn
         ? 0
         : (long)(Range.LastRow - Range.FirstRow + 1) * (Range.LastColumn - Range.FirstColumn + 1);

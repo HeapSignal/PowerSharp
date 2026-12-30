@@ -8,12 +8,23 @@ using System.Text.Json;
 namespace PowerSharp.RichText;
 
 /// <summary>The date and time formats of one language.</summary>
-/// <param name="Patterns">The patterns of <c>datetime1</c> to <c>datetime13</c>: .NET custom format syntax, with <c>L</c> for a month name that stands alone and <c>TT</c> for the English <c>AM</c> or <c>PM</c>.</param>
-/// <param name="Names">The names of the months and days, from the generated tables.</param>
-/// <param name="Am">The designator of the hours before noon.</param>
-/// <param name="Pm">The designator of the hours after noon.</param>
-/// <param name="EnglishFormats">The numbers of the formats that PowerPoint writes with English names, or <see langword="null"/>.</param>
-internal sealed record FieldDateTimeLanguage(IReadOnlyList<string> Patterns, CalendarNameSet Names, string Am, string Pm, IReadOnlySet<int>? EnglishFormats = null);
+/// <param name="patterns">The patterns of <c>datetime1</c> to <c>datetime13</c>: .NET custom format syntax, with <c>L</c> for a month name that stands alone and <c>TT</c> for the English <c>AM</c> or <c>PM</c>.</param>
+/// <param name="names">The names of the months and days, from the generated tables.</param>
+/// <param name="am">The designator of the hours before noon.</param>
+/// <param name="pm">The designator of the hours after noon.</param>
+/// <param name="englishFormats">The numbers of the formats that PowerPoint writes with English names, or <see langword="null"/>.</param>
+internal sealed class FieldDateTimeLanguage(IReadOnlyList<string> patterns, CalendarNameSet names, string am, string pm, IReadOnlySet<int>? englishFormats = null)
+{
+    public IReadOnlyList<string> Patterns { get; } = patterns;
+
+    public CalendarNameSet Names { get; } = names;
+
+    public string Am { get; } = am;
+
+    public string Pm { get; } = pm;
+
+    public IReadOnlySet<int>? EnglishFormats { get; } = englishFormats;
+}
 
 /// <summary>
 /// The date and time formats by language (spec 11 sections 6.4.2 and 6.4.3, FR-TXT-164). The formats of the library are in

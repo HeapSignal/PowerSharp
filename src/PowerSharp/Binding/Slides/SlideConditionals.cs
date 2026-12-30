@@ -8,11 +8,17 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Binding;
 
 /// <summary>What the markers on a slide say about the slide as a whole.</summary>
-/// <param name="Each">The path that repeats the slide, or <see langword="null"/>.</param>
-/// <param name="EachShape">The shape with that marker.</param>
-/// <param name="Conditions">The markers of the shapes whose conditions mean the slide.</param>
-internal sealed record SlideMarkers(BindingPath? Each, Shape? EachShape, IReadOnlyList<BindingMarkers> Conditions)
+/// <param name="each">The path that repeats the slide, or <see langword="null"/>.</param>
+/// <param name="eachShape">The shape with that marker.</param>
+/// <param name="conditions">The markers of the shapes whose conditions mean the slide.</param>
+internal sealed class SlideMarkers(BindingPath? each, Shape? eachShape, IReadOnlyList<BindingMarkers> conditions)
 {
+    public BindingPath? Each { get; } = each;
+
+    public Shape? EachShape { get; } = eachShape;
+
+    public IReadOnlyList<BindingMarkers> Conditions { get; } = conditions;
+
     /// <summary>Finds the markers of a slide.</summary>
     /// <param name="slide">The slide.</param>
     /// <param name="session">Gets the errors.</param>

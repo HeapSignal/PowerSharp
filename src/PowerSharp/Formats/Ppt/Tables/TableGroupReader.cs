@@ -23,17 +23,33 @@ using PowerSharp.Themes;
 namespace PowerSharp.Formats.Ppt.Tables;
 
 /// <summary>A cell shape of a table group.</summary>
-/// <param name="Shape">The shape.</param>
-/// <param name="Range">The cells of the grid that it covers.</param>
-internal sealed record TableCellShape(OfficeArtShape Shape, TableRange Range);
+/// <param name="shape">The shape.</param>
+/// <param name="range">The cells of the grid that it covers.</param>
+internal sealed class TableCellShape(OfficeArtShape shape, TableRange range)
+{
+    public OfficeArtShape Shape { get; } = shape;
+
+    public TableRange Range { get; } = range;
+}
 
 /// <summary>A line shape of a table group: a border along edges of the grid, or a diagonal of a cell.</summary>
-/// <param name="Shape">The shape.</param>
-/// <param name="Left">The left end in EMU from the left side of the table.</param>
-/// <param name="Top">The upper end in EMU from the top of the table.</param>
-/// <param name="Right">The right end.</param>
-/// <param name="Bottom">The lower end.</param>
-internal sealed record TableLineShape(OfficeArtShape Shape, double Left, double Top, double Right, double Bottom);
+/// <param name="shape">The shape.</param>
+/// <param name="left">The left end in EMU from the left side of the table.</param>
+/// <param name="top">The upper end in EMU from the top of the table.</param>
+/// <param name="right">The right end.</param>
+/// <param name="bottom">The lower end.</param>
+internal sealed class TableLineShape(OfficeArtShape shape, double left, double top, double right, double bottom)
+{
+    public OfficeArtShape Shape { get; } = shape;
+
+    public double Left { get; } = left;
+
+    public double Top { get; } = top;
+
+    public double Right { get; } = right;
+
+    public double Bottom { get; } = bottom;
+}
 
 /// <summary>
 /// Reads the group of shapes that a .ppt file has for a table: <c>tableProperties</c> marks the group, <c>tableRowProperties</c> has the heights of the rows, each cell is a rectangle with

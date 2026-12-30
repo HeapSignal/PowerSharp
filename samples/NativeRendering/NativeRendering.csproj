@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    A deck drawn by both rasterizers (T26.18.04, FR-NAT-098, FR-NAT-099). Kind sample (Directory.Build.props). docs/guides/native-core.md explains it.
+    An application references the package PowerSharp.Rendering.Native, which brings the library of each system. Here the binding is a project,
+    so the sample takes the path of a library that was built in native/.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.Samples.NativeRendering</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering.Native\PowerSharp.Rendering.Native.csproj" />
+  </ItemGroup>
+
+</Project>

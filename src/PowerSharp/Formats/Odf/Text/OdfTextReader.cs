@@ -423,6 +423,10 @@ internal sealed class OdfTextReader
         }
 
         _ = _names.RecordParagraph(paragraph, refs);
+        if (list is not null)
+        {
+            _names.Lists?.Invoke(paragraph, list.Path);
+        }
 
         // The ID that the animations of the page use is given anew on save; preserved as well, it would be there twice.
         _ = _capture.CaptureAttributes(reader, paragraph, ParagraphIds is null ? static r => IsStyleNameAttribute(r) : static r => IsStyleNameAttribute(r) || IsIdAttribute(r));
@@ -987,6 +991,11 @@ internal sealed class OdfTextReader
             if (context.HasSpan)
             {
                 _ = _owner._names.RecordSpan(item, context.Innermost);
+                if (context.Spans.Count > 1)
+                {
+                    _owner._names.OtherStyles?.Invoke(item);
+                }
+
                 _ = _owner._names.Record(item, OdfNamespace.Text, ClassNames, context.ClassNames);
             }
 
@@ -1005,6 +1014,7 @@ internal sealed class OdfTextBodyBuilder
     private readonly List<Paragraph> _paragraphs = [];
     private readonly Paragraph _holder = new();
     private readonly List<OdfListFrame> _frames = [];
+    private readonly List<OdfSourceListItem?> _path = [];
     private ListItemState? _item;
     private bool _levelReported;
 
@@ -1103,11 +1113,13 @@ internal sealed class OdfTextBodyBuilder
             reader.GetAttribute("id", OdfNamespaces.XmlUri)));
         ListItemState? outerItem = _item;
         _item = null;
+        _path.Add(null);
         bool empty = reader.IsEmptyElement;
         int elementDepth = reader.Depth;
         _ = reader.Read();
         if (empty)
         {
+            _path.RemoveAt(_path.Count - 1);
             _frames.RemoveAt(_frames.Count - 1);
             _item = outerItem;
             return;
@@ -1134,6 +1146,7 @@ internal sealed class OdfTextBodyBuilder
             _ = reader.Read();
         }
 
+        _path.RemoveAt(_path.Count - 1);
         _frames.RemoveAt(_frames.Count - 1);
         _item = outerItem;
     }
@@ -1145,6 +1158,7 @@ internal sealed class OdfTextBodyBuilder
             OdfNamespaces.IsElement(reader, OdfNamespace.Text, "list-header"),
             OdfNamespaces.GetAttribute(reader, OdfNamespace.Text, "start-value"),
             OdfNamespaces.GetAttribute(reader, OdfNamespace.Text, "style-override"));
+        _path[^1] = new OdfSourceListItem(_frames[^1], _item.IsHeader, _item.StartValue, _item.StyleOverride);
         bool empty = reader.IsEmptyElement;
         int elementDepth = reader.Depth;
         _ = reader.Read();
@@ -1180,7 +1194,7 @@ internal sealed class OdfTextBodyBuilder
         ListItemState item = _item ??= new ListItemState(false, null, null);
         bool first = !item.ParagraphSeen;
         item.ParagraphSeen = true;
-        return new OdfListPosition([.. _frames], item.IsHeader, item.StartValue, item.StyleOverride, first);
+        return new OdfListPosition([.. _frames], item.IsHeader, item.StartValue, item.StyleOverride, first) { Path = _path.Contains(null) ? null : [.. _path!] };
     }
 
     private sealed class ListItemState

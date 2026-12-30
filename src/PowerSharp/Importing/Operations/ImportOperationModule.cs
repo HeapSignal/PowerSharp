@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Importing;
 
@@ -37,10 +38,10 @@ internal sealed class ImportOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(RefreshImportedOperation))]
-[JsonSerializable(typeof(MergeTextBoxesOperation))]
-internal sealed partial class ImportOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(RefreshImportedOperation))]
+[JsonContract(typeof(MergeTextBoxesOperation))]
+internal sealed partial class ImportOperationJsonContext : JsonContractContext;
 
 /// <summary>What the schemas of the operations say beyond the types of their members.</summary>
 internal static class ImportSchemaConstraints

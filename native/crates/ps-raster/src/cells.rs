@@ -23,6 +23,10 @@ const NONE: u32 = u32::MAX;
 /// The most pixels of a buffer that gets a table of its cells: 4 MB.
 const MOST_TABLE_PIXELS: usize = 1 << 20;
 
+/// The most pixels of a buffer that keeps the sums of every pixel from the start: 32 KB. A glyph or a small shape touches a good
+/// part of its box, and there a sum has its place without a search.
+const MOST_DENSE_PIXELS: usize = 1 << 12;
+
 /// The sums of one pixel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Cell {
@@ -40,11 +44,13 @@ struct Node {
     next: u32,
 }
 
-/// The cells of one path: per row a linked list in the order of the columns, all in one array that is kept from path to
-/// path.
+/// The cells of one path. A small box has the sums of all of its pixels. A larger one has a linked list per row in the order of the
+/// columns, all in one array. The arrays are kept from path to path.
 #[derive(Debug)]
 pub struct CellBuffer {
     bounds: PixelBox,
+    /// Cover and area of each pixel, row by row; empty when the lists have them.
+    dense: Buffer<[i32; 2]>,
     heads: Buffer<u32>,
     nodes: Buffer<Node>,
     /// The node that was used last and its row: an edge walks its cells in order.
@@ -66,6 +72,11 @@ fn index(value: u32) -> usize {
     usize::try_from(value).unwrap_or(usize::MAX)
 }
 
+/// How far a column or a row is after the first one; `None` before it.
+fn offset(value: i32, first: i32) -> Option<usize> {
+    usize::try_from(i64::from(value) - i64::from(first)).ok()
+}
+
 impl CellBuffer {
     /// An empty buffer.
     #[must_use]
@@ -77,6 +88,7 @@ impl CellBuffer {
                 right: 0,
                 bottom: 0,
             },
+            dense: Buffer::new(),
             heads: Buffer::new(),
             nodes: Buffer::new(),
             last: None,
@@ -94,17 +106,31 @@ impl CellBuffer {
     /// The number of cells.
     #[must_use]
     pub fn len(&self) -> usize {
-        self.nodes.len()
+        let touched = self.dense.iter().filter(|sums| **sums != [0; 2]);
+        self.nodes.len().saturating_add(touched.count())
     }
 
     /// Whether there is no cell.
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.nodes.is_empty()
+        self.len() == 0
+    }
+
+    /// The most runs of a row that a sweep gives, which are no more than its pixels: each cell ends a run and makes one.
+    #[must_use]
+    pub fn most_runs(&self) -> usize {
+        let width = self.bounds.width();
+        if self.dense.is_empty() {
+            let most = self.nodes.len().saturating_mul(2).saturating_add(1);
+            most.min(width)
+        } else {
+            width
+        }
     }
 
     /// Frees the memory.
     pub fn release(&mut self, budget: &Budget) {
+        self.dense.release(budget);
         self.heads.release(budget);
         self.nodes.release(budget);
         self.table.release(budget);
@@ -122,13 +148,19 @@ impl CellBuffer {
         self.last = None;
         self.passed = 0;
         self.table.clear();
+        self.dense.clear();
+        self.heads.clear();
         let Some(bounds) = bounds else {
-            self.heads.clear();
             return Ok(());
         };
         let rows = i64::from(bounds.bottom) - i64::from(bounds.top);
         let rows = usize::try_from(rows.max(0)).map_err(|_| BudgetError::Overflow)?;
-        self.heads.fill(budget, rows, NONE)?;
+        match rows.checked_mul(bounds.width()) {
+            Some(pixels) if pixels <= MOST_DENSE_PIXELS => {
+                self.dense.fill(budget, pixels, [0; 2])?;
+            }
+            _ => self.heads.fill(budget, rows, NONE)?,
+        }
         self.bounds = bounds;
         Ok(())
     }
@@ -203,9 +235,6 @@ impl CellBuffer {
         area: i32,
         budget: &Budget,
     ) -> Result<(), BudgetError> {
-        let Some(head) = self.head(row) else {
-            return Ok(());
-        };
         if column >= self.bounds.right {
             return Ok(());
         }
@@ -213,6 +242,19 @@ impl CellBuffer {
             (self.bounds.left, 0)
         } else {
             (column, area)
+        };
+        if !self.dense.is_empty() {
+            let place = self.dense_row(row).zip(offset(column, self.bounds.left));
+            if let Some((row, column)) = place
+                && let Some([covers, areas]) = self.dense.get_mut(row.saturating_add(column))
+            {
+                *covers = covers.wrapping_add(cover);
+                *areas = areas.wrapping_add(area);
+            }
+            return Ok(());
+        }
+        let Some(head) = self.head(row) else {
+            return Ok(());
         };
 
         self.make_table(budget);
@@ -273,18 +315,36 @@ impl CellBuffer {
         Ok(())
     }
 
-    /// The cells of a row from left to right; none for a row outside the bounds.
+    /// Where the sums of a row begin; `None` for a row above the bounds.
+    fn dense_row(&self, row: i32) -> Option<usize> {
+        offset(row, self.bounds.top)?.checked_mul(self.bounds.width())
+    }
+
+    /// The cells of a row from left to right; none for a row outside the bounds. A pixel whose sums are 0 may be left out.
     pub fn row(&self, row: i32) -> impl Iterator<Item = Cell> + '_ {
+        let sums = self.dense_row(row).and_then(|start| {
+            let end = start.checked_add(self.bounds.width())?;
+            self.dense.get(start..end)
+        });
+        let sums = (self.bounds.left..).zip(sums.unwrap_or_default());
+        let dense = sums.filter_map(|(column, &[cover, area])| {
+            ((cover, area) != (0, 0)).then_some(Cell {
+                column,
+                cover,
+                area,
+            })
+        });
         let mut next = self
             .head(row)
             .and_then(|head| self.heads.get(head))
             .copied()
             .unwrap_or(NONE);
-        core::iter::from_fn(move || {
+        let listed = core::iter::from_fn(move || {
             let node = self.nodes.get(index(next))?;
             next = node.next;
             Some(node.cell)
-        })
+        });
+        listed.chain(dense)
     }
 }
 

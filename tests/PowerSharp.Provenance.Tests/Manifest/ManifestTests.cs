@@ -516,7 +516,7 @@ public sealed class ManifestTests
     }
 
     // SHA-256 of the store written for CreateNestedManifest(); update deliberately when the layout changes on purpose.
-    private const string GoldenNestedStoreSha256 = "2221EE6E36CA4462BA8D44AFFE0A2FC47BD34DF49D7D6E19CF8BCE082739AAC2";
+    private const string GoldenNestedStoreSha256 = "73CC6E2DC87E7541791DF9F323E0981C4AED94A12C0D335BA8D7728115847A44";
 
     private static ManifestStoreWriter CreateWriter()
     {

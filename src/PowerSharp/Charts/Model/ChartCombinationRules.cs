@@ -10,9 +10,14 @@ namespace PowerSharp.Charts;
 internal static class ChartCombinationRules
 {
     /// <summary>A rule that a request breaks.</summary>
-    /// <param name="Rule">The rule.</param>
-    /// <param name="Conflicting">The kind of the group in the way, or <see langword="null"/>.</param>
-    internal readonly record struct Violation(ChartCombinationRule Rule, ChartGroupKind? Conflicting);
+    /// <param name="rule">The rule.</param>
+    /// <param name="conflicting">The kind of the group in the way, or <see langword="null"/>.</param>
+    internal readonly struct Violation(ChartCombinationRule rule, ChartGroupKind? conflicting)
+    {
+        public ChartCombinationRule Rule { get; } = rule;
+
+        public ChartGroupKind? Conflicting { get; } = conflicting;
+    }
 
     /// <summary>Tells whether a series can join a group instead of getting one of its own.</summary>
     /// <param name="group">The group.</param>

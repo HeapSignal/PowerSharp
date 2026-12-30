@@ -13,11 +13,16 @@
     {
       "name": "o200k_base",
       "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    },
+    {
+      "name": "r50k_base",
+      "version": "sha256:306cd27f03c1a714eca7108e03d66b7dc042abe8c258b44c199a7ed9838dd930"
     }
   ],
   "samples": ["slide:256/outline/json", "slide:256/outline/prompt", "slide:256/content/json", "slide:256/content/prompt", "slide:256/layout/json", "slide:256/layout/prompt", "slide:256/style/json", "slide:256/style/prompt", "slide:256/full/json", "slide:256/full/prompt", "slide:260/outline/json", "slide:260/outline/prompt", "slide:260/content/json", "slide:260/content/prompt", "slide:260/layout/json", "slide:260/layout/prompt", "slide:260/style/json", "slide:260/style/prompt", "slide:260/full/json", "slide:260/full/prompt", "slide:259/outline/json", "slide:259/outline/prompt", "slide:259/content/json", "slide:259/content/prompt", "slide:259/layout/json", "slide:259/layout/prompt", "slide:259/style/json", "slide:259/style/prompt", "slide:259/full/json", "slide:259/full/prompt", "slide:258/outline/json", "slide:258/outline/prompt", "slide:258/content/json", "slide:258/content/prompt", "slide:258/layout/json", "slide:258/layout/prompt", "slide:258/style/json", "slide:258/style/prompt", "slide:258/full/json", "slide:258/full/prompt", "slide:257/outline/json", "slide:257/outline/prompt", "slide:257/content/json", "slide:257/content/prompt", "slide:257/layout/json", "slide:257/layout/prompt", "slide:257/style/json", "slide:257/style/prompt", "slide:257/full/json", "slide:257/full/prompt"],
   "counts": {
     "cl100k_base": [131, 118, 319, 337, 460, 461, 559, 550, 947, 916, 131, 118, 319, 337, 460, 461, 559, 550, 997, 948, 131, 118, 319, 337, 460, 461, 559, 550, 1170, 1043, 131, 118, 319, 337, 460, 461, 559, 550, 1125, 1012, 131, 118, 319, 337, 460, 461, 559, 550, 842, 852],
-    "o200k_base": [135, 119, 330, 339, 466, 459, 565, 548, 959, 917, 135, 119, 330, 339, 466, 459, 565, 548, 1010, 949, 135, 119, 330, 339, 466, 459, 565, 548, 1186, 1044, 135, 119, 330, 339, 466, 459, 565, 548, 1140, 1013, 135, 119, 330, 339, 466, 459, 565, 548, 852, 853]
+    "o200k_base": [135, 119, 330, 339, 466, 459, 565, 548, 959, 917, 135, 119, 330, 339, 466, 459, 565, 548, 1010, 949, 135, 119, 330, 339, 466, 459, 565, 548, 1186, 1044, 135, 119, 330, 339, 466, 459, 565, 548, 1140, 1013, 135, 119, 330, 339, 466, 459, 565, 548, 852, 853],
+    "r50k_base": [145, 135, 350, 396, 499, 532, 604, 627, 1031, 1072, 145, 135, 350, 396, 499, 532, 604, 627, 1087, 1112, 145, 135, 350, 396, 499, 532, 604, 627, 1282, 1235, 145, 135, 350, 396, 499, 532, 604, 627, 1230, 1195, 145, 135, 350, 396, 499, 532, 604, 627, 912, 990]
   }
 }

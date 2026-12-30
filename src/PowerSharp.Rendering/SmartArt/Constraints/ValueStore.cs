@@ -15,6 +15,9 @@ internal sealed class ValueStore
     private readonly Dictionary<(int Item, ConstraintType Type), double> _known = [];
     private readonly Dictionary<(int Item, ConstraintType Type), double> _fixed = [];
 
+    // Nobody adds to it.
+    private readonly List<ConstraintBinding> _none = [];
+
     /// <summary>Adds a constraint to one of its targets.</summary>
     internal void Add(LayoutItem target, ConstraintBinding binding)
     {
@@ -65,9 +68,9 @@ internal sealed class ValueStore
     }
 
     /// <summary>Gets the constraints that bound a value.</summary>
-    internal IReadOnlyList<ConstraintBinding> GetBounds(LayoutItem item, ConstraintType type)
+    internal List<ConstraintBinding> GetBounds(LayoutItem item, ConstraintType type)
     {
-        return _entries.TryGetValue((item.Index, type), out Entry? entry) ? entry.Bounds : [];
+        return _entries.TryGetValue((item.Index, type), out Entry? entry) ? entry.Bounds : _none;
     }
 
     /// <summary>Gets the value that a rule put in the place of the constraints.</summary>
@@ -94,13 +97,13 @@ internal sealed class ValueStore
         Set(_shared, item, type, value);
     }
 
-    /// <summary>Gets the font size at which the text of an item fits.</summary>
+    /// <summary>Gets the font size at which the text of an item fits, or the length that follows a drawn one.</summary>
     internal bool TryGetFitted(LayoutItem item, ConstraintType type, out double value)
     {
         return _fitted.TryGetValue((item.Index, type), out value);
     }
 
-    /// <summary>Sets the font size at which the text of an item fits, or takes it away with <see langword="null"/>.</summary>
+    /// <summary>Sets the font size at which the text of an item fits or the length that follows a drawn one, or takes it away with <see langword="null"/>.</summary>
     internal void Fit(LayoutItem item, ConstraintType type, double? value)
     {
         Set(_fitted, item, type, value);

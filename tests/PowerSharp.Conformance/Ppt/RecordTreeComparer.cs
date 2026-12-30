@@ -28,6 +28,10 @@ public sealed record RecordDifference(string Path, string Kind, string Type, str
 /// refers to it. That makes the normalizations of TR-PPT-002 disappear: one user edit instead of a chain, another order and other numbers of the persist objects, and counts, offsets and hashes that follow from
 /// the rest.
 /// </summary>
+/// <remarks>
+/// Three kinds of data can state the same thing in several ways, and are compared by what they say: property tables (<see cref="PropertyTable"/>), packages in a record (<see cref="PackageContent"/>) and
+/// the storages of embedded objects (<see cref="StorageContent"/>).
+/// </remarks>
 internal sealed class RecordTreeComparer
 {
     private const int HeaderSize = 8;
@@ -36,8 +40,12 @@ internal sealed class RecordTreeComparer
     private const int VbaInfoAtom = 0x0400;
     private const int ExternalOleObjectAtom = 0x0FC3;
     private const int ExternalOleControl = 0x0FFB;
+    private const int ExternalOleObjectStg = 0x1011;
     private const int DrawingGroup = 0xF006;
     private const int BlipStoreEntry = 0xF007;
+    private const int GroupContainer = 0xF003;
+    private const int ShapeContainer = 0xF004;
+    private const int ShapeAtom = 0xF00A;
     private const int Drawing = 0xF008;
 
     private static readonly Lazy<Dictionary<int, string>> s_names = new(ReadNames);
@@ -46,6 +54,32 @@ internal sealed class RecordTreeComparer
 
     private RecordTreeComparer()
     {
+    }
+
+    /// <summary>Finds the containers where the flag of a group and the place of the shape do not agree. PowerPoint wants to repair a file that has one.</summary>
+    /// <param name="file">The file.</param>
+    /// <returns>The paths of the shapes that have the flag without being the first of a group, and of those that are the first without the flag.</returns>
+    public static IReadOnlyList<string> FindWrongGroups(byte[] file)
+    {
+        var wrong = new List<string>();
+        Visit(Tree.Read(file), string.Empty);
+        return wrong;
+
+        void Visit(Node node, string path)
+        {
+            for (int i = 0; i < node.Children.Count; i++)
+            {
+                Node child = node.Children[i];
+                string place = string.Create(CultureInfo.InvariantCulture, $"{path}/{Name(child.Type)}[{i}]");
+                if (child.Type == ShapeContainer && child.Children.Find(static record => record.Type == ShapeAtom) is { Data.Length: 8 } header
+                    && (header.Data[4] & 1) != 0 != (node.Type == GroupContainer && i == 0))
+                {
+                    wrong.Add(place);
+                }
+
+                Visit(child, place);
+            }
+        }
     }
 
     /// <summary>Compares two files.</summary>
@@ -64,7 +98,10 @@ internal sealed class RecordTreeComparer
         if (!expected.Data.AsSpan().SequenceEqual(actual.Data))
         {
             int at = expected.Data.AsSpan().CommonPrefixLength(actual.Data);
-            _differences.Add(new RecordDifference(path, "changed", Name(expected.Type), string.Create(CultureInfo.InvariantCulture, $"{expected.Data.Length} and {actual.Data.Length} bytes, first at {at}: {Hex(expected.Data, at)} and {Hex(actual.Data, at)}")));
+            string detail = PropertyTable.IsTable(expected.Type)
+                ? PropertyTable.Describe(expected.Data, actual.Data)
+                : string.Create(CultureInfo.InvariantCulture, $"{expected.Data.Length} and {actual.Data.Length} bytes, first at {at}: {Hex(expected.Data, at)} and {Hex(actual.Data, at)}");
+            _differences.Add(new RecordDifference(path, "changed", Name(expected.Type), detail));
         }
 
         // The longest common order of the types; what is left over on a side is missing or added.
@@ -138,10 +175,10 @@ internal sealed class RecordTreeComparer
         return names;
     }
 
-    private sealed record Node(int Type, int Instance, byte[] Data, List<Node> Children)
+    internal sealed record Node(int Type, int Instance, byte[] Data, List<Node> Children)
     {
         // The instance says what a record is, for example which list or which text; in these it is a count.
-        public (int Type, int Instance) Key => (Type, Type is DrawingGroup or Drawing or 0xF001 or 0xF00B or 0xF122 or 0xF121 ? 0 : Instance);
+        public (int Type, int Instance) Key => (Type, Type is DrawingGroup or Drawing or 0xF001 || PropertyTable.IsTable(Type) ? 0 : Instance);
     }
 
     private sealed class Tree(byte[] document, Dictionary<int, int> persisted)
@@ -205,6 +242,11 @@ internal sealed class RecordTreeComparer
                     child = Read(child, node);
                 }
 
+                if (type == ShapeContainer)
+                {
+                    PropertyTable.Normalize(node);
+                }
+
                 return end;
             }
 
@@ -230,6 +272,16 @@ internal sealed class RecordTreeComparer
                 case BlipStoreEntry when node.Data.Length >= 36:
                     // The size, the number of the users and the place in the Pictures stream; the hash of the picture stays.
                     node.Data.AsSpan(20, 12).Clear();
+                    break;
+                case ExternalOleObjectStg:
+                    parent.Children[^1] = node with { Data = StorageContent.Read(node.Data, isCompressed: node.Instance == 1) };
+                    break;
+                default:
+                    if (PackageContent.TryRead(node.Data, out byte[]? content))
+                    {
+                        parent.Children[^1] = node with { Data = content };
+                    }
+
                     break;
             }
 

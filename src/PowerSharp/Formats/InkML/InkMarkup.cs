@@ -30,11 +30,20 @@ internal enum InkTagKind
 }
 
 /// <summary>An attribute in the text of a part.</summary>
-/// <param name="Start">The index of the white space before the name.</param>
-/// <param name="End">The index after the closing quote.</param>
-/// <param name="Name">The name as written.</param>
-/// <param name="Value">The value, with character and predefined entity references resolved.</param>
-internal sealed record InkTagAttribute(int Start, int End, string Name, string Value);
+/// <param name="start">The index of the white space before the name.</param>
+/// <param name="end">The index after the closing quote.</param>
+/// <param name="name">The name as written.</param>
+/// <param name="value">The value, with character and predefined entity references resolved.</param>
+internal sealed class InkTagAttribute(int start, int end, string name, string value)
+{
+    public int Start { get; } = start;
+
+    public int End { get; } = end;
+
+    public string Name { get; } = name;
+
+    public string Value { get; } = value;
+}
 
 /// <summary>An element in the text of a part, with the positions that a splice needs.</summary>
 internal sealed class InkTag
@@ -424,11 +433,22 @@ internal sealed class InkMarkup
         return Rune.IsValid(code) ? new Rune(code).ToString() : "\uFFFD";
     }
 
-    private sealed record Frame(InkTag Tag, Namespaces? Namespaces);
+    private sealed class Frame(InkTag tag, Namespaces? namespaces)
+    {
+        public InkTag Tag { get; } = tag;
+
+        public Namespaces? Namespaces { get; } = namespaces;
+    }
 
     // The namespace declarations in scope, innermost first.
-    private sealed record Namespaces(string Prefix, string Uri, Namespaces? Outer)
+    private sealed class Namespaces(string prefix, string uri, Namespaces? outer)
     {
+        public string Prefix { get; } = prefix;
+
+        public string Uri { get; } = uri;
+
+        public Namespaces? Outer { get; } = outer;
+
         public static string? Find(Namespaces? scope, string prefix)
         {
             for (Namespaces? item = scope; item is not null; item = item.Outer)

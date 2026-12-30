@@ -363,5 +363,14 @@ internal static class DigitalSourceTypeWriter
     }
 
     // Where the packet is, or where it goes, with its bytes when there is one.
-    private readonly record struct Place(bool IsPng, int Start, int Length, byte[]? Packet);
+    private readonly struct Place(bool isPng, int start, int length, byte[]? packet)
+    {
+        public bool IsPng { get; } = isPng;
+
+        public int Start { get; init; } = start;
+
+        public int Length { get; } = length;
+
+        public byte[]? Packet { get; } = packet;
+    }
 }

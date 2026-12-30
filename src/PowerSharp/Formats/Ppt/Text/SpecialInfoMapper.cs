@@ -8,7 +8,7 @@ using PowerSharp.RichText;
 namespace PowerSharp.Formats.Ppt.Text;
 
 /// <summary>A <c>TextSIException</c> ([MS-PPT] section 2.9.32): language, spelling and other information of characters.</summary>
-internal sealed record TextSpecialInfo
+internal sealed class TextSpecialInfo
 {
     private const int SpellFlag = 1 << 0;
     private const int LanguageFlag = 1 << 1;
@@ -65,9 +65,14 @@ internal sealed record TextSpecialInfo
 }
 
 /// <summary>Characters with the same special information.</summary>
-/// <param name="End">The position behind the last character, the terminating character of the text included.</param>
-/// <param name="Info">The information.</param>
-internal readonly record struct TextSpecialInfoRun(int End, TextSpecialInfo Info);
+/// <param name="end">The position behind the last character, the terminating character of the text included.</param>
+/// <param name="info">The information.</param>
+internal readonly struct TextSpecialInfoRun(int end, TextSpecialInfo info)
+{
+    public int End { get; } = end;
+
+    public TextSpecialInfo Info { get; } = info;
+}
 
 /// <summary>Maps the special information of characters to run properties (T22.06.05, FR-PPT-103, SR-PPT-034).</summary>
 internal static class SpecialInfoMapper

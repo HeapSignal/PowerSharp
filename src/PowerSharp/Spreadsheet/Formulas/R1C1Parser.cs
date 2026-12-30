@@ -74,10 +74,23 @@ internal static class R1C1Reader
     }
 
     // One reference as written: its row and column parts, each absolute (a one-based number), relative (an offset) or absent.
-    private readonly record struct Part(bool Present, bool Absolute, long Value);
-
-    private readonly record struct Reference(Part Row, Part Column, int End)
+    private readonly struct Part(bool present, bool absolute, long value)
     {
+        public bool Present { get; } = present;
+
+        public bool Absolute { get; } = absolute;
+
+        public long Value { get; } = value;
+    }
+
+    private readonly struct Reference(Part row, Part column, int end)
+    {
+        public Part Row { get; } = row;
+
+        public Part Column { get; } = column;
+
+        public int End { get; } = end;
+
         internal bool IsRowOnly => Row.Present && !Column.Present;
 
         internal bool IsColumnOnly => Column.Present && !Row.Present;

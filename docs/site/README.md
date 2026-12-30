@@ -6,7 +6,7 @@
 dotnet run --project tools/DocsSite -c Release -- . artifacts/docs-site 0.1
 ```
 
-It ends with exit code 1 and names the page when a link, a picture or a place on a page does not exist. The search needs a web server; everything else also works from the files.
+It ends with exit code 1 and names the page when a link, a picture or a place on a page does not exist, or when a page breaks one of the accessibility rules that `AccessibilityChecker` reads from the files. [The record of the audits](../accessibility/site-audit.md) says what a person checks before a release. The search needs a web server; everything else also works from the files.
 
 | File | What |
 |---|---|

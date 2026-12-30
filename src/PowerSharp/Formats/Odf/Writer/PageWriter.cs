@@ -119,6 +119,9 @@ internal sealed record PageHeaderFooter(
 /// <param name="Notes">Writes <c>presentation:notes</c> after the animations, or <see langword="null"/> for none.</param>
 /// <param name="Theme">The resolver of the theme of the slide's master for the background color, or <see langword="null"/> for the resolver of the writer.</param>
 /// <param name="Id">The <c>xml:id</c> of the page when its timing refers to it (<see cref="SmilTimingWriter.FindId"/>), or <see langword="null"/>.</param>
+/// <param name="File">What the element of the page said in the file that was read, or <see langword="null"/> for a page that is new or came from another format.</param>
+/// <param name="StyleName">The style of the page, or <see langword="null"/> to make one of the values above.</param>
+/// <param name="Comments">Writes the comments after the notes, where LibreOffice has them, or <see langword="null"/> for none.</param>
 internal sealed record PageSource(
     string? Name,
     MasterPageEntry Master,
@@ -132,22 +135,38 @@ internal sealed record PageSource(
     PageShapeWriter? Animations = null,
     PageShapeWriter? Notes = null,
     OdfThemeResolver? Theme = null,
-    string? Id = null);
+    string? Id = null,
+    OdfSourcePage? File = null,
+    string? StyleName = null,
+    PageShapeWriter? Comments = null);
 
 /// <summary>A page that was added: the names that other parts refer to.</summary>
-/// <param name="Name">The <c>draw:name</c> of the page; slide jumps refer to it as <c>#&lt;name&gt;</c>.</param>
-/// <param name="Index">The position of the slide, counted from 1.</param>
-/// <param name="StyleName"><c>draw:style-name</c>, the automatic drawing-page style of the page.</param>
-/// <param name="HeaderDeclarationName"><c>presentation:use-header-name</c>, or <see langword="null"/> when the slide has no header text.</param>
-/// <param name="FooterDeclarationName"><c>presentation:use-footer-name</c>, or <see langword="null"/> when the slide has no footer text.</param>
-/// <param name="DateTimeDeclarationName"><c>presentation:use-date-time-name</c>, or <see langword="null"/> when the slide has no date and time.</param>
-internal sealed record PageEntry(
-    string Name,
-    int Index,
-    string StyleName,
-    string? HeaderDeclarationName,
-    string? FooterDeclarationName,
-    string? DateTimeDeclarationName);
+/// <param name="name">The <c>draw:name</c> of the page; slide jumps refer to it as <c>#&lt;name&gt;</c>.</param>
+/// <param name="index">The position of the slide, counted from 1.</param>
+/// <param name="styleName"><c>draw:style-name</c>, the automatic drawing-page style of the page.</param>
+/// <param name="headerDeclarationName"><c>presentation:use-header-name</c>, or <see langword="null"/> when the slide has no header text.</param>
+/// <param name="footerDeclarationName"><c>presentation:use-footer-name</c>, or <see langword="null"/> when the slide has no footer text.</param>
+/// <param name="dateTimeDeclarationName"><c>presentation:use-date-time-name</c>, or <see langword="null"/> when the slide has no date and time.</param>
+internal sealed class PageEntry(
+    string name,
+    int index,
+    string styleName,
+    string? headerDeclarationName,
+    string? footerDeclarationName,
+    string? dateTimeDeclarationName)
+{
+    public string Name { get; } = name;
+
+    public int Index { get; } = index;
+
+    public string StyleName { get; } = styleName;
+
+    public string? HeaderDeclarationName { get; } = headerDeclarationName;
+
+    public string? FooterDeclarationName { get; } = footerDeclarationName;
+
+    public string? DateTimeDeclarationName { get; } = dateTimeDeclarationName;
+}
 
 /// <summary>
 /// Writes slides as <c>draw:page</c> elements of <c>content.xml</c> (spec 23 FR-ODP-376, FR-ODP-377, FR-ODP-444, FR-ODP-084, FR-ODP-082, FR-ODP-083): a
@@ -164,7 +183,7 @@ internal sealed record PageEntry(
 /// </para>
 /// <para>
 /// <b>Drawing-page style.</b> One automatic style of the <c>drawing-page</c> family per distinct content (deduplicated by the table, so slides that look
-/// alike share <c>dp1</c>): the four <c>presentation:display-*</c> flags (always written, so that a consumer never falls back to its own default), a solid
+/// alike share <c>dp1</c>): the four <c>presentation:display-*</c> flags (always written, so that a consumer never falls back to its own default; that of the header, which a slide has not, only where the file that was read did not leave it out), a solid
 /// <c>draw:fill</c> with the color of the slide's background resolved from the theme (PS2340, reported by the resolver), <c>presentation:background-visible</c>
 /// false for a background without fill, <c>presentation:background-objects-visible</c> false when the master shapes do not show, and
 /// <c>presentation:visibility</c> <c>hidden</c> for a hidden slide. Transition and other fill properties come from
@@ -275,7 +294,7 @@ internal sealed class PageWriter
         string? header = Declare(_headers, _headerNames, "hd", headerFooter.HeaderText, null, null);
         string? footer = Declare(_footers, _footerNames, "ftd", headerFooter.FooterText, null, null);
         string? dateTime = DeclareDateTime(headerFooter.DateTime);
-        string style = DrawingPageStyleName(source, headerFooter);
+        string style = source.StyleName ?? DrawingPageStyleName(source, headerFooter);
         var entry = new PageEntry(name, index, style, header, footer, dateTime);
 
         var context = new PageShapeContext(name, index, source.Master, _automaticStyles);
@@ -406,7 +425,11 @@ internal sealed class PageWriter
     private string DrawingPageStyleName(PageSource source, PageHeaderFooter headerFooter)
     {
         var properties = new Dictionary<(OdfNamespace, string), AutomaticStyleProperty>();
-        Flag(properties, "display-header", headerFooter.HeaderVisible);
+        if (headerFooter.HeaderVisible || source.File?.Flags.ContainsKey("display-header") != false)
+        {
+            Flag(properties, "display-header", headerFooter.HeaderVisible);
+        }
+
         Flag(properties, "display-footer", headerFooter.FooterVisible);
         Flag(properties, "display-page-number", headerFooter.SlideNumberVisible);
         Flag(properties, "display-date-time", headerFooter.DateTimeVisible);
@@ -426,6 +449,15 @@ internal sealed class PageWriter
             Flag(properties, "background-objects-visible", false);
         }
 
+        // The flags that a page shows everything are the defaults; a file that states them gets them again.
+        foreach (string flag in (ReadOnlySpan<string>)["background-visible", "background-objects-visible"])
+        {
+            if (source.File?.Flags.GetValueOrDefault(flag) == true)
+            {
+                _ = properties.TryAdd((OdfNamespace.Presentation, flag), new AutomaticStyleProperty(OdfPropertyGroup.DrawingPage, OdfNamespace.Presentation, flag, OdfBoolean.Format(true), OdfValueKind.Boolean));
+            }
+        }
+
         if (source.Hidden)
         {
             Put(properties, new AutomaticStyleProperty(OdfPropertyGroup.DrawingPage, OdfNamespace.Presentation, "visibility", "hidden"));
@@ -442,7 +474,7 @@ internal sealed class PageWriter
             }
         }
 
-        // Never empty: the four display flags are always there.
+        // Never empty: the display flags of the footers are always there.
         return _automaticStyles.GetName(AutomaticStyleFamily.DrawingPage, new AutomaticStyleSpec(properties: properties.Values))!;
     }
 
@@ -484,12 +516,16 @@ internal sealed class PageWriter
         if (source.Id is not null)
         {
             xml.WriteAttributeString("xml", "id", null, source.Id);
+            MasterPageWriter.Attribute(xml, OdfNamespace.Draw, "id", source.Id);
         }
 
         MasterPageWriter.Attribute(xml, OdfNamespace.Draw, "name", entry.Name);
         MasterPageWriter.Attribute(xml, OdfNamespace.Draw, "style-name", entry.StyleName);
         MasterPageWriter.Attribute(xml, OdfNamespace.Draw, "master-page-name", source.Master.Name);
-        MasterPageWriter.Attribute(xml, OdfNamespace.Presentation, "presentation-page-layout-name", source.Master.PresentationLayoutName);
+        if (source.File is null or { HasLayoutName: true })
+        {
+            MasterPageWriter.Attribute(xml, OdfNamespace.Presentation, "presentation-page-layout-name", source.Master.PresentationLayoutName);
+        }
         if (entry.HeaderDeclarationName is not null)
         {
             MasterPageWriter.Attribute(xml, OdfNamespace.Presentation, "use-header-name", entry.HeaderDeclarationName);
@@ -522,6 +558,7 @@ internal sealed class PageWriter
 
         source.Animations?.Invoke(xml, context);
         source.Notes?.Invoke(xml, context);
+        source.Comments?.Invoke(xml, context);
         xml.WriteEndElement();
     }
 
@@ -578,5 +615,14 @@ internal sealed class PageWriter
         return type is PlaceholderRole.SlideImage ? "object" : MasterPageWriter.ClassOf(type, onNotesPage: false);
     }
 
-    private sealed record Declaration(string Name, string Text, string? Source, string? DataStyleName);
+    private sealed class Declaration(string name, string text, string? source, string? dataStyleName)
+    {
+        public string Name { get; } = name;
+
+        public string Text { get; } = text;
+
+        public string? Source { get; } = source;
+
+        public string? DataStyleName { get; } = dataStyleName;
+    }
 }

@@ -13,11 +13,20 @@ using PowerSharp.Shapes.Geometry;
 namespace PowerSharp.Formats.Odf.Geometry;
 
 /// <summary>What a <c>draw:type</c> means.</summary>
-/// <param name="Preset">The preset geometry, or <see langword="null"/> when the path of the element is to be used.</param>
-/// <param name="Warp">The text warp of fontwork, or <see langword="null"/>.</param>
-/// <param name="IsExact">Whether <paramref name="Preset"/> draws the same as the path; otherwise it is only for an element without a path.</param>
-/// <param name="IsKnown">Whether the name is known; <c>non-primitive</c> is, and means the path.</param>
-internal readonly record struct CustomShapeResolution(PresetGeometry? Preset, TextWarp? Warp, bool IsExact, bool IsKnown);
+/// <param name="preset">The preset geometry, or <see langword="null"/> when the path of the element is to be used.</param>
+/// <param name="warp">The text warp of fontwork, or <see langword="null"/>.</param>
+/// <param name="isExact">Whether <paramref name="preset"/> draws the same as the path; otherwise it is only for an element without a path.</param>
+/// <param name="isKnown">Whether the name is known; <c>non-primitive</c> is, and means the path.</param>
+internal readonly struct CustomShapeResolution(PresetGeometry? preset, TextWarp? warp, bool isExact, bool isKnown)
+{
+    public PresetGeometry? Preset { get; } = preset;
+
+    public TextWarp? Warp { get; } = warp;
+
+    public bool IsExact { get; } = isExact;
+
+    public bool IsKnown { get; } = isKnown;
+}
 
 /// <summary>
 /// Finds what a <c>draw:type</c> stands for (FR-ODP-140, FR-ODP-141), in this order: <c>ooxml-</c> and the token of a preset, whose adjust values are the

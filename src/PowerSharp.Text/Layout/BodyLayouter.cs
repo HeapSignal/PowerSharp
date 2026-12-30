@@ -44,15 +44,18 @@ internal sealed class BodyLayouter
     private readonly double _height;
     private readonly ItemizedParagraph?[] _itemized;
     private readonly LineBreakOpportunities?[] _opportunities;
-    private readonly List<AutofitTrial> _trials = [];
+    private List<AutofitTrial>? _trials;
     private float _fontScale;
     private float _reduction;
 
-    private readonly List<LayoutLine> _lines;
-    private readonly List<TextLayout.LineContent> _content;
+
+    // As long as the text has lines to show, of which the first ones have their places.
+    private LayoutLine[] _lines = [];
+    private TextLayout.LineContent[] _content = [];
+    private int _placed;
     private readonly List<PositionedGlyphRun> _runs;
-    private readonly List<PositionedBullet> _bullets = [];
-    private readonly List<PositionedInlineObject> _objects = [];
+    private List<PositionedBullet>? _bullets;
+    private List<PositionedInlineObject>? _objects;
 
     /// <summary>Initializes the layout of a body.</summary>
     /// <param name="input">The text, its formatting and the box.</param>
@@ -83,8 +86,6 @@ internal sealed class BodyLayouter
         _wrap = box.Wrap || _grid.Count > 1;
         _itemized = new ItemizedParagraph?[input.Paragraphs.Count];
         _opportunities = new LineBreakOpportunities?[input.Paragraphs.Count];
-        _lines = new List<LayoutLine>(input.Paragraphs.Count);
-        _content = new List<TextLayout.LineContent>(input.Paragraphs.Count);
         _runs = new List<PositionedGlyphRun>(input.Paragraphs.Count);
     }
 
@@ -144,7 +145,10 @@ internal sealed class BodyLayouter
         }
 
         Matrix3x2 frame = FrameTransform.Create(_area, box.VerticalType);
-        var overflow = new OverflowInfo(excess == 0 && excessWidth == 0, (float)excess, (float)excessWidth, hidden, hiddenParagraph, hiddenOffset, Overflow.GetClip(box, _rectangle, frame));
+        RectangleF? clip = Overflow.GetClip(box, _rectangle, frame);
+        OverflowInfo overflow = excess == 0 && excessWidth == 0 && hidden == 0 && hiddenParagraph < 0 && clip is null
+            ? OverflowInfo.None
+            : new OverflowInfo(excess == 0 && excessWidth == 0, (float)excess, (float)excessWidth, hidden, hiddenParagraph, hiddenOffset, clip);
         double top = TextBoxLayout.GetTop(box.Anchor, _height, height, _profile);
         bool backwards = VerticalLayout.StacksBackwards(box.VerticalType);
         if (backwards)
@@ -155,6 +159,8 @@ internal sealed class BodyLayouter
 
         // The block that anchorCtr centers is a column of its own width.
         double narrowed = box.AnchorCenter && _grid.Count == 1 && lines.Count > 0 ? _width - TextBoxLayout.GetBlockWidth(lines, _width, _profile) : 0;
+        _lines = new LayoutLine[lines.Count];
+        _content = new TextLayout.LineContent[lines.Count];
         for (int i = 0; i < lines.Count; i++)
         {
             FlowLine line = lines[i];
@@ -165,20 +171,18 @@ internal sealed class BodyLayouter
         }
 
         return new TextLayout(
-            [.. _lines],
-            [.. _content],
+            _lines,
+            _content,
             [.. _runs],
-            [.. _bullets],
-            [.. _objects],
+            _bullets?.ToArray() ?? [],
+            _objects?.ToArray() ?? [],
             GetColumns(lines),
             GetBounds(top, height),
             FrameTransform.Rotate(frame, _rectangle, _input.TextRectangle, box),
             overflow,
             autofit,
-            trace)
-        {
-            FrameEdges = GetFrameEdges(),
-        };
+            trace,
+            GetFrameEdges());
     }
 
     // The insets lie outside the text area, at which the frame of the lines starts.
@@ -196,17 +200,17 @@ internal sealed class BodyLayouter
 
     private LayoutTrace CreateTrace(List<FlowLine> lines, int overflowing, double blockHeight)
     {
-        var bullets = new List<(int, ItemizedParagraph)>();
+        List<(int, ItemizedParagraph)>? bullets = null;
         foreach (FlowLine line in lines)
         {
             if (line.Bullet?.Label is { } label)
             {
-                bullets.Add((line.ParagraphIndex, label.Paragraph));
+                (bullets ??= []).Add((line.ParagraphIndex, label.Paragraph));
             }
         }
 
         bool horizontal = VerticalLayout.IsHorizontal(_input.Box.VerticalType);
-        return new LayoutTrace(Array.ConvertAll(_itemized, static paragraph => paragraph!), bullets, new SizeF((float)(horizontal ? _area.WidthPt : _area.HeightPt), (float)_height), overflowing, _trials) { BlockHeightPt = blockHeight };
+        return new LayoutTrace(_itemized!, bullets ?? (IReadOnlyList<(int, ItemizedParagraph)>)Array.Empty<(int, ItemizedParagraph)>(), new SizeF((float)(horizontal ? _area.WidthPt : _area.HeightPt), (float)_height), overflowing, _trials ?? (IReadOnlyList<AutofitTrial>)Array.Empty<AutofitTrial>()) { BlockHeightPt = blockHeight };
     }
 
     /// <summary>Finds the font scale and the reduction of changed text with normal autofit.</summary>
@@ -219,7 +223,7 @@ internal sealed class BodyLayouter
             _fontScale = scale;
             _reduction = reduction;
             bool within = ColumnLayout.Fill(Measure(breaker, cancellationToken), _grid.Count, _height) is { IsWithin: true } fill && fill.HeightPt <= _height + ColumnLayout.Tolerance;
-            _trials.Add(new AutofitTrial(scale, reduction, within));
+            (_trials ??= []).Add(new AutofitTrial(scale, reduction, within));
             return within;
         });
         if (!fits)
@@ -317,7 +321,7 @@ internal sealed class BodyLayouter
         }
 
         (int start, int length) = paragraph.Paragraph.GetModelRange(line.Start, line.End - line.Start);
-        _lines.Add(new LayoutLine(
+        _lines[_placed] = new LayoutLine(
             flow.ParagraphIndex,
             start,
             length,
@@ -328,13 +332,13 @@ internal sealed class BodyLayouter
             reason)
         {
             JustificationRatio = line.WidthPt > 0 && aligned.WidthPt != line.WidthPt ? (float)(aligned.WidthPt / line.WidthPt) : 1,
-        });
-        _content.Add(new TextLayout.LineContent(paragraph, line, aligned));
+        };
+        _content[_placed++] = new TextLayout.LineContent(paragraph, line, aligned);
         Emit(paragraph, line, aligned, metrics, style.TextLineAlignment, 0, top, flow.ParagraphIndex, _runs);
         if (flow.Bullet is { } bullet)
         {
             double left = style.RightToLeft ? _width - narrowed - bullet.StartPt - bullet.WidthPt : bullet.StartPt;
-            AddBullet(bullet, metrics, style, left + moved + shift, top, flow.ParagraphIndex, _lines.Count - 1);
+            AddBullet(bullet, metrics, style, left + moved + shift, top, flow.ParagraphIndex, _placed - 1);
         }
     }
 
@@ -435,7 +439,7 @@ internal sealed class BodyLayouter
         if (bullet.Label is not { } label)
         {
             var picture = new RectangleF((float)left, (float)(baseline - bullet.HeightPt), bullet.WidthPt, bullet.HeightPt);
-            _bullets.Add(new PositionedBullet(paragraphIndex, lineIndex, picture, bullet.StyleKey, bullet.PictureId, []));
+            (_bullets ??= []).Add(new PositionedBullet(paragraphIndex, lineIndex, picture, bullet.StyleKey, bullet.PictureId, []));
             return;
         }
 
@@ -446,7 +450,7 @@ internal sealed class BodyLayouter
         AlignedLine aligned = LineAligner.Align(broken, line, bullet.WidthPt, _profile);
         Emit(broken, line, aligned, metrics, style.TextLineAlignment, left - aligned.LeftPt, top, paragraphIndex, runs);
         var bounds = new RectangleF((float)left, (float)top, bullet.WidthPt, (float)metrics.HeightPt);
-        _bullets.Add(new PositionedBullet(paragraphIndex, lineIndex, bounds, bullet.StyleKey, bullet.PictureId, runs.AsReadOnly()));
+        (_bullets ??= []).Add(new PositionedBullet(paragraphIndex, lineIndex, bounds, bullet.StyleKey, bullet.PictureId, runs.AsReadOnly()));
     }
 
     /// <summary>Positions the glyphs and inline objects of a line.</summary>
@@ -467,7 +471,7 @@ internal sealed class BodyLayouter
     private void Emit(BrokenParagraph paragraph, BrokenLine line, AlignedLine aligned, PlacedCluster[] places, LineMetrics metrics, LayoutFontAlignment alignment, double shift, double top, int paragraphIndex, List<PositionedGlyphRun> runs)
     {
         int next = 0;
-        int lineIndex = _lines.Count - 1;
+        int lineIndex = _placed - 1;
         foreach (VisualSegment segment in aligned.Segments)
         {
             ReadOnlySpan<PlacedCluster> clusters = places.AsSpan(next, segment.IsHyphen ? 1 : segment.ClusterCount);
@@ -480,7 +484,7 @@ internal sealed class BodyLayouter
             if (item.InlineObject is { } inline)
             {
                 // Objects always stand on the baseline (FR-LYT-207).
-                _objects.Add(InlineObjects.Place(inline, clusters[0].LeftPt + shift, top + metrics.BaselinePt, _fontScale, paragraphIndex, lineIndex));
+                (_objects ??= []).Add(InlineObjects.Place(inline, clusters[0].LeftPt + shift, top + metrics.BaselinePt, _fontScale, paragraphIndex, lineIndex));
                 continue;
             }
 
@@ -656,24 +660,31 @@ internal sealed class BodyLayouter
 
     private LayoutColumn[] GetColumns(List<FlowLine> lines)
     {
-        var result = new List<LayoutColumn>();
+        int count = lines.Count == 0 ? 0 : 1;
+        for (int i = 1; i < lines.Count; i++)
+        {
+            count += lines[i].Column != lines[i - 1].Column ? 1 : 0;
+        }
+
+        var result = new LayoutColumn[count];
+        int column = 0;
         int first = 0;
         for (int i = 1; i <= lines.Count; i++)
         {
             if (i == lines.Count || lines[i].Column != lines[first].Column)
             {
                 double left = _grid.GetLeft(lines[first].Column, _input.Box.RightToLeftColumns);
-                result.Add(new LayoutColumn(first, i - first, new RectangleF((float)left, 0, _width, (float)_height)));
+                result[column++] = new LayoutColumn(first, i - first, new RectangleF((float)left, 0, _width, (float)_height));
                 first = i;
             }
         }
 
-        return [.. result];
+        return result;
     }
 
     private RectangleF GetBounds(double top, double height)
     {
-        if (_lines.Count == 0)
+        if (_lines.Length == 0)
         {
             return default;
         }
@@ -686,10 +697,10 @@ internal sealed class BodyLayouter
             right = Math.Max(right, line.Bounds.Right);
         }
 
-        foreach (PositionedBullet bullet in _bullets)
+        for (int i = 0; i < _bullets?.Count; i++)
         {
-            left = Math.Min(left, bullet.Bounds.Left);
-            right = Math.Max(right, bullet.Bounds.Right);
+            left = Math.Min(left, _bullets[i].Bounds.Left);
+            right = Math.Max(right, _bullets[i].Bounds.Right);
         }
 
         return new RectangleF(left, (float)top, right - left, (float)height);

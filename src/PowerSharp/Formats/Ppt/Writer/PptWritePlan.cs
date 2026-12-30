@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using PowerSharp.Formats.Ppt.RoundTrip;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -67,6 +68,22 @@ internal sealed class PptPageEntry
 
     /// <summary>Gets the number of the layout in its master, from 1, or 0.</summary>
     internal int LayoutNumber { get; init; }
+
+    /// <summary>Gets the number of the content master among those of its main master, from 1, or 0.</summary>
+    internal int ContentNumber { get; init; }
+}
+
+/// <summary>A layout that the file has only as a record of its master.</summary>
+/// <param name="layout">The layout.</param>
+/// <param name="master">The main master.</param>
+/// <param name="number">The number of the layout in the master, from 1.</param>
+internal sealed class LayoutRecordEntry(SlideLayout layout, PptPageEntry master, int number)
+{
+    public SlideLayout Layout { get; } = layout;
+
+    public PptPageEntry Master { get; } = master;
+
+    public int Number { get; } = number;
 }
 
 /// <summary>
@@ -78,7 +95,7 @@ internal sealed class PptPageEntry
 /// slides and the notes pages. The drawings are numbered in the same order.
 /// </para>
 /// <para>
-/// <b>Layouts.</b> With round-trip records each layout is a content master. PowerPoint writes no title master then, and a reader that knows the records would see it as one more
+/// <b>Layouts.</b> With round-trip records each layout is a content master, except those that the file that was read had only as records of their master and that nobody has changed. PowerPoint writes no title master then, and a reader that knows the records would see it as one more
 /// layout. Without them each title layout is a title master, so that PowerPoint 97-2003 shows its slides correctly, and a slide of another layout refers to the main master and says
 /// with <c>geom</c> and the placeholder types what its layout is.
 /// </para>
@@ -96,10 +113,13 @@ internal sealed class PptWritePlan
     internal const uint FirstSlideId = 0x100;
 
     private readonly Dictionary<SlideBase, PptPageEntry> _entries;
+    private readonly Dictionary<SlideLayout, LayoutRecordEntry> _records;
 
-    private PptWritePlan(ImmutableArray<PptPageEntry> pages, bool writesRoundTripRecords)
+    private PptWritePlan(ImmutableArray<PptPageEntry> pages, bool writesRoundTripRecords, bool hasOldMasters, Dictionary<SlideLayout, LayoutRecordEntry> records)
     {
+        _records = records;
         Pages = pages;
+        HasOldMasters = hasOldMasters;
         WritesRoundTripRecords = writesRoundTripRecords;
         _entries = new Dictionary<SlideBase, PptPageEntry>(pages.Length, ReferenceEqualityComparer.Instance);
         foreach (PptPageEntry page in pages)
@@ -113,6 +133,12 @@ internal sealed class PptWritePlan
 
     /// <summary>Gets a value indicating whether the file has the round-trip records of PowerPoint 2007 and later.</summary>
     internal bool WritesRoundTripRecords { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the masters are written as a file of PowerPoint 97 to 2003 has them, which it is: without the records of later versions, and without
+    /// masters for the layouts that the load made up (<see cref="PptSourceRecords.HasOldMasters"/>).
+    /// </summary>
+    internal bool HasOldMasters { get; }
 
     /// <summary>Gives the pages of one or two roles, in order.</summary>
     /// <param name="from">The first role.</param>
@@ -135,6 +161,14 @@ internal sealed class PptWritePlan
     internal PptPageEntry? Find(SlideBase? page)
     {
         return page is null ? null : _entries.GetValueOrDefault(page);
+    }
+
+    /// <summary>Finds a layout that is only a record of its master.</summary>
+    /// <param name="layout">The layout, or <see langword="null"/>.</param>
+    /// <returns>The entry, or <see langword="null"/> for a layout that is a page of the file or not in it.</returns>
+    internal LayoutRecordEntry? FindLayoutRecord(SlideLayout? layout)
+    {
+        return layout is null ? null : _records.GetValueOrDefault(layout);
     }
 
     /// <summary>Finds the only page of a role.</summary>
@@ -162,6 +196,7 @@ internal sealed class PptWritePlan
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(allocate);
         var builder = new Builder(allocate);
+        PptSourceRecords? source = writesRoundTripRecords && presentation.PptRecords is { } known && known.HasOldMasters(slides ?? (IEnumerable<Slide>)presentation.Slides) ? known : null;
         var masters = new Dictionary<SlideMaster, PptPageEntry>(ReferenceEqualityComparer.Instance);
         PptPageEntry? first = null;
         foreach (SlideMaster master in presentation.Masters)
@@ -171,16 +206,32 @@ internal sealed class PptWritePlan
             first ??= entry;
         }
 
+        var records = new Dictionary<SlideLayout, LayoutRecordEntry>(ReferenceEqualityComparer.Instance);
         foreach (SlideMaster master in presentation.Masters)
         {
             int number = 0;
+            int content = 0;
             foreach (SlideLayout layout in master.Layouts)
             {
                 number++;
-                if (writesRoundTripRecords || layout.LayoutType == SlideLayoutKind.Title)
+                if (source is not null)
+                {
+                    if (source.IsTitleMaster(layout))
+                    {
+                        _ = builder.Add(PptPageRole.TitleMaster, layout, masters[master], masters[master].MasterNumber, number);
+                    }
+
+                    continue;
+                }
+
+                if (writesRoundTripRecords && presentation.PptRecords?.IsLayoutRecord(layout) == true)
+                {
+                    records.Add(layout, new LayoutRecordEntry(layout, masters[master], number));
+                }
+                else if (writesRoundTripRecords || layout.LayoutType == SlideLayoutKind.Title)
                 {
                     PptPageEntry owner = masters[master];
-                    _ = builder.Add(writesRoundTripRecords ? PptPageRole.ContentMaster : PptPageRole.TitleMaster, layout, owner, owner.MasterNumber, number);
+                    _ = builder.Add(writesRoundTripRecords ? PptPageRole.ContentMaster : PptPageRole.TitleMaster, layout, owner, owner.MasterNumber, number, ++content);
                 }
             }
         }
@@ -208,7 +259,7 @@ internal sealed class PptWritePlan
             }
         }
 
-        return new PptWritePlan(builder.ToImmutable(), writesRoundTripRecords);
+        return new PptWritePlan(builder.ToImmutable(), writesRoundTripRecords, source is not null, records);
     }
 
     private sealed class Builder(Func<PersistObjectKind, uint> allocate)
@@ -220,7 +271,7 @@ internal sealed class PptWritePlan
         private uint _nextSlideId = FirstSlideId;
         private uint _nextNotesId = FirstSlideId;
 
-        internal PptPageEntry Add(PptPageRole role, SlideBase page, PptPageEntry? master, int masterNumber, int layoutNumber)
+        internal PptPageEntry Add(PptPageRole role, SlideBase page, PptPageEntry? master, int masterNumber, int layoutNumber, int contentNumber = 0)
         {
             PersistObjectKind kind = role switch
             {
@@ -243,6 +294,7 @@ internal sealed class PptWritePlan
                 DrawingNumber = _pages.Count + 1,
                 MasterNumber = masterNumber,
                 LayoutNumber = layoutNumber,
+                ContentNumber = contentNumber,
             };
             _pages.Add(entry);
             return entry;

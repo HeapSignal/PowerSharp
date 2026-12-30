@@ -11,6 +11,7 @@ using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Package;
 
@@ -67,8 +68,8 @@ internal sealed class PreservedContentScopeJsonConverter : JsonConverter<Preserv
     }
 }
 
-[JsonSerializable(typeof(IReadOnlyList<string>))]
-internal sealed partial class PreservedContentScopeJsonContext : JsonSerializerContext;
+[JsonContract(typeof(IReadOnlyList<string>))]
+internal sealed partial class PreservedContentScopeJsonContext : JsonContractContext;
 
 internal static class RemovePreservedContentOperations
 {

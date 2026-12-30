@@ -13,10 +13,17 @@ using PowerSharp.Primitives.Operations;
 namespace PowerSharp.Formats.Pptx.Mapping;
 
 /// <summary>The comment parts that one slide has in a save: its legacy comments part and its modern comments part, each <see langword="null"/> when the slide has no comment of that storage.</summary>
-/// <param name="Slide">The slide.</param>
-/// <param name="LegacyPart">The name of the legacy comments part (<c>/ppt/comments/comment{n}.xml</c>) in the saved package, or <see langword="null"/>.</param>
-/// <param name="ModernPart">The name of the modern comments part (<c>/ppt/comments/modernComment_{sldId}_{n:X8}.xml</c>) in the saved package, or <see langword="null"/>.</param>
-internal readonly record struct SlideCommentParts(Slide Slide, PartName? LegacyPart, PartName? ModernPart);
+/// <param name="slide">The slide.</param>
+/// <param name="legacyPart">The name of the legacy comments part (<c>/ppt/comments/comment{n}.xml</c>) in the saved package, or <see langword="null"/>.</param>
+/// <param name="modernPart">The name of the modern comments part (<c>/ppt/comments/modernComment_{sldId}_{n:X8}.xml</c>) in the saved package, or <see langword="null"/>.</param>
+internal readonly struct SlideCommentParts(Slide slide, PartName? legacyPart, PartName? modernPart)
+{
+    public Slide Slide { get; } = slide;
+
+    public PartName? LegacyPart { get; } = legacyPart;
+
+    public PartName? ModernPart { get; } = modernPart;
+}
 
 /// <summary>
 /// The comment parts of one save and how they are related (spec 07 sections 5.4, 5.5 and 6.8, SR-DOM-055, FR-DOM-170; spec 21 sections 6.4 and 6.5), as

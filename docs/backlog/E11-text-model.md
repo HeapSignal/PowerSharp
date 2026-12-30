@@ -1592,7 +1592,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.26.03 — Search, reader and projection benchmarks
 
-- Status: review (all within budget in the quiet run except NFR-TXT-005: 42 MB/s of 50)
+- Status: review (NFR-TXT-005: 1.48 MB of slides in 26.1 ms, 57 MB/s of 50, with 13 % fewer bytes; the commit before takes about the same time when the Mac is quiet, so a quiet run has to confirm it)
 - Estimate: S
 - Depends on: T11.26.01
 - Spec: NFR-TXT-004, NFR-TXT-005, NFR-TXT-006, NFR-TXT-007

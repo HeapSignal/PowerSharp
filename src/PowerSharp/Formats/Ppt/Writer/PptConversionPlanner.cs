@@ -37,12 +37,17 @@ internal enum PptMapping
 /// <summary>
 /// One loss that the plan recorded for one element, with the mapping that the writer applies to it.
 /// </summary>
-/// <param name="Loss">
+/// <param name="loss">
 /// The loss as the plan records it, after the policy was applied: under <see cref="ConversionLossPolicy.DropAndReport"/> an approximation is a
 /// <see cref="ConversionLossKind.Dropped"/> loss whose action is <c>omitted</c>. Its <see cref="ConversionLoss.Occurrences"/> is the number the rule gave.
 /// </param>
-/// <param name="Mapping">What the writer does with the feature: <see cref="PptMapping.Approximate"/> or <see cref="PptMapping.Omit"/>.</param>
-internal sealed record PptElementLoss(ConversionLoss Loss, PptMapping Mapping);
+/// <param name="mapping">What the writer does with the feature: <see cref="PptMapping.Approximate"/> or <see cref="PptMapping.Omit"/>.</param>
+internal sealed class PptElementLoss(ConversionLoss loss, PptMapping mapping)
+{
+    public ConversionLoss Loss { get; } = loss;
+
+    public PptMapping Mapping { get; } = mapping;
+}
 
 /// <summary>
 /// One rule of the conversion plan (spec 22 section 4.16): it looks at one element of the model and tells the recorder which of its values PPT
@@ -208,9 +213,14 @@ internal sealed class PptLossRecorder
 }
 
 /// <summary>The first planned loss that a <see cref="ConversionLossPolicy.Fail"/> save refuses to write.</summary>
-/// <param name="Loss">The loss.</param>
-/// <param name="Target">The element that the loss is first found on, or <see langword="null"/> when it has no ref.</param>
-internal sealed record PptPlanFailure(ConversionLoss Loss, ElementRef? Target);
+/// <param name="loss">The loss.</param>
+/// <param name="target">The element that the loss is first found on, or <see langword="null"/> when it has no ref.</param>
+internal sealed class PptPlanFailure(ConversionLoss loss, ElementRef? target)
+{
+    public ConversionLoss Loss { get; } = loss;
+
+    public ElementRef? Target { get; } = target;
+}
 
 /// <summary>
 /// The result of planning a conversion to PPT (spec 22 section 6.8 step 2, FR-PPT-351): the report, and for every element with a loss the losses

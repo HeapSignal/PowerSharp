@@ -5983,7 +5983,7 @@
       "attribution": "PowerSharp team",
       "producer": { "application": "PowerPoint", "version": "16.118.1", "build": "unknown" },
       "tags": ["container:zip", "format:unknown"],
-      "manualTags": ["feature:chart-calibration-reference"],
+      "manualTags": ["feature:chart-calibration-pictures"],
       "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },

@@ -11,14 +11,29 @@ using PowerSharp.Serialization;
 namespace PowerSharp.Accessibility;
 
 /// <summary>One success criterion of WCAG 2.2 that applies to a presentation, and how it is tested (spec 40 FR-ENH-220).</summary>
-/// <param name="Id">The number of the success criterion, for example <c>1.1.1</c>.</param>
-/// <param name="Name">The name of the success criterion.</param>
-/// <param name="Level">The conformance level: <c>A</c> or <c>AA</c>.</param>
-/// <param name="Clause">The clause of EN 301 549 that sets the same requirement for documents that are no web pages, for example <c>10.1.1.1</c>.</param>
-/// <param name="Rules">The lint rules that test the criterion, in ordinal order; empty for a manual criterion.</param>
-/// <param name="IsManual">Whether no automatic rule tests the criterion, so that a person has to review it.</param>
-/// <param name="AppliesTo">What a deck must have for the criterion to apply.</param>
-internal sealed record AccessibilityCriterion(string Id, string Name, string Level, string Clause, IReadOnlyList<string> Rules, bool IsManual, AccessibilitySubject AppliesTo);
+/// <param name="id">The number of the success criterion, for example <c>1.1.1</c>.</param>
+/// <param name="name">The name of the success criterion.</param>
+/// <param name="level">The conformance level: <c>A</c> or <c>AA</c>.</param>
+/// <param name="clause">The clause of EN 301 549 that sets the same requirement for documents that are no web pages, for example <c>10.1.1.1</c>.</param>
+/// <param name="rules">The lint rules that test the criterion, in ordinal order; empty for a manual criterion.</param>
+/// <param name="isManual">Whether no automatic rule tests the criterion, so that a person has to review it.</param>
+/// <param name="appliesTo">What a deck must have for the criterion to apply.</param>
+internal sealed class AccessibilityCriterion(string id, string name, string level, string clause, IReadOnlyList<string> rules, bool isManual, AccessibilitySubject appliesTo)
+{
+    public string Id { get; } = id;
+
+    public string Name { get; } = name;
+
+    public string Level { get; } = level;
+
+    public string Clause { get; } = clause;
+
+    public IReadOnlyList<string> Rules { get; } = rules;
+
+    public bool IsManual { get; } = isManual;
+
+    public AccessibilitySubject AppliesTo { get; } = appliesTo;
+}
 
 /// <summary>What a deck must have for a criterion to apply.</summary>
 internal enum AccessibilitySubject
@@ -128,7 +143,14 @@ internal static class CriterionCatalog
         return new Loaded(file.Wcag, file.En301549, criteria.AsReadOnly());
     }
 
-    internal sealed record Loaded(string Wcag, string En301549, IReadOnlyList<AccessibilityCriterion> Criteria);
+    internal sealed class Loaded(string wcag, string en301549, IReadOnlyList<AccessibilityCriterion> criteria)
+    {
+        public string Wcag { get; } = wcag;
+
+        public string En301549 { get; } = en301549;
+
+        public IReadOnlyList<AccessibilityCriterion> Criteria { get; } = criteria;
+    }
 
     internal sealed class CatalogFile
     {
@@ -163,9 +185,8 @@ internal static class CriterionCatalog
 internal sealed class AccessibilitySubjectConverter() : EnumNameConverter<AccessibilitySubject>(JsonNamingPolicy.CamelCase);
 
 [JsonSourceGenerationOptions(
-    GenerationMode = JsonSourceGenerationMode.Metadata,
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     RespectNullableAnnotations = true)]
-[JsonSerializable(typeof(CriterionCatalog.CatalogFile))]
-internal sealed partial class CriterionCatalogJsonContext : JsonSerializerContext;
+[JsonContract(typeof(CriterionCatalog.CatalogFile))]
+internal sealed partial class CriterionCatalogJsonContext : JsonContractContext;

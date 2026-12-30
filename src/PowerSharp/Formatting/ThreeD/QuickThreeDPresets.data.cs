@@ -101,7 +101,14 @@ public static class QuickThreeDPresets
         return new Bevel3D(Length.FromPoints(width), Length.FromPoints(height), preset);
     }
 
-    private sealed record Preset(string Name, Scene3D Scene, Shape3D? Shape);
+    private sealed class Preset(string name, Scene3D scene, Shape3D? shape)
+    {
+        public string Name { get; } = name;
+
+        public Scene3D Scene { get; } = scene;
+
+        public Shape3D? Shape { get; } = shape;
+    }
 
     private sealed class Table(Preset[] presets)
     {

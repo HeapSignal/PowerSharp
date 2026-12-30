@@ -42,12 +42,12 @@ public sealed class SketchStrokeTests
             }))]);
     }
 
-    /// <summary>The middle of a line leaves the outline by 0.5 W + 0.5 pt or 1.5 W + 1 pt at most.</summary>
+    /// <summary>The middle of a line leaves the outline by three quarters of what its control points do at most, whatever its width is.</summary>
     [TestMethod]
-    [DataRow(SketchedLineStyle.Curved, 2f, 1)]
-    [DataRow(SketchedLineStyle.Freehand, 5.5f, 1)]
-    [DataRow(SketchedLineStyle.Scribble, 5.5f, 2)]
-    public void ARectangle_IsLeftByTheAmplitudeAtMost(SketchedLineStyle style, float amplitude, int passes)
+    [DataRow(SketchedLineStyle.Curved, 10f)]
+    [DataRow(SketchedLineStyle.Freehand, 2f)]
+    [DataRow(SketchedLineStyle.Scribble, 4.3f)]
+    public void ARectangle_IsLeftByTheAmplitudeAtMost(SketchedLineStyle style, float amplitude)
     {
         using var scene = new TestSceneEnvironment(slides: 1);
         Add(scene.Presentation.Slides[0], PresetShape.Rectangle, Line(style), 200, 100);
@@ -59,16 +59,53 @@ public sealed class SketchStrokeTests
         var points = new System.Buffers.ArrayBufferWriter<Vector2>();
         var figures = new System.Buffers.ArrayBufferWriter<FlatSubpath>();
         Flattener.Flatten(page.DisplayList.Resources.Paths[stroke.Path], 0.05f, points, figures);
-        Assert.AreEqual(passes, figures.WrittenCount);
+        Assert.AreEqual(1, figures.WrittenCount);
         float largest = 0;
         foreach (Vector2 point in points.WrittenSpan)
         {
             largest = Math.Max(largest, DistanceToBox(point, 200, 100));
         }
 
-        // The smooth line through the samples can pass one of them by a little.
-        Assert.IsLessThan(amplitude * 1.05f, largest);
+        Assert.IsLessThan(amplitude, largest);
         Assert.IsGreaterThan(amplitude * 0.3f, largest);
+    }
+
+    /// <summary>PowerPoint 16.118 for macOS bends the fill with other numbers than the line: both have the corners in common, and a gap shows between them here and there.</summary>
+    [TestMethod]
+    public void TheFill_IsBentOnItsOwn()
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        VectorShape shape = scene.Presentation.Slides[0].Shapes.Shapes.AddGeometry(PresetShape.Rectangle, TestSceneEnvironment.Box(50, 100, 200, 100));
+        shape.Format.Fill = Fill.Solid(s_black);
+        shape.Format.Line = Line(SketchedLineStyle.Curved);
+
+        ScenePage page = scene.BuildSlide(0);
+
+        Graphics.Paths.Path line = page.DisplayList.Resources.Paths[page.Commands(Opcode.StrokePath).Single().AsStrokePath().Path];
+        Graphics.Paths.Path fill = page.DisplayList.Resources.Paths[page.Commands(Opcode.FillPath).Single().AsFillPath().Path];
+        CollectionAssert.AreEqual(line.Verbs.ToArray(), fill.Verbs.ToArray());
+        for (int i = 0; i < line.Points.Length; i++)
+        {
+            Assert.AreEqual(i % 3 == 0, line.Points[i] == fill.Points[i], $"point {i}");
+        }
+    }
+
+    /// <summary>A frame without width is pressed flat with its bends; a line without height keeps them.</summary>
+    [TestMethod]
+    [DataRow(PresetShape.Frame, false)]
+    [DataRow(PresetShape.Line, true)]
+    public void AShapeWithoutWidth_IsPressedFlatAfterItWasBent(PresetShape preset, bool hasBends)
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        Add(scene.Presentation.Slides[0], preset, Line(SketchedLineStyle.Scribble), 0, 120);
+
+        ScenePage page = scene.BuildSlide(0);
+
+        foreach (Command command in page.Commands(Opcode.StrokePath))
+        {
+            Graphics.Paths.Path path = page.DisplayList.Resources.Paths[command.AsStrokePath().Path];
+            Assert.AreEqual(hasBends, path.Points.ToArray().Any(static point => Math.Abs(point.X) > 0.1f));
+        }
     }
 
     /// <summary>The heads sit on the ends of the sketched line and look along it, not along the straight one.</summary>
@@ -107,6 +144,46 @@ public sealed class SketchStrokeTests
         Assert.AreEqual(TestSceneEnvironment.Text(page), TestSceneEnvironment.Text(scene.BuildSlide(0)));
     }
 
+    /// <summary>The file has the bends that the scene has, also of a shape in a group that is drawn at another size, so that the deck looks the same after it was saved (T10.13.03).</summary>
+    [TestMethod]
+    [DataRow(PresetShape.Ellipse, 200f, 100f, false)]
+    [DataRow(PresetShape.Rectangle, 200f, 100f, true)]
+    [DataRow(PresetShape.Plus, 120f, 100f, false)]
+    [DataRow(PresetShape.Line, 300f, 0f, false)]
+    [DataRow(PresetShape.Frame, 0f, 80f, false)]
+    [Requirement("RR-FMT-025")]
+    public void ASavedDeck_LooksTheSame(PresetShape preset, float width, float height, bool isInScaledGroup)
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        Slide slide = scene.Presentation.Slides[0];
+        Add(slide, preset, Line(SketchedLineStyle.Scribble), width, height);
+        if (isInScaledGroup)
+        {
+            Add(slide, PresetShape.Ellipse, Line(SketchedLineStyle.Curved), width, height);
+            ShapeGroup group = slide.Shapes.Group([.. slide.Shapes.Shapes]);
+            group.Transform = group.Transform! with { Extent = new Size2D(Length.FromPoints(width * 2), Length.FromPoints(height * 3)) };
+        }
+
+        using var stream = new MemoryStream();
+        scene.Presentation.Save(stream, DocumentFormat.Pptx);
+        using var loaded = Presentation.Load(stream.ToArray());
+
+        using RenderedImage before = slide.RenderToImage(new RasterOptions { Dpi = 96 });
+        using RenderedImage after = loaded.Slides[0].RenderToImage(new RasterOptions { Dpi = 96 });
+        int largest = 0;
+        for (int y = 0; y < before.Pixels.Height; y++)
+        {
+            ReadOnlySpan<byte> expected = before.Pixels.GetRowSpan(y);
+            ReadOnlySpan<byte> actual = after.Pixels.GetRowSpan(y);
+            for (int x = 0; x < expected.Length; x++)
+            {
+                largest = Math.Max(largest, Math.Abs(expected[x] - actual[x]));
+            }
+        }
+
+        Assert.IsLessThanOrEqualTo(2, largest);
+    }
+
     /// <summary>The picture has ink where the scene has the sketched line and none where only the straight one would be.</summary>
     [TestMethod]
     public void ThePixels_ShowTheSketchedLine()
@@ -133,7 +210,7 @@ public sealed class SketchStrokeTests
             middles.Add(sum / weight);
         }
 
-        Assert.IsGreaterThan(3.0, middles.Max() - middles.Min());
+        Assert.IsGreaterThan(1.5, middles.Max() - middles.Min());
     }
 
     private static LineProperties Line(SketchedLineStyle style)

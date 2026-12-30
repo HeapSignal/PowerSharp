@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Fonts;
 
@@ -49,14 +50,14 @@ internal sealed class FontOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(ReplaceFontOperation))]
-[JsonSerializable(typeof(EmbedFontOperation))]
-[JsonSerializable(typeof(RemoveEmbeddedFontOperation))]
-[JsonSerializable(typeof(SetFontEmbeddingOperation))]
-[JsonSerializable(typeof(CompressEmbeddedFontsOperation))]
-[JsonSerializable(typeof(FitTextOperation))]
-internal sealed partial class FontOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(ReplaceFontOperation))]
+[JsonContract(typeof(EmbedFontOperation))]
+[JsonContract(typeof(RemoveEmbeddedFontOperation))]
+[JsonContract(typeof(SetFontEmbeddingOperation))]
+[JsonContract(typeof(CompressEmbeddedFontsOperation))]
+[JsonContract(typeof(FitTextOperation))]
+internal sealed partial class FontOperationJsonContext : JsonContractContext;
 
 /// <summary>The bounds, descriptions and examples that the schemas of the font operations have beyond what their types say.</summary>
 internal static class FontSchemaConstraints

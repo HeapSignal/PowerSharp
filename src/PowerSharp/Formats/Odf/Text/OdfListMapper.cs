@@ -53,6 +53,13 @@ internal sealed class OdfListFrame
     internal object? State { get; set; }
 }
 
+/// <summary>One item of a list as the file has it, kept so that a text that nobody changes is written in the same items.</summary>
+/// <param name="List">The list that has the item.</param>
+/// <param name="IsHeader">Whether it is a <c>text:list-header</c>.</param>
+/// <param name="StartValue"><c>text:start-value</c>, or <see langword="null"/>.</param>
+/// <param name="StyleOverride"><c>text:style-override</c>, or <see langword="null"/>.</param>
+internal sealed record OdfSourceListItem(OdfListFrame List, bool IsHeader, string? StartValue, string? StyleOverride);
+
 /// <summary>Where a paragraph is in the lists of its text body (FR-ODP-192): the lists around it and the list item or list header that holds it.</summary>
 internal sealed class OdfListPosition
 {
@@ -70,6 +77,9 @@ internal sealed class OdfListPosition
         StyleOverride = styleOverride;
         IsFirstInItem = isFirstInItem;
     }
+
+    /// <summary>Gets the item of each list around the paragraph, the outermost first, or <see langword="null"/> when a list has text outside its items.</summary>
+    internal IReadOnlyList<OdfSourceListItem>? Path { get; init; }
 
     /// <summary>Gets the lists around the paragraph, the outermost first.</summary>
     public IReadOnlyList<OdfListFrame> Frames { get; }
@@ -110,36 +120,64 @@ internal enum OdfListLevelKind
 /// One level of an ODF list style as the model can have it (FR-ODP-198): the bullet groups and the margin and indent of the level (spec 23 section 6.7),
 /// already in the ranges of <see cref="ParagraphProperties"/>.
 /// </summary>
-/// <param name="Level">The level, 1 to 10.</param>
-/// <param name="Kind">The kind of level the style declares.</param>
-/// <param name="Bullet">The bullet kind: for a number level the scheme with the start value of the level, for an image level the character that stands in for the picture.</param>
-/// <param name="Scheme">The scheme of a number level; <see cref="AutoNumberScheme.ArabicPeriod"/> otherwise.</param>
-/// <param name="StartValue">The first number of a number level, 1 to 32767.</param>
-/// <param name="Color">The bullet color, or <see langword="null"/> when the label follows the text.</param>
-/// <param name="Size">The bullet size, or <see langword="null"/> when the label has the size of the text.</param>
-/// <param name="Font">The bullet typeface, or <see langword="null"/> when the label follows the text.</param>
-/// <param name="MarginLeft">Where the text of the level starts.</param>
-/// <param name="Indent">The first line relative to <paramref name="MarginLeft"/>: negative where the label hangs.</param>
-/// <param name="ImageHref">The <c>xlink:href</c> of an image level, or <see langword="null"/>.</param>
-/// <param name="ImageHasData">Whether an image level carries its picture as <c>office:binary-data</c>.</param>
-/// <param name="ImageWidth">The width of the picture of an image level, or <see langword="null"/>.</param>
-/// <param name="ImageHeight">The height of the picture of an image level, or <see langword="null"/>.</param>
-internal sealed record OdfMappedListLevel(
-    int Level,
-    OdfListLevelKind Kind,
-    Bullet Bullet,
-    AutoNumberScheme Scheme,
-    int StartValue,
-    BulletColor? Color,
-    BulletSize? Size,
-    BulletTypeface? Font,
-    Length MarginLeft,
-    Length Indent,
-    string? ImageHref = null,
-    bool ImageHasData = false,
-    Length? ImageWidth = null,
-    Length? ImageHeight = null)
+/// <param name="level">The level, 1 to 10.</param>
+/// <param name="kind">The kind of level the style declares.</param>
+/// <param name="bullet">The bullet kind: for a number level the scheme with the start value of the level, for an image level the character that stands in for the picture.</param>
+/// <param name="scheme">The scheme of a number level; <see cref="AutoNumberScheme.ArabicPeriod"/> otherwise.</param>
+/// <param name="startValue">The first number of a number level, 1 to 32767.</param>
+/// <param name="color">The bullet color, or <see langword="null"/> when the label follows the text.</param>
+/// <param name="size">The bullet size, or <see langword="null"/> when the label has the size of the text.</param>
+/// <param name="font">The bullet typeface, or <see langword="null"/> when the label follows the text.</param>
+/// <param name="marginLeft">Where the text of the level starts.</param>
+/// <param name="indent">The first line relative to <paramref name="marginLeft"/>: negative where the label hangs.</param>
+/// <param name="imageHref">The <c>xlink:href</c> of an image level, or <see langword="null"/>.</param>
+/// <param name="imageHasData">Whether an image level carries its picture as <c>office:binary-data</c>.</param>
+/// <param name="imageWidth">The width of the picture of an image level, or <see langword="null"/>.</param>
+/// <param name="imageHeight">The height of the picture of an image level, or <see langword="null"/>.</param>
+internal sealed class OdfMappedListLevel(
+    int level,
+    OdfListLevelKind kind,
+    Bullet bullet,
+    AutoNumberScheme scheme,
+    int startValue,
+    BulletColor? color,
+    BulletSize? size,
+    BulletTypeface? font,
+    Length marginLeft,
+    Length indent,
+    string? imageHref = null,
+    bool imageHasData = false,
+    Length? imageWidth = null,
+    Length? imageHeight = null)
 {
+    public int Level { get; } = level;
+
+    public OdfListLevelKind Kind { get; } = kind;
+
+    public Bullet Bullet { get; } = bullet;
+
+    public AutoNumberScheme Scheme { get; } = scheme;
+
+    public int StartValue { get; } = startValue;
+
+    public BulletColor? Color { get; } = color;
+
+    public BulletSize? Size { get; } = size;
+
+    public BulletTypeface? Font { get; } = font;
+
+    public Length MarginLeft { get; } = marginLeft;
+
+    public Length Indent { get; } = indent;
+
+    public string? ImageHref { get; } = imageHref;
+
+    public bool ImageHasData { get; } = imageHasData;
+
+    public Length? ImageWidth { get; } = imageWidth;
+
+    public Length? ImageHeight { get; } = imageHeight;
+
     /// <summary>Gets a value indicating whether the margin and the indent add to those of the paragraph: the mode <c>label-width-and-position</c>.</summary>
     public bool AddsToParagraph { get; init; }
 }

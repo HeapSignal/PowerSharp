@@ -596,5 +596,12 @@ internal sealed class FormatPropertyWriter(PptContentStage stage, EffectiveTheme
         return shades;
     }
 
-    private readonly record struct Shade(double Position, uint Color, int Opacity);
+    private readonly struct Shade(double position, uint color, int opacity)
+    {
+        public double Position { get; init; } = position;
+
+        public uint Color { get; } = color;
+
+        public int Opacity { get; } = opacity;
+    }
 }

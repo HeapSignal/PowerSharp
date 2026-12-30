@@ -18,7 +18,7 @@ public sealed class RouteSearchTests
 {
     private static ResolvedEnd Free(double x, double y, int side)
     {
-        return new ResolvedEnd(x, y, side * Math.PI / 2, new RouteBox(x, y, x, y), IsAttached: false);
+        return new ResolvedEnd(x, y, side * Math.PI / 2, new RouteBox(x, y, x, y), isAttached: false);
     }
 
     private static List<(long X, long Y)>? Route(Obstacle[] boxes, ResolvedEnd start, ResolvedEnd end, CancellationToken token = default)

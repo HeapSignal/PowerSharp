@@ -158,37 +158,71 @@ internal sealed class InkAnnotation : InkNode
 /// <summary>
 /// A channel of a trace format (W3C InkML section 3.2.2.2, <c>channel</c>): one value of each point of a trace, such as X, Y, F (force) or T (time).
 /// </summary>
-/// <param name="Id">The <c>xml:id</c>, or <see langword="null"/>.</param>
-/// <param name="Name">The channel name, case sensitive.</param>
-/// <param name="Type">The data type.</param>
-/// <param name="Default">The value of an intermittent channel that a point does not report (<c>default</c>; a boolean reads as 1 for <c>T</c> and 0 for <c>F</c>), or <see langword="null"/>.</param>
-/// <param name="Min">The smallest value (<c>min</c>), or <see langword="null"/>.</param>
-/// <param name="Max">The largest value (<c>max</c>), or <see langword="null"/>.</param>
-/// <param name="Orientation">The direction in which values grow.</param>
-/// <param name="RespectTo">The <c>respectTo</c> reference (the timestamp of a time channel), or <see langword="null"/>.</param>
-/// <param name="Units">The <c>units</c> attribute, or <see langword="null"/>.</param>
-/// <param name="IsIntermittent"><see langword="true"/> for a channel of <c>intermittentChannels</c>, which a point may leave out.</param>
-/// <param name="Mapping">The <c>mapping</c> child, or <see langword="null"/>.</param>
-internal sealed record InkChannel(
-    string? Id,
-    string Name,
-    InkChannelType Type,
-    double? Default,
-    double? Min,
-    double? Max,
-    InkChannelOrientation Orientation,
-    string? RespectTo,
-    string? Units,
-    bool IsIntermittent,
-    InkMapping? Mapping);
+/// <param name="id">The <c>xml:id</c>, or <see langword="null"/>.</param>
+/// <param name="name">The channel name, case sensitive.</param>
+/// <param name="type">The data type.</param>
+/// <param name="default">The value of an intermittent channel that a point does not report (<c>default</c>; a boolean reads as 1 for <c>T</c> and 0 for <c>F</c>), or <see langword="null"/>.</param>
+/// <param name="min">The smallest value (<c>min</c>), or <see langword="null"/>.</param>
+/// <param name="max">The largest value (<c>max</c>), or <see langword="null"/>.</param>
+/// <param name="orientation">The direction in which values grow.</param>
+/// <param name="respectTo">The <c>respectTo</c> reference (the timestamp of a time channel), or <see langword="null"/>.</param>
+/// <param name="units">The <c>units</c> attribute, or <see langword="null"/>.</param>
+/// <param name="isIntermittent"><see langword="true"/> for a channel of <c>intermittentChannels</c>, which a point may leave out.</param>
+/// <param name="mapping">The <c>mapping</c> child, or <see langword="null"/>.</param>
+internal sealed class InkChannel(
+    string? id,
+    string name,
+    InkChannelType type,
+    double? @default,
+    double? min,
+    double? max,
+    InkChannelOrientation orientation,
+    string? respectTo,
+    string? units,
+    bool isIntermittent,
+    InkMapping? mapping)
+{
+    public string? Id { get; } = id;
+
+    public string Name { get; } = name;
+
+    public InkChannelType Type { get; } = type;
+
+    public double? Default { get; } = @default;
+
+    public double? Min { get; } = min;
+
+    public double? Max { get; } = max;
+
+    public InkChannelOrientation Orientation { get; } = orientation;
+
+    public string? RespectTo { get; } = respectTo;
+
+    public string? Units { get; } = units;
+
+    public bool IsIntermittent { get; } = isIntermittent;
+
+    public InkMapping? Mapping { get; } = mapping;
+}
 
 /// <summary>A <c>channelProperty</c> of an ink source (W3C InkML section 3.2.4.3, SR-MED-071): the resolution of a channel, for example.</summary>
-/// <param name="Channel">The name of the channel the property describes.</param>
-/// <param name="Name">The property name (<c>resolution</c>, <c>threshold</c> and so on).</param>
-/// <param name="Value">The value as written.</param>
-/// <param name="NumericValue">The value as a number, or <see langword="null"/> when it is not one.</param>
-/// <param name="Units">The <c>units</c> attribute (<c>1/cm</c> for a resolution), or <see langword="null"/>.</param>
-internal sealed record InkChannelProperty(string Channel, string Name, string Value, double? NumericValue, string? Units);
+/// <param name="channel">The name of the channel the property describes.</param>
+/// <param name="name">The property name (<c>resolution</c>, <c>threshold</c> and so on).</param>
+/// <param name="value">The value as written.</param>
+/// <param name="numericValue">The value as a number, or <see langword="null"/> when it is not one.</param>
+/// <param name="units">The <c>units</c> attribute (<c>1/cm</c> for a resolution), or <see langword="null"/>.</param>
+internal sealed class InkChannelProperty(string channel, string name, string value, double? numericValue, string? units)
+{
+    public string Channel { get; } = channel;
+
+    public string Name { get; } = name;
+
+    public string Value { get; } = value;
+
+    public double? NumericValue { get; } = numericValue;
+
+    public string? Units { get; } = units;
+}
 
 /// <summary>A <c>traceFormat</c> element (W3C InkML section 3.2.2): the channels of the points of a trace, in the order of their values.</summary>
 internal sealed class InkTraceFormat : InkNode
@@ -233,12 +267,23 @@ internal sealed class InkTraceFormat : InkNode
 internal sealed record InkBind(string? Source, string? Target, int? Column, string? Variable);
 
 /// <summary>The rows of a <c>table</c> or an <c>affine</c> element: numbers, or booleans (<c>T</c> as 1, <c>F</c> as 0), all rows of the same length.</summary>
-/// <param name="Id">The <c>xml:id</c>, or <see langword="null"/>.</param>
-/// <param name="Rows">The rows. For an affine map, m rows of n + 1 numbers: the matrix and, in the last column, the vector.</param>
-/// <param name="IsBoolean"><see langword="true"/> when the entries are booleans.</param>
-/// <param name="IsRelative"><see langword="true"/> for a table with <c>apply="relative"</c>.</param>
-/// <param name="Interpolation">The <c>interpolation</c> attribute of a table, or <see langword="null"/> (linear).</param>
-internal sealed record InkMatrix(string? Id, IReadOnlyList<IReadOnlyList<double>> Rows, bool IsBoolean, bool IsRelative, string? Interpolation);
+/// <param name="id">The <c>xml:id</c>, or <see langword="null"/>.</param>
+/// <param name="rows">The rows. For an affine map, m rows of n + 1 numbers: the matrix and, in the last column, the vector.</param>
+/// <param name="isBoolean"><see langword="true"/> when the entries are booleans.</param>
+/// <param name="isRelative"><see langword="true"/> for a table with <c>apply="relative"</c>.</param>
+/// <param name="interpolation">The <c>interpolation</c> attribute of a table, or <see langword="null"/> (linear).</param>
+internal sealed class InkMatrix(string? id, IReadOnlyList<IReadOnlyList<double>> rows, bool isBoolean, bool isRelative, string? interpolation)
+{
+    public string? Id { get; } = id;
+
+    public IReadOnlyList<IReadOnlyList<double>> Rows { get; } = rows;
+
+    public bool IsBoolean { get; } = isBoolean;
+
+    public bool IsRelative { get; } = isRelative;
+
+    public string? Interpolation { get; } = interpolation;
+}
 
 /// <summary>A <c>mapping</c> element (W3C InkML section 3.2.6): how values convert from one space to another.</summary>
 internal sealed class InkMapping : InkNode
@@ -391,12 +436,23 @@ internal sealed class InkTimestamp : InkNode
 }
 
 /// <summary>A <c>brushProperty</c> of a brush (W3C InkML section 3.4.2): <c>width</c>, <c>color</c>, <c>transparency</c> and so on, or an Office effect.</summary>
-/// <param name="Name">The property name, case sensitive.</param>
-/// <param name="Value">The value as written.</param>
-/// <param name="NumericValue">The value as a number, or <see langword="null"/> when it is not one.</param>
-/// <param name="Units">The <c>units</c> attribute (<c>cm</c>, <c>%</c>), or <see langword="null"/>.</param>
-/// <param name="Annotations">The annotations of the property.</param>
-internal sealed record InkBrushProperty(string Name, string Value, double? NumericValue, string? Units, IReadOnlyList<InkAnnotation> Annotations);
+/// <param name="name">The property name, case sensitive.</param>
+/// <param name="value">The value as written.</param>
+/// <param name="numericValue">The value as a number, or <see langword="null"/> when it is not one.</param>
+/// <param name="units">The <c>units</c> attribute (<c>cm</c>, <c>%</c>), or <see langword="null"/>.</param>
+/// <param name="annotations">The annotations of the property.</param>
+internal sealed class InkBrushProperty(string name, string value, double? numericValue, string? units, IReadOnlyList<InkAnnotation> annotations)
+{
+    public string Name { get; } = name;
+
+    public string Value { get; } = value;
+
+    public double? NumericValue { get; } = numericValue;
+
+    public string? Units { get; } = units;
+
+    public IReadOnlyList<InkAnnotation> Annotations { get; } = annotations;
+}
 
 /// <summary>A <c>brush</c> element (W3C InkML section 3.4): how traces are drawn. The mapping to <c>InkPen</c> belongs to the brush mapper.</summary>
 internal sealed class InkBrushDefinition : InkNode

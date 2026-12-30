@@ -8,7 +8,7 @@ Charts without formatting of their own, what PowerPoint draws for them, and wher
 | `manifest.json` | 181 charts: 1,301 places with the element that is there, and 77 texts with font, size, weight and color |
 | `extended.json` | 7 extended charts with 49 places, chosen by hand in the pictures |
 
-The decks and the pictures are in the corpus store: `team-authored/chart-calibration` and `team-authored/chart-calibration-reference`. The deck `calibration-extended` is what the test `TheDeckOfExtendedCharts_CanBeMade` writes.
+The decks and the pictures are in the corpus store: `team-authored/chart-calibration` and `team-authored/chart-calibration-reference`. Both are archives, one with the decks and one with their pictures from PowerPoint for macOS, so the second has the tag `feature:chart-calibration-pictures`: a tag that ends with `-reference` is for the pictures of one deck from PowerPoint for Windows, which the visual tests compare. The deck `calibration-extended` is what the test `TheDeckOfExtendedCharts_CanBeMade` writes.
 
 ## How it was measured
 

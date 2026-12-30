@@ -22,12 +22,23 @@ internal enum ResolvedKind
 }
 
 /// <summary>A segment of a path with every point in absolute coordinates: the point the segment starts at, the control points and the end point.</summary>
-/// <param name="Kind">The kind of the segment.</param>
-/// <param name="Start">The current point before the segment.</param>
-/// <param name="Control1">The first control point of a curve; the start of every other segment.</param>
-/// <param name="Control2">The second control point of a curve; the end of every other segment.</param>
-/// <param name="End">The current point after the segment.</param>
-internal readonly record struct ResolvedSegment(ResolvedKind Kind, SlidePoint Start, SlidePoint Control1, SlidePoint Control2, SlidePoint End);
+/// <param name="kind">The kind of the segment.</param>
+/// <param name="start">The current point before the segment.</param>
+/// <param name="control1">The first control point of a curve; the start of every other segment.</param>
+/// <param name="control2">The second control point of a curve; the end of every other segment.</param>
+/// <param name="end">The current point after the segment.</param>
+internal readonly struct ResolvedSegment(ResolvedKind kind, SlidePoint start, SlidePoint control1, SlidePoint control2, SlidePoint end)
+{
+    public ResolvedKind Kind { get; } = kind;
+
+    public SlidePoint Start { get; } = start;
+
+    public SlidePoint Control1 { get; } = control1;
+
+    public SlidePoint Control2 { get; } = control2;
+
+    public SlidePoint End { get; } = end;
+}
 
 /// <summary>
 /// Turns the segments of a <see cref="MotionRoute"/> into absolute ones, which every function of geometry works with (spec 20 section 6.8,

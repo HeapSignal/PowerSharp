@@ -39,10 +39,17 @@ internal struct TimelineRun
 }
 
 /// <summary>A click step of a schedule. Times are counted from the start of the slide.</summary>
-/// <param name="Start">When the click came.</param>
-/// <param name="Settled">When the last thing that has an end was over.</param>
-/// <param name="EndlessBegin">When the last thing without an end started, or -1 when everything ends.</param>
-internal readonly record struct TimelineStep(double Start, double Settled, double EndlessBegin);
+/// <param name="start">When the click came.</param>
+/// <param name="settled">When the last thing that has an end was over.</param>
+/// <param name="endlessBegin">When the last thing without an end started, or -1 when everything ends.</param>
+internal readonly struct TimelineStep(double start, double settled, double endlessBegin)
+{
+    public double Start { get; } = start;
+
+    public double Settled { get; } = settled;
+
+    public double EndlessBegin { get; } = endlessBegin;
+}
 
 /// <summary>When the nodes of a scope run: of the slide with its clicks, or of one pass of a container whose passes have a time of their own. It is not changed after it was made.</summary>
 internal sealed class TimelineSchedule

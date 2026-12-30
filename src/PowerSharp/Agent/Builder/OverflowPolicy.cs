@@ -15,7 +15,16 @@ using PowerSharp.Shapes;
 namespace PowerSharp.AgentInterface.Builder;
 
 /// <summary>What the overflow policy did with a text: the step that helped (none when the text fits or nothing helped) and what goes to the next slide.</summary>
-internal readonly record struct OverflowResult(bool Overflowed, OverflowStep? Step, double FontSizePoints, IReadOnlyList<MarkdownParagraph>? Rest);
+internal readonly struct OverflowResult(bool overflowed, OverflowStep? step, double fontSizePoints, IReadOnlyList<MarkdownParagraph>? rest)
+{
+    public bool Overflowed { get; } = overflowed;
+
+    public OverflowStep? Step { get; } = step;
+
+    public double FontSizePoints { get; } = fontSizePoints;
+
+    public IReadOnlyList<MarkdownParagraph>? Rest { get; } = rest;
+}
 
 /// <summary>A text fit service that can say whether a text overflows without searching for the autofit values that would make it fit.</summary>
 internal interface ITextOverflowProbe

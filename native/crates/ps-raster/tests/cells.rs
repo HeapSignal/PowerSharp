@@ -381,3 +381,38 @@ fn a_full_buffer_with_a_table_has_the_sums_of_every_addition() {
     cells.release(&budget);
     assert_eq!(budget.used(), 0);
 }
+
+#[test]
+fn a_small_box_gives_the_cells_of_a_large_one() {
+    let small = PixelBox {
+        left: -5,
+        top: -3,
+        right: 25,
+        bottom: 17,
+    };
+    // Four million pixels have lists.
+    let large = PixelBox {
+        left: -5,
+        top: -3,
+        right: 1995,
+        bottom: 1997,
+    };
+    let points = [
+        [-3.0, -2.0],
+        [20.3, 1.7],
+        [11.9, 14.2],
+        [2.1, 3.3],
+        [7.7, 9.1],
+    ];
+    let edges = clipped(&points, small);
+    let (dense, listed) = (cells(&edges, small), cells(&edges, large));
+    let mut count = 0;
+    for y in -4..20 {
+        let mut expected = row(&listed, y);
+        expected.retain(|&(_, cover, area)| (cover, area) != (0, 0));
+        assert_eq!(row(&dense, y), expected, "{y}");
+        count += expected.len();
+    }
+    assert!(count > 40, "{count}");
+    assert_eq!(dense.len(), count);
+}

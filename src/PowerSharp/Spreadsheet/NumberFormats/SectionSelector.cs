@@ -5,12 +5,17 @@ using System.Collections.Generic;
 namespace PowerSharp.Spreadsheet;
 
 /// <summary>The section that formats a number, and whether it leaves the minus sign to its own literals.</summary>
-/// <param name="Section">The section, or <see langword="null"/> when no section applies (<c>Overflow</c>).</param>
-/// <param name="SuppressSign">
+/// <param name="section">The section, or <see langword="null"/> when no section applies (<c>Overflow</c>).</param>
+/// <param name="suppressSign">
 /// <see langword="true"/> when the number selected the second section as the implicit negative section, whose literals show the
 /// sign (<c>#,##0;(#,##0)</c>); every other section shows a minus sign in front of a negative number.
 /// </param>
-internal readonly record struct SectionSelection(NumberFormatSection? Section, bool SuppressSign);
+internal readonly struct SectionSelection(NumberFormatSection? section, bool suppressSign)
+{
+    public NumberFormatSection? Section { get; } = section;
+
+    public bool SuppressSign { get; } = suppressSign;
+}
 
 /// <summary>Chooses the section of a code that formats a value (spec 16 section 6.13.3, FR-CHM-367, FR-CHM-371).</summary>
 internal static class SectionSelector

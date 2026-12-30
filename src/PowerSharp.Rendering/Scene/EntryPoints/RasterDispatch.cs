@@ -6,6 +6,7 @@ using System.Threading;
 using PowerSharp.Graphics;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Threading;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Raster.Backends;
 using PowerSharp.Rendering.Raster.Output;
@@ -18,13 +19,16 @@ namespace PowerSharp.Rendering.Scene;
 internal sealed class RasterDispatch : IDisposable
 {
     private readonly RasterOptions _raster;
-    private readonly RasterBackendOptions _backend;
+    // A page rarely has more pictures, and four is also what the native core uses unless its options say otherwise.
+    private const int MaxPictureThreads = 4;
+
+    private RasterBackendOptions _backend;
     private readonly IRasterEngine _engine;
 
     internal RasterDispatch(Presentation presentation, RasterOptions raster, RenderOptions scene, IFontProvider? fonts = null)
     {
         // An image has no place for a table that is only read out.
-        scene = scene.WithoutChartDataTables();
+        scene = scene.WithoutChartDataTables() with { ChartImage = raster };
         if (RasterSimulation.RequiresGrayscaleScene(raster))
         {
             scene = scene with { ColorMode = OutputColorMode.Grayscale };
@@ -50,6 +54,7 @@ internal sealed class RasterDispatch : IDisposable
                 ImageMaterializer = given.ImageMaterializer ?? Session.ImageMaterializer,
                 Diagnostics = sink,
                 Usage = Usage,
+                PictureThreads = PictureThreads(pagesAtOnce: 1),
             };
             _raster = raster with { BackendOptions = _backend };
             _engine = RasterBackendSelector.Select(_raster, diagnostics);
@@ -85,6 +90,22 @@ internal sealed class RasterDispatch : IDisposable
     {
         _engine.Dispose();
         Session.Dispose();
+    }
+
+    /// <summary>
+    /// Divides the threads of <see cref="RenderOptions.MaxDegreeOfParallelism"/> between the pages that are made at the same time, so that decoding the pictures of a page
+    /// at once does not add to them. Call it before the first page is drawn.
+    /// </summary>
+    /// <param name="pageCount">The number of pages.</param>
+    internal void ShareThreads(int pageCount)
+    {
+        int pages = PageScheduler.EffectiveDegree(Session.Options.MaxDegreeOfParallelism, pageCount);
+        _backend = _backend with { PictureThreads = PictureThreads(pages) };
+    }
+
+    private int PictureThreads(int pagesAtOnce)
+    {
+        return Math.Clamp(ParallelismPolicy.EffectiveDegree(Session.Options.MaxDegreeOfParallelism) / pagesAtOnce, 1, MaxPictureThreads);
     }
 
     /// <summary>Builds and draws a page.</summary>

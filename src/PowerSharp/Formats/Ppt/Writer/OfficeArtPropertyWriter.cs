@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.Text;
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
+using PowerSharp.Pictures;
 
 namespace PowerSharp.Formats.Ppt.Writer;
 
@@ -138,7 +140,8 @@ internal sealed class OfficeArtPropertyWriter
     /// </summary>
     /// <param name="table">The property table with its header, as <c>OfficeArtProperties.EncodeUnmapped</c> makes it.</param>
     /// <param name="isWanted">Whether a property still fits the shape.</param>
-    internal void AddPreserved(ReadOnlySpan<byte> table, Func<ushort, bool> isWanted)
+    /// <param name="keepsPictures">Whether the indexes of pictures are those of this save, and not of the file that was read.</param>
+    internal void AddPreserved(ReadOnlySpan<byte> table, Func<ushort, bool> isWanted, bool keepsPictures = false)
     {
         ArgumentNullException.ThrowIfNull(isWanted);
         if (!PreservedRecords.IsWholeRecord(table) || PreservedRecords.GetType(table) != RecordType.OfficeArtFOPT)
@@ -163,7 +166,7 @@ internal sealed class OfficeArtPropertyWriter
             }
 
             ushort id = (ushort)(raw & IdMask);
-            if ((raw & BlipFlag) != 0 && data is null)
+            if ((raw & BlipFlag) != 0 && data is null && !keepsPictures)
             {
                 // The index of a picture of the file that was read.
                 continue;
@@ -187,6 +190,52 @@ internal sealed class OfficeArtPropertyWriter
                 Set(id, own | (free << 16) | (value & free));
             }
         }
+    }
+
+    /// <summary>Makes the properties that a shape had in the file that was read, with the numbers that this save gives.</summary>
+    /// <param name="records">What the binary shape said.</param>
+    /// <param name="masterId">The identifier of the shape of the master that the shape follows, or 0.</param>
+    /// <param name="objectId">The identifier of the external object of the shape, or 0.</param>
+    /// <param name="addPicture">Adds a picture to the store, with its index in the file that was read.</param>
+    /// <param name="keepsMaster">Tells whether the identifier of a master shape that the shape had, and that is not <paramref name="masterId"/>, stays; <see langword="null"/> when none does.</param>
+    /// <returns>The properties, or <see langword="null"/> when they name something that this save does not have.</returns>
+    internal static OfficeArtPropertyWriter? Create(PptShapeRecords records, uint masterId, uint objectId, Func<ImageReference, uint, uint> addPicture, Func<uint, bool>? keepsMaster = null)
+    {
+        ArgumentNullException.ThrowIfNull(records);
+        ArgumentNullException.ThrowIfNull(addPicture);
+        byte[] table = [.. records.Properties];
+        foreach ((int offset, uint source, ImageReference picture) in records.Pictures)
+        {
+            uint index = addPicture(picture, source);
+            if (index == 0)
+            {
+                return null;
+            }
+
+            BinaryPrimitives.WriteUInt32LittleEndian(table.AsSpan(offset), index);
+        }
+
+        var properties = new OfficeArtPropertyWriter();
+        properties.AddPreserved(table, static _ => true, keepsPictures: true);
+        foreach ((ushort id, uint value) in (ReadOnlySpan<(ushort, uint)>)[(PropertyIds.MasterShape, masterId), (PropertyIds.PictureId, objectId)])
+        {
+            if (properties.Has(id))
+            {
+                if (value == 0)
+                {
+                    return null;
+                }
+
+                if (id == PropertyIds.MasterShape && keepsMaster is not null && properties._entries[id].Value is var known && known != value && keepsMaster(known))
+                {
+                    continue;
+                }
+
+                properties.Set(id, value);
+            }
+        }
+
+        return properties;
     }
 
     /// <summary>Writes the primary table, also an empty one, and the tertiary table when it has properties.</summary>
@@ -265,5 +314,12 @@ internal sealed class OfficeArtPropertyWriter
         _entries[id] = new Entry((ushort)(id | ComplexFlag), (uint)data.Length, data);
     }
 
-    private readonly record struct Entry(ushort RawId, uint Value, byte[]? Data);
+    private readonly struct Entry(ushort rawId, uint value, byte[]? data)
+    {
+        public ushort RawId { get; } = rawId;
+
+        public uint Value { get; init; } = value;
+
+        public byte[]? Data { get; } = data;
+    }
 }

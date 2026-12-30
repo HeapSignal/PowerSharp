@@ -327,5 +327,16 @@ internal sealed class DeckCodeWriter
         return relationship.TargetMode == TargetMode.Internal && relationship.ResolvedTarget is { } name ? _package.GetPart(name) : null;
     }
 
-    private sealed record Page(OpcPart Part, CodePageKind Kind, uint Id, string Key, string Path);
+    private sealed class Page(OpcPart part, CodePageKind kind, uint id, string key, string path)
+    {
+        public OpcPart Part { get; } = part;
+
+        public CodePageKind Kind { get; } = kind;
+
+        public uint Id { get; } = id;
+
+        public string Key { get; } = key;
+
+        public string Path { get; } = path;
+    }
 }

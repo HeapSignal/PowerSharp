@@ -470,16 +470,27 @@ internal enum GuideIssueKind
 }
 
 /// <summary>An invalid reference in a formula: the formula (adjust values from 0, then guides), what is wrong and the name referred to.</summary>
-/// <param name="Formula">The formula: adjust values from 0, then guides.</param>
-/// <param name="Kind">What is wrong.</param>
-/// <param name="Reference">The name the formula refers to.</param>
-internal readonly record struct GuideIssue(int Formula, GuideIssueKind Kind, string Reference);
+/// <param name="formula">The formula: adjust values from 0, then guides.</param>
+/// <param name="kind">What is wrong.</param>
+/// <param name="reference">The name the formula refers to.</param>
+internal readonly struct GuideIssue(int formula, GuideIssueKind kind, string reference)
+{
+    public int Formula { get; } = formula;
+
+    public GuideIssueKind Kind { get; } = kind;
+
+    public string Reference { get; } = reference;
+}
 
 /// <summary>An operand of a compiled formula: a slot, or a literal when <see cref="Slot"/> is negative.</summary>
-/// <param name="Slot">The slot, or -1 for a literal.</param>
-/// <param name="Literal">The literal; 0 when the operand is a slot.</param>
-internal readonly record struct GuideOperand(int Slot, double Literal)
+/// <param name="slot">The slot, or -1 for a literal.</param>
+/// <param name="literal">The literal; 0 when the operand is a slot.</param>
+internal readonly struct GuideOperand(int slot, double literal)
 {
+    public int Slot { get; } = slot;
+
+    public double Literal { get; } = literal;
+
     /// <summary>Creates a literal operand.</summary>
     internal static GuideOperand Of(long literal)
     {

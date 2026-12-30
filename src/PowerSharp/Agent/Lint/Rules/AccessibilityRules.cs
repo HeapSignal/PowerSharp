@@ -325,6 +325,11 @@ internal static class AccessibilityRules
             return new PageLanguages([.. languages], [.. untagged]);
         }
 
-        private sealed record PageLanguages(string[] Languages, (ElementRef Shape, string Text)[] Untagged);
+        private sealed class PageLanguages(string[] languages, (ElementRef Shape, string Text)[] untagged)
+        {
+            public string[] Languages { get; } = languages;
+
+            public (ElementRef Shape, string Text)[] Untagged { get; } = untagged;
+        }
     }
 }

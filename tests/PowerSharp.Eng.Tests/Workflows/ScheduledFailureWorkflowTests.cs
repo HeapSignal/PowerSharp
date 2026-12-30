@@ -53,6 +53,7 @@ public sealed partial class ScheduledFailureWorkflowTests
     [TestMethod]
     [DataRow("nightly.yml")]
     [DataRow("weekly.yml")]
+    [DataRow("native.yml")]
     public void Workflow_PassesTheLint(string file)
     {
         Assert.IsEmpty(WorkflowLint.CheckText(".github/workflows/" + file, Read(file)));
@@ -61,6 +62,7 @@ public sealed partial class ScheduledFailureWorkflowTests
     [TestMethod]
     [DataRow("nightly.yml")]
     [DataRow("weekly.yml")]
+    [DataRow("native.yml")]
     public void ReportFailures_WaitsForEveryOtherJob(string file)
     {
         string job = Job(file, "report-failures");
@@ -90,6 +92,7 @@ public sealed partial class ScheduledFailureWorkflowTests
     [TestMethod]
     [DataRow("nightly.yml")]
     [DataRow("weekly.yml")]
+    [DataRow("native.yml")]
     public void NoTwoJobs_HaveTheSameName(string file)
     {
         string[] names = [.. JobNames(file).Select(name => Expression().Replace(NameLine().Match(Job(file, name)).Groups[1].Value, "*"))];

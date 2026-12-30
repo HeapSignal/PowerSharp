@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
 using PowerSharp.AgentInterface.Operations.Package;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Themes;
 
@@ -95,17 +96,17 @@ internal static class ThemeSchemaConstraints
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(ApplyThemeOperation))]
-[JsonSerializable(typeof(ApplyDesignOperation))]
-[JsonSerializable(typeof(ApplyColorVariantOperation))]
-[JsonSerializable(typeof(RenameThemeOperation))]
-[JsonSerializable(typeof(SetThemeColorsOperation))]
-[JsonSerializable(typeof(SetThemeFontsOperation))]
-[JsonSerializable(typeof(SetThemeFormatStyleOperation))]
-[JsonSerializable(typeof(SetColorMapOperation))]
-[JsonSerializable(typeof(SetThemeOverrideOperation))]
-[JsonSerializable(typeof(ClearThemeOverrideOperation))]
-[JsonSerializable(typeof(SetShapeStyleOperation))]
-[JsonSerializable(typeof(ConvertColorsToThemeOperation))]
-internal sealed partial class ThemeJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(ApplyThemeOperation))]
+[JsonContract(typeof(ApplyDesignOperation))]
+[JsonContract(typeof(ApplyColorVariantOperation))]
+[JsonContract(typeof(RenameThemeOperation))]
+[JsonContract(typeof(SetThemeColorsOperation))]
+[JsonContract(typeof(SetThemeFontsOperation))]
+[JsonContract(typeof(SetThemeFormatStyleOperation))]
+[JsonContract(typeof(SetColorMapOperation))]
+[JsonContract(typeof(SetThemeOverrideOperation))]
+[JsonContract(typeof(ClearThemeOverrideOperation))]
+[JsonContract(typeof(SetShapeStyleOperation))]
+[JsonContract(typeof(ConvertColorsToThemeOperation))]
+internal sealed partial class ThemeJsonContext : JsonContractContext;

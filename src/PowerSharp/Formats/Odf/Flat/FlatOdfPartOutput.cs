@@ -12,11 +12,20 @@ using PowerSharp.Primitives.Operations;
 namespace PowerSharp.Formats.Odf.Flat;
 
 /// <summary>An attribute as the XML reader reports it, kept so that an element start can be written later than it was read.</summary>
-/// <param name="Prefix">The prefix, empty for none.</param>
-/// <param name="LocalName">The local name.</param>
-/// <param name="Namespace">The namespace URI, empty for none (a namespace declaration has the XMLNS namespace).</param>
-/// <param name="Value">The value.</param>
-internal readonly record struct FlatAttribute(string Prefix, string LocalName, string Namespace, string Value);
+/// <param name="prefix">The prefix, empty for none.</param>
+/// <param name="localName">The local name.</param>
+/// <param name="namespace">The namespace URI, empty for none (a namespace declaration has the XMLNS namespace).</param>
+/// <param name="value">The value.</param>
+internal readonly struct FlatAttribute(string prefix, string localName, string @namespace, string value)
+{
+    public string Prefix { get; } = prefix;
+
+    public string LocalName { get; } = localName;
+
+    public string Namespace { get; } = @namespace;
+
+    public string Value { get; init; } = value;
+}
 
 /// <summary>
 /// The start tag of an element, read completely and not written yet: the writer of a flat part waits with it until the first child is known, because

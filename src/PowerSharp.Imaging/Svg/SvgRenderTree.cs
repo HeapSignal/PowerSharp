@@ -302,6 +302,68 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
         }
     }
 
+    /// <inheritdoc/>
+    void ISvgElementRenderer.RenderPaint(DisplayListBuilder target, SvgElement element, SvgStyle style, bool stroke, RectangleF box, RectangleF area, double viewportWidth, double viewportHeight)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        SvgPaintPart part = stroke ? SvgPaintPart.Stroke : SvgPaintPart.Fill;
+        var context = SvgLengthContext.ForElement(style, viewportWidth, viewportHeight);
+        if (_painter.ResolvePaint(element, style, part, CreateRectangle(box), 1f, Matrix3x2.Identity, target, context) is { } paint)
+        {
+            target.FillPath(target.AddPath(CreateRectangle(area)), target.AddPaint(paint));
+        }
+    }
+
+    /// <inheritdoc/>
+    bool ISvgElementRenderer.RenderBackground(DisplayListBuilder target, SvgElement element, double viewportWidth, double viewportHeight, Matrix3x2 userToViewport, int depth)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(element);
+
+        // The way up to the container with a background of its own, with the transform from the content of each container to the element.
+        var way = new Stack<(SvgElement Container, SvgElement Until, SvgStyle Style, Matrix3x2 ToElement)>();
+        Matrix3x2 toElement = Matrix3x2.Identity;
+        SvgElement inner = element;
+        while (true)
+        {
+            SvgStyle innerStyle = Cascade.GetStyle(inner);
+            var context = SvgLengthContext.ForElement(innerStyle, viewportWidth, viewportHeight);
+            if (inner.Parent is not { Name: "g" or "a" or "svg" } container || inner.Name == "svg"
+                || !SvgTransformList.TryGetElementTransform(inner, innerStyle, context, out Matrix3x2 transform) || !Matrix3x2.Invert(transform, out Matrix3x2 inverse))
+            {
+                return false;
+            }
+
+            toElement = inverse * toElement;
+            SvgStyle style = Cascade.GetStyle(container);
+            way.Push((container, inner, style, toElement));
+            if (style.GetValue(CssProperty.EnableBackground).StartsWith("new", StringComparison.OrdinalIgnoreCase))
+            {
+                break;
+            }
+
+            inner = container;
+        }
+
+        while (way.TryPop(out (SvgElement Container, SvgElement Until, SvgStyle Style, Matrix3x2 ToElement) step))
+        {
+            target.PushTransform(step.ToElement);
+            foreach (SvgElement child in step.Container.ChildElements)
+            {
+                if (ReferenceEquals(child, step.Until))
+                {
+                    break;
+                }
+
+                ((ISvgElementRenderer)this).RenderElement(target, child, step.Style, viewportWidth, viewportHeight, step.ToElement * userToViewport, depth);
+            }
+
+            target.PopTransform();
+        }
+
+        return true;
+    }
+
     /// <summary>Renders the document at its intrinsic size (spec 14 section 6.1.9), in pixels: one user unit of the root viewport per unit of the builder.</summary>
     /// <param name="builder">The builder that receives the commands; its current transform maps image pixels to its space.</param>
     /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/>.</exception>
@@ -353,7 +415,7 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
 
         if (viewport.Clips)
         {
-            PushClip(viewport.Bounds, style, ref opened);
+            PushClip(SvgViewport.GetClip(viewport.Bounds, style), style, ref opened);
         }
 
         if (!TryPushTransform(viewport.Transform, ref opened))
@@ -542,7 +604,7 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
 
     private void EnterGroup(in WorkItem item, SvgElement element, SvgStyle style, in SvgLengthContext context, SvgElement? onlyChild)
     {
-        if (onlyChild is null && !HasRenderableChild(element))
+        if (onlyChild is null && !HasRenderableChild(element, style))
         {
             return;
         }
@@ -591,7 +653,7 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
 
     private void EnterNestedSvg(in WorkItem item, SvgElement element, SvgStyle style, in SvgLengthContext context)
     {
-        if (!HasRenderableChild(element) || !TryGetTransform(element, style, context, out Matrix3x2 transform))
+        if (!HasRenderableChild(element, style) || !TryGetTransform(element, style, context, out Matrix3x2 transform))
         {
             return;
         }
@@ -624,7 +686,7 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
 
         if (viewport.Clips)
         {
-            PushClip(viewport.Bounds, style, ref opened);
+            PushClip(SvgViewport.GetClip(viewport.Bounds, style), style, ref opened);
         }
 
         if (!TryPushTransform(viewport.Transform, ref opened))
@@ -641,7 +703,7 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
     private void EnterViewportContent(in WorkItem item, SvgElement element, SvgStyle style)
     {
         SvgCompositing compositing = SvgPainter.GetCompositing(style);
-        if (compositing.IsInvisible || !HasRenderableChild(element))
+        if (compositing.IsInvisible || !HasRenderableChild(element, style))
         {
             return;
         }
@@ -791,6 +853,14 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
             return;
         }
 
+        // A drawing without a size and without a viewBox has the size of the element that shows it.
+        SvgImageContent sized = pictures.FitTo(content, placement.Viewport.Bounds.Width, placement.Viewport.Bounds.Height);
+        if (!ReferenceEquals(sized, content))
+        {
+            content = sized;
+            placement = SvgImageElement.Place(element, style, context, content.Width, content.Height);
+        }
+
         SvgViewport viewport = placement.Viewport;
         int opened = 0;
         Matrix3x2 userToViewport = transform * item.UserToViewport;
@@ -806,7 +876,7 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
 
             if (viewport.Clips)
             {
-                PushClip(viewport.Bounds, style, ref opened);
+                PushClip(SvgViewport.GetClip(viewport.Bounds, style), style, ref opened);
             }
 
             DisplayListBuilder builder = _builder!;
@@ -973,9 +1043,15 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
         return IsInvertible(transform);
     }
 
-    // A container without a child that the walk renders emits nothing, not even its transform or layer.
-    private bool HasRenderableChild(SvgElement element)
+    // A container without a child that the walk renders emits nothing, not even its transform or layer. One with a filter does: a filter can draw without a source, such as feFlood in a
+    // region of its own (SVG 1.1 section 15.5).
+    private bool HasRenderableChild(SvgElement element, SvgStyle style)
     {
+        if (SvgFilters.HasFilter(style))
+        {
+            return true;
+        }
+
         foreach (SvgNode node in element.Nodes)
         {
             if (node is SvgElement child && IsRendered(child.Name))

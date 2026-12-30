@@ -2,6 +2,7 @@
 
 using System;
 using System.Buffers.Binary;
+using System.Collections.Generic;
 using PowerSharp.Formats.Ppt.Records;
 
 namespace PowerSharp.Formats.Ppt.Writer;
@@ -44,5 +45,18 @@ internal static class PreservedRecords
     internal static RecordType GetType(ReadOnlySpan<byte> data)
     {
         return (RecordType)BinaryPrimitives.ReadUInt16LittleEndian(data[2..]);
+    }
+
+    /// <summary>Gives the records of a buffer one by one.</summary>
+    /// <param name="records">Whole records, one behind the other.</param>
+    /// <returns>Each record with its header.</returns>
+    internal static IEnumerable<ReadOnlyMemory<byte>> Split(ReadOnlyMemory<byte> records)
+    {
+        while (records.Length >= RecordHeader.Size)
+        {
+            int length = Math.Min(records.Length, RecordHeader.Size + BinaryPrimitives.ReadInt32LittleEndian(records.Span[sizeof(uint)..]));
+            yield return records[..length];
+            records = records[length..];
+        }
     }
 }

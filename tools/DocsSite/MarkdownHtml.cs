@@ -113,6 +113,12 @@ internal sealed class MarkdownHtml
         return $"<figure class=\"code\"><figcaption>{Escape(name)}</figcaption><button type=\"button\" class=\"copy\">Copy</button><pre tabindex=\"0\"><code>{Code(code.TrimEnd('\n'), language)}</code></pre></figure>\n";
     }
 
+    /// <summary>The start of a table in a box that scrolls sideways. The box takes the focus, so that the keyboard can scroll it too, and has the names of the columns.</summary>
+    public static string TableStart(params IEnumerable<string> columns)
+    {
+        return $"<div class=\"table\" tabindex=\"0\" role=\"region\" aria-label=\"Table: {Escape(string.Join(", ", columns))}\"><table>";
+    }
+
     private void Block(MarkdownNode node)
     {
         switch (node)
@@ -210,7 +216,7 @@ internal sealed class MarkdownHtml
 
     private void WriteTable(TableNode table)
     {
-        _ = _html.Append("<div class=\"table\" tabindex=\"0\" role=\"region\" aria-label=\"Table\"><table>");
+        _ = _html.Append(TableStart(table.Children.Cast<TableRowNode>().Where(static row => row.IsHeader).SelectMany(static row => row.Children).Select(Plain)));
         bool body = false;
         foreach (TableRowNode row in table.Children.Cast<TableRowNode>())
         {

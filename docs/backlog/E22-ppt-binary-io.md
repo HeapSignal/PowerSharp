@@ -1605,7 +1605,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.26.02 — Record-level round-trip
 
-- Status: in-progress (the suite is there; every file still differs, open-differences.json has the counts and more of them fail)
+- Status: in-progress (24 differences, from 99; written twice 2: 20 are a sound without data that must not be written, 4 are records without meaning. The corpus of T22.26.01 is not there)
 - Estimate: M
 - Depends on: T22.26.01, T22.01.05
 - Spec: TR-PPT-002
@@ -1667,7 +1667,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.27.01 — Visual regression
 
-- Status: todo
+- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
 - Estimate: M
 - Depends on: T22.26.01
 - Spec: RR-PPT-001, RR-PPT-002, RR-PPT-003, RR-PPT-004, TR-PPT-008
@@ -1687,7 +1687,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.27.03 — Benchmarks
 
-- Status: review (in the harness since after the night of 29 December; no job compares NFR-PPT-001 to 004 with their limits)
+- Status: review (`eng/format-perf-budgets.json` has the limits; `perf-nightly.yml` fails on a reference computer when one is missed and `nightly.yml` shows the table; NFR-PPT-002 is met; missing: a run of these jobs)
 - Estimate: S
 - Depends on: T22.26.01
 - Spec: NFR-PPT-001, NFR-PPT-002, NFR-PPT-003, NFR-PPT-004
@@ -1739,7 +1739,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.28.03 — Legacy ink annotations
 
-- Status: todo
+- Status: in-progress (bit-packed strokes and second differences are read; the Huffman tables of the default compression are not published: they need the samples of the step `ink` on Windows, D-200, and a deck of PowerPoint 2003)
 - Estimate: M
 - Depends on: T22.08.05
 - Spec: FR-PPT-157

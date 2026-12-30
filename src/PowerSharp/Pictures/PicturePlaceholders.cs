@@ -11,10 +11,17 @@ using PowerSharp.Shapes.Effective;
 namespace PowerSharp.Pictures;
 
 /// <summary>An empty picture placeholder, a target for inserting a picture (FR-IMG-119).</summary>
-/// <param name="Shape">The placeholder shape.</param>
-/// <param name="PromptText">Its prompt, from the shape or else the nearest placeholder it inherits from; <see langword="null"/> when none has one.</param>
-/// <param name="Bounds">Its effective frame, declared or inherited; <see langword="null"/> when no level declares one.</param>
-internal sealed record PicturePlaceholder(Shape Shape, string? PromptText, ShapePlacement? Bounds);
+/// <param name="shape">The placeholder shape.</param>
+/// <param name="promptText">Its prompt, from the shape or else the nearest placeholder it inherits from; <see langword="null"/> when none has one.</param>
+/// <param name="bounds">Its effective frame, declared or inherited; <see langword="null"/> when no level declares one.</param>
+internal sealed class PicturePlaceholder(Shape shape, string? promptText, ShapePlacement? bounds)
+{
+    public Shape Shape { get; } = shape;
+
+    public string? PromptText { get; } = promptText;
+
+    public ShapePlacement? Bounds { get; } = bounds;
+}
 
 /// <summary>Finds the empty picture placeholders of a page (FR-IMG-154, T14.08.03): shapes (<c>p:sp</c>) with <c>ph type="pic"</c>.</summary>
 internal static class PicturePlaceholders

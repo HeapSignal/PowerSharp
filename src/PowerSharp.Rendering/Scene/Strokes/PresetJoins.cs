@@ -15,6 +15,8 @@ namespace PowerSharp.Rendering.Scene;
 /// </remarks>
 internal static class PresetJoins
 {
+    private static readonly MiterJoin s_miter = new(null);
+
     private static readonly FrozenSet<PresetShape> s_pointed = FrozenSet.ToFrozenSet<PresetShape>(
     [
         PresetShape.Star4,
@@ -49,13 +51,13 @@ internal static class PresetJoins
         PresetShape.MathNotEqual,
     ]);
 
-    /// <summary>Gets the line as it is drawn around a shape.</summary>
-    internal static LineProperties Apply(Shape shape, LineProperties line)
+    /// <summary>Gets the join of a line as it is drawn around a shape.</summary>
+    internal static LineJoin? Apply(Shape shape, LineJoin? join)
     {
-        return line.Join is null or RoundJoin
+        return join is null or RoundJoin
             && EffectiveGeometryResolver.Default.Get(shape).Value is PresetGeometry preset
             && s_pointed.Contains(preset.Preset)
-                ? line with { Join = new MiterJoin(null) }
-                : line;
+                ? s_miter
+                : join;
     }
 }

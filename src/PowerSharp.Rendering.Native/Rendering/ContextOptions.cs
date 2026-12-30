@@ -24,10 +24,9 @@ internal static class ContextOptions
     {
         ArgumentNullException.ThrowIfNull(limits);
         ArgumentNullException.ThrowIfNull(backend);
-        int threads = backend.MaxThreads ?? (ParallelismPolicy.IsParallelismSupported ? Math.Min(DefaultThreads, Environment.ProcessorCount) : 1);
         return new PsContextOptions
         {
-            MaxThreads = (uint)threads,
+            MaxThreads = (uint)Threads(backend),
             MaxPixels = Wide(limits.MaxRenderPixels),
             MaxLayerDepth = Narrow(limits.MaxRasterLayerDepth),
             MaxLayerPixels = Wide(limits.MaxRasterLayerPixels),
@@ -39,6 +38,12 @@ internal static class ContextOptions
             MaxDisplayListResourcesPerKind = Narrow(limits.MaxDisplayListResourcesPerKind),
             MaxSubListDepth = Narrow(limits.MaxSubListDepth),
         };
+    }
+
+    /// <summary>Gets the most threads of one render call.</summary>
+    internal static int Threads(NativeBackendOptions backend)
+    {
+        return backend.MaxThreads ?? (ParallelismPolicy.IsParallelismSupported ? Math.Min(DefaultThreads, Environment.ProcessorCount) : 1);
     }
 
     private static ulong Wide(long value)

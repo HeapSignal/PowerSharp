@@ -314,7 +314,7 @@ internal sealed record PageReadOptions
 }
 
 /// <summary>What the write of a page part uses besides the page itself; every member is optional.</summary>
-internal sealed record PageWriteOptions
+internal sealed class PageWriteOptions
 {
     /// <summary>Gets the options with every member at its default.</summary>
     public static PageWriteOptions Default { get; } = new();

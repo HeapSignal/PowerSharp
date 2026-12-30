@@ -5,7 +5,7 @@ using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Security.Cryptography;
-using System.Text;
+using System.Text.Unicode;
 
 namespace PowerSharp.Tables;
 
@@ -64,13 +64,14 @@ internal sealed class TableIdAllocator
     internal uint Next()
     {
         Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
+
+        // The seed, one of the two short kinds and two numbers of at most ten digits.
+        Span<byte> data = stackalloc byte[64];
         for (int attempt = 1; ; attempt++)
         {
-            string name = _kind + ":" + _maximum.ToString(CultureInfo.InvariantCulture) + ":" + attempt.ToString(CultureInfo.InvariantCulture);
-            byte[] data = new byte[16 + Encoding.UTF8.GetByteCount(name)];
             _ = _seed.TryWriteBytes(data, bigEndian: true, out _);
-            _ = Encoding.UTF8.GetBytes(name, data.AsSpan(16));
-            _ = SHA256.HashData(data, hash);
+            _ = Utf8.TryWrite(data[16..], CultureInfo.InvariantCulture, $"{_kind}:{_maximum}:{attempt}", out int written);
+            _ = SHA256.HashData(data[..(16 + written)], hash);
             uint candidate = BinaryPrimitives.ReadUInt32BigEndian(hash);
             if (candidate != 0 && _used.Add(candidate))
             {

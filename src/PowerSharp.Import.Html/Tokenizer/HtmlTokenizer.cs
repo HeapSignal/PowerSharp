@@ -242,6 +242,9 @@ internal enum HtmlParseError
     /// <summary>character-reference-outside-unicode-range.</summary>
     CharacterReferenceOutsideUnicodeRange,
 
+    /// <summary>control-character-in-input-stream.</summary>
+    ControlCharacterInInputStream,
+
     /// <summary>control-character-reference.</summary>
     ControlCharacterReference,
 
@@ -338,8 +341,14 @@ internal enum HtmlParseError
     /// <summary>noncharacter-character-reference.</summary>
     NoncharacterCharacterReference,
 
+    /// <summary>noncharacter-in-input-stream.</summary>
+    NoncharacterInInputStream,
+
     /// <summary>null-character-reference.</summary>
     NullCharacterReference,
+
+    /// <summary>surrogate-in-input-stream.</summary>
+    SurrogateInInputStream,
 
     /// <summary>surrogate-character-reference.</summary>
     SurrogateCharacterReference,
@@ -368,7 +377,10 @@ internal enum HtmlParseError
 
 /// <summary>A parse error and where the tokenizer was when it found it.</summary>
 /// <param name="Error">The error.</param>
-/// <param name="Offset">The index in the input of the character that the tokenizer had consumed last, or the length of the input at its end.</param>
+/// <param name="Offset">
+/// The index in the input of the character that the tokenizer had consumed last, or the length of the input at its end. The errors of the input stream (13.2.3.5) come before all others and
+/// have the index of their character.
+/// </param>
 internal readonly record struct HtmlParseErrorEntry(HtmlParseError Error, int Offset);
 
 /// <summary>
@@ -403,8 +415,12 @@ internal ref struct HtmlTokenizer
     internal const int MaxRecordedErrors = 65_536;
 
     private const int Eof = -1;
+
+    // HTML has fewer names; a hostile document can have any number.
+    private const int MaxKnownTags = 256;
     private const char ReplacementCharacter = '\uFFFD';
 
+    private static readonly SearchValues<char> s_streamErrors = CreateStreamErrors();
     private static readonly SearchValues<char> s_dataStops = SearchValues.Create("&<\0\r");
     private static readonly SearchValues<char> s_rawtextStops = SearchValues.Create("<\0\r");
     private static readonly SearchValues<char> s_plaintextStops = SearchValues.Create("\0\r");
@@ -417,6 +433,8 @@ internal ref struct HtmlTokenizer
     private readonly ImportLimit _attributeLimit;
     private readonly List<HtmlParseErrorEntry>? _errors;
     private readonly Queue<HtmlToken> _pending;
+    private readonly Dictionary<string, HtmlToken> _endTags;
+    private readonly Dictionary<string, HtmlToken> _startTags;
     private readonly CharBuffer _text;
     private readonly CharBuffer _temp;
     private readonly CharBuffer _name;
@@ -466,6 +484,8 @@ internal ref struct HtmlTokenizer
         _attributeLimit = limits[HtmlLimitKind.MaxAttributesPerElement];
         _errors = errors;
         _pending = new Queue<HtmlToken>(3);
+        _endTags = new Dictionary<string, HtmlToken>(StringComparer.Ordinal);
+        _startTags = new Dictionary<string, HtmlToken>(StringComparer.Ordinal);
         _text = new CharBuffer();
         _temp = new CharBuffer();
         _name = new CharBuffer();
@@ -481,6 +501,7 @@ internal ref struct HtmlTokenizer
         _current = Eof;
         State = HtmlTokenizerState.Data;
         SwitchesContentStates = true;
+        CheckInputStream();
     }
 
     /// <summary>Gets or sets the state that reads the next character; a tree builder sets RCDATA, RAWTEXT or PLAINTEXT after a start tag.</summary>
@@ -558,6 +579,53 @@ internal ref struct HtmlTokenizer
 
     // ------------------------------------------------------------------ input stream
 
+    // The characters that 13.2.3.5 calls errors of the input stream; they stay in the input. U+0000 is an error of the states.
+    private void CheckInputStream()
+    {
+        ReadOnlySpan<char> input = _input;
+        for (int i = input.IndexOfAny(s_streamErrors); i >= 0;)
+        {
+            char c = input[i];
+            int next = i + 1;
+            HtmlParseError error = HtmlParseError.None;
+            if (char.IsHighSurrogate(c) && next < input.Length && char.IsLowSurrogate(input[next]))
+            {
+                error = (char.ConvertToUtf32(c, input[next]) & 0xFFFE) == 0xFFFE ? HtmlParseError.NoncharacterInInputStream : HtmlParseError.None;
+                next++;
+            }
+            else
+            {
+                error = char.IsSurrogate(c)
+                    ? HtmlParseError.SurrogateInInputStream
+                    : char.IsControl(c) ? HtmlParseError.ControlCharacterInInputStream : HtmlParseError.NoncharacterInInputStream;
+            }
+
+            if (error != HtmlParseError.None)
+            {
+                Error(error, i);
+            }
+
+            int length = input[next..].IndexOfAny(s_streamErrors);
+            i = length < 0 ? -1 : next + length;
+        }
+    }
+
+    // The controls but U+0000 and the white space of ASCII, the surrogates, and the noncharacters of the first plane.
+    private static SearchValues<char> CreateStreamErrors()
+    {
+        var characters = new List<char>(2200);
+        foreach ((char first, char last) in (ReadOnlySpan<(char First, char Last)>)
+            [('\u0001', '\u0008'), ('\u000B', '\u000B'), ('\u000E', '\u001F'), ('\u007F', '\u009F'), ('\uD800', '\uDFFF'), ('\uFDD0', '\uFDEF'), ('\uFFFE', '\uFFFF')])
+        {
+            for (int c = first; c <= last; c++)
+            {
+                characters.Add((char)c);
+            }
+        }
+
+        return SearchValues.Create(characters.ToArray());
+    }
+
     // Consumes the next input character, with CR LF and lone CR read as LF (13.2.3.5); Eof at the end.
     private int Consume()
     {
@@ -621,10 +689,15 @@ internal ref struct HtmlTokenizer
 
     private void Error(HtmlParseError error)
     {
+        Error(error, _current == Eof ? _position : Math.Max(0, _position - 1));
+    }
+
+    private void Error(HtmlParseError error, int offset)
+    {
         ParseErrorCount++;
         if (_errors is { } errors && errors.Count < MaxRecordedErrors)
         {
-            errors.Add(new HtmlParseErrorEntry(error, _current == Eof ? _position : Math.Max(0, _position - 1)));
+            errors.Add(new HtmlParseErrorEntry(error, offset));
         }
     }
 
@@ -676,6 +749,21 @@ internal ref struct HtmlTokenizer
             _forceQuirks));
     }
 
+    // A start tag without attributes, of which a document has few names but many tags.
+    private readonly HtmlToken PlainStartTag(string name)
+    {
+        if (!_startTags.TryGetValue(name, out HtmlToken? token))
+        {
+            token = HtmlToken.StartTag(name, [], false);
+            if (_startTags.Count < MaxKnownTags)
+            {
+                _startTags.Add(name, token);
+            }
+        }
+
+        return token;
+    }
+
     // "Switch to the data state. Emit the current tag token." A start tag then switches the content state by element (FR-IMP-345).
     private void EmitTag()
     {
@@ -694,11 +782,27 @@ internal ref struct HtmlTokenizer
                 Error(HtmlParseError.EndTagWithTrailingSolidus);
             }
 
-            EmitToken(HtmlToken.EndTag(name, _selfClosing));
+            if (_selfClosing)
+            {
+                EmitToken(HtmlToken.EndTag(name, true));
+                return;
+            }
+
+            // The names of a document repeat, and a token never changes.
+            if (!_endTags.TryGetValue(name, out HtmlToken? token))
+            {
+                token = HtmlToken.EndTag(name, false);
+                if (_endTags.Count < MaxKnownTags)
+                {
+                    _endTags.Add(name, token);
+                }
+            }
+
+            EmitToken(token);
             return;
         }
 
-        EmitToken(HtmlToken.StartTag(name, _attributes.Count == 0 ? [] : [.. _attributes], _selfClosing));
+        EmitToken(_attributes.Count > 0 || _selfClosing ? HtmlToken.StartTag(name, [.. _attributes], _selfClosing) : PlainStartTag(name));
         LastStartTagName = name;
         if (SwitchesContentStates && !InForeignContent)
         {
@@ -748,15 +852,16 @@ internal ref struct HtmlTokenizer
     private void FinishAttributeName()
     {
         _attributeKept = false;
-        if (_isEndTag)
-        {
-            return;
-        }
-
         string name = HtmlNames.Intern(_attributeName.AsSpan());
         if (!_attributeNames.Add(name))
         {
             Error(HtmlParseError.DuplicateAttribute);
+            return;
+        }
+
+        // An end tag has no attributes; a duplicate one is an error all the same.
+        if (_isEndTag)
+        {
             return;
         }
 

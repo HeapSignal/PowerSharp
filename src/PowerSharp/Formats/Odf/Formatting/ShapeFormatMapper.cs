@@ -49,12 +49,13 @@ internal static class ShapeFormatMapper
         if (format is not null)
         {
             OdfEmittedProperties? declared = Declared(attributes, page);
+            OdfShapeLooks own = NoteOwnLooks(attributes, page);
             void Preserve(OdfStyleElement element)
             {
                 OdfResourcePreservation.Preserve(page.Part, shape, element);
             }
 
-            if (shape is not Connector && (declared is null || Has(declared, IsFill)))
+            if (shape is not Connector && (declared is null || own.HasFlag(OdfShapeLooks.Fill) || Has(declared, IsFill)))
             {
                 format.Fill = new OdfFillMapper(page.Part.Document).Map(
                     attributes.Layers, OdfPropertyGroup.Graphic, page.Part.Source, attributes.Location, shape.DeclaredTransform?.Extent, Preserve);
@@ -67,12 +68,12 @@ internal static class ShapeFormatMapper
                 }
             }
 
-            if (declared is null || Has(declared, IsStroke))
+            if (declared is null || own.HasFlag(OdfShapeLooks.Line) || Has(declared, IsStroke))
             {
                 format.Line = OdfStrokeMapper.Map(properties, Preserve);
             }
 
-            if (declared is null || Has(declared, IsEffect))
+            if (declared is null || own.HasFlag(OdfShapeLooks.Effects) || Has(declared, IsEffect))
             {
                 // Without effects of its own a placeholder that differs has none, whatever the master has.
                 format.Effects = OdfEffectMapper.Map(properties) ?? (declared is null ? null : EffectList.Empty);
@@ -120,6 +121,36 @@ internal static class ShapeFormatMapper
         return attributes.Placeholder is { } placeholder && !page.IsMaster
             ? page.Part.Document.ShapeStyles.EmitPlaceholder(attributes.Styles, OutlineStyleMapper.StylesOf(page.MasterPage.Name, placeholder.Class))
             : null;
+    }
+
+    // In ODF a frame of a slide takes nothing from the frame of the master page, only from the outline style that both have. In the model it does. So where the frame of the master page has a
+    // look of its own, the frames of the slides declare theirs, also when it is the one of the outline style.
+    private static OdfShapeLooks NoteOwnLooks(OdfShapeAttributes attributes, OdfPageContext page)
+    {
+        if (attributes.Placeholder is not { } placeholder)
+        {
+            return OdfShapeLooks.None;
+        }
+
+        (string Class, bool IsNotes) key = (placeholder.Class, page.IsNotes);
+        if (!page.IsMaster)
+        {
+            return page.MasterPage.OwnLooks.GetValueOrDefault(key);
+        }
+
+        OdfShapeStyleRefs outline = OutlineStyleMapper.StylesOf(page.MasterPage.Name, placeholder.Class);
+        if (!page.Part.Document.Index.TryFindCommon(OdfStyleFamily.Presentation, outline.PresentationStyleName, out _))
+        {
+            // Nothing to differ from: the frames of the slides declare all they have.
+            return OdfShapeLooks.None;
+        }
+
+        OdfEmittedProperties own = page.Part.Document.ShapeStyles.EmitPlaceholder(attributes.Styles, outline);
+        OdfShapeLooks looks = (Has(own, IsFill) ? OdfShapeLooks.Fill : OdfShapeLooks.None)
+            | (Has(own, IsStroke) ? OdfShapeLooks.Line : OdfShapeLooks.None)
+            | (Has(own, IsEffect) ? OdfShapeLooks.Effects : OdfShapeLooks.None);
+        page.MasterPage.OwnLooks[key] = page.MasterPage.OwnLooks.GetValueOrDefault(key) | looks;
+        return looks;
     }
 
     private static bool Has(OdfEmittedProperties declared, Func<OdfPropertySpec, bool> isMember)

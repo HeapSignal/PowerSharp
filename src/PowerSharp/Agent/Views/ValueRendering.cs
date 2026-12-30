@@ -12,10 +12,14 @@ using PowerSharp.Themes;
 namespace PowerSharp.AgentInterface.Views;
 
 /// <summary>What a color of a view is shown in: the theme of its page, and whether the view explains how its colors come about.</summary>
-/// <param name="Theme">The theme of the page.</param>
-/// <param name="Explain">Whether a color has the member <c>explain</c>.</param>
-internal readonly record struct ColorScope(EffectiveTheme Theme, bool Explain)
+/// <param name="theme">The theme of the page.</param>
+/// <param name="explain">Whether a color has the member <c>explain</c>.</param>
+internal readonly struct ColorScope(EffectiveTheme theme, bool explain)
 {
+    public EffectiveTheme Theme { get; } = theme;
+
+    public bool Explain { get; } = explain;
+
     /// <summary>Returns the scope of a contributor: colors are explained at Full when the options ask for it.</summary>
     /// <param name="theme">The theme of the page.</param>
     /// <param name="builder">The builder of the node.</param>
@@ -29,7 +33,7 @@ internal readonly record struct ColorScope(EffectiveTheme Theme, bool Explain)
     /// <param name="theme">The theme of the page.</param>
     public static implicit operator ColorScope(EffectiveTheme theme)
     {
-        return new ColorScope(theme, Explain: false);
+        return new ColorScope(theme, explain: false);
     }
 }
 

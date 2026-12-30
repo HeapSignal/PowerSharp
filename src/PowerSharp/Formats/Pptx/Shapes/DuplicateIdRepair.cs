@@ -15,11 +15,20 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formats.Pptx.Shapes;
 
 /// <summary>A shape that <see cref="DuplicateIdRepair"/> gave a new ID because its own was already in use in the tree.</summary>
-/// <param name="Shape">The shape, or <see langword="null"/> for one inside an element that is kept as raw XML.</param>
-/// <param name="OldId">The ID the file declared.</param>
-/// <param name="NewId">The ID the shape has now.</param>
-/// <param name="Name">The name of the shape, for the diagnostic.</param>
-internal readonly record struct RenumberedShape(Shape? Shape, uint OldId, uint NewId, string Name);
+/// <param name="shape">The shape, or <see langword="null"/> for one inside an element that is kept as raw XML.</param>
+/// <param name="oldId">The ID the file declared.</param>
+/// <param name="newId">The ID the shape has now.</param>
+/// <param name="name">The name of the shape, for the diagnostic.</param>
+internal readonly struct RenumberedShape(Shape? shape, uint oldId, uint newId, string name)
+{
+    public Shape? Shape { get; } = shape;
+
+    public uint OldId { get; } = oldId;
+
+    public uint NewId { get; } = newId;
+
+    public string Name { get; } = name;
+}
 
 /// <summary>
 /// Settles the shape IDs of a tree that was read from a file: detects duplicate <c>cNvPr@id</c> values, renumbers the later ones above the largest ID of the
@@ -203,7 +212,16 @@ internal static class DuplicateIdRepair
         }
     }
 
-    private sealed record KeptElement(ModelNode Holder, PreservedPayload Element, List<RawShapeId> Ids, Dictionary<int, uint> Replacements);
+    private sealed class KeptElement(ModelNode holder, PreservedPayload element, List<RawShapeId> ids, Dictionary<int, uint> replacements)
+    {
+        public ModelNode Holder { get; } = holder;
+
+        public PreservedPayload Element { get; } = element;
+
+        public List<RawShapeId> Ids { get; } = ids;
+
+        public Dictionary<int, uint> Replacements { get; } = replacements;
+    }
 
     /// <summary>
     /// Finds the IDs that the branches of the <c>mc:AlternateContent</c> blocks of a tree declare: every <c>cNvPr@id</c> in the raw XML of a block that the tree or one of its

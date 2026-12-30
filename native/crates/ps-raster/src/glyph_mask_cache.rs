@@ -4,19 +4,20 @@
 //! The coverage of a glyph in its local frame depends on the outline and the quantized placement
 //! ([`ps_geom::glyph_transform`]), so these are the key, and a mask from the cache has the bytes that rasterizing would give.
 //! What the cache keeps shows in the time of a render only. It takes no mask above a quarter of its capacity and none when the
-//! budget has little room, and it drops the masks that were used least recently. The owner clears it between pages, because
-//! the outlines are indices of one display list.
+//! budget has little room, and it drops the masks that were used least recently. The number of an outline has to mean the same
+//! outline as long as the cache has masks of it: an index of a display list does so for one page, a name of `ps_compose` for more.
 
 use ps_geom::glyph_transform::GlyphPlacement;
 
 use crate::budget::{Budget, BudgetError};
 use crate::buffer::Buffer;
 use crate::edges::PixelBox;
+use crate::hash_index::{HashIndex, mix};
 
 /// The default capacity in bytes.
 pub const CAPACITY_BYTES: u64 = 4 << 20;
 
-/// The most masks, which keeps a lookup and an insertion short.
+/// The most masks.
 pub const MAX_ENTRIES: usize = 4096;
 
 /// What a mask counts besides its pixels.
@@ -26,7 +27,7 @@ const OVERHEAD_BYTES: u64 = 160;
 const SLACK_BYTES: u64 = 1024;
 
 /// What the coverage of a glyph depends on.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct GlyphKey {
     outline: u32,
     /// In 1/64 pixel.
@@ -50,6 +51,18 @@ impl GlyphKey {
             phase: placement.phase,
             antialias,
         }
+    }
+
+    fn hash(&self) -> u64 {
+        let word = |value: i32| u64::from(value.cast_unsigned());
+        let [m11, m12, m21, m22] = self.matrix.map(word);
+        let [x, y] = self.phase.map(u64::from);
+        let flags = x | (y << 8) | (u64::from(self.antialias) << 16);
+        let hash = mix(
+            u64::from(self.outline) | (flags << 32),
+            self.em_size.cast_unsigned(),
+        );
+        mix(mix(hash, m11 | (m12 << 32)), m21 | (m22 << 32))
     }
 }
 
@@ -131,10 +144,11 @@ struct Entry {
     mask: GlyphMask,
 }
 
-/// The masks, sorted by their keys.
+/// The masks.
 #[derive(Debug)]
 pub struct GlyphMaskCache {
     entries: Buffer<Entry>,
+    index: HashIndex,
     capacity: u64,
     bytes: u64,
     clock: u64,
@@ -152,6 +166,7 @@ impl GlyphMaskCache {
     pub const fn with_capacity(bytes: u64) -> Self {
         Self {
             entries: Buffer::new(),
+            index: HashIndex::new(),
             capacity: bytes,
             bytes: 0,
             clock: 0,
@@ -176,13 +191,18 @@ impl GlyphMaskCache {
         self.bytes
     }
 
-    fn position(&self, key: &GlyphKey) -> Result<usize, usize> {
-        self.entries.binary_search_by_key(key, |entry| entry.key)
+    fn position(&self, key: &GlyphKey) -> Option<usize> {
+        let is_same = |entry| {
+            self.entries
+                .get(entry)
+                .is_some_and(|entry: &Entry| entry.key == *key)
+        };
+        self.index.find(key.hash(), is_same)
     }
 
     /// Looks up a mask and makes it the most recently used.
     pub fn get(&mut self, key: &GlyphKey) -> Option<&GlyphMask> {
-        let index = self.position(key).ok()?;
+        let index = self.position(key)?;
         self.clock = self.clock.saturating_add(1);
         let entry = self.entries.get_mut(index)?;
         entry.used = self.clock;
@@ -203,13 +223,16 @@ impl GlyphMaskCache {
     /// Keeps a mask, unless there is no room or the cache has it.
     pub fn add(&mut self, key: &GlyphKey, mask: GlyphMask, budget: &Budget) {
         let cost = mask.cost();
-        if cost > self.capacity / 4 || self.position(key).is_ok() {
+        if cost > self.capacity / 4 || self.position(key).is_some() {
             return mask.release(budget);
         }
         if self.bytes.saturating_add(cost) > self.capacity || self.len() >= MAX_ENTRIES {
             self.trim(cost, budget);
         }
-        if self.entries.reserve_one(budget).is_err() {
+        let place = self.entries.len();
+        if self.entries.reserve_one(budget).is_err()
+            || self.index.add(key.hash(), place, budget).is_err()
+        {
             return mask.release(budget);
         }
         self.clock = self.clock.saturating_add(1);
@@ -218,8 +241,7 @@ impl GlyphMaskCache {
             used: self.clock,
             mask,
         };
-        let index = self.position(key).unwrap_or_else(|index| index);
-        if self.entries.insert(budget, index, entry).is_ok() {
+        if self.entries.push(budget, entry).is_ok() {
             self.bytes = self.bytes.saturating_add(cost);
         }
     }
@@ -256,11 +278,19 @@ impl GlyphMaskCache {
                 entry.mask.release(budget);
             }
         }
+        self.index.clear();
+        for (place, entry) in self.entries.iter().enumerate() {
+            // There is room for more entries than are left, so nothing is allocated here.
+            if self.index.add(entry.key.hash(), place, budget).is_err() {
+                return;
+            }
+        }
     }
 
     /// Drops every mask and frees the memory.
     pub fn clear(&mut self, budget: &Budget) {
         self.drop_until(u64::MAX, budget);
+        self.index.release(budget);
         self.entries.release(budget);
     }
 }

@@ -10,8 +10,11 @@ using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Diagnostics;
 
@@ -110,10 +113,17 @@ public sealed class LineSketchTests
         return document.Root!.Elements().Single();
     }
 
-    private static XElement WriteSketch(LineSketch sketch, LineExtension? original = null, string? geometry = null)
+    private static XElement WriteSketch(LineSketch sketch, LineExtension? original = null, Action<PptxXmlWriter>? outline = null)
     {
-        XElement list = Write(writer => LineSketchMapping.Write(writer, "a", sketch, original, geometry));
+        XElement list = Write(writer => LineSketchMapping.Write(writer, "a", sketch, original, outline is null ? null : () => outline(writer)));
         return list;
+    }
+
+    private static void WriteOutline(PptxXmlWriter writer)
+    {
+        writer.StartElement("a", "prstGeom");
+        writer.WriteAttribute("prst", "rect");
+        writer.EndElement();
     }
 
     // A fixture fragment that uses the prefixes a and ask, parsed with them declared, without the declarations on the elements: names are compared by namespace, not by prefix.
@@ -448,14 +458,13 @@ public sealed class LineSketchTests
     }
 
     [TestMethod]
-    public void Write_ANewSketch_HasNoGeometryUnlessTheCallerGivesOne()
+    public void Write_ANewSketch_HasNoGeometryUnlessTheCallerWritesOne()
     {
         Assert.AreEqual(1, Properties(WriteSketch(new LineSketch(SketchedLineStyle.Curved, 1u))).Elements().Count());
 
-        XElement properties = Properties(WriteSketch(new LineSketch(SketchedLineStyle.Curved, 1u), geometry: "<a:prstGeom xmlns:a=\"" + A + "\" prst=\"ellipse\"><a:avLst/></a:prstGeom>"));
+        XElement properties = Properties(WriteSketch(new LineSketch(SketchedLineStyle.Curved, 1u), outline: WriteOutline));
 
         CollectionAssert.AreEqual(new XName[] { s_a + "prstGeom", s_ask + "type" }, properties.Elements().Select(static element => element.Name).ToArray());
-        Assert.AreEqual("ellipse", properties.Elements().First().Attribute("prst")!.Value);
     }
 
     [TestMethod]
@@ -524,7 +533,7 @@ public sealed class LineSketchTests
     public void RoundTrip_AWrittenSketch_ReadsBackEqual(SketchedLineStyle type, uint? seed)
     {
         var sketch = new LineSketch(type, seed);
-        XElement list = WriteSketch(sketch, geometry: "<a:prstGeom xmlns:a=\"" + A + "\" prst=\"rect\"><a:avLst/></a:prstGeom>");
+        XElement list = WriteSketch(sketch, outline: WriteOutline);
 
         LineReadResult read = ReadLine(list.Elements().Single().ToString(System.Xml.Linq.SaveOptions.DisableFormatting), out RecordingDiagnosticsSink sink);
 

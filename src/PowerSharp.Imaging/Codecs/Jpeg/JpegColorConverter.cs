@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Imaging.Processing.Simd;
 
 namespace PowerSharp.Imaging.Codecs.Jpeg;
 
@@ -49,12 +50,12 @@ internal enum JpegColorTransform
 /// </remarks>
 internal static class JpegColorConverter
 {
-    private const int CrToRed = 91_881;
-    private const int CbToGreen = -22_554;
-    private const int CrToGreen = -46_802;
-    private const int CbToBlue = 116_130;
-    private const int Half = 32_768;
-    private const int Offset = 128;
+    internal const int CrToRed = 91_881;
+    internal const int CbToGreen = -22_554;
+    internal const int CrToGreen = -46_802;
+    internal const int CbToBlue = 116_130;
+    internal const int Half = 32_768;
+    internal const int Offset = 128;
 
     // The terms of 6.4.6 for every chroma value. Green is the sum of two products that are shifted together, so its tables are not shifted.
     private static readonly int[] s_redOfCr = BuildTable(CrToRed, Half, shift: true);
@@ -156,6 +157,21 @@ internal static class JpegColorConverter
         PixelFormat format,
         Span<byte> destination)
     {
+        ConvertRow(transform, adobe, first, second, third, fourth, format, destination, SimdLevels.Best);
+    }
+
+    /// <summary>The conversion with the kernels of one vector width (TR-IMG-018).</summary>
+    internal static void ConvertRow(
+        JpegColorTransform transform,
+        bool adobe,
+        ReadOnlySpan<byte> first,
+        ReadOnlySpan<byte> second,
+        ReadOnlySpan<byte> third,
+        ReadOnlySpan<byte> fourth,
+        PixelFormat format,
+        Span<byte> destination,
+        SimdLevel level)
+    {
         int width = first.Length;
         switch (transform)
         {
@@ -166,7 +182,7 @@ internal static class JpegColorConverter
                 ConvertRgb(first, second[..width], third[..width], format, destination);
                 return;
             case JpegColorTransform.YCbCr:
-                ConvertYCbCr(first, second[..width], third[..width], format, destination);
+                ConvertYCbCr(first, second[..width], third[..width], format, destination, level);
                 return;
             case JpegColorTransform.Cmyk:
                 ConvertCmyk(first, second[..width], third[..width], fourth[..width], adobe, format, destination);
@@ -260,10 +276,11 @@ internal static class JpegColorConverter
         }
     }
 
-    private static void ConvertYCbCr(ReadOnlySpan<byte> luma, ReadOnlySpan<byte> blueChroma, ReadOnlySpan<byte> redChroma, PixelFormat format, Span<byte> destination)
+    private static void ConvertYCbCr(ReadOnlySpan<byte> luma, ReadOnlySpan<byte> blueChroma, ReadOnlySpan<byte> redChroma, PixelFormat format, Span<byte> destination, SimdLevel level)
     {
         int step = PixelBytes(format, allowCmyk: false);
-        for (int x = 0; x < luma.Length; x++)
+        int x = level == SimdLevel.Scalar ? 0 : JpegRowKernels.ConvertYCbCr(luma, blueChroma, redChroma, step == 4, destination, level);
+        for (; x < luma.Length; x++)
         {
             YCbCrToRgb(luma[x], blueChroma[x], redChroma[x], out int red, out int green, out int blue);
             int at = x * step;

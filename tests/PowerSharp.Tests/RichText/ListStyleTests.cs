@@ -29,6 +29,23 @@ public sealed class ListStyleTests
         return (presentation, style);
     }
 
+    // Styles without levels share what they have none in.
+    [TestMethod]
+    public void NewLevel_ReachesNoOtherStyle()
+    {
+        var style = new ListStyle();
+        var other = new ListStyle();
+        ListStyle copy = other.Clone(null);
+
+        style.GetOrCreateLevel(3).Level = 3;
+        copy.GetOrCreateLevel(4).Level = 4;
+
+        Assert.IsTrue(other.IsEmpty);
+        Assert.IsTrue(new ListStyle().IsEmpty);
+        Assert.IsNull(style.GetLevel(4));
+        Assert.IsNull(copy.GetLevel(3));
+    }
+
     // ---- Construction ----
 
     [TestMethod]

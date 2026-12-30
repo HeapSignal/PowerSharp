@@ -46,8 +46,9 @@ internal static class Soak
     /// <param name="settings">What the run does.</param>
     /// <param name="sampled">Is told each sample.</param>
     /// <param name="measure">Measures the process; a test gives its own.</param>
+    /// <param name="idlePool">Counts the workers that the thread pool keeps without work (<see cref="FewestPoolThreads"/>), before the work and after it, or <see langword="null"/> not to judge them.</param>
     /// <returns>The samples and the judgement.</returns>
-    public static SoakResult Run(IReadOnlyList<string> decks, Func<string, string> work, SoakSettings settings, Action<SoakSample>? sampled = null, Func<TimeSpan, long, SoakSample>? measure = null)
+    public static SoakResult Run(IReadOnlyList<string> decks, Func<string, string> work, SoakSettings settings, Action<SoakSample>? sampled = null, Func<TimeSpan, long, SoakSample>? measure = null, Func<int>? idlePool = null)
     {
         ArgumentOutOfRangeException.ThrowIfZero(decks.Count);
         measure ??= Measure;
@@ -60,6 +61,8 @@ internal static class Soak
 
         // A worker holds it for reading while it works on a deck, and a sample is taken while no deck is open: the decks that are open are hundreds of megabytes that differ from sample to sample.
         using var idle = new ReaderWriterLockSlim();
+
+        int poolBefore = idlePool?.Invoke() ?? 0;
 
         // Every deck once before the clock starts, so that what is loaded on first use is there.
         foreach (string deck in decks)
@@ -92,7 +95,7 @@ internal static class Soak
 
         stop.Cancel();
         Array.ForEach(workers, static worker => worker.Join());
-        return new SoakResult(samples, SoakVerdict.Of(samples, settings.WarmUp), [.. failures]);
+        return new SoakResult(samples, SoakVerdict.Of(samples, settings.WarmUp, (poolBefore, idlePool?.Invoke() ?? 0)), [.. failures]);
 
         void Work()
         {
@@ -166,7 +169,26 @@ internal static class Soak
         process.Refresh();
         string descriptors = OperatingSystem.IsLinux() ? "/proc/self/fd" : "/dev/fd";
         int handles = OperatingSystem.IsWindows() ? process.HandleCount : Directory.EnumerateFileSystemEntries(descriptors).Count();
-        return new SoakSample(elapsed, process.WorkingSet64, GC.GetTotalMemory(forceFullCollection: false), handles, process.Threads.Count, rounds);
+        return new SoakSample(elapsed, process.WorkingSet64, GC.GetTotalMemory(forceFullCollection: false), handles, process.Threads.Count, rounds, PoolThreads: ThreadPool.ThreadCount);
+    }
+
+    /// <summary>
+    /// Counts the workers that the thread pool keeps while there is no work. A worker without work ends after 20 seconds, so what is left are those that timers use now and then, and those that wait
+    /// for something that never comes.
+    /// </summary>
+    /// <param name="time">How long to look; the pool lets its workers go one after another.</param>
+    /// <returns>The smallest number in that time.</returns>
+    internal static int FewestPoolThreads(TimeSpan time)
+    {
+        long started = Stopwatch.GetTimestamp();
+        int fewest = ThreadPool.ThreadCount;
+        while (Stopwatch.GetElapsedTime(started) < time)
+        {
+            Thread.Sleep(100);
+            fewest = Math.Min(fewest, ThreadPool.ThreadCount);
+        }
+
+        return fewest;
     }
 
     // A deck with a date field looks the same all day and night.

@@ -14,7 +14,9 @@ namespace PowerSharp.Rendering.SmartArt;
 /// <param name="MaxWidth">How wide its own rules can make it.</param>
 /// <param name="MaxHeight">How high its own rules can make it.</param>
 /// <param name="Probe">Whether only the sizes matter; text whose size changes nothing is not fitted then.</param>
-internal readonly record struct LayoutSlot(double Width, double Height, double MaxWidth, double MaxHeight, bool Probe = false);
+/// <param name="Unscaled">Whether content that is too large keeps its size, because a container farther up shrinks it.</param>
+/// <param name="WidthsAreFree">Whether text can ask for more width than its container has, because the container shrinks everything in it together.</param>
+internal readonly record struct LayoutSlot(double Width, double Height, double MaxWidth, double MaxHeight, bool Probe = false, bool Unscaled = false, bool WidthsAreFree = false);
 
 /// <summary>An item after its layout: the place of its content in its box, and the items in it.</summary>
 /// <remarks>The content of a leaf is its box. The content of a container is the rectangle around its children, which is also where its own shape is drawn.</remarks>
@@ -30,8 +32,13 @@ internal sealed class LayoutBlock
         Width = width;
         Height = height;
         Children = children ?? [];
-        TextFits = Children.All(static child => child.Block.TextFits);
-        ContentFits = Children.All(static child => child.Block.IsWhole);
+        (TextFits, ContentFits) = (true, true);
+        for (int i = 0; i < Children.Count; i++)
+        {
+            LayoutBlock child = Children[i].Block;
+            TextFits &= child.TextFits;
+            ContentFits &= child.IsWhole;
+        }
     }
 
     internal LayoutItem Item { get; }
@@ -95,8 +102,14 @@ internal sealed class LayoutBlock
     /// <summary>Gets a value indicating whether a rule made the item wider.</summary>
     internal bool GrewWider { get; set; }
 
+    /// <summary>Gets the scales that made the content of a <c>composite</c> fit into its box, each direction alone; 1 when it did fit.</summary>
+    internal (double X, double Y) Squeeze { get; init; } = (1, 1);
+
     /// <summary>Gets the width that the text had asked for before it got smaller, or 0 without text that was fitted.</summary>
     internal double GreatestWidth { get; init; }
+
+    /// <summary>Gets the width that the text asked for, also where the constraints did not allow it, or 0 without text that was fitted.</summary>
+    internal double AskedWidth { get; init; }
 
     /// <summary>Gets the values of the first adjustments of the geometry that the layout decides, as fractions, or <see langword="null"/>.</summary>
     internal IReadOnlyList<double>? Adjustments { get; init; }
@@ -119,6 +132,8 @@ internal sealed class LayoutBlock
             GrewHigher = GrewHigher,
             GrewWider = GrewWider,
             GreatestWidth = GreatestWidth,
+            AskedWidth = AskedWidth,
+            Squeeze = Squeeze,
             Adjustments = Adjustments,
             Geometry = Geometry,
         };
@@ -180,12 +195,24 @@ internal readonly record struct BlockBounds(double Left, double Top, double Righ
     /// <summary>Gets the rectangle around the content of blocks; it is empty without any.</summary>
     internal static BlockBounds Of(IReadOnlyList<PlacedBlock> blocks)
     {
-        return blocks.Count == 0
-            ? default
-            : new BlockBounds(
-                blocks.Min(static block => block.ContentLeft),
-                blocks.Min(static block => block.ContentTop),
-                blocks.Max(static block => Math.Max(block.ContentLeft, block.ContentRight)),
-                blocks.Max(static block => Math.Max(block.ContentTop, block.ContentBottom)));
+        if (blocks.Count == 0)
+        {
+            return default;
+        }
+
+        BlockBounds bounds = Of(blocks[0]);
+        for (int i = 1; i < blocks.Count; i++)
+        {
+            BlockBounds next = Of(blocks[i]);
+            bounds = new BlockBounds(Math.Min(bounds.Left, next.Left), Math.Min(bounds.Top, next.Top), Math.Max(bounds.Right, next.Right), Math.Max(bounds.Bottom, next.Bottom));
+        }
+
+        return bounds;
+    }
+
+    /// <summary>Gets the rectangle around the content of one block.</summary>
+    internal static BlockBounds Of(PlacedBlock block)
+    {
+        return new BlockBounds(block.ContentLeft, block.ContentTop, Math.Max(block.ContentLeft, block.ContentRight), Math.Max(block.ContentTop, block.ContentBottom));
     }
 }

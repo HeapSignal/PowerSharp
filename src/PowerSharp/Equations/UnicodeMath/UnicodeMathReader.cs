@@ -1374,7 +1374,14 @@ internal sealed class UnicodeMathReader
         Cells = 8,
     }
 
-    private readonly record struct Piece(PieceKind Kind, List<EquationNode> Nodes, string Text = "");
+    private readonly struct Piece(PieceKind kind, List<EquationNode> nodes, string text = "")
+    {
+        public PieceKind Kind { get; } = kind;
+
+        public List<EquationNode> Nodes { get; } = nodes;
+
+        public string Text { get; init; } = text;
+    }
 
     // Collects nodes; adjacent text becomes one run.
     private sealed class Output(UnicodeMathReader reader)

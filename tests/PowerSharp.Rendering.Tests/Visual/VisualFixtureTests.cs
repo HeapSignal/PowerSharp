@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Rendering.Tests.Visual.DocumentModel;
+using PowerSharp.Rendering.Tests.Visual.Equations;
 using PowerSharp.Rendering.Tests.Visual.Formatting;
 using PowerSharp.Rendering.Tests.Visual.Imaging;
 using PowerSharp.Rendering.Tests.Visual.Objects;
@@ -24,9 +25,10 @@ public sealed class VisualFixtureTests
         ArrowheadVisualTests.Fixture, ThreeDLevelATests.Fixture, ThreeDLevelBTests.Fixture, ConnectorArrangementTests.Fixture, LayoutVisualTests.Fixture, FontVisualTests.Fixture, FontVisualTests.Colors, ThreeDVisualTests.Fixture, EffectDagVisualTests.Fixture,
         SketchLineVisualTests.Fixture, ImageEffectVisualTests.Fixture, NotesHandoutVisualTests.Notes, .. NotesHandoutVisualTests.Handouts,
         PresetReferenceTests.Fixture, TransformVisualTests.Fixture,
-        FormattingReferenceDecks.Gradients, FormattingReferenceDecks.PictureFills, FormattingReferenceDecks.Lines, FormattingReferenceDecks.Effects, EffectCompositionStudy.Fixture, RecolorVisualTests.Fixture,
+        .. FormattingReferenceDecks.Fixtures, EffectCompositionStudy.Fixture, RecolorVisualTests.Fixture,
         FeatureFixtureVisualTests.Warps, FeatureFixtureVisualTests.Effects, FeatureFixtureVisualTests.PresetShadows,
-        ObjectReferenceTests.Ink, ObjectReferenceTests.Posters,
+        .. ObjectReferenceTests.Fixtures,
+        .. PageLayoutVisualTests.Fixtures, .. BlackWhiteVisualTests.Fixtures, MathCalibrationTests.Fixture, CalibrationStudy.Fixture,
     ];
 
     [TestMethod]

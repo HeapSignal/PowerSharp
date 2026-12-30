@@ -10,14 +10,24 @@ using PowerSharp.Packaging.Opc;
 namespace PowerSharp.Formats.Pptx;
 
 /// <summary>A section of a saved slide subset: the section of the presentation and the slides of it that the save writes.</summary>
-/// <param name="Section">The section of the presentation; its name and ID are those that the save writes.</param>
-/// <param name="Slides">The selected slides of the section in slide order; empty only for a section that was empty in the presentation.</param>
-internal readonly record struct PlannedSection(Section Section, ImmutableArray<Slide> Slides);
+/// <param name="section">The section of the presentation; its name and ID are those that the save writes.</param>
+/// <param name="slides">The selected slides of the section in slide order; empty only for a section that was empty in the presentation.</param>
+internal readonly struct PlannedSection(Section section, ImmutableArray<Slide> slides)
+{
+    public Section Section { get; } = section;
+
+    public ImmutableArray<Slide> Slides { get; } = slides;
+}
 
 /// <summary>A custom show of a saved slide subset: the show of the presentation and the slides of it that the save writes.</summary>
-/// <param name="Show">The custom show of the presentation; its name and ID are those that the save writes.</param>
-/// <param name="Slides">The selected slides of the show in show order, a slide once for each time the show names it; empty only for a show that was empty in the presentation.</param>
-internal readonly record struct PlannedCustomShow(CustomShow Show, ImmutableArray<Slide> Slides);
+/// <param name="show">The custom show of the presentation; its name and ID are those that the save writes.</param>
+/// <param name="slides">The selected slides of the show in show order, a slide once for each time the show names it; empty only for a show that was empty in the presentation.</param>
+internal readonly struct PlannedCustomShow(CustomShow show, ImmutableArray<Slide> slides)
+{
+    public CustomShow Show { get; } = show;
+
+    public ImmutableArray<Slide> Slides { get; } = slides;
+}
 
 /// <summary>
 /// What a save writes of the slides of a presentation (spec 21 section 4.1, FR-PPTX-009): the result of <see cref="SlideSubsetPlanner.Plan"/>. It is a

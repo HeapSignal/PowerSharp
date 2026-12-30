@@ -130,7 +130,7 @@ public sealed class RenderCacheKeyTests
         string[] others =
         [
             nameof(RenderOptions.Cache), nameof(RenderOptions.IncludeHiddenSlides), nameof(RenderOptions.MaxDegreeOfParallelism), nameof(RenderOptions.Progress), nameof(RenderOptions.Time),
-            nameof(RenderOptions.Charts), nameof(RenderOptions.ChartLimits), nameof(RenderOptions.Ink), nameof(RenderOptions.SmartArtTagging),
+            nameof(RenderOptions.Charts), nameof(RenderOptions.ChartImage), nameof(RenderOptions.ChartLimits), nameof(RenderOptions.Ink), nameof(RenderOptions.SmartArtTagging),
         ];
         string[] all = [.. typeof(RenderOptions).GetProperties(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)
             .Select(static property => property.Name).Where(static name => name != "EqualityContract")];

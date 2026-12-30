@@ -42,7 +42,14 @@ internal sealed class OdfGradientMapper
 
     private readonly record struct Key(OdfStyleResource? Gradient, OdfStyleResource? OpacityGradient, Rgb24 Color, Ratio? Opacity, int Steps);
 
-    private readonly record struct Mapped(GradientFill Fill, Form Form, bool IsApproximated);
+    private readonly struct Mapped(GradientFill fill, Form form, bool isApproximated)
+    {
+        public GradientFill Fill { get; } = fill;
+
+        public Form Form { get; } = form;
+
+        public bool IsApproximated { get; } = isApproximated;
+    }
 
     // A value at a position from 0 to 100,000: the three channels of a color, or an opacity in A.
     private readonly record struct Mark(int Position, double A, double B, double C);
@@ -369,8 +376,18 @@ internal sealed class OdfGradientMapper
     }
 
     // Where a gradient runs: its style, its angle, its center and its border.
-    private readonly record struct Form(Style Style, Angle Angle, Ratio X, Ratio Y, Ratio Border)
+    private readonly struct Form(Style style, Angle angle, Ratio x, Ratio y, Ratio border)
     {
+        public Style Style { get; } = style;
+
+        public Angle Angle { get; } = angle;
+
+        public Ratio X { get; } = x;
+
+        public Ratio Y { get; } = y;
+
+        public Ratio Border { get; } = border;
+
         private bool IsLine => Style is Style.Linear or Style.Axial;
 
         /// <summary>Gets the shading of the model.</summary>

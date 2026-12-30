@@ -51,16 +51,32 @@ internal static class MasterWriter
         TextStyleLevels styles = context.GetStyles(page);
         writer.BeginContainer((ushort)RecordType.MainMaster);
         SlideWriter.WriteSlideAtom(writer, PptSlideGeometry.TitleBody, MasterPlaceholders, 0, 0, FollowsScheme);
-        PptColorScheme.Create(master.GetEffectiveTheme()).Write(writer, ListSchemeInstance);
-        TextMasterStyleWriter.WriteStyles(writer, styles);
-        if (context.Plan.WritesRoundTripRecords)
+        if (context.FindRecord(page, RecordType.ColorSchemeAtom, ListSchemeInstance) is { Length: > 0 } list)
+        {
+            writer.WriteRecord(list);
+        }
+        else
+        {
+            PptColorScheme.Create(master.GetEffectiveTheme()).Write(writer, ListSchemeInstance);
+        }
+
+        if (context.FindStyles(page) is { } records)
+        {
+            writer.WriteRecords(records);
+        }
+        else
+        {
+            TextMasterStyleWriter.WriteStyles(writer, styles);
+        }
+
+        if (context.Plan is { WritesRoundTripRecords: true, HasOldMasters: false })
         {
             RoundTripWriter.WriteTextStyles(writer, RecordType.RoundTripOArtTextStyles12Atom, master.TextStyles, page.Page, context);
         }
 
         SlideWriter.WriteShowInfo(writer, page, context);
         SlideWriter.WriteContent(writer, page, context);
-        if (context.Plan.WritesRoundTripRecords)
+        if (context.Plan is { WritesRoundTripRecords: true, HasOldMasters: false })
         {
             // As in the files of PowerPoint, a content master has the theme of its master too; the record has only room for one of the theme and the override.
             if (page.Page is SlideLayout { ThemeOverride: not null } layout)
@@ -75,19 +91,37 @@ internal static class MasterWriter
             RoundTripWriter.WriteColorMap(writer, master.ColorMapOrNull ?? new Themes.ColorMap(), page.Page, context);
             if (page.Role == PptPageRole.ContentMaster)
             {
-                RoundTripWriter.WriteLayout(writer, page, context);
+                RoundTripWriter.WriteLayout(writer, (SlideLayout)page.Page, page.LayoutNumber, context);
                 SlideWriter.WriteNumber(writer, RecordType.RoundTripCompositeMasterId12Atom, (uint)page.MasterNumber);
             }
             else
             {
+                // The last layout comes first (measured).
+                for (int i = master.Layouts.Count - 1; i >= 0; i--)
+                {
+                    if (context.Plan.FindLayoutRecord(master.Layouts[i]) is { } record)
+                    {
+                        RoundTripWriter.WriteLayout(writer, record.Layout, record.Number, context);
+                    }
+                }
+
                 RoundTripWriter.WriteHeaderFooterDefaults(writer, master.HeaderFooter);
                 SlideWriter.WriteNumber(writer, RecordType.RoundTripOriginalMainMasterId12Atom, (uint)page.MasterNumber);
             }
         }
 
         context.Stage.WritePageRecords(writer, page);
-        string name = GetName(master);
-        ProgTagWriter.WriteString(writer, TemplateNameInstance, page.LayoutNumber == 0 ? name : page.LayoutNumber.ToString(CultureInfo.InvariantCulture) + "_" + name);
+        if (context.FindRecord(page, RecordType.CString, TemplateNameInstance) is { Length: > 0 } kept)
+        {
+            writer.WriteRecord(kept);
+        }
+        else
+        {
+            // The number counts the content masters of the main master, and not its layouts (measured).
+            string name = GetName(master);
+            ProgTagWriter.WriteString(writer, TemplateNameInstance, page.LayoutNumber == 0 ? name : page.ContentNumber.ToString(CultureInfo.InvariantCulture) + "_" + name);
+        }
+
         writer.EndContainer();
     }
 

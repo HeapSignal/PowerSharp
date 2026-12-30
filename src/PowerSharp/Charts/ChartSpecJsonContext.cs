@@ -3,16 +3,18 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Charts;
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull, UseStringEnumConverter = true)]
-[JsonSerializable(typeof(ChartSpec))]
-[JsonSerializable(typeof(ChartSummary))]
-[JsonSerializable(typeof(ChartRecommendation))]
-[JsonSerializable(typeof(ChartDataShape))]
-[JsonSerializable(typeof(ChartBindingResult))]
-internal sealed partial class ChartSpecJsonContext : JsonSerializerContext;
+[JsonContract(typeof(ChartSpec))]
+[JsonContract(typeof(ChartSummary))]
+[JsonContract(typeof(ChartRecommendation))]
+[JsonContract(typeof(ChartDataShape))]
+[JsonContract(typeof(ChartBindingResult))]
+[JsonContract(typeof(ChartSpecData))]
+internal sealed partial class ChartSpecJsonContext : JsonContractContext;
 
 /// <summary>The source generated JSON contracts of the chart records (IR-CHM-007).</summary>
 public static class ChartSerialization

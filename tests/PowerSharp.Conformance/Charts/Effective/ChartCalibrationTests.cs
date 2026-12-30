@@ -144,7 +144,7 @@ public sealed class ChartCalibrationTests
     {
         using var cases = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(Folder, manifest)));
         using var decks = new ZipArchive(new MemoryStream(Content(Feature)), ZipArchiveMode.Read);
-        using var pictures = new ZipArchive(new MemoryStream(Content(Feature + "-reference")), ZipArchiveMode.Read);
+        using var pictures = new ZipArchive(new MemoryStream(Content(Feature + "-pictures")), ZipArchiveMode.Read);
         string background = cases.RootElement.GetProperty("background").GetString()!;
         foreach (IGrouping<string, JsonElement> deck in cases.RootElement.GetProperty("cases").EnumerateArray().Where(item => item.TryGetProperty(property, out _)).GroupBy(static item => item.GetProperty("deck").GetString()!))
         {

@@ -17,44 +17,50 @@ public sealed class ChartProjectionTests
         return new SceneCell(0, width, 0, height, 0, depth).GetCorners();
     }
 
-    private static void AssertPlace(ChartPlace actual, double x, double y, double tolerance = 1e-9)
+    private static void AssertPlace(ChartPlace actual, double x, double y, double tolerance = 1e-6)
     {
         Assert.AreEqual(x, actual.X, tolerance);
         Assert.AreEqual(y, actual.Y, tolerance);
     }
 
-    // At 30 and 30 degrees the depth goes half of its length to the right and upwards: 2.5 by 1.5 units, of which the height of 236 points has 157.33 each.
+    // At 30 and 30 degrees the depth goes half of its length to the right and upwards: 2.5 by 1.5 units. PowerPoint keeps 1.875 points around them, at 400 points for a unit, and
+    // twice that behind them, so that three times that is added to both. The camera is so far away that it moves nothing by more than a fifth of a point.
     [TestMethod]
-    public void Project_RightAngles_ShiftsTheDepth()
+    public void Project_RightAngles_ShiftsTheDepthInsideOfThePadding()
     {
         var projection = ChartProjection.Fit(ChartView.Create(30, 30, 30, true), Corners(2, 1, 1), s_area);
 
-        AssertPlace(projection.Project(new ScenePoint(0, 0, 0)), 250 - 196.667, 150 + 118, 0.01);
-        AssertPlace(projection.Project(new ScenePoint(2, 0, 0)), 250 - 196.667 + 314.667, 150 + 118, 0.01);
-        AssertPlace(projection.Project(new ScenePoint(2, 1, 1)), 250 + 196.667, 150 - 118, 0.01);
-        Assert.AreEqual(Math.Min(394 / 2.5, 236 / 1.5), projection.Scale, 1e-9);
+        const double Padding = 1.875 / 400;
+        const double Scale = 240 / (1.5 + (3 * Padding));
+        double left = 250 - ((2.5 + (3 * Padding)) / 2 * Scale) + (Padding * Scale);
+        const double Bottom = 270 - (Padding * Scale);
+        AssertPlace(projection.Project(new ScenePoint(0, 0, 0)), left, Bottom, 0.2);
+        AssertPlace(projection.Project(new ScenePoint(2, 0, 0)), left + (2 * Scale), Bottom, 0.2);
+        AssertPlace(projection.Project(new ScenePoint(2, 1, 1)), left + (2.5 * Scale), Bottom - (1.5 * Scale), 0.2);
+        Assert.AreEqual(Scale, projection.Scale, 0.2);
     }
 
+    // No perspective is a field of view of a tenth of a degree.
     [TestMethod]
-    public void Project_FromTheFrontWithoutPerspective_IsFlat()
+    public void Project_FromTheFrontWithoutPerspective_IsNearlyFlat()
     {
         var projection = ChartProjection.Fit(ChartView.Create(0, 0, 0, false), Corners(1, 1, 5), s_area);
 
-        double half = 120 * 35.0 / 36;
-        AssertPlace(projection.Project(new ScenePoint(0, 0, 0)), 250 - half, 150 + half);
-        AssertPlace(projection.Project(new ScenePoint(1, 1, 5)), 250 + half, 150 - half);
+        (double front, double back) = GetHalves(0.1, 5);
+        Assert.AreEqual(120 * 35.0 / 36, front, 0.1);
+        AssertPlace(projection.Project(new ScenePoint(0, 0, 0)), 250 - front, 150 + front);
+        AssertPlace(projection.Project(new ScenePoint(1, 1, 5)), 250 + back, 150 - back);
     }
 
-    // The front fills the field of view, and the back is smaller by the ratio of the distances.
+    // The camera is moved back from where the front fills the area, and the back is smaller by the ratio of the distances.
     [TestMethod]
     public void Project_FromTheFrontWithPerspective_ShrinksTheBack()
     {
         var projection = ChartProjection.Fit(ChartView.Create(0, 0, 60, false), Corners(1, 1, 0.5), s_area);
 
-        double half = 120 * 35.0 / 36;
-        double distance = 0.5 / (Math.Tan(15 * Math.PI / 180) * 35 / 36);
-        AssertPlace(projection.Project(new ScenePoint(1, 1, 0)), 250 + half, 150 - half);
-        AssertPlace(projection.Project(new ScenePoint(1, 1, 0.5)), 250 + (half * distance / (distance + 0.5)), 150 - (half * distance / (distance + 0.5)));
+        (double front, double back) = GetHalves(30, 0.5);
+        AssertPlace(projection.Project(new ScenePoint(1, 1, 0)), 250 + front, 150 - front);
+        AssertPlace(projection.Project(new ScenePoint(1, 1, 0.5)), 250 + back, 150 - back);
     }
 
     [TestMethod]
@@ -63,11 +69,20 @@ public sealed class ChartProjectionTests
         var projection = ChartProjection.Fit(ChartView.Above, Corners(2, 7, 1), s_area);
 
         double unit = 400 * 35.0 / 36 / 2;
-        AssertPlace(projection.Project(new ScenePoint(0, 3, 0)), 250 - unit, 150 + (unit / 2));
-        AssertPlace(projection.Project(new ScenePoint(2, 0, 1)), 250 + unit, 150 - (unit / 2));
+        AssertPlace(projection.Project(new ScenePoint(0, 7, 0)), 250 - unit, 150 + (unit / 2), 0.15);
+        AssertPlace(projection.Project(new ScenePoint(2, 7, 1)), 250 + unit, 150 - (unit / 2), 0.15);
     }
 
-    // Every rotation of the grid fills the area: the farthest points are at the margin of one direction, and none is beyond it.
+    // Half of the height, in points, of the front and of the back of a box with the height 1 that is seen from the front.
+    private static (double Front, double Back) GetHalves(double field, double depth)
+    {
+        double tangent = Math.Tan(field / 2 * Math.PI / 180);
+        double filling = 0.5 / tangent;
+        double distance = ((filling + (depth / 2)) * 36 / 35) - (depth / 2);
+        return (120 / tangent * 0.5 / distance, 120 / tangent * 0.5 / (distance + depth));
+    }
+
+    // Every rotation of the grid fills the area: the farthest points are nearly at the edge in one direction, and none is beyond it.
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]

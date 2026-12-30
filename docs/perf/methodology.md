@@ -17,6 +17,8 @@ The machines are in [machines.md](machines.md), traces in [tracing.md](tracing.m
 | `select --changed <file>` | The quick benchmarks that run the code of the changed files named in the file, by `eng/benchmark-areas.json` |
 | `trend <results.json> --store <folder> --branch <name>` | Compares a run with the baseline of the [trend store](#trend-store) and adds it to the store |
 | `budgets <results.json>` | Compares the results with the numbers of the budgets in `eng/perf-budgets.json`; exit code 1 when one is missed. `perf-nightly` runs it on R1 |
+| `budgets <results.json> --budgets eng/format-perf-budgets.json` | The same for the budgets of PPT, ODP, conversion, text extraction and merging, which are in the chapters 22, 23 and 34 and not part of the release gate |
+| `regressions --store <folder> --out <file>` | The benchmarks that were more than 5% slower in each of the last three nights, with the trend and the commits in question. `perf-nightly` opens one issue for each |
 | `check-budgets` | Budgets of spec 35 section 9 that no benchmark declares |
 | `startup` | Publishes the start-up app, `powersharp-mcp` and `powersharp`, and times them from the start of the process; `--input` is the deck of size S, `--samples` the processes for each scenario |
 

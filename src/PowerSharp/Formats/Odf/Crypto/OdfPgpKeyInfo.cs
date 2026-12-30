@@ -26,10 +26,14 @@ namespace PowerSharp.Formats.Odf.Crypto;
 /// the entry comes from it. Both were measured with LibreOffice 26.8, which opens a package only in this form: the value is an OpenPGP message whose
 /// literal data is the session key of 32 octets, and that key is the key of every entry as it is, without a hash or a derivation.
 /// </remarks>
-/// <param name="KeyId">The decoded <c>manifest:PGPKeyID</c>. It is not used for reading, because the message names its recipient itself.</param>
-/// <param name="CipherValue">The decoded <c>manifest:CipherValue</c>; empty when it is missing or damaged.</param>
-internal sealed record OdfPgpKeyInfo(ImmutableArray<byte> KeyId, ImmutableArray<byte> CipherValue)
+/// <param name="keyId">The decoded <c>manifest:PGPKeyID</c>. It is not used for reading, because the message names its recipient itself.</param>
+/// <param name="cipherValue">The decoded <c>manifest:CipherValue</c>; empty when it is missing or damaged.</param>
+internal sealed class OdfPgpKeyInfo(ImmutableArray<byte> keyId, ImmutableArray<byte> cipherValue)
 {
+    public ImmutableArray<byte> KeyId { get; } = keyId;
+
+    public ImmutableArray<byte> CipherValue { get; } = cipherValue;
+
     /// <summary>The <c>manifest:key-derivation-name</c> of an entry that is encrypted with the session key.</summary>
     internal const string DerivationName = "PGP";
 

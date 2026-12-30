@@ -16,4 +16,4 @@ pub mod resample;
 pub mod sample;
 
 pub use mip::ImageLevel;
-pub use sample::{Axis, Interpolation, Mapping, Outside, Pixel, Sampling, Texels};
+pub use sample::{Axis, Columns, Interpolation, Mapping, Outside, Pixel, Sampling, Texels};

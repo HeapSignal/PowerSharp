@@ -16,22 +16,22 @@ BeginArtifact Layout
 EndArtifact
 BeginElement "slide:256/shape:5"
   PushTransform [1 0 0 1 100 50]
-    path2 = M 462.2 123 L 494 123 L 494 177 L 462.2 177 Z
+    path2 = M 462.2 123.18 L 494 123.18 L 494 176.82 L 462.2 176.82 Z
     stroke1 = width 0.75 join Round miterLimit 8
     paint2 = Solid rgba(0.7844 0 0 1)
     StrokePath path2 stroke1 paint2
   PopTransform
   PushTransform [1 0 0 1 100 50]
-    path3 = M 466.4 128.7 L 471.8 128.7 L 471.8 134.1 L 466.4 134.1 Z
+    path3 = M 466.4 128.88 L 471.8 128.88 L 471.8 134.28 L 466.4 134.28 Z
     paint3 = Solid rgba(0.1177 0.498 0.4392 1)
     FillPath path3 paint3 NonZero
-    path4 = M 466.4 146.7 L 471.8 146.7 L 471.8 152.1 L 466.4 152.1 Z
+    path4 = M 466.4 146.76 L 471.8 146.76 L 471.8 152.16 L 466.4 152.16 Z
     paint4 = Solid rgba(0.7058 0.3254 0.1216 1)
     FillPath path4 paint4 NonZero
-    path5 = M 466.4 164.7 L 471.8 164.7 L 471.8 170.1 L 466.4 170.1 Z
+    path5 = M 466.4 164.64 L 471.8 164.64 L 471.8 170.04 L 466.4 170.04 Z
     FillPath path5 paint1 NonZero
   PopTransform
-  PushTransform [1 0 0 1 574.5 176]
+  PushTransform [1 0 0 1 574.5 176.18]
     face1 = Face "Arial" weight 400 stretch Normal style Normal index 0 hash sha256:8a78596afcc41af1ca56ae0bda23d25bdd6cc6264a0ea1f9f7e911e36c13d2cd
     run1 = GlyphRun {
       face face1
@@ -46,7 +46,7 @@ BeginElement "slide:256/shape:5"
     paint5 = Solid rgba(0.1099 0.1333 0.1882 1)
     DrawGlyphRun run1 fill paint5
   PopTransform
-  PushTransform [1 0 0 1 574.5 194]
+  PushTransform [1 0 0 1 574.5 194.06]
     run2 = GlyphRun {
       face face1
       em 10
@@ -59,7 +59,7 @@ BeginElement "slide:256/shape:5"
     }
     DrawGlyphRun run2 fill paint5
   PopTransform
-  PushTransform [1 0 0 1 574.5 212]
+  PushTransform [1 0 0 1 574.5 211.94]
     run3 = GlyphRun {
       face face1
       em 10

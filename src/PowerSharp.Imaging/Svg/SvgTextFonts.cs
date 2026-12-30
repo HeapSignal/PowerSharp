@@ -23,7 +23,7 @@ namespace PowerSharp.Imaging.Svg;
 /// stand in for it in the text of a slide (<see cref="BuiltInSubstitutions"/>: Liberation Sans for Arial), before the next one of the list is
 /// tried; <c>serif</c>, <c>sans-serif</c>, <c>monospace</c>,
 /// <c>cursive</c> and <c>fantasy</c> are tried as the faces in <see cref="GetGenericFamilies"/> in order, and when no family resolves
-/// the first family of the provider is the last resort. A face that lacks bold or italic is drawn with the synthetic bold and oblique that
+/// a sans-serif face, else the first family of the provider that has letters and digits is the last resort. A face that lacks bold or italic is drawn with the synthetic bold and oblique that
 /// the resolution asks for, those of the text of a slide (<see cref="SyntheticStyles"/>), and bold widens its advances as there.
 /// </para>
 /// <para>
@@ -194,9 +194,31 @@ internal sealed class SvgFontTextShaper : ISvgTextShaper
             }
         }
 
-        // The last resort: the first family of the provider.
-        IReadOnlyList<FontFamilyInfo> families = _provider.GetFamilies();
-        return families.Count > 0 ? ResolveFamily(families[0].Name, font) : null;
+        // The last resort, as in a browser without the font: a sans-serif face, else the first family with letters and digits. The first of all families is often one of emoji, which has
+        // digits without a picture.
+        foreach (string candidate in GetGenericFamilies("sans-serif"))
+        {
+            if (ResolveFamily(candidate, font) is { } found)
+            {
+                return found;
+            }
+        }
+
+        FontResolution? first = null;
+        foreach (FontFamilyInfo family in _provider.GetFamilies())
+        {
+            if (ResolveFamily(family.Name, font) is { Face: { } face } resolution)
+            {
+                if (face.TryGetGlyph('A', out _) && face.TryGetGlyph('0', out _))
+                {
+                    return resolution;
+                }
+
+                first ??= resolution;
+            }
+        }
+
+        return first;
     }
 
     private FontResolution? ResolveFamily(string family, in SvgTextFont font)

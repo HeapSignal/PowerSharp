@@ -1,0 +1,13 @@
+Sect title="Results of the quarter"
+  Figure alt="Slide 1: Results of the quarter"
+  P lang="en-US" [Say hello first.]
+  Artifact Pagination [1]
+Sect title="Figures"
+  Figure alt="Slide 2: Figures"
+  Artifact Pagination [2]
+Sect title="Costs of the regions"
+  Figure alt="Slide 3: Costs of the regions"
+  Artifact Pagination [3]
+Sect title="Slide 4"
+  Figure alt="Slide 4"
+  Artifact Pagination [4]

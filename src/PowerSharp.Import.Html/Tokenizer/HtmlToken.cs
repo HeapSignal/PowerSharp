@@ -96,11 +96,11 @@ internal sealed class HtmlToken
     /// <returns>The value, or <see langword="null"/> when the tag has no such attribute.</returns>
     public string? GetAttribute(string name)
     {
-        foreach (HtmlAttribute attribute in Attributes)
+        for (int i = 0; i < Attributes.Count; i++)
         {
-            if (string.Equals(attribute.Name, name, StringComparison.Ordinal))
+            if (string.Equals(Attributes[i].Name, name, StringComparison.Ordinal))
             {
-                return attribute.Value;
+                return Attributes[i].Value;
             }
         }
 

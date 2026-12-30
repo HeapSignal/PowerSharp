@@ -54,7 +54,12 @@ internal sealed class PicWriter
     // child the read kept whole is not generated again.
     private static readonly (string, string)[] s_slots = [(string.Empty, "#nvPicPr"), (string.Empty, "#blipFill"), (P, SpPr), (P, Style)];
 
-    private readonly record struct Misplaced(PreservedPayload? Properties, PreservedPayload? Style);
+    private readonly struct Misplaced(PreservedPayload? properties, PreservedPayload? style)
+    {
+        public PreservedPayload? Properties { get; } = properties;
+
+        public PreservedPayload? Style { get; } = style;
+    }
 
     private readonly IBlipWriteHost _blipHost;
     private readonly ShapeFormatWriter _format;

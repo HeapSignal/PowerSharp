@@ -262,5 +262,10 @@ internal sealed class SharedStringsWriter
     }
 
     /// <summary>A new entry: a plain text, or an inline string whose children are copied.</summary>
-    private readonly record struct NewEntry(string Text, XElement? Inline);
+    private readonly struct NewEntry(string text, XElement? inline)
+    {
+        public string Text { get; } = text;
+
+        public XElement? Inline { get; } = inline;
+    }
 }

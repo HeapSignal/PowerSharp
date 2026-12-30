@@ -60,9 +60,9 @@ internal static class FontSlotClassifier
     /// <param name="alternateLanguage">The alternate run language (<c>altLang</c>), or <see langword="null"/>.</param>
     /// <param name="hasSymbolFont">Whether the run has an effective <c>a:sym</c> typeface.</param>
     /// <returns>The runs, which partition the text and are never empty; no run for empty text.</returns>
-    internal static IReadOnlyList<FontSlotRun> Itemize(ReadOnlySpan<char> text, string? language = null, string? alternateLanguage = null, bool hasSymbolFont = false)
+    internal static List<FontSlotRun> Itemize(ReadOnlySpan<char> text, string? language = null, string? alternateLanguage = null, bool hasSymbolFont = false)
     {
-        List<FontSlotRun> runs = [];
+        var runs = new List<FontSlotRun>(1);
         Itemize(text, runs, language, alternateLanguage, hasSymbolFont);
         return runs;
     }

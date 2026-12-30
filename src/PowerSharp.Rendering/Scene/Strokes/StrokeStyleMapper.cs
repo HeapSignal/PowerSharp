@@ -16,7 +16,7 @@ internal static class StrokeStyleMapper
     /// <summary>Gets the stroke style; a width of 0 stays 0 and is a hairline.</summary>
     internal static StrokeStyle Map(LineProperties line)
     {
-        float width = line.Width is { } declared ? Math.Max(declared.ToPagePoints(), 0) : 0;
+        float width = GetWidth(line.Width);
         LineCap cap = line.Cap ?? LineCap.Flat;
 
         // PowerPoint strokes an inset line at twice the width and hides the outer half; its dashes are those of the wide line.
@@ -38,6 +38,12 @@ internal static class StrokeStyleMapper
             line.Join is MiterJoin { Limit: { } limit } ? Math.Max((float)limit.ToFraction(), 1) : DefaultMiterLimit,
             DashPatterns.Get(line.Dash ?? LineDash.Solid, dashWidth, cap),
             capsOnDashes: cap != LineCap.Square);
+    }
+
+    /// <summary>Gets the width of a stroke in points.</summary>
+    internal static float GetWidth(Length? width)
+    {
+        return width is { } declared ? Math.Max(declared.ToPagePoints(), 0) : 0;
     }
 
     /// <summary>Copies a style with another width; the dashes keep their lengths.</summary>

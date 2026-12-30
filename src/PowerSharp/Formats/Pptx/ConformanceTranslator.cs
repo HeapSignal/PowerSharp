@@ -364,5 +364,14 @@ internal sealed class ConformanceTranslator
         public bool LacksPicture { get; set; }
     }
 
-    private sealed record StartTag(string Prefix, string LocalName, string NamespaceUri, List<(string Prefix, string LocalName, string NamespaceUri, string Value)> Attributes);
+    private sealed class StartTag(string prefix, string localName, string namespaceUri, List<(string Prefix, string LocalName, string NamespaceUri, string Value)> attributes)
+    {
+        public string Prefix { get; } = prefix;
+
+        public string LocalName { get; } = localName;
+
+        public string NamespaceUri { get; } = namespaceUri;
+
+        public List<(string Prefix, string LocalName, string NamespaceUri, string Value)> Attributes { get; } = attributes;
+    }
 }

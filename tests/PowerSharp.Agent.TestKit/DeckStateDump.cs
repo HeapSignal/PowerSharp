@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.RichText;
 
 namespace PowerSharp.Agent.TestKit;
 
@@ -207,6 +208,14 @@ public sealed class DeckStateDump
                 return;
             }
         }
+
+        // These properties are made when something asks for them. The dump asks first, so that reading changes nothing in it and every value is compared.
+        _ = value switch
+        {
+            TextBody body => body.Properties,
+            Paragraph paragraph => paragraph.Properties,
+            _ => (object?)null,
+        };
 
         builder.Append(' ').Append(type.Name).Append(" {");
         foreach (FieldInfo field in FieldsOf(type))

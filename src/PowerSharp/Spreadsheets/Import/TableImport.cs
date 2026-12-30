@@ -14,12 +14,23 @@ using PowerSharp.Tables;
 namespace PowerSharp.Spreadsheet.Import;
 
 /// <summary>A cell of a table that is made: where it is, and the cell of the workbook that it shows.</summary>
-/// <param name="Row">The row of the table.</param>
-/// <param name="Column">The column of the table.</param>
-/// <param name="RowSpan">The rows of the table that the cell covers.</param>
-/// <param name="ColumnSpan">The columns of the table that the cell covers.</param>
-/// <param name="Source">The cell of the worksheet that has the text and the look; that of a merged range is its first cell.</param>
-internal readonly record struct ImportedCell(int Row, int Column, int RowSpan, int ColumnSpan, CellAddress Source);
+/// <param name="row">The row of the table.</param>
+/// <param name="column">The column of the table.</param>
+/// <param name="rowSpan">The rows of the table that the cell covers.</param>
+/// <param name="columnSpan">The columns of the table that the cell covers.</param>
+/// <param name="source">The cell of the worksheet that has the text and the look; that of a merged range is its first cell.</param>
+internal readonly struct ImportedCell(int row, int column, int rowSpan, int columnSpan, CellAddress source)
+{
+    public int Row { get; } = row;
+
+    public int Column { get; } = column;
+
+    public int RowSpan { get; } = rowSpan;
+
+    public int ColumnSpan { get; } = columnSpan;
+
+    public CellAddress Source { get; } = source;
+}
 
 /// <summary>Makes a table of a range of a workbook (spec 31 FR-IMP-440, FR-IMP-445 to FR-IMP-448). It is used inside <see cref="Workbook.Read{T}"/>.</summary>
 internal sealed class TableImport

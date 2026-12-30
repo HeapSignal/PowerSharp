@@ -441,13 +441,21 @@ internal static class ReadingOrder
 internal readonly record struct BlockedShape(Shape Shape, Shape Behind);
 
 /// <summary>How the shapes of a slide get the visual reading order.</summary>
-/// <param name="Changes">The collections of the tree that change, each with its shapes from the back to the front.</param>
-/// <param name="Blocked">The shapes that keep a wrong place.</param>
-/// <param name="MisorderedPercentBefore">The share of the pairs of shapes that are read in another order than seen, in percent, as PSL3811 counts it.</param>
-/// <param name="MisorderedPercentAfter">The same after the changes.</param>
-internal sealed record ReadingOrderPlan(
-    IReadOnlyList<(ShapeList Siblings, Shape[] Order)> Changes, IReadOnlyList<BlockedShape> Blocked, double MisorderedPercentBefore, double MisorderedPercentAfter)
+/// <param name="changes">The collections of the tree that change, each with its shapes from the back to the front.</param>
+/// <param name="blocked">The shapes that keep a wrong place.</param>
+/// <param name="misorderedPercentBefore">The share of the pairs of shapes that are read in another order than seen, in percent, as PSL3811 counts it.</param>
+/// <param name="misorderedPercentAfter">The same after the changes.</param>
+internal sealed class ReadingOrderPlan(
+    IReadOnlyList<(ShapeList Siblings, Shape[] Order)> changes, IReadOnlyList<BlockedShape> blocked, double misorderedPercentBefore, double misorderedPercentAfter)
 {
+    public IReadOnlyList<(ShapeList Siblings, Shape[] Order)> Changes { get; } = changes;
+
+    public IReadOnlyList<BlockedShape> Blocked { get; } = blocked;
+
+    public double MisorderedPercentBefore { get; } = misorderedPercentBefore;
+
+    public double MisorderedPercentAfter { get; } = misorderedPercentAfter;
+
     /// <summary>Gets the shapes that have to move, as few as possible: the others keep their order.</summary>
     internal IReadOnlyList<Shape> Moved()
     {

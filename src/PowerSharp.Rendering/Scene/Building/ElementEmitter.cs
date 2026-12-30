@@ -114,9 +114,12 @@ internal sealed class ElementEmitter
 
     private void EmitText(ElementContext element)
     {
-        foreach (Slot slot in _parts[(int)element.Shape.Kind].Where(static slot => slot.IsText && slot.Part is not null))
+        foreach (Slot slot in _parts[(int)element.Shape.Kind])
         {
-            RunInView(slot.Part!, element);
+            if (slot is { IsText: true, Part: { } part })
+            {
+                RunInView(part, element);
+            }
         }
     }
 
@@ -147,8 +150,13 @@ internal sealed class ElementEmitter
         using var front = EmissionScope.Open(element.Builder);
         var threeD = ThreeDEmitter.Open(element);
         bool isIncomplete = false;
-        foreach (Slot slot in _parts[(int)element.Shape.Kind].Where(isDrawn))
+        foreach (Slot slot in _parts[(int)element.Shape.Kind])
         {
+            if (!isDrawn(slot))
+            {
+                continue;
+            }
+
             if (slot.IsText)
             {
                 threeD?.Finish(front);

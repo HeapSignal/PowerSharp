@@ -395,6 +395,12 @@ internal static class PropertyIds
     /// <summary><c>3D Style Boolean Properties</c> (3D Style).</summary>
     internal const ushort ThreeDStyleBooleans = 0x02FF;
 
+    /// <summary><c>pInkData</c> (Ink): the class identifier of the ink, the size of the data and the data. It and the other properties of its set stay unmapped, because a PPT save writes them back.</summary>
+    internal const ushort InkData = 0x0700;
+
+    /// <summary><c>Ink Boolean Properties</c> (Ink), the last property of the set.</summary>
+    internal const ushort InkBooleans = 0x073F;
+
     /// <summary><c>hspMaster</c> (Shape).</summary>
     internal const ushort MasterShape = 0x0301;
 

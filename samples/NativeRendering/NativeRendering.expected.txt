@@ -1,0 +1,3 @@
+slide 1: 1280 x 720, the same picture from both
+slide 2: 1280 x 720, the same picture from both
+slide 3: 1280 x 720, the same picture from both

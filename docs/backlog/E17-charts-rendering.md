@@ -415,7 +415,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.07.02 — Table-driven scaling test
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T17.07.01
 - Spec: TR-CHR-020
@@ -425,7 +425,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.07.03 — Calibrate constants and update the spec
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T17.07.02
 - Spec: FR-CHR-030, TR-CHR-020

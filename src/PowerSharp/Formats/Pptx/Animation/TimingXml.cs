@@ -12,8 +12,11 @@ using PowerSharp.Primitives.Colors;
 namespace PowerSharp.Formats.Pptx.Animation;
 
 /// <summary>What the reader noted on an element of the timing tree, so that the writer need not resolve it again: a <see cref="ColorSpec"/>, or the <c>BlobId</c> of a sound.</summary>
-/// <param name="Value">The value.</param>
-internal sealed record TimingValue(object Value);
+/// <param name="value">The value.</param>
+internal sealed class TimingValue(object value)
+{
+    public object Value { get; } = value;
+}
 
 /// <summary>Marks an element of a list that the model has an item for; all other elements of the list are kept.</summary>
 internal sealed class TimingItem

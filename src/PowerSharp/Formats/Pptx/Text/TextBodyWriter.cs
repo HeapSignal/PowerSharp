@@ -85,14 +85,22 @@ internal static class TextBodyWriter
         ArgumentNullException.ThrowIfNull(emitter);
         ArgumentNullException.ThrowIfNull(source);
         _ = emitter.Plan(source);
-        _ = emitter.Plan(source.Properties);
+        if (source.PropertiesOrNull is { } bodyProperties)
+        {
+            _ = emitter.Plan(bodyProperties);
+        }
+
         PlanListStyle(emitter, source.ListStyle);
-        foreach (Paragraph paragraph in source.Paragraphs)
+        foreach (Paragraph paragraph in source.ParagraphNodes)
         {
             _ = emitter.Plan(paragraph);
-            PlanParagraphProperties(emitter, paragraph.Properties);
+            if (paragraph.PropertiesOrNull is { } declared)
+            {
+                PlanParagraphProperties(emitter, declared);
+            }
+
             _ = emitter.Plan(paragraph.EndProperties);
-            foreach (InlineItem item in paragraph.Items)
+            foreach (InlineItem item in paragraph.ItemNodes)
             {
                 _ = emitter.Plan(item);
                 switch (item)
@@ -141,12 +149,16 @@ internal static class TextBodyWriter
         ArgumentNullException.ThrowIfNull(namespaces);
         ArgumentNullException.ThrowIfNull(source);
         RegisterListStyle(namespaces, source.ListStyle);
-        foreach (Paragraph paragraph in source.Paragraphs)
+        foreach (Paragraph paragraph in source.ParagraphNodes)
         {
-            RegisterPictureBullet(namespaces, paragraph.Properties);
-            RegisterDefaultRunProperties(namespaces, paragraph.Properties);
+            if (paragraph.PropertiesOrNull is { } declared)
+            {
+                RegisterPictureBullet(namespaces, declared);
+                RegisterDefaultRunProperties(namespaces, declared);
+            }
+
             RunPropertiesWriter.RegisterNamespaces(namespaces, paragraph.EndProperties);
-            foreach (InlineItem item in paragraph.Items)
+            foreach (InlineItem item in paragraph.ItemNodes)
             {
                 switch (item)
                 {
@@ -216,7 +228,7 @@ internal static class TextBodyWriter
         var context = new WriteContext(writer, scope, partName, hyperlinkHost, emitter, details ?? TextBodyReadResult.None, prefix, imageHost);
         writer.StartElement(elementPrefix, elementName);
         _ = emitter?.WriteAttributes(writer.Writer, source);
-        var gaps = new TextWriteSupport.ChildGaps(writer, emitter, source);
+        var gaps = TextWriteSupport.ChildGaps.Of(writer, emitter, source);
         gaps.Ahead();
         BodyPropertiesWriter.Write(writer, source.Properties, emitter, prefix: prefix);
         if (listStyle is not null)
@@ -228,7 +240,7 @@ internal static class TextBodyWriter
             WritePreservedListStyle(writer, emitter, prefix, source.ListStyle);
         }
 
-        foreach (Paragraph paragraph in source.Paragraphs)
+        foreach (Paragraph paragraph in source.ParagraphNodes)
         {
             gaps.BeforeChild();
             WriteParagraph(context, paragraph);
@@ -340,7 +352,7 @@ internal static class TextBodyWriter
     {
         writer.StartElement(prefix, "lstStyle");
         _ = emitter?.WriteAttributes(writer.Writer, source);
-        new TextWriteSupport.ChildGaps(writer, emitter, source).Finish();
+        TextWriteSupport.ChildGaps.Of(writer, emitter, source).Finish();
         writer.EndElement();
     }
 
@@ -353,15 +365,14 @@ internal static class TextBodyWriter
 
         // The mc:AlternateContent blocks whose selected branch the items came from are written once (SR-TXT-165).
         var alternates = TextPreservation.ParagraphAlternateWrite.Prepare(paragraph, emitter, context.Scope, context.PartName);
-        var gaps = new TextWriteSupport.ChildGaps(
-            writer, emitter, paragraph, alternates is null ? null : payload => alternates.WritePayload(writer, payload, item => WriteItem(context, item)));
+        TextWriteSupport.ChildGaps gaps = alternates is null ? TextWriteSupport.ChildGaps.Of(writer, emitter, paragraph) : CreateGaps(context, paragraph, alternates);
         gaps.Ahead(alternates is null ? null : alternates.Handles);
-        if (context.Details.WasPresent(paragraph.Properties) || HasContent(paragraph.Properties, emitter))
+        if (paragraph.PropertiesOrNull is { } declared && (context.Details.WasPresent(declared) || HasContent(declared, emitter)))
         {
-            ParagraphPropertiesWriter.Write(writer, context.Scope, context.PartName, "pPr", paragraph.Properties, emitter, context.DefaultRunProperties, prefix: context.Prefix, images: context.ImageHost);
+            ParagraphPropertiesWriter.Write(writer, context.Scope, context.PartName, "pPr", declared, emitter, context.DefaultRunProperties, prefix: context.Prefix, images: context.ImageHost);
         }
 
-        foreach (InlineItem item in paragraph.Items)
+        foreach (InlineItem item in paragraph.ItemNodes)
         {
             gaps.BeforeChild();
             if (alternates?.IsSkipped(item) != true)
@@ -378,6 +389,13 @@ internal static class TextBodyWriter
         writer.EndElement();
     }
 
+    // The walk over the gaps of a paragraph with mc:AlternateContent blocks; apart, because what its functions hold would be made for every paragraph.
+    private static TextWriteSupport.ChildGaps CreateGaps(WriteContext context, Paragraph paragraph, TextPreservation.ParagraphAlternateWrite alternates)
+    {
+        PptxXmlWriter writer = context.Writer;
+        return new TextWriteSupport.ChildGaps(writer, context.Emitter, paragraph, payload => alternates.WritePayload(writer, payload, item => WriteItem(context, item)));
+    }
+
     /// <summary>
     /// Computes the canonical hash of inline items (SHA-256 over their serialization with the prefix <c>a</c>, every optional element written, preserved content left out except the
     /// element of a math or preserved item, and the relationships of hyperlinks named by their targets), which tells whether the items that a markup-compatibility block produced
@@ -387,20 +405,20 @@ internal static class TextBodyWriter
     /// <returns>The hash.</returns>
     internal static ImmutableArray<byte> CanonicalHash(IReadOnlyList<InlineItem> items)
     {
-        var present = new HashSet<ModelNode>(ReferenceEqualityComparer.Instance);
+        var present = new PresentNodes();
         foreach (InlineItem item in items)
         {
             switch (item)
             {
                 case Run run:
-                    _ = present.Add(run.Properties);
+                    present.Add(run.Properties);
                     break;
                 case LineBreak lineBreak:
-                    _ = present.Add(lineBreak.Properties);
+                    present.Add(lineBreak.Properties);
                     break;
                 case TextField field:
-                    _ = present.Add(field);
-                    _ = present.Add(field.Properties);
+                    present.Add(field);
+                    present.Add(field.Properties);
                     break;
                 default:
                     break;
@@ -471,7 +489,7 @@ internal static class TextBodyWriter
         PptxXmlWriter writer = context.Writer;
         writer.StartElement(context.Prefix, "r");
         _ = context.Emitter?.WriteAttributes(writer.Writer, run);
-        var gaps = new TextWriteSupport.ChildGaps(writer, context.Emitter, run);
+        var gaps = TextWriteSupport.ChildGaps.Of(writer, context.Emitter, run);
         WriteRunProperties(context, "rPr", run.Properties, gaps);
         gaps.BeforeChild();
         WriteText(context, run.Text);
@@ -485,7 +503,7 @@ internal static class TextBodyWriter
         PptxXmlWriter writer = context.Writer;
         writer.StartElement(context.Prefix, "br");
         _ = context.Emitter?.WriteAttributes(writer.Writer, lineBreak);
-        var gaps = new TextWriteSupport.ChildGaps(writer, context.Emitter, lineBreak);
+        var gaps = TextWriteSupport.ChildGaps.Of(writer, context.Emitter, lineBreak);
         WriteRunProperties(context, "rPr", lineBreak.Properties, gaps);
         gaps.Finish();
         writer.EndElement();
@@ -502,7 +520,7 @@ internal static class TextBodyWriter
         }
 
         _ = context.Emitter?.WriteAttributes(writer.Writer, field);
-        var gaps = new TextWriteSupport.ChildGaps(writer, context.Emitter, field);
+        var gaps = TextWriteSupport.ChildGaps.Of(writer, context.Emitter, field);
         WriteRunProperties(context, "rPr", field.Properties, gaps);
         if (field.ParagraphProperties is { } properties)
         {
@@ -696,7 +714,6 @@ internal static class TextBodyWriter
             Details = details;
             Prefix = prefix;
             ImageHost = imageHost;
-            DefaultRunProperties = RunPropertiesWriter.CreateElementWriter(hyperlinkHost, images: imageHost);
         }
 
         public PptxXmlWriter Writer { get; }
@@ -715,7 +732,7 @@ internal static class TextBodyWriter
 
         public IBlipWriteHost? ImageHost { get; }
 
-        public RunPropertiesElementWriter DefaultRunProperties { get; }
+        public RunPropertiesElementWriter DefaultRunProperties => field ??= RunPropertiesWriter.CreateElementWriter(HyperlinkHost, images: ImageHost);
 
         public MathWriteContext CreateMathContext()
         {

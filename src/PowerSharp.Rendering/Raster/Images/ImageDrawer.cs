@@ -130,14 +130,19 @@ internal static class ImageDrawer
     // the size of the image and by the render limits.
     internal static Size2I TargetSize(RenderContext context, Matrix3x2 device, PowerSharp.Primitives.Geometry.RectangleF sourceRect, ImageResource image)
     {
+        return TargetSize(context.Limits, device, sourceRect, image);
+    }
+
+    internal static Size2I TargetSize(RasterLimits limits, Matrix3x2 device, PowerSharp.Primitives.Geometry.RectangleF sourceRect, ImageResource image)
+    {
         // A vector image has as many pixels as asked for (VectorImage.RasterFallbackSize), whatever size its file states.
         Size2I intrinsic = image.IsVector ? default : image.PixelSize;
         double width = Math.Sqrt(((double)device.M11 * device.M11) + ((double)device.M12 * device.M12));
         double height = Math.Sqrt(((double)device.M21 * device.M21) + ((double)device.M22 * device.M22));
-        int maximum = Math.Max(1, context.Limits.MaxRenderDimension);
+        int maximum = Math.Max(1, limits.MaxRenderDimension);
         int w = Side(width, sourceRect.Width, intrinsic.Width, maximum);
         int h = Side(height, sourceRect.Height, intrinsic.Height, maximum);
-        long most = Math.Max(1L, context.Limits.MaxRenderPixels);
+        long most = Math.Max(1L, limits.MaxRenderPixels);
         if ((long)w * h > most)
         {
             h = (int)Math.Max(1L, most / w);

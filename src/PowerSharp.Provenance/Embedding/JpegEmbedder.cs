@@ -45,7 +45,7 @@ public static class JpegEmbedder
         ManifestReader.Extraction existing = ManifestReader.Extract(asset, JumbfReaderOptions.FromEnhancementLimits(options.Limits).MaxSize).OrThrow();
         byte[] rest = existing.Store is null ? asset.ToArray() : [.. asset[..(int)existing.Start], .. asset[(int)(existing.Start + existing.Length)..]];
         Layout layout = ReadLayout(rest);
-        manifest = ManifestPreparation.AddExisting(manifest, existing.Store, "image/jpeg", options);
+        manifest = ManifestPreparation.AddExisting(manifest, existing.Store, "image/jpeg", options, existing.Store is null ? null : ProvenanceVerifier.Describe(existing, asset.ToArray(), options.Limits));
         int reserved = ManifestPreparation.Reserve(manifest, signer, 1, options);
 
         int start = layout.InsertAt;

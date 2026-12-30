@@ -74,7 +74,7 @@ internal static class FilterEffectMapper
     {
         ArgumentNullException.ThrowIfNull(graph);
         IReadOnlyList<FilterNode> nodes = graph.Nodes;
-        if (nodes.Count == 0 || graph.UnsupportedPrimitive is not null || graph.UsesEmptyInput)
+        if (nodes.Count == 0 || graph.UnsupportedPrimitive is not null || graph.UsesPaint || graph.UsesBackground)
         {
             return null;
         }

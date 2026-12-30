@@ -60,8 +60,8 @@ public sealed partial class ChartData : ChartElement
         set => ModelProperty.Set(this, ref _autoUpdate, value);
     }
 
-    /// <summary>Gets a value indicating whether the presentation has the workbook.</summary>
-    public bool HasWorkbook => _sourceKind == ChartDataSourceKind.EmbeddedWorkbook;
+    /// <summary>Gets a value indicating whether the presentation has the workbook. A chart that names a part that is not there has none.</summary>
+    public bool HasWorkbook => _sourceKind == ChartDataSourceKind.EmbeddedWorkbook && (_open is not null || (_handle is not null && (_recoveredRevision is null || IsRecoveredAndEdited)));
 
     /// <summary>Gets the categories of the first plotted series that has any.</summary>
     public ChartCategories Categories { get; }

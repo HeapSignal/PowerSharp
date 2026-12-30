@@ -35,20 +35,39 @@ internal enum LocalCellKind
 }
 
 /// <summary>A cell of the local table of a chart.</summary>
-/// <param name="Kind">What it holds.</param>
-/// <param name="Number">The number.</param>
-/// <param name="Text">The text.</param>
-/// <param name="Levels">The levels of a category that has several, the outermost first, or <see langword="null"/>.</param>
-internal readonly record struct LocalCell(LocalCellKind Kind, double Number = 0, string? Text = null, IReadOnlyList<string>? Levels = null);
+/// <param name="kind">What it holds.</param>
+/// <param name="number">The number.</param>
+/// <param name="text">The text.</param>
+/// <param name="levels">The levels of a category that has several, the outermost first, or <see langword="null"/>.</param>
+internal readonly struct LocalCell(LocalCellKind kind, double number = 0, string? text = null, IReadOnlyList<string>? levels = null)
+{
+    public LocalCellKind Kind { get; } = kind;
+
+    public double Number { get; } = number;
+
+    public string? Text { get; } = text;
+
+    public IReadOnlyList<string>? Levels { get; } = levels;
+}
 
 /// <summary>A range of cells that an attribute of a chart names, with rows and columns that count from zero.</summary>
-/// <param name="Table">The name of the table, or <see langword="null"/>.</param>
-/// <param name="FirstRow">The first row.</param>
-/// <param name="FirstColumn">The first column.</param>
-/// <param name="LastRow">The last row.</param>
-/// <param name="LastColumn">The last column.</param>
-internal readonly record struct LocalRange(string? Table, int FirstRow, int FirstColumn, int LastRow, int LastColumn)
+/// <param name="table">The name of the table, or <see langword="null"/>.</param>
+/// <param name="firstRow">The first row.</param>
+/// <param name="firstColumn">The first column.</param>
+/// <param name="lastRow">The last row.</param>
+/// <param name="lastColumn">The last column.</param>
+internal readonly struct LocalRange(string? table, int firstRow, int firstColumn, int lastRow, int lastColumn)
 {
+    public string? Table { get; } = table;
+
+    public int FirstRow { get; } = firstRow;
+
+    public int FirstColumn { get; } = firstColumn;
+
+    public int LastRow { get; init; } = lastRow;
+
+    public int LastColumn { get; } = lastColumn;
+
     /// <summary>Reads a list of ranges, for example <c>local-table.$B$2:.$B$5</c> (OASIS ODF 1.4 Part 3 section 18.3.5).</summary>
     /// <param name="text">The text.</param>
     /// <returns>The ranges, or <see langword="null"/> when the text is no such list.</returns>

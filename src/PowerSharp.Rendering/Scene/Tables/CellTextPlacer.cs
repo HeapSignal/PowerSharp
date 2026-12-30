@@ -38,20 +38,15 @@ internal static class CellTextPlacer
             CellLayout place = scene.Content.Layout.Cells[i];
             TableCell cell = scene.Table[place.Row, place.Column];
             Matrix3x2 transform = text.Layout.FrameTransform * scene.GetCellTransform(place);
-            string reference = ElementRef.TryOf(cell, out ElementRef? found) ? found.ToString() : element.Ref;
+            string reference = scene.GetCellRef(i)?.ToString() ?? element.Ref;
             bool isStacked = TextBodyEmitter.IsStacked(text.Box.VerticalType);
             bool cuts = isStacked && scene.Table.GetEffectiveCellFormat(place.Row, place.Column).HorizontalOverflow.Value != TextHorizontalOverflow.Overflow;
             TextBodyEmitter.Emit(
                 element,
-                new SceneText(reference, text.Body, text.Layout, transform, GetAvailable(text.Box, TableScene.ToSize(place.Bounds.Width, place.Bounds.Height)), TextBodyEmitter.GetLinks(text.Body, text.Layout)),
+                new SceneText(reference, text.Body, text.Layout, transform, TextMetricsBuilder.GetAvailable(TableScene.ToSize(place.Bounds.Width, place.Bounds.Height), text.Input.Box), TextBodyEmitter.GetLinks(text.Body, text.Layout)),
                 isStacked,
                 cuts ? GetClip(text, TableScene.ToSize(place.Bounds.Width, place.Bounds.Height)) : null);
         }
-    }
-
-    private static RectangleF GetAvailable(CellBox box, SizeF cell)
-    {
-        return TextMetricsBuilder.GetAvailable(cell, box.ApplyTo(new TextBoxSettings()));
     }
 
     /// <summary>

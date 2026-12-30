@@ -168,7 +168,12 @@ internal sealed class ContentTypesBuilder
         defaults[extension] = chosen ?? new TypedPart(conventional, expected);
     }
 
-    private sealed record TypedPart(string Text, ContentType Parsed);
+    private sealed class TypedPart(string text, ContentType parsed)
+    {
+        public string Text { get; } = text;
+
+        public ContentType Parsed { get; } = parsed;
+    }
 
     private sealed class ExtensionUsage
     {

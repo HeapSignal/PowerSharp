@@ -18,6 +18,10 @@ internal sealed record PlottedSolidBars(ChartSpace Space, ImmutableArray<Plotted
 /// <summary>Draws 3D bar and column charts (T17.15.01, RR-CHR-151, RR-CHR-154).</summary>
 internal sealed class Bar3DFamilyRenderer : SpaceFamilyRenderer
 {
+    // How much closer the label of a lying bar is than that of a flat one, and how far labels are moved away from the bar or down. Points, measured.
+    private const double LabelOverlap = 1.5;
+    private const double LabelShift = 0.75;
+
     /// <inheritdoc/>
     public override object? TakeGroup(ChartGroup group)
     {
@@ -55,13 +59,22 @@ internal sealed class Bar3DFamilyRenderer : SpaceFamilyRenderer
                 return null;
             }
 
-            // Measured: the label is over the middle of the end, as far to the side as its front.
             SceneCell cell = bar.Body.Cell;
             double end = bar.Body.End;
             ScenePoint middle = cell.Middle;
-            ChartPlace front = space.Projection.Project(bar.Body.IsHorizontal ? new ScenePoint(end, middle.Y, cell.Z1) : new ScenePoint(middle.X, end, cell.Z1));
-            ChartPlace top = space.Projection.Project(bar.Body.IsHorizontal ? new ScenePoint(end, middle.Y, middle.Z) : new ScenePoint(middle.X, end, middle.Z));
-            return new SpaceBarLabelAnchor(bar.Body.IsHorizontal ? top : top with { X = front.X }, bar.Body.IsHorizontal, bar.IsBelow).ToAnchor();
+            bool isLying = bar.Body.IsHorizontal;
+            ChartPlace top = space.Projection.Project(isLying ? middle with { X = end } : middle with { Y = end });
+            if (context.Group.Stacking != AxisStacking.None)
+            {
+                // Measured: the label is over the middle of the end, as far to the side as its front.
+                ChartPlace front = space.Projection.Project(isLying ? new ScenePoint(end, middle.Y, cell.Z1) : new ScenePoint(middle.X, end, cell.Z1));
+                return new SpaceBarLabelAnchor(isLying ? top : top with { X = front.X }, isLying, bar.IsBelow).ToAnchor();
+            }
+
+            // Measured: a label is as far along as the middle of the end, and across as the middle of the front face, which is not the same place under perspective.
+            ChartPlace face = space.Projection.Project(middle with { Z = cell.Z1 });
+            double away = bar.IsBelow ? -1 : 1;
+            return new SpaceBarLabelAnchor(isLying ? new ChartPlace(top.X - (away * LabelOverlap), face.Y + LabelShift) : new ChartPlace(face.X, top.Y - (away * LabelShift)), isLying, bar.IsBelow).ToAnchor();
         });
         Dictionary<(int, int), int>? order = null;
         locator.Shapes = (series, point) =>

@@ -1,0 +1,6 @@
+{
+  "median": 0.95,
+  "fifthPercentile": 0.90,
+  "release": { "median": 0.97, "fifthPercentile": 0.92 },
+  "exceptions": []
+}

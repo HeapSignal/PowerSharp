@@ -73,7 +73,9 @@ public sealed class SceneMetrics
         _byRef = new Dictionary<ElementRef, ElementMetrics>(elements.Count);
         for (int i = 0; i < numbered.Length; i++)
         {
-            numbered[i] = elements[i] with { ZIndex = i, OffPageFraction = GetOffPageFraction(elements[i].VisualBounds, page) };
+            // Most elements are on the page and were numbered in the order of the page.
+            float outside = GetOffPageFraction(elements[i].VisualBounds, page);
+            numbered[i] = elements[i].ZIndex == i && elements[i].OffPageFraction.Equals(outside) ? elements[i] : elements[i] with { ZIndex = i, OffPageFraction = outside };
             _ = _byRef.TryAdd(numbered[i].Ref, numbered[i]);
         }
 

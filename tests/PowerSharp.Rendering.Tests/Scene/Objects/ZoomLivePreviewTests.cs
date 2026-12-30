@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Objects;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 
 namespace PowerSharp.Rendering.Tests.Scene.Objects;
@@ -22,6 +23,22 @@ public sealed class ZoomLivePreviewTests
 
         Assert.AreEqual(0, ObjectTestScene.Count(stored, Opcode.DrawList));
         Assert.AreEqual(1, ObjectTestScene.Count(live, Opcode.DrawList));
+    }
+
+    // PowerPoint keeps the picture that a person chose, and makes only the preview anew.
+    [TestMethod]
+    public void Live_KeepsACover()
+    {
+        using var scene = new TestSceneEnvironment(slides: 2);
+        Presentation presentation = scene.Presentation;
+        SlideZoomShape zoom = presentation.Slides[0].Shapes.Shapes.AddSlideZoom(presentation.Slides[1], TestSceneEnvironment.Box(10, 20, 160, 90));
+        zoom.ImageKind = ZoomImageKind.Cover;
+        zoom.Image = ObjectTestScene.ZoomPicture(scene);
+
+        ScenePage live = scene.BuildSlide(0, new RenderOptions { RenderZoomTargetsLive = true });
+
+        Assert.AreEqual(0, ObjectTestScene.Count(live, Opcode.DrawList));
+        Assert.AreEqual(1, ObjectTestScene.Count(live, Opcode.DrawImage));
     }
 
     [TestMethod]

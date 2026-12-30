@@ -237,7 +237,14 @@ public static class MacroScanner
         }
     }
 
-    private readonly record struct PendingMatch(MacroRule Rule, int RuleIndex, MacroMatch Match);
+    private readonly struct PendingMatch(MacroRule rule, int ruleIndex, MacroMatch match)
+    {
+        public MacroRule Rule { get; } = rule;
+
+        public int RuleIndex { get; } = ruleIndex;
+
+        public MacroMatch Match { get; } = match;
+    }
 
     private sealed class ScanState
     {

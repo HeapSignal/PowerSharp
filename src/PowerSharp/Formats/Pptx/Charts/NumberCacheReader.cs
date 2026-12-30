@@ -46,7 +46,9 @@ internal static class NumberCacheReader
                     formatCode = OoxmlValues.DecodeXstring(content.ReadString(owner)).Value;
                     return true;
                 case "ptCount":
-                    points.SetCount(content.ReadIndex(owner));
+                    int? count = content.ReadIndex(owner);
+                    points.SetCount(count);
+                    numbers.Numbers.Expect(count ?? 0);
                     return true;
                 case "pt":
                     CachePoint point = content.ReadPoint(owner);
@@ -116,11 +118,20 @@ internal sealed class NumberPoints(ChartReadContext content, CacheIndex points)
 }
 
 /// <summary>What a cache or a literal of numbers has.</summary>
-/// <param name="FormatCode">The number format, or <see langword="null"/>.</param>
-/// <param name="PointCount">The number of points.</param>
-/// <param name="Numbers">The numbers and errors.</param>
-/// <param name="Texts">The texts of points that are no numbers, or <see langword="null"/>.</param>
-internal sealed record NumberCache(string? FormatCode, int PointCount, NumericValueStore Numbers, IReadOnlyDictionary<int, string>? Texts);
+/// <param name="formatCode">The number format, or <see langword="null"/>.</param>
+/// <param name="pointCount">The number of points.</param>
+/// <param name="numbers">The numbers and errors.</param>
+/// <param name="texts">The texts of points that are no numbers, or <see langword="null"/>.</param>
+internal sealed class NumberCache(string? formatCode, int pointCount, NumericValueStore numbers, IReadOnlyDictionary<int, string>? texts)
+{
+    public string? FormatCode { get; } = formatCode;
+
+    public int PointCount { get; } = pointCount;
+
+    public NumericValueStore Numbers { get; } = numbers;
+
+    public IReadOnlyDictionary<int, string>? Texts { get; } = texts;
+}
 
 /// <summary>Checks the indices of the points of a cache against its number of points and the limit of the chart, before a point takes memory (SR-CHM-046).</summary>
 /// <param name="content">The context of the part.</param>

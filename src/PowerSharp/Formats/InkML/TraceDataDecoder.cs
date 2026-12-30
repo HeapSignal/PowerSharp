@@ -14,7 +14,7 @@ namespace PowerSharp.Formats.InkML;
 /// The limits that <see cref="TraceDataDecoder"/> applies to the point data of a part (spec 15 section 8). A part over a limit is not decoded: the
 /// decoder reports PS1509 and the caller keeps the part and renders the fallback picture. <see cref="InkMLLimits.MaxTraces"/> is applied by the reader.
 /// </summary>
-internal sealed record InkTraceDataLimits
+internal sealed class InkTraceDataLimits
 {
     /// <summary>The default of <see cref="MaxPointsPerTrace"/> (spec 15 section 8, <c>MaxInkPointsPerTrace</c>).</summary>
     internal const int DefaultMaxPointsPerTrace = global::PowerSharp.Media.MediaLimits.MaxInkPointsPerTrace;

@@ -11,8 +11,20 @@ using PowerSharp.Spreadsheet;
 namespace PowerSharp.AgentInterface.Operations.Charts;
 
 /// <summary>Where in a chart the target of an operation is. The same place is found in a copy of the chart.</summary>
-internal sealed record ChartPath(Chart Chart, object Node, int Series = -1, int Point = -1, AxisRole? Axis = null, int Index = -1)
+internal sealed class ChartPath(Chart chart, object node, int series = -1, int point = -1, AxisRole? axis = null, int index = -1)
 {
+    public Chart Chart { get; } = chart;
+
+    public object Node { get; } = node;
+
+    public int Series { get; } = series;
+
+    public int Point { get; } = point;
+
+    public AxisRole? Axis { get; } = axis;
+
+    public int Index { get; } = index;
+
     public static ChartPath? Of(object node)
     {
         switch (node)
@@ -26,11 +38,11 @@ internal sealed record ChartPath(Chart Chart, object Node, int Series = -1, int 
             case SeriesPoint point:
                 return new ChartPath(point.Series.Chart, point, IndexOf(point.Series.Chart.Series, point.Series), point.Index);
             case ChartAxis axis:
-                return new ChartPath(axis.Chart, axis, Axis: axis.Role);
+                return new ChartPath(axis.Chart, axis, axis: axis.Role);
             case Trendline trendline:
                 {
                     DataSeries owner = SeriesAbove(trendline)!;
-                    return new ChartPath(owner.Chart, trendline, IndexOf(owner.Chart.Series, owner), Index: IndexOf(owner.Trendlines, trendline));
+                    return new ChartPath(owner.Chart, trendline, IndexOf(owner.Chart.Series, owner), index: IndexOf(owner.Trendlines, trendline));
                 }
 
             case PointLabel label:
@@ -40,9 +52,9 @@ internal sealed record ChartPath(Chart Chart, object Node, int Series = -1, int 
                 }
 
             case ChartHeading title:
-                return new ChartPath(title.Chart, title, Axis: (title.Parent as ChartAxis)?.Role);
+                return new ChartPath(title.Chart, title, axis: (title.Parent as ChartAxis)?.Role);
             case LegendEntry entry:
-                return new ChartPath(entry.Chart, entry, Index: entry.Index);
+                return new ChartPath(entry.Chart, entry, index: entry.Index);
             case ChartElement element:
                 {
                     DataSeries? owner = SeriesAbove(element);

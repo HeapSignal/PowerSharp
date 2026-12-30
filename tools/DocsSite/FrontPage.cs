@@ -151,7 +151,7 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
             item.Build(slide);
             string name = MarkdownHtml.Slug(item.Name);
             Draw(slide, name);
-            _ = html.Append(CultureInfo.InvariantCulture, $"<li><a href=\"{guide(item.Guide)}\"><img src=\"slides/{name}.svg\" width=\"1280\" height=\"720\" alt=\"A slide made with this call\" loading=\"lazy\"><b>{MarkdownHtml.Escape(item.Name)}</b></a><code>{MarkdownHtml.Escape(item.Code)}</code></li>");
+            _ = html.Append(CultureInfo.InvariantCulture, $"<li><a href=\"{guide(item.Guide)}\"><img src=\"slides/{name}.svg\" width=\"1280\" height=\"720\" alt=\"{MarkdownHtml.Escape(item.Picture)}\" loading=\"lazy\"><b>{MarkdownHtml.Escape(item.Name)}</b></a><code>{MarkdownHtml.Escape(item.Code)}</code></li>");
         }
 
         return html.ToString();

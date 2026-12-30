@@ -224,7 +224,10 @@ public static class ColorTestFont
         return [.. U16(0, 2, 30), .. U16(3, 1, 0x409, 1, value.Length, 0), .. U16(3, 1, 0x409, 4, value.Length, 0), .. value];
     }
 
-    private static byte[] Sfnt((string Tag, byte[] Data)[] tables)
+    /// <summary>Puts tables into a font file with their checksums. The table <c>head</c> has to be one of them.</summary>
+    /// <param name="tables">The tags and the data of the tables; they are sorted by tag.</param>
+    /// <returns>The font.</returns>
+    public static byte[] Sfnt((string Tag, byte[] Data)[] tables)
     {
         Array.Sort(tables, static (left, right) => string.CompareOrdinal(left.Tag, right.Tag));
         int power = System.Numerics.BitOperations.Log2((uint)tables.Length);

@@ -45,13 +45,23 @@ public sealed record TimelineEvent(TimelineEventKind Kind, int Step, TimeSpan Of
 }
 
 /// <summary>What a node asks for each time it starts.</summary>
-/// <param name="Kind">What it is.</param>
-/// <param name="ShapeId">The shape.</param>
-/// <param name="Command">The command.</param>
-/// <param name="MediaCommand">The command to a sound or video.</param>
-/// <param name="Sound">The sound.</param>
-internal sealed record TimelineEventSource(TimelineEventKind Kind, uint? ShapeId, string? Command = null, MediaCommand? MediaCommand = null, SoundTarget? Sound = null)
+/// <param name="kind">What it is.</param>
+/// <param name="shapeId">The shape.</param>
+/// <param name="command">The command.</param>
+/// <param name="mediaCommand">The command to a sound or video.</param>
+/// <param name="sound">The sound.</param>
+internal sealed class TimelineEventSource(TimelineEventKind kind, uint? shapeId, string? command = null, MediaCommand? mediaCommand = null, SoundTarget? sound = null)
 {
+    public TimelineEventKind Kind { get; } = kind;
+
+    public uint? ShapeId { get; } = shapeId;
+
+    public string? Command { get; } = command;
+
+    public MediaCommand? MediaCommand { get; } = mediaCommand;
+
+    public SoundTarget? Sound { get; } = sound;
+
     // The command of an effect that stops what plays, as PowerPoint writes it.
     private const string StopAudio = "onstopaudio";
 
@@ -68,7 +78,7 @@ internal sealed record TimelineEventSource(TimelineEventKind Kind, uint? ShapeId
                     : command.TryGetMediaCommand(out MediaCommand media) ? new TimelineEventSource(TimelineEventKind.MediaCommand, shape, command.Command, media)
                     : new TimelineEventSource(command.VerbIndex is null ? TimelineEventKind.Command : TimelineEventKind.OleVerb, shape, command.Command);
             case MediaTimeNode { Target: SoundTarget sound }:
-                return new TimelineEventSource(TimelineEventKind.Sound, null, Sound: sound);
+                return new TimelineEventSource(TimelineEventKind.Sound, null, sound: sound);
             case MediaTimeNode start:
                 return new TimelineEventSource(TimelineEventKind.MediaStart, EffectNodes.ShapeOf(start.Target));
             default:

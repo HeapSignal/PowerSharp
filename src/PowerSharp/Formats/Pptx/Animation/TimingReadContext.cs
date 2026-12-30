@@ -15,7 +15,7 @@ using PowerSharp.Primitives.Limits;
 namespace PowerSharp.Formats.Pptx.Animation;
 
 /// <summary>The limits of the timing tree of one page (FR-ANI-800). The number of nodes is <c>MaxTimingNodes</c> of the operation; the others are fixed.</summary>
-internal sealed record TimingLimits
+internal sealed class TimingLimits
 {
     public const int DefaultMaxDepth = 64;
     public const int DefaultMaxKeyframes = 1_000;

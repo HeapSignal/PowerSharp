@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace PowerSharp.RichText;
 
@@ -31,12 +32,12 @@ namespace PowerSharp.RichText;
 public sealed partial class Paragraph : ModelNode
 {
     private readonly InlineItemList _items;
+    private ParagraphProperties? _properties;
     private RunProperties? _endProperties;
 
     /// <summary>Initializes a detached, empty paragraph that declares no properties.</summary>
     public Paragraph()
     {
-        Properties = Adopt(new ParagraphProperties());
         _endProperties = Adopt(new RunProperties());
         _items = new InlineItemList(this);
     }
@@ -45,7 +46,10 @@ public sealed partial class Paragraph : ModelNode
     /// Gets the declared properties of the paragraph (<c>a:pPr</c>): alignment, margins, spacing, bullet and tab stops
     /// (FR-TXT-040 to FR-TXT-049). The set exists from the creation of the paragraph and declares nothing until a value is set.
     /// </summary>
-    public ParagraphProperties Properties { get; private set; }
+    public ParagraphProperties Properties => Volatile.Read(ref _properties) ?? MakeProperties();
+
+    /// <summary>Gets the properties when something asked for them or a file has them, else <see langword="null"/>: then nothing is declared.</summary>
+    internal ParagraphProperties? PropertiesOrNull => Volatile.Read(ref _properties);
 
     /// <summary>
     /// Gets the declared run properties of the end of the paragraph (<c>a:endParaRPr</c>): the formatting that the paragraph
@@ -61,12 +65,15 @@ public sealed partial class Paragraph : ModelNode
     /// <exception cref="ArgumentOutOfRangeException">The value is outside 0 to 8; nothing changes.</exception>
     public int Level
     {
-        get => Properties.Level ?? 0;
+        get => PropertiesOrNull?.Level ?? 0;
         set => Properties.Level = value;
     }
 
     /// <summary>Gets the inline items of the paragraph in document order (FR-TXT-002, SR-TXT-131).</summary>
     public IReadOnlyList<InlineItem> Items => _items;
+
+    /// <summary>Gets the items as <see cref="Items"/> does, for loops inside the library: enumerating this allocates nothing.</summary>
+    internal ModelList<InlineItem> ItemNodes => _items;
 
     /// <summary>Makes room for the items that a reader is about to insert.</summary>
     /// <param name="count">The number of items that the paragraph will have.</param>
@@ -233,11 +240,11 @@ public sealed partial class Paragraph : ModelNode
             throw new InvalidOperationException("Cannot copy formatting onto a paragraph that already has an owner. Copy onto a detached paragraph.");
         }
 
-        ParagraphProperties properties = TextCloning.CloneParagraphProperties(source.Properties, map);
+        ParagraphProperties? properties = source.PropertiesOrNull is { } declared ? TextCloning.CloneParagraphProperties(declared, map) : null;
         RunProperties endProperties = source.EndProperties.Clone(map);
-        target.Properties.Detach();
+        target.PropertiesOrNull?.Detach();
         target.EndProperties.Detach();
-        target.Properties = target.Adopt(properties);
+        target._properties = properties is null ? null : target.Adopt(properties);
         target._endProperties = target.Adopt(endProperties);
     }
 
@@ -257,6 +264,13 @@ public sealed partial class Paragraph : ModelNode
         {
             Body?.OnParagraphFilled(this);
         }
+    }
+
+    // Two threads may both make one; the first is kept.
+    private ParagraphProperties MakeProperties()
+    {
+        ParagraphProperties created = Adopt(new ParagraphProperties());
+        return Interlocked.CompareExchange(ref _properties, created, null) ?? created;
     }
 
     // The inline items are the known children that the anchors of the paragraph's preserved content count. When the readers of

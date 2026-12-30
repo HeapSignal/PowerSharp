@@ -286,13 +286,11 @@ impl PathCoverage {
         if bounds.is_empty() {
             return Ok(());
         }
-        // Each cell ends a run and makes one, and a span has a pixel.
-        let most = self.cells.len().saturating_mul(2).saturating_add(1);
         let rows = Rows {
             cells: &self.cells,
             options: *options,
             budget,
-            most: most.min(bounds.width()),
+            most: self.cells.most_runs(),
         };
         self.spans.reserve(budget, rows.most)?;
         let mut first = bounds.top;

@@ -128,9 +128,25 @@ public sealed class EvaluatedGeometry
     /// Gets the text rectangle (<c>a:rect</c>) in shape-local EMU, normalized so that left &lt;= right and top &lt;= bottom; the
     /// full shape, from (0, 0) to the width and height, when the geometry defines none (FR-SHP-136).
     /// </summary>
-    public EvaluatedRect TextRect => _body is null
-        ? TextRectEvaluator.Normalize(0.0, 0.0, _width, _height)
-        : TextRectEvaluator.Evaluate(_body, Slots, _width, _height);
+    public EvaluatedRect TextRect
+    {
+        get
+        {
+            if (_body?.TextRect is null)
+            {
+                return TextRectEvaluator.Normalize(0.0, 0.0, _width, _height);
+            }
+
+            if (Volatile.Read(ref _slots) is { } known)
+            {
+                return TextRectEvaluator.Evaluate(_body, known, _width, _height);
+            }
+
+            // Most geometries are asked for nothing but this, so the values are not kept.
+            using GuideValues values = GeometryEvaluator.EvaluateGuides(_program, _width, _height, _adjustValues, default);
+            return TextRectEvaluator.Evaluate(_body, values.Slots, _width, _height);
+        }
+    }
 
     /// <summary>
     /// Gets the value of a built-in guide (spec 09 section 6.6), adjust value or guide of the geometry; a name defined more than once

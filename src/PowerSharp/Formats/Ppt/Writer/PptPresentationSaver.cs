@@ -38,6 +38,7 @@ internal static class PptPresentationSaver
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentNullException.ThrowIfNull(options);
         options.Validate();
+        presentation.ThrowIfReadFrom(stream, nameof(stream));
         if (presentation.Masters.Count == 0)
         {
             throw new InvalidOperationException("The presentation has no slide master (INV-DOM-3), so it cannot be saved.");

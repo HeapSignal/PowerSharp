@@ -17,9 +17,14 @@ namespace PowerSharp.Vba;
 /// An entry of a stored project that chapter 33 does not map, copied with its metadata and bytes so that the writer can re-emit it
 /// after the compound file it came from is gone (FR-VBA-005, SR-VBA-009).
 /// </summary>
-/// <param name="ParentPath">The storage that held the entry: empty for the root storage, <c>VBA</c> for the <c>VBA</c> storage.</param>
-/// <param name="Entry">The copy: a storage with its subtree or a stream with its bytes.</param>
-internal sealed record VbaPreservedCopy(string ParentPath, VbaDesignerEntry Entry);
+/// <param name="parentPath">The storage that held the entry: empty for the root storage, <c>VBA</c> for the <c>VBA</c> storage.</param>
+/// <param name="entry">The copy: a storage with its subtree or a stream with its bytes.</param>
+internal sealed class VbaPreservedCopy(string parentPath, VbaDesignerEntry entry)
+{
+    public string ParentPath { get; } = parentPath;
+
+    public VbaDesignerEntry Entry { get; } = entry;
+}
 
 /// <summary>
 /// What a project was read from that the public model does not hold and that the writer puts back: the <c>dir</c> records the model has no

@@ -16,6 +16,7 @@ The examples below use the files `deck.pptx`, `before.pptx`, `after.pptx`, `a.pp
 - A password of an input comes from an environment variable (`--password-env NAME`) or the first line of the standard input (`--password-stdin`), never from the command line.
 - Inputs are untrusted: one file may use 512 MiB and 60 seconds (`--max-memory`, `--timeout`).
 - With `--json` the result is one JSON document on the standard output. Diagnostics and errors go to the standard error.
+- The output has no colors and no other control sequences, in a terminal and in a file, so `NO_COLOR` is always honoured. The words `error`, `warning` and `info` say how serious a message is.
 
 ## Options of every command
 

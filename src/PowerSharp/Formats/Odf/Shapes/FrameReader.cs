@@ -8,6 +8,7 @@ using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Formatting;
 using PowerSharp.Formats.Odf.Media;
+using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Text;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
@@ -16,6 +17,7 @@ using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
@@ -47,9 +49,15 @@ internal sealed class FrameReader
     // Holds the attributes of the frame and what comes before the content (titles, and content that the model does not have) until the shape is known.
     private readonly VectorShape _loose = new();
     private Shape? _shape;
+    private Func<Shape?>? _unread;
     private ImageReference? _raster;
     private ImageReference? _svg;
     private Uri? _link;
+
+    // The elements of the frame as they are, as long as they can be written again.
+    private readonly List<OdfStyleElement> _content = [];
+    private (BlobId Package, string MediaType)? _document;
+    private bool _isContentWhole = true;
 
     private FrameReader(XmlReader reader, OdfPageContext page, OdfDrawingReader drawing)
     {
@@ -117,10 +125,14 @@ internal sealed class FrameReader
                     ReadTextBox(child);
                     return;
                 case "image" when _shape is Table:
-                    // The picture of a table that programs write for others is made from the table.
-                    child.Skip();
+                    // The picture of a table that programs write for others shows what the table was: only a save of the same table needs it.
+                    _content.Add(OdfStyleElement.Read(child, _page.Part.Scope));
                     return;
                 case "image" when _shape is null or PictureShape or EmbeddedObjectShape or ChartShape && TryReadImage(child):
+                    return;
+                case "image" when (_shape is ChartShape or EmbeddedObjectShape || _document is not null) && _content.Count == 1 && HasFile(child):
+                    // LibreOffice writes the pictures of its objects as metafiles that only it can draw.
+                    _content.Add(OdfStyleElement.Read(child, _page.Part.Scope));
                     return;
                 case "object" or "object-ole" or "plugin" when _shape is null && TryReadContent(child):
                     return;
@@ -138,6 +150,7 @@ internal sealed class FrameReader
             return;
         }
 
+        _isContentWhole &= OdfNamespaces.Identify(child.NamespaceURI) != OdfNamespace.Draw || child.LocalName is not ("image" or "object" or "object-ole" or "plugin");
         if (_shape is not null)
         {
             _drawing.ReadChild(child, _shape, _page);
@@ -155,6 +168,11 @@ internal sealed class FrameReader
 
     private OdfDrawingItem Complete()
     {
+        if (_shape is null && _raster is null && _svg is null && _link is null && _unread?.Invoke() is { } unread)
+        {
+            _ = Begin(unread);
+        }
+
         Shape shape = _shape ?? Begin(new VectorShape { IsTextBox = _attributes.Placeholder is null });
         if (_raster is not null || _svg is not null || _link is not null)
         {
@@ -188,6 +206,15 @@ internal sealed class FrameReader
             format.Line = null;
         }
 
+        if (_isContentWhole && (shape is PictureShape or EmbeddedObjectShape or ChartShape or Table || _document is not null) && _page.Part.Document.Content is { } files && OdfSourceContent.From(_content, files) is { } content)
+        {
+            _page.Part.Document.SourceShapes.AddContent(shape, content with
+            {
+                Document = _document,
+                Playback = _page.Part.Document.Playbacks is [.., var last] && ReferenceEquals(last.Frame, shape) ? last.Playback : null,
+            });
+        }
+
         _drawing.CompleteGluePoints(shape, _page);
         return OdfDrawingReader.CreateItem(shape, _attributes);
     }
@@ -208,14 +235,33 @@ internal sealed class FrameReader
         return shape;
     }
 
+    private bool HasFile(XmlReader child)
+    {
+        return OdfNamespaces.GetAttribute(child, OdfNamespace.Xlink, "href")?.Trim() is { Length: > 0 } href && _page.Part.Document.Content?.TryGetFile(href, out _, out _) == true;
+    }
+
     private bool TryReadContent(XmlReader child)
     {
+        _page.ContentElement = null;
+        _page.ContentDocument = null;
+        _page.UnreadObject = null;
         if (_page.Part.Document.FrameContentReader?.Invoke(child, _page, _attributes) is not { } shape)
         {
+            _unread ??= _page.UnreadObject;
             return false;
         }
 
         _ = Begin(shape);
+        if (_page.ContentElement is { } element)
+        {
+            _content.Add(element);
+            _document = _page.ContentDocument;
+        }
+        else if (shape is not Table)
+        {
+            _isContentWhole = false;
+        }
+
         if (shape is Table { DeclaredTransform: null } table)
         {
             table.DeclaredTransform = PlaceGrowing(Sum(table.Columns.Select(static column => column.Width)), Sum(table.Rows.Select(static row => row.Height)));
@@ -266,18 +312,22 @@ internal sealed class FrameReader
         }
 
         Shape shape = _shape ?? Begin(new PictureShape());
+        OdfStyleElement head = OdfSourceContent.Head(child);
+        var paragraphs = new List<OdfStyleElement>();
         OdfXmlWalk.ReadChildren(child, content =>
         {
             // LibreOffice writes an empty paragraph into every image.
             if (OdfTextReader.IsTextContent(content) && content.IsEmptyElement)
             {
-                content.Skip();
+                paragraphs.Add(OdfStyleElement.Read(content, _page.Part.Scope));
             }
             else
             {
+                _isContentWhole = false;
                 _page.Part.Capture.CaptureElement(content, shape, PreservedAnchor.PartLevel);
             }
         });
+        _content.Add(OdfSourceContent.With(head, paragraphs));
         return true;
     }
 

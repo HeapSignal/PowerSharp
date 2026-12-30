@@ -21,13 +21,19 @@ internal static class FillOverlayEmitter
     /// <summary>Gets the effects without those that are drawn with the fill.</summary>
     internal static EffectList WithoutOwn(Shape shape, EffectList effects)
     {
-        return IsDrawnWithFill(shape) ? effects with { FillOverlay = null, InnerShadow = null } : effects;
+        return IsDrawnWithFill(shape) && effects is not { FillOverlay: null, InnerShadow: null } ? effects with { FillOverlay = null, InnerShadow = null } : effects;
     }
 
     /// <summary>Tells whether the overlay and the inner shadow of a shape are drawn with its fill and are not effects of its layer.</summary>
     private static bool IsDrawnWithFill(Shape shape)
     {
         return shape is VectorShape or Connector or PictureShape;
+    }
+
+    /// <summary>Tells whether an element has effects that are drawn with its fill.</summary>
+    internal static bool HasOwn(ElementContext element)
+    {
+        return IsDrawnWithFill(element.Shape) && EffectDagMapper.ToList(element.Format.Effects.Value) is not { FillOverlay: null, InnerShadow: null };
     }
 
     /// <summary>Draws a fill and, when the element has one, the overlay above it.</summary>

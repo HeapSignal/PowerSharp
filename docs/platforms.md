@@ -2,9 +2,9 @@
 
 PowerSharp's managed code runs on every runtime identifier (RID) that .NET 10 supports. The table lists each RID with its support tier. The tiers say how much CI checks each RID. The source is [spec 02 section 3](spec/02-platform-build-packaging.md#3-platform-matrix).
 
-**Native core status:** the optional Rust rendering core (`native/`) does not exist yet. The "Native core" column gives the planned priority and milestone. Until a native build exists for a RID, PowerSharp uses the managed backend there.
+**Native core status:** the optional Rust rendering core is the package `PowerSharp.Rendering.Native`. It is off by default everywhere, because no RID has passed [the gate](perf/native-gate.md) yet; [the guide](guides/native-core.md) says how to use it. The "Native core" column has the priority of the RID and how its library is built. Without a library for a RID, PowerSharp uses the managed backend there.
 
-| RID | Tier | Managed | Native core (planned) | CI coverage | Known limitations |
+| RID | Tier | Managed | Native core | CI coverage | Known limitations |
 |---|---|---|---|---|---|
 | `win-x64` | 1 | Yes | P0 (M7) | Every PR: build, unit, integration, AOT smoke | None listed in the spec |
 | `linux-x64` (glibc 2.17 or later) | 1 | Yes | P0 | Every PR, plus visual regression nightly | glibc 2.17 or later |

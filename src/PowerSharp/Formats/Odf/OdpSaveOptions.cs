@@ -58,8 +58,18 @@ public enum TableStyleOutput
 /// </remarks>
 public sealed record OdpSaveOptions : OptionsBase
 {
-    /// <summary>Gets the ODF edition to write. The default is <see cref="OdfVersion.Odf13"/>.</summary>
-    public OdfVersion Version { get; init; } = OdfVersion.Odf13;
+    // The edition that was set, or null: then a save takes that of the file that was read.
+    private OdfVersion? Edition { get; init; }
+
+    /// <summary>
+    /// Gets the ODF edition to write. The default is <see cref="OdfVersion.Odf13"/>; while it is not set, a presentation that was read from an ODF 1.4 file is written as
+    /// <see cref="OdfVersion.Odf14"/>, so that it keeps what only that edition has.
+    /// </summary>
+    public OdfVersion Version
+    {
+        get => Edition ?? OdfVersion.Odf13;
+        init => Edition = value;
+    }
 
     /// <summary>
     /// Gets the producer extensions to write. The default is <see cref="OdfExtensions.LibreOffice"/> together with
@@ -163,6 +173,27 @@ public sealed record OdpSaveOptions : OptionsBase
         {
             ThrowInvalid(nameof(Encryption), "OpenPGP recipients require Version to be Odf13 or Odf14.");
         }
+    }
+
+    /// <summary>Gives the options of a save with the edition that it writes.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <returns>The options; these when they name an edition.</returns>
+    internal OdpSaveOptions For(Presentation presentation)
+    {
+        return Edition is null && DefaultFor(presentation) is var edition && edition != Version ? this with { Version = edition } : this;
+    }
+
+    /// <summary>Gives the options without an edition when they name the one that a save of the presentation writes anyway.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <returns>The options.</returns>
+    internal OdpSaveOptions WithoutDefaultEdition(Presentation presentation)
+    {
+        return Edition == DefaultFor(presentation) ? this with { Edition = null } : this;
+    }
+
+    private static OdfVersion DefaultFor(Presentation presentation)
+    {
+        return presentation.OdfSource?.Version is { Major: 1, Minor: >= 4 } ? OdfVersion.Odf14 : OdfVersion.Odf13;
     }
 
     /// <summary>

@@ -9,6 +9,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf.Styles;
+using PowerSharp.Formats.Odf.Text;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Primitives;
@@ -37,6 +38,9 @@ internal sealed record OdfTextContext
 {
     /// <summary>Gets the context that provides nothing and knows no slide names.</summary>
     public static OdfTextContext Empty { get; } = new();
+
+    /// <summary>Gets the styles that the paragraphs of the text and their items had in the file that was read (one without a style is not in it), or <see langword="null"/> to make styles for it.</summary>
+    public OdfKeptNames? Kept { get; init; }
 
     /// <summary>Gets the list styles that the paragraphs inherit from after the list style of their text body, strongest first (layout, master text style, defaults).</summary>
     public IReadOnlyList<ListStyle> Inherited { get; init; } = [];
@@ -168,7 +172,13 @@ internal sealed class OdfTextWriter
         int at = 0;
         while (at < plans.Count)
         {
-            if (plans[at].List is null)
+            if (ctx.Kept is { } kept && kept.Lists.ContainsKey(plans[at].Paragraph))
+            {
+                at = WriteKeptLists(writer, plans, at, ctx, kept);
+                continue;
+            }
+
+            if (ctx.Kept is not null || plans[at].List is null)
             {
                 WriteParagraph(writer, plans[at], ctx);
                 at++;
@@ -379,7 +389,8 @@ internal sealed class OdfTextWriter
 
         string?[] effective = EffectiveParagraph(layers, fontSize);
         string?[] providedValues = EffectiveParagraph(providedLayers, fontSize);
-        OutlineListLevel? list = ChooseList(_declarer.DescribeListLevel(level + 1, layers), level, context);
+        // The lists of a text that is kept are those of the file, whose typefaces are declared there.
+        OutlineListLevel? list = context.Kept is null ? ChooseList(_declarer.DescribeListLevel(level + 1, layers), level, context) : null;
         bool inList = list is { Kind: not OutlineListKind.None };
         bool providedBox = context.ProvidedListLevels is { } targetLevels && level < targetLevels.Count && targetLevels[level]?.LabelBox is not null;
         var properties = new List<AutomaticStyleProperty>();
@@ -713,6 +724,70 @@ internal sealed class OdfTextWriter
         return end;
     }
 
+    // The paragraphs in the lists and in the items that they had in the file.
+    private int WriteKeptLists(XmlWriter writer, List<ParagraphPlan> plans, int start, OdfTextContext context, OdfKeptNames kept)
+    {
+        IReadOnlyList<OdfSourceListItem> open = [];
+        int at = start;
+        for (; at < plans.Count && kept.Lists.TryGetValue(plans[at].Paragraph, out IReadOnlyList<OdfSourceListItem>? path); at++)
+        {
+            int same = 0;
+            while (same < open.Count && same < path.Count && ReferenceEquals(open[same], path[same]))
+            {
+                same++;
+            }
+
+            // An item with a list that goes on stays open: only the item ends.
+            bool isSameList = same < open.Count && same < path.Count && ReferenceEquals(open[same].List, path[same].List);
+            for (int depth = open.Count; depth > same; depth--)
+            {
+                writer.WriteEndElement();
+                if (depth > same + 1 || !isSameList)
+                {
+                    writer.WriteEndElement();
+                }
+            }
+
+            for (int depth = same; depth < path.Count; depth++)
+            {
+                OdfSourceListItem item = path[depth];
+                if (depth > same || !isSameList)
+                {
+                    _limits.RequireListDepth(_scope.Diagnostics, depth + 1);
+                    MasterPageWriter.Start(writer, OdfNamespace.Text, "list");
+                    WriteListStyle("style-name", item.List.StyleName);
+                }
+
+                MasterPageWriter.Start(writer, OdfNamespace.Text, item.IsHeader ? "list-header" : "list-item");
+                if (item.StartValue is { } value)
+                {
+                    MasterPageWriter.Attribute(writer, OdfNamespace.Text, "start-value", value);
+                }
+
+                WriteListStyle("style-override", item.StyleOverride);
+            }
+
+            open = path;
+            WriteParagraph(writer, plans[at], context);
+        }
+
+        for (int depth = open.Count; depth > 0; depth--)
+        {
+            writer.WriteEndElement();
+            writer.WriteEndElement();
+        }
+
+        return at;
+
+        void WriteListStyle(string localName, string? name)
+        {
+            if (!string.IsNullOrEmpty(name))
+            {
+                MasterPageWriter.Attribute(writer, OdfNamespace.Text, localName, kept.ListStyles[name]);
+            }
+        }
+    }
+
     // ---- Writing a paragraph ----
 
     private void WriteParagraph(XmlWriter writer, ParagraphPlan plan, OdfTextContext context)
@@ -723,7 +798,7 @@ internal sealed class OdfTextWriter
             writer.WriteAttributeString("xml", "id", null, id);
         }
 
-        string? styleName = _styles.GetName(AutomaticStyleFamily.Paragraph, plan.Spec);
+        string? styleName = context.Kept is { } kept ? kept.GetValueOrDefault(plan.Paragraph) : _styles.GetName(AutomaticStyleFamily.Paragraph, plan.Spec);
         if (styleName is not null)
         {
             MasterPageWriter.Attribute(writer, OdfNamespace.Text, "style-name", styleName);
@@ -773,7 +848,7 @@ internal sealed class OdfTextWriter
                 continue;
             }
 
-            string? styleName = StyleOf(properties, plan);
+            string? styleName = context.Kept is { } kept ? kept.GetValueOrDefault(item) : StyleOf(properties, plan);
             Hyperlink? link = properties.ClickHyperlink ?? paragraphLink;
             if (properties.ClickHyperlink is null && properties.HoverHyperlink is { ActionType: not LinkAction.NoAction })
             {
@@ -810,7 +885,11 @@ internal sealed class OdfTextWriter
         switch (field.Type.Kind)
         {
             case FieldKind.SlideNumber:
-                atoms.Add(new Atom(AtomKind.Field, cached.Length > 0 ? cached : PageNumberPlaceholder, FieldForm.PageNumber, styleName, link));
+                atoms.Add(new Atom(AtomKind.Field, cached.Length > 0 ? cached : PageNumberPlaceholder, FieldForm.PageNumber, styleName, link)
+                {
+                    // The number of the current page is what the field shows by itself.
+                    HasNoSelection = context.Kept is not null && !StyleNameMemory.TryGet(field, OdfNamespace.Text, "select-page", out _),
+                });
                 break;
             case FieldKind.Header:
                 atoms.Add(new Atom(AtomKind.Field, string.Empty, FieldForm.Header, styleName, link) { Marked = context.FieldText });
@@ -909,7 +988,11 @@ internal sealed class OdfTextWriter
         {
             case FieldForm.PageNumber:
                 MasterPageWriter.Start(writer, OdfNamespace.Text, "page-number");
-                MasterPageWriter.Attribute(writer, OdfNamespace.Text, "select-page", "current");
+                if (!atom.HasNoSelection)
+                {
+                    MasterPageWriter.Attribute(writer, OdfNamespace.Text, "select-page", "current");
+                }
+
                 writer.WriteString(atom.Text);
                 break;
             case FieldForm.Date:
@@ -1180,8 +1263,20 @@ internal sealed class OdfTextWriter
         Footer,
     }
 
-    private sealed record Atom(AtomKind Kind, string Text, FieldForm? FormOrNull, string? StyleName, Hyperlink? Link)
+    private sealed class Atom(AtomKind kind, string text, FieldForm? formOrNull, string? styleName, Hyperlink? link)
     {
+        public AtomKind Kind { get; } = kind;
+
+        public string Text { get; } = text;
+
+        public FieldForm? FormOrNull { get; } = formOrNull;
+
+        public string? StyleName { get; } = styleName;
+
+        public Hyperlink? Link { get; } = link;
+
+        public bool HasNoSelection { get; init; }
+
         public FieldForm Form => FormOrNull ?? FieldForm.None;
 
         public string? DataStyle { get; init; }
@@ -1189,5 +1284,14 @@ internal sealed class OdfTextWriter
         public string? Marked { get; init; }
     }
 
-    private readonly record struct LinkTarget(string Href, string? Frame, string Show, string? Title);
+    private readonly struct LinkTarget(string href, string? frame, string show, string? title)
+    {
+        public string Href { get; } = href;
+
+        public string? Frame { get; } = frame;
+
+        public string Show { get; } = show;
+
+        public string? Title { get; } = title;
+    }
 }

@@ -1,0 +1,31 @@
+psdl-text 1
+page Slide 0 ""
+size 144 144
+background none
+PushTransform [0.75 0 0 0.75 0 0]
+  path1 = M 9.6 9.6 L 57.6 9.6 L 57.6 57.6 L 9.6 57.6 Z
+  paint1 = Solid rgba(0.2354 0.4707 0.7217 1)
+  FillPath path1 paint1 EvenOdd
+  stroke1 = width 3.84
+  paint2 = Solid rgba(0.1882 0.1882 0.2197 1)
+  StrokePath path1 stroke1 paint2
+  path2 = M 72 21.12 C 72 14.7576 77.1577 9.6 83.52 9.6 L 108.48 9.6 C 114.8423 9.6 120 14.7576 120 21.12 L 120 46.08 C 120 52.4424 114.8423 57.6 108.48 57.6 L 83.52 57.6 C 77.1577 57.6 72 52.4424 72 46.08 Z
+  paint3 = Solid rgba(0.8157 0.4707 0.157 1)
+  FillPath path2 paint3 EvenOdd
+  stroke2 = width 3.84 cap Round
+  StrokePath path2 stroke2 paint2
+  path3 = M 182.4 33.6 C 182.4 46.8547 171.6548 57.6 158.4 57.6 C 145.1453 57.6 134.4 46.8547 134.4 33.6 C 134.4 20.3452 145.1453 9.6 158.4 9.6 C 171.6548 9.6 182.4 20.3452 182.4 33.6 Z
+  paint4 = Solid rgba(0.251 0.5647 0.3765 1)
+  FillPath path3 paint4 EvenOdd
+  StrokePath path3 stroke2 paint2
+  path4 = M 33.6 96 L 57.6 96 C 57.6 82.745 46.8547 72 33.6 72 Z
+  FillPath path4 paint4 EvenOdd
+  StrokePath path4 stroke2 paint2
+  path5 = M 182.4 96 C 182.4 82.745 171.6548 72 158.4 72 C 145.1453 72 134.4 82.745 134.4 96
+  StrokePath path5 stroke2 paint2
+  path6 = M 19.2 177.6 L 57.6 134.4 L 96 177.6 L 57.6 158.4 Z
+  FillPath path6 paint4 EvenOdd
+  StrokePath path6 stroke2 paint2
+  path7 = M 115.2 177.6 L 144 134.4 L 182.4 177.6
+  StrokePath path7 stroke2 paint2
+PopTransform

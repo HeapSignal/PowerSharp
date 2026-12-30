@@ -24,10 +24,17 @@ internal enum TextChangeKind
 }
 
 /// <summary>A change of a paragraph. The ranges are UTF-16 offsets within the text of the paragraph, as in <c>@start..end</c> of a ref to it.</summary>
-/// <param name="Kind">What happened.</param>
-/// <param name="Before">The range in the text before.</param>
-/// <param name="After">The range in the text after.</param>
-internal readonly record struct TextChange(TextChangeKind Kind, RefRange Before, RefRange After);
+/// <param name="kind">What happened.</param>
+/// <param name="before">The range in the text before.</param>
+/// <param name="after">The range in the text after.</param>
+internal readonly struct TextChange(TextChangeKind kind, RefRange before, RefRange after)
+{
+    public TextChangeKind Kind { get; } = kind;
+
+    public RefRange Before { get; } = before;
+
+    public RefRange After { get; } = after;
+}
 
 /// <summary>Compares the text of two paragraphs word by word with the algorithm of Myers, and the run formatting of the words that stayed (FR-ENH-003).</summary>
 internal static class TextDiff

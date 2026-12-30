@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PowerSharp.Serialization;
 using PowerSharp.Spreadsheet.Package;
 
 namespace PowerSharp.Spreadsheet.Import;
@@ -59,8 +60,8 @@ public sealed record WorkbookView(IReadOnlyList<WorkbookSheetView> Sheets, IRead
 
 /// <summary>The source-generated JSON contract of <see cref="WorkbookView"/>, safe for NativeAOT and trimming. Every property is written, also a <see langword="null"/> one.</summary>
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
-[JsonSerializable(typeof(WorkbookView))]
-internal sealed partial class WorkbookJsonContext : JsonSerializerContext;
+[JsonContract(typeof(WorkbookView))]
+internal sealed partial class WorkbookJsonContext : JsonContractContext;
 
 /// <content>The view for agents.</content>
 public sealed partial class Workbook

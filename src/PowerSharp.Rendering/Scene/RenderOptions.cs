@@ -204,6 +204,10 @@ public sealed partial record RenderOptions
     public bool AllowScriptLinks { get; init; }
 
     /// <summary>Gets the most pages that are built at the same time, or <see langword="null"/> (the default) for no limit of its own.</summary>
+    /// <remarks>
+    /// With the native core, images share the threads between the pages that are drawn at the same time and the pictures of a page that are decoded at the same time, at most four
+    /// for each page; the managed renderer uses one thread for each page. The pixels and the diagnostics are the same for every value.
+    /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The value set is below 1.</exception>
     public int? MaxDegreeOfParallelism
     {

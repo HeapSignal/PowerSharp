@@ -470,8 +470,20 @@ public sealed partial class ChartWorkbook
     }
 
     /// <summary>One area of a reference on the worksheet that it was resolved to, with zero-based inclusive bounds.</summary>
-    private readonly record struct ResolvedArea(Worksheet Sheet, ReferenceAreaKind Kind, int FirstRow, int FirstColumn, int LastRow, int LastColumn)
+    private readonly struct ResolvedArea(Worksheet sheet, ReferenceAreaKind kind, int firstRow, int firstColumn, int lastRow, int lastColumn)
     {
+        public Worksheet Sheet { get; } = sheet;
+
+        public ReferenceAreaKind Kind { get; } = kind;
+
+        public int FirstRow { get; init; } = firstRow;
+
+        public int FirstColumn { get; init; } = firstColumn;
+
+        public int LastRow { get; init; } = lastRow;
+
+        public int LastColumn { get; init; } = lastColumn;
+
         /// <summary>Gets the number of cells of the area; 0 for an area that clipping emptied.</summary>
         internal long CellCount => LastRow < FirstRow || LastColumn < FirstColumn ? 0L : (long)(LastRow - FirstRow + 1) * (LastColumn - FirstColumn + 1);
 

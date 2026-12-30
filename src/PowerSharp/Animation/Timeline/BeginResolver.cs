@@ -83,11 +83,11 @@ internal static class BeginResolver
             case TriggerEvent.OnNext:
                 return new TimeGraphCondition(TimeGraphEvent.Next, delay);
             case TriggerEvent.OnClick when element is { ShapeId: { } shape }:
-                return new TimeGraphCondition(TimeGraphEvent.Shape, delay, ShapeId: shape);
+                return new TimeGraphCondition(TimeGraphEvent.Shape, delay, shapeId: shape);
             case TriggerEvent.OnClick when element is { Kind: ElementTargetKind.Slide } or null:
                 return new TimeGraphCondition(TimeGraphEvent.Next, delay);
             case TriggerEvent.OnMediaBookmark when element is { ShapeId: { } shape }:
-                return new TimeGraphCondition(TimeGraphEvent.Bookmark, delay, ShapeId: shape, Bookmark: element.BookmarkName);
+                return new TimeGraphCondition(TimeGraphEvent.Bookmark, delay, shapeId: shape, bookmark: element.BookmarkName);
             case TriggerEvent.OnStopAudio:
                 return new TimeGraphCondition(TimeGraphEvent.StopSounds, delay);
             default:

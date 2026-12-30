@@ -190,29 +190,29 @@ BeginElement "slide:256/shape:5"
       DrawGlyphRun run9 fill paint5
     PopTransform
     PushTransform [1 0 0 1 100 50]
-      path12 = M 457.5 131.4 L 477.5 131.4
+      path12 = M 457.5 131.58 L 477.5 131.58
       StrokePath path12 stroke1 paint1
-      PushTransform [1 0 0 1 467.5 131.4]
+      PushTransform [1 0 0 1 467.5 131.58]
         path13 = M 2.7 0 C 2.7 1.4912 1.4912 2.7 0 2.7 C -1.4912 2.7 -2.7 1.4912 -2.7 0 C -2.7 -1.4912 -1.4912 -2.7 0 -2.7 C 1.4912 -2.7 2.7 -1.4912 2.7 0 Z
         FillPath path13 paint1 NonZero
         StrokePath path13 stroke2 paint1
       PopTransform
-      path14 = M 457.5 149.4 L 477.5 149.4
+      path14 = M 457.5 149.46 L 477.5 149.46
       StrokePath path14 stroke3 paint2
-      PushTransform [1 0 0 1 467.5 149.4]
+      PushTransform [1 0 0 1 467.5 149.46]
         path15 = M -2.7 -2.7 L 2.7 -2.7 L 2.7 2.7 L -2.7 2.7 Z
         FillPath path15 paint2 NonZero
         StrokePath path15 stroke2 paint2
       PopTransform
-      path16 = M 457.5 167.4 L 477.5 167.4
+      path16 = M 457.5 167.34 L 477.5 167.34
       StrokePath path16 stroke4 paint3
-      PushTransform [1 0 0 1 467.5 167.4]
+      PushTransform [1 0 0 1 467.5 167.34]
         path17 = M 0 -2.7 L 2.7 2.7 L -2.7 2.7 Z
         FillPath path17 paint3 NonZero
         StrokePath path17 stroke2 paint3
       PopTransform
     PopTransform
-    PushTransform [1 0 0 1 579.5 176]
+    PushTransform [1 0 0 1 579.5 176.18]
       run10 = GlyphRun {
         face face1
         em 10
@@ -224,7 +224,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run10 fill paint5
     PopTransform
-    PushTransform [1 0 0 1 579.5 194]
+    PushTransform [1 0 0 1 579.5 194.06]
       run11 = GlyphRun {
         face face1
         em 10
@@ -236,7 +236,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run11 fill paint5
     PopTransform
-    PushTransform [1 0 0 1 579.5 212]
+    PushTransform [1 0 0 1 579.5 211.94]
       run12 = GlyphRun {
         face face1
         em 10

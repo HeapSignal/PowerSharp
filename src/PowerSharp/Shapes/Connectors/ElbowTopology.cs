@@ -5,9 +5,14 @@ using System;
 namespace PowerSharp.Shapes;
 
 /// <summary>An elbow route on the slide.</summary>
-/// <param name="StartSide">The direction in which the route leaves the start; the first segment lies on its axis.</param>
-/// <param name="Points">The start, the one to four corners and the end, in EMU. A segment may have no length.</param>
-internal readonly record struct ElbowRoute(RouteSide StartSide, (double X, double Y)[] Points);
+/// <param name="startSide">The direction in which the route leaves the start; the first segment lies on its axis.</param>
+/// <param name="points">The start, the one to four corners and the end, in EMU. A segment may have no length.</param>
+internal readonly struct ElbowRoute(RouteSide startSide, (double X, double Y)[] points)
+{
+    public RouteSide StartSide { get; } = startSide;
+
+    public (double X, double Y)[] Points { get; } = points;
+}
 
 /// <summary>
 /// Chooses the route of an elbow connector (spec 09 section 6.9, FR-SHP-183, T09.11.03): the five cases of the table, with the lines where PowerPoint puts them.

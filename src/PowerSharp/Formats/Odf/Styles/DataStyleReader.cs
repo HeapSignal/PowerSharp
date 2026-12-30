@@ -61,19 +61,32 @@ internal enum OdfDateTimeComponentKind
 }
 
 /// <summary>One part of a date or time data style, in the order the style writes them.</summary>
-/// <param name="Kind">The part.</param>
-/// <param name="IsLong">Whether <c>number:style</c> is <c>long</c> (two digits, or the full name); <see langword="false"/> for <c>short</c>, which is the default.</param>
-/// <param name="IsTextual">Whether a month is written as a name (<c>number:textual</c>); <see langword="false"/> for every other part.</param>
-/// <param name="Text">The literal text of <see cref="OdfDateTimeComponentKind.Text"/>; empty for every other part.</param>
-/// <param name="DecimalPlaces">The digits after the decimal point of <see cref="OdfDateTimeComponentKind.Seconds"/> (<c>number:decimal-places</c>); 0 for every other part.</param>
-/// <param name="Calendar"><c>number:calendar</c> of the part, or <see langword="null"/> when it names none.</param>
-internal readonly record struct OdfDataStyleComponent(
-    OdfDateTimeComponentKind Kind,
-    bool IsLong = false,
-    bool IsTextual = false,
-    string Text = "",
-    int DecimalPlaces = 0,
-    string? Calendar = null);
+/// <param name="kind">The part.</param>
+/// <param name="isLong">Whether <c>number:style</c> is <c>long</c> (two digits, or the full name); <see langword="false"/> for <c>short</c>, which is the default.</param>
+/// <param name="isTextual">Whether a month is written as a name (<c>number:textual</c>); <see langword="false"/> for every other part.</param>
+/// <param name="text">The literal text of <see cref="OdfDateTimeComponentKind.Text"/>; empty for every other part.</param>
+/// <param name="decimalPlaces">The digits after the decimal point of <see cref="OdfDateTimeComponentKind.Seconds"/> (<c>number:decimal-places</c>); 0 for every other part.</param>
+/// <param name="calendar"><c>number:calendar</c> of the part, or <see langword="null"/> when it names none.</param>
+internal readonly struct OdfDataStyleComponent(
+    OdfDateTimeComponentKind kind,
+    bool isLong = false,
+    bool isTextual = false,
+    string text = "",
+    int decimalPlaces = 0,
+    string? calendar = null)
+{
+    public OdfDateTimeComponentKind Kind { get; } = kind;
+
+    public bool IsLong { get; } = isLong;
+
+    public bool IsTextual { get; } = isTextual;
+
+    public string Text { get; } = text;
+
+    public int DecimalPlaces { get; } = decimalPlaces;
+
+    public string? Calendar { get; } = calendar;
+}
 
 /// <summary>How a data style writes the year.</summary>
 internal enum OdfYearForm
@@ -415,30 +428,30 @@ internal static class DataStyleReader
         switch (element.LocalName)
         {
             case "era":
-                return new(OdfDateTimeComponentKind.Era, IsLong(element, scope, location), Calendar: calendar);
+                return new(OdfDateTimeComponentKind.Era, IsLong(element, scope, location), calendar: calendar);
             case "year":
-                return new(OdfDateTimeComponentKind.Year, IsLong(element, scope, location), Calendar: calendar);
+                return new(OdfDateTimeComponentKind.Year, IsLong(element, scope, location), calendar: calendar);
             case "quarter":
-                return new(OdfDateTimeComponentKind.Quarter, IsLong(element, scope, location), Calendar: calendar);
+                return new(OdfDateTimeComponentKind.Quarter, IsLong(element, scope, location), calendar: calendar);
             case "month":
                 _ = OdfBoolean.TryRead(element.GetAttribute(OdfNamespace.Number, "textual"), scope, "number:textual", location, out bool textual);
-                return new(OdfDateTimeComponentKind.Month, IsLong(element, scope, location), textual, Calendar: calendar);
+                return new(OdfDateTimeComponentKind.Month, IsLong(element, scope, location), textual, calendar: calendar);
             case "week-of-year":
-                return new(OdfDateTimeComponentKind.WeekOfYear, Calendar: calendar);
+                return new(OdfDateTimeComponentKind.WeekOfYear, calendar: calendar);
             case "day-of-week":
-                return new(OdfDateTimeComponentKind.DayOfWeek, IsLong(element, scope, location), Calendar: calendar);
+                return new(OdfDateTimeComponentKind.DayOfWeek, IsLong(element, scope, location), calendar: calendar);
             case "day":
-                return new(OdfDateTimeComponentKind.Day, IsLong(element, scope, location), Calendar: calendar);
+                return new(OdfDateTimeComponentKind.Day, IsLong(element, scope, location), calendar: calendar);
             case "hours":
                 return new(OdfDateTimeComponentKind.Hours, IsLong(element, scope, location));
             case "minutes":
                 return new(OdfDateTimeComponentKind.Minutes, IsLong(element, scope, location));
             case "seconds":
-                return new(OdfDateTimeComponentKind.Seconds, IsLong(element, scope, location), DecimalPlaces: DecimalPlaces(element, scope, location));
+                return new(OdfDateTimeComponentKind.Seconds, IsLong(element, scope, location), decimalPlaces: DecimalPlaces(element, scope, location));
             case "am-pm":
                 return new(OdfDateTimeComponentKind.AmPm);
             case "text":
-                return new(OdfDateTimeComponentKind.Text, Text: element.Text);
+                return new(OdfDateTimeComponentKind.Text, text: element.Text);
             default:
                 return null;
         }

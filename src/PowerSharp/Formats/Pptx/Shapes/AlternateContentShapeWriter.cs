@@ -956,8 +956,16 @@ internal static class AlternateContentShapeWriter
     }
 
     // A block that this writer writes: the shape, the block as XML, the SR-SHP-072 edits and whether there are others.
-    private sealed record Decision(Shape Shape, XElement Element, BranchEdits Edits, bool OtherEdits)
+    private sealed class Decision(Shape shape, XElement element, BranchEdits edits, bool otherEdits)
     {
+        public Shape Shape { get; } = shape;
+
+        public XElement Element { get; } = element;
+
+        public BranchEdits Edits { get; } = edits;
+
+        public bool OtherEdits { get; } = otherEdits;
+
         // Whether the shape is not in the place of the block.
         public bool IsElsewhere { get; init; }
     }

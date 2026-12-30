@@ -9,12 +9,23 @@ using PowerSharp.Spreadsheet.Package;
 namespace PowerSharp.Spreadsheet.Import;
 
 /// <summary>What is known of one row or column besides its cells.</summary>
-/// <param name="Size">The height or width that it has when it is shown.</param>
-/// <param name="Hidden">Whether it is hidden, for whatever reason.</param>
-/// <param name="OutlineLevel">Its outline level; 0 when it is in no group.</param>
-/// <param name="Collapsed">Whether the group next to it is collapsed.</param>
-/// <param name="Filtered">Whether it is a hidden row of the range of a filter, which is how a workbook keeps the rows that the filter hides.</param>
-internal readonly record struct AxisInfo(Length Size, bool Hidden, int OutlineLevel, bool Collapsed, bool Filtered);
+/// <param name="size">The height or width that it has when it is shown.</param>
+/// <param name="hidden">Whether it is hidden, for whatever reason.</param>
+/// <param name="outlineLevel">Its outline level; 0 when it is in no group.</param>
+/// <param name="collapsed">Whether the group next to it is collapsed.</param>
+/// <param name="filtered">Whether it is a hidden row of the range of a filter, which is how a workbook keeps the rows that the filter hides.</param>
+internal readonly struct AxisInfo(Length size, bool hidden, int outlineLevel, bool collapsed, bool filtered)
+{
+    public Length Size { get; } = size;
+
+    public bool Hidden { get; init; } = hidden;
+
+    public int OutlineLevel { get; } = outlineLevel;
+
+    public bool Collapsed { get; } = collapsed;
+
+    public bool Filtered { get; init; } = filtered;
+}
 
 /// <summary>
 /// The sizes and the hidden state of the rows or the columns of a worksheet. Most of them have the default size, so only the others are kept, in order and with the sum of
@@ -145,5 +156,12 @@ internal sealed class SheetAxis
         return ~low;
     }
 
-    private readonly record struct Entry(int Index, AxisInfo Info, long DifferenceBefore);
+    private readonly struct Entry(int index, AxisInfo info, long differenceBefore)
+    {
+        public int Index { get; } = index;
+
+        public AxisInfo Info { get; } = info;
+
+        public long DifferenceBefore { get; } = differenceBefore;
+    }
 }

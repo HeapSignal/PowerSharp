@@ -670,15 +670,12 @@ public sealed class SvgFilterTests
     }
 
     [TestMethod]
-    public void Graph_UnsupportedPrimitive_IsNamedAndCannotBeEvaluated()
+    public void Graph_MatrixWithTooManyElements_IsNamedAndCannotBeEvaluated()
     {
-        SvgFilterGraph graph = CreateGraph("<filter id=\"f\"><feGaussianBlur stdDeviation=\"1\"/><feTurbulence baseFrequency=\"1\"/><feTile/></filter>", out _, out _);
-        Assert.AreEqual("feTurbulence", graph.UnsupportedPrimitive);
+        string matrix = string.Join(' ', Enumerable.Repeat("1", 33 * 32));
+        SvgFilterGraph graph = CreateGraph($"<filter id=\"f\"><feGaussianBlur stdDeviation=\"1\"/><feConvolveMatrix order=\"33 32\" kernelMatrix=\"{matrix}\"/><feTile/></filter>", out _, out _);
+        Assert.AreEqual("feConvolveMatrix", graph.UnsupportedPrimitive);
         Assert.ThrowsExactly<InvalidOperationException>(() => graph.Evaluate(new FilterImage(2, 2), Frame(2, 2, 2, 2), s_none));
-        foreach (string name in new[] { "feConvolveMatrix", "feDiffuseLighting", "feDisplacementMap", "feSpecularLighting", "feTurbulence" })
-        {
-            Assert.AreEqual(name, CreateGraph($"<filter id=\"f\"><{name}/></filter>", out _, out _).UnsupportedPrimitive);
-        }
     }
 
     [TestMethod]
@@ -828,12 +825,13 @@ public sealed class SvgFilterTests
     }
 
     [TestMethod]
-    public void Graph_BackgroundInputs_AreTransparentBlack()
+    public void Graph_BackgroundInputsWithoutAnImage_AreTransparentBlack()
     {
         FilterImage source = Solid(2, 2, 1f, 1f, 1f, 1f);
         FilterImage result = Run("<filter id=\"f\" color-interpolation-filters=\"sRGB\"><feOffset in=\"BackgroundImage\"/></filter>", source, Frame(2, 2, 2, 2));
         Assert.IsTrue(result.Pixels.All(static v => v == 0f));
-        Assert.IsTrue(CreateGraph("<filter id=\"f\"><feOffset in=\"FillPaint\"/></filter>", out _, out _).UsesEmptyInput);
+        Assert.IsTrue(CreateGraph("<filter id=\"f\"><feOffset in=\"FillPaint\"/></filter>", out _, out _).UsesPaint);
+        Assert.IsTrue(CreateGraph("<filter id=\"f\"><feOffset in=\"BackgroundAlpha\"/></filter>", out _, out _).UsesBackground);
     }
 
     [TestMethod]
@@ -1135,6 +1133,20 @@ public sealed class SvgFilterTests
         CollectionAssert.AreEqual(s_ps1410, Codes(second));
     }
 
+    /// <summary>A filter with a region of its own can draw without a source (SVG 1.1 section 15.5).</summary>
+    [TestMethod]
+    [Requirement("FR-IMG-521")]
+    public void Tree_FilterOnAnEmptyGroup_DrawsItsRegion()
+    {
+        const string Region = " filterUnits=\"userSpaceOnUse\" x=\"10\" y=\"20\" width=\"30\" height=\"40\"";
+        var images = new RecordingSink();
+        string text = Render("<filter id=\"f\"" + Region + "><feFlood flood-color=\"lime\"/><feOffset/><feTile/></filter><g filter=\"url(#f)\"/>", Options(new RecordingRasterizer(), images));
+
+        Assert.HasCount(1, images.Images);
+        Assert.Contains("[30 0 0 40 10 20]", text);
+        Assert.DoesNotContain("DrawImage", Render("<filter id=\"f\"><feFlood/><feTile/></filter><g filter=\"url(#f)\"/>", Options(new RecordingRasterizer(), new RecordingSink())), "a region of the box of nothing");
+    }
+
     [TestMethod]
     public void Tree_FilteredRectangle_IsRasterizedOnTheGridOfTheRegionAndDrawnAsAnImage()
     {
@@ -1310,7 +1322,7 @@ public sealed class SvgFilterTests
     {
         var rasterizer = new RecordingRasterizer();
         var diagnostics = new CollectingDiagnosticsSink();
-        string filter = "<filter id=\"f\"><feOffset dx=\"4\"/><feTurbulence baseFrequency=\"0.1\"/></filter>";
+        string filter = $"<filter id=\"f\"><feOffset dx=\"4\"/><feConvolveMatrix order=\"33\" kernelMatrix=\"{string.Join(' ', Enumerable.Repeat("1", 33 * 33))}\"/></filter>";
         string text = Render(filter + Square + " filter=\"url(#f)\"/>", Options(rasterizer, new RecordingSink()), diagnostics);
         Assert.AreEqual(Render(filter + Square + "/>"), text);
         Assert.IsEmpty(rasterizer.Sizes);

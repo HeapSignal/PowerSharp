@@ -15,36 +15,64 @@ namespace PowerSharp.Formats.Ppt.Document;
 /// The values of a <c>DocumentAtom</c> ([MS-PPT] 2.4.2, <c>RT_DocumentAtom</c> 0x03E9, 40 bytes): the slide and notes size in master units
 /// and the settings of the presentation (FR-PPT-040).
 /// </summary>
-/// <param name="SlideWidthUnits"><c>slideSize.x</c> in master units.</param>
-/// <param name="SlideHeightUnits"><c>slideSize.y</c> in master units.</param>
-/// <param name="NotesWidthUnits"><c>notesSize.x</c> in master units.</param>
-/// <param name="NotesHeightUnits"><c>notesSize.y</c> in master units.</param>
-/// <param name="ServerZoomNumerator"><c>serverZoom.numer</c>; kept as preserved data.</param>
-/// <param name="ServerZoomDenominator"><c>serverZoom.denom</c>; kept as preserved data.</param>
-/// <param name="NotesMasterPersistIdRef"><c>notesMasterPersistIdRef</c>: the persist identifier of the notes master, 0 for none.</param>
-/// <param name="HandoutMasterPersistIdRef"><c>handoutMasterPersistIdRef</c>: the persist identifier of the handout master, 0 for none.</param>
-/// <param name="FirstSlideNumber"><c>firstSlideNum</c>.</param>
-/// <param name="SlideSizeType"><c>slideSizeType</c> as stored (table 5.2.1, see <see cref="SlideSizeTypeTable"/>).</param>
-/// <param name="SaveWithFonts"><c>fSaveWithFonts</c>.</param>
-/// <param name="OmitTitlePlace"><c>fOmitTitlePlace</c>.</param>
-/// <param name="RightToLeft"><c>fRightToLeft</c>.</param>
-/// <param name="ShowComments"><c>fShowComments</c>.</param>
-internal sealed record DocumentAtomInfo(
-    int SlideWidthUnits,
-    int SlideHeightUnits,
-    int NotesWidthUnits,
-    int NotesHeightUnits,
-    int ServerZoomNumerator,
-    int ServerZoomDenominator,
-    uint NotesMasterPersistIdRef,
-    uint HandoutMasterPersistIdRef,
-    short FirstSlideNumber,
-    ushort SlideSizeType,
-    bool SaveWithFonts,
-    bool OmitTitlePlace,
-    bool RightToLeft,
-    bool ShowComments)
+/// <param name="slideWidthUnits"><c>slideSize.x</c> in master units.</param>
+/// <param name="slideHeightUnits"><c>slideSize.y</c> in master units.</param>
+/// <param name="notesWidthUnits"><c>notesSize.x</c> in master units.</param>
+/// <param name="notesHeightUnits"><c>notesSize.y</c> in master units.</param>
+/// <param name="serverZoomNumerator"><c>serverZoom.numer</c>; kept as preserved data.</param>
+/// <param name="serverZoomDenominator"><c>serverZoom.denom</c>; kept as preserved data.</param>
+/// <param name="notesMasterPersistIdRef"><c>notesMasterPersistIdRef</c>: the persist identifier of the notes master, 0 for none.</param>
+/// <param name="handoutMasterPersistIdRef"><c>handoutMasterPersistIdRef</c>: the persist identifier of the handout master, 0 for none.</param>
+/// <param name="firstSlideNumber"><c>firstSlideNum</c>.</param>
+/// <param name="slideSizeType"><c>slideSizeType</c> as stored (table 5.2.1, see <see cref="SlideSizeTypeTable"/>).</param>
+/// <param name="saveWithFonts"><c>fSaveWithFonts</c>.</param>
+/// <param name="omitTitlePlace"><c>fOmitTitlePlace</c>.</param>
+/// <param name="rightToLeft"><c>fRightToLeft</c>.</param>
+/// <param name="showComments"><c>fShowComments</c>.</param>
+internal sealed class DocumentAtomInfo(
+    int slideWidthUnits,
+    int slideHeightUnits,
+    int notesWidthUnits,
+    int notesHeightUnits,
+    int serverZoomNumerator,
+    int serverZoomDenominator,
+    uint notesMasterPersistIdRef,
+    uint handoutMasterPersistIdRef,
+    short firstSlideNumber,
+    ushort slideSizeType,
+    bool saveWithFonts,
+    bool omitTitlePlace,
+    bool rightToLeft,
+    bool showComments)
 {
+    public int SlideWidthUnits { get; } = slideWidthUnits;
+
+    public int SlideHeightUnits { get; } = slideHeightUnits;
+
+    public int NotesWidthUnits { get; } = notesWidthUnits;
+
+    public int NotesHeightUnits { get; } = notesHeightUnits;
+
+    public int ServerZoomNumerator { get; } = serverZoomNumerator;
+
+    public int ServerZoomDenominator { get; } = serverZoomDenominator;
+
+    public uint NotesMasterPersistIdRef { get; } = notesMasterPersistIdRef;
+
+    public uint HandoutMasterPersistIdRef { get; } = handoutMasterPersistIdRef;
+
+    public short FirstSlideNumber { get; } = firstSlideNumber;
+
+    public ushort SlideSizeType { get; } = slideSizeType;
+
+    public bool SaveWithFonts { get; } = saveWithFonts;
+
+    public bool OmitTitlePlace { get; } = omitTitlePlace;
+
+    public bool RightToLeft { get; } = rightToLeft;
+
+    public bool ShowComments { get; } = showComments;
+
     /// <summary>Gets the slide size in EMU, converted by SR-PPT-001, with the preset of <see cref="SlideSizeType"/>.</summary>
     internal DeckSize DeckSize => new(
         MasterUnits.ToLength(SlideWidthUnits),

@@ -1,0 +1,9 @@
+Sect title="Handout 1"
+  Figure alt="Slide 1: Results of the quarter"
+  Artifact Layout
+  Figure alt="Slide 2: Figures"
+  Artifact Layout
+  Figure alt="Slide 3: Costs of the regions"
+  Artifact Layout
+  Figure alt="Slide 4"
+  Artifact Layout

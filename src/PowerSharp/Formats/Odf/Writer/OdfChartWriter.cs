@@ -25,9 +25,14 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formats.Odf.Writer;
 
 /// <summary>The files of a chart document that is written.</summary>
-/// <param name="Files">The files, with their paths in the document.</param>
-/// <param name="IsOriginal">Whether they are those that the chart was read from.</param>
-internal sealed record OdfChartDocument(IReadOnlyList<OdfObjectFile> Files, bool IsOriginal);
+/// <param name="files">The files, with their paths in the document.</param>
+/// <param name="isOriginal">Whether they are those that the chart was read from.</param>
+internal sealed class OdfChartDocument(IReadOnlyList<OdfObjectFile> files, bool isOriginal)
+{
+    public IReadOnlyList<OdfObjectFile> Files { get; } = files;
+
+    public bool IsOriginal { get; } = isOriginal;
+}
 
 /// <summary>
 /// Writes charts as chart documents: the chart with its styles and its values in a local table (spec 23 FR-ODP-383, FR-ODP-406).
@@ -177,7 +182,7 @@ internal sealed class OdfChartWriter
             files.Add(new OdfObjectFile(entry.Name, isXml ? XmlMediaType : OdfMediaWriter.PictureMediaType(FlatOdfResourceNames.PictureExtension(data)), new OdfMediaWriter.BytesSource(data)));
         }
 
-        return hasContent ? new OdfChartDocument(files, IsOriginal: true) : null;
+        return hasContent ? new OdfChartDocument(files, isOriginal: true) : null;
     }
 
     private void Report(string feature)
@@ -262,7 +267,7 @@ internal sealed class OdfChartWriter
                     new OdfObjectFile("meta.xml", XmlMediaType, new OdfMediaWriter.BytesSource(meta.ToArray())),
                     .. styles.Pictures,
                 ],
-                IsOriginal: false);
+                isOriginal: false);
         }
 
         private static void Start(XmlWriter xml, string localName, string? style = null)
@@ -1319,9 +1324,9 @@ internal sealed class OdfChartWriter
                 TrendlineKind.MovingAverage => "moving-average",
                 _ => "linear",
             };
-            if (line.Type is TrendlineKind.Polynomial or TrendlineKind.MovingAverage && owner._profile.Version < OdfVersion.Odf13 && !owner._profile.WritesLibreOfficeExtensions)
+            if (line.Type is TrendlineKind.Polynomial or TrendlineKind.MovingAverage && owner._profile.Version < OdfVersion.Odf13)
             {
-                // ODF 1.2 has the other four types only.
+                // ODF 1.2 has the other four types only, and an extended document may add attributes but no values to those of the standard.
                 owner.Report("regression");
                 return;
             }
@@ -1540,6 +1545,17 @@ internal sealed class OdfChartWriter
             }
         }
 
-        private sealed record SeriesColumns(DataSeries Series, List<string> Domains, string Values, string Name, List<(ErrorBars Bars, string? Plus, string? Minus)> Errors);
+        private sealed class SeriesColumns(DataSeries series, List<string> domains, string values, string name, List<(ErrorBars Bars, string? Plus, string? Minus)> errors)
+        {
+            public DataSeries Series { get; } = series;
+
+            public List<string> Domains { get; } = domains;
+
+            public string Values { get; } = values;
+
+            public string Name { get; } = name;
+
+            public List<(ErrorBars Bars, string? Plus, string? Minus)> Errors { get; } = errors;
+        }
     }
 }

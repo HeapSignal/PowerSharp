@@ -25,8 +25,8 @@ internal static class TextRectangleProvider
     /// <param name="cancellationToken">Cancels the evaluation.</param>
     internal static RectangleF Get(ShapeGeometry? geometry, Length width, Length height, DiagnosticsReporter? diagnostics = null, CancellationToken cancellationToken = default)
     {
-        return geometry is null
-            ? Whole(width.Emu, height.Emu)
+        return geometry is null ? Whole(width.Emu, height.Emu)
+            : diagnostics is null ? ToPoints(GeometryEvaluator.EvaluateTextRect(geometry, width, height, cancellationToken), width, height)
             : Get(GeometryEvaluator.Evaluate(geometry, width, height, diagnostics, cancellationToken: cancellationToken), width, height);
     }
 
@@ -37,7 +37,11 @@ internal static class TextRectangleProvider
     internal static RectangleF Get(EvaluatedGeometry geometry, Length width, Length height)
     {
         ArgumentNullException.ThrowIfNull(geometry);
-        EvaluatedRect rect = geometry.TextRect;
+        return ToPoints(geometry.TextRect, width, height);
+    }
+
+    private static RectangleF ToPoints(EvaluatedRect rect, Length width, Length height)
+    {
         var result = new RectangleF(Points(rect.Left), Points(rect.Top), Points(rect.Width), Points(rect.Height));
 
         // Formulas can divide by zero or leave the range of the format.

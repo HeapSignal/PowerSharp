@@ -8,11 +8,20 @@ using System.Text;
 namespace PowerSharp.Equations;
 
 /// <summary>One MathML token element of a run: its element name, its text and at most one attribute.</summary>
-/// <param name="Element">The element name: <c>mn</c>, <c>mi</c>, <c>mo</c>, <c>mtext</c> or <c>mspace</c>.</param>
-/// <param name="Text">The text content; empty for <c>mspace</c>.</param>
-/// <param name="AttributeName">The name of the attribute, or <see langword="null"/> for none.</param>
-/// <param name="AttributeValue">The value of the attribute; <see langword="null"/> exactly when there is no attribute.</param>
-internal readonly record struct MathMLToken(string Element, string Text, string? AttributeName = null, string? AttributeValue = null);
+/// <param name="element">The element name: <c>mn</c>, <c>mi</c>, <c>mo</c>, <c>mtext</c> or <c>mspace</c>.</param>
+/// <param name="text">The text content; empty for <c>mspace</c>.</param>
+/// <param name="attributeName">The name of the attribute, or <see langword="null"/> for none.</param>
+/// <param name="attributeValue">The value of the attribute; <see langword="null"/> exactly when there is no attribute.</param>
+internal readonly struct MathMLToken(string element, string text, string? attributeName = null, string? attributeValue = null)
+{
+    public string Element { get; } = element;
+
+    public string Text { get; init; } = text;
+
+    public string? AttributeName { get; } = attributeName;
+
+    public string? AttributeValue { get; } = attributeValue;
+}
 
 /// <summary>
 /// Splits the text of a math run into MathML Core token elements (chapter 19 section 6.5.2, FR-MTH-140, T19.09.02).

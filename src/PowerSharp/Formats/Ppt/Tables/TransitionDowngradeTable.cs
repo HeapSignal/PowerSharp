@@ -6,11 +6,20 @@ using PowerSharp.Transitions;
 namespace PowerSharp.Formats.Ppt.Tables;
 
 /// <summary>What a transition is in <c>SlideShowSlideInfoAtom</c>.</summary>
-/// <param name="AnimationPreset">The value of <c>effectType</c>.</param>
-/// <param name="Direction">The value of <c>effectDirection</c>.</param>
-/// <param name="IsExact">Whether the format has the transition itself; the others become the nearest one, which is reported as PS2247.</param>
-/// <param name="Evidence">Why the row is as it is.</param>
-internal readonly record struct LegacyTransition(byte AnimationPreset, byte Direction, bool IsExact, string Evidence);
+/// <param name="effectType">The value of <c>effectType</c>.</param>
+/// <param name="direction">The value of <c>effectDirection</c>.</param>
+/// <param name="isExact">Whether the format has the transition itself; the others become the nearest one, which is reported as PS2247.</param>
+/// <param name="evidence">Why the row is as it is.</param>
+internal readonly struct LegacyTransition(byte effectType, byte direction, bool isExact, string evidence)
+{
+    public byte AnimationPreset { get; } = effectType;
+
+    public byte Direction { get; } = direction;
+
+    public bool IsExact { get; } = isExact;
+
+    public string Evidence { get; } = evidence;
+}
 
 /// <summary>
 /// Finds the legacy effect for a transition of the model: the inverse of <see cref="TransitionMap"/> for the transitions of PowerPoint 2003, and the nearest effect for later ones

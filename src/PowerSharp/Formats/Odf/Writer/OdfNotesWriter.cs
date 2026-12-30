@@ -32,17 +32,36 @@ internal sealed record NotesPlaceholder(
     IReadOnlyList<AutomaticStyleProperty>? DirectProperties = null) : PageElement;
 
 /// <summary>A notes slide as <c>presentation:notes</c> is written from it (FR-ODP-320, FR-ODP-387).</summary>
-/// <param name="Elements">The placeholders (<see cref="NotesPlaceholder"/>) and other shapes (<see cref="PageShapes"/>) of the notes page in z-order.</param>
-/// <param name="DrawsMasterShapes">Whether the page shows the shapes of the notes master (<c>showMasterSp</c>); <c>presentation:background-objects-visible</c> is false when it does not.</param>
-/// <param name="Background">The solid background color of the notes page, or <see langword="null"/> when it declares none.</param>
-/// <param name="BackgroundVisible">Whether the page shows a background; <see langword="false"/> without a <paramref name="Background"/> is a background with no fill.</param>
-/// <param name="Theme">The resolver of the theme of the notes master for the background color, or <see langword="null"/> for the resolver of the writer.</param>
-internal sealed record NotesSlideSource(
-    IReadOnlyList<PageElement> Elements,
-    bool DrawsMasterShapes = true,
-    ColorSpec? Background = null,
-    bool BackgroundVisible = true,
-    OdfThemeResolver? Theme = null);
+/// <param name="elements">The placeholders (<see cref="NotesPlaceholder"/>) and other shapes (<see cref="PageShapes"/>) of the notes page in z-order.</param>
+/// <param name="showMasterShapes">Whether the page shows the shapes of the notes master (<c>showMasterSp</c>); <c>presentation:background-objects-visible</c> is false when it does not.</param>
+/// <param name="background">The solid background color of the notes page, or <see langword="null"/> when it declares none.</param>
+/// <param name="backgroundVisible">Whether the page shows a background; <see langword="false"/> without a <paramref name="background"/> is a background with no fill.</param>
+/// <param name="theme">The resolver of the theme of the notes master for the background color, or <see langword="null"/> for the resolver of the writer.</param>
+/// <param name="file">What the element of the page said in the file that was read, or <see langword="null"/> for a page that is new or came from another format.</param>
+/// <param name="styleName">The style of the page, or <see langword="null"/> to make one of the values above.</param>
+internal sealed class NotesSlideSource(
+    IReadOnlyList<PageElement> elements,
+    bool showMasterShapes = true,
+    ColorSpec? background = null,
+    bool backgroundVisible = true,
+    OdfThemeResolver? theme = null,
+    OdfSourcePage? file = null,
+    string? styleName = null)
+{
+    public IReadOnlyList<PageElement> Elements { get; } = elements;
+
+    public bool DrawsMasterShapes { get; } = showMasterShapes;
+
+    public ColorSpec? Background { get; } = background;
+
+    public bool BackgroundVisible { get; } = backgroundVisible;
+
+    public OdfThemeResolver? Theme { get; } = theme;
+
+    public OdfSourcePage? File { get; } = file;
+
+    public string? StyleName { get; } = styleName;
+}
 
 /// <summary>The handout master as <c>style:handout-master</c> is written from it (FR-ODP-322, FR-ODP-387).</summary>
 /// <param name="PageSize">The size of the handout page.</param>
@@ -55,11 +74,15 @@ internal sealed record NotesSlideSource(
 /// Writes the other shapes of the handout master as the first children of the element, or <see langword="null"/> for none; it registers the automatic styles of
 /// the shapes in the table it is given (that of <c>styles.xml</c>). The handout master has no presentation styles, so a shape on it refers to none.
 /// </param>
+/// <param name="StyleName">The style of the page, or <see langword="null"/> to make one of the background.</param>
+/// <param name="PresentationLayoutName">The presentation page layout, or <see langword="null"/>.</param>
 internal sealed record HandoutMasterSource(
     Size2D PageSize,
     IReadOnlyList<MasterPagePlaceholder> Placeholders,
     ColorSpec? Background = null,
-    Action<XmlWriter, AutomaticStyleTable>? Shapes = null);
+    Action<XmlWriter, AutomaticStyleTable>? Shapes = null,
+    string? StyleName = null,
+    string? PresentationLayoutName = null);
 
 /// <summary>
 /// Writes the notes of a presentation (spec 23 FR-ODP-387, the reverse of FR-ODP-320 to FR-ODP-322 and FR-ODP-127): the notes page of each slide
@@ -183,7 +206,7 @@ internal sealed class OdfNotesWriter
 
         _scope.Cancellation.ThrowIfCancellationRequested();
         string pageLayout = _masters.PageLayoutFor(source.PageSize.Width, source.PageSize.Height);
-        string? drawingPage = DrawingPageStyleName(source.Background, backgroundVisible: true, showMasterShapes: true, _theme);
+        string? drawingPage = source.StyleName ?? DrawingPageStyleName(source.Background, backgroundVisible: true, showMasterShapes: true, _theme);
         using var buffer = new MemoryStream();
         OdfXmlPartWriter.Write(buffer, OdfRootKind.Styles, _profile.Version, OdfProfileXmlWriter.DropForbiddenCharacters(xml => WriteHandout(xml, source, pageLayout, drawingPage)), _scope);
         byte[] bytes = buffer.ToArray();
@@ -211,12 +234,12 @@ internal sealed class OdfNotesWriter
     private void WriteNotesPage(XmlWriter xml, PageShapeContext context, NotesSlideSource source)
     {
         MasterPageWriter.Start(xml, OdfNamespace.Presentation, "notes");
-        if (context.Master.NotesPageLayoutName is { } layout)
+        if (context.Master.NotesPageLayoutName is { } layout && source.File is null or { HasLayoutName: true })
         {
             MasterPageWriter.Attribute(xml, OdfNamespace.Style, "page-layout-name", layout);
         }
 
-        string? style = DrawingPageStyleName(source.Background, source.BackgroundVisible, source.DrawsMasterShapes, source.Theme ?? _theme, context.AutomaticStyles);
+        string? style = source.StyleName ?? DrawingPageStyleName(source.Background, source.BackgroundVisible, source.DrawsMasterShapes, source.Theme ?? _theme, context.AutomaticStyles, source.File);
         if (style is not null)
         {
             MasterPageWriter.Attribute(xml, OdfNamespace.Draw, "style-name", style);
@@ -296,6 +319,11 @@ internal sealed class OdfNotesWriter
     private void WriteHandout(XmlWriter xml, HandoutMasterSource source, string pageLayout, string? drawingPage)
     {
         MasterPageWriter.Start(xml, OdfNamespace.Style, "handout-master");
+        if (source.PresentationLayoutName is { } layout)
+        {
+            MasterPageWriter.Attribute(xml, OdfNamespace.Presentation, "presentation-page-layout-name", layout);
+        }
+
         MasterPageWriter.Attribute(xml, OdfNamespace.Style, "page-layout-name", pageLayout);
         if (drawingPage is not null)
         {
@@ -349,7 +377,7 @@ internal sealed class OdfNotesWriter
     }
 
     // The solid background of a page as a drawing-page style, plus the flags that differ from the defaults; null when the page declares none of them.
-    private string? DrawingPageStyleName(ColorSpec? background, bool backgroundVisible, bool showMasterShapes, OdfThemeResolver theme, AutomaticStyleTable? table = null)
+    private string? DrawingPageStyleName(ColorSpec? background, bool backgroundVisible, bool showMasterShapes, OdfThemeResolver theme, AutomaticStyleTable? table = null, OdfSourcePage? file = null)
     {
         var properties = new List<AutomaticStyleProperty>();
         if (background is { } color)
@@ -365,6 +393,15 @@ internal sealed class OdfNotesWriter
         if (!showMasterShapes)
         {
             properties.Add(Flag("background-objects-visible", false));
+        }
+
+        // The headers and footers of a page of notes are shapes, so the model has no flags for them; those of the file go with the page.
+        foreach ((string name, bool value) in file?.Flags ?? new Dictionary<string, bool>())
+        {
+            if (name.StartsWith("display-", StringComparison.Ordinal) || (value && !properties.Exists(property => property.LocalName == name)))
+            {
+                properties.Add(Flag(name, value));
+            }
         }
 
         return properties.Count == 0 ? null : (table ?? _styles).GetName(AutomaticStyleFamily.DrawingPage, new AutomaticStyleSpec(properties: properties));

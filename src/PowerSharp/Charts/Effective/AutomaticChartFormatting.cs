@@ -32,7 +32,14 @@ internal enum ChartFormatRole
 }
 
 /// <summary>What the chart style gives an element: the level below everything that the file declares.</summary>
-internal readonly record struct AutomaticFormat(Fill? Fill, LineProperties? Line, ThemeEffectStyle? Effect);
+internal readonly struct AutomaticFormat(Fill? fill, LineProperties? line, ThemeEffectStyle? effect)
+{
+    public Fill? Fill { get; init; } = fill;
+
+    public LineProperties? Line { get; init; } = line;
+
+    public ThemeEffectStyle? Effect { get; } = effect;
+}
 
 /// <summary>
 /// The automatic formatting of PowerPoint (spec 16 section 6.2). Every constant is in the tables at the top; they were measured on charts that PowerPoint 16.0 build 20625 drew
@@ -71,12 +78,12 @@ internal static class AutomaticChartFormatting
     // The entries of the format scheme that a row uses, its outline, and how much wider than the first theme line a series line is.
     private static readonly RowTreatment[] s_rows =
     [
-        new(Fill: 1, Outline.None, Effect: 0, LineFactor: 3),
-        new(Fill: 1, Outline.Background, Effect: 1, LineFactor: 5),
-        new(Fill: 3, Outline.None, Effect: 2, LineFactor: 5),
-        new(Fill: 3, Outline.None, Effect: 3, LineFactor: 7),
-        new(Fill: 1, Outline.Dark, Effect: 0, LineFactor: 5),
-        new(Fill: 3, Outline.None, Effect: 3, LineFactor: 5),
+        new(fill: 1, Outline.None, effect: 0, lineFactor: 3),
+        new(fill: 1, Outline.Background, effect: 1, lineFactor: 5),
+        new(fill: 3, Outline.None, effect: 2, lineFactor: 5),
+        new(fill: 3, Outline.None, effect: 3, lineFactor: 7),
+        new(fill: 1, Outline.Dark, effect: 0, lineFactor: 5),
+        new(fill: 3, Outline.None, effect: 3, lineFactor: 5),
     ];
 
     private static readonly MarkerSymbol[] s_markers =
@@ -316,5 +323,14 @@ internal static class AutomaticChartFormatting
         return line.Width ?? LineDefaults.Width;
     }
 
-    private readonly record struct RowTreatment(int Fill, Outline Outline, int Effect, int LineFactor);
+    private readonly struct RowTreatment(int fill, Outline outline, int effect, int lineFactor)
+    {
+        public int Fill { get; } = fill;
+
+        public Outline Outline { get; } = outline;
+
+        public int Effect { get; } = effect;
+
+        public int LineFactor { get; } = lineFactor;
+    }
 }

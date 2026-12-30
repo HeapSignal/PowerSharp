@@ -150,11 +150,12 @@ public static class AlgorithmParameterExtensions
     public static bool TryGetValue(this AlgorithmElement algorithm, ParameterId id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? value)
     {
         ArgumentNullException.ThrowIfNull(algorithm);
-        foreach (AlgorithmParameter parameter in algorithm.Parameters)
+        IReadOnlyList<AlgorithmParameter> parameters = algorithm.Parameters;
+        for (int i = 0; i < parameters.Count; i++)
         {
-            if (parameter.Id == id)
+            if (parameters[i].Id == id)
             {
-                value = parameter.Value;
+                value = parameters[i].Value;
                 return true;
             }
         }

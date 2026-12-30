@@ -74,6 +74,21 @@ internal sealed class FontTableBuilder
         return Get(_fonts10, typeface, declared);
     }
 
+    /// <summary>Takes the fonts of the file that was read with their indexes, which its records name. It is called before the first font gets an index.</summary>
+    /// <param name="fonts">The fonts.</param>
+    internal void AddSource(FontTable fonts)
+    {
+        ArgumentNullException.ThrowIfNull(fonts);
+        foreach (FontEntry entry in fonts.Entries)
+        {
+            Collection collection = entry.FromCollection10 ? _fonts10 : _fonts;
+            if (collection.Names.Count <= RecordHeader.MaxInstance)
+            {
+                collection.Add(entry.FaceName, entry);
+            }
+        }
+    }
+
     /// <summary>Notes what the font scheme of a theme says about its fonts.</summary>
     /// <param name="fonts">The font scheme.</param>
     internal void AddHints(ThemeFonts fonts)
@@ -207,10 +222,11 @@ internal sealed class FontTableBuilder
             (byte? charset, byte? pitchFamily) = _hints.GetValueOrDefault(name);
             entity.Clear();
             _ = Encoding.Unicode.GetBytes(name.AsSpan(0, Math.Min(name.Length, MaxNameLength)), entity);
-            entity[NameBytes] = charset ?? 0;
+            FontEntry? source = collection.Sources[i];
+            entity[NameBytes] = source?.CharSet ?? charset ?? 0;
             entity[NameBytes + 1] = font is { IsSubset: true } ? Subsetted : (byte)0;
-            entity[NameBytes + 2] = TrueType;
-            entity[NameBytes + 3] = pitchFamily ?? 0;
+            entity[NameBytes + 2] = source?.TypeFlags ?? TrueType;
+            entity[NameBytes + 3] = source?.PitchAndFamily ?? pitchFamily ?? 0;
             writer.WriteAtom((ushort)RecordType.FontEntityAtom, entity, instance: (ushort)i);
             if (font is not null)
             {
@@ -225,8 +241,11 @@ internal sealed class FontTableBuilder
     {
         private readonly Dictionary<string, ushort> _indexes = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<string> _names = [];
+        private readonly List<FontEntry?> _sources = [];
 
         internal List<string> Names => _names;
+
+        internal List<FontEntry?> Sources => _sources;
 
         // recInstance has 12 bits, so a font behind the 4096th falls back to the first one.
         internal ushort GetIndex(string name)
@@ -242,9 +261,16 @@ internal sealed class FontTableBuilder
             }
 
             index = (ushort)_names.Count;
-            _names.Add(name);
-            _indexes.Add(name, index);
+            Add(name, null);
             return index;
+        }
+
+        // A name that is there twice keeps both indexes, and the first one counts for new text.
+        internal void Add(string name, FontEntry? source)
+        {
+            _ = _indexes.TryAdd(name, (ushort)_names.Count);
+            _names.Add(name);
+            _sources.Add(source);
         }
     }
 }

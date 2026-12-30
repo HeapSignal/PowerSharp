@@ -30,16 +30,30 @@ internal enum DocumentViewKind : byte
 }
 
 /// <summary>A view record of the document information list, for the view-property mapper to walk (FR-PPT-049).</summary>
-/// <param name="Kind">The kind of view.</param>
-/// <param name="Record">The container, as the reader walked it; walk its children for the view atoms and guides.</param>
-internal sealed record DocumentViewRecord(DocumentViewKind Kind, RecordEntry Record);
+/// <param name="kind">The kind of view.</param>
+/// <param name="record">The container, as the reader walked it; walk its children for the view atoms and guides.</param>
+internal sealed class DocumentViewRecord(DocumentViewKind kind, RecordEntry record)
+{
+    public DocumentViewKind Kind { get; } = kind;
+
+    public RecordEntry Record { get; } = record;
+}
 
 /// <summary>The <c>VBAInfoAtom</c> of the <c>VBAInfoContainer</c> (FR-PPT-239): where the VBA project is.</summary>
-/// <param name="PersistIdRef"><c>persistIdRef</c>: the persist identifier of the <c>VbaProjectStg</c> object, 0 for none.</param>
-/// <param name="HasMacros"><c>fHasMacros</c>.</param>
-/// <param name="Version"><c>version</c> of the VBA project.</param>
-/// <param name="Offset">The offset of the container in the stream.</param>
-internal sealed record VbaInfo(uint PersistIdRef, bool HasMacros, uint Version, long Offset);
+/// <param name="persistIdRef"><c>persistIdRef</c>: the persist identifier of the <c>VbaProjectStg</c> object, 0 for none.</param>
+/// <param name="hasMacros"><c>fHasMacros</c>.</param>
+/// <param name="version"><c>version</c> of the VBA project.</param>
+/// <param name="offset">The offset of the container in the stream.</param>
+internal sealed class VbaInfo(uint persistIdRef, bool hasMacros, uint version, long offset)
+{
+    public uint PersistIdRef { get; } = persistIdRef;
+
+    public bool HasMacros { get; } = hasMacros;
+
+    public uint Version { get; } = version;
+
+    public long Offset { get; } = offset;
+}
 
 /// <summary>The kind of a programmable tag of the presentation.</summary>
 internal enum ProgrammableTagKind : byte
@@ -55,12 +69,23 @@ internal enum ProgrammableTagKind : byte
 /// A programmable tag of the document, for the tag mappers of section 4.12 to interpret (FR-PPT-049): the name that tells whose it is
 /// (<c>___PPT9</c>, <c>___PPT10</c>, <c>___PPT12</c>, <c>PowerPoint</c> and so on), with the string value or the location of the binary data.
 /// </summary>
-/// <param name="Kind">The kind.</param>
-/// <param name="Name">The tag name.</param>
-/// <param name="StringValue">The string value of a string tag, or <see langword="null"/>.</param>
-/// <param name="Record">The tag container.</param>
-/// <param name="Data">The <c>BinaryTagDataBlob</c> of a binary tag, which was not read, or <see langword="null"/>; walk its body with <see cref="RecordReader.Walk"/>.</param>
-internal sealed record ProgrammableTag(ProgrammableTagKind Kind, string Name, string? StringValue, RecordEntry Record, RecordEntry? Data);
+/// <param name="kind">The kind.</param>
+/// <param name="name">The tag name.</param>
+/// <param name="stringValue">The string value of a string tag, or <see langword="null"/>.</param>
+/// <param name="record">The tag container.</param>
+/// <param name="data">The <c>BinaryTagDataBlob</c> of a binary tag, which was not read, or <see langword="null"/>; walk its body with <see cref="RecordReader.Walk"/>.</param>
+internal sealed class ProgrammableTag(ProgrammableTagKind kind, string name, string? stringValue, RecordEntry record, RecordEntry? data)
+{
+    public ProgrammableTagKind Kind { get; } = kind;
+
+    public string Name { get; } = name;
+
+    public string? StringValue { get; } = stringValue;
+
+    public RecordEntry Record { get; } = record;
+
+    public RecordEntry? Data { get; } = data;
+}
 
 /// <summary>
 /// What the document information list yields (FR-PPT-049): the VBA information, the view records and the programmable tags of the document,

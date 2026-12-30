@@ -17,9 +17,14 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Spreadsheet.Package;
 
 /// <summary>The number format that a style index of <c>x:cellXfs</c> resolves to (spec 16 FR-CHM-274).</summary>
-/// <param name="Code">The format code as the styles part wrote it, also when it does not parse; <see langword="null"/> for <c>General</c>, which is also what an unresolved ID gives.</param>
-/// <param name="BuiltInId">The <c>numFmtId</c> when it is below 164 (a <c>x:numFmt</c> of the part overrides the built-in code of such an ID); <see langword="null"/> for a custom ID and for <c>General</c>.</param>
-internal readonly record struct ResolvedNumberFormat(string? Code, int? BuiltInId);
+/// <param name="code">The format code as the styles part wrote it, also when it does not parse; <see langword="null"/> for <c>General</c>, which is also what an unresolved ID gives.</param>
+/// <param name="builtInId">The <c>numFmtId</c> when it is below 164 (a <c>x:numFmt</c> of the part overrides the built-in code of such an ID); <see langword="null"/> for a custom ID and for <c>General</c>.</param>
+internal readonly struct ResolvedNumberFormat(string? code, int? builtInId)
+{
+    public string? Code { get; } = code;
+
+    public int? BuiltInId { get; } = builtInId;
+}
 
 /// <summary>
 /// What a workbook keeps of its styles part (<c>x:styleSheet</c>, spec 16 section 5.13.7): the number-format ID of every cell format, the number

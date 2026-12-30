@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Media;
 
@@ -57,17 +58,17 @@ internal sealed class MediaOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(AddMediaOperation))]
-[JsonSerializable(typeof(ReplaceMediaOperation))]
-[JsonSerializable(typeof(SetPosterFrameOperation))]
-[JsonSerializable(typeof(SetMediaPlaybackOperation))]
-[JsonSerializable(typeof(SetMediaTrimOperation))]
-[JsonSerializable(typeof(SetMediaBookmarksOperation))]
-[JsonSerializable(typeof(AddCaptionsOperation))]
-[JsonSerializable(typeof(RemoveCaptionsOperation))]
-[JsonSerializable(typeof(GenerateCaptionsOperation))]
-internal sealed partial class MediaOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(AddMediaOperation))]
+[JsonContract(typeof(ReplaceMediaOperation))]
+[JsonContract(typeof(SetPosterFrameOperation))]
+[JsonContract(typeof(SetMediaPlaybackOperation))]
+[JsonContract(typeof(SetMediaTrimOperation))]
+[JsonContract(typeof(SetMediaBookmarksOperation))]
+[JsonContract(typeof(AddCaptionsOperation))]
+[JsonContract(typeof(RemoveCaptionsOperation))]
+[JsonContract(typeof(GenerateCaptionsOperation))]
+internal sealed partial class MediaOperationJsonContext : JsonContractContext;
 
 internal static class MediaSchemaConstraints
 {

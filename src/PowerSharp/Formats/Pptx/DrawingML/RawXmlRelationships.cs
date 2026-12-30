@@ -14,11 +14,20 @@ using PowerSharp.Pictures;
 namespace PowerSharp.Formats.Pptx.DrawingML;
 
 /// <summary>An attribute of raw XML that names a relationship (<c>r:embed</c>, <c>r:link</c>, <c>r:id</c> and every other attribute of the relationships namespace).</summary>
-/// <param name="Element">The local name of the element.</param>
-/// <param name="ElementNamespace">The namespace of the element.</param>
-/// <param name="Attribute">The local name of the attribute.</param>
-/// <param name="Id">The relationship identifier as written.</param>
-internal readonly record struct RawRelationshipAttribute(string Element, string ElementNamespace, string Attribute, string Id);
+/// <param name="element">The local name of the element.</param>
+/// <param name="elementNamespace">The namespace of the element.</param>
+/// <param name="attribute">The local name of the attribute.</param>
+/// <param name="id">The relationship identifier as written.</param>
+internal readonly struct RawRelationshipAttribute(string element, string elementNamespace, string attribute, string id)
+{
+    public string Element { get; } = element;
+
+    public string ElementNamespace { get; } = elementNamespace;
+
+    public string Attribute { get; } = attribute;
+
+    public string Id { get; } = id;
+}
 
 /// <summary>What a relationship identifier inside preserved XML led to in the part that was read: an image, a linked image, or something else.</summary>
 /// <param name="Id">The identifier as written.</param>

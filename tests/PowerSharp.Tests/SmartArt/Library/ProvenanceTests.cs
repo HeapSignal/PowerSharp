@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Buffers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -32,7 +33,7 @@ public sealed partial class ProvenanceTests
         }).Select(static path => "PowerSharp.SmartArt." + path.Replace('/', '.')).Order(StringComparer.Ordinal)];
 
         Assert.AreSequenceEqual(listed, Resources.Select(static row => (string)row[0]).ToArray());
-        Assert.HasCount(160, listed);
+        Assert.HasCount(183, listed);
     }
 
     [TestMethod]
@@ -78,6 +79,21 @@ public sealed partial class ProvenanceTests
 
         Assert.AreEqual(Hash(XElement.Parse(Original)), Hash(XElement.Parse(Copy)));
         Assert.AreNotEqual(Hash(XElement.Parse(Original)), Hash(XElement.Parse(Copy.Replace("\"n\"", "\"m\"", StringComparison.Ordinal))));
+    }
+
+    /// <summary>The library takes the comments and the indentation out of a file without parsing it (T18.29.03).</summary>
+    [TestMethod]
+    [DynamicData(nameof(Resources))]
+    public void Definition_IsTheSameWithoutCommentsAndIndentation(string resource)
+    {
+        byte[] part = EmbeddedXml.Rent(resource, out int length);
+        string compact = Encoding.UTF8.GetString(part, 0, length);
+        ArrayPool<byte>.Shared.Return(part);
+        using MemoryStream parsed = EmbeddedXml.Open(resource);
+
+        Assert.IsTrue(XNode.DeepEquals(XElement.Load(parsed, System.Xml.Linq.LoadOptions.PreserveWhitespace), XElement.Parse(compact, System.Xml.Linq.LoadOptions.PreserveWhitespace)));
+        Assert.DoesNotContain("<!--", compact);
+        Assert.AreEqual(DefinitionXml.RoundTrip(Read(resource)).ToString(), DefinitionXml.RoundTrip(compact).ToString());
     }
 
     [TestMethod]

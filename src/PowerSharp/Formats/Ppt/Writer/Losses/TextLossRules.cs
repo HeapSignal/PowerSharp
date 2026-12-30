@@ -353,5 +353,16 @@ internal sealed class TextLossRules : IPptLossRule
         return features;
     }
 
-    private readonly record struct Feature(string Code, ConversionLossKind Kind, LossSeverity Severity, string Key, string Action);
+    private readonly struct Feature(string code, ConversionLossKind kind, LossSeverity severity, string key, string action)
+    {
+        public string Code { get; } = code;
+
+        public ConversionLossKind Kind { get; } = kind;
+
+        public LossSeverity Severity { get; } = severity;
+
+        public string Key { get; } = key;
+
+        public string Action { get; } = action;
+    }
 }

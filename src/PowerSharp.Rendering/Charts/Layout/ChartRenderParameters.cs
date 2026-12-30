@@ -68,6 +68,7 @@ public sealed record ChartRenderParameters
         LegendSidePadding = 9.8,
         LegendEndPadding = 3.2,
         LegendRowGap = 4.75,
+        LegendRowLineHeights = 1,
         LegendKeyLineHeights = 0.53,
         LegendRowSpaceFraction = 0.087,
         CategoryLabelLengthFraction = 0.375,

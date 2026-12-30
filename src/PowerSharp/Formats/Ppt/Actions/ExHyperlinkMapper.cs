@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Tables;
 
 namespace PowerSharp.Formats.Ppt.Actions;
@@ -22,7 +23,7 @@ internal sealed class ExHyperlinkMapper
 
     private readonly RecordReader _reader;
     private readonly ExternalObjectIndex _objects;
-    private readonly Dictionary<uint, (string? ScreenTip, uint Flags)> _extensions = [];
+    private readonly Dictionary<uint, (string? ScreenTip, uint? Flags)> _extensions = [];
     private readonly Func<uint, Slide?> _slideById;
     private readonly IReadOnlyList<Slide> _slides;
     private readonly SpecialActionMapper _special;
@@ -34,13 +35,15 @@ internal sealed class ExHyperlinkMapper
     /// <param name="slideById">Gives the slide of a slide identifier, or <see langword="null"/>.</param>
     /// <param name="slides">The slides in their order, for a location whose identifier is not found.</param>
     /// <param name="special">Finds custom shows.</param>
+    /// <param name="records">Takes what the tag says about the links, or <see langword="null"/>.</param>
     internal ExHyperlinkMapper(
         RecordReader reader,
         ExternalObjectIndex objects,
         RecordEntry? extension,
         Func<uint, Slide?> slideById,
         IReadOnlyList<Slide> slides,
-        SpecialActionMapper special)
+        SpecialActionMapper special,
+        PptSourceRecords? records = null)
     {
         _reader = reader;
         _objects = objects;
@@ -56,7 +59,7 @@ internal sealed class ExHyperlinkMapper
         {
             if (record.Header.Type == (ushort)RecordType.ExternalHyperlink9 && record.Header.IsContainer)
             {
-                ReadExtension(record);
+                ReadExtension(record, records);
             }
         }
     }
@@ -96,11 +99,34 @@ internal sealed class ExHyperlinkMapper
             }
         }
 
-        (string? screenTip, uint flags) = _extensions.GetValueOrDefault(id);
+        (string? screenTip, uint? flags) = _extensions.GetValueOrDefault(id);
         Hyperlink? link = kind == PptLinkKind.CustomShow
-            ? _special.MapShow(string.IsNullOrEmpty(location) ? target : location, (flags & NamedShowReturnFlag) != 0)
+            ? _special.MapShow(string.IsNullOrEmpty(location) ? target : location, ((flags ?? 0) & NamedShowReturnFlag) != 0)
             : Resolve(kind, target, location);
         return link is null || string.IsNullOrEmpty(screenTip) ? link : link with { Tooltip = screenTip };
+    }
+
+    /// <summary>Finds the entry of an external hyperlink.</summary>
+    /// <param name="id">The <c>exHyperlinkIdRef</c>.</param>
+    /// <returns>The entry, or <see langword="null"/>.</returns>
+    internal PptLinkRecords? Find(uint id)
+    {
+        if (!_objects.TryGet(id, ExternalObjectKind.Hyperlink, out ExternalObjectEntry? entry))
+        {
+            return null;
+        }
+
+        string?[] texts = new string?[LocationInstance + 1];
+        foreach (RecordEntry child in _reader.Children(entry.Record))
+        {
+            if (child.Header.Type == (ushort)RecordType.CString && child.Header.Instance < texts.Length)
+            {
+                texts[child.Header.Instance] ??= CStringAtom.Read(_reader, child, out _);
+            }
+        }
+
+        (string? screenTip, uint? flags) = _extensions.GetValueOrDefault(id);
+        return new PptLinkRecords(id, texts[0], texts[TargetInstance], texts[LocationInstance]) { ScreenTip = screenTip, Flags = flags };
     }
 
     /// <summary>Gives the target that PowerPoint writes for a path: an absolute path becomes a <c>file</c> address, everything else stays.</summary>
@@ -146,11 +172,11 @@ internal sealed class ExHyperlinkMapper
         return SlideLocation.TryRead(location, out SlideLocation place) && (_slideById(place.Id) ?? SlideAt(place.Number)) is { } slide ? Hyperlink.ToSlide(slide) : null;
     }
 
-    private void ReadExtension(in RecordEntry container)
+    private void ReadExtension(in RecordEntry container, PptSourceRecords? records)
     {
         uint? id = null;
         string? screenTip = null;
-        uint flags = 0;
+        uint? flags = null;
         foreach (RecordEntry child in _reader.Children(container))
         {
             switch ((RecordType)child.Header.Type)
@@ -162,7 +188,7 @@ internal sealed class ExHyperlinkMapper
                     screenTip ??= CStringAtom.Read(_reader, child, out _);
                     break;
                 case RecordType.ExternalHyperlinkFlagsAtom:
-                    flags = ReadUInt32(child) ?? 0;
+                    flags = ReadUInt32(child);
                     break;
                 default:
                     break;
@@ -171,7 +197,10 @@ internal sealed class ExHyperlinkMapper
 
         if (id is { } key)
         {
-            _ = _extensions.TryAdd(key, (screenTip, flags));
+            if (_extensions.TryAdd(key, (screenTip, flags)) && !container.IsClamped)
+            {
+                records?.AddLinkExtension(key, _reader.Tail(container.Offset).Slice(0, RecordHeader.Size + (int)container.BodyLength).ToArray());
+            }
         }
     }
 
@@ -181,8 +210,14 @@ internal sealed class ExHyperlinkMapper
     }
 
     // "identifier,number,title": the number counts from 1 and helps when the identifier is gone.
-    private readonly record struct SlideLocation(uint Id, int Number, string? Title)
+    private readonly struct SlideLocation(uint id, int number, string? title)
     {
+        public uint Id { get; } = id;
+
+        public int Number { get; } = number;
+
+        public string? Title { get; } = title;
+
         internal static bool TryRead(string? location, out SlideLocation place)
         {
             ReadOnlySpan<char> text = location;

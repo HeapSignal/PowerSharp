@@ -1243,7 +1243,18 @@ internal sealed class DependencyGraph : IWorkbookChangeListener
     }
 
     /// <summary>One step of the walk: a node with its mode, or the end of a range operator whose bounding box is due.</summary>
-    private readonly record struct WalkItem(FormulaExpression? Node, WalkMode Mode, int RangeDepth, bool Covered, int MarkerStart);
+    private readonly struct WalkItem(FormulaExpression? node, WalkMode mode, int rangeDepth, bool covered, int markerStart)
+    {
+        public FormulaExpression? Node { get; init; } = node;
+
+        public WalkMode Mode { get; init; } = mode;
+
+        public int RangeDepth { get; init; } = rangeDepth;
+
+        public bool Covered { get; init; } = covered;
+
+        public int MarkerStart { get; } = markerStart;
+    }
 
     /// <summary>Finds the precedents of one formula by walking its tree with an explicit stack (spec 16 section 6.12.2).</summary>
     private sealed class PrecedentCollector

@@ -15,11 +15,17 @@ using PowerSharp.Primitives.Progress;
 namespace PowerSharp.Formats.Pptx.Repairs;
 
 /// <summary>A part that is not well-formed XML, as <see cref="UnreadablePartRepairs.TryRead{T}"/> found it.</summary>
-/// <param name="Part">The part, as a node of the part graph.</param>
-/// <param name="Location">Where the XML reader stopped: the part, and the line and position when the reader knows them.</param>
-/// <param name="Cause">The failure of the XML reader.</param>
-internal sealed record UnreadablePart(PartGraphNode Part, DiagnosticLocation Location, XmlException Cause)
+/// <param name="part">The part, as a node of the part graph.</param>
+/// <param name="location">Where the XML reader stopped: the part, and the line and position when the reader knows them.</param>
+/// <param name="cause">The failure of the XML reader.</param>
+internal sealed class UnreadablePart(PartGraphNode part, DiagnosticLocation location, XmlException cause)
 {
+    public PartGraphNode Part { get; } = part;
+
+    public DiagnosticLocation Location { get; } = location;
+
+    public XmlException Cause { get; } = cause;
+
     /// <summary>
     /// Gets a value indicating whether the XML of the part is sound but its root element is another than its kind has. That was reported as PS2108 already, and the part is kept
     /// as an unknown part (spec 21 section 6.10); only the page that it should have been leaves the model, the way it does for a part that is not well-formed.

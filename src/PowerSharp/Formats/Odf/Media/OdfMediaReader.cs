@@ -1,10 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Shapes;
+using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Media;
@@ -119,14 +121,19 @@ internal static class OdfMediaReader
         bool loop = false;
         bool mute = false;
         Ratio level = Ratio.One;
+        OdfStyleElement head = OdfSourceContent.Head(reader);
+        var parameters = new List<OdfStyleElement>();
+        bool isWhole = true;
         OdfXmlWalk.ReadChildren(reader, child =>
         {
             if (!OdfNamespaces.IsElement(child, OdfNamespace.Draw, "param"))
             {
+                isWhole = false;
                 part.Capture.CaptureElement(child, frame, PreservedAnchor.PartLevel);
                 return;
             }
 
+            parameters.Add(OdfSourceContent.Head(child));
             string? value = OdfNamespaces.GetAttribute(child, OdfNamespace.Draw, "value")?.Trim();
             switch (OdfNamespaces.GetAttribute(child, OdfNamespace.Draw, "name"))
             {
@@ -152,6 +159,7 @@ internal static class OdfMediaReader
             child.Skip();
         });
 
+        page.ContentElement = isWhole ? OdfSourceContent.With(head, parameters) : null;
         MediaPlayback playback = MediaPlayback.Default with { Loop = loop, Volume = new MediaVolume(level, mute) };
         part.Document.Playbacks.Add((frame, playback));
     }

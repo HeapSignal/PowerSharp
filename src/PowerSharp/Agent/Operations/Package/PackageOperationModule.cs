@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Package;
 
@@ -40,11 +41,11 @@ internal sealed class PackageOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(RemovePreservedContentOperation))]
-[JsonSerializable(typeof(SanitizeDocumentOperation))]
-[JsonSerializable(typeof(PreviewConversionOperation))]
-internal sealed partial class PackageOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(RemovePreservedContentOperation))]
+[JsonContract(typeof(SanitizeDocumentOperation))]
+[JsonContract(typeof(PreviewConversionOperation))]
+internal sealed partial class PackageOperationJsonContext : JsonContractContext;
 
 /// <summary>What the schemas of the operations on the file say beyond their types.</summary>
 internal static class PackageSchemaConstraints

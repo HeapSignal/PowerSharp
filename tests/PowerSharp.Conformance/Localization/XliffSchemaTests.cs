@@ -13,16 +13,15 @@ using PowerSharp.Tests.Inspection.Fixtures;
 namespace PowerSharp.Conformance.Localization;
 
 /// <summary>
-/// Exported XLIFF documents against the core schema of the standard (T40.19.06, TR-ENH-008). OASIS publishes the schema with XLIFF 2.1; the repository does not have it, and the variable
-/// <c>POWERSHARP_XLIFF_SCHEMAS</c> names the folder that has it. Without the folder the tests that need it are inconclusive.
+/// Exported XLIFF documents against the core schema of the standard (T40.19.06, TR-ENH-008), the suite <c>xliff-2.1-core-schema</c> of <c>tests/external-suites.json</c>. When it is not in
+/// the cache the tests that need it are inconclusive.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Schema)]
 [Requirement("TR-ENH-008")]
 public sealed class XliffSchemaTests
 {
-    private const string SchemasVariable = "POWERSHARP_XLIFF_SCHEMAS";
-    private const string CoreSchema = "xliff_core_2.0.xsd";
+    private const string CoreSchemaSuite = "xliff-2.1-core-schema";
     private const string CoreNamespace = "urn:oasis:names:tc:xliff:document:2.0";
 
     public static IEnumerable<(string Deck, string? Language, string Granularity)> Exports()
@@ -72,6 +71,25 @@ public sealed class XliffSchemaTests
                 AssertUnit(unit);
             }
         }
+    }
+
+    // The schema finds what it has to find in an export: no version, a unit without its ID and an element that it does not know.
+    [TestMethod]
+    [DataRow(" version=\"2.1\"", " edition=\"2.1\"")]
+    [DataRow("<unit id=", "<unit name=")]
+    [DataRow("<source", "<sauce")]
+    public void AWrongExport_FailsTheCoreSchema(string part, string wrong)
+    {
+        XmlSchemaSet schemas = Schemas();
+        string xliff = Export("seeded", "de-DE", "paragraph");
+        Assert.Contains(part, xliff);
+
+        int at = xliff.IndexOf(part, StringComparison.Ordinal);
+        string changed = part == "<source"
+            ? xliff.Replace("<source", wrong, StringComparison.Ordinal).Replace("</source", "</sauce", StringComparison.Ordinal)
+            : string.Concat(xliff.AsSpan(0, at), wrong, xliff.AsSpan(at + part.Length));
+
+        Assert.IsNotEmpty(Validate(changed, schemas));
     }
 
     // The validation itself is checked with a small schema, so that it cannot pass everything.
@@ -191,16 +209,10 @@ public sealed class XliffSchemaTests
 
     private static XmlSchemaSet Schemas()
     {
-        string? folder = Environment.GetEnvironmentVariable(SchemasVariable);
-        if (string.IsNullOrWhiteSpace(folder))
-        {
-            Assert.Inconclusive("Set " + SchemasVariable + " to the folder with " + CoreSchema + " of XLIFF 2.1, which OASIS publishes.");
-        }
-
         var cache = new SchemaCache(ExternalSuites.Open(ExternalSuites.FindRepositoryRoot(AppContext.BaseDirectory)));
         try
         {
-            return CompiledSchemas.Compile([new SchemaDocument(CoreSchema, File.ReadAllBytes(Path.Combine(folder, CoreSchema))), .. cache.Read(SchemaCache.XmlNamespaceSuite)]).Set;
+            return CompiledSchemas.Compile([.. cache.Read(CoreSchemaSuite), .. cache.Read(SchemaCache.XmlNamespaceSuite)]).Set;
         }
         catch (SuiteNotCachedException exception)
         {

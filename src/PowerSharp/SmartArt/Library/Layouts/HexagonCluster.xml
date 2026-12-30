@@ -1,0 +1,1227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout HexagonCluster. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/picture/HexagonCluster.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2008/layout/HexagonCluster">
+  <dgm:title val="Hexagon Cluster"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="picture" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="hive">
+    <dgm:varLst>
+      <dgm:chMax val="12"/>
+      <dgm:chPref val="12"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="size">
+      <dgm:if name="size1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="1.3871"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:if name="size2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="2.6443"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:if name="size3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="1.5623"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:if name="size4" axis="ch" ptType="node" func="cnt" op="equ" val="4">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="1.943"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:if name="size5" axis="ch" ptType="node" func="cnt" op="equ" val="5">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="2.3203"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:if name="size6" axis="ch" ptType="node" func="cnt" op="equ" val="6">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="1.9179"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:if name="size7" axis="ch" ptType="node" func="cnt" op="equ" val="7">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="1.6382"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:if name="size8" axis="ch" ptType="node" func="cnt" op="equ" val="8">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="1.8974"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:if name="size9" axis="ch" ptType="node" func="cnt" op="equ" val="9">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="1.8986"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:if name="size10" axis="ch" ptType="node" func="cnt" op="equ" val="10">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="1.6608"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:if name="size11" axis="ch" ptType="node" func="cnt" op="equ" val="11">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="1.4704"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="sizeOther">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="1.675"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="unit">
+      <dgm:if name="unit1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="comb" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="comb" refType="h"/>
+          <dgm:constr type="w" for="des" forName="cell" refType="w" fact="0.5475"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="unit2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="comb" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="comb" refType="h"/>
+          <dgm:constr type="w" for="des" forName="cell" refType="w" fact="0.285"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="unit3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="comb" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="comb" refType="h"/>
+          <dgm:constr type="w" for="des" forName="cell" refType="w" fact="0.281"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="unit4" axis="ch" ptType="node" func="cnt" op="equ" val="4">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="comb" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="comb" refType="h"/>
+          <dgm:constr type="w" for="des" forName="cell" refType="w" fact="0.227"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="unit5" axis="ch" ptType="node" func="cnt" op="equ" val="5">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="comb" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="comb" refType="h"/>
+          <dgm:constr type="w" for="des" forName="cell" refType="w" fact="0.1886"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="unit6" axis="ch" ptType="node" func="cnt" op="equ" val="6">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="comb" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="comb" refType="h"/>
+          <dgm:constr type="w" for="des" forName="cell" refType="w" fact="0.1886"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="unit7" axis="ch" ptType="node" func="cnt" op="equ" val="7">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="comb" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="comb" refType="h"/>
+          <dgm:constr type="w" for="des" forName="cell" refType="w" fact="0.1886"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="unit8" axis="ch" ptType="node" func="cnt" op="equ" val="8">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="comb" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="comb" refType="h"/>
+          <dgm:constr type="w" for="des" forName="cell" refType="w" fact="0.1624"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="unit9" axis="ch" ptType="node" func="cnt" op="equ" val="9">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="comb" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="comb" refType="h"/>
+          <dgm:constr type="w" for="des" forName="cell" refType="w" fact="0.1623"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="unit10" axis="ch" ptType="node" func="cnt" op="equ" val="10">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="comb" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="comb" refType="h"/>
+          <dgm:constr type="w" for="des" forName="cell" refType="w" fact="0.1623"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="unit11" axis="ch" ptType="node" func="cnt" op="equ" val="11">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="comb" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="comb" refType="h"/>
+          <dgm:constr type="w" for="des" forName="cell" refType="w" fact="0.1623"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="unitOther">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="comb" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="comb" refType="h"/>
+          <dgm:constr type="w" for="des" forName="cell" refType="w" fact="0.1425"/>
+          <dgm:constr type="primFontSz" for="des" ptType="node" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:layoutNode name="comb">
+      <dgm:alg type="composite"/>
+      <dgm:shape>
+        <dgm:adjLst/>
+      </dgm:shape>
+      <dgm:presOf/>
+      <dgm:choose name="room">
+        <dgm:if name="roomOne" axis="ch" ptType="node" func="cnt" op="lte" val="1">
+          <dgm:constrLst>
+            <dgm:constr type="l" for="ch" forName="label1" refType="w" refFor="ch" refForName="cell" fact="0.8265"/>
+            <dgm:constr type="t" for="ch" forName="label1" refType="w" refFor="ch" refForName="cell" fact="0.4556"/>
+            <dgm:constr type="w" for="ch" forName="label1" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="label1" refType="w" refFor="ch" refForName="cell" fact="0.8612"/>
+            <dgm:constr type="l" for="ch" forName="spark1" refType="w" refFor="ch" refForName="cell" fact="0.8497"/>
+            <dgm:constr type="t" for="ch" forName="spark1" refType="w" refFor="ch" refForName="cell" fact="0.8359"/>
+            <dgm:constr type="w" for="ch" forName="spark1" refType="w" refFor="ch" refForName="cell" fact="0.1167"/>
+            <dgm:constr type="h" for="ch" forName="spark1" refType="w" refFor="ch" refForName="cell" fact="0.1007"/>
+            <dgm:constr type="l" for="ch" forName="photo1"/>
+            <dgm:constr type="t" for="ch" forName="photo1"/>
+            <dgm:constr type="w" for="ch" forName="photo1" refType="w" refFor="ch" refForName="cell" fact="0.9987"/>
+            <dgm:constr type="h" for="ch" forName="photo1" refType="w" refFor="ch" refForName="cell" fact="0.8609"/>
+            <dgm:constr type="l" for="ch" forName="dot1" refType="w" refFor="ch" refForName="cell" fact="0.6762"/>
+            <dgm:constr type="t" for="ch" forName="dot1" refType="w" refFor="ch" refForName="cell" fact="0.7417"/>
+            <dgm:constr type="w" for="ch" forName="dot1" refType="w" refFor="ch" refForName="cell" fact="0.1167"/>
+            <dgm:constr type="h" for="ch" forName="dot1" refType="w" refFor="ch" refForName="cell" fact="0.1007"/>
+          </dgm:constrLst>
+        </dgm:if>
+        <dgm:if name="roomTwo" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+          <dgm:constrLst>
+            <dgm:constr type="l" for="ch" forName="label1" refType="w" refFor="ch" refForName="cell" fact="0.8361"/>
+            <dgm:constr type="t" for="ch" forName="label1" refType="w" refFor="ch" refForName="cell" fact="0.4646"/>
+            <dgm:constr type="w" for="ch" forName="label1" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="label1" refType="w" refFor="ch" refForName="cell" fact="0.8624"/>
+            <dgm:constr type="l" for="ch" forName="spark1" refType="w" refFor="ch" refForName="cell" fact="0.8674"/>
+            <dgm:constr type="t" for="ch" forName="spark1" refType="w" refFor="ch" refForName="cell" fact="0.8454"/>
+            <dgm:constr type="w" for="ch" forName="spark1" refType="w" refFor="ch" refForName="cell" fact="0.1168"/>
+            <dgm:constr type="h" for="ch" forName="spark1" refType="w" refFor="ch" refForName="cell" fact="0.1008"/>
+            <dgm:constr type="l" for="ch" forName="photo1"/>
+            <dgm:constr type="t" for="ch" forName="photo1"/>
+            <dgm:constr type="w" for="ch" forName="photo1" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="photo1" refType="w" refFor="ch" refForName="cell" fact="0.8624"/>
+            <dgm:constr type="l" for="ch" forName="dot1" refType="w" refFor="ch" refForName="cell" fact="0.6814"/>
+            <dgm:constr type="t" for="ch" forName="dot1" refType="w" refFor="ch" refForName="cell" fact="0.7433"/>
+            <dgm:constr type="w" for="ch" forName="dot1" refType="w" refFor="ch" refForName="cell" fact="0.1168"/>
+            <dgm:constr type="h" for="ch" forName="dot1" refType="w" refFor="ch" refForName="cell" fact="0.1008"/>
+            <dgm:constr type="l" for="ch" forName="label2" refType="w" refFor="ch" refForName="cell" fact="1.6726"/>
+            <dgm:constr type="t" for="ch" forName="label2"/>
+            <dgm:constr type="w" for="ch" forName="label2" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="label2" refType="w" refFor="ch" refForName="cell" fact="0.8624"/>
+            <dgm:constr type="l" for="ch" forName="spark2" refType="w" refFor="ch" refForName="cell" fact="2.354"/>
+            <dgm:constr type="t" for="ch" forName="spark2" refType="w" refFor="ch" refForName="cell" fact="0.7433"/>
+            <dgm:constr type="w" for="ch" forName="spark2" refType="w" refFor="ch" refForName="cell" fact="0.1168"/>
+            <dgm:constr type="h" for="ch" forName="spark2" refType="w" refFor="ch" refForName="cell" fact="0.1008"/>
+            <dgm:constr type="l" for="ch" forName="photo2" refType="w" refFor="ch" refForName="cell" fact="2.5088"/>
+            <dgm:constr type="t" for="ch" forName="photo2" refType="w" refFor="ch" refForName="cell" fact="0.4646"/>
+            <dgm:constr type="w" for="ch" forName="photo2" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="photo2" refType="w" refFor="ch" refForName="cell" fact="0.8624"/>
+            <dgm:constr type="l" for="ch" forName="dot2" refType="w" refFor="ch" refForName="cell" fact="2.54"/>
+            <dgm:constr type="t" for="ch" forName="dot2" refType="w" refFor="ch" refForName="cell" fact="0.8454"/>
+            <dgm:constr type="w" for="ch" forName="dot2" refType="w" refFor="ch" refForName="cell" fact="0.1168"/>
+            <dgm:constr type="h" for="ch" forName="dot2" refType="w" refFor="ch" refForName="cell" fact="0.1008"/>
+          </dgm:constrLst>
+        </dgm:if>
+        <dgm:else name="roomOther">
+          <dgm:constrLst>
+            <dgm:constr type="l" for="ch" forName="label1" refType="w" refFor="ch" refForName="cell" fact="0.8604"/>
+            <dgm:constr type="t" for="ch" forName="label1" refType="w" refFor="ch" refForName="cell" fact="1.4261"/>
+            <dgm:constr type="w" for="ch" forName="label1" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="label1" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="spark1" refType="w" refFor="ch" refForName="cell" fact="0.8842"/>
+            <dgm:constr type="t" for="ch" forName="spark1" refType="w" refFor="ch" refForName="cell" fact="1.8099"/>
+            <dgm:constr type="w" for="ch" forName="spark1" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="spark1" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="photo1"/>
+            <dgm:constr type="t" for="ch" forName="photo1" refType="w" refFor="ch" refForName="cell" fact="0.9519"/>
+            <dgm:constr type="w" for="ch" forName="photo1" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="photo1" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="dot1" refType="w" refFor="ch" refForName="cell" fact="0.6849"/>
+            <dgm:constr type="t" for="ch" forName="dot1" refType="w" refFor="ch" refForName="cell" fact="1.6959"/>
+            <dgm:constr type="w" for="ch" forName="dot1" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="dot1" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="label2" refType="w" refFor="ch" refForName="cell" fact="1.7207"/>
+            <dgm:constr type="t" for="ch" forName="label2" refType="w" refFor="ch" refForName="cell" fact="0.9489"/>
+            <dgm:constr type="w" for="ch" forName="label2" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="label2" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="spark2" refType="w" refFor="ch" refForName="cell" fact="2.4084"/>
+            <dgm:constr type="t" for="ch" forName="spark2" refType="w" refFor="ch" refForName="cell" fact="1.6918"/>
+            <dgm:constr type="w" for="ch" forName="spark2" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="spark2" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="photo2" refType="w" refFor="ch" refForName="cell" fact="2.5804"/>
+            <dgm:constr type="t" for="ch" forName="photo2" refType="w" refFor="ch" refForName="cell" fact="1.4245"/>
+            <dgm:constr type="w" for="ch" forName="photo2" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="photo2" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="dot2" refType="w" refFor="ch" refForName="cell" fact="2.6049"/>
+            <dgm:constr type="t" for="ch" forName="dot2" refType="w" refFor="ch" refForName="cell" fact="1.8065"/>
+            <dgm:constr type="w" for="ch" forName="dot2" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="dot2" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="label3" refType="w" refFor="ch" refForName="cell" fact="0.8604"/>
+            <dgm:constr type="t" for="ch" forName="label3" refType="w" refFor="ch" refForName="cell" fact="0.4772"/>
+            <dgm:constr type="w" for="ch" forName="label3" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="label3" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="spark3" refType="w" refFor="ch" refForName="cell" fact="1.5411"/>
+            <dgm:constr type="t" for="ch" forName="spark3" refType="w" refFor="ch" refForName="cell" fact="0.4889"/>
+            <dgm:constr type="w" for="ch" forName="spark3" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="spark3" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="photo3" refType="w" refFor="ch" refForName="cell" fact="1.7207"/>
+            <dgm:constr type="t" for="ch" forName="photo3"/>
+            <dgm:constr type="w" for="ch" forName="photo3" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="photo3" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="dot3" refType="w" refFor="ch" refForName="cell" fact="1.7488"/>
+            <dgm:constr type="t" for="ch" forName="dot3" refType="w" refFor="ch" refForName="cell" fact="0.3804"/>
+            <dgm:constr type="w" for="ch" forName="dot3" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="dot3" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="label4" refType="w" refFor="ch" refForName="cell" fact="2.5804"/>
+            <dgm:constr type="t" for="ch" forName="label4" refType="w" refFor="ch" refForName="cell" fact="0.4755"/>
+            <dgm:constr type="w" for="ch" forName="label4" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="label4" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="spark4" refType="w" refFor="ch" refForName="cell" fact="3.4456"/>
+            <dgm:constr type="t" for="ch" forName="spark4" refType="w" refFor="ch" refForName="cell" fact="0.8555"/>
+            <dgm:constr type="w" for="ch" forName="spark4" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="spark4" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="photo4" refType="w" refFor="ch" refForName="cell" fact="3.4407"/>
+            <dgm:constr type="t" for="ch" forName="photo4" refType="w" refFor="ch" refForName="cell" fact="0.9582"/>
+            <dgm:constr type="w" for="ch" forName="photo4" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="photo4" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="dot4" refType="w" refFor="ch" refForName="cell" fact="3.6358"/>
+            <dgm:constr type="t" for="ch" forName="dot4" refType="w" refFor="ch" refForName="cell" fact="0.9732"/>
+            <dgm:constr type="w" for="ch" forName="dot4" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="dot4" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="label5" refType="w" refFor="ch" refForName="cell" fact="3.4407"/>
+            <dgm:constr type="t" for="ch" forName="label5" refType="w" refFor="ch" refForName="cell" fact="0.0092"/>
+            <dgm:constr type="w" for="ch" forName="label5" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="label5" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="spark5" refType="w" refFor="ch" refForName="cell" fact="4.306"/>
+            <dgm:constr type="t" for="ch" forName="spark5" refType="w" refFor="ch" refForName="cell" fact="0.3938"/>
+            <dgm:constr type="w" for="ch" forName="spark5" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="spark5" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="photo5" refType="w" refFor="ch" refForName="cell" fact="4.3011"/>
+            <dgm:constr type="t" for="ch" forName="photo5" refType="w" refFor="ch" refForName="cell" fact="0.4881"/>
+            <dgm:constr type="w" for="ch" forName="photo5" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="photo5" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="dot5" refType="w" refFor="ch" refForName="cell" fact="4.5003"/>
+            <dgm:constr type="t" for="ch" forName="dot5" refType="w" refFor="ch" refForName="cell" fact="0.5069"/>
+            <dgm:constr type="w" for="ch" forName="dot5" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="dot5" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="label6" refType="w" refFor="ch" refForName="cell" fact="4.3011"/>
+            <dgm:constr type="t" for="ch" forName="label6" refType="w" refFor="ch" refForName="cell" fact="1.4353"/>
+            <dgm:constr type="w" for="ch" forName="label6" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="label6" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="spark6" refType="w" refFor="ch" refForName="cell" fact="4.4989"/>
+            <dgm:constr type="t" for="ch" forName="spark6" refType="w" refFor="ch" refForName="cell" fact="2.1874"/>
+            <dgm:constr type="w" for="ch" forName="spark6" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="spark6" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="photo6" refType="w" refFor="ch" refForName="cell" fact="3.4407"/>
+            <dgm:constr type="t" for="ch" forName="photo6" refType="w" refFor="ch" refForName="cell" fact="1.9054"/>
+            <dgm:constr type="w" for="ch" forName="photo6" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="photo6" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="dot6" refType="w" refFor="ch" refForName="cell" fact="4.3137"/>
+            <dgm:constr type="t" for="ch" forName="dot6" refType="w" refFor="ch" refForName="cell" fact="2.2821"/>
+            <dgm:constr type="w" for="ch" forName="dot6" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="dot6" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="label7" refType="w" refFor="ch" refForName="cell" fact="1.72"/>
+            <dgm:constr type="t" for="ch" forName="label7" refType="w" refFor="ch" refForName="cell" fact="1.9"/>
+            <dgm:constr type="w" for="ch" forName="label7" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="label7" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="spark7" refType="w" refFor="ch" refForName="cell" fact="1.7481"/>
+            <dgm:constr type="t" for="ch" forName="spark7" refType="w" refFor="ch" refForName="cell" fact="2.2804"/>
+            <dgm:constr type="w" for="ch" forName="spark7" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="spark7" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="photo7" refType="w" refFor="ch" refForName="cell" fact="0.8596"/>
+            <dgm:constr type="t" for="ch" forName="photo7" refType="w" refFor="ch" refForName="cell" fact="2.3772"/>
+            <dgm:constr type="w" for="ch" forName="photo7" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="photo7" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="dot7" refType="w" refFor="ch" refForName="cell" fact="1.5404"/>
+            <dgm:constr type="t" for="ch" forName="dot7" refType="w" refFor="ch" refForName="cell" fact="2.3893"/>
+            <dgm:constr type="w" for="ch" forName="dot7" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="dot7" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="label8" refType="w" refFor="ch" refForName="cell" fact="5.1572"/>
+            <dgm:constr type="t" for="ch" forName="label8" refType="w" refFor="ch" refForName="cell" fact="1.9163"/>
+            <dgm:constr type="w" for="ch" forName="label8" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="label8" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="spark8" refType="w" refFor="ch" refForName="cell" fact="5.3551"/>
+            <dgm:constr type="t" for="ch" forName="spark8" refType="w" refFor="ch" refForName="cell" fact="2.6683"/>
+            <dgm:constr type="w" for="ch" forName="spark8" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="spark8" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="photo8" refType="w" refFor="ch" refForName="cell" fact="4.2968"/>
+            <dgm:constr type="t" for="ch" forName="photo8" refType="w" refFor="ch" refForName="cell" fact="2.3864"/>
+            <dgm:constr type="w" for="ch" forName="photo8" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="photo8" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="dot8" refType="w" refFor="ch" refForName="cell" fact="5.1698"/>
+            <dgm:constr type="t" for="ch" forName="dot8" refType="w" refFor="ch" refForName="cell" fact="2.763"/>
+            <dgm:constr type="w" for="ch" forName="dot8" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="dot8" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="label9" refType="w" refFor="ch" refForName="cell" fact="5.1607"/>
+            <dgm:constr type="t" for="ch" forName="label9" refType="w" refFor="ch" refForName="cell" fact="0.0184"/>
+            <dgm:constr type="w" for="ch" forName="label9" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="label9" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="spark9" refType="w" refFor="ch" refForName="cell" fact="5.8519"/>
+            <dgm:constr type="t" for="ch" forName="spark9" refType="w" refFor="ch" refForName="cell" fact="0.7734"/>
+            <dgm:constr type="w" for="ch" forName="spark9" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="spark9" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="photo9" refType="w" refFor="ch" refForName="cell" fact="5.1607"/>
+            <dgm:constr type="t" for="ch" forName="photo9" refType="w" refFor="ch" refForName="cell" fact="0.9661"/>
+            <dgm:constr type="w" for="ch" forName="photo9" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="photo9" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="dot9" refType="w" refFor="ch" refForName="cell" fact="5.8519"/>
+            <dgm:constr type="t" for="ch" forName="dot9" refType="w" refFor="ch" refForName="cell" fact="0.9711"/>
+            <dgm:constr type="w" for="ch" forName="dot9" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="dot9" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="label10" refType="w" refFor="ch" refForName="cell" fact="2.5768"/>
+            <dgm:constr type="t" for="ch" forName="label10" refType="w" refFor="ch" refForName="cell" fact="2.3809"/>
+            <dgm:constr type="w" for="ch" forName="label10" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="label10" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="spark10" refType="w" refFor="ch" refForName="cell" fact="2.7747"/>
+            <dgm:constr type="t" for="ch" forName="spark10" refType="w" refFor="ch" refForName="cell" fact="3.133"/>
+            <dgm:constr type="w" for="ch" forName="spark10" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="spark10" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="photo10" refType="w" refFor="ch" refForName="cell" fact="1.7165"/>
+            <dgm:constr type="t" for="ch" forName="photo10" refType="w" refFor="ch" refForName="cell" fact="2.851"/>
+            <dgm:constr type="w" for="ch" forName="photo10" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="photo10" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="dot10" refType="w" refFor="ch" refForName="cell" fact="2.5895"/>
+            <dgm:constr type="t" for="ch" forName="dot10" refType="w" refFor="ch" refForName="cell" fact="3.2277"/>
+            <dgm:constr type="w" for="ch" forName="dot10" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="dot10" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="label11" refType="w" refFor="ch" refForName="cell" fact="4.2947"/>
+            <dgm:constr type="t" for="ch" forName="label11" refType="w" refFor="ch" refForName="cell" fact="3.3311"/>
+            <dgm:constr type="w" for="ch" forName="label11" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="label11" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="spark11" refType="w" refFor="ch" refForName="cell" fact="4.3186"/>
+            <dgm:constr type="t" for="ch" forName="spark11" refType="w" refFor="ch" refForName="cell" fact="3.7132"/>
+            <dgm:constr type="w" for="ch" forName="spark11" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="spark11" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="photo11" refType="w" refFor="ch" refForName="cell" fact="3.4344"/>
+            <dgm:constr type="t" for="ch" forName="photo11" refType="w" refFor="ch" refForName="cell" fact="2.8556"/>
+            <dgm:constr type="w" for="ch" forName="photo11" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="photo11" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="dot11" refType="w" refFor="ch" refForName="cell" fact="4.1221"/>
+            <dgm:constr type="t" for="ch" forName="dot11" refType="w" refFor="ch" refForName="cell" fact="3.5984"/>
+            <dgm:constr type="w" for="ch" forName="dot11" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="dot11" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="label12" refType="w" refFor="ch" refForName="cell" fact="5.1579"/>
+            <dgm:constr type="t" for="ch" forName="label12" refType="w" refFor="ch" refForName="cell" fact="2.8657"/>
+            <dgm:constr type="w" for="ch" forName="label12" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="label12" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="spark12" refType="w" refFor="ch" refForName="cell" fact="6.0309"/>
+            <dgm:constr type="t" for="ch" forName="spark12" refType="w" refFor="ch" refForName="cell" fact="3.2423"/>
+            <dgm:constr type="w" for="ch" forName="spark12" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="spark12" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+            <dgm:constr type="l" for="ch" forName="photo12" refType="w" refFor="ch" refForName="cell" fact="6.0175"/>
+            <dgm:constr type="t" for="ch" forName="photo12" refType="w" refFor="ch" refForName="cell" fact="2.3956"/>
+            <dgm:constr type="w" for="ch" forName="photo12" refType="w" refFor="ch" refForName="cell" fact="1"/>
+            <dgm:constr type="h" for="ch" forName="photo12" refType="w" refFor="ch" refForName="cell" fact="0.8584"/>
+            <dgm:constr type="l" for="ch" forName="dot12" refType="w" refFor="ch" refForName="cell" fact="6.2161"/>
+            <dgm:constr type="t" for="ch" forName="dot12" refType="w" refFor="ch" refForName="cell" fact="3.1476"/>
+            <dgm:constr type="w" for="ch" forName="dot12" refType="w" refFor="ch" refForName="cell" fact="0.1165"/>
+            <dgm:constr type="h" for="ch" forName="dot12" refType="w" refFor="ch" refForName="cell" fact="0.1005"/>
+          </dgm:constrLst>
+        </dgm:else>
+      </dgm:choose>
+      <dgm:ruleLst/>
+      <dgm:layoutNode name="cell">
+        <dgm:alg type="sp"/>
+        <dgm:shape>
+          <dgm:adjLst/>
+        </dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:choose name="item1">
+        <dgm:if name="item1Yes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+          <dgm:layoutNode name="label1" styleLbl="alignNode1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch desOrSelf" ptType="node node" st="1 1" cnt="1 0"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="spark1" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="photo1" styleLbl="alignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon" blipPhldr="1" r:blip="">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch" ptType="sibTrans" st="1" cnt="1" hideLastTrans="0"/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="dot1" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+      </dgm:choose>
+      <dgm:choose name="item2">
+        <dgm:if name="item2Yes" axis="ch" ptType="node" func="cnt" op="gte" val="2">
+          <dgm:layoutNode name="label2" styleLbl="alignNode1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch desOrSelf" ptType="node node" st="2 1" cnt="1 0"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="spark2" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="photo2" styleLbl="alignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon" blipPhldr="1" r:blip="">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch" ptType="sibTrans" st="2" cnt="1" hideLastTrans="0"/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="dot2" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+      </dgm:choose>
+      <dgm:choose name="item3">
+        <dgm:if name="item3Yes" axis="ch" ptType="node" func="cnt" op="gte" val="3">
+          <dgm:layoutNode name="label3" styleLbl="alignNode1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch desOrSelf" ptType="node node" st="3 1" cnt="1 0"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="spark3" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="photo3" styleLbl="alignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon" blipPhldr="1" r:blip="">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch" ptType="sibTrans" st="3" cnt="1" hideLastTrans="0"/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="dot3" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+      </dgm:choose>
+      <dgm:choose name="item4">
+        <dgm:if name="item4Yes" axis="ch" ptType="node" func="cnt" op="gte" val="4">
+          <dgm:layoutNode name="label4" styleLbl="alignNode1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch desOrSelf" ptType="node node" st="4 1" cnt="1 0"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="spark4" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="photo4" styleLbl="alignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon" blipPhldr="1" r:blip="">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch" ptType="sibTrans" st="4" cnt="1" hideLastTrans="0"/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="dot4" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+      </dgm:choose>
+      <dgm:choose name="item5">
+        <dgm:if name="item5Yes" axis="ch" ptType="node" func="cnt" op="gte" val="5">
+          <dgm:layoutNode name="label5" styleLbl="alignNode1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch desOrSelf" ptType="node node" st="5 1" cnt="1 0"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="spark5" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="photo5" styleLbl="alignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon" blipPhldr="1" r:blip="">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch" ptType="sibTrans" st="5" cnt="1" hideLastTrans="0"/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="dot5" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+      </dgm:choose>
+      <dgm:choose name="item6">
+        <dgm:if name="item6Yes" axis="ch" ptType="node" func="cnt" op="gte" val="6">
+          <dgm:layoutNode name="label6" styleLbl="alignNode1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch desOrSelf" ptType="node node" st="6 1" cnt="1 0"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="spark6" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="photo6" styleLbl="alignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon" blipPhldr="1" r:blip="">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch" ptType="sibTrans" st="6" cnt="1" hideLastTrans="0"/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="dot6" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+      </dgm:choose>
+      <dgm:choose name="item7">
+        <dgm:if name="item7Yes" axis="ch" ptType="node" func="cnt" op="gte" val="7">
+          <dgm:layoutNode name="label7" styleLbl="alignNode1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch desOrSelf" ptType="node node" st="7 1" cnt="1 0"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="spark7" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="photo7" styleLbl="alignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon" blipPhldr="1" r:blip="">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch" ptType="sibTrans" st="7" cnt="1" hideLastTrans="0"/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="dot7" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+      </dgm:choose>
+      <dgm:choose name="item8">
+        <dgm:if name="item8Yes" axis="ch" ptType="node" func="cnt" op="gte" val="8">
+          <dgm:layoutNode name="label8" styleLbl="alignNode1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch desOrSelf" ptType="node node" st="8 1" cnt="1 0"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="spark8" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="photo8" styleLbl="alignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon" blipPhldr="1" r:blip="">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch" ptType="sibTrans" st="8" cnt="1" hideLastTrans="0"/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="dot8" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+      </dgm:choose>
+      <dgm:choose name="item9">
+        <dgm:if name="item9Yes" axis="ch" ptType="node" func="cnt" op="gte" val="9">
+          <dgm:layoutNode name="label9" styleLbl="alignNode1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch desOrSelf" ptType="node node" st="9 1" cnt="1 0"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="spark9" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="photo9" styleLbl="alignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon" blipPhldr="1" r:blip="">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch" ptType="sibTrans" st="9" cnt="1" hideLastTrans="0"/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="dot9" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+      </dgm:choose>
+      <dgm:choose name="item10">
+        <dgm:if name="item10Yes" axis="ch" ptType="node" func="cnt" op="gte" val="10">
+          <dgm:layoutNode name="label10" styleLbl="alignNode1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch desOrSelf" ptType="node node" st="10 1" cnt="1 0"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="spark10" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="photo10" styleLbl="alignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon" blipPhldr="1" r:blip="">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch" ptType="sibTrans" st="10" cnt="1" hideLastTrans="0"/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="dot10" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+      </dgm:choose>
+      <dgm:choose name="item11">
+        <dgm:if name="item11Yes" axis="ch" ptType="node" func="cnt" op="gte" val="11">
+          <dgm:layoutNode name="label11" styleLbl="alignNode1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch desOrSelf" ptType="node node" st="11 1" cnt="1 0"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="spark11" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="photo11" styleLbl="alignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon" blipPhldr="1" r:blip="">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch" ptType="sibTrans" st="11" cnt="1" hideLastTrans="0"/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="dot11" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+      </dgm:choose>
+      <dgm:choose name="item12">
+        <dgm:if name="item12Yes" axis="ch" ptType="node" func="cnt" op="gte" val="12">
+          <dgm:layoutNode name="label12" styleLbl="alignNode1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch desOrSelf" ptType="node node" st="12 1" cnt="1 0"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="spark12" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="photo12" styleLbl="alignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon" blipPhldr="1" r:blip="">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf axis="ch" ptType="sibTrans" st="12" cnt="1" hideLastTrans="0"/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+          <dgm:layoutNode name="dot12" styleLbl="solidAlignAcc1">
+            <dgm:alg type="sp"/>
+            <dgm:shape type="hexagon">
+              <dgm:adjLst>
+                <dgm:adj idx="1" val="0.25"/>
+                <dgm:adj idx="2" val="1.1547"/>
+              </dgm:adjLst>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+      </dgm:choose>
+    </dgm:layoutNode>
+  </dgm:layoutNode>
+</dgm:layoutDef>

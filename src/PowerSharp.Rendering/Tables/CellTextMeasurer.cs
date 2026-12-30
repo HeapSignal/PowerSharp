@@ -68,6 +68,11 @@ internal sealed class CellTextMeasurer
     private readonly Dictionary<LineFormat, LineLayouts?> _lines = [];
     private readonly CancellationToken _cancellationToken;
 
+    // The settings of the cell before, as most cells of a table have the same.
+    private TextBoxSettings? _bodyBox;
+    private CellBox? _cellBox;
+    private TextBoxSettings? _box;
+
     /// <summary>Creates a measurer.</summary>
     /// <param name="inputs">Makes the input of the layout.</param>
     /// <param name="layOut">Lays the text out, for example through a cache.</param>
@@ -117,7 +122,12 @@ internal sealed class CellTextMeasurer
         // A cell without a body is written with an empty one, and shown so.
         TextBody body = cell.TextBody ?? new TextBody();
         TextLayoutInput input = _inputs.Build(body, size);
-        input = input with { Box = change(box.ApplyTo(input.Box)) };
+        if (_box is null || _cellBox != box || _bodyBox != input.Box)
+        {
+            (_bodyBox, _cellBox, _box) = (input.Box, box, box.ApplyTo(input.Box));
+        }
+
+        input = input with { Box = change(_box) };
         return new CellText(body, box, LayOut(input)) { Input = input };
     }
 

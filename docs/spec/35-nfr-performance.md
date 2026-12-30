@@ -91,7 +91,7 @@ public sealed record EnvironmentInfo(
     string DotNetVersion, string GcMode, bool ServerGc, bool TieredPgo, bool NativeAot, bool NativeCoreAvailable);
 ```
 
-Results are written as JSON (one file per run, `{ "schemaVersion": "1.0", "results": [...] }`) with a published schema, plus a Markdown summary. `Machine` is the profile ID of the variable `POWERSHARP_BENCH_MACHINE` and never the host name, which can name a person. The state of the frequency boost (FR-NFR-008) has no field and is recorded with the machine profile.
+Results are written as JSON (one file per run, `{ "schemaVersion": "1.0", "results": [...] }`) with a published schema, plus a Markdown summary. `Machine` is the profile ID of the variable `POWERSHARP_BENCH_MACHINE` and never the host name, which can name a person. The optional field `nativeCpuFeatures` of the environment names the instruction sets that the native core uses, when it is there. The state of the frequency boost (FR-NFR-008) has no field and is recorded with the machine profile.
 
 ## 4. Functional requirements
 
@@ -165,7 +165,7 @@ After each warm-up iteration the harness computes the coefficient of variation o
 
 ### 6.3 Soak procedure
 
-A soak run loops over the soak corpus for 24 hours: load, render every slide to PNG, export to PDF, dispose. It samples working set, managed heap, handle count and thread count every minute, the first two while no deck is open and after a full collection that returns free pages (without that the line shows which decks were open and when the collector ran last, not what the process holds: two runs of the same code gave 0% and 15%). The memory limit of the agent server is compared with the working set before that. After the first hour, the trend line (least squares) of working set over the rest of the run must not grow by more than 5%, and handle and thread counts must stay flat.
+A soak run loops over the soak corpus for 24 hours: load, render every slide to PNG, export to PDF, dispose. It samples working set, managed heap, handle count and thread count every minute, the first two while no deck is open and after a full collection that returns free pages (without that the line shows which decks were open and when the collector ran last, not what the process holds: two runs of the same code gave 0% and 15%). The threads are judged without the workers of the thread pool, whose number follows the work; the workers that the pool keeps without work are compared before and after the run. The memory limit of the agent server is compared with the working set before that. After the first hour, the trend line (least squares) of working set over the rest of the run must not grow by more than 5%, and handle and thread counts must stay flat.
 
 ### 6.4 Native-core enablement gate
 

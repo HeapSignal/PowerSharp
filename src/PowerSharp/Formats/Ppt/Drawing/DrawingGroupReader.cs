@@ -16,9 +16,14 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Formats.Ppt.Drawing;
 
 /// <summary>A cluster of shape identifiers (<c>OfficeArtIDCL</c>, [MS-ODRAW] 2.2.46).</summary>
-/// <param name="DrawingId">The drawing that owns the cluster (<c>dgid</c>).</param>
-/// <param name="ShapeCount">The number of identifiers of the cluster in use (<c>cspidCur</c>).</param>
-internal readonly record struct ShapeIdCluster(uint DrawingId, uint ShapeCount);
+/// <param name="drawingId">The drawing that owns the cluster (<c>dgid</c>).</param>
+/// <param name="shapeCount">The number of identifiers of the cluster in use (<c>cspidCur</c>).</param>
+internal readonly struct ShapeIdCluster(uint drawingId, uint shapeCount)
+{
+    public uint DrawingId { get; } = drawingId;
+
+    public uint ShapeCount { get; } = shapeCount;
+}
 
 /// <summary>
 /// What all drawings of a document share (<c>OfficeArtDggContainer</c>, T22.08.01): the BLIP store and the clusters of
@@ -73,7 +78,7 @@ internal sealed class DrawingGroup
     {
         ArgumentNullException.ThrowIfNull(ppt);
         Func<Stream?> openPictures = ppt.Streams.Pictures is null ? static () => null : ppt.Streams.OpenPictures;
-        return Read(reader, container, new BlipSources(presentation, reporter, ppt.Limits, openPictures, report));
+        return Read(reader, container, new BlipSources(presentation, reporter, ppt.Limits, openPictures, report, ppt.Streams.KeptPictures));
     }
 
     /// <summary>Reads the drawing group of a document.</summary>

@@ -2,7 +2,9 @@
 
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Threading;
 using PowerSharp.Rendering.Raster;
+using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Testing;
 
@@ -40,6 +42,27 @@ public sealed class RenderToImageTests
 
         Assert.AreEqual(RasterBackendKind.Managed, image.Backend);
         scene.Sink.AssertCount("PS2601", 1);
+    }
+
+    /// <summary>The pages that are drawn at the same time and the pictures that are decoded at the same time share the threads of the caller.</summary>
+    [TestMethod]
+    public void PagesAndTheirPictures_ShareTheThreads()
+    {
+        using TestSceneEnvironment scene = CreateDeck();
+        (Presentation presentation, _) = SlidePages.Find(scene.Presentation.Slides[0]);
+        foreach (int? threads in new int?[] { 1, 2, 3, 4, 8, 64, null })
+        {
+            using var dispatch = new RasterDispatch(presentation, new RasterOptions(), new RenderOptions { MaxDegreeOfParallelism = threads });
+            int most = ParallelismPolicy.EffectiveDegree(threads);
+            Assert.AreEqual(Math.Min(most, 4), dispatch.BackendOptions.PictureThreads);
+            foreach (int pages in new[] { 1, 2, 5, 100 })
+            {
+                dispatch.ShareThreads(pages);
+                int each = dispatch.BackendOptions.PictureThreads;
+                Assert.IsGreaterThanOrEqualTo(1, each);
+                Assert.IsLessThanOrEqualTo(most, each * Math.Min(pages, most), $"{threads} threads and {pages} pages");
+            }
+        }
     }
 
     [TestMethod]

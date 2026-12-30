@@ -9,6 +9,7 @@ using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Rehearsal;
 using PowerSharp.Reporting;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Contracts;
 
@@ -185,5 +186,5 @@ internal sealed class RehearsalFindingContract
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(RehearsalReportContract))]
-internal sealed partial class RehearsalReportJsonContext : JsonSerializerContext;
+[JsonContract(typeof(RehearsalReportContract))]
+internal sealed partial class RehearsalReportJsonContext : JsonContractContext;

@@ -54,13 +54,26 @@ internal sealed record ZoomReadState
 internal sealed record ZoomRead(ZoomReadState Values, FillReadDetails? ImageDetails, ShapeFormatReadDetails Format);
 
 /// <summary>The properties that every kind of zoom object has (<c>zmPr</c>, [MS-PPTX] section 2.8.3.1).</summary>
-/// <param name="ImageKind">What the zoom shows.</param>
-/// <param name="ReturnToParent">Whether the show returns.</param>
-/// <param name="ShowBackground">Whether the background of the target shows.</param>
-/// <param name="TransitionDuration">The duration, or <see langword="null"/> when the element states none.</param>
-/// <param name="Image">The picture.</param>
-/// <param name="ImageDetails">The details of the picture.</param>
-internal readonly record struct ZoomObjectRead(ZoomImageKind ImageKind, bool ReturnToParent, bool ShowBackground, TimeSpan? TransitionDuration, PictureFill? Image, FillReadDetails? ImageDetails);
+/// <param name="imageKind">What the zoom shows.</param>
+/// <param name="returnToParent">Whether the show returns.</param>
+/// <param name="showBackground">Whether the background of the target shows.</param>
+/// <param name="transitionDuration">The duration, or <see langword="null"/> when the element states none.</param>
+/// <param name="image">The picture.</param>
+/// <param name="imageDetails">The details of the picture.</param>
+internal readonly struct ZoomObjectRead(ZoomImageKind imageKind, bool returnToParent, bool showBackground, TimeSpan? transitionDuration, PictureFill? image, FillReadDetails? imageDetails)
+{
+    public ZoomImageKind ImageKind { get; } = imageKind;
+
+    public bool ReturnToParent { get; } = returnToParent;
+
+    public bool ShowBackground { get; } = showBackground;
+
+    public TimeSpan? TransitionDuration { get; } = transitionDuration;
+
+    public PictureFill? Image { get; } = image;
+
+    public FillReadDetails? ImageDetails { get; } = imageDetails;
+}
 
 /// <summary>
 /// Maps slide and section zooms (<c>pslz:sldZm</c>, <c>psez:sectionZm</c>; [MS-PPTX] sections 2.2.15 and 5.7 to 5.9) to <see cref="SlideZoomShape"/> and <see cref="SectionZoomShape"/> and back

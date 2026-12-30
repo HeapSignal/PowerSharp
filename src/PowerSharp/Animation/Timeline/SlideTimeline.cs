@@ -152,7 +152,14 @@ public sealed partial class SlideTimeline
         return cached.Schedule;
     }
 
-    private sealed record CachedSchedule(TimelineInput Input, int? LastStep, TimelineSchedule Schedule);
+    private sealed class CachedSchedule(TimelineInput input, int? lastStep, TimelineSchedule schedule)
+    {
+        public TimelineInput Input { get; } = input;
+
+        public int? LastStep { get; } = lastStep;
+
+        public TimelineSchedule Schedule { get; } = schedule;
+    }
 
     /// <summary>The lists that an evaluation works with, kept for the next one.</summary>
     private sealed class Workspace(int slots)

@@ -63,7 +63,7 @@ internal sealed class BindingSchemaExtractor
             return;
         }
 
-        var place = new Place([_root], IsOptional: false);
+        var place = new Place([_root], isOptional: false);
         if (markers.Each is { } each)
         {
             place = Enter(place, each);
@@ -240,7 +240,7 @@ internal sealed class BindingSchemaExtractor
     {
         // Something that is not data, such as "{{#each @index}}", has no items; its error comes with the binding.
         DataNode item = Use(place, path) is { } array ? array.Item() : new DataNode();
-        return new Place([.. place.Scopes, item], IsOptional: false);
+        return new Place([.. place.Scopes, item], isOptional: false);
     }
 
     private void UseCondition(Place place, BindingPath path)
@@ -329,10 +329,24 @@ internal sealed class BindingSchemaExtractor
     }
 
     /// <summary>Where a tag stands: the items around it, from the root to the innermost, and whether a condition decides about it.</summary>
-    private readonly record struct Place(IReadOnlyList<DataNode> Scopes, bool IsOptional);
+    private readonly struct Place(IReadOnlyList<DataNode> scopes, bool isOptional)
+    {
+        public IReadOnlyList<DataNode> Scopes { get; } = scopes;
+
+        public bool IsOptional { get; init; } = isOptional;
+    }
 
     /// <summary>A member (or an index, when the name is <see langword="null"/>) that the data must have, unless one of the scopes around has the member.</summary>
-    private readonly record struct Requirement(DataNode Node, string? Name, int Index, IReadOnlyList<DataNode> Around);
+    private readonly struct Requirement(DataNode node, string? name, int index, IReadOnlyList<DataNode> around)
+    {
+        public DataNode Node { get; } = node;
+
+        public string? Name { get; } = name;
+
+        public int Index { get; } = index;
+
+        public IReadOnlyList<DataNode> Around { get; } = around;
+    }
 
     /// <summary>What a template does with a value.</summary>
     [Flags]

@@ -7,14 +7,26 @@ using PowerSharp.Animation;
 namespace PowerSharp.Formats.Odf.Tables;
 
 /// <summary>A row of table 5.12: a SMIL transition and the filter of an effect.</summary>
-/// <param name="Type">The <c>smil:type</c>.</param>
-/// <param name="Subtype">The <c>smil:subtype</c>, or <see langword="null"/> for none.</param>
-/// <param name="IsReverse">Whether <c>smil:direction</c> is <c>reverse</c>.</param>
-/// <param name="Kind">The filter.</param>
-/// <param name="Parameter">Its parameter, or <see langword="null"/>.</param>
-/// <param name="Spokes">The spokes of a wheel, or <see langword="null"/>.</param>
-internal sealed record TransitionFilterRow(string Type, string? Subtype, bool IsReverse, FilterKind Kind, FilterParameter? Parameter = null, int? Spokes = null)
+/// <param name="type">The <c>smil:type</c>.</param>
+/// <param name="subtype">The <c>smil:subtype</c>, or <see langword="null"/> for none.</param>
+/// <param name="isReverse">Whether <c>smil:direction</c> is <c>reverse</c>.</param>
+/// <param name="kind">The filter.</param>
+/// <param name="parameter">Its parameter, or <see langword="null"/>.</param>
+/// <param name="spokes">The spokes of a wheel, or <see langword="null"/>.</param>
+internal sealed class TransitionFilterRow(string type, string? subtype, bool isReverse, FilterKind kind, FilterParameter? parameter = null, int? spokes = null)
 {
+    public string Type { get; } = type;
+
+    public string? Subtype { get; } = subtype;
+
+    public bool IsReverse { get; } = isReverse;
+
+    public FilterKind Kind { get; } = kind;
+
+    public FilterParameter? Parameter { get; } = parameter;
+
+    public int? Spokes { get; } = spokes;
+
     /// <summary>Makes the filter.</summary>
     /// <returns>The filter.</returns>
     public FilterSpec ToFilter()

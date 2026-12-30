@@ -156,5 +156,20 @@ internal static class MpegAudioProbe
         return true;
     }
 
-    private readonly record struct Frame(int Version, int Layer, int? SampleRate, int BitRate, int Size, int Samples, int Channels);
+    private readonly struct Frame(int version, int layer, int? sampleRate, int bitRate, int size, int samples, int channels)
+    {
+        public int Version { get; } = version;
+
+        public int Layer { get; } = layer;
+
+        public int? SampleRate { get; } = sampleRate;
+
+        public int BitRate { get; } = bitRate;
+
+        public int Size { get; } = size;
+
+        public int Samples { get; } = samples;
+
+        public int Channels { get; } = channels;
+    }
 }

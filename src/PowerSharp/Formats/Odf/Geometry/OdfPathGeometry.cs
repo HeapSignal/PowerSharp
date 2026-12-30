@@ -14,11 +14,20 @@ using PowerSharp.Shapes.Geometry;
 namespace PowerSharp.Formats.Odf.Geometry;
 
 /// <summary>The rectangle of an <c>svg:viewBox</c>.</summary>
-/// <param name="X">The left edge.</param>
-/// <param name="Y">The top edge.</param>
-/// <param name="Width">The width; zero for a vertical line.</param>
-/// <param name="Height">The height; zero for a horizontal line.</param>
-internal readonly record struct OdfViewBox(double X, double Y, double Width, double Height);
+/// <param name="x">The left edge.</param>
+/// <param name="y">The top edge.</param>
+/// <param name="width">The width; zero for a vertical line.</param>
+/// <param name="height">The height; zero for a horizontal line.</param>
+internal readonly struct OdfViewBox(double x, double y, double width, double height)
+{
+    public double X { get; } = x;
+
+    public double Y { get; } = y;
+
+    public double Width { get; } = width;
+
+    public double Height { get; } = height;
+}
 
 /// <summary>
 /// Makes custom geometry from the points and paths of ODF drawing elements (FR-ODP-117, FR-ODP-119). The path data is read by the SVG path reader of the

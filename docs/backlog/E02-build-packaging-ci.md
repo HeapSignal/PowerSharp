@@ -396,7 +396,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.05.02 — QEMU-emulated RIDs
 
-- Status: in-progress (runs in the 32-bit container; one test fails there on 29 December, RepeatedSniffs_AllocateTheSameEveryTime: 160,300 bytes of 160,000)
+- Status: in-progress (nothing changed: the test on main already allows the 12 bytes that the 32-bit runtime puts before an object with doubles, 25 x 12 = 300; missing is a green nightly run)
 - Estimate: M
 - Depends on: T02.04.01, T36.01.01
 - Spec: FR-PLT-016
@@ -598,27 +598,27 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.07.04 — Desktop and server cross-compile matrix
 
-- Status: todo
+- Status: review (the RID table, the matrix, the glibc 2.17 check and the symbol files are there; missing: a run on GitHub that produces every artifact, and the objdump output of linux-x64. The artifacts are named native-assets-<rid>)
 - Estimate: M
 - Depends on: T02.07.01
 - Spec: FR-PLT-034
-- Files: .github/workflows/native.yml, tools/PowerSharp.Eng/Native/RidTargets.cs, tests/PowerSharp.Eng.Tests/Native/RidTargetsTests.cs
-- Done when: `RidTargets` maps each RID to its Rust target and output name; the matrix builds win-x64, win-x86 and win-arm64 (MSVC on Windows runners), linux-x64, linux-arm64 and linux-arm against glibc 2.17 (`cargo-zigbuild` or a manylinux2014 container), linux-musl-x64 and linux-musl-arm64 (static CRT), osx-arm64 and osx-x64 (separate dylibs); a symbol-version check fails if any Linux glibc asset needs a symbol newer than `GLIBC_2.17`; assets and symbol files upload as `native-<rid>` artifacts.
-- Tests: tests/PowerSharp.Eng.Tests/Native/RidTargetsTests.cs asserts the mapping; a dispatched run produces every artifact; `objdump -T` output for linux-x64 recorded in the PR.
+- Files: .github/workflows/native.yml, tools/PowerSharp.Eng/Native/NativeRids.cs, tests/PowerSharp.Eng.Tests/Native/NativeBuildPlanTests.cs
+- Done when: `NativeRids` maps each RID to its Rust target and output name; the matrix builds win-x64, win-x86 and win-arm64 (MSVC on Windows runners), linux-x64, linux-arm64 and linux-arm against glibc 2.17 (`cargo-zigbuild` or a manylinux2014 container), linux-musl-x64 and linux-musl-arm64 (static CRT), osx-arm64 and osx-x64 (separate dylibs); a symbol-version check fails if any Linux glibc asset needs a symbol newer than `GLIBC_2.17`; assets and symbol files upload as `native-assets-<rid>` artifacts.
+- Tests: tests/PowerSharp.Eng.Tests/Native/NativeBuildPlanTests.cs asserts the mapping; a dispatched run produces every artifact; `objdump -T` output for linux-x64 recorded in the PR.
 
 #### T02.07.05 — Mobile and WebAssembly native builds
 
-- Status: todo
+- Status: review (jobs for Android, Apple systems and browser-wasm are there; the libraries of browser-wasm, ios-arm64, maccatalyst-arm64 and android-x64 were built on a Mac without Xcode; missing: a run on GitHub that produces every artifact, and the llvm-readelf output of android-arm64)
 - Estimate: M
 - Depends on: T02.07.04
 - Spec: FR-PLT-034
-- Files: .github/workflows/native.yml, native/.cargo/config.toml, tools/PowerSharp.Eng/Native/RidTargets.cs
-- Done when: Android shared objects build with the NDK for android-arm64, android-arm, android-x64 and android-x86 with 16 KB page alignment; iOS (device and simulator), tvOS and MacCatalyst build as static `.a` libraries; browser-wasm builds an emscripten static library (P3, `continue-on-error`); each uploads as `native-<rid>`.
+- Files: .github/workflows/native.yml, native/.cargo/config.toml, tools/PowerSharp.Eng/Native/NativeRids.cs
+- Done when: Android shared objects build with the NDK for android-arm64, android-arm, android-x64 and android-x86 with 16 KB page alignment; iOS (device and simulator), tvOS and MacCatalyst build as static `.a` libraries; browser-wasm builds an emscripten static library (P3, `continue-on-error`); they upload as `native-assets-android`, `native-assets-apple` and `native-assets-browser-wasm`.
 - Tests: A dispatched run produces every artifact; `llvm-readelf -l` on the android-arm64 asset shows 16 KB alignment (output recorded).
 
 #### T02.07.06 — Native assets in PowerSharp.Rendering.Native
 
-- Status: todo
+- Status: review (a pack without libraries fails unless AllowManagedOnlyNativePackage=true, the layout lists 21 RIDs, browser-wasm links through NativeFileReference; proven on osx-arm64 with NativeAOT and with the library removed; missing: the smoke app on linux-x64 and on emulated linux-riscv64, for which nuget.org may have no runtime)
 - Estimate: M
 - Depends on: T02.07.05, T02.06.06
 - Spec: FR-PLT-047
@@ -628,7 +628,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.07.07 — Native workflow: tests, ABI conformance, sanitizers and symbols
 
-- Status: todo
+- Status: review (native.yml reports failures of scheduled runs, symbol files are published under RID and build ID; missing: a green run on GitHub and the branch with an out-of-bounds write)
 - Estimate: M
 - Depends on: T02.07.04, T02.05.08
 - Spec: FR-PLT-038, FR-PLT-039, FR-PLT-035

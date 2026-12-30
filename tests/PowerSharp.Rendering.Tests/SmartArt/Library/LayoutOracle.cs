@@ -25,6 +25,9 @@ internal static class LayoutOracle
 {
     private static readonly byte[] s_png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=");
 
+    /// <summary>Gets a value indicating whether this computer has the font that the oracle was measured with.</summary>
+    public static bool HasFont => SharedFonts.Provider.Resolve(new FontRequest("Calibri")).Face?.FamilyName == "Calibri";
+
     public static IEnumerable<object[]> Cases(string family, string layout)
     {
         using JsonDocument document = Read(family, layout);
@@ -34,7 +37,7 @@ internal static class LayoutOracle
     /// <summary>Lays a case out and compares the places, geometries and font sizes with those of PowerPoint (TR-SMA-005).</summary>
     public static void AssertPositions(string family, SmartArtLayout layout, string name)
     {
-        if (SharedFonts.Provider.Resolve(new FontRequest("Calibri")).Face?.FamilyName != "Calibri")
+        if (!HasFont)
         {
             Assert.Inconclusive("The oracle holds for Calibri, which this computer does not have.");
         }
@@ -49,15 +52,16 @@ internal static class LayoutOracle
         using JsonDocument document = Read(family, layout.ToString());
         using var deck = new FitTestDeck();
         (DiagramShape frame, _, JsonElement test) = Create(deck, document, layout, name);
-        IReadOnlyList<SmartArtItem> nodes = frame.Diagram.Nodes;
-        string empty = Boxes(frame, test, nodes.Count);
+        IReadOnlyList<SmartArtItem> nodes = layout == SmartArtLayout.TitledPictureAccentList ? [.. frame.Diagram.Nodes.SelectMany(static node => node.Children)] : frame.Diagram.Nodes;
+        int pictures = layout == SmartArtLayout.SpiralPicture ? 5 : nodes.Count;
+        string empty = Boxes(frame, test, pictures);
         PresentationImage image = deck.Presentation.Images.Add(s_png);
         foreach (SmartArtItem node in nodes)
         {
             node.SetPicture(image);
         }
 
-        Assert.AreEqual(empty, Boxes(frame, test, nodes.Count));
+        Assert.AreEqual(empty, Boxes(frame, test, pictures));
         Assert.IsTrue(nodes.All(node => node.Picture?.Image?.Id == image.Id));
     }
 
@@ -68,7 +72,7 @@ internal static class LayoutOracle
         return string.Join('|', shapes.Select(static shape => shape.Bounds));
     }
 
-    private static OracleReport CheckPositions(string family, SmartArtLayout layout, string name)
+    public static OracleReport CheckPositions(string family, SmartArtLayout layout, string name)
     {
         using JsonDocument document = Read(family, layout.ToString());
         using var deck = new FitTestDeck();

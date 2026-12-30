@@ -165,11 +165,11 @@ public sealed class MasterPageWriterTests
             layoutId,
             new MasterTextStyles(),
             placeholders,
-            Background: background,
-            DrawsMasterShapes: showMasterShapes,
-            MasterShapes: masterShapes,
-            LayoutShapes: layoutShapes,
-            Notes: notes);
+            background: background,
+            showMasterShapes: showMasterShapes,
+            masterShapes: masterShapes,
+            layoutShapes: layoutShapes,
+            notes: notes);
     }
 
     private static MasterPageSource[] ThreeLayouts()

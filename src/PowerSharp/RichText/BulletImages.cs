@@ -34,14 +34,14 @@ internal static class BulletImages
             yield return found;
         }
 
-        foreach (Paragraph paragraph in body.Paragraphs)
+        foreach (Paragraph paragraph in body.ParagraphNodes)
         {
-            if (ImageOf(paragraph.Properties) is { } own)
+            if (paragraph.PropertiesOrNull is { } declared && ImageOf(declared) is { } own)
             {
-                yield return (paragraph.Properties, own);
+                yield return (declared, own);
             }
 
-            foreach (InlineItem item in paragraph.Items)
+            foreach (InlineItem item in paragraph.ItemNodes)
             {
                 if (item is TextField { ParagraphProperties: { } fieldProperties } && ImageOf(fieldProperties) is { } inField)
                 {

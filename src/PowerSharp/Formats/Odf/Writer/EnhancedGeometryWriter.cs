@@ -972,6 +972,11 @@ internal static class EnhancedGeometryWriter
             return adjust >= 0 && place.Slot == GuideProgram.AdjustSlot(adjust) ? Reference(place) : ShapeCoordinate(place, horizontal);
         }
 
-        private readonly record struct Direction(string X, string Y);
+        private readonly struct Direction(string x, string y)
+        {
+            public string X { get; } = x;
+
+            public string Y { get; } = y;
+        }
     }
 }

@@ -20,7 +20,11 @@ namespace PowerSharp.Text.Layout;
 /// The rectangle in the frame of the layout that glyphs, decorations and bullets are clipped to, or <see langword="null"/>. It reaches far out on the sides that
 /// are not clipped.
 /// </param>
-public sealed record OverflowInfo(bool Fits, float ExcessHeightPt, float ExcessWidthPt, int HiddenLineCount, int FirstHiddenParagraph, int FirstHiddenOffset, RectangleF? ClipRectangle);
+public sealed record OverflowInfo(bool Fits, float ExcessHeightPt, float ExcessWidthPt, int HiddenLineCount, int FirstHiddenParagraph, int FirstHiddenOffset, RectangleF? ClipRectangle)
+{
+    /// <summary>Gets what is told of text that fits and is not clipped.</summary>
+    internal static OverflowInfo None { get; } = new(true, 0, 0, 0, -1, -1, null);
+}
 
 /// <summary>The rules for text that does not fit (FR-LYT-243, FR-LYT-244).</summary>
 internal static class Overflow

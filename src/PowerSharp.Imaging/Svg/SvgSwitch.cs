@@ -13,7 +13,7 @@ namespace PowerSharp.Imaging.Svg;
 /// <remarks>
 /// <para>
 /// <c>requiredFeatures</c> is always true (SVG 2 removed the feature strings, and every browser answers true). <c>requiredExtensions</c>
-/// is true only when it names no extension: the attribute is absent or empty, because PowerSharp supports no extension of SVG.
+/// is true only when the attribute is absent: PowerSharp supports no extension of SVG, and an empty value is false (SVG 2 section 5.8).
 /// <c>systemLanguage</c> is a comma-separated list of language tags and is true when one of them matches one of the system
 /// languages that the interpreter was given: they are equal ignoring ASCII case, or one is a prefix of the other followed by <c>-</c>
 /// (so <c>en</c> matches <c>en-US</c> in either direction). An absent <c>systemLanguage</c> is true; an empty or blank one names no language and is
@@ -110,7 +110,7 @@ internal static class SvgSwitch
     {
         ArgumentNullException.ThrowIfNull(element);
         ArgumentNullException.ThrowIfNull(systemLanguages);
-        if (element.GetAttribute("requiredExtensions") is { } extensions && extensions.AsSpan().Trim(" \t\r\n\f").Length > 0)
+        if (element.GetAttribute("requiredExtensions") is not null)
         {
             return false;
         }

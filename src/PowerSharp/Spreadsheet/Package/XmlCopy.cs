@@ -128,12 +128,20 @@ internal static class XmlCopy
 }
 
 /// <summary>An attribute as the source wrote it: prefix, local name, namespace and value.</summary>
-/// <param name="Prefix">The prefix.</param>
-/// <param name="LocalName">The local name.</param>
-/// <param name="Namespace">The namespace URI; empty for an attribute without one.</param>
-/// <param name="Value">The value.</param>
-internal readonly record struct XmlAttributeCopy(string Prefix, string LocalName, string Namespace, string Value)
+/// <param name="prefix">The prefix.</param>
+/// <param name="localName">The local name.</param>
+/// <param name="namespace">The namespace URI; empty for an attribute without one.</param>
+/// <param name="value">The value.</param>
+internal readonly struct XmlAttributeCopy(string prefix, string localName, string @namespace, string value)
 {
+    public string Prefix { get; } = prefix;
+
+    public string LocalName { get; } = localName;
+
+    public string Namespace { get; } = @namespace;
+
+    public string Value { get; } = value;
+
     /// <summary>Writes the attribute.</summary>
     /// <param name="writer">The writer, after the start of an element.</param>
     internal void WriteTo(XmlWriter writer)

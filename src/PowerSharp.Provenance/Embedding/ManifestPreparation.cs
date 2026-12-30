@@ -7,9 +7,11 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using PowerSharp.Provenance.Binding;
+using PowerSharp.Provenance.Cbor;
 using PowerSharp.Provenance.Jumbf;
 using PowerSharp.Provenance.Manifest;
 using PowerSharp.Provenance.Signing;
+using PowerSharp.Provenance.Verification;
 
 namespace PowerSharp.Provenance.Embedding;
 
@@ -27,9 +29,10 @@ internal static class ManifestPreparation
     /// <param name="embedded">The store inside the file, or <see langword="null"/>.</param>
     /// <param name="format">The media type of the file.</param>
     /// <param name="options">The options, which can have one more store.</param>
+    /// <param name="results">What a check of <paramref name="embedded"/> found (<see cref="ProvenanceVerifier"/>).</param>
     /// <returns>The manifest with the ingredients.</returns>
     /// <exception cref="FormatException">A store cannot be read, so it could not be kept.</exception>
-    internal static ProvenanceManifest AddExisting(ProvenanceManifest manifest, byte[]? embedded, string? format, ProvenanceEmbeddingOptions options)
+    internal static ProvenanceManifest AddExisting(ProvenanceManifest manifest, byte[]? embedded, string? format, ProvenanceEmbeddingOptions options, CborValue? results = null)
     {
         ProvenanceManifest result = manifest;
         if (!options.ParentManifest.IsEmpty)
@@ -39,7 +42,7 @@ internal static class ManifestPreparation
 
         if (embedded is not null && !options.ParentManifest.Span.SequenceEqual(embedded))
         {
-            result = AddParent(result, embedded, format, options);
+            result = AddParent(result, embedded, format, options, results);
         }
 
         return AddOrigin(result);
@@ -136,7 +139,7 @@ internal static class ManifestPreparation
         return key is null ? 0 : Math.Max(0, ((key.KeySize + 7) / 8) - 256);
     }
 
-    private static ProvenanceManifest AddParent(ProvenanceManifest manifest, ReadOnlyMemory<byte> store, string? format, ProvenanceEmbeddingOptions options)
+    private static ProvenanceManifest AddParent(ProvenanceManifest manifest, ReadOnlyMemory<byte> store, string? format, ProvenanceEmbeddingOptions options, CborValue? results = null)
     {
         var limits = JumbfReaderOptions.FromEnhancementLimits(options.Limits);
         try
@@ -162,6 +165,7 @@ internal static class ManifestPreparation
         {
             ManifestStore = store,
             ReaderOptions = limits,
+            CheckedResults = results ?? ProvenanceVerifier.DescribeStore(store, options.Limits),
         };
         if (hasParent)
         {

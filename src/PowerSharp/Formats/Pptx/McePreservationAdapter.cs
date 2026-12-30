@@ -719,5 +719,16 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
     }
 
     // The name of the root element or attribute of a payload, the declarations made outside its text that it needs, and its relationship references.
-    private readonly record struct Fragment(string NamespaceUri, string LocalName, string Prefix, List<PreservedNamespace> Needed, List<PreservedRelationshipReference>? References = null);
+    private readonly struct Fragment(string namespaceUri, string localName, string prefix, List<PreservedNamespace> needed, List<PreservedRelationshipReference>? references = null)
+    {
+        public string NamespaceUri { get; } = namespaceUri;
+
+        public string LocalName { get; } = localName;
+
+        public string Prefix { get; } = prefix;
+
+        public List<PreservedNamespace> Needed { get; } = needed;
+
+        public List<PreservedRelationshipReference>? References { get; } = references;
+    }
 }

@@ -9,12 +9,20 @@ using PowerSharp.RichText;
 namespace PowerSharp.Formats.Ppt.Text;
 
 /// <summary>A <c>TextPFException9</c> ([MS-PPT] section 2.9.22): picture bullets and automatic numbering.</summary>
-/// <param name="BlipRef">The index of the picture of the bullet, or <see langword="null"/>.</param>
-/// <param name="HasAutoNumber">Whether the paragraph is numbered, or <see langword="null"/>.</param>
-/// <param name="Scheme">The <c>TextAutoNumberSchemeEnum</c> value, or <see langword="null"/>.</param>
-/// <param name="StartNumber">The first number.</param>
-internal readonly record struct TextPFException9(ushort? BlipRef, bool? HasAutoNumber, ushort? Scheme, short StartNumber)
+/// <param name="blipRef">The index of the picture of the bullet, or <see langword="null"/>.</param>
+/// <param name="hasAutoNumber">Whether the paragraph is numbered, or <see langword="null"/>.</param>
+/// <param name="scheme">The <c>TextAutoNumberSchemeEnum</c> value, or <see langword="null"/>.</param>
+/// <param name="startNumber">The first number.</param>
+internal readonly struct TextPFException9(ushort? blipRef, bool? hasAutoNumber, ushort? scheme, short startNumber)
 {
+    public ushort? BlipRef { get; } = blipRef;
+
+    public bool? HasAutoNumber { get; } = hasAutoNumber;
+
+    public ushort? Scheme { get; } = scheme;
+
+    public short StartNumber { get; } = startNumber;
+
     private const uint BlipBit = 1u << 23;
     private const uint SchemeBit = 1u << 24;
     private const uint HasSchemeBit = 1u << 25;
@@ -34,9 +42,14 @@ internal readonly record struct TextPFException9(ushort? BlipRef, bool? HasAutoN
 }
 
 /// <summary>One item of a <c>StyleTextProp9Atom</c>.</summary>
-/// <param name="Paragraph">The paragraph formatting.</param>
-/// <param name="RunId">The <c>pp10runid</c> of the characters.</param>
-internal readonly record struct StyleTextProp9(TextPFException9 Paragraph, int RunId);
+/// <param name="paragraph">The paragraph formatting.</param>
+/// <param name="runId">The <c>pp10runid</c> of the characters.</param>
+internal readonly struct StyleTextProp9(TextPFException9 paragraph, int runId)
+{
+    public TextPFException9 Paragraph { get; } = paragraph;
+
+    public int RunId { get; } = runId;
+}
 
 /// <summary>
 /// Reads and maps the PP9 text properties: picture bullets and automatic numbering (T22.07.02, FR-PPT-098).

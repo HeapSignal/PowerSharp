@@ -250,9 +250,23 @@ internal sealed class GroupBuilder
     }
 
     /// <summary>An effect with its trigger.</summary>
-    /// <param name="Effect">The effect.</param>
-    /// <param name="Trigger">The trigger.</param>
-    internal readonly record struct Entry(ParallelTimeNode Effect, EffectTrigger Trigger);
+    /// <param name="effect">The effect.</param>
+    /// <param name="trigger">The trigger.</param>
+    internal readonly struct Entry(ParallelTimeNode effect, EffectTrigger trigger)
+    {
+        public ParallelTimeNode Effect { get; } = effect;
 
-    private readonly record struct OldGroup(TimeNode Click, TimeNode? Previous, long Delay, long PreviousEnd);
+        public EffectTrigger Trigger { get; init; } = trigger;
+    }
+
+    private readonly struct OldGroup(TimeNode click, TimeNode? previous, long delay, long previousEnd)
+    {
+        public TimeNode Click { get; } = click;
+
+        public TimeNode? Previous { get; } = previous;
+
+        public long Delay { get; } = delay;
+
+        public long PreviousEnd { get; } = previousEnd;
+    }
 }

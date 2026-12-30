@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Builder;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Views;
 
@@ -313,7 +314,6 @@ internal sealed class TemplateBoundsContract
 
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
-    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-    GenerationMode = JsonSourceGenerationMode.Metadata)]
-[JsonSerializable(typeof(TemplateViewContract))]
-internal sealed partial class TemplateViewJsonContext : JsonSerializerContext;
+    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(TemplateViewContract))]
+internal sealed partial class TemplateViewJsonContext : JsonContractContext;

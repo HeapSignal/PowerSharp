@@ -75,8 +75,29 @@ impl PixelColor {
     }
 }
 
-/// The pixels that a [`Shader`] gives at a time; enough for most runs and little to clear for a short one.
+/// The pixels that a [`Shader`] gives at a time.
 const SEGMENT: usize = 256;
+
+/// The pixels of a short run, for which clearing [`SEGMENT`] of them would cost more than the colors.
+const SHORT: usize = 16;
+
+/// Draws the colors of a shader over pixels through one coverage, `N` at a time.
+fn draw_shaded<const N: usize>(
+    kernels: &Kernels,
+    shader: &dyn Shader,
+    pixels: &mut [[u8; BYTES_PER_PIXEL]],
+    (x, y): (i32, i32),
+    coverage: u8,
+) {
+    let mut shaded = [[0; BYTES_PER_PIXEL]; N];
+    let mut x = x;
+    for pixels in pixels.chunks_mut(N) {
+        let shaded = shaded.get_mut(..pixels.len()).unwrap_or_default();
+        shader.shade(kernels, x, y, shaded);
+        (kernels.colors_over)(pixels, shaded, coverage);
+        x = x.saturating_add(N as i32);
+    }
+}
 
 /// A paint whose color depends on the place.
 pub trait Shader: Sync {
@@ -129,16 +150,24 @@ impl Source<'_> {
             Self::Solid(color) => color.scaled(coverage).draw(kernels, pixels),
             Self::Shader(shader) => {
                 let (pixels, _) = pixels.as_chunks_mut::<BYTES_PER_PIXEL>();
-                let mut x = x;
-                for pixels in pixels.chunks_mut(SEGMENT) {
-                    let mut shaded = [[0; BYTES_PER_PIXEL]; SEGMENT];
-                    let shaded = shaded.get_mut(..pixels.len()).unwrap_or_default();
-                    shader.shade(kernels, x, y, shaded);
-                    (kernels.colors_over)(pixels, shaded, coverage);
-                    x = x.saturating_add(SEGMENT as i32);
+                if pixels.len() <= SHORT {
+                    draw_shaded::<SHORT>(kernels, *shader, pixels, (x, y), coverage);
+                } else {
+                    draw_shaded::<SEGMENT>(kernels, *shader, pixels, (x, y), coverage);
                 }
             }
         }
+    }
+}
+
+/// Draws one color over the pixels from the start of `row` through a coverage for each, as [`draw_span`] does for the runs of equal
+/// coverage. Rows of glyphs are short and have hardly two pixels alike.
+pub fn draw_coverage(row: &mut [u8], coverage: &[u8], color: PixelColor, kernels: &Kernels) {
+    let colors = [color.bytes(); SHORT];
+    let pixels = row.as_chunks_mut::<BYTES_PER_PIXEL>().0.chunks_mut(SHORT);
+    for (pixels, coverage) in pixels.zip(coverage.chunks(SHORT)) {
+        // No component of the color is above its alpha, so no sum is above 255.
+        (kernels.layer_over)(pixels, &colors, u8::MAX, Some(coverage));
     }
 }
 

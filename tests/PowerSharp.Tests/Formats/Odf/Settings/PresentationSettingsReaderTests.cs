@@ -248,7 +248,7 @@ public sealed class PresentationSettingsReaderTests
             buffer,
             OdfRootKind.Settings,
             OdfVersion.Odf13,
-            xml => writer.WriteSettings(xml, new OdfViewSettings(SnapToGrid: false), null, true, OdfSettingsReader.Preserved(run.Presentation, run.Scope)),
+            xml => writer.WriteSettings(xml, new OdfViewSettings(snapToGrid: false), null, true, OdfSettingsReader.Preserved(run.Presentation, run.Scope)),
             run.Scope,
             OdfSettingsWriter.AlsoDeclare);
         XNamespace config = "urn:oasis:names:tc:opendocument:xmlns:config:1.0";

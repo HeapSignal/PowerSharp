@@ -224,7 +224,7 @@ public sealed class VerbatimCopyTests
     public void Save_ForceRewrite_CopiesNothing()
     {
         using Session session = new(Deck());
-        DirtyPartPlan plan = session.Plan(session.UnchangedParts(), new DirtyPartPlanOptions(ForceRewrite: true));
+        DirtyPartPlan plan = session.Plan(session.UnchangedParts(), new DirtyPartPlanOptions(forceRewrite: true));
 
         byte[] saved = session.Save(plan, session.Order(plan));
 

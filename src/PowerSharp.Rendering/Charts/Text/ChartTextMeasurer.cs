@@ -5,6 +5,7 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
+using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Text;
@@ -85,6 +86,8 @@ internal sealed class ChartTextMeasurer
     // A chart with more labels mostly repeats their texts, or shows few of them.
     private const int MaxReserved = 256;
 
+    private static readonly SearchValues<char> s_words = SearchValues.Create(" 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
+
     // The control characters below the space, and the ends of lines and paragraphs of Unicode.
     private static readonly SearchValues<char> s_breaks = SearchValues.Create(
         "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\u0008\u0009\u000A\u000B\u000C\u000D\u000E\u000F\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001A\u001B\u001C\u001D\u001E\u001F\u0085\u2028\u2029");
@@ -107,6 +110,9 @@ internal sealed class ChartTextMeasurer
 
     // One style for all that were made of the same formats: each series has its own style for its labels.
     private readonly Dictionary<ChartTextStyle, ChartTextStyle> _styles = new(ChartTextStyle.SourceComparer);
+
+    // The heights of plain texts of several lines: they go with the font, which goes with the formatting and the script, and with the number of lines.
+    private readonly Dictionary<(ChartTextStyle Style, bool HasLetters, int Lines), double> _heights = [];
     private readonly CancellationToken _ct;
 
     /// <summary>Creates a measurer.</summary>
@@ -312,6 +318,98 @@ internal sealed class ChartTextMeasurer
         }
 
         return Measure(input, rotationDegrees: rotationDegrees);
+    }
+
+    /// <summary>
+    /// Counts the lines that a text has in a width without laying it out, or gets <see langword="null"/> where only the layout can tell: only words of ASCII letters and digits
+    /// with one space between them are counted, and only when no line comes near the end of the space, as the glyphs of two lines do not influence each other.
+    /// </summary>
+    /// <param name="line">The text on one line, not rotated.</param>
+    /// <param name="maxWidth">The length at which lines break.</param>
+    internal static int? CountLines(ChartTextBlock line, double maxWidth)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        string text = line.Input.Text;
+        if (!IsPlain(line) || line.Layout.GlyphRuns[0].Run is not { SourceText.Length: var length } run || length != text.Length)
+        {
+            return null;
+        }
+
+        // More than the kerning with a space that a line loses at its end.
+        double margin = Math.Max(1, line.TextHeight / 12);
+        ReadOnlySpan<float> advances = run.Positions.Advances;
+        ReadOnlySpan<GlyphCluster> clusters = run.Clusters;
+        int lines = 1;
+        double start = 0;
+        double word = 0;
+        double pen = 0;
+        for (int i = 0; i < advances.Length; i++)
+        {
+            bool isSpace = text[clusters[i].Start] == ' ';
+            if (isSpace && clusters[i].Length != 1)
+            {
+                return null;
+            }
+
+            pen += advances[i];
+            if (isSpace)
+            {
+                word = pen;
+            }
+            else if (i + 1 == advances.Length || text[clusters[i + 1].Start] == ' ')
+            {
+                // The end of a word: it goes on, or it starts the next line.
+                if (Math.Abs(pen - start - maxWidth) < margin)
+                {
+                    return null;
+                }
+
+                if (pen - start > maxWidth)
+                {
+                    if (word == start || pen - word > maxWidth - margin)
+                    {
+                        return null;
+                    }
+
+                    start = word;
+                    lines++;
+                }
+            }
+        }
+
+        return lines;
+    }
+
+    /// <summary>Gets the height of texts with the formatting of another one on a number of lines, or <see langword="null"/> when none was laid out.</summary>
+    internal double? FindHeight(ChartTextBlock line, int lines)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        return _heights.TryGetValue((GetShared(line.Input.Style), HasLetters(line.Input.Text), lines), out double height) ? height : null;
+    }
+
+    /// <summary>Keeps the height of a text for which <see cref="CountLines"/> gave a number.</summary>
+    internal void RememberHeight(ChartTextBlock line, int lines, double height)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        _heights[(GetShared(line.Input.Style), HasLetters(line.Input.Text), lines)] = height;
+    }
+
+    // Text in the one font of its formatting, without two spaces in a row and without any at the ends.
+    private static bool IsPlain(ChartTextBlock line)
+    {
+        string text = line.Input.Text;
+        return !line.Input.IsRich
+            && line.RotationDegrees == 0
+            && line.Layout is { Lines.Count: 1, GlyphRuns.Count: 1 }
+            && (line.Layout.IsLight || line.Layout.GetPlainItem() is not null)
+            && text is not ([] or [' ', ..] or [.., ' '])
+            && !text.AsSpan().ContainsAnyExcept(s_words)
+            && !text.Contains("  ", StringComparison.Ordinal);
+    }
+
+    private static bool HasLetters(string text)
+    {
+        return text.AsSpan().ContainsAnyInRange('A', 'z');
     }
 
     // The body is laid out on the page, so that the fonts of another theme are named in it.

@@ -49,11 +49,20 @@ internal interface IFontEmbedder
 }
 
 /// <summary>How a text was fitted.</summary>
-/// <param name="Size">The size of all text for a uniform size, the smallest one that was allowed when the text does not fit; otherwise <see cref="Length.Zero"/>.</param>
-/// <param name="FontScale">The scale of the autofit.</param>
-/// <param name="LineSpacingReduction">The reduction of the autofit.</param>
-/// <param name="Overflow">By how much the text is still too high, <see cref="Length.Zero"/> when it fits.</param>
-internal sealed record TextFitOutcome(Length Size, Ratio FontScale, Ratio LineSpacingReduction, Length Overflow);
+/// <param name="size">The size of all text for a uniform size, the smallest one that was allowed when the text does not fit; otherwise <see cref="Length.Zero"/>.</param>
+/// <param name="fontScale">The scale of the autofit.</param>
+/// <param name="lineSpacingReduction">The reduction of the autofit.</param>
+/// <param name="overflow">By how much the text is still too high, <see cref="Length.Zero"/> when it fits.</param>
+internal sealed class TextFitOutcome(Length size, Ratio fontScale, Ratio lineSpacingReduction, Length overflow)
+{
+    public Length Size { get; } = size;
+
+    public Ratio FontScale { get; } = fontScale;
+
+    public Ratio LineSpacingReduction { get; } = lineSpacingReduction;
+
+    public Length Overflow { get; } = overflow;
+}
 
 /// <summary>What the operation <c>fitText</c> needs from a text layout service; the one of the rendering package has it.</summary>
 internal interface ITextFitter

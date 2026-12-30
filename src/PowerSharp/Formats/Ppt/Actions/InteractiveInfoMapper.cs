@@ -5,6 +5,7 @@ using System.Buffers;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Formats.Ppt.Text;
 using PowerSharp.Primitives.Diagnostics;
@@ -19,7 +20,9 @@ namespace PowerSharp.Formats.Ppt.Actions;
 /// <param name="special">Maps macros, programs, OLE verbs, media and custom shows.</param>
 /// <param name="sounds">Gives the sound of an identifier, or <see langword="null"/> when there is none.</param>
 /// <param name="reporter">The reporter of the load.</param>
-internal sealed class InteractiveInfoMapper(ExHyperlinkMapper external, SpecialActionMapper special, Func<uint, HyperlinkSound?> sounds, DiagnosticsReporter reporter)
+/// <param name="records">Keeps the entries of the links, or <see langword="null"/>.</param>
+internal sealed class InteractiveInfoMapper(
+    ExHyperlinkMapper external, SpecialActionMapper special, Func<uint, HyperlinkSound?> sounds, DiagnosticsReporter reporter, PptSourceRecords? records = null)
 {
     private const int AtomLength = 16;
     private const byte AnimatedFlag = 1;
@@ -62,11 +65,21 @@ internal sealed class InteractiveInfoMapper(ExHyperlinkMapper external, SpecialA
         bool highlights = (flags & AnimatedFlag) != 0;
         if (sound is null && !stopsSound && !highlights)
         {
-            return ReferenceEquals(link, Hyperlink.None) ? null : link;
+            return ReferenceEquals(link, Hyperlink.None) ? null : Keep(link);
         }
 
         // An action whose target is lost keeps its sound, as an action that does nothing does.
-        return (link ?? Hyperlink.None) with { Sound = sound, EndSounds = stopsSound, FlashesOnClick = highlights };
+        return Keep((link ?? Hyperlink.None) with { Sound = sound, EndSounds = stopsSound, FlashesOnClick = highlights });
+
+        Hyperlink? Keep(Hyperlink? made)
+        {
+            if (made is not null && action == PptAction.Hyperlink && external.Find(hyperlinkId) is { } entry)
+            {
+                records?.AddLink(made, entry);
+            }
+
+            return made;
+        }
     }
 
     private static string? ReadName(RecordReader reader, in RecordEntry container)

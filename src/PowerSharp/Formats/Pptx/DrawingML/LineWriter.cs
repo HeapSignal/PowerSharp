@@ -9,6 +9,7 @@ using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Values;
+using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Formats.Pptx.DrawingML;
 
@@ -104,6 +105,8 @@ internal static class LineWriter
     /// <param name="prefix">The prefix of the DrawingML namespace, which the root of the part declares.</param>
     /// <param name="elementName">The local name of the element: <c>ln</c>, <c>lnL</c>, <c>lnR</c>, <c>lnT</c>, <c>lnB</c>, <c>lnTlToBr</c> or <c>lnBlToTr</c>. It must be the name that the line was read from for the tokens that the reader kept to go back.</param>
     /// <param name="blipHost">The part that is written, for the relationships in what the line keeps as raw XML, or <see langword="null"/> when the line was read without a part.</param>
+    /// <param name="outline">Writes the geometry of the shape without bends, for a sketched line whose file names none; PowerPoint draws no line of a preset shape without it.</param>
+    /// <param name="isOutlineChanged"><see langword="true"/> when the geometry that the file names beside the sketch is not that of the shape any more.</param>
     /// <returns><see langword="true"/> when an element was written.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/>, <paramref name="prefix"/> or <paramref name="elementName"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="elementName"/> is not the name of an element of the line type.</exception>
@@ -113,7 +116,9 @@ internal static class LineWriter
         LineReadDetails? details = null,
         string prefix = DrawingColorWriter.DefaultPrefix,
         string elementName = LineName,
-        IBlipWriteHost? blipHost = null)
+        IBlipWriteHost? blipHost = null,
+        Action? outline = null,
+        bool isOutlineChanged = false)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(prefix);
@@ -172,7 +177,7 @@ internal static class LineWriter
         }
 
         WritePreserved(writer, read, LineName, PreservedSelection.NotExtensionLists);
-        WriteExtensions(writer, line, read, prefix);
+        WriteExtensions(writer, line, read, prefix, outline, isOutlineChanged);
         WritePreserved(writer, read, LineName, PreservedSelection.ExtensionLists);
         writer.EndElement();
         return true;
@@ -469,13 +474,13 @@ internal static class LineWriter
     // ---- extensions -------------------------------------------------------------------------------------------------------------------------
 
     // a:extLst last: the extensions of the file in file order, the mapped ones through the sketch seam, and the mapped ones that the file did not have after them.
-    private static void WriteExtensions(PptxXmlWriter writer, LineProperties line, LineReadDetails details, string prefix)
+    private static void WriteExtensions(PptxXmlWriter writer, LineProperties line, LineReadDetails details, string prefix, Action? outline, bool isOutlineChanged)
     {
         bool started = false;
         var state = new SketchState();
         foreach (LineExtension extension in details.Extensions)
         {
-            if (TryWriteMappedExtension(writer, prefix, line, extension, ref started, ref state))
+            if (TryWriteMappedExtension(writer, prefix, line, extension, outline, isOutlineChanged, ref started, ref state))
             {
                 continue;
             }
@@ -484,7 +489,7 @@ internal static class LineWriter
             writer.Writer.WriteRaw(extension.Resolve().RawXml);
         }
 
-        WriteNewExtensions(writer, prefix, line, ref started, state);
+        WriteNewExtensions(writer, prefix, line, outline, ref started, state);
         if (started)
         {
             writer.EndElement();
@@ -577,7 +582,7 @@ internal static class LineWriter
 
     // The first sketch style extension of the file is written from line.Sketch, at the place that the file had it, or left out when the line has no sketch; a second one is
     // not mapped and goes back as the raw XML of the file, like every other extension.
-    private static bool TryWriteMappedExtension(PptxXmlWriter writer, string prefix, LineProperties line, LineExtension extension, ref bool started, ref SketchState state)
+    private static bool TryWriteMappedExtension(PptxXmlWriter writer, string prefix, LineProperties line, LineExtension extension, Action? outline, bool isOutlineChanged, ref bool started, ref SketchState state)
     {
         if (state.SketchSeen || !LineSketchMapping.IsSketchExtension(extension))
         {
@@ -588,19 +593,19 @@ internal static class LineWriter
         if (line.Sketch is { } sketch)
         {
             StartExtensionList(writer, prefix, ref started);
-            LineSketchMapping.Write(writer, prefix, sketch, extension.Resolve());
+            LineSketchMapping.Write(writer, prefix, sketch, extension.Resolve(), outline, isOutlineChanged);
         }
 
         return true;
     }
 
-    // A sketch that the file did not have, in the Office form, behind the extensions of the file. It has no geometry child: no geometry is known for a new sketch.
-    private static void WriteNewExtensions(PptxXmlWriter writer, string prefix, LineProperties line, ref bool started, SketchState state)
+    // A sketch that the file did not have, in the Office form, behind the extensions of the file. Its geometry child is the outline of the shape, when the container has one.
+    private static void WriteNewExtensions(PptxXmlWriter writer, string prefix, LineProperties line, Action? outline, ref bool started, SketchState state)
     {
         if (!state.SketchSeen && line.Sketch is { } sketch)
         {
             StartExtensionList(writer, prefix, ref started);
-            LineSketchMapping.Write(writer, prefix, sketch);
+            LineSketchMapping.Write(writer, prefix, sketch, outline: outline);
         }
     }
 

@@ -100,7 +100,7 @@ ReadOnlyMemory<byte> lossy = small.Encode();
 
 ## One file for each slide
 
-`SaveAsImages` asks for a stream for every slide and writes the slides in order. `MaxDegreeOfParallelism` pages are built and drawn at a time.
+`SaveAsImages` asks for a stream for every slide and writes the slides in order. `MaxDegreeOfParallelism` pages are built and drawn at a time. The managed renderer uses one thread for each page. With the [native core](native-core.md), threads that are left over decode the pictures of a page at the same time, also when only one slide is drawn.
 The streams belong to the caller: close each one when the next is asked for, and the last one after the call.
 
 ```csharp
@@ -131,7 +131,7 @@ presentation.SaveAsTiff(handouts, new TiffExportOptions { Render = new RenderOpt
 
 ## Backend and diagnostics
 
-The managed backend draws everywhere and is what `Auto` uses unless you pass a native backend factory in `BackendOptions.Backends` (`RasterBackendRegistry.WithNative`). `Managed` never uses native code. Nothing is loaded by reflection or static state.
+The managed backend draws everywhere and is what `Auto` uses unless you pass a native backend factory in `BackendOptions.Backends` (`RasterBackendRegistry.WithNative`). `Managed` never uses native code. Nothing is loaded by reflection or static state. [The native core](native-core.md) explains the package that has such a factory.
 
 ```csharp
 var sink = new CollectingDiagnosticsSink();

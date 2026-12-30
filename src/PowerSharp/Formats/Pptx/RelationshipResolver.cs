@@ -24,10 +24,14 @@ internal enum RelationshipResolution
 }
 
 /// <summary>The outcome of resolving one relationship.</summary>
-/// <param name="Kind">What the relationship leads to.</param>
-/// <param name="Part">The part of the package that the target denotes when <paramref name="Kind"/> is <see cref="RelationshipResolution.Part"/>; <see langword="null"/> otherwise.</param>
-internal readonly record struct ResolvedRelationship(RelationshipResolution Kind, OpcPart? Part)
+/// <param name="kind">What the relationship leads to.</param>
+/// <param name="part">The part of the package that the target denotes when <paramref name="kind"/> is <see cref="RelationshipResolution.Part"/>; <see langword="null"/> otherwise.</param>
+internal readonly struct ResolvedRelationship(RelationshipResolution kind, OpcPart? part)
 {
+    public RelationshipResolution Kind { get; } = kind;
+
+    public OpcPart? Part { get; } = part;
+
     /// <summary>Gets a value indicating whether the relationship is kept as an edge to a part.</summary>
     public bool IsEdge => Kind == RelationshipResolution.Part;
 }

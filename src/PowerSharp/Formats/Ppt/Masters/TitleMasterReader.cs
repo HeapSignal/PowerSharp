@@ -33,6 +33,7 @@ internal static class TitleMasterReader
         _ = context.Presentation.PageIds.AssignNewId(layout);
         context.Layouts.Attach(master, layout);
         _ = context.Layouts.RegisterTitleLayout(master, layout);
+        context.Presentation.PptRecords?.AddTitleMaster(layout);
 
         var sink = new PageShapeSink(
             context, PageKind.Layout, target.Owner.Styles, new TextPageContext(context.SlideHeadersFooters, TextPageContext.AnyNumber, context.Now))

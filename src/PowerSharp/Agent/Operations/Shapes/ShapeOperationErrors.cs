@@ -13,20 +13,42 @@ namespace PowerSharp.AgentInterface.Operations.Shapes;
 /// One problem of a shape operation (spec 09 section 12.4, FR-SHP-402): a code of <c>PSA0901</c> to <c>PSA0918</c>, a message, the values that
 /// would have been accepted, the value that was found and a hint that says how to fix the request.
 /// </summary>
-/// <param name="Code">The code.</param>
-/// <param name="Message">The message: the text of the catalog entry and a sentence about this request; request text is sanitized and truncated (FR-DIA-007).</param>
-/// <param name="Expected">What was expected, as the <c>expected</c> field of an operation error; empty when nothing more specific applies.</param>
-/// <param name="Found">What was found, or <see langword="null"/>.</param>
-/// <param name="Hint">How to fix the request, written for a model to act on; never empty.</param>
-/// <param name="IsWarning">Whether the problem is a warning that lets the operation succeed (<c>PSA0907</c>, <c>PSA0911</c>, <c>PSA0912</c>, <c>PSA0918</c>) rather than an error.</param>
-internal sealed record ShapeProblem(string Code, string Message, IReadOnlyList<string> Expected, string? Found, string Hint, bool IsWarning);
+/// <param name="code">The code.</param>
+/// <param name="message">The message: the text of the catalog entry and a sentence about this request; request text is sanitized and truncated (FR-DIA-007).</param>
+/// <param name="expected">What was expected, as the <c>expected</c> field of an operation error; empty when nothing more specific applies.</param>
+/// <param name="found">What was found, or <see langword="null"/>.</param>
+/// <param name="hint">How to fix the request, written for a model to act on; never empty.</param>
+/// <param name="isWarning">Whether the problem is a warning that lets the operation succeed (<c>PSA0907</c>, <c>PSA0911</c>, <c>PSA0912</c>, <c>PSA0918</c>) rather than an error.</param>
+internal sealed class ShapeProblem(string code, string message, IReadOnlyList<string> expected, string? found, string hint, bool isWarning)
+{
+    public string Code { get; } = code;
+
+    public string Message { get; } = message;
+
+    public IReadOnlyList<string> Expected { get; } = expected;
+
+    public string? Found { get; } = found;
+
+    public string Hint { get; } = hint;
+
+    public bool IsWarning { get; } = isWarning;
+}
 
 /// <summary>The range of one adjustment of a preset geometry, for the hint of <c>PSA0902</c>.</summary>
-/// <param name="Name">The adjustment name, such as <c>adj</c> or <c>adj1</c>.</param>
-/// <param name="Default">The default value.</param>
-/// <param name="Minimum">The smallest accepted value.</param>
-/// <param name="Maximum">The largest accepted value.</param>
-internal readonly record struct AdjustmentRange(string Name, long Default, long Minimum, long Maximum);
+/// <param name="name">The adjustment name, such as <c>adj</c> or <c>adj1</c>.</param>
+/// <param name="default">The default value.</param>
+/// <param name="minimum">The smallest accepted value.</param>
+/// <param name="maximum">The largest accepted value.</param>
+internal readonly struct AdjustmentRange(string name, long @default, long minimum, long maximum)
+{
+    public string Name { get; } = name;
+
+    public long Default { get; } = @default;
+
+    public long Minimum { get; } = minimum;
+
+    public long Maximum { get; } = maximum;
+}
 
 /// <summary>
 /// The error catalog of the shape operations (spec 09 section 12.4, FR-SHP-402, FR-AIX-091): the codes <c>PSA0901</c> to <c>PSA0918</c>, with one
@@ -301,7 +323,7 @@ internal static class ShapeOperationErrors
             [],
             Join(dropped),
             "Apply the dropped formatting to the child shapes again if it is still wanted.",
-            IsWarning: true);
+            isWarning: true);
     }
 
     /// <summary><c>PSA0908</c>: the shape kind does not support rotation or flips.</summary>
@@ -363,7 +385,7 @@ internal static class ShapeOperationErrors
             [],
             null,
             "Call setDecorative with false if the shape carries meaning, or remove the alternative text.",
-            IsWarning: true);
+            isWarning: true);
     }
 
     /// <summary><c>PSA0912</c> (warning): another shape of the slide has the same name.</summary>
@@ -378,7 +400,7 @@ internal static class ShapeOperationErrors
             [MessageText.Sanitize(suggestion)],
             MessageText.Sanitize(name),
             "Use a unique name such as '" + MessageText.Sanitize(suggestion) + "' with setShapeName, or refer to the shape by ref.",
-            IsWarning: true);
+            isWarning: true);
     }
 
     /// <summary><c>PSA0913</c>: the lock does not apply to the shape kind.</summary>
@@ -465,12 +487,12 @@ internal static class ShapeOperationErrors
             [],
             MessageText.Sanitize(reason),
             "Remove the blocking reason, or set routing to straight, elbow or curved to avoid the warning.",
-            IsWarning: true);
+            isWarning: true);
     }
 
     private static ShapeProblem Make(string code, string detail, IReadOnlyList<string> expected, string? found, string hint)
     {
-        return new ShapeProblem(code, PsaCodes.Format(code, detail), expected, found, hint, IsWarning: false);
+        return new ShapeProblem(code, PsaCodes.Format(code, detail), expected, found, hint, isWarning: false);
     }
 
     private static string Number(long value)

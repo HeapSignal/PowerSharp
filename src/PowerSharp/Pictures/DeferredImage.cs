@@ -75,7 +75,10 @@ internal sealed class DeferredImage
         return _open();
     }
 
-    private sealed record Resolved(BlobId Id);
+    private sealed class Resolved(BlobId id)
+    {
+        public BlobId Id { get; } = id;
+    }
 }
 
 /// <summary>

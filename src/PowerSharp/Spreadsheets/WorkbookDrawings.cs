@@ -30,12 +30,23 @@ public sealed record WorkbookChartInfo(int Index, string Name, string ChartKind,
 public readonly record struct WorkbookChartSelector(string Sheet, string? Name = null, int? Index = null);
 
 /// <summary>A chart with its part.</summary>
-/// <param name="Info">What the view shows of it.</param>
-/// <param name="AnchorRange">The cells that the chart covers, or <see langword="null"/> when it is not bound to cells.</param>
-/// <param name="Part">The chart part.</param>
-/// <param name="IsExtended">Whether the part is one of the newer kinds of chart (<c>cx:chartSpace</c>).</param>
-/// <param name="Description">The alternative text, or <see langword="null"/>.</param>
-internal sealed record WorkbookChart(WorkbookChartInfo Info, GridRange? AnchorRange, OpcPart Part, bool IsExtended, string? Description);
+/// <param name="info">What the view shows of it.</param>
+/// <param name="anchorRange">The cells that the chart covers, or <see langword="null"/> when it is not bound to cells.</param>
+/// <param name="part">The chart part.</param>
+/// <param name="isExtended">Whether the part is one of the newer kinds of chart (<c>cx:chartSpace</c>).</param>
+/// <param name="description">The alternative text, or <see langword="null"/>.</param>
+internal sealed class WorkbookChart(WorkbookChartInfo info, GridRange? anchorRange, OpcPart part, bool isExtended, string? description)
+{
+    public WorkbookChartInfo Info { get; } = info;
+
+    public GridRange? AnchorRange { get; } = anchorRange;
+
+    public OpcPart Part { get; } = part;
+
+    public bool IsExtended { get; } = isExtended;
+
+    public string? Description { get; } = description;
+}
 
 /// <summary>
 /// Finds the charts of the sheets of a workbook (spec 31 FR-IMP-450, FR-IMP-453, SR-IMP-110, SR-IMP-111): the graphic frames of the drawing part that name a chart, in the
@@ -361,9 +372,42 @@ internal static class WorkbookDrawings
         return kind ?? "unknown";
     }
 
-    private readonly record struct Corner(int Column, int Row, Length ColumnOffset, Length RowOffset);
+    private readonly struct Corner(int column, int row, Length columnOffset, Length rowOffset)
+    {
+        public int Column { get; } = column;
 
-    private readonly record struct Anchor(Corner? From, Corner? To, Length X, Length Y, Length Width, Length Height);
+        public int Row { get; } = row;
 
-    private readonly record struct Frame(string RelationshipId, string Name, string? Description, bool IsExtended, Anchor Anchor);
+        public Length ColumnOffset { get; } = columnOffset;
+
+        public Length RowOffset { get; } = rowOffset;
+    }
+
+    private readonly struct Anchor(Corner? from, Corner? to, Length x, Length y, Length width, Length height)
+    {
+        public Corner? From { get; init; } = from;
+
+        public Corner? To { get; init; } = to;
+
+        public Length X { get; init; } = x;
+
+        public Length Y { get; init; } = y;
+
+        public Length Width { get; init; } = width;
+
+        public Length Height { get; init; } = height;
+    }
+
+    private readonly struct Frame(string relationshipId, string name, string? description, bool isExtended, Anchor anchor)
+    {
+        public string RelationshipId { get; } = relationshipId;
+
+        public string Name { get; } = name;
+
+        public string? Description { get; } = description;
+
+        public bool IsExtended { get; } = isExtended;
+
+        public Anchor Anchor { get; } = anchor;
+    }
 }

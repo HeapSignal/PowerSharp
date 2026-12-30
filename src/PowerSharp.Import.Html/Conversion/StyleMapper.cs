@@ -31,6 +31,9 @@ internal sealed class StyleMapper
     private readonly bool _isTargetItalic;
     private readonly Dictionary<(InlineFormat Format, ComputedStyle? Title), RunFormat> _formats = new(new FormatComparer());
 
+    // The texts of the run that Map collects; empty between two calls.
+    private readonly List<string> _texts = [];
+
     /// <summary>Initializes the mapper of one import.</summary>
     /// <param name="conversion">The document and the options.</param>
     /// <param name="isTargetBold">Whether text without properties is bold in the target.</param>
@@ -59,9 +62,10 @@ internal sealed class StyleMapper
         }
 
         RunFormat? current = null;
-        var texts = new List<string>();
-        foreach (HtmlInline item in block.Items)
+        List<string> texts = _texts;
+        for (int i = 0; i < block.Items.Count; i++)
         {
+            HtmlInline item = block.Items[i];
             RunFormat format = FormatOf(item.Format, title);
             if (item.Text is null)
             {

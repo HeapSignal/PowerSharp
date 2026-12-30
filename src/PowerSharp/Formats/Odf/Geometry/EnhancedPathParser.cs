@@ -8,16 +8,30 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Formats.Odf.Geometry;
 
 /// <summary>One command of an enhanced path with the parameters of one repetition.</summary>
-/// <param name="Command">The letter.</param>
-/// <param name="First">The index of the first parameter in <see cref="EnhancedPath.Parameters"/>.</param>
-/// <param name="Repetition">How often the letter stands for a command already, 0 for the first: the quadrants of one letter take turns.</param>
-internal readonly record struct EnhancedPathCommand(char Command, int First, int Repetition);
+/// <param name="command">The letter.</param>
+/// <param name="first">The index of the first parameter in <see cref="EnhancedPath.Parameters"/>.</param>
+/// <param name="repetition">How often the letter stands for a command already, 0 for the first: the quadrants of one letter take turns.</param>
+internal readonly struct EnhancedPathCommand(char command, int first, int repetition)
+{
+    public char Command { get; } = command;
+
+    public int First { get; } = first;
+
+    public int Repetition { get; } = repetition;
+}
 
 /// <summary>A <c>draw:enhanced-path</c> in parts.</summary>
-/// <param name="Commands">The commands.</param>
-/// <param name="Parameters">The parameters of all commands: numbers, modifiers, equations and constants.</param>
-/// <param name="IsComplete">Whether the whole text was understood; what stands before the first mistake is kept.</param>
-internal sealed record EnhancedPath(IReadOnlyList<EnhancedPathCommand> Commands, IReadOnlyList<OdfExpression> Parameters, bool IsComplete);
+/// <param name="commands">The commands.</param>
+/// <param name="parameters">The parameters of all commands: numbers, modifiers, equations and constants.</param>
+/// <param name="isComplete">Whether the whole text was understood; what stands before the first mistake is kept.</param>
+internal sealed class EnhancedPath(IReadOnlyList<EnhancedPathCommand> commands, IReadOnlyList<OdfExpression> parameters, bool isComplete)
+{
+    public IReadOnlyList<EnhancedPathCommand> Commands { get; } = commands;
+
+    public IReadOnlyList<OdfExpression> Parameters { get; } = parameters;
+
+    public bool IsComplete { get; } = isComplete;
+}
 
 /// <summary>
 /// Reads a <c>draw:enhanced-path</c> (FR-ODP-142): the commands <c>M L C Z N F S T U A B W V X Y Q</c>, each with one or more groups of parameters, and

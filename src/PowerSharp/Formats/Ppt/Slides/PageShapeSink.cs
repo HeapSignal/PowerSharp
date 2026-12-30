@@ -128,6 +128,11 @@ internal sealed class PageShapeSink : IPptShapeSink
             extensions = outline;
         }
 
+        if (source.OutlineIndex is null)
+        {
+            _context.Presentation.PptRecords?.AddText(shape, context.Reader, box, context.TextData, extensions);
+        }
+
         bool isMaster = _kind is PageKind.Master or PageKind.NotesMaster or PageKind.HandoutMaster;
         bool isFurniture = shape.Placeholder is { } placeholder && IsHeaderFooterItem(placeholder.Type);
         if (context.IsRoundTrip && owner.TextBody is { } text)
@@ -187,7 +192,14 @@ internal sealed class PageShapeSink : IPptShapeSink
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(cell);
-        if (source.ClientTextbox is not { } box || (isRoundTrip && (cell.TextBody is null || DrawingReader.Find(reader, box, RecordType.InteractiveInfo) is null)))
+        if (source.ClientTextbox is not { } box)
+        {
+            return;
+        }
+
+        TextExtensions? extensions = source.ClientData is { } data ? TextExtensionMapper.ReadShape(reader, data) : null;
+        _context.Presentation.PptRecords?.AddText(cell, reader, box, source.ClientData, extensions);
+        if (isRoundTrip && (cell.TextBody is null || DrawingReader.Find(reader, box, RecordType.InteractiveInfo) is null))
         {
             return;
         }
@@ -197,7 +209,6 @@ internal sealed class PageShapeSink : IPptShapeSink
             return;
         }
 
-        TextExtensions? extensions = source.ClientData is { } data ? TextExtensionMapper.ReadShape(reader, data) : null;
         if (isRoundTrip)
         {
             // The links of the DrawingML lead out of its package; those of the binary text lead to the slides of this file.

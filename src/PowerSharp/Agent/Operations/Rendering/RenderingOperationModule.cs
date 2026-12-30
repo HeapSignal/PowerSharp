@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Rendering;
 
@@ -37,10 +38,10 @@ internal sealed class RenderingOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(SetBlackWhiteModeOperation))]
-[JsonSerializable(typeof(SetBackgroundGraphicsVisibleOperation))]
-internal sealed partial class RenderingOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(SetBlackWhiteModeOperation))]
+[JsonContract(typeof(SetBackgroundGraphicsVisibleOperation))]
+internal sealed partial class RenderingOperationJsonContext : JsonContractContext;
 
 /// <summary>What the schemas of these operations say beyond their types.</summary>
 internal static class RenderingSchemaConstraints

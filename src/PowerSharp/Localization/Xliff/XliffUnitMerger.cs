@@ -10,11 +10,17 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Localization;
 
 /// <summary>What became of one translation unit: an edit to make, a problem to report, or neither when the target asks for no change.</summary>
-/// <param name="Edit">The edit, or <see langword="null"/>.</param>
-/// <param name="Kind">The kind of the problem; meaningful only with <paramref name="Reason"/>.</param>
-/// <param name="Reason">The problem, as the end of a sentence, or <see langword="null"/>.</param>
-internal readonly record struct XliffMerge(XliffEdit? Edit, XliffImportIssueKind Kind, string? Reason)
+/// <param name="edit">The edit, or <see langword="null"/>.</param>
+/// <param name="kind">The kind of the problem; meaningful only with <paramref name="reason"/>.</param>
+/// <param name="reason">The problem, as the end of a sentence, or <see langword="null"/>.</param>
+internal readonly struct XliffMerge(XliffEdit? edit, XliffImportIssueKind kind, string? reason)
 {
+    public XliffEdit? Edit { get; } = edit;
+
+    public XliffImportIssueKind Kind { get; } = kind;
+
+    public string? Reason { get; } = reason;
+
     /// <summary>Gets the outcome of a target that asks for no change.</summary>
     internal static XliffMerge Unchanged => default;
 
@@ -77,11 +83,29 @@ internal static class XliffUnitMerger
 
     // One step of the content of a source or target as a flat list. Value is the text, or the ID of the code; Code is the code of the
     // document, null for the content of the deck.
-    private readonly record struct Token(TokenKind Kind, string Value, XliffReadCode? Code = null);
+    private readonly struct Token(TokenKind kind, string value, XliffReadCode? code = null)
+    {
+        public TokenKind Kind { get; } = kind;
+
+        public string Value { get; } = value;
+
+        public XliffReadCode? Code { get; } = code;
+    }
 
     // One item of a rebuilt paragraph: a text with the run whose formatting it takes (null for the baseline of the paragraph), or an item
     // of the deck that is put back or copied. Link is the hyperlink that the piece follows.
-    private readonly record struct Piece(string? Text, InlineItem? Item, bool IsCopy, Run? Format, Hyperlink? Link);
+    private readonly struct Piece(string? text, InlineItem? item, bool isCopy, Run? format, Hyperlink? link)
+    {
+        public string? Text { get; } = text;
+
+        public InlineItem? Item { get; } = item;
+
+        public bool IsCopy { get; } = isCopy;
+
+        public Run? Format { get; } = format;
+
+        public Hyperlink? Link { get; } = link;
+    }
 
     /// <summary>Plans one unit. Nothing is changed.</summary>
     /// <param name="unit">The unit of the deck.</param>
@@ -578,7 +602,12 @@ internal static class XliffUnitMerger
     }
 
     // A paired code of a target that is open: its ID and the item of the deck it stands for.
-    private sealed record OpenCode(string Id, InlineItem Item);
+    private sealed class OpenCode(string id, InlineItem item)
+    {
+        public string Id { get; } = id;
+
+        public InlineItem Item { get; } = item;
+    }
 
     // The content of a unit of the deck as tokens, with its codes and what they stand for.
     private sealed class DeckContent

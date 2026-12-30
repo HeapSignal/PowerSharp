@@ -475,7 +475,7 @@ Not applicable: security features do not affect rendering. Content markings of l
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | NFR-SEC-001 | Agile key derivation with SHA-512 and 100,000 iterations MUST take under 80 ms on the reference CI machine. | P1 | M5 | B |
-| NFR-SEC-002 | AES-256-CBC package decryption and encryption MUST sustain at least 300 MB/s on x64 and arm64 machines with AES instructions. | P1 | M5 | B |
+| NFR-SEC-002 | AES-256-CBC package decryption and encryption MUST sustain at least 300 MB/s on x64 and arm64 machines with AES instructions. The benchmark of a whole file also checks the integrity, stores the package and loads the presentation, so its rate is below that of the cipher. | P1 | M5 | B |
 | NFR-SEC-003 | Decryption MUST hold at most 2 × 4096 bytes of plaintext outside the blob store at any time. | P0 | M5 | B |
 | NFR-SEC-004 | Verifying one signature over a 100-part package MUST take under 50 ms excluding chain building. | P1 | M5 | B |
 | NFR-SEC-005 | All security code MUST be NativeAOT and trimming compatible, including `System.Security.Cryptography.Xml` usage (no XSLT or reflection-based transforms). | P0 | M5 | C |

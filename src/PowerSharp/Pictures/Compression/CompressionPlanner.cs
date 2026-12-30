@@ -19,16 +19,30 @@ namespace PowerSharp.Pictures.Compression;
 internal sealed record NewImage(ReadOnlyMemory<byte> Data, ImageFormat Format, int Width, int Height);
 
 /// <summary>A frame that gets an image of only its visible region.</summary>
-/// <param name="Frame">The frame.</param>
-/// <param name="Image">The new image.</param>
-/// <param name="SourceRect">The crop of the new image.</param>
-internal sealed record CroppedFrame(PictureShape Frame, NewImage Image, RelativeRect? SourceRect);
+/// <param name="frame">The frame.</param>
+/// <param name="image">The new image.</param>
+/// <param name="sourceRect">The crop of the new image.</param>
+internal sealed class CroppedFrame(PictureShape frame, NewImage image, RelativeRect? sourceRect)
+{
+    public PictureShape Frame { get; } = frame;
+
+    public NewImage Image { get; } = image;
+
+    public RelativeRect? SourceRect { get; } = sourceRect;
+}
 
 /// <summary>What a compression does with one image.</summary>
-/// <param name="Source">The image.</param>
-/// <param name="Replacement">The image that takes its place wherever it is used and not cropped away, or <see langword="null"/> when it stays.</param>
-/// <param name="Cropped">The frames that get their own cropped images.</param>
-internal sealed record ImageChange(PresentationImage Source, NewImage? Replacement, IReadOnlyList<CroppedFrame> Cropped);
+/// <param name="source">The image.</param>
+/// <param name="replacement">The image that takes its place wherever it is used and not cropped away, or <see langword="null"/> when it stays.</param>
+/// <param name="cropped">The frames that get their own cropped images.</param>
+internal sealed class ImageChange(PresentationImage source, NewImage? replacement, IReadOnlyList<CroppedFrame> cropped)
+{
+    public PresentationImage Source { get; } = source;
+
+    public NewImage? Replacement { get; } = replacement;
+
+    public IReadOnlyList<CroppedFrame> Cropped { get; } = cropped;
+}
 
 /// <summary>
 /// The one computation of picture compression (spec 14 section 6.5, FR-IMG-130 to FR-IMG-136) that <c>CompressImages</c> applies to the model and a save applies to

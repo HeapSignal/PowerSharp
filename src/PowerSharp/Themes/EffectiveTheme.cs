@@ -253,5 +253,10 @@ public sealed partial class EffectiveTheme : IColorContext
         }
     }
 
-    private sealed record ResolvedColor(ColorSpec Spec, ColorF Color);
+    private sealed class ResolvedColor(ColorSpec spec, ColorF color)
+    {
+        public ColorSpec Spec { get; } = spec;
+
+        public ColorF Color { get; } = color;
+    }
 }

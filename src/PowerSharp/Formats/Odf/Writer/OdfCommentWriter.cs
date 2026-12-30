@@ -66,6 +66,9 @@ internal sealed class OdfCommentWriter
     /// <summary>Gets what receives the losses of the save: the diagnostics, unless the save is planned.</summary>
     internal OdfSaveLosses Losses { get; init; }
 
+    /// <summary>Gets what is known of the file that the presentation was loaded from, or <see langword="null"/>.</summary>
+    internal OdfSourceShapes? Source { get; init; }
+
     /// <summary>Makes the element of a slide's shapes that writes its comments, to be put first among <see cref="PageSource.Elements"/>.</summary>
     /// <param name="comments">The top-level comments of the slide with their replies, as <see cref="Slide.Comments"/> lists them.</param>
     /// <returns>The element; the page writer calls it once, while the slide is added.</returns>
@@ -123,6 +126,15 @@ internal sealed class OdfCommentWriter
             MasterPageWriter.Attribute(xml, OdfNamespace.Svg, "y", OdfLength.Format(at.Y));
         }
 
+        foreach (PreservedPayload payload in comment.HasPreserved ? comment.Preserved : Enumerable.Empty<PreservedPayload>())
+        {
+            // The size of the mark has no place in the model.
+            if (payload is { Format: PreservedFormat.Odf, Kind: PreservedKind.Attribute, LocalName: "width" or "height", Text: { } size } && OdfNamespaces.Identify(payload.NamespaceUri) == OdfNamespace.Svg)
+            {
+                MasterPageWriter.Attribute(xml, OdfNamespace.Svg, payload.LocalName, size);
+            }
+        }
+
         if (parentName is not null)
         {
             MasterPageWriter.Attribute(xml, OdfNamespace.Loext, "parent-name", parentName);
@@ -139,15 +151,16 @@ internal sealed class OdfCommentWriter
             WriteText(xml, OdfNamespace.Dc, "creator", author);
         }
 
-        if (comment.Created is { } created)
-        {
-            WriteText(xml, OdfNamespace.Dc, "date", OdfMetaWriter.FormatDateTime(created));
-        }
-
+        // The order of LibreOffice, whose element this is.
         string initials = OdfMetaWriter.XmlSafe(comment.Author.Initials);
         if (initials.Length > 0 && _profile.Allows(OdfNamespaces.MetaUri, "creator-initials", isElement: true))
         {
             WriteText(xml, OdfNamespace.Meta, "creator-initials", initials);
+        }
+
+        if ((Source?.FindDate(comment) ?? (comment.Created is { } created ? OdfMetaWriter.FormatDateTime(created) : null)) is { } date)
+        {
+            WriteText(xml, OdfNamespace.Dc, "date", date);
         }
 
         MasterPageWriter.WritePrompt(xml, comment.Text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n'), inList: false);

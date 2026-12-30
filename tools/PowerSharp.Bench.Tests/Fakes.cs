@@ -72,7 +72,7 @@ internal sealed class FakeBenchmark(FakeClock clock, Func<int, double> milliseco
 internal static class Fake
 {
     public static EnvironmentProbeResult Environment { get; } = new(
-        new EnvironmentInfo("R2", "cpu", 4, 4, 16, "os", "linux-x64", "10.0.0", "concurrent", false, true, false, false), "abc");
+        new EnvironmentInfo("R2", "cpu", 4, 4, 16, "os", "linux-x64", "10.0.0", "concurrent", false, true, false, false) { NativeCpuFeatures = 0xF }, "abc");
 
     public static BenchmarkResult Result(string id, IReadOnlyList<double> samples, long allocated = 1000, string hash = "aa")
     {

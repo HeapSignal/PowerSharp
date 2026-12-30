@@ -10,12 +10,23 @@ using PowerSharp.Primitives.Operations;
 namespace PowerSharp.Formats.Odf.Styles;
 
 /// <summary>An attribute of an element that the style index holds, with the namespace it was written in (FR-ODP-050).</summary>
-/// <param name="Namespace">The namespace of the table that <paramref name="NamespaceUri"/> is, or <see cref="OdfNamespace.Unknown"/> for a foreign one and for no namespace.</param>
-/// <param name="NamespaceUri">The namespace name as written; empty for an attribute without a namespace.</param>
-/// <param name="LocalName">The local name, without a prefix.</param>
-/// <param name="Prefix">The prefix the document used; empty for none. It plays no part in matching.</param>
-/// <param name="Value">The attribute value, as the XML reader delivered it (line breaks and entities already normalized).</param>
-internal readonly record struct OdfStyleAttribute(OdfNamespace Namespace, string NamespaceUri, string LocalName, string Prefix, string Value);
+/// <param name="namespace">The namespace of the table that <paramref name="namespaceUri"/> is, or <see cref="OdfNamespace.Unknown"/> for a foreign one and for no namespace.</param>
+/// <param name="namespaceUri">The namespace name as written; empty for an attribute without a namespace.</param>
+/// <param name="localName">The local name, without a prefix.</param>
+/// <param name="prefix">The prefix the document used; empty for none. It plays no part in matching.</param>
+/// <param name="value">The attribute value, as the XML reader delivered it (line breaks and entities already normalized).</param>
+internal readonly struct OdfStyleAttribute(OdfNamespace @namespace, string namespaceUri, string localName, string prefix, string value)
+{
+    public OdfNamespace Namespace { get; } = @namespace;
+
+    public string NamespaceUri { get; } = namespaceUri;
+
+    public string LocalName { get; } = localName;
+
+    public string Prefix { get; } = prefix;
+
+    public string Value { get; init; } = value;
+}
 
 /// <summary>
 /// One element of a style part with its attributes, children and text, held after the reader has moved on (FR-ODP-050). The style index keeps the

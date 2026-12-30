@@ -9,7 +9,7 @@ use ps_geom::flatten::flatten;
 use ps_geom::matrix::Matrix;
 use ps_image::mip::level_for;
 use ps_image::sample::{Interpolation, Mapping, edge_lengths};
-use ps_image::{Axis, ImageLevel, Outside, Sampling, Texels};
+use ps_image::{Axis, Columns, ImageLevel, Outside, Sampling, Texels};
 use ps_raster::div255::multiply;
 use ps_raster::{FillOptions, FillRule, Shader};
 use ps_simd::Kernels;
@@ -51,19 +51,32 @@ pub(crate) struct DrawnImageShader<'a> {
     origin: [f64; 2],
     scale: f64,
     opacity: u8,
+    /// The texels of the columns, when they are the same in every row.
+    columns: Option<&'a Columns>,
+}
+
+impl DrawnImageShader<'_> {
+    /// The place in texels of a pixel.
+    fn place(&self, x: i32, y: i32) -> [f64; 2] {
+        let [first_column, first_row] = self.origin;
+        let [u, v] = self.mapping.map(x, y);
+        [
+            (u - first_column) * self.scale,
+            (v - first_row) * self.scale,
+        ]
+    }
 }
 
 impl Shader for DrawnImageShader<'_> {
     fn shade(&self, kernels: &Kernels, x: i32, y: i32, pixels: &mut [[u8; 4]]) {
-        let [first_column, first_row] = self.origin;
-        let places = (x..).map(|x| {
-            let [u, v] = self.mapping.map(x, y);
-            Some([
-                (u - first_column) * self.scale,
-                (v - first_row) * self.scale,
-            ])
-        });
-        self.sampling.row(kernels, &self.texels, places, pixels);
+        let [_, row] = self.place(x, y);
+        let is_drawn = self
+            .columns
+            .is_some_and(|columns| columns.row(kernels, &self.texels, (x, row), pixels));
+        if !is_drawn {
+            let places = (x..).map(|x| Some(self.place(x, y)));
+            self.sampling.row(kernels, &self.texels, places, pixels);
+        }
         if self.opacity != u8::MAX {
             for pixel in pixels {
                 *pixel = pixel.map(|channel| multiply(channel, self.opacity));
@@ -118,7 +131,7 @@ impl Executor<'_, '_, '_> {
         let texture = self.texture(key, pixels, [columns.clone(), rows.clone()], level)?;
         let ImageLevel { image, level } = texture.bind(self.caches);
         let is_whole = level > 0;
-        let shader = DrawnImageShader {
+        let mut shader = DrawnImageShader {
             mapping,
             texels: Texels {
                 image,
@@ -137,6 +150,7 @@ impl Executor<'_, '_, '_> {
             origin: if is_whole { origin } else { [0.0, 0.0] },
             scale: 1.0 / f64::from(1_u32.checked_shl(level).unwrap_or(1)),
             opacity: factor,
+            columns: None,
         };
         // The rest of the square is the padding of a part that goes beyond the image, which stays transparent.
         let [left, top, right, bottom] = mapping.covered(width, height);
@@ -154,11 +168,25 @@ impl Executor<'_, '_, '_> {
             rule: FillRule::NonZero,
             antialias: self.execution.antialias,
         };
+        // Without the memory each pixel finds its texels itself.
+        let mut columns = core::mem::take(&mut self.scratch.columns);
+        if shader.sampling == Sampling::Bilinear && mapping.is_upright() {
+            let [first, end] = [region.left, region.right];
+            let places = (first..end).map(|x| {
+                let [column, _] = shader.place(x, region.top);
+                column
+            });
+            if columns.prepare(&shader.texels, first, places, budget) {
+                shader.columns = Some(&columns);
+            }
+        }
         let bound = Bound::Drawn(shader);
         let Parts {
             fill, mut canvas, ..
         } = parts!(self);
-        Ok(canvas.fill(fill, &options, &bound.source())?)
+        let drawn = canvas.fill(fill, &options, &bound.source());
+        self.scratch.columns = columns;
+        Ok(drawn?)
     }
 
     /// Goes on with the sub-list of a vector image in a clip to its parallelogram.

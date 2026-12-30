@@ -76,8 +76,8 @@ internal static class HyperlinkTargetTracker
             return;
         }
 
-        if (shape is not (ShapeGroup or Table) && shape.ClickAction is null && shape.HoverAction is null
-            && shape is ITextBodyOwner { TextBody: { } body } && !HyperlinkQuery.HasLink(body))
+        if (shape.ClickAction is null && shape.HoverAction is null
+            && (shape is Table table ? !HyperlinkQuery.HasLink(table) : shape is not ShapeGroup && shape is ITextBodyOwner { TextBody: { } body } && !HyperlinkQuery.HasLink(body)))
         {
             return;
         }

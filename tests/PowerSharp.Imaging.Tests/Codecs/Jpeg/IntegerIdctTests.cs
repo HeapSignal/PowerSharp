@@ -119,7 +119,7 @@ public sealed class IntegerIdctTests
             IntegerIdct.TransformScalar(coefficients, scalar);
             IntegerIdct.TransformVector128(coefficients, vector128);
             IntegerIdct.TransformVector256(coefficients, vector256);
-            IntegerIdct.TransformVector512(coefficients, vector512);
+            IntegerIdct.Transform(coefficients, vector512, SimdLevel.Vector512);
             IntegerIdct.Transform(coefficients, chosen);
             CollectionAssert.AreEqual(scalar, vector128);
             CollectionAssert.AreEqual(scalar, vector256);

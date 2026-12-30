@@ -14,9 +14,14 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Spreadsheet.Package;
 
 /// <summary>One run of a rich string: its text, with <c>_xHHHH_</c> decoded, and its run properties as XML.</summary>
-/// <param name="Text">The text of the run.</param>
-/// <param name="PropertiesXml">The <c>x:rPr</c> element as XML text (Transitional namespaces), or <see langword="null"/> when the run has none; kept for the writer (SR-CHM-125).</param>
-internal sealed record SharedStringRun(string Text, string? PropertiesXml);
+/// <param name="text">The text of the run.</param>
+/// <param name="propertiesXml">The <c>x:rPr</c> element as XML text (Transitional namespaces), or <see langword="null"/> when the run has none; kept for the writer (SR-CHM-125).</param>
+internal sealed class SharedStringRun(string text, string? propertiesXml)
+{
+    public string Text { get; } = text;
+
+    public string? PropertiesXml { get; } = propertiesXml;
+}
 
 /// <summary>
 /// One <c>x:si</c> of the shared strings, or the <c>x:is</c> of an inline string (spec 16 section 5.13.6): the text that the cell shows and, for a

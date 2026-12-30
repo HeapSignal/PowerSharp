@@ -5,14 +5,15 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using PowerSharp.Charts;
+using PowerSharp.Conformance.Charts.Mapping;
 using PowerSharp.Conformance.Corpora;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
-using PowerSharp.Testing.Snapshots;
 using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
 
 namespace PowerSharp.Conformance.Charts;
@@ -20,7 +21,7 @@ namespace PowerSharp.Conformance.Charts;
 /// <summary>
 /// Every row of the mapping tables of spec 16 holds in reading and in writing (T16.02.04). The rows come from the chapter, so that a new row without a test fails. A row is checked by its own words: a value or an element
 /// that it names is changed in the file of a chart; then the members that it names, and that is the read test, have to change in the model, and the change has to be in the part that is written from the model, which is the
-/// write test. What a row calls preserved has to be written. The rows of <see cref="s_byHand"/> say something else and have a test of their own.
+/// write test. What a row calls preserved has to be written. The rows that need more than that have tests that name them with <see cref="MappingRowAttribute"/> (<see cref="ChartMappingValueTests"/>, <see cref="ChartMappingPartTests"/>).
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.RoundTrip)]
@@ -29,19 +30,6 @@ public sealed partial class ChartMappingCoverageTests
 {
     // How many charts are tried for a row: a value can be without effect in one of them.
     private const int MaxDonors = 12;
-
-    private static readonly Dictionary<string, string> s_namespaces = new(StringComparer.Ordinal)
-    {
-        ["c"] = "http://schemas.openxmlformats.org/drawingml/2006/chart",
-        ["a"] = "http://schemas.openxmlformats.org/drawingml/2006/main",
-        ["cx"] = ChartDecks.ExtendedNamespace,
-        ["cdr"] = "http://schemas.openxmlformats.org/drawingml/2006/chartDrawing",
-        ["cs"] = "http://schemas.microsoft.com/office/drawing/2012/chartStyle",
-        ["c14"] = "http://schemas.microsoft.com/office/drawing/2007/8/2/chart",
-        ["c15"] = "http://schemas.microsoft.com/office/drawing/2012/chart",
-        ["c16"] = "http://schemas.microsoft.com/office/drawing/2014/chart",
-        ["c16r3"] = "http://schemas.microsoft.com/office/drawing/2017/03/chart",
-    };
 
     // The elements that the rows of a table are children of, where the rows do not say it.
     private static readonly Dictionary<string, string> s_parents = new(StringComparer.Ordinal)
@@ -66,9 +54,6 @@ public sealed partial class ChartMappingCoverageTests
         ["5.11.5"] = "^axis$",
     };
 
-    // Rows with a rule instead of an element with a member, and the test that has it.
-    private static readonly Dictionary<string, string> s_byHand = new(StringComparer.Ordinal);
-
     // The rare charts that cannot be written.
     private static readonly List<string> s_refused = [];
 
@@ -85,28 +70,17 @@ public sealed partial class ChartMappingCoverageTests
     {
         IReadOnlyList<ChartMappingRow> rows = ChartMappingTable.Read(CorpusApi.Default.RepositoryRoot);
         Assert.IsGreaterThan(500, rows.Count);
-        string[] unknown = [.. s_byHand.Keys.Where(key => !rows.Any(row => IsKey(row, key)))];
-        Assert.IsEmpty(unknown, "Rows that the chapter no longer has: " + string.Join(", ", unknown));
+        NamedRow[] named = [.. FindNamedRows(typeof(ChartMappingCoverageTests).Assembly.GetTypes())];
 
-        string[] faults = [.. FindFaults(rows.Where(static row => row.Table != "5.14.1" && !s_byHand.Keys.Any(key => IsKey(row, key))))];
+        // Table 5.14.1 has a test for each of its rows in ChartDefaultsTests, which reads the table as well.
+        string[] faults = [.. FindFaults(rows.Where(static row => row.Table != "5.14.1"), named)];
 
-        TestContext.WriteLine($"{rows.Count} rows, {faults.Length} without a test");
-
-        // The rows that still have no check (T16.02.04 is open until the file is empty). A row that has one now has to leave the file.
-        string path = Path.Combine(CorpusApi.Default.RepositoryRoot, "tests", "PowerSharp.Conformance", "Charts", "Generated", "open-mapping-rows.txt");
-        string[] open = [.. faults.Select(static fault => fault[..fault.IndexOf(Separator, StringComparison.Ordinal)]).Distinct().Order(StringComparer.Ordinal)];
-        if (SnapshotMode.IsUpdateMode())
-        {
-            File.WriteAllLines(path, open);
-        }
-
+        TestContext.WriteLine($"{rows.Count} rows, {named.Length} named by tests, {faults.Length} faults");
         Assert.IsEmpty(s_refused, string.Join('\n', s_refused));
-        string[] known = File.ReadAllLines(path);
-        Assert.IsEmpty(open.Except(known), "Rows without a check:\n" + string.Join('\n', faults.Where(fault => !known.Any(row => fault.StartsWith(row, StringComparison.Ordinal)))));
-        Assert.IsEmpty(known.Except(open), "Rows that have a check now; take them out of open-mapping-rows.txt:\n" + string.Join('\n', known.Except(open)));
+        Assert.IsEmpty(faults, "Rows without a read test or a write test:\n" + string.Join('\n', faults));
     }
 
-    // Two rows, one of which names a member that does not exist, as a check of the check.
+    // Rows that lack a member, an element, or a test of one side, as a check of the check.
     [TestMethod]
     public void ARowWithoutAnEffect_IsReported()
     {
@@ -118,45 +92,96 @@ public sealed partial class ChartMappingCoverageTests
             | `c:roundedCorners@val` | `Chart.RoundedCorners` | |
             | `c:lang@val` | `Chart.Nothing` | |
             | `c:notThere@val` | `Chart.Date1904` | |
+            | `c:onlyRead@val` | `Chart.Date1904` | |
+            | `c:named@val` | `Chart.Date1904` | |
 
             | `c:other` | not a row of the table | |
             """;
         IReadOnlyList<ChartMappingRow> rows = ChartMappingTable.Parse(Chapter);
 
-        string[] faults = [.. FindFaults(rows)];
+        string[] faults = [.. FindFaults(rows, [new("5.3.1", "c:onlyRead@val", MappingSides.Read), new("5.3.1", "c:named@val", MappingSides.Read), new("5.3.1", "c:named@val", MappingSides.Write)])];
 
-        Assert.HasCount(3, rows);
-        Assert.HasCount(2, faults);
+        Assert.HasCount(5, rows);
+        Assert.HasCount(3, faults);
         Assert.Contains("c:lang@val", faults[0]);
         Assert.Contains("read", faults[0]);
         Assert.Contains("c:notThere@val", faults[1]);
+        Assert.Contains("c:onlyRead@val", faults[2]);
+        Assert.Contains("no write test", faults[2]);
+        Assert.DoesNotContain("no read test", faults[2]);
     }
 
-    private static bool IsKey(ChartMappingRow row, string key)
+    // A test that names a row that is not there, or that could be two, covers nothing and says so.
+    [TestMethod]
+    [DataRow("5.3.1", "c:gone@val", "no row")]
+    [DataRow("5.3.1", "c:spPr", "2 rows")]
+    [DataRow("5.3.2", "c:lang@val", "no row")]
+    public void ANameWithoutOneRow_IsReported(string table, string name, string expected)
     {
-        return (row.Table + " " + row.Name).StartsWith(key, StringComparison.Ordinal);
+        const string Chapter = """
+            **Table 5.3.1: sample.**
+
+            | Element or attribute | Model member | Default and notes |
+            |---|---|---|
+            | `c:lang@val` | `Chart.EditingLanguage` | |
+            | `c:a/c:spPr`, `c:spPr` | `Chart.Format` | |
+            | `c:b/c:spPr`, `c:spPr` | `Chart.Format` | |
+            """;
+
+        string fault = FindFaults(ChartMappingTable.Parse(Chapter), [new(table, name, MappingSides.Both), new("5.3.1", "c:a/c:spPr: c:spPr", MappingSides.Both)]).First();
+
+        Assert.Contains(name, fault);
+        Assert.Contains(expected, fault);
     }
 
-    private static IEnumerable<string> FindFaults(IEnumerable<ChartMappingRow> rows)
+    // The attributes of the tests, and the rows of the cases for the tests that run once for each case.
+    private static IEnumerable<NamedRow> FindNamedRows(IEnumerable<Type> types)
     {
-        foreach (ChartMappingRow row in rows)
+        foreach (MethodInfo method in types.Where(static type => type.IsDefined(typeof(TestClassAttribute))).SelectMany(static type => type.GetMethods()).Where(static method => method.IsDefined(typeof(TestMethodAttribute))))
         {
-            string[] members = GetMembers(row);
-            foreach (Target target in GetTargets(row))
+            foreach (MappingRowAttribute row in method.GetCustomAttributes<MappingRowAttribute>())
             {
-                if (Check(row, target, members) is { } fault)
+                yield return new NamedRow(row.Table, row.Row, row.Sides);
+            }
+
+            if (method.GetCustomAttribute<MappingCasesAttribute>() is { } cases)
+            {
+                foreach (MappingCase one in ChartMappingCases.All)
                 {
-                    yield return $"{row}: {target}{Separator}{fault}";
+                    yield return new NamedRow(one.Table, one.Row, cases.Sides);
                 }
             }
         }
     }
 
-    // The parts of the first cell outside of parentheses.
-    private static Target[] GetTargets(ChartMappingRow row)
+    // A row is covered by a test that names it, and otherwise by its own words.
+    private static IEnumerable<string> FindFaults(IEnumerable<ChartMappingRow> rows, IReadOnlyCollection<NamedRow> named)
     {
-        Target[] targets = [.. TokenPattern().Matches(ParenthesisPattern().Replace(row.Cells[0], string.Empty)).Select(match => Target.Parse(match.Groups[1].Value, s_parents.GetValueOrDefault(row.Table)))];
-        return targets.Length > 0 ? targets : [new Target([row.Name], null, null)];
+        (ChartMappingRow Row, ChartMarkupTarget Target)[] all = [.. rows.SelectMany(static row => GetTargets(row).Select(target => (row, target)))];
+        foreach (NamedRow name in named.DistinctBy(static name => (name.Table, name.Row)))
+        {
+            int count = all.Where(one => name.IsFor(one.Row, one.Target)).DistinctBy(static one => one.Row.Name).Count();
+            if (count != 1)
+            {
+                yield return $"{name.Table} {name.Row}{Separator}a test names it, but {(count == 0 ? "no row has" : count.ToString(CultureInfo.InvariantCulture) + " rows have")} this name";
+            }
+        }
+
+        foreach ((ChartMappingRow row, ChartMarkupTarget target) in all)
+        {
+            MappingSides sides = named.Where(name => name.IsFor(row, target)).Aggregate((MappingSides)0, static (sides, name) => sides | name.Sides);
+            if (sides != MappingSides.Both && Check(row, target, GetMembers(row)) is { } fault)
+            {
+                yield return $"{row}: {target}{Separator}{fault}{(sides.HasFlag(MappingSides.Read) ? string.Empty : ", no read test")}{(sides.HasFlag(MappingSides.Write) ? string.Empty : ", no write test")}";
+            }
+        }
+    }
+
+    // The parts of the first cell outside of parentheses.
+    private static ChartMarkupTarget[] GetTargets(ChartMappingRow row)
+    {
+        ChartMarkupTarget[] targets = [.. TokenPattern().Matches(ParenthesisPattern().Replace(row.Cells[0], string.Empty)).Select(match => ChartMarkupTarget.Parse(match.Groups[1].Value, s_parents.GetValueOrDefault(row.Table)))];
+        return targets.Length > 0 ? targets : [new ChartMarkupTarget([row.Name], null, null)];
     }
 
     private static string[] GetMembers(ChartMappingRow row)
@@ -165,7 +190,7 @@ public sealed partial class ChartMappingCoverageTests
         return text.Contains("preserved", StringComparison.Ordinal) ? [] : [.. MemberPattern().Matches(ParenthesisPattern().Replace(text, string.Empty)).Select(static match => match.Groups[1].Value.Split('.')[^1])];
     }
 
-    private static string? Check(ChartMappingRow row, Target target, string[] members)
+    private static string? Check(ChartMappingRow row, ChartMarkupTarget target, string[] members)
     {
         bool isRead = false;
         bool isWritten = false;
@@ -217,12 +242,12 @@ public sealed partial class ChartMappingCoverageTests
     }
 
     // The values of an attribute, or the number of the elements, in their order.
-    private static string Count(XElement root, Target target)
+    private static string Count(XElement root, ChartMarkupTarget target)
     {
         return string.Join('|', root.DescendantsAndSelf().Where(target.IsMatch).Select(element => target.Attribute is { } attribute ? Normalize(element.Attribute(attribute)!.Value) : element.HasElements ? "+" : element.Value));
     }
 
-    private static string Count(ChartPackage package, string part, Target target)
+    private static string Count(ChartPackage package, string part, ChartMarkupTarget target)
     {
         return package.Has(part) ? Count(package.Xml(part), target) : "no part";
     }
@@ -238,7 +263,7 @@ public sealed partial class ChartMappingCoverageTests
     }
 
     // Other values that the row allows, or the element is left out.
-    private static IEnumerable<Action<XElement>> GetChanges(ChartMappingRow row, Target target, XElement element)
+    private static IEnumerable<Action<XElement>> GetChanges(ChartMappingRow row, ChartMarkupTarget target, XElement element)
     {
         if (target.Attribute is not { } attribute)
         {
@@ -325,36 +350,18 @@ public sealed partial class ChartMappingCoverageTests
     [GeneratedRegex(@"`(\w+)`", RegexOptions.CultureInvariant)]
     private static partial Regex NamePattern();
 
-    /// <summary>An element or an attribute that a row names.</summary>
-    private sealed record Target(string[] Path, string? Attribute, Regex? Parent)
+    /// <summary>A row that a test names.</summary>
+    private sealed record NamedRow(string Table, string Row, MappingSides Sides)
     {
-        public static Target Parse(string text, string? parent)
+        public bool IsFor(ChartMappingRow row, ChartMarkupTarget target)
         {
-            string[] parts = text.Split('@');
-            string[] path = parts[0].Split('/', StringSplitOptions.RemoveEmptyEntries);
-            return new Target(path, parts.Length > 1 ? parts[1] : null, path.Length == 1 && parent is not null ? new Regex(parent, RegexOptions.CultureInvariant) : null);
-        }
-
-        public bool IsMatch(XElement element)
-        {
-            XElement? step = element;
-            for (int i = Path.Length - 1; i >= 0; i--)
+            if (row.Table != Table)
             {
-                string[] name = Path[i].Split(':');
-                if (step is null || name.Length != 2 || step.Name.LocalName != name[1] || step.Name.NamespaceName != s_namespaces.GetValueOrDefault(name[0]))
-                {
-                    return false;
-                }
-
-                step = step.Parent;
+                return false;
             }
 
-            return (Attribute is null || element.Attribute(Attribute) is not null) && (Parent is null || (element.Parent is { } parent && Parent.IsMatch(parent.Name.LocalName)));
-        }
-
-        public override string ToString()
-        {
-            return string.Join('/', Path) + (Attribute is null ? string.Empty : "@" + Attribute);
+            string text = target.ToString();
+            return Row.Split(": ") is [string cell, string name] ? text == name && row.Name.StartsWith(cell, StringComparison.Ordinal) : text == Row || (Row.EndsWith('*') && row.Name.StartsWith(Row[..^1], StringComparison.Ordinal));
         }
     }
 

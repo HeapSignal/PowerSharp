@@ -165,7 +165,14 @@ internal sealed class ShapeTransformTable
         ImmutableArray<PreservedPayload> Preserved);
 
     // The transform as it was read, one of the two, and the payloads that its element kept.
-    private sealed record ReadRecord(DeclaredTransform? Transform, DeclaredGroupTransform? GroupTransform, ImmutableArray<PreservedPayload> Preserved);
+    private sealed class ReadRecord(DeclaredTransform? transform, DeclaredGroupTransform? groupTransform, ImmutableArray<PreservedPayload> preserved)
+    {
+        public DeclaredTransform? Transform { get; } = transform;
+
+        public DeclaredGroupTransform? GroupTransform { get; } = groupTransform;
+
+        public ImmutableArray<PreservedPayload> Preserved { get; } = preserved;
+    }
 }
 
 /// <summary>

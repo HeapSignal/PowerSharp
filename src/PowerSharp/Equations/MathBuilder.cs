@@ -660,5 +660,12 @@ public static class MathBuilder
     }
 
     // One argument of the structure under construction (or a zone, for the fluent joins) and the content that goes into it.
-    internal readonly record struct Slot(ModelNode Target, MathSpec Spec, string ParameterName);
+    internal readonly struct Slot(ModelNode target, MathSpec spec, string parameterName)
+    {
+        public ModelNode Target { get; } = target;
+
+        public MathSpec Spec { get; } = spec;
+
+        public string ParameterName { get; } = parameterName;
+    }
 }

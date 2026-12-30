@@ -25,9 +25,14 @@ internal enum UnsupportedPlan : byte
 }
 
 /// <summary>Why a function is unsupported and what is planned for it (spec 16 section 6.11.9).</summary>
-/// <param name="Reason">The reason, as the table of section 6.11.9 states it.</param>
-/// <param name="Plan">The plan.</param>
-internal readonly record struct UnsupportedReason(string Reason, UnsupportedPlan Plan);
+/// <param name="reason">The reason, as the table of section 6.11.9 states it.</param>
+/// <param name="plan">The plan.</param>
+internal readonly struct UnsupportedReason(string reason, UnsupportedPlan plan)
+{
+    public string Reason { get; } = reason;
+
+    public UnsupportedPlan Plan { get; } = plan;
+}
 
 /// <summary>
 /// The functions outside the supported set (spec 16 section 6.11.9, FR-CHM-313 and FR-CHM-903): the entries that the section names with their reason

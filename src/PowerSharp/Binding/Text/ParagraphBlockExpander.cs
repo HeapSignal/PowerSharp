@@ -155,7 +155,7 @@ internal sealed class ParagraphBlockExpander
         {
             if (_scans[p] is not { } scan)
             {
-                _parts.Add(new Part(p, 0, 0, IsTag: false));
+                _parts.Add(new Part(p, 0, 0, isTag: false));
                 continue;
             }
 
@@ -198,7 +198,7 @@ internal sealed class ParagraphBlockExpander
             bool hasTags = contentStart > first || contentEnd < last;
             if (!hasTags || (contentStart < contentEnd && !scan.IsBlank(scan.Nodes[contentStart].Offset, scan.Nodes[contentEnd - 1].End)))
             {
-                _parts.Add(new Part(p, contentStart, contentEnd, IsTag: false));
+                _parts.Add(new Part(p, contentStart, contentEnd, isTag: false));
             }
 
             for (int n = contentEnd; n < last; n++)
@@ -222,7 +222,7 @@ internal sealed class ParagraphBlockExpander
     private void AddTag(int paragraph, int node)
     {
         _partOf.Add(new TagPlace(paragraph, node), _parts.Count);
-        _parts.Add(new Part(paragraph, node, node + 1, IsTag: true));
+        _parts.Add(new Part(paragraph, node, node + 1, isTag: true));
     }
 
     /// <summary>Makes the paragraphs of a range of parts.</summary>
@@ -459,7 +459,16 @@ internal sealed class ParagraphBlockExpander
     private readonly record struct TagPlace(int Paragraph, int Node);
 
     /// <summary>A tag of a wide block, or content between such tags.</summary>
-    private readonly record struct Part(int Paragraph, int FirstNode, int EndNode, bool IsTag);
+    private readonly struct Part(int paragraph, int firstNode, int endNode, bool isTag)
+    {
+        public int Paragraph { get; } = paragraph;
+
+        public int FirstNode { get; } = firstNode;
+
+        public int EndNode { get; } = endNode;
+
+        public bool IsTag { get; } = isTag;
+    }
 
     private sealed class Block(BindingBlockOpenNode tag, TagPlace open)
     {

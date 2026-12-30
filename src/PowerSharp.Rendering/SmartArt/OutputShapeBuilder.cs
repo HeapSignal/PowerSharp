@@ -146,33 +146,37 @@ internal static class OutputShapeBuilder
     // container. That shape keeps its geometry, and the text keeps its box.
     private static void MergeHiddenTexts(List<OutputShape> shapes)
     {
-        for (int i = shapes.Count - 1; i > 0; i--)
+        // Before it means in the presentation tree, also where chOrder draws the shapes the other way round (macOS 16.118.1, Labeled Hierarchy).
+        foreach (OutputShape hidden in shapes.Where(static shape => shape.HidesGeometry && shape.Item.Algorithm == AlgorithmType.Text).OrderByDescending(static shape => shape.Item.Index).ToArray())
         {
-            OutputShape hidden = shapes[i];
-            if (!hidden.HidesGeometry || hidden.Item.Algorithm != AlgorithmType.Text)
+            int best = -1;
+            for (int i = 0; i < shapes.Count; i++)
+            {
+                OutputShape shape = shapes[i];
+                if (!shape.HidesGeometry && shape.TextItem is null && shape.Item.Algorithm == AlgorithmType.Space
+                    && shape.Item.Index < hidden.Item.Index && (best < 0 || shape.Item.Index > shapes[best].Item.Index)
+                    && shape.Item.Instance.PresentationOf.SequenceEqual(hidden.Item.Instance.PresentationOf))
+                {
+                    best = i;
+                }
+            }
+
+            if (best < 0)
             {
                 continue;
             }
 
-            for (int j = i - 1; j >= 0; j--)
+            OutputShape visible = shapes[best];
+            double turn = (hidden.TextFrame?.Rotation.Degrees ?? 0) + hidden.Rotation.Degrees - visible.Rotation.Degrees;
+            shapes[best] = visible with
             {
-                OutputShape visible = shapes[j];
-                if (!visible.HidesGeometry && visible.TextItem is null && visible.Item.Algorithm == AlgorithmType.Space
-                    && visible.Item.Instance.PresentationOf.SequenceEqual(hidden.Item.Instance.PresentationOf))
-                {
-                    double turn = (hidden.TextFrame?.Rotation.Degrees ?? 0) + hidden.Rotation.Degrees - visible.Rotation.Degrees;
-                    shapes[j] = visible with
-                    {
-                        Text = hidden.Text,
-                        TextItem = hidden.Item,
-                        PrimaryPt = hidden.PrimaryPt,
-                        SecondaryPt = hidden.SecondaryPt,
-                        TextFrame = hidden.TextFrame is { } frame ? frame with { Rotation = Angle.FromDegrees(((turn % 360) + 360) % 360) } : null,
-                    };
-                    shapes.RemoveAt(i);
-                    break;
-                }
-            }
+                Text = hidden.Text,
+                TextItem = hidden.Item,
+                PrimaryPt = hidden.PrimaryPt,
+                SecondaryPt = hidden.SecondaryPt,
+                TextFrame = hidden.TextFrame is { } frame ? frame with { Rotation = Angle.FromDegrees(((turn % 360) + 360) % 360) } : null,
+            };
+            _ = shapes.RemoveAll(shape => ReferenceEquals(shape, hidden));
         }
     }
 
@@ -191,8 +195,8 @@ internal static class OutputShapeBuilder
     }
 
     // As PowerPoint 16.0 build 20625 orders them: every shape has two places, one for itself and one for its text. The shapes move one after the other, each with
-    // both of its places past zOrderOff places of the others, and the first place of a shape counts. A shape that shows no node has no text and one place
-    // (macOS 16.118.1).
+    // both of its places past zOrderOff places of the others, and the first place of a shape counts. A shape that shows no node has no text
+    // and one place, unless it has the algorithm tx and a presOf with an axis that found nothing (macOS 16.118.1).
     private static List<OutputShape> Order(List<OutputShape> shapes)
     {
         if (shapes.TrueForAll(static shape => shape.Item.Instance.Shape!.ZOrderOffset == 0))
@@ -204,7 +208,7 @@ internal static class OutputShapeBuilder
         foreach (OutputShape shape in shapes)
         {
             places.Add(shape);
-            if (ShowsPoints(shape))
+            if (HasText(shape))
             {
                 places.Add(shape);
             }
@@ -224,9 +228,10 @@ internal static class OutputShapeBuilder
 
         return [.. places.Distinct(ReferenceEqualityComparer.Instance).Cast<OutputShape>()];
 
-        static bool ShowsPoints(OutputShape shape)
+        static bool HasText(OutputShape shape)
         {
-            return shape.Item.Instance.PresentationOf.Count > 0;
+            return shape.Item.Instance.PresentationOf.Count > 0
+                || (shape.Item.Algorithm == AlgorithmType.Text && shape.Item.Instance.Selection is { Iteration.DeclaredAxis: not null });
         }
     }
 }

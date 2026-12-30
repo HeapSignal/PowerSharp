@@ -265,6 +265,48 @@ internal readonly struct SvgViewport
         return !(value.Equals("visible", StringComparison.OrdinalIgnoreCase) || value.Equals("auto", StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>
+    /// Gets what the <c>clip</c> property leaves of a viewport that clips (SVG 1.1 section 14.3.3): <c>rect(top, right, bottom, left)</c> takes a length from each edge, as CSS 2
+    /// defined it and as the test suite of SVG 1.1 asks; <c>auto</c> takes nothing.
+    /// </summary>
+    /// <param name="bounds">The viewport.</param>
+    /// <param name="style">The style of the element that makes it.</param>
+    /// <returns>The clip rectangle, without width or height when the edges cross.</returns>
+    internal static RectangleF GetClip(RectangleF bounds, SvgStyle style)
+    {
+        string value = style.GetValue(CssProperty.Clip).Trim();
+        if (!value.StartsWith("rect(", StringComparison.OrdinalIgnoreCase) || value[^1] != ')')
+        {
+            return bounds;
+        }
+
+        string[] sides = value[5..^1].Split([',', ' ', '\t', '\r', '\n', '\f'], StringSplitOptions.RemoveEmptyEntries);
+        if (sides.Length != 4)
+        {
+            return bounds;
+        }
+
+        var context = SvgLengthContext.ForElement(style, bounds.Width, bounds.Height);
+        Span<float> insets = stackalloc float[4];
+        for (int i = 0; i < 4; i++)
+        {
+            if (sides[i].Equals("auto", StringComparison.OrdinalIgnoreCase))
+            {
+                insets[i] = 0f;
+            }
+            else if (SvgLength.TryParse(sides[i], out SvgLength length) && length.Unit != SvgLengthUnit.Percent)
+            {
+                insets[i] = (float)context.Resolve(length, SvgLengthAxis.Other);
+            }
+            else
+            {
+                return bounds;
+            }
+        }
+
+        return new RectangleF(bounds.X + insets[3], bounds.Y + insets[0], Math.Max(bounds.Width - insets[1] - insets[3], 0f), Math.Max(bounds.Height - insets[0] - insets[2], 0f));
+    }
+
     /// <summary>Reads the <c>viewBox</c> attribute of an element.</summary>
     /// <param name="element">The element.</param>
     /// <returns>The <c>viewBox</c>, or <see langword="null"/> when the element has none or it is in error.</returns>

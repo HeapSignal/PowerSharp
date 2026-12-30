@@ -2,6 +2,7 @@
 
 using PowerSharp.Charts;
 using PowerSharp.Rendering.Charts;
+using PowerSharp.Rendering.Tests.Charts.Labels;
 
 namespace PowerSharp.Rendering.Tests.Charts.Families;
 
@@ -80,5 +81,23 @@ public sealed class Bar3DTests
 
         Assert.AreEqual(first, tips[0], 1e-9);
         Assert.AreEqual(second, tips[1], 1e-9);
+    }
+
+    // Measured (T25.15.01): along the bar a label is as far as the middle of the end, across it is at the middle of the front face.
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Locate_Label_IsAtTheMiddleOfTheFrontFace(bool isHorizontal)
+    {
+        using var deck = new ChartTestDeck();
+        BarChartGroup group = AddChart(deck, BarGrouping.Clustered, isHorizontal: isHorizontal);
+        _ = LabelTestChart.ShowValues(group.Series[0]);
+
+        ChartRect box = LabelTestChart.Place(deck, group).Labels.First().Text.Bounds;
+        var bars = (PlottedSolidBars)FamilyTestChart.LayOut(deck, group.Chart)!;
+        SceneCell cell = bars.Bars.Single(static bar => bar.Series == 0 && bar.Point == 0).Body.Cell;
+        ChartPlace face = bars.Space.Projection.Project(cell.Middle with { Z = cell.Z1 });
+
+        Assert.AreEqual(isHorizontal ? face.Y + 0.75 : face.X, isHorizontal ? box.CenterY : box.CenterX, 0.01);
     }
 }

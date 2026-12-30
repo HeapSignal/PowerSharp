@@ -20,7 +20,14 @@ internal enum PieceRole
 }
 
 /// <summary>A piece that wants a placeholder: its role, the length of each paragraph, and whether it can go into another piece instead.</summary>
-internal readonly record struct LayoutNeed(PieceRole Role, IReadOnlyList<int> Lengths, bool IsOptional = false);
+internal readonly struct LayoutNeed(PieceRole role, IReadOnlyList<int> lengths, bool isOptional = false)
+{
+    public PieceRole Role { get; } = role;
+
+    public IReadOnlyList<int> Lengths { get; } = lengths;
+
+    public bool IsOptional { get; } = isOptional;
+}
 
 /// <summary>A layout with the placeholder of each need, or <see langword="null"/> where it has none.</summary>
 internal sealed record LayoutChoice(int Index, TemplateLayout Layout, int?[] Slots, LayoutScore Score, bool HoldsAll);

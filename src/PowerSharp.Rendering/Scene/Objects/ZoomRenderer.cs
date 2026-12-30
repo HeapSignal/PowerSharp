@@ -29,10 +29,10 @@ internal sealed class ZoomRenderer : IElementPart
         switch (element.Shape)
         {
             case SlideZoomShape zoom:
-                Draw(element, element.Transform, element.Size, zoom.Image, zoom.FormatOrNull, zoom.IsStale ? null : zoom.Target, zoom.ShowBackground, zoom.IsStale);
+                Draw(element, element.Transform, element.Size, zoom.Image, zoom.FormatOrNull, zoom.IsStale ? null : zoom.Target, zoom.ShowBackground, zoom.IsStale, zoom.ImageKind);
                 break;
             case SectionZoomShape zoom:
-                Draw(element, element.Transform, element.Size, zoom.Image, zoom.FormatOrNull, zoom.IsStale ? null : First(zoom.Target), zoom.ShowBackground, zoom.IsStale);
+                Draw(element, element.Transform, element.Size, zoom.Image, zoom.FormatOrNull, zoom.IsStale ? null : First(zoom.Target), zoom.ShowBackground, zoom.IsStale, zoom.ImageKind);
                 break;
             case SummaryZoomShape summary:
                 foreach (SummaryZoomItem item in summary.Items)
@@ -41,7 +41,7 @@ internal sealed class ZoomRenderer : IElementPart
                     Rect2D bounds = item.Bounds;
                     var size = new SizeF((float)bounds.Width.ToPoints(), (float)bounds.Height.ToPoints());
                     Matrix3x2 place = Matrix3x2.CreateTranslation((float)bounds.X.ToPoints(), (float)bounds.Y.ToPoints()) * element.Transform;
-                    Draw(element, place, size, item.Image, item.FormatOrNull, item.IsStale ? null : First(item.Target), item.ShowBackground, item.IsStale);
+                    Draw(element, place, size, item.Image, item.FormatOrNull, item.IsStale ? null : First(item.Target), item.ShowBackground, item.IsStale, item.ImageKind);
                 }
 
                 break;
@@ -55,7 +55,7 @@ internal sealed class ZoomRenderer : IElementPart
         return section.Slides.Count > 0 ? section.Slides[0] : null;
     }
 
-    private static void Draw(ElementContext frame, Matrix3x2 transform, SizeF size, PictureFill? image, ShapeFormat? format, Slide? target, bool showBackground, bool isStale)
+    private static void Draw(ElementContext frame, Matrix3x2 transform, SizeF size, PictureFill? image, ShapeFormat? format, Slide? target, bool showBackground, bool isStale, ZoomImageKind kind)
     {
         PageBuildState page = frame.Page;
         if (isStale)
@@ -63,11 +63,14 @@ internal sealed class ZoomRenderer : IElementPart
             page.ReportOnce(PowerSharp.Diagnostics.DiagnosticDescriptors.ZoomTargetMissing, frame.Ref, frame.Ref);
         }
 
-        bool isLive = target is not null && page.Options.RenderZoomTargetsLive && CanDrawLive(page, target);
+        // A cover is a picture that a person chose in place of the preview, so it stays (measured in PowerPoint 16 for macOS).
+        bool hasCover = kind == ZoomImageKind.Cover && image is { Blip: not { Image: null, Link: null } };
+        bool isLive = target is not null && page.Options.RenderZoomTargetsLive && !hasCover && CanDrawLive(page, target);
         var shape = new VectorShape();
         if (!isLive && image is not null)
         {
-            shape.Format.Fill = image.Mode is null ? image with { Mode = new StretchMode(null) } : image;
+            // A picture without a declared mode is tiled, as in any other shape (SR-FMT-037; measured in PowerPoint 16 for macOS).
+            shape.Format.Fill = image;
         }
 
         if (format is not null)

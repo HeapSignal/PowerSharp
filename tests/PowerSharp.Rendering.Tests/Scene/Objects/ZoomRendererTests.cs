@@ -3,6 +3,7 @@
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Objects;
 using PowerSharp.Rendering.Tests.Scene.Testing;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Scene.Objects;
 
@@ -15,11 +16,26 @@ public sealed class ZoomRendererTests
     {
         using var scene = new TestSceneEnvironment(slides: 2);
         SlideZoomShape zoom = scene.Presentation.Slides[0].Shapes.Shapes.AddSlideZoom(scene.Presentation.Slides[1], TestSceneEnvironment.Box(10, 20, 160, 90));
-        zoom.Image = ObjectTestScene.Picture(scene);
+        zoom.Image = ObjectTestScene.ZoomPicture(scene);
 
         ScenePage page = scene.BuildSlide(0);
 
         Assert.AreEqual(1, ObjectTestScene.Count(page, Opcode.DrawImage));
+        Assert.AreEqual(1, ObjectTestScene.Count(page, Opcode.Link));
+    }
+
+    // As PowerPoint does it: the picture of a zoom is a fill like any other.
+    [TestMethod]
+    [Requirement("SR-FMT-037")]
+    public void ZoomImage_WithoutAMode_IsTiled()
+    {
+        using var scene = new TestSceneEnvironment(slides: 2);
+        SlideZoomShape zoom = scene.Presentation.Slides[0].Shapes.Shapes.AddSlideZoom(scene.Presentation.Slides[1], TestSceneEnvironment.Box(10, 20, 160, 90));
+        zoom.Image = ObjectTestScene.Picture(scene);
+
+        ScenePage page = scene.BuildSlide(0);
+
+        Assert.AreEqual(0, ObjectTestScene.Count(page, Opcode.DrawImage));
         Assert.AreEqual(1, ObjectTestScene.Count(page, Opcode.Link));
     }
 
@@ -33,7 +49,7 @@ public sealed class ZoomRendererTests
         SummaryZoomShape zoom = presentation.Slides[0].Shapes.Shapes.AddSummaryZoom([first, second], TestSceneEnvironment.Box(0, 0, 400, 200));
         foreach (SummaryZoomItem item in zoom.Items)
         {
-            item.Image = ObjectTestScene.Picture(scene);
+            item.Image = ObjectTestScene.ZoomPicture(scene);
         }
 
         ScenePage page = scene.BuildSlide(0);

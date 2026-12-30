@@ -256,5 +256,20 @@ internal static class TextReplacer
         }
     }
 
-    private readonly record struct Place(TextScopeParagraph Entry, int Start, int Length, string Value, string Written, SkipReason? Skip, string Context);
+    private readonly struct Place(TextScopeParagraph entry, int start, int length, string value, string written, SkipReason? skip, string context)
+    {
+        public TextScopeParagraph Entry { get; } = entry;
+
+        public int Start { get; } = start;
+
+        public int Length { get; } = length;
+
+        public string Value { get; } = value;
+
+        public string Written { get; } = written;
+
+        public SkipReason? Skip { get; } = skip;
+
+        public string Context { get; } = context;
+    }
 }

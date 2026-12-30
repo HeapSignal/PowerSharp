@@ -128,4 +128,46 @@ public sealed class ThreeDSceneFitterTests
         Assert.IsTrue(layout.AxisLabels.All(static label => char.IsAsciiDigit(label.Text.Input.Text[0])));
         Assert.IsFalse(layout.AxisLabels.IsEmpty);
     }
+
+    // The box of a chart of two series and three categories in PowerPoint 16 for macOS, as distances from the edges of the plot area: lying bars with
+    // an automatic height (4), with a height of 50 and 300 percent, and columns with an automatic one and with 300 percent.
+    [TestMethod]
+    [DataRow(4.0 / 3, 1, 384, 288, 20, 2.4, 2.8, -4.0, -1.6)]
+    [DataRow(4.0 / 3, 1, 384, 288, 45, 1.6, 10.9, -4.5, -9.8)]
+    [DataRow(3, 1, 576, 192, 20, 15.3, 2.8, -17.0, -1.6)]
+    [DataRow(4.0 / 7, 1, 192, 336, 20, 1.6, 16.0, -2.8, -15.0)]
+    [DataRow(0.5, 1, 384, 288, 20, 113.3, 1.2, -113.8, -0.7)]
+    [DataRow(3, 1, 384, 288, 20, 1.8, 79.8, -3.3, -78.6)]
+    [DataRow(1, 0.75, 384, 288, 20, 2.3, 2.8, -3.8, -1.6)]
+    [DataRow(1, 3, 384, 288, 20, 141.1, 0.8, -141.5, -0.5)]
+    public void Fit_RightAngles_LeavesTheRoomOfPowerPoint(double boxWidth, double boxHeight, double areaWidth, double areaHeight, int rotation, double left, double top, double right, double bottom)
+    {
+        ScenePoint[] corners = new SceneCell(0, boxWidth, 0, boxHeight, 0, 2.5 / 3.5 / 3).GetCorners();
+
+        var projection = ChartProjection.Fit(ChartView.Create(15, rotation, 30, true), corners, new ChartRect(0, 0, areaWidth, areaHeight), boxWidth);
+
+        ChartPlace[] places = [.. corners.Select(projection.Project)];
+        Assert.AreEqual(left, places.Min(static place => place.X), 0.8);
+        Assert.AreEqual(top, places.Min(static place => place.Y), 0.8);
+        Assert.AreEqual(areaWidth + right, places.Max(static place => place.X), 0.8);
+        Assert.AreEqual(areaHeight + bottom, places.Max(static place => place.Y), 0.8);
+    }
+
+    // From below there is no floor, and its thickness takes no room, but it does with perspective (measured).
+    [TestMethod]
+    [DataRow(-15, true, true)]
+    [DataRow(15, true, false)]
+    [DataRow(-15, false, false)]
+    public void Fit_ThickFloorFromBelow_TakesNoRoomWithRightAngles(int elevation, bool isRightAngle, bool isSame)
+    {
+        Assert.AreEqual(isSame, Math.Abs(GetScale(0) - GetScale(25)) < 1e-9);
+
+        double GetScale(int thickness)
+        {
+            using var deck = new ChartTestDeck();
+            Chart chart = AddChart(deck, elevation, 20, isRightAngle, height: 200);
+            chart.Floor.Thickness = thickness;
+            return deck.LayOut(chart).Space!.Projection.Scale;
+        }
+    }
 }

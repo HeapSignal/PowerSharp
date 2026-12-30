@@ -293,7 +293,9 @@ public sealed class AutomaticStyleTableTests
         CollectionAssert.AreEqual(
             s_propertyElements,
             style.Elements().Select(static e => e.Name.LocalName).ToArray());
-        XElement graphic = style.Element(XName.Get("graphic-properties", StyleNs))!;
+
+        // The schema of ODF allows no style:graphic-properties in a paragraph style; the extension of LibreOffice is where they are.
+        XElement graphic = style.Element(XName.Get("graphic-properties", OdfNamespaces.LoextUri))!;
         Assert.AreEqual("1cm", (string?)graphic.Attribute(XName.Get("padding-left", FoNs)));
         Assert.AreEqual("center", (string?)style.Element(XName.Get("paragraph-properties", StyleNs))!.Attribute(XName.Get("text-align", FoNs)));
         Assert.AreEqual("bold", (string?)style.Element(XName.Get("text-properties", StyleNs))!.Attribute(XName.Get("font-weight", FoNs)));

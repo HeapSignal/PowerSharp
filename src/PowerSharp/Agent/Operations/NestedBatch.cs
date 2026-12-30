@@ -9,10 +9,17 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.AgentInterface.Operations;
 
 /// <summary>What an operation that holds other operations needs of the batch it is in.</summary>
-/// <param name="Registry">The registry of the engine.</param>
-/// <param name="VersionBefore">The version of the presentation before the batch.</param>
-/// <param name="IsUntouched">Whether no operation before this one changed the presentation.</param>
-internal sealed record BatchInfo(OperationRegistry Registry, long VersionBefore, bool IsUntouched);
+/// <param name="registry">The registry of the engine.</param>
+/// <param name="versionBefore">The version of the presentation before the batch.</param>
+/// <param name="isUntouched">Whether no operation before this one changed the presentation.</param>
+internal sealed class BatchInfo(OperationRegistry registry, long versionBefore, bool isUntouched)
+{
+    public OperationRegistry Registry { get; } = registry;
+
+    public long VersionBefore { get; } = versionBefore;
+
+    public bool IsUntouched { get; } = isUntouched;
+}
 
 /// <summary>Ends an operation that holds other operations with the errors of those; the engine undoes it and reports them. Their pointers begin at the outer operation.</summary>
 internal sealed class NestedOperationException(IReadOnlyList<OpError> errors) : Exception("An operation inside of the operation failed.")

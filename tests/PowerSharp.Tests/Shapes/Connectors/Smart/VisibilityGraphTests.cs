@@ -15,7 +15,7 @@ public sealed class VisibilityGraphTests
 {
     private static ResolvedEnd Free(double x, double y, int side)
     {
-        return new ResolvedEnd(x, y, side * Math.PI / 2, new RouteBox(x, y, x, y), IsAttached: false);
+        return new ResolvedEnd(x, y, side * Math.PI / 2, new RouteBox(x, y, x, y), isAttached: false);
     }
 
     [TestMethod]
@@ -47,7 +47,7 @@ public sealed class VisibilityGraphTests
     {
         // The site is inside the padded box of its own shape, so only the corridor leads out of it.
         Obstacle[] boxes = [new Obstacle(0, 0, 1_000_000, 1_000_000)];
-        var start = new ResolvedEnd(900_000, 500_000, 0, new RouteBox(0, 0, 1_000_000, 1_000_000), IsAttached: true);
+        var start = new ResolvedEnd(900_000, 500_000, 0, new RouteBox(0, 0, 1_000_000, 1_000_000), isAttached: true);
 
         VisibilityGraph graph = VisibilityGraph.Build(ObstacleMap.Create(boxes, [0], start, Free(3_000_000, 500_000, 2)), 4_000_000, 3_000_000)!;
 

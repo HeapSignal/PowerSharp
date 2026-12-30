@@ -66,6 +66,22 @@ pub fn draw_with<'a>(
     interpolation: Option<Interpolation>,
 ) -> Result<Vec<u8>, ExecuteError> {
     let budget = Budget::new(1 << 30);
+    let (place, look) = ((transform, [width, height]), (image, interpolation));
+    let result = draw_paid(&budget, crew, list, place, scratch, look);
+    scratch.release(&budget);
+    assert_eq!(budget.used(), 0);
+    result
+}
+
+/// As [`draw_with`]; what the scratch keeps stays on the budget of the caller.
+pub fn draw_paid<'a>(
+    budget: &Budget,
+    crew: &dyn Crew,
+    list: &'a DisplayList,
+    (transform, [width, height]): (Matrix, [u32; 2]),
+    scratch: &mut Scratch,
+    (image, interpolation): (Option<ImageRef<'a>>, Option<Interpolation>),
+) -> Result<Vec<u8>, ExecuteError> {
     let mut pixels = vec![0; (width * height * 4) as usize];
     let mut target = SurfaceMut::from_slice(&mut pixels, width, height).unwrap();
     let images = |_: ImageKey| image;
@@ -85,11 +101,9 @@ pub fn draw_with<'a>(
         max_layer_pixels: 1 << 28,
         max_effect_radius: 65_536.0,
         crew,
-        budget: &budget,
+        budget,
         cancel: Cancel::NEVER,
     };
     let result = execute(&execution, scratch, &mut target);
-    scratch.release(&budget);
-    assert_eq!(budget.used(), 0);
     result.map(|()| pixels)
 }

@@ -1021,11 +1021,17 @@ internal static class SignatureVerifier
 
     // The problems of one signature, each kind and part once, in the order found.
     /// <summary>What a container of XML signatures knows: the kind, the verification of the manifest and the coverage.</summary>
-    internal sealed record SignedContent(
-        SignatureKind Kind,
-        Func<ReferenceGuard, ManifestVerification> VerifyManifest,
-        Func<ManifestVerification, (List<string> Covered, List<string> Uncovered, bool CoversDocument)> Coverage)
+    internal sealed class SignedContent(
+        SignatureKind kind,
+        Func<ReferenceGuard, ManifestVerification> verifyManifest,
+        Func<ManifestVerification, (List<string> Covered, List<string> Uncovered, bool CoversDocument)> coverage)
     {
+        public SignatureKind Kind { get; } = kind;
+
+        public Func<ReferenceGuard, ManifestVerification> VerifyManifest { get; } = verifyManifest;
+
+        public Func<ManifestVerification, (List<string> Covered, List<string> Uncovered, bool CoversDocument)> Coverage { get; } = coverage;
+
         /// <summary>Gets what gives the outcome of a <c>SignedInfo</c> reference to a file of the container, or <see langword="null"/> when only objects of the signature may be referred to.</summary>
         internal Func<XmlElement, SignedInfoReferenceResult?>? ExternalReference { get; init; }
 

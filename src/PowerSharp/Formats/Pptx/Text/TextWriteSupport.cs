@@ -133,6 +133,28 @@ internal static class TextWriteSupport
         private bool _ahead;
         private Func<PreservedPayload, bool>? _except;
 
+        // The walk over an element that keeps nothing: it writes nothing, so all of them are one object, which never changes.
+        private static readonly ChildGaps s_nothing = new();
+
+        private readonly bool _isNothing;
+
+        private ChildGaps()
+        {
+            _writer = null!;
+            _node = null!;
+            _isNothing = true;
+        }
+
+        /// <summary>Gets the walk over the children of a node, which costs nothing when the node keeps nothing (the case of nearly every run and paragraph).</summary>
+        /// <param name="writer">The writer.</param>
+        /// <param name="emitter">The emitter, or <see langword="null"/> to write no preserved content.</param>
+        /// <param name="node">The node whose preserved content is written.</param>
+        /// <returns>The walk.</returns>
+        public static ChildGaps Of(PptxXmlWriter writer, PreservedXmlEmitter? emitter, ModelNode node)
+        {
+            return emitter is not null && node.HasPreserved ? new ChildGaps(writer, emitter, node) : s_nothing;
+        }
+
         /// <summary>Initializes the walk.</summary>
         /// <param name="writer">The part writer, in the content of the element (after its attributes).</param>
         /// <param name="emitter">The emitter of the part, or <see langword="null"/> to drop preserved content.</param>
@@ -156,7 +178,7 @@ internal static class TextWriteSupport
         /// <param name="except">Tells which of them stay with the walk, or <see langword="null"/> for none.</param>
         public void Ahead(Func<PreservedPayload, bool>? except = null)
         {
-            if (_emitter is null || !_node.HasPreserved)
+            if (_isNothing || _emitter is null || !_node.HasPreserved)
             {
                 return;
             }
@@ -184,19 +206,25 @@ internal static class TextWriteSupport
         /// <summary>Writes the preserved content that sits in front of the mapped child that is about to be written. Calling it again for the same child writes nothing more.</summary>
         public void BeforeChild()
         {
-            Through(_children);
+            if (!_isNothing)
+            {
+                Through(_children);
+            }
         }
 
         /// <summary>Counts a mapped child that was written.</summary>
         public void ChildWritten()
         {
-            _children++;
+            if (!_isNothing)
+            {
+                _children++;
+            }
         }
 
         /// <summary>Writes the preserved content behind the last mapped child, up to the last gap that any payload names.</summary>
         public void Finish()
         {
-            if (_emitter is null)
+            if (_isNothing || _emitter is null)
             {
                 return;
             }

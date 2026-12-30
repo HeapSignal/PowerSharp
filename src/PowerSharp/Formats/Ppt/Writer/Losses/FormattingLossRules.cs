@@ -37,14 +37,24 @@ internal readonly record struct PptGradientStopFacts(double Position, int Alpha)
 internal sealed record PptGradientFacts(IReadOnlyList<PptGradientStopFacts> Stops, PptPathShade? PathShade = null);
 
 /// <summary>One entry of a custom dash pattern: a dash and the gap after it, in multiples of the line width (<c>DashStop</c> of the model).</summary>
-/// <param name="Dash">The length of the dash.</param>
-/// <param name="Space">The length of the gap.</param>
-internal readonly record struct PptDashStopFacts(double Dash, double Space);
+/// <param name="dash">The length of the dash.</param>
+/// <param name="space">The length of the gap.</param>
+internal readonly struct PptDashStopFacts(double dash, double space)
+{
+    public double Dash { get; } = dash;
+
+    public double Space { get; } = space;
+}
 
 /// <summary>A line, reduced to what decides how PPT can hold it.</summary>
-/// <param name="Gradient">The gradient of the line fill, or <see langword="null"/> when the line is not filled with a gradient.</param>
-/// <param name="CustomDash">The pattern of a custom dash, or <see langword="null"/> when the dash is a preset or the line is solid.</param>
-internal sealed record PptLineFacts(PptGradientFacts? Gradient = null, IReadOnlyList<PptDashStopFacts>? CustomDash = null);
+/// <param name="gradient">The gradient of the line fill, or <see langword="null"/> when the line is not filled with a gradient.</param>
+/// <param name="customDash">The pattern of a custom dash, or <see langword="null"/> when the dash is a preset or the line is solid.</param>
+internal sealed class PptLineFacts(PptGradientFacts? gradient = null, IReadOnlyList<PptDashStopFacts>? customDash = null)
+{
+    public PptGradientFacts? Gradient { get; } = gradient;
+
+    public IReadOnlyList<PptDashStopFacts>? CustomDash { get; } = customDash;
+}
 
 /// <summary>
 /// Where the formatting rules read fills, lines and geometry from. The shape model does not hold them yet (spec 10, chapter 9 geometry on

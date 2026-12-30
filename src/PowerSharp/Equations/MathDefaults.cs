@@ -23,11 +23,20 @@ internal enum MathBinaryBreak
 /// What the chain of chapter 11 supplies for a math run when the run's own <c>a:rPr</c> declares nothing: the values the run would have
 /// as ordinary text at its position. A member is <see langword="null"/> when the chain has no value for it.
 /// </summary>
-/// <param name="Typeface">The effective Latin typeface, or <see langword="null"/> when the chain supplies none.</param>
-/// <param name="Size">The effective size, or <see langword="null"/>.</param>
-/// <param name="Bold">The effective bold flag, or <see langword="null"/>.</param>
-/// <param name="Italic">The effective italic flag, or <see langword="null"/>.</param>
-internal readonly record struct InheritedRunFormatting(string? Typeface, Length? Size, bool? Bold, bool? Italic);
+/// <param name="typeface">The effective Latin typeface, or <see langword="null"/> when the chain supplies none.</param>
+/// <param name="size">The effective size, or <see langword="null"/>.</param>
+/// <param name="bold">The effective bold flag, or <see langword="null"/>.</param>
+/// <param name="italic">The effective italic flag, or <see langword="null"/>.</param>
+internal readonly struct InheritedRunFormatting(string? typeface, Length? size, bool? bold, bool? italic)
+{
+    public string? Typeface { get; } = typeface;
+
+    public Length? Size { get; } = size;
+
+    public bool? Bold { get; } = bold;
+
+    public bool? Italic { get; } = italic;
+}
 
 /// <summary>The effective character formatting of a math run (FR-MTH-013).</summary>
 /// <param name="Typeface">The effective Latin typeface; never empty.</param>

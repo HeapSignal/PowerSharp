@@ -16,29 +16,44 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// The streams of a PPT file that the save pipeline has produced and that <see cref="PptPackageWriter"/> puts into the compound file
 /// (spec 22 section 6.8 steps 4 to 7, FR-PPT-310).
 /// </summary>
-/// <param name="PowerPointDocument">
+/// <param name="powerPointDocument">
 /// The <c>PowerPoint Document</c> stream: the persist objects, the persist directory and the user edit, with every preserved record
 /// already written at its anchor by the record writer (FR-PPT-339). It is read once, through a small buffer, when the file is written, so
 /// it may be a blob of a spill file.
 /// </param>
-/// <param name="CurrentUser">The <c>Current User</c> stream, as <see cref="PersistWriter.BuildCurrentUser"/> builds it.</param>
-/// <param name="Pictures">The <c>Pictures</c> stream, or <see langword="null"/> when the presentation has no blip (FR-PPT-310).</param>
-/// <param name="SummaryInformation">The <c>\u0005SummaryInformation</c> property set, or <see langword="null"/> when there is none.</param>
-/// <param name="DocumentSummaryInformation">The <c>\u0005DocumentSummaryInformation</c> property set, or <see langword="null"/> when there is none.</param>
-/// <param name="PreservedParts">
+/// <param name="currentUser">The <c>Current User</c> stream, as <see cref="PersistWriter.BuildCurrentUser"/> builds it.</param>
+/// <param name="pictures">The <c>Pictures</c> stream, or <see langword="null"/> when the presentation has no blip (FR-PPT-310).</param>
+/// <param name="summaryInformation">The <c>\u0005SummaryInformation</c> property set, or <see langword="null"/> when there is none.</param>
+/// <param name="documentSummaryInformation">The <c>\u0005DocumentSummaryInformation</c> property set, or <see langword="null"/> when there is none.</param>
+/// <param name="preservedParts">
 /// The root streams and storages that chapter 22 does not map, as <see cref="PptStreamSet.PreservedParts"/> lists them for a file that was
 /// read (FR-PPT-004); empty for a presentation that was not read from a PPT file. Their compound file must stay open until the package is
 /// written.
 /// </param>
-/// <param name="EncryptedSummary">The <c>EncryptedSummary</c> stream of an encrypted presentation, or <see langword="null"/> (FR-SEC-078).</param>
-internal sealed record PptPackageParts(
-    IBlobSource PowerPointDocument,
-    ReadOnlyMemory<byte> CurrentUser,
-    IBlobSource? Pictures = null,
-    ReadOnlyMemory<byte>? SummaryInformation = null,
-    ReadOnlyMemory<byte>? DocumentSummaryInformation = null,
-    IReadOnlyList<PptPreservedPart>? PreservedParts = null,
-    ReadOnlyMemory<byte>? EncryptedSummary = null);
+/// <param name="encryptedSummary">The <c>EncryptedSummary</c> stream of an encrypted presentation, or <see langword="null"/> (FR-SEC-078).</param>
+internal sealed class PptPackageParts(
+    IBlobSource powerPointDocument,
+    ReadOnlyMemory<byte> currentUser,
+    IBlobSource? pictures = null,
+    ReadOnlyMemory<byte>? summaryInformation = null,
+    ReadOnlyMemory<byte>? documentSummaryInformation = null,
+    IReadOnlyList<PptPreservedPart>? preservedParts = null,
+    ReadOnlyMemory<byte>? encryptedSummary = null)
+{
+    public IBlobSource PowerPointDocument { get; } = powerPointDocument;
+
+    public ReadOnlyMemory<byte> CurrentUser { get; } = currentUser;
+
+    public IBlobSource? Pictures { get; } = pictures;
+
+    public ReadOnlyMemory<byte>? SummaryInformation { get; } = summaryInformation;
+
+    public ReadOnlyMemory<byte>? DocumentSummaryInformation { get; } = documentSummaryInformation;
+
+    public IReadOnlyList<PptPreservedPart>? PreservedParts { get; } = preservedParts;
+
+    public ReadOnlyMemory<byte>? EncryptedSummary { get; } = encryptedSummary;
+}
 
 /// <summary>
 /// Assembles the compound file of a PowerPoint 97-2003 presentation from the streams of the save pipeline, through the deterministic

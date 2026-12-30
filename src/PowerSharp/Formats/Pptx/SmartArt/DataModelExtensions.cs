@@ -73,6 +73,9 @@ internal static class DataModelExtensions
     }
 
     /// <summary>What the write of the list gets for its owner. The link belongs to the save, which decides whether there is a drawing and what the page calls it.</summary>
-    /// <param name="Link">The link, or <see langword="null"/> without a drawing.</param>
-    internal sealed record Owner(SmartArtDrawingLink? Link);
+    /// <param name="link">The link, or <see langword="null"/> without a drawing.</param>
+    internal sealed class Owner(SmartArtDrawingLink? link)
+    {
+        public SmartArtDrawingLink? Link { get; } = link;
+    }
 }

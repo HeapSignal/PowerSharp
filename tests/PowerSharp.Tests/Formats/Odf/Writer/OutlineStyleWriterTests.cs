@@ -114,7 +114,7 @@ public sealed class OutlineStyleWriterTests
 
     private static MasterTextStyleSource Source(string name, MasterTextStyles? styles = null, ColorSpec? background = null)
     {
-        return new MasterTextStyleSource(name, styles ?? new MasterTextStyles(), Background: background);
+        return new MasterTextStyleSource(name, styles ?? new MasterTextStyles(), background: background);
     }
 
     private static XElement Style(XElement styles, string name)
@@ -330,7 +330,7 @@ public sealed class OutlineStyleWriterTests
         styles.Body.GetOrCreateLevel(0).DefaultRunProperties.Size = Pt(3200);
         var layoutSubtitle = new ListStyle();
         layoutSubtitle.GetOrCreateLevel(0).DefaultRunProperties.Size = Pt(2400);
-        _ = run.Writer.Add(new MasterTextStyleSource("With", styles, SubtitleStyle: layoutSubtitle));
+        _ = run.Writer.Add(new MasterTextStyleSource("With", styles, subtitleStyle: layoutSubtitle));
         _ = run.Writer.Add(new MasterTextStyleSource("Without", styles));
 
         XElement all = run.Xml();
@@ -345,7 +345,7 @@ public sealed class OutlineStyleWriterTests
         using var run = new Run();
         var notes = new ListStyle();
         notes.GetOrCreateLevel(0).DefaultRunProperties.Size = Pt(1200);
-        _ = run.Writer.Add(new MasterTextStyleSource("Default", new MasterTextStyles(), NotesStyle: notes));
+        _ = run.Writer.Add(new MasterTextStyleSource("Default", new MasterTextStyles(), notesStyle: notes));
 
         XElement notesStyle = Style(run.Xml(), "Default-notes");
 

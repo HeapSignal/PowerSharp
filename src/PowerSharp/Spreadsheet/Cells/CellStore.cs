@@ -40,10 +40,17 @@ internal struct CellRecord
 }
 
 /// <summary>One stored cell: its position and its record. The package writer reads the cells of a worksheet in this form (spec 16 SR-CHM-123).</summary>
-/// <param name="Row">The zero-based row.</param>
-/// <param name="Column">The zero-based column.</param>
-/// <param name="Record">What the worksheet stores for the cell.</param>
-internal readonly record struct StoredCell(int Row, int Column, CellRecord Record);
+/// <param name="row">The zero-based row.</param>
+/// <param name="column">The zero-based column.</param>
+/// <param name="record">What the worksheet stores for the cell.</param>
+internal readonly struct StoredCell(int row, int column, CellRecord record)
+{
+    public int Row { get; } = row;
+
+    public int Column { get; } = column;
+
+    public CellRecord Record { get; } = record;
+}
 
 /// <summary>
 /// The sparse storage of the cells of one worksheet (spec 16 section 3.15): a cell takes room only when it has a value, a formula or a number

@@ -24,7 +24,7 @@ using PowerSharp.SmartArt;
 namespace PowerSharp.Formats.Ppt.Timing;
 
 /// <summary>The fields of an <c>AnimationInfoAtom</c> ([MS-PPT] 2.8.2).</summary>
-internal readonly record struct LegacyAnimationAtom
+internal readonly struct LegacyAnimationAtom
 {
     /// <summary>The number of bytes of the atom.</summary>
     internal const int Length = 28;

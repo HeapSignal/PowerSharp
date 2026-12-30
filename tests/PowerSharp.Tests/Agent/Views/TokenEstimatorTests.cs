@@ -100,7 +100,7 @@ public sealed class TokenEstimatorTests
         }
 
         TestContext.WriteLine(report.ToString());
-        Assert.IsGreaterThanOrEqualTo(2, sums.Keys.Select(static key => key.Tokenizer).Distinct().Count(), "The corpus has too few reference tokenizers.");
+        Assert.IsGreaterThanOrEqualTo(3, sums.Keys.Select(static key => key.Tokenizer).Distinct().Count(), "The corpus has too few reference tokenizers.");
         Assert.IsEmpty(failures, report.ToString());
     }
 }

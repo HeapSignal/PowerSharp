@@ -29,7 +29,7 @@ internal sealed class MorphGeometry
     /// <summary>Gets the geometry of a shape as it is drawn, also of a placeholder or picture that declares none.</summary>
     internal static ShapeGeometry Of(Shape shape)
     {
-        return EffectiveGeometryResolver.Default.Get(shape).Value;
+        return SketchedGeometry.GetDrawn(shape);
     }
     /// <summary>Finds the way between two geometries.</summary>
     /// <param name="from">The geometry of the shape that leaves.</param>

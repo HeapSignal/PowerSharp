@@ -68,8 +68,14 @@ public static class Resampler
         return Resample(source, width, height, filter, palette, SimdLevels.Best);
     }
 
+    /// <summary>Resizes an image that is not indexed with Lanczos3 to <see cref="PixelFormat.Rgba32Premultiplied"/>: the bytes that an image converted to that format first gives, without the converted image.</summary>
+    internal static RasterImage ResamplePremultiplied(RasterImage source, int width, int height)
+    {
+        return Resample(source, width, height, ResampleFilter.Lanczos3, default, SimdLevels.Best, PixelFormat.Rgba32Premultiplied);
+    }
+
     /// <summary>The resampling with the kernels of one vector width, <see cref="SimdLevel.Scalar"/> for the scalar ones (TR-IMG-018).</summary>
-    internal static RasterImage Resample(RasterImage source, int width, int height, ResampleFilter filter, ReadOnlySpan<byte> palette, SimdLevel level)
+    internal static RasterImage Resample(RasterImage source, int width, int height, ResampleFilter filter, ReadOnlySpan<byte> palette, SimdLevel level, PixelFormat? resultFormat = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         ObjectDisposedException.ThrowIf(source.IsDisposed, source);
@@ -99,7 +105,7 @@ public static class Resampler
             throw new ArgumentException("A filtered resampling of palette indices needs a palette of at least one entry.", nameof(palette));
         }
 
-        PixelFormat format = PixelConverter.IsIndexed(sourceFormat) ? PixelFormat.Rgba32 : sourceFormat;
+        PixelFormat format = resultFormat ?? (PixelConverter.IsIndexed(sourceFormat) ? PixelFormat.Rgba32 : sourceFormat);
 
         // The intermediate rows live in a ring of rows.Window rows, filled in source order as the output rows need them: every row of
         // an output row is among the last Window rows produced (ContributionTable.Window), so no row is computed twice and the ring

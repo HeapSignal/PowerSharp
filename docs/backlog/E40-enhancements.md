@@ -1343,7 +1343,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.19.06 — XLIFF operations and schema validation
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.19.05, S38.03, S36.05
 - Spec: FR-ENH-900, FR-ENH-905, TR-ENH-008
@@ -1521,7 +1521,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.22.05 — Hard binding and timestamps
 
-- Status: review (sigTst2 payload and final pad to check against the C2PA reference tool in T40.22.06)
+- Status: done
 - Estimate: M
 - Depends on: T40.22.04
 - Spec: FR-ENH-167
@@ -1531,7 +1531,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.22.06 — Reference-tool verification in CI
 
-- Status: todo
+- Status: review (the tool calls all five signed files trusted on a Mac without network; waits for the first nightly run of the job `c2pa`)
 - Estimate: S
 - Depends on: T40.23.01, T40.23.03
 - Spec: TR-ENH-007
@@ -1733,7 +1733,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.25.05 — SARIF schema validation and determinism tests
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T40.25.03, S36.05
 - Spec: FR-ENH-181, TR-ENH-006

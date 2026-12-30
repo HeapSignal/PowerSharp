@@ -8,12 +8,20 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Animation;
 
 /// <summary>The place and size of a target as parts of the slide, which the variables of formulas stand for (FR-ANI-415).</summary>
-/// <param name="X">The horizontal position of the center.</param>
-/// <param name="Y">The vertical position of the center.</param>
-/// <param name="W">The width.</param>
-/// <param name="H">The height.</param>
-internal readonly record struct ShapeVariables(double X, double Y, double W, double H)
+/// <param name="x">The horizontal position of the center.</param>
+/// <param name="y">The vertical position of the center.</param>
+/// <param name="w">The width.</param>
+/// <param name="h">The height.</param>
+internal readonly struct ShapeVariables(double x, double y, double w, double h)
 {
+    public double X { get; init; } = x;
+
+    public double Y { get; init; } = y;
+
+    public double W { get; init; } = w;
+
+    public double H { get; init; } = h;
+
     /// <summary>Gets the declared place of a shape. The parts of a shape, such as its paragraphs, have the place of the shape, because the engine knows no layout.</summary>
     /// <param name="shape">The shape.</param>
     /// <param name="slide">The size of the slide.</param>

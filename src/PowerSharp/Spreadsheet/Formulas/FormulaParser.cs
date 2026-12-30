@@ -223,7 +223,16 @@ internal static class FormulaParser
     }
 
     /// <summary>An entry of the operator stack: a binary or prefix operator waiting for its operands, or the barrier of an open parenthesis.</summary>
-    private readonly record struct Pending(PendingKind Kind, byte Operator, int Precedence, int Position);
+    private readonly struct Pending(PendingKind kind, byte @operator, int precedence, int position)
+    {
+        public PendingKind Kind { get; } = kind;
+
+        public byte Operator { get; } = @operator;
+
+        public int Precedence { get; } = precedence;
+
+        public int Position { get; } = position;
+    }
 
     /// <summary>An open parenthesis or call.</summary>
     private sealed class Frame

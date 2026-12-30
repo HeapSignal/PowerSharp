@@ -116,5 +116,14 @@ internal static class HeaderRowDetector
         return distinct.Length == 1 ? distinct[0] : null;
     }
 
-    private readonly record struct RowLook(bool HasText, bool? Bold, Length? Size, Fill? Fill);
+    private readonly struct RowLook(bool hasText, bool? bold, Length? size, Fill? fill)
+    {
+        public bool HasText { get; } = hasText;
+
+        public bool? Bold { get; } = bold;
+
+        public Length? Size { get; } = size;
+
+        public Fill? Fill { get; } = fill;
+    }
 }

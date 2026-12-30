@@ -68,6 +68,41 @@ public sealed class LinearAlgorithmTests
         Assert.AreEqual(height, second[3], 0.2);
     }
 
+    /// <summary>A container without a width takes that of its content in a row (macOS 16.118.1, Table Hierarchy).</summary>
+    [TestMethod]
+    public void Row_GivesAContainerWithoutAWidthThatOfItsContent()
+    {
+        string[] shapes = TestDiagram.Lay(
+            """
+            <layoutNode name="root"><alg type="lin"/><constrLst><constr type="w" for="des" forName="a" val="30"/><constr type="h" for="des" forName="a" val="20"/></constrLst>
+            <forEach axis="ch" ptType="node"><layoutNode name="group"><alg type="composite"/><layoutNode name="a"><alg type="tx"/><shape type="rect"/></layoutNode></layoutNode></forEach></layoutNode>
+            """,
+            2);
+        Assert.AreEqual("50 40|80 40", Places(shapes));
+    }
+
+    /// <summary>
+    /// A height with <c>op="equ"</c> follows the one that another item was drawn with, when that item comes first (macOS 16.118.1, the bands of Labeled Hierarchy). Without
+    /// <c>op</c> it follows the declared one.
+    /// </summary>
+    [TestMethod]
+    [Requirement("FR-SMA-193")]
+    [DataRow(" op=\"equ\"", 25)]
+    [DataRow("", 50)]
+    public void EqualHeight_FollowsTheDrawnHeightOfAnEarlierItem(string operation, double expected)
+    {
+        string[] shapes = TestDiagram.Lay(
+            $"""
+            <layoutNode name="root"><alg type="composite"/><constrLst><constr type="w" for="ch" forName="row" val="60"/><constr type="h" for="ch" forName="row" val="50"/>
+            <constr type="w" for="des" forName="a" val="60"/><constr type="h" for="des" forName="a" val="50"/>
+            <constr type="l" for="ch" forName="b" val="70"/><constr type="w" for="ch" forName="b" val="20"/><constr type="h" for="ch" forName="b" refType="h" refFor="des" refForName="a"{operation}/></constrLst>
+            <layoutNode name="row"><alg type="lin"><param type="linDir" val="fromT"/></alg><forEach axis="ch" ptType="node"><layoutNode name="a"><alg type="tx"/><shape type="rect"/></layoutNode></forEach></layoutNode>
+            <layoutNode name="b"><alg type="sp"/><shape type="rect"/></layoutNode></layoutNode>
+            """,
+            2);
+        Assert.AreEqual(expected, double.Parse(shapes[^1].Split(' ')[4], System.Globalization.CultureInfo.InvariantCulture), 0.5);
+    }
+
     private static string[] Lay(string parameters, double width, double height, int nodes)
     {
         return TestDiagram.Lay(

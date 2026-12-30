@@ -81,6 +81,7 @@
       "title": "Draw",
       "pages": [
         "docs/guides/rendering.md",
+        "docs/guides/native-core.md",
         "docs/guides/browser-rendering.md",
         "docs/guides/render-cache.md",
         "docs/guides/imaging.md",

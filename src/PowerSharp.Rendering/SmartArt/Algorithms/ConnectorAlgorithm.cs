@@ -192,7 +192,7 @@ internal static class ConnectorAlgorithm
 
     private static ConnectorTarget Target(PlacedBlock block)
     {
-        return new ConnectorTarget(BlockBounds.Of([block]), block.Block.Item);
+        return new ConnectorTarget(BlockBounds.Of(block), block.Block.Item);
     }
 
     /// <summary>Puts one connector between two shapes.</summary>
@@ -299,7 +299,7 @@ internal static class ConnectorAlgorithm
             PlacedBlock block = next.Block.Move(next.X, next.Y);
             if (string.Equals(block.Block.Item.Name, name, StringComparison.Ordinal))
             {
-                return new ConnectorTarget(BlockBounds.Of([block]), block.Block.Item);
+                return new ConnectorTarget(BlockBounds.Of(block), block.Block.Item);
             }
 
             for (int i = block.Block.Children.Count - 1; i >= 0; i--)
@@ -330,7 +330,7 @@ internal static class ConnectorAlgorithm
 
             if (isInside && block.Block.Item.Instance is { HasShape: true, PresentationOf.Count: > 0 })
             {
-                return new ConnectorTarget(BlockBounds.Of([block]), block.Block.Item);
+                return new ConnectorTarget(BlockBounds.Of(block), block.Block.Item);
             }
 
             for (int i = block.Block.Children.Count - 1; i >= 0; i--)
@@ -371,10 +371,14 @@ internal static class ConnectorAlgorithm
     {
         (ConnectorPoint, ConnectorPoint) nearest = default;
         double least = double.PositiveInfinity;
-        foreach (ConnectorPoint begin in Points(connector, ParameterId.BeginPoints, from, to, center))
+        IReadOnlyList<DiagramConnectorPoint> begins = connector.Parameters.GetConnectorPoints(ParameterId.BeginPoints);
+        IReadOnlyList<DiagramConnectorPoint> ends = connector.Parameters.GetConnectorPoints(ParameterId.EndPoints);
+        for (int i = 0; i < Math.Max(1, begins.Count); i++)
         {
-            foreach (ConnectorPoint end in Points(connector, ParameterId.EndPoints, to, from, center))
+            ConnectorPoint begin = begins.Count == 0 ? Facing(from.Box, to.Box).Begin : PointAt(begins[i], from, to, center, isEnd: false);
+            for (int j = 0; j < Math.Max(1, ends.Count); j++)
             {
+                ConnectorPoint end = ends.Count == 0 ? Facing(from.Box, to.Box).End : PointAt(ends[j], to, from, center, isEnd: true);
                 double distance = ConnectorRouting.Distance(begin, end);
                 if (distance < least - LayoutPass.Tolerance)
                 {
@@ -386,34 +390,25 @@ internal static class ConnectorAlgorithm
         return nearest;
     }
 
-    private static IEnumerable<ConnectorPoint> Points(LayoutItem connector, ParameterId id, ConnectorTarget from, ConnectorTarget to, (double X, double Y)? center)
+    private static ConnectorPoint PointAt(DiagramConnectorPoint point, ConnectorTarget from, ConnectorTarget to, (double X, double Y)? center, bool isEnd)
     {
-        IReadOnlyList<DiagramConnectorPoint> points = connector.Parameters.GetConnectorPoints(id);
-        if (points.Count == 0)
-        {
-            yield return id == ParameterId.BeginPoints ? Facing(from.Box, to.Box).Begin : Facing(to.Box, from.Box).End;
-        }
-
         BlockBounds box = from.Box;
         double centerX = (box.Left + box.Right) / 2;
         double centerY = (box.Top + box.Bottom) / 2;
-        foreach (DiagramConnectorPoint point in points)
+        return point switch
         {
-            yield return point switch
-            {
-                DiagramConnectorPoint.Center => new ConnectorPoint(centerX, centerY),
-                DiagramConnectorPoint.BottomCenter => new ConnectorPoint(centerX, box.Bottom, ConnectorSide.Bottom),
-                DiagramConnectorPoint.TopCenter => new ConnectorPoint(centerX, box.Top, ConnectorSide.Top),
-                DiagramConnectorPoint.MiddleLeft => new ConnectorPoint(box.Left, centerY, ConnectorSide.Left),
-                DiagramConnectorPoint.MiddleRight => new ConnectorPoint(box.Right, centerY, ConnectorSide.Right),
-                DiagramConnectorPoint.BottomLeft => new ConnectorPoint(box.Left, box.Bottom),
-                DiagramConnectorPoint.BottomRight => new ConnectorPoint(box.Right, box.Bottom),
-                DiagramConnectorPoint.TopLeft => new ConnectorPoint(box.Left, box.Top),
-                DiagramConnectorPoint.TopRight => new ConnectorPoint(box.Right, box.Top),
-                DiagramConnectorPoint.Radial when center is { } middle => OnCircle(from, to, middle, isEnd: id == ParameterId.EndPoints),
-                _ => Outline(from, ((to.Box.Left + to.Box.Right) / 2) - centerX, ((to.Box.Top + to.Box.Bottom) / 2) - centerY),
-            };
-        }
+            DiagramConnectorPoint.Center => new ConnectorPoint(centerX, centerY),
+            DiagramConnectorPoint.BottomCenter => new ConnectorPoint(centerX, box.Bottom, ConnectorSide.Bottom),
+            DiagramConnectorPoint.TopCenter => new ConnectorPoint(centerX, box.Top, ConnectorSide.Top),
+            DiagramConnectorPoint.MiddleLeft => new ConnectorPoint(box.Left, centerY, ConnectorSide.Left),
+            DiagramConnectorPoint.MiddleRight => new ConnectorPoint(box.Right, centerY, ConnectorSide.Right),
+            DiagramConnectorPoint.BottomLeft => new ConnectorPoint(box.Left, box.Bottom),
+            DiagramConnectorPoint.BottomRight => new ConnectorPoint(box.Right, box.Bottom),
+            DiagramConnectorPoint.TopLeft => new ConnectorPoint(box.Left, box.Top),
+            DiagramConnectorPoint.TopRight => new ConnectorPoint(box.Right, box.Top),
+            DiagramConnectorPoint.Radial when center is { } middle => OnCircle(from, to, middle, isEnd),
+            _ => Outline(from, ((to.Box.Left + to.Box.Right) / 2) - centerX, ((to.Box.Top + to.Box.Bottom) / 2) - centerY),
+        };
     }
 
     // What PowerPoint takes without parameters: left and right when the boxes stand side by side; else the side of one and the top or bottom of the other when

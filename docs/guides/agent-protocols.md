@@ -321,7 +321,7 @@ An MCP client has its own model, so this door does not start the agent. It gives
 
 ## What each door has
 
-| | AG-UI | A2A | MCP |
+| What | AG-UI | A2A | MCP |
 |---|---|---|---|
 | For | A front end for people | Another agent | A client with a model of its own |
 | Starts the agent | Yes | Yes | No |

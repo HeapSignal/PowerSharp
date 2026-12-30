@@ -135,8 +135,9 @@ public sealed class FilterMappingTests
             "<feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"1\" result=\"a\"/><feGaussianBlur in=\"a\" stdDeviation=\"1\" result=\"b\"/>"
             + "<feMerge><feMergeNode in=\"b\"/><feMergeNode in=\"SourceGraphic\"/></feMerge>"));
 
-        // An unsupported primitive.
+        // A primitive that no effect reproduces, and a paint as the input.
         Assert.IsNull(Recognize("<feTurbulence/>"));
+        Assert.IsNull(Recognize("<feGaussianBlur in=\"FillPaint\" stdDeviation=\"1\"/>"));
     }
 
     // ---- creating effects ----

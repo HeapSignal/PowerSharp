@@ -9,7 +9,18 @@ using PowerSharp.Resources;
 namespace PowerSharp.Shapes.Geometry;
 
 /// <summary>What an agent needs to choose a preset (FR-SHP-090).</summary>
-internal sealed record PresetCatalogEntry(PresetShape Preset, string Token, string Name, string Category, IReadOnlyList<string> Keywords);
+internal sealed class PresetCatalogEntry(PresetShape preset, string token, string name, string category, IReadOnlyList<string> keywords)
+{
+    public PresetShape Preset { get; } = preset;
+
+    public string Token { get; } = token;
+
+    public string Name { get; } = name;
+
+    public string Category { get; } = category;
+
+    public IReadOnlyList<string> Keywords { get; } = keywords;
+}
 
 /// <summary>
 /// The catalog of the preset shapes and the suggestions for a name that is none (FR-SHP-090, FR-SHP-411, FR-SHP-451). The same data ships

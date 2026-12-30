@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -104,5 +105,5 @@ internal static class PptSaveOptionsSchema
 
 /// <summary>The source-generated metadata of the options as a document of their own.</summary>
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(PreviewConversionOptions))]
-internal sealed partial class PptSaveOptionsJsonContext : JsonSerializerContext;
+[JsonContract(typeof(PreviewConversionOptions))]
+internal sealed partial class PptSaveOptionsJsonContext : JsonContractContext;

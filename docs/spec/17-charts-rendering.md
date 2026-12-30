@@ -708,6 +708,7 @@ Each is a named parameter; calibration tasks in E17 compare layouts against the 
 | `LegendKeyLineHeights` (fill keys) | Layout | 0.45 of the line height (measured) | 6.4.3 |
 | `LegendLineKeyLength`, `LegendLineKeySlot` | Layout | 20 pt, 24 pt (measured) | 6.4.3 |
 | `LegendRowGap`, `LegendRowSpaceFraction`, `LegendSidePadding` | Layout | 6 pt, 0.2, 6 pt (measured) | 6.4.2 |
+| `LegendRowLineHeights` | Layout | 0.99 of the height of the text (measured); 1 for the extended kinds (6.11.8, observed) | 6.4.2 |
 | `LegendGap`, `LegendSideInset`, `LegendEndPadding` | Layout | 6 pt, 1.5 pt, 0 pt | 6.4.2 |
 | `PlotEdgeMargin`, `AxisLabelGap`, `SecondaryAxisInset`, `AxisTitleGap` | Layout | 0 pt each; other values for extended charts | 6.2.3 |
 | `ConvergenceTolerance` | Layout | 0.25 pt | 6.2.3 |
@@ -892,7 +893,7 @@ The items, their order, texts and entry indices come from [16]'s `Legend.GetEntr
 
 #### 6.4.2 Flow and size
 
-- Vertical flow (`l`, `r`, `tr`): one column. Width = min(widest entry + `LegendSidePadding`, `LegendMaxWidthFraction` × W); entry text wraps to the width and is left-aligned. All rows are as high as the highest entry plus `LegendRowGap`; entries below the available height are truncated.
+- Vertical flow (`l`, `r`, `tr`): one column. Width = min(widest entry + `LegendSidePadding`, `LegendMaxWidthFraction` × W); entry text wraps to the width and is left-aligned. All rows are as high as `LegendRowLineHeights` times the text of the highest entry plus `LegendRowGap` (measured: 34 legends at the four sides, 8 to 32 pt, Arial, Times New Roman and Courier New, one and three rows; the edges agree to 0.02 pt, PowerPoint 16 for macOS); entries below the available height are truncated.
 - Horizontal flow (`t`, `b`): one row of 1 + `LegendRowSpaceFraction` times the sum of the entry widths when that is at most `LegendMaxRowWidthFraction` × W, with the spare space shared evenly. Otherwise equal columns: column width = min(widest entry, available width); columns = max(1, floor(available width / column width)); rows = ceil(entries / columns), filled row-major; height ≤ `LegendMaxHeightFraction` × H; rows beyond are truncated.
 - Manual size: the flow follows the position attribute; entries wrap and truncate within the manual rectangle.
 - Placement: `r` and `l` are vertically centered in R; `t` and `b` horizontally centered; `tr` is at the top-right corner of R.
@@ -1156,8 +1157,8 @@ Measured defaults: a `c:view3D` without `c:rotX` or `c:rotY` has 0 for it, one w
 
 #### 6.10.3 Projection
 
-- `rAngAx` false: perspective projection with the field of view `perspective` / 2 degrees over the height of I (0 means orthographic); the camera is on the view axis at the least distance from which every projected corner is inside 35/36 of the width and of the height of I (measured).
-- `rAngAx` true: oblique projection p' = (x + z sin `rotY`, y + z sin `rotX`); x and y axes stay horizontal and vertical and are not foreshortened; `perspective` is ignored. The scene fits I less 6 pt of its width and 4 pt of its height (measured).
+- `rAngAx` false: perspective projection with the field of view max(0.1, `perspective` / 2) degrees over the height of I, so that 0 is not quite orthographic. The camera first takes the least distance from which every projected corner is inside the whole width and height of I: for each direction the shift and the distance at which both sides touch, and the larger of the two distances. Then it moves back until its distance from the middle of the box of the scene is 36/35 of that. Measured on PowerPoint for macOS, whose 3D geometry agrees with Windows within 0.2 pixels: 440 coordinates of wall corners, root mean square error 0.33 pt (0.94 pt with the earlier rule, a margin of 1/36 of the width and height).
+- `rAngAx` true: oblique projection p' = (x + z sin `rotY`, y + z sin `rotX`); x and y axes stay horizontal and vertical and are not foreshortened; `perspective` is ignored and the field of view is 0.1 degrees. The scene fills I with a room around it of 1.875 pt at the left, right, top and bottom, nothing in front and 3.75 pt behind, in points at the size at which the box of the chart, without its walls, is as wide as I. For columns that is the unit of the scene; for horizontal bars the box is as wide as the length of the value axis (measured, 440 coordinates, root mean square error 0.32 pt; replaces "6 pt of its width and 4 pt of its height"). Measured for horizontal bars too (automatic height, `hPercent` 30 to 300, plot areas from 1:1.75 to 3:1: 0.25 pt), and for walls of a thickness of 5 to 100, which are inside of the room (0.21 pt). Seen from below (`rotX` < 0) there is no floor; with right angles its thickness takes no room, with perspective it does (0.2 pt; 75 charts in all, PowerPoint 16 for macOS, its PDF drawn by Poppler at 300 dpi).
 
 #### 6.10.4 Bar shapes
 
@@ -1169,7 +1170,9 @@ The projected bounding box of the box, the slabs of floor and walls and the expl
 
 Measured room of the labels with automatic layout: at the left, the labels of a vertical axis as in a flat chart, and none when that axis is at the right; for an axis whose labels are beside it, their width and 1.07 em (names of series: 0.74 em) at that side; for series names below, their line and 0.8 em. The largest of them counts at each side. The major unit of the value axis follows from the length that its edge has in the plot area less the titles, before the labels take their room. Seen from above (`rotX` 90, without rotation and perspective: a contour) that edge has no length, and there is room for floor(7.6 × (k + m) / 2 / n) major units, whatever the size of the chart and of the font (measured with 3 series and 4 to 7 categories, which need a factor between 7.5 and 7.7); the labels of the categories then always take their band below, also when the values cross them at zero.
 
-Measured places of the axes: the value axis is on the outermost edge of a wall; the category and series axes are on the lower edges in front, on the outer side of the slabs. Labels of an axis whose slope |dy / dx| is at most 0.625 are below it, others beside it at a distance of (0.64 + 0.44 |dx / dy|) em. Tick marks point to the labels. A title is next to the middle of its edge, beyond the labels; the title of the series axis is upright. Seen from below, neither the floor nor the category and series axes are drawn.
+Measured places of the axes: the value axis is on the outermost edge of a wall; the category and series axes are on the lower edges in front, on the outer side of the slabs. Labels of an axis whose slope |dy / dx| is at most 0.625 are below it, others beside it at a distance of (0.64 + 0.44 |dx / dy|) em. Tick marks point to the labels. A title is next to the middle of its edge, beyond the labels; the title of the series axis is upright. Seen from below, neither the floor nor the category and series axes are drawn. The title of a horizontal category axis is beyond the floor, also when the values cross the axis above it. The series axis has its minor tick marks in the middle between the major ones. When the values cross inside of the range, the least value has a line too, for vertical category axes as well.
+
+Data labels of 3D bars that are not stacked (measured): along the bar, the label starts from the projected middle of the end, 0.75 pt farther away for columns and 1.5 pt closer for lying bars; across the bar, it is centered on the projected middle of the front face, 0.75 pt lower for lying bars. Labels of stacked bars are over the middle of the end; columns take the horizontal place of the front of the end.
 
 #### 6.10.6 Visibility and shading
 
@@ -1272,6 +1275,8 @@ The engine of section 6.2 lays out extended charts with its own parameters (`Cha
 10. Data table, legend, chart title.
 
 The whole chart is wrapped in one `Figure` structure tag with the frame's alt text ([03] §4.8); nothing inside it is tagged separately. Text is emitted as glyph runs from [12] layout. Effects on chart elements use the layer and effect services of [24] and [10].
+
+**Whole pixels** (measured on Windows at 1280 by 720: the marks of 142 axes on 81 flat charts): a line of one pixel or less covers the pixel in which its middle is, floor(x); a wider one of n pixels begins at floor(x - n/2 + 1/2) (assumed). The edges of a bar without a line go to the nearest pixel edge. A bar with a line has its line on pixels in the way of lines. Square legend keys are on whole pixels too; that their edges go to the nearest one like those of bars is assumed. Charts of the extended kinds (chartEx) and 3D charts are not aligned. Only pages of slides are aligned, not the smaller slides of notes and handouts (assumed).
 
 ### 6.13 Snapshot service
 
@@ -1425,6 +1430,7 @@ For non-pie families with `ResolveLabelCollisions`: process drawn labels in draw
 | RR-CHR-180 | Axis lines MUST be drawn at the crossing position with the axis line format; tick marks MUST be drawn per SR-CHR-014. | P0 | M4 | V |
 | RR-CHR-181 | Tick labels MUST be drawn at their `TickLabelLayout` boxes with the axis text format and rotation. | P0 | M4 | V |
 | RR-CHR-182 | Multi-level divider lines MUST be drawn per section 6.5.3 with the axis line format. | P1 | M4 | V |
+| RR-CHR-183 | In a raster image of a slide, upright and level gridlines, axis lines and tick marks, flat bars and square legend keys MUST be drawn on whole pixels as section 6.12 says. Vector output and `ChartLayout` MUST keep the exact places. | P1 | M4 | U, V |
 | RR-CHR-190 | The legend MUST draw its box fill and outline, then keys and texts at their entry boxes per section 6.4.3. | P0 | M4 | V |
 | RR-CHR-200 | Data labels MUST draw their box fill and outline (or callout shape), legend key, and text at their final position. | P0 | M4 | V |
 | RR-CHR-201 | Leader lines MUST be drawn with the leader-line format (`c:leaderLines` or `c15:leaderLines`) from the anchor side of section 6.6.4 to the label box. | P0 | M4 | V |

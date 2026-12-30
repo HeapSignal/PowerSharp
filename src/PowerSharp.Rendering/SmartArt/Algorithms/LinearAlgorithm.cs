@@ -48,7 +48,12 @@ internal static class LinearAlgorithm
 
             LayoutBlock block;
             double place = lengths.Given.Length > 0 ? lengths.Given[i] * scale : 0;
-            if (scale < 1 && place > 0)
+            bool hugs = isRow && isContainer && HugsContent(pass, child);
+            if (hugs)
+            {
+                block = Hug(pass, child, height, slot, probe);
+            }
+            else if (scale < 1 && place > 0)
             {
                 // The text can have all of its place, and needs less of it when it got smaller.
                 width = Math.Min(pass.SizeOf(child, slot, 1, 1).Width, place);
@@ -65,7 +70,7 @@ internal static class LinearAlgorithm
                 block = pass.ArrangeChild(child, width, height, slot, probe);
             }
 
-            if (scale == 1)
+            if (scale == 1 && !hugs)
             {
                 // A child that shares the length of one that grew has it already and does not grow itself.
                 bool grew = isRow
@@ -118,6 +123,27 @@ internal static class LinearAlgorithm
         return new LayoutBlock(item, left, top, isRow ? length : thickness, isRow ? thickness : length, placed) { Fits = fits, Slack = boxLength - counted };
     }
 
+    // A composite without a width in a row is as wide as the rows in it, and the row around it shrinks until those rows need no scale of their own (macOS 16.118.1,
+    // the probes for Table Hierarchy).
+    private static bool HugsContent(LayoutPass pass, LayoutItem child)
+    {
+        return child.Algorithm == AlgorithmType.Composite && !pass.Solver.IsSet(child, ConstraintType.Width) && child.Children.Any(inner => IsRowWithoutWidth(pass, inner));
+    }
+
+    private static bool IsRowWithoutWidth(LayoutPass pass, LayoutItem item)
+    {
+        return item is { Algorithm: AlgorithmType.Linear, Children.Count: > 0 } && !pass.Solver.IsSet(item, ConstraintType.Width) && Reversal.OfLinear(item, DiagramLinearDirection.FromLeft).IsRow;
+    }
+
+    private static LayoutBlock Hug(LayoutPass pass, LayoutItem child, double height, LayoutSlot slot, bool probe)
+    {
+        LayoutBlock measured = pass.ArrangeChild(child, slot.Width, height, slot with { Unscaled = true }, probe: true);
+        double width = measured.Children.Where(inner => IsRowWithoutWidth(pass, inner.Block.Item)).Max(static inner => inner.Block.Width);
+        return (slot.Unscaled && probe) || width > slot.Width + LayoutPass.FitTolerance
+            ? new LayoutBlock(child, 0, measured.Y, width, measured.Height, measured.Children)
+            : pass.ArrangeChild(child, width, height, slot, probe);
+    }
+
     // The widths that children had before smaller text gave a part of them back; nothing when no text did. Where children share a font size, the text that needs the
     // smallest one asked first, and the others only grow for that size: they have the width of that text.
     private static double[] FindGiven(LayoutPass pass, LayoutItem item, LayoutBlock[] blocks)
@@ -128,8 +154,13 @@ internal static class LinearAlgorithm
         }
 
         double[] given = [.. blocks.Select(static block => block.GreatestWidth)];
-        bool sharesFont = pass.Solver.Groups.Any(group => group.Declarer == item && ConstraintSolver.IsFontSize(group.Constraint.Type));
-        foreach (ConstraintBinding group in pass.Solver.Groups.Where(group => group.Declarer == item && group.Constraint.Type == ConstraintType.Width))
+        bool sharesFont = pass.Solver.GetGroups(item).Any(group => ConstraintSolver.IsFontSize(group.Constraint.Type));
+        if (sharesFont)
+        {
+            KeepFirst(pass, item, blocks, given);
+        }
+
+        foreach (ConstraintBinding group in pass.Solver.GetGroups(item).Where(group => group.Constraint.Type == ConstraintType.Width))
         {
             int[] members = [.. Enumerable.Range(0, blocks.Length).Where(i => given[i] > 0 && group.Targets.Contains(blocks[i].Item))];
             if (members.Length > 0)
@@ -144,6 +175,25 @@ internal static class LinearAlgorithm
         }
 
         return given;
+    }
+
+    // Among texts that share a font size but no width, only the first one with the smallest text asks for more than it needs (macOS 16.118.1, Spiral Picture).
+    private static void KeepFirst(LayoutPass pass, LayoutItem item, LayoutBlock[] blocks, double[] given)
+    {
+        foreach (ConstraintBinding group in pass.Solver.GetGroups(item).Where(group => group.Constraint.Type == ConstraintType.PrimaryFontSize))
+        {
+            int[] members = [.. Enumerable.Range(0, blocks.Length).Where(i => given[i] > 0 && group.Targets.Contains(blocks[i].Item) && !HasSharedWidth(pass, item, blocks[i].Item))];
+            int first = members.Length == 0 ? -1 : members.MinBy(i => blocks[i].PrimaryPt);
+            foreach (int i in members.Where(i => i != first))
+            {
+                given[i] = 0;
+            }
+        }
+    }
+
+    private static bool HasSharedWidth(LayoutPass pass, LayoutItem item, LayoutItem child)
+    {
+        return pass.Solver.GetGroups(item).Any(group => group.Constraint.Type == ConstraintType.Width && group.Targets.Contains(child));
     }
 
     // What the text of the children did to their lengths, from one layout of the flow to the next.

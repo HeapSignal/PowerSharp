@@ -292,7 +292,7 @@
       "archives": [
         {
           "url": "https://www.w3.org/Graphics/SVG/Test/20110816/archives/W3C_SVG_11_TestSuite.tar.gz",
-          "sha256": null,
+          "sha256": "b5f46cca1ad79b670f9179770b2366c57efd5c671d084144090feab4b7ff1030",
           "cachePath": "suites/w3c-svg-1.1-tests/W3C_SVG_11_TestSuite.tar.gz"
         }
       ],
@@ -307,7 +307,7 @@
       "archives": [
         {
           "url": "https://codeload.github.com/html5lib/html5lib-tests/zip/c5495c539ca8a79c3c5107f5f14010bcff9a35d5",
-          "sha256": null,
+          "sha256": "762430e75991aca3ff28d7b10c464ea3dc6ada297e3ff5ac360026073540cd6d",
           "cachePath": "suites/html5lib-tests/html5lib-tests.zip"
         }
       ],
@@ -332,8 +332,38 @@
         },
         {
           "url": "https://openaipublic.blob.core.windows.net/encodings/r50k_base.tiktoken",
-          "sha256": null,
+          "sha256": "306cd27f03c1a714eca7108e03d66b7dc042abe8c258b44c199a7ed9838dd930",
           "cachePath": "suites/token-vocabularies/r50k_base.tiktoken"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    },
+    {
+      "name": "sarif-2.1.0-schema",
+      "version": "SARIF 2.1.0 (OASIS Standard, errata 01)",
+      "source": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/",
+      "license": "LicenseRef-OASIS-IPR",
+      "archives": [
+        {
+          "url": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+          "sha256": "c3b4bb2d6093897483348925aaa73af03b3e3f4bd4ca38cef26dcb4212a2682e",
+          "cachePath": "suites/sarif-2.1.0/sarif-schema-2.1.0.json"
+        }
+      ],
+      "expectedPass": [],
+      "knownFailures": []
+    },
+    {
+      "name": "xliff-2.1-core-schema",
+      "version": "XLIFF 2.1 (OASIS Standard, 13 February 2018)",
+      "source": "https://docs.oasis-open.org/xliff/xliff-core/v2.1/xliff-core-v2.1.html",
+      "license": "LicenseRef-OASIS-IPR",
+      "archives": [
+        {
+          "url": "https://docs.oasis-open.org/xliff/xliff-core/v2.1/os/schemas/xliff_core_2.0.xsd",
+          "sha256": "5686d2dbe9dac95e34d1b06a805e1e0f4999db5d5a67dc8bb8514c780592a84d",
+          "cachePath": "suites/xliff-2.1/xliff_core_2.0.xsd"
         }
       ],
       "expectedPass": [],

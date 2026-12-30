@@ -42,6 +42,30 @@ internal interface ISvgElementRenderer
     /// <param name="userToViewport">The transform from the user space to the nearest viewport space.</param>
     /// <param name="depth">The nesting depth of the element, which counts against <c>MaxSvgDepth</c>.</param>
     void RenderElement(DisplayListBuilder target, SvgElement element, SvgStyle parentStyle, double viewportWidth, double viewportHeight, Matrix3x2 userToViewport, int depth);
+
+    /// <summary>Fills a rectangle with the <c>fill</c> or <c>stroke</c> of an element (<c>FillPaint</c> and <c>StrokePaint</c>).</summary>
+    /// <param name="target">The builder, whose current transform is the user space of the element.</param>
+    /// <param name="element">The element.</param>
+    /// <param name="style">The style of the element.</param>
+    /// <param name="stroke">Whether the <c>stroke</c> is taken.</param>
+    /// <param name="box">The bounding box of the element, which paint servers refer to.</param>
+    /// <param name="area">The rectangle in the user space of the element.</param>
+    /// <param name="viewportWidth">The width that percentages refer to.</param>
+    /// <param name="viewportHeight">The height that percentages refer to.</param>
+    void RenderPaint(DisplayListBuilder target, SvgElement element, SvgStyle style, bool stroke, RectangleF box, RectangleF area, double viewportWidth, double viewportHeight);
+
+    /// <summary>
+    /// Renders what lies below an element (<c>BackgroundImage</c>, SVG 1.1 section 15.6): the elements before it in the nearest container with
+    /// <c>enable-background="new"</c>, without the opacity, clips, masks and filters of the containers that are still open.
+    /// </summary>
+    /// <param name="target">The builder, whose current transform is the user space of the element.</param>
+    /// <param name="element">The element.</param>
+    /// <param name="viewportWidth">The width that percentages refer to.</param>
+    /// <param name="viewportHeight">The height that percentages refer to.</param>
+    /// <param name="userToViewport">The transform from the user space of the element to the nearest viewport space.</param>
+    /// <param name="depth">The nesting depth of the elements.</param>
+    /// <returns><see langword="false"/> when no container has a background of its own; nothing is then rendered.</returns>
+    bool RenderBackground(DisplayListBuilder target, SvgElement element, double viewportWidth, double viewportHeight, Matrix3x2 userToViewport, int depth);
 }
 
 /// <summary>The services that filters need (spec 14 section 6.9.10): the rasterizer that renders the filtered element, the sink of the result and the resolution.</summary>
@@ -98,6 +122,7 @@ internal sealed class SvgFilterSession
     private readonly Matrix3x2 _base;
     private readonly Dictionary<FilterNode, DisplayList> _imageLists = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<FilterNode, FilterImage> _imagePixels = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<FilterInputKind, DisplayList> _inputLists = [];
 
     internal SvgFilterSession(SvgFilters owner, SvgFilterGraph graph, FilterRegion region, FilterFrame frame, DisplayListBuilder parent)
     {
@@ -136,6 +161,14 @@ internal sealed class SvgFilterSession
         _imageLists[node] = list;
     }
 
+    /// <summary>Records the content of a standard input other than the source.</summary>
+    /// <param name="kind">The input.</param>
+    /// <param name="list">What it shows, in pixels of the grid.</param>
+    internal void AddInputList(FilterInputKind kind, DisplayList list)
+    {
+        _inputLists[kind] = list;
+    }
+
     /// <summary>Records the pixels of an <c>feImage</c> that references a picture.</summary>
     /// <param name="node">The <c>feImage</c> primitive.</param>
     /// <param name="pixels">The picture placed on the grid, sRGB, premultiplied.</param>
@@ -165,22 +198,39 @@ internal sealed class SvgFilterSession
 
         foreach (KeyValuePair<FilterNode, DisplayList> entry in _imageLists)
         {
-            using RasterImage? entryRaster = _owner.Settings!.Rasterizer!.Rasterize(entry.Value, new PixelSize(_frame.PixelWidth, _frame.PixelHeight), ct);
-            FilterImage? entryPixels = entryRaster is null ? null : SvgFilters.ToFilterImage(entryRaster, _frame.PixelWidth, _frame.PixelHeight);
-            if (entryPixels is null)
+            if (Draw(entry.Value) is { } entryPixels)
             {
-                _owner.ReportIgnored("filter rasterizer result");
-                continue;
+                _imagePixels[entry.Key] = entryPixels;
             }
-
-            _imagePixels[entry.Key] = entryPixels;
         }
 
-        FilterImage result = _graph.Evaluate(source, _frame, node => _imagePixels.GetValueOrDefault(node), ct);
+        var inputs = new Dictionary<FilterInputKind, FilterImage>();
+        foreach (KeyValuePair<FilterInputKind, DisplayList> entry in _inputLists)
+        {
+            if (Draw(entry.Value) is { } entryPixels)
+            {
+                inputs[entry.Key] = entryPixels;
+            }
+        }
+
+        FilterImage result = _graph.Evaluate(source, _frame, node => _imagePixels.GetValueOrDefault(node), kind => inputs.GetValueOrDefault(kind), ct);
         using RasterImage pixels = SvgFilters.ToRaster(result, ct);
         ImageId image = _owner.Settings.Images!.AddImage(Parent, pixels, ct);
         var unitToRegion = new Matrix3x2((float)_region.Width, 0f, 0f, (float)_region.Height, (float)_region.X, (float)_region.Y);
         Parent.DrawImage(image, unitToRegion, new RectangleF(0f, 0f, 1f, 1f), ImageInterpolation.Bilinear, 1f);
+    }
+
+    // The pixels of a list that is drawn beside the content, or null when the rasterizer returns none that can be used.
+    private FilterImage? Draw(DisplayList list)
+    {
+        using RasterImage? raster = _owner.Settings!.Rasterizer!.Rasterize(list, new PixelSize(_frame.PixelWidth, _frame.PixelHeight), _owner.Cancellation);
+        FilterImage? pixels = raster is null ? null : SvgFilters.ToFilterImage(raster, _frame.PixelWidth, _frame.PixelHeight);
+        if (pixels is null)
+        {
+            _owner.ReportIgnored("filter rasterizer result");
+        }
+
+        return pixels;
     }
 
     // The content as it was recorded, back in the space of the element.
@@ -209,7 +259,7 @@ internal sealed class SvgFilterSession
 /// <c>FilterResolution</c> times the scale of the element's transform to the nearest viewport along each axis, so a filtered element keeps
 /// <c>FilterResolution</c> pixels per user unit of the viewport (2 by default) however it is scaled or placed. A grid above
 /// <c>MaxDimension</c> or <c>MaxPixels</c> is made smaller by the same factor in both directions (PS1416); the filters of one
-/// interpretation together may rasterize <c>MaxPixels</c> pixels, and later ones are drawn unfiltered (PS1416).
+/// interpretation together may rasterize <c>MaxPixels</c> pixels, and later ones are drawn unfiltered (PS1416). A grid counts <see cref="SvgFilterGraph.Work"/> times.
 /// </para>
 /// <para>
 /// <b>Ignored filters.</b> A <c>filter</c> value that is not <c>none</c> or <c>url(#id)</c> (a filter function or a list), a reference that names no <c>filter</c>
@@ -233,9 +283,18 @@ internal sealed class SvgFilterSession
 /// against the budget of pixels. A reference to a picture goes through <see cref="SvgFilterSettings.ImageSource"/> and is placed in the
 /// primitive subregion by <c>preserveAspectRatio</c>; without a source, or for an SVG picture, it is transparent black with PS1410.
 /// </para>
+/// <para>
+/// <b>Paint and background.</b> <c>FillPaint</c>, <c>StrokePaint</c> and <c>BackgroundImage</c> are rendered through the same renderer and count
+/// against the budget in the same way. A background is rendered at most <see cref="MaxBackgrounds"/> times, and one inside of another background is
+/// transparent black, because each of them renders the elements before it again; both are reported with PS1410, as is a background without a container
+/// that has one.
+/// </para>
 /// </remarks>
 internal sealed class SvgFilters
 {
+    /// <summary>The most backgrounds that one interpretation renders.</summary>
+    internal const int MaxBackgrounds = 16;
+
     private static readonly DiagnosticLocation s_location = new(PartName: nameof(ImageFormat.Svg));
 
     private static readonly LimitId s_primitivesId = new("MaxSvgFilterPrimitives");
@@ -251,6 +310,8 @@ internal sealed class SvgFilters
     private readonly HashSet<SvgElement> _active = new(ReferenceEqualityComparer.Instance);
     private readonly ISvgElementRenderer? _renderer;
     private long _pixels;
+    private int _backgrounds;
+    private bool _inBackground;
 
     /// <summary>Initializes the filters of one interpretation.</summary>
     /// <param name="document">The document, whose <c>filter</c> references are looked up by <c>id</c>.</param>
@@ -517,7 +578,7 @@ internal sealed class SvgFilters
             return SvgFilterStatus.Unfiltered;
         }
 
-        if (!TrySizeGrid(region, userToViewport, out int width, out int height))
+        if (!TrySizeGrid(region, userToViewport, graph.Work, out int width, out int height))
         {
             return SvgFilterStatus.Unfiltered;
         }
@@ -532,9 +593,25 @@ internal sealed class SvgFilters
             region.BoundingBox,
             region.PrimitiveUnitsBoundingBox,
             viewportWidth,
-            viewportHeight);
+            viewportHeight)
+        {
+            KernelUnitX = width / (region.Width * AxisScale(userToViewport.M11, userToViewport.M12)),
+            KernelUnitY = height / (region.Height * AxisScale(userToViewport.M21, userToViewport.M22)),
+        };
         session = new SvgFilterSession(this, graph, region, frame, parent);
         PrepareImages(session, graph, frame, userToViewport, depth);
+        if (graph.UsesPaint)
+        {
+            RectangleF box = GetBounds() ?? default;
+            PreparePaint(session, graph, FilterInputKind.FillPaint, element, style, box, frame);
+            PreparePaint(session, graph, FilterInputKind.StrokePaint, element, style, box, frame);
+        }
+
+        if (graph.UsesBackground)
+        {
+            PrepareBackground(session, element, frame, userToViewport, depth);
+        }
+
         return SvgFilterStatus.Opened;
     }
 
@@ -631,16 +708,12 @@ internal sealed class SvgFilters
             return;
         }
 
-        long total = _pixels + ((long)frame.PixelWidth * frame.PixelHeight);
-        if (total > _imageLimits.MaxPixels)
+        if (!TryCharge(frame))
         {
-            _limits.Exceeded(LimitIds.MaxImagePixels, _imageLimits.MaxPixels, total, s_location);
             return;
         }
 
-        _pixels = total;
-        var builder = new DisplayListBuilder(new SizeF(frame.PixelWidth, frame.PixelHeight), diagnostics: session.Parent.Diagnostics);
-        builder.PushTransform(session.Base);
+        DisplayListBuilder builder = OpenList(session, frame);
         _active.Add(graph.Filter);
         try
         {
@@ -653,6 +726,89 @@ internal sealed class SvgFilters
 
         builder.PopTransform();
         session.AddImageList(node, builder.Build());
+    }
+
+    private void PreparePaint(SvgFilterSession session, SvgFilterGraph graph, FilterInputKind kind, SvgElement element, SvgStyle style, RectangleF box, in FilterFrame frame)
+    {
+        if (!graph.Uses(kind))
+        {
+            return;
+        }
+
+        if (_renderer is null)
+        {
+            ReportIgnored("filter paint input");
+            return;
+        }
+
+        if (!TryCharge(frame))
+        {
+            return;
+        }
+
+        DisplayListBuilder builder = OpenList(session, frame);
+        var area = new RectangleF((float)frame.RegionX, (float)frame.RegionY, (float)frame.RegionWidth, (float)frame.RegionHeight);
+        _renderer.RenderPaint(builder, element, style, kind == FilterInputKind.StrokePaint, box, area, frame.ViewportWidth, frame.ViewportHeight);
+        builder.PopTransform();
+        session.AddInputList(kind, builder.Build());
+    }
+
+    private void PrepareBackground(SvgFilterSession session, SvgElement element, in FilterFrame frame, Matrix3x2 userToViewport, int depth)
+    {
+        if (_renderer is null || _inBackground || _backgrounds >= MaxBackgrounds)
+        {
+            ReportIgnored("filter background input");
+            return;
+        }
+
+        if (!TryCharge(frame))
+        {
+            return;
+        }
+
+        _backgrounds++;
+        _inBackground = true;
+        DisplayListBuilder builder = OpenList(session, frame);
+        bool rendered;
+        try
+        {
+            rendered = _renderer.RenderBackground(builder, element, frame.ViewportWidth, frame.ViewportHeight, userToViewport, depth + 1);
+        }
+        finally
+        {
+            _inBackground = false;
+        }
+
+        if (!rendered)
+        {
+            ReportIgnored("filter background input");
+            return;
+        }
+
+        builder.PopTransform();
+        session.AddInputList(FilterInputKind.BackgroundImage, builder.Build());
+    }
+
+    // A list for a further image of a session, in the user space of the filtered element.
+    private static DisplayListBuilder OpenList(SvgFilterSession session, in FilterFrame frame)
+    {
+        var builder = new DisplayListBuilder(new SizeF(frame.PixelWidth, frame.PixelHeight), diagnostics: session.Parent.Diagnostics);
+        builder.PushTransform(session.Base);
+        return builder;
+    }
+
+    // Counts a further image of the size of the grid against the budget; false when it is used up.
+    private bool TryCharge(in FilterFrame frame)
+    {
+        long total = _pixels + ((long)frame.PixelWidth * frame.PixelHeight);
+        if (total > _imageLimits.MaxPixels)
+        {
+            _limits.Exceeded(LimitIds.MaxImagePixels, _imageLimits.MaxPixels, total, s_location);
+            return false;
+        }
+
+        _pixels = total;
+        return true;
     }
 
     // A decoded picture in the subregion of its feImage, fitted by preserveAspectRatio and clipped to the subregion (Filter Effects 1:
@@ -704,30 +860,22 @@ internal sealed class SvgFilters
             _limits.Exceeded(s_primitivesId, SvgFilterGraph.MaxPrimitives, (long)SvgFilterGraph.MaxPrimitives + 1, s_location);
         }
 
-        if (graph.UsesEmptyInput)
-        {
-            ReportIgnored("filter background input");
-        }
-
         return graph;
     }
 
+    // The length in the viewport of a unit along one axis; 1 when it has none.
+    private static double AxisScale(float along, float across)
+    {
+        double scale = Math.Sqrt(((double)along * along) + ((double)across * across));
+        return scale > 0.0 && double.IsFinite(scale) ? scale : 1.0;
+    }
+
     // Sizes the pixel grid of the filter region and charges it to the budget; false when the budget is used up (the element is then unfiltered).
-    private bool TrySizeGrid(FilterRegion region, Matrix3x2 userToViewport, out int width, out int height)
+    private bool TrySizeGrid(FilterRegion region, Matrix3x2 userToViewport, int work, out int width, out int height)
     {
         double resolution = Settings!.Resolution;
-        double scaleX = resolution * Math.Sqrt(((double)userToViewport.M11 * userToViewport.M11) + ((double)userToViewport.M12 * userToViewport.M12));
-        double scaleY = resolution * Math.Sqrt(((double)userToViewport.M21 * userToViewport.M21) + ((double)userToViewport.M22 * userToViewport.M22));
-        if (!(scaleX > 0.0) || !double.IsFinite(scaleX))
-        {
-            scaleX = resolution;
-        }
-
-        if (!(scaleY > 0.0) || !double.IsFinite(scaleY))
-        {
-            scaleY = resolution;
-        }
-
+        double scaleX = resolution * AxisScale(userToViewport.M11, userToViewport.M12);
+        double scaleY = resolution * AxisScale(userToViewport.M21, userToViewport.M22);
         double wanted = Math.Ceiling(region.Width * scaleX);
         double tall = Math.Ceiling(region.Height * scaleY);
         double maxPixels = Math.Min(_imageLimits.MaxPixels, FilterImage.MaxPixels);
@@ -760,7 +908,7 @@ internal sealed class SvgFilters
             }
         }
 
-        long total = _pixels + ((long)width * height);
+        long total = _pixels + ((long)width * height * work);
         if (total > _imageLimits.MaxPixels)
         {
             _limits.Exceeded(LimitIds.MaxImagePixels, _imageLimits.MaxPixels, total, s_location);

@@ -194,6 +194,7 @@ public sealed class TargetRegistry
             .Register(new CompObjTarget())
             .Register(new OleEmbeddedTarget())
             .Register(new InkMLTarget())
+            .Register(new IsfTarget())
             .Register(new ActiveXTarget())
             .Register(new GlbTarget())
             .Register(new GltfMeshTarget())

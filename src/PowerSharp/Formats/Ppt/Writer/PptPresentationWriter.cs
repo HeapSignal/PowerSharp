@@ -95,7 +95,7 @@ internal static class PptPresentationWriter
             ToMemory(summary.SummaryInformation),
             summary.DocumentSummaryInformation,
             presentation.PptSource?.Parts,
-            EncryptedSummary: ToMemory(summary.EncryptedSummary));
+            encryptedSummary: ToMemory(summary.EncryptedSummary));
     }
 
     // A null that is converted to the memory gives an empty stream and not none, in a conditional expression too.
@@ -136,10 +136,14 @@ internal static class PptPresentationWriter
 }
 
 /// <summary>What a planned save adds to the options of the format.</summary>
-/// <param name="Losses">Receives what the writers cannot write.</param>
-/// <param name="Forms">What stands for the shapes without records.</param>
-internal sealed record PptWriteRequest(PptWriteLosses Losses, FrameForms Forms)
+/// <param name="losses">Receives what the writers cannot write.</param>
+/// <param name="forms">What stands for the shapes without records.</param>
+internal sealed class PptWriteRequest(PptWriteLosses losses, FrameForms forms)
 {
+    public PptWriteLosses Losses { get; } = losses;
+
+    public FrameForms Forms { get; } = forms;
+
     /// <summary>Gets the slides to write, in their order, or <see langword="null"/> for all.</summary>
     internal IReadOnlyList<Slide>? Slides { get; init; }
 

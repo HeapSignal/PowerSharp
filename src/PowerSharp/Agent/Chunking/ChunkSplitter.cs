@@ -10,18 +10,36 @@ using PowerSharp.AgentInterface.Views;
 namespace PowerSharp.AgentInterface.Chunking;
 
 /// <summary>A line of the text of a chunk: a paragraph, a row of a table, a series of a chart, or an empty line between slides.</summary>
-/// <param name="Text">The text, without a line feed.</param>
-/// <param name="Ref">The ref of the element that it is from, or <see langword="null"/>.</param>
-/// <param name="Slide">The slide that it is from, or <see langword="null"/>.</param>
-/// <param name="Title">The title of that slide when it stands in the text and not in the heading, or <see langword="null"/>.</param>
-/// <param name="IsTitle">Whether the line is that title.</param>
-internal readonly record struct ChunkLine(string Text, ElementRef? Ref, Slide? Slide, string? Title, bool IsTitle);
+/// <param name="text">The text, without a line feed.</param>
+/// <param name="ref">The ref of the element that it is from, or <see langword="null"/>.</param>
+/// <param name="slide">The slide that it is from, or <see langword="null"/>.</param>
+/// <param name="title">The title of that slide when it stands in the text and not in the heading, or <see langword="null"/>.</param>
+/// <param name="isTitle">Whether the line is that title.</param>
+internal readonly struct ChunkLine(string text, ElementRef? @ref, Slide? slide, string? title, bool isTitle)
+{
+    public string Text { get; init; } = text;
+
+    public ElementRef? Ref { get; } = @ref;
+
+    public Slide? Slide { get; } = slide;
+
+    public string? Title { get; } = title;
+
+    public bool IsTitle { get; init; } = isTitle;
+}
 
 /// <summary>A part of a chunk.</summary>
-/// <param name="Text">The heading and the lines.</param>
-/// <param name="Content">What the ID is made of: the text without the title of the deck and the name of the section.</param>
-/// <param name="Lines">The lines, with those that repeat the part before.</param>
-internal sealed record ChunkPart(string Text, string Content, IReadOnlyList<ChunkLine> Lines);
+/// <param name="text">The heading and the lines.</param>
+/// <param name="content">What the ID is made of: the text without the title of the deck and the name of the section.</param>
+/// <param name="lines">The lines, with those that repeat the part before.</param>
+internal sealed class ChunkPart(string text, string content, IReadOnlyList<ChunkLine> lines)
+{
+    public string Text { get; } = text;
+
+    public string Content { get; } = content;
+
+    public IReadOnlyList<ChunkLine> Lines { get; } = lines;
+}
 
 /// <summary>Splits chunks that are longer than a number of tokens (FR-AIX-191).</summary>
 /// <remarks>
@@ -69,7 +87,7 @@ internal sealed class ChunkSplitter(int maxTokens, int overlapTokens, ITokenEsti
 
         if (title is not null && ShortHeading(context, title).IsCut)
         {
-            lines = [new ChunkLine(title, null, lines.Count > 0 ? lines[0].Slide : null, null, IsTitle: true), .. lines];
+            lines = [new ChunkLine(title, null, lines.Count > 0 ? lines[0].Slide : null, null, isTitle: true), .. lines];
         }
 
         var parts = new List<ChunkPart>();

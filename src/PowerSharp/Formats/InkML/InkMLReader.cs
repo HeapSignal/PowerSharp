@@ -17,7 +17,7 @@ namespace PowerSharp.Formats.InkML;
 /// The limits that <see cref="InkMLReader"/> applies on top of those of the operation (spec 15 section 8). A part over a limit is not read: the
 /// reader reports PS1509 and the caller keeps the part and renders the fallback picture.
 /// </summary>
-internal sealed record InkMLLimits
+internal sealed class InkMLLimits
 {
     /// <summary>The default of <see cref="MaxTraces"/> (spec 15 section 8, <c>MaxInkTraces</c>).</summary>
     internal const int DefaultMaxTraces = global::PowerSharp.Media.MediaLimits.MaxInkTraces;

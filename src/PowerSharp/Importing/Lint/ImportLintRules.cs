@@ -194,7 +194,20 @@ internal sealed class FragmentedTextRule : ILintRule
             && s_comparer.Equals(above.Look, line.Look);
     }
 
-    private sealed record Line(VectorShape Box, RunProperties Look, double Size, double Left, double Top, double Width);
+    private sealed class Line(VectorShape box, RunProperties look, double size, double left, double top, double width)
+    {
+        public VectorShape Box { get; } = box;
+
+        public RunProperties Look { get; } = look;
+
+        public double Size { get; } = size;
+
+        public double Left { get; } = left;
+
+        public double Top { get; } = top;
+
+        public double Width { get; } = width;
+    }
 }
 
 // PSL3104: a page that is only a picture, such as a scan.

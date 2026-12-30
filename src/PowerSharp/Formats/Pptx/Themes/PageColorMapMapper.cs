@@ -11,10 +11,14 @@ using PowerSharp.Themes;
 namespace PowerSharp.Formats.Pptx.Themes;
 
 /// <summary>What the read of the <c>p:clrMapOvr</c> or <c>p:clrMap</c> of a page kept for the save.</summary>
-/// <param name="ElementAttributes">The attributes of <c>p:clrMapOvr</c>, which the schema does not have; they are payloads of the page.</param>
-/// <param name="ChoiceAttributes">The attributes of <c>a:masterClrMapping</c>, which the schema does not have; they are payloads of the page.</param>
-internal sealed record PageColorMapLayout(ImmutableArray<PreservedPayload> ElementAttributes, ImmutableArray<PreservedPayload> ChoiceAttributes)
+/// <param name="elementAttributes">The attributes of <c>p:clrMapOvr</c>, which the schema does not have; they are payloads of the page.</param>
+/// <param name="choiceAttributes">The attributes of <c>a:masterClrMapping</c>, which the schema does not have; they are payloads of the page.</param>
+internal sealed class PageColorMapLayout(ImmutableArray<PreservedPayload> elementAttributes, ImmutableArray<PreservedPayload> choiceAttributes)
 {
+    public ImmutableArray<PreservedPayload> ElementAttributes { get; } = elementAttributes;
+
+    public ImmutableArray<PreservedPayload> ChoiceAttributes { get; } = choiceAttributes;
+
     /// <summary>Gets the layout of an element without unknown attributes.</summary>
     public static PageColorMapLayout Plain { get; } = new([], []);
 

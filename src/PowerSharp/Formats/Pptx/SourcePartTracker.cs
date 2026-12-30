@@ -13,14 +13,20 @@ namespace PowerSharp.Formats.Pptx;
 /// One part of the package that a presentation was loaded from, as the dirty-part planner needs to know it (spec 21 section 3.2 step 7 and section 6.6):
 /// its name, content type and relationships as they were read, and whether its bytes can be copied as the source stores them.
 /// </summary>
-/// <param name="Name">The name of the part in the source package; never a relationships part.</param>
-/// <param name="ContentType">The content type of the part as the source declared it.</param>
-/// <param name="Relationships">
+/// <param name="name">The name of the part in the source package; never a relationships part.</param>
+/// <param name="contentType">The content type of the part as the source declared it.</param>
+/// <param name="relationships">
 /// Every relationship of the part's relationships part as it was read, the ones that the reader dropped as dangling included, because the source bytes
 /// of the relationships part hold them. Internal targets carry <see cref="Relationship.ResolvedTarget"/>.
 /// </param>
-internal sealed record SourcePart(PartName Name, string ContentType, ImmutableArray<Relationship> Relationships)
+internal sealed class SourcePart(PartName name, string contentType, ImmutableArray<Relationship> relationships)
 {
+    public PartName Name { get; } = name;
+
+    public string ContentType { get; } = contentType;
+
+    public ImmutableArray<Relationship> Relationships { get; } = relationships;
+
     /// <summary>
     /// Gets a value indicating whether the part is reachable from the package relationships, so that the reader loaded it. An unreachable part is
     /// not written (PS2113); it is registered only so that the planner knows the set of parts of the source package.
@@ -120,10 +126,17 @@ internal sealed class SourcePartTracker : IDisposable
     public bool IsEverythingDirty => _everythingDirty;
 
     /// <summary>A point in the edits that the tracker has seen.</summary>
-    /// <param name="Edits">How many parts edits had dirtied.</param>
-    /// <param name="Everything">Whether every part counted as dirty.</param>
-    /// <param name="LastMarked">The node whose marks were already made.</param>
-    internal readonly record struct Point(int Edits, bool Everything, ModelNode? LastMarked);
+    /// <param name="edits">How many parts edits had dirtied.</param>
+    /// <param name="everything">Whether every part counted as dirty.</param>
+    /// <param name="lastMarked">The node whose marks were already made.</param>
+    internal readonly struct Point(int edits, bool everything, ModelNode? lastMarked)
+    {
+        public int Edits { get; } = edits;
+
+        public bool Everything { get; } = everything;
+
+        public ModelNode? LastMarked { get; } = lastMarked;
+    }
 
     /// <summary>Gets the parts that are dirty, in the ordinal order of their names (case-insensitive, as part names compare).</summary>
     public ImmutableArray<PartName> DirtyParts

@@ -218,6 +218,11 @@ internal sealed class PageIdSpace
 }
 
 /// <summary>A page whose file ID was out of range or duplicated and received a new ID (PS0701, PS0702).</summary>
-/// <param name="Page">The page, which now carries its new ID.</param>
-/// <param name="FileId">The ID the file declared for it.</param>
-internal readonly record struct PageIdRepair(SlideBase Page, uint FileId);
+/// <param name="page">The page, which now carries its new ID.</param>
+/// <param name="fileId">The ID the file declared for it.</param>
+internal readonly struct PageIdRepair(SlideBase page, uint fileId)
+{
+    public SlideBase Page { get; } = page;
+
+    public uint FileId { get; } = fileId;
+}

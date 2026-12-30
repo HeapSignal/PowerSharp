@@ -7,14 +7,16 @@ using PowerSharp.Primitives.Tests.Diagnostics;
 using PowerSharp.Reporting;
 using PowerSharp.Reporting.Sarif;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Suites;
 using PowerSharp.Tests.Diagnostics;
 using PowerSharp.Tests.Inspection.Fixtures;
 
 namespace PowerSharp.Conformance.Reporting;
 
 /// <summary>
-/// The SARIF logs of a deck with something of every kind (T40.25.05): they are valid, and the same deck gives the same bytes. The schema is the part of the official one that the
-/// repository has (<c>tests/fixtures/schemas</c>), which knows every member that PowerSharp writes.
+/// The SARIF logs of a deck with something of every kind (T40.25.05): they are valid against the official schema (the suite <c>sarif-2.1.0-schema</c> of
+/// <c>tests/external-suites.json</c>), and the same deck gives the same bytes. When the schema is not in the cache, the tests that need it are inconclusive. The reduced copy in
+/// <c>tests/fixtures/schemas</c> is for the unit tests, which run without the cache; a test here compares it with the official schema.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Schema)]
@@ -71,9 +73,72 @@ public sealed class SarifSchemaTests
         Assert.IsNotEmpty(Schema().Validate(JsonElement.Parse(log.Replace("\"message\":", "\"massage\":", StringComparison.Ordinal))));
     }
 
+    // Whatever the reduced copy says about a definition or a member is what the official schema says; it only leaves out members.
+    [TestMethod]
+    public void TheReducedCopyOfTheUnitTests_AgreesWithTheOfficialSchema()
+    {
+        JsonElement official = Official();
+        var reduced = JsonElement.Parse(File.ReadAllText(RepositoryFiles.Path("tests/fixtures/schemas/sarif-schema-2.1.0-subset.json")));
+        List<string> differences = [];
+
+        Compare("sarifLog", reduced, official, differences);
+        foreach (JsonProperty definition in reduced.GetProperty("definitions").EnumerateObject())
+        {
+            Compare(definition.Name, definition.Value, official.GetProperty("definitions").GetProperty(definition.Name), differences);
+        }
+
+        Assert.IsEmpty(differences, string.Join('\n', differences));
+    }
+
+    private static void Compare(string path, JsonElement reduced, JsonElement official, List<string> differences)
+    {
+        if (reduced.ValueKind != JsonValueKind.Object || official.ValueKind != JsonValueKind.Object)
+        {
+            if (!JsonElement.DeepEquals(reduced, official))
+            {
+                differences.Add($"{path}: {reduced.GetRawText()}, but the official schema has {official.GetRawText()}");
+            }
+
+            return;
+        }
+
+        bool isMembers = path.EndsWith("/properties", StringComparison.Ordinal);
+        foreach (string name in reduced.EnumerateObject().Concat(official.EnumerateObject()).Select(static property => property.Name).Distinct())
+        {
+            if (!isMembers && name is "$schema" or "$id" or "id" or "$comment" or "title" or "description" or "default" or "definitions")
+            {
+                continue;
+            }
+
+            bool isInReduced = reduced.TryGetProperty(name, out JsonElement mine);
+            bool isInOfficial = official.TryGetProperty(name, out JsonElement theirs);
+            if (isInReduced && isInOfficial)
+            {
+                Compare($"{path}/{name}", mine, theirs, differences);
+            }
+            else if (isInReduced || !isMembers)
+            {
+                differences.Add($"{path}/{name} is only in the {(isInReduced ? "reduced copy" : "official schema")}");
+            }
+        }
+    }
+
     private static MiniJsonSchema Schema()
     {
-        return new MiniJsonSchema(JsonElement.Parse(File.ReadAllText(RepositoryFiles.Path("tests/fixtures/schemas/sarif-schema-2.1.0-subset.json"))));
+        return new MiniJsonSchema(Official());
+    }
+
+    private static JsonElement Official()
+    {
+        try
+        {
+            return JsonElement.Parse(ExternalSuites.Open(ExternalSuites.FindRepositoryRoot(AppContext.BaseDirectory)).Read("sarif-2.1.0-schema")[0]);
+        }
+        catch (SuiteNotCachedException exception)
+        {
+            Assert.Inconclusive(exception.Message);
+            throw;
+        }
     }
 
     private static Presentation Load()

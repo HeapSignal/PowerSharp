@@ -7,9 +7,14 @@ using PowerSharp.Formats.Pptx.Text;
 namespace PowerSharp.RichText;
 
 /// <summary>A place between or inside the items of a paragraph.</summary>
-/// <param name="Index">The index of the item, or the number of items for the end of the paragraph.</param>
-/// <param name="Inside">The offset strictly inside the text of that item, which is a run; 0 for the place in front of it.</param>
-internal readonly record struct ItemPlace(int Index, int Inside);
+/// <param name="index">The index of the item, or the number of items for the end of the paragraph.</param>
+/// <param name="inside">The offset strictly inside the text of that item, which is a run; 0 for the place in front of it.</param>
+internal readonly struct ItemPlace(int index, int inside)
+{
+    public int Index { get; } = index;
+
+    public int Inside { get; } = inside;
+}
 
 /// <summary>
 /// Finds the items that a stretch of agent text covers and splits the runs at its ends (FR-TXT-214, FR-TXT-244): both halves carry every

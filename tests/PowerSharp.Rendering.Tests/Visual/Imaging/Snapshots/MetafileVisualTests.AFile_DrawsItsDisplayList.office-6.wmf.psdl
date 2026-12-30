@@ -1,0 +1,52 @@
+psdl-text 1
+page Slide 0 ""
+size 26.65 4
+background none
+PushTransform [0.75 0 0 0.75 0 0]
+  path1 = M 0 0 L 35.5334 0 L 35.5334 5.3333 L 0 5.3333 Z
+  paint1 = Solid rgba(1 1 1 1)
+  FillPath path1 paint1 NonZero
+  path2 = M 2 0 L 35.5334 0 L 35.5334 5.3333 L 2 5.3333 Z
+  FillPath path2 paint1 NonZero
+  path3 = M 2.4 1.2666 L 35.1333 1.2666 L 35.1333 4.0667 L 2.4 4.0667 Z
+  PushClip path3 EvenOdd antialias
+    PushTransform [0.0667 0 0 0.0667 2.4 1.2666]
+      path4 = M 0 0 L 238 0 L 238 56.2031 L 0 56.2031 Z
+      FillPath path4 paint1 NonZero
+      PushTransform [1 0 0 1 0 0]
+        face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+        run1 = GlyphRun {
+          face face1
+          em 37
+          origin (0 41.588)
+          text "OptionButton1"
+          glyph 50 29 (0 0) 0 1
+          glyph 83 21 (0 0) 1 1
+          glyph 87 10 (0 0) 2 1
+          glyph 76 7 (0 0) 3 1
+          glyph 82 21 (0 0) 4 1
+          glyph 81 21 (0 0) 5 1
+          glyph 37 25 (0 0) 6 1
+          glyph 88 21 (0 0) 7 1
+          glyph 87 10 (0 0) 8 1
+          glyph 87 10 (0 0) 9 1
+          glyph 82 21 (0 0) 10 1
+          glyph 81 21 (0 0) 11 1
+          glyph 20 21 (0 0) 12 1
+        }
+        paint2 = Solid rgba(0 0 0 1)
+        DrawGlyphRun run1 fill paint2
+      PopTransform
+    PopTransform
+  PopClip
+  path5 = M 0.1333 1.8 L 1.8667 1.8 L 1.8667 3.5334 L 0.1333 3.5334 Z
+  FillPath path5 paint1 NonZero
+  PushLayer opacity 1 blend Multiply isolated
+    img1 = Raster blob sha256:40322e29e5a9df585b01b90a6b9b60931e9c7f5822f2d4dde0d5955163e780a4 format Png size 26 26
+    DrawImage img1 [1.7334 0 0 1.7334 0.1333 1.8] interpolation Nearest
+  PopLayer
+  PushLayer opacity 1 blend Lighten isolated
+    img2 = Raster blob sha256:8428467200a663cf7733eb5f54aa1bef8cde013b3b257b5fe29ea37ff8d29129 format Png size 26 26
+    DrawImage img2 [1.7334 0 0 1.7334 0.1333 1.8] interpolation Nearest
+  PopLayer
+PopTransform

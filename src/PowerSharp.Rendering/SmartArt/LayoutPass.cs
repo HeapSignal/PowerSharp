@@ -100,7 +100,7 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
     internal LayoutBlock ArrangeChild(LayoutItem child, double width, double height, LayoutSlot parent, bool probe)
     {
         bool grows = child.Parent is { GrowsHigher: true };
-        return Arrange(child, new LayoutSlot(width, height, Math.Max(width, parent.Width), Math.Max(height, grows ? parent.MaxHeight : parent.Height), probe && !child.FollowsText));
+        return Arrange(child, new LayoutSlot(width, height, Math.Max(width, parent.Width), Math.Max(height, grows ? parent.MaxHeight : parent.Height), probe && !child.FollowsText, parent.Unscaled));
     }
 
     /// <summary>Gets the size of a child in a container that lets its children flow, from the constraints and the scale of the container.</summary>
@@ -169,13 +169,14 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
     {
         RuleApplier.Reset(this, item);
         bool hasRules = RuleApplier.HasRulesForContent(item);
-        LayoutBlock block = SharedSizeGroups.Arrange(solver, item, () => place(1, slot.Probe && !hasRules));
+        LayoutBlock block = SharedSizeGroups.Arrange(solver, item, place, 1, slot.Probe && !hasRules);
         if (hasRules && !block.AllFits)
         {
-            block = RuleApplier.Apply(this, item, block, () => SharedSizeGroups.Arrange(solver, item, () => place(1, false)));
+            // A lambda allocates what it captures, so only this branch has one.
+            block = ApplyRules(item, block, place);
         }
 
-        if (block.Fits)
+        if (block.Fits || slot.Unscaled)
         {
             Trace?.FrameFit(item, (double?)null);
             return block;
@@ -186,7 +187,7 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
         for (int i = 0; i < ScaleSteps && !solver.IsExhausted; i++)
         {
             double middle = (low + high) / 2;
-            block = SharedSizeGroups.Arrange(solver, item, () => place(middle, true));
+            block = SharedSizeGroups.Arrange(solver, item, place, middle, probe: true);
             if (!block.Fits)
             {
                 high = middle;
@@ -203,12 +204,17 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
         double scale = low > 0 ? low : high;
         if (!slot.Probe || scale != low || !block.Fits)
         {
-            block = SharedSizeGroups.Arrange(solver, item, () => place(scale, slot.Probe));
+            block = SharedSizeGroups.Arrange(solver, item, place, scale, slot.Probe);
         }
 
         block.IsScaled = true;
         Trace?.FrameFit(item, (double?)scale);
         return block;
+    }
+
+    private LayoutBlock ApplyRules(LayoutItem item, LayoutBlock block, Func<double, bool, LayoutBlock> place)
+    {
+        return RuleApplier.Apply(this, item, block, () => SharedSizeGroups.Arrange(solver, item, place, 1, probe: false));
     }
 
     private LayoutBlock ArrangeContainer(LayoutItem item, LayoutSlot slot)
@@ -245,7 +251,7 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
             return new LayoutBlock(item, 0, 0, slot.Width, slot.Height, ArrangeInside(item, slot.Width, slot.Height));
         }
 
-        (double width, double height, double overflow, double greatestWidth) = TextFitter.Fit(this, item, slot);
+        (double width, double height, double overflow, double greatestWidth, bool grewWider, double askedWidth) = TextFitter.Fit(this, item, slot);
         return new LayoutBlock(item, 0, 0, width, height, ArrangeInside(item, width, height))
         {
             OverflowPt = overflow,
@@ -253,17 +259,34 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
             SecondaryPt = solver.Get(item, ConstraintType.SecondaryFontSize),
             Margins = text.GetMargins(item),
             GrewHigher = height > slot.Height + Tolerance,
-            GrewWider = width > slot.Width + Tolerance,
+            GrewWider = grewWider,
             GreatestWidth = greatestWidth,
+            AskedWidth = askedWidth,
         };
     }
 
     /// <summary>Lays out what a leaf contains, such as the text of a connector: it has the box of the leaf.</summary>
     internal IReadOnlyList<PlacedBlock> ArrangeInside(LayoutItem item, double width, double height)
     {
-        return item.Children.Count == 0
-            ? []
-            : [.. item.Children.Select(child => new PlacedBlock(Arrange(child, new LayoutSlot(width, height, width, height)), 0, 0))];
+        if (item.Children.Count == 0)
+        {
+            return [];
+        }
+
+        var inside = new PlacedBlock[item.Children.Count];
+        for (int i = 0; i < inside.Length; i++)
+        {
+            inside[i] = new PlacedBlock(Arrange(item.Children[i], new LayoutSlot(width, height, width, height)), 0, 0);
+        }
+
+        return inside;
+    }
+
+    /// <summary>Gets the height that a child has with a width; one that does not follow the width stays as it is.</summary>
+    internal double HeightAt(LayoutItem child, double width, double height)
+    {
+        double followed = HeightFor(child, width);
+        return Math.Abs(HeightFor(child, width * 2) - followed) > Tolerance ? followed : height;
     }
 
     private double HeightFor(LayoutItem child, double width)

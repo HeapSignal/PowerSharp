@@ -21,10 +21,17 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formats.Odf.Slides;
 
 /// <summary>A <c>presentation:notes</c> of a page as it was read, before its slide is in the presentation.</summary>
-/// <param name="Slide">The detached notes slide.</param>
-/// <param name="Items">Its shapes, in paint order.</param>
-/// <param name="HeaderFooter">The header and footer items it shows.</param>
-internal sealed record OdfNotesPage(NotesPage Slide, List<OdfDrawingItem> Items, OdfPageHeaderFooter HeaderFooter);
+/// <param name="slide">The detached notes slide.</param>
+/// <param name="items">Its shapes, in paint order.</param>
+/// <param name="headerFooter">The header and footer items it shows.</param>
+internal sealed class OdfNotesPage(NotesPage slide, List<OdfDrawingItem> items, OdfPageHeaderFooter headerFooter)
+{
+    public NotesPage Slide { get; } = slide;
+
+    public List<OdfDrawingItem> Items { get; } = items;
+
+    public OdfPageHeaderFooter HeaderFooter { get; } = headerFooter;
+}
 
 /// <summary>
 /// Reads <c>presentation:notes</c>: of a page into the notes slide (FR-ODP-320), and of the first master page that has one into the notes master
@@ -77,6 +84,8 @@ internal sealed class OdfNotesReader
         if (_owner is not null)
         {
             part.Capture.CaptureElement(reader, page.Extras, PreservedAnchor.PartLevel);
+            Size2D notes = _document.Presentation.NotesSize;
+            page.Notes = size is null || size.Value == new Size2D(notes.Width, notes.Height) ? page.Extras.Preserved[^1] : null;
             if (DescribeLayout(size, page.Extras.Preserved[^1]) != _layout)
             {
                 part.Document.Losses.Report(DiagnosticDescriptors.SeveralNotesLayoutsMergedIntoOne, location, deduplicationKey: "odf.notes.layout:" + page.Name);
@@ -131,6 +140,7 @@ internal sealed class OdfNotesReader
         var notes = new NotesPage(_document.Presentation);
         string? styleName = RecordNames(reader, notes, part);
         var pageStyle = new DrawingPageStyleReader(part);
+        pageStyle.Note(notes, styleName, OdfNamespaces.GetAttribute(reader, OdfNamespace.Style, "page-layout-name"));
         OdfStyleLayers layers = pageStyle.Resolve(styleName, location);
         pageStyle.ApplyBackground(notes, layers, _document.Presentation.NotesSize, location);
         notes.DrawsMasterShapes = pageStyle.ReadFlag(layers, "background-objects-visible", location);

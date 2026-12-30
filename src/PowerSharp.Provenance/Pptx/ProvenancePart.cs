@@ -101,7 +101,7 @@ public static class ProvenancePart
         }
 
         ManifestReader.Extraction existing = ZipManifest.Find(package, JumbfReaderOptions.FromEnhancementLimits(options.Limits).MaxSize).OrThrow();
-        manifest = ManifestPreparation.AddExisting(manifest, existing.Store, "application/vnd.openxmlformats-officedocument.presentationml.presentation", options);
+        manifest = ManifestPreparation.AddExisting(manifest, existing.Store, "application/vnd.openxmlformats-officedocument.presentationml.presentation", options, existing.Store is null ? null : ProvenanceVerifier.DescribePackage(existing, package, options.Limits));
 
         // No entry gets another name, so the space is enough for the final hashes.
         ZipHeaders headers = ZipManifest.ReadHeaders(package) ?? throw new FormatException("The data is not a package of the PPTX family.");

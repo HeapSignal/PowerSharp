@@ -16,6 +16,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Formats.Odf.Masters;
 
@@ -118,6 +119,7 @@ internal sealed class OdfLayoutSynthesis
                 PlaceholderReader.ReportUnmatched(_document.Scope, placeholder.Class, placeholder.Location);
                 item.Placeholder = null;
                 item.Shape.Placeholder = null;
+                MakeTextBox(item.Shape);
             }
         }
 
@@ -399,6 +401,16 @@ internal sealed class OdfLayoutSynthesis
         return layout;
     }
 
+    /// <summary>Marks the shape of a frame with text that is no placeholder after all: it is a text box, as a frame without a presentation class is.</summary>
+    /// <param name="shape">The shape.</param>
+    internal static void MakeTextBox(Shape shape)
+    {
+        if (shape is VectorShape { Geometry: null or PresetGeometry { Preset: PresetShape.Rectangle } } text)
+        {
+            text.IsTextBox = true;
+        }
+    }
+
     private static string UniqueName(SlideMaster master, string name)
     {
         string candidate = name;
@@ -520,5 +532,12 @@ internal sealed class OdfLayoutSynthesis
         return next;
     }
 
-    private readonly record struct Box(string Class, bool Vertical, Rect2D? Bounds);
+    private readonly struct Box(string @class, bool vertical, Rect2D? bounds)
+    {
+        public string Class { get; } = @class;
+
+        public bool Vertical { get; } = vertical;
+
+        public Rect2D? Bounds { get; init; } = bounds;
+    }
 }

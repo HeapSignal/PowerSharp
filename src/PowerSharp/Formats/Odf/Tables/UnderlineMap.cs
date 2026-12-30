@@ -345,5 +345,18 @@ internal static class UnderlineMap
         return table;
     }
 
-    private readonly record struct Row(TextUnderline Value, OdfUnderlineStyle Style, OdfUnderlineType Type, OdfUnderlineWidth Width, bool WordsOnly, string Token);
+    private readonly struct Row(TextUnderline value, OdfUnderlineStyle style, OdfUnderlineType type, OdfUnderlineWidth width, bool wordsOnly, string token)
+    {
+        public TextUnderline Value { get; } = value;
+
+        public OdfUnderlineStyle Style { get; } = style;
+
+        public OdfUnderlineType Type { get; } = type;
+
+        public OdfUnderlineWidth Width { get; } = width;
+
+        public bool WordsOnly { get; } = wordsOnly;
+
+        public string Token { get; } = token;
+    }
 }

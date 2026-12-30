@@ -21,6 +21,30 @@ namespace PowerSharp.Tests.RichText;
 [Requirement("IR-TXT-003")]
 public sealed class TextBodyTests
 {
+    [TestMethod]
+    [Requirement("NFR-TBL-001")]
+    public void Properties_AreMadeOnce_WhenSomethingAsks()
+    {
+        (Presentation presentation, TextBody body, Paragraph[] paragraphs) = NewBodyWith(2);
+        Assert.IsNull(body.PropertiesOrNull);
+        Assert.IsNull(paragraphs[1].PropertiesOrNull);
+        long version = presentation.Version;
+
+        var ofBody = new TextBodyProperties[8];
+        var ofParagraph = new ParagraphProperties[8];
+        _ = Parallel.For(0, 8, i => (ofBody[i], ofParagraph[i]) = (body.Properties, paragraphs[1].Properties));
+
+        Assert.IsTrue(ofBody.All(one => ReferenceEquals(one, body.Properties)));
+        Assert.IsTrue(ofParagraph.All(one => ReferenceEquals(one, paragraphs[1].Properties)));
+        Assert.AreSame(body, body.Properties.Parent);
+        Assert.AreSame(paragraphs[1], paragraphs[1].Properties.Parent);
+        Assert.AreEqual(version, presentation.Version);
+
+        paragraphs[1].Properties.Level = 2;
+
+        Assert.IsGreaterThan(version, presentation.Version);
+    }
+
     // ---- Fixtures ----
 
     /// <summary>Returns a body held by a node of a presentation, so that its mutations are versioned.</summary>

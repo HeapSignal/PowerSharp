@@ -122,10 +122,14 @@ internal sealed record ManifestReferenceResult(int Index, string? Uri, ManifestR
 }
 
 /// <summary>The outcome of the manifest references of one signature (FR-SEC-112).</summary>
-/// <param name="Status">Whether the package object and its manifest were found.</param>
-/// <param name="References">The references of the manifest, in document order; empty unless <paramref name="Status"/> is <see cref="ManifestStatus.Found"/>.</param>
-internal sealed record ManifestVerification(ManifestStatus Status, IReadOnlyList<ManifestReferenceResult> References)
+/// <param name="status">Whether the package object and its manifest were found.</param>
+/// <param name="references">The references of the manifest, in document order; empty unless <paramref name="status"/> is <see cref="ManifestStatus.Found"/>.</param>
+internal sealed class ManifestVerification(ManifestStatus status, IReadOnlyList<ManifestReferenceResult> references)
 {
+    public ManifestStatus Status { get; } = status;
+
+    public IReadOnlyList<ManifestReferenceResult> References { get; } = references;
+
     /// <summary>
     /// Gets the package object when it was found in place (also when the guard rejected the document), so that a verifier can check that a reference of
     /// <c>SignedInfo</c> covers it; otherwise <see langword="null"/>.

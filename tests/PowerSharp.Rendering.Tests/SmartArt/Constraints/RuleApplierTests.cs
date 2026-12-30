@@ -93,6 +93,16 @@ public sealed class RuleApplierTests
         Assert.AreEqual((true, true, false, true), (pass.CountRelayout(), pass.CountRelayout(), pass.CountRelayout(), pass.IsOutOfRelayouts));
     }
 
+    /// <summary>A <c>w</c> rule with a value goes through 32 steps, the least of which holds the text (macOS 16.118.1, Diverging Radial).</summary>
+    [TestMethod]
+    [DataRow(33, 40)]
+    [DataRow(10.5, 20)]
+    [DataRow(1000, 330)]
+    public void Step_TakesTheFirstOf32StepsThatFits(double needed, double expected)
+    {
+        Assert.AreEqual(expected, TextFitter.Step(10, 330, length => length >= needed));
+    }
+
     [TestMethod]
     [DataRow(10, 30.5, 1000, 30.625)]
     [DataRow(10, 25, 20, 20)]

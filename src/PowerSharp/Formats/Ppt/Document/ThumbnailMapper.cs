@@ -8,9 +8,14 @@ using PowerSharp.Packaging.Opc;
 namespace PowerSharp.Formats.Ppt.Document;
 
 /// <summary>The thumbnail of a presentation as an image file.</summary>
-/// <param name="ContentType">The content type: a metafile or a bitmap.</param>
-/// <param name="Content">The bytes without the header of the clipboard format.</param>
-internal sealed record PptThumbnail(string ContentType, ReadOnlyMemory<byte> Content);
+/// <param name="contentType">The content type: a metafile or a bitmap.</param>
+/// <param name="content">The bytes without the header of the clipboard format.</param>
+internal sealed class PptThumbnail(string contentType, ReadOnlyMemory<byte> content)
+{
+    public string ContentType { get; } = contentType;
+
+    public ReadOnlyMemory<byte> Content { get; } = content;
+}
 
 /// <summary>
 /// Takes the thumbnail out of the summary information (<c>PIDSI_THUMBNAIL</c>, FR-PPT-180, T22.11.05). The property has a clipboard format before

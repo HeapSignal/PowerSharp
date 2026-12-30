@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "format": [
+    "The target of NFR-NAT-001 (spec 26 section 9, T26.15.05), in the format of perf-budgets.json: one thread at least 2.5 times as fast as the managed backend. perf-nightly.yml warns when it is missed."
+  ],
+  "budgets": [
+    { "id": "NFR-NAT-001", "checks": [{"benchmark": "native.render.1080p.1thread", "over": "render.1080p", "maxRatio": 0.4}] }
+  ]
+}

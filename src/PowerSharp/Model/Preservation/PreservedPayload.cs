@@ -621,6 +621,11 @@ public sealed class PreservedPayload
 }
 
 /// <summary>The element that held a payload: one below the element of the node that keeps it.</summary>
-/// <param name="Path">The path from the element of the node, which the mapper of the node makes.</param>
-/// <param name="Position">The number of known children of the element in front of the payload.</param>
-internal sealed record PreservedElement(string Path, int Position);
+/// <param name="path">The path from the element of the node, which the mapper of the node makes.</param>
+/// <param name="position">The number of known children of the element in front of the payload.</param>
+internal sealed class PreservedElement(string path, int position)
+{
+    public string Path { get; } = path;
+
+    public int Position { get; } = position;
+}

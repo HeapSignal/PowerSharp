@@ -477,5 +477,16 @@ internal static class ArtisticEffectTable
         return false;
     }
 
-    internal readonly record struct Entry(string Element, string Parameter, int Max, int DefaultLevel, Ratio? DefaultTransparency);
+    internal readonly struct Entry(string element, string parameter, int max, int defaultLevel, Ratio? defaultTransparency)
+    {
+        public string Element { get; } = element;
+
+        public string Parameter { get; } = parameter;
+
+        public int Max { get; } = max;
+
+        public int DefaultLevel { get; } = defaultLevel;
+
+        public Ratio? DefaultTransparency { get; } = defaultTransparency;
+    }
 }

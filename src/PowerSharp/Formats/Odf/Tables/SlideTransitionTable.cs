@@ -7,22 +7,48 @@ using PowerSharp.Transitions;
 namespace PowerSharp.Formats.Odf.Tables;
 
 /// <summary>A row of table 5.13: a SMIL transition of a page and the transition of the slide.</summary>
-/// <param name="Type">The <c>smil:type</c>.</param>
-/// <param name="Subtype">The <c>smil:subtype</c>, or <see langword="null"/> for a type that needs none.</param>
-/// <param name="IsReverse">Whether <c>smil:direction</c> is <c>reverse</c>, or <see langword="null"/> when it makes no difference.</param>
-/// <param name="Kind">The transition.</param>
-/// <param name="Options">Its options.</param>
-/// <param name="IsApproximated">Whether the two do not look the same.</param>
-/// <param name="IsLibreOffice">Whether only LibreOffice shows the subtype as this transition.</param>
-/// <param name="FadeColor">The <c>smil:fadeColor</c> that the row needs, or <see langword="null"/>.</param>
-internal sealed record SlideTransitionRow(string Type, string? Subtype, bool? IsReverse, TransitionKind Kind, TransitionOptions Options, bool IsApproximated = false, bool IsLibreOffice = false, string? FadeColor = null);
+/// <param name="type">The <c>smil:type</c>.</param>
+/// <param name="subtype">The <c>smil:subtype</c>, or <see langword="null"/> for a type that needs none.</param>
+/// <param name="isReverse">Whether <c>smil:direction</c> is <c>reverse</c>, or <see langword="null"/> when it makes no difference.</param>
+/// <param name="kind">The transition.</param>
+/// <param name="options">Its options.</param>
+/// <param name="isApproximated">Whether the two do not look the same.</param>
+/// <param name="isLibreOffice">Whether only LibreOffice shows the subtype as this transition.</param>
+/// <param name="fadeColor">The <c>smil:fadeColor</c> that the row needs, or <see langword="null"/>.</param>
+internal sealed class SlideTransitionRow(string type, string? subtype, bool? isReverse, TransitionKind kind, TransitionOptions options, bool isApproximated = false, bool isLibreOffice = false, string? fadeColor = null)
+{
+    public string Type { get; } = type;
+
+    public string? Subtype { get; } = subtype;
+
+    public bool? IsReverse { get; } = isReverse;
+
+    public TransitionKind Kind { get; } = kind;
+
+    public TransitionOptions Options { get; } = options;
+
+    public bool IsApproximated { get; } = isApproximated;
+
+    public bool IsLibreOffice { get; } = isLibreOffice;
+
+    public string? FadeColor { get; } = fadeColor;
+}
 
 /// <summary>A value of the <c>presentation:transition-style</c> of older documents and its transition.</summary>
-/// <param name="Style">The value.</param>
-/// <param name="Kind">The transition.</param>
-/// <param name="Options">Its options.</param>
-/// <param name="IsApproximated">Whether the two do not look the same.</param>
-internal sealed record LegacyTransitionRow(string Style, TransitionKind Kind, TransitionOptions Options, bool IsApproximated = false);
+/// <param name="style">The value.</param>
+/// <param name="kind">The transition.</param>
+/// <param name="options">Its options.</param>
+/// <param name="isApproximated">Whether the two do not look the same.</param>
+internal sealed class LegacyTransitionRow(string style, TransitionKind kind, TransitionOptions options, bool isApproximated = false)
+{
+    public string Style { get; } = style;
+
+    public TransitionKind Kind { get; } = kind;
+
+    public TransitionOptions Options { get; } = options;
+
+    public bool IsApproximated { get; } = isApproximated;
+}
 
 /// <summary>The transitions of slides (spec 23 table 5.13, FR-ODP-299, FR-ODP-386), as LibreOffice reads and writes them.</summary>
 internal static class SlideTransitionTable
@@ -44,35 +70,35 @@ internal static class SlideTransitionTable
     private static readonly SlideTransitionRow[] s_rows =
     [
         new("fade", "crossfade", null, TransitionKind.Fade, new ThroughBlackOptions(false)),
-        new("fade", "fadeOverColor", null, TransitionKind.Flash, s_none, IsLibreOffice: true, FadeColor: White),
-        new("fade", "fadeOverColor", null, TransitionKind.Fade, new ThroughBlackOptions(true), FadeColor: Black),
+        new("fade", "fadeOverColor", null, TransitionKind.Flash, s_none, isLibreOffice: true, fadeColor: White),
+        new("fade", "fadeOverColor", null, TransitionKind.Fade, new ThroughBlackOptions(true), fadeColor: Black),
         new(Bar, "leftToRight", false, TransitionKind.Wipe, Side(SideDirection.Right)),
         new(Bar, "leftToRight", true, TransitionKind.Wipe, Side(SideDirection.Left)),
         new(Bar, "topToBottom", false, TransitionKind.Wipe, Side(SideDirection.Down)),
         new(Bar, "topToBottom", true, TransitionKind.Wipe, Side(SideDirection.Up)),
-        new(Bar, "fadeOverColor", null, TransitionKind.Cut, new ThroughBlackOptions(true), IsLibreOffice: true),
+        new(Bar, "fadeOverColor", null, TransitionKind.Cut, new ThroughBlackOptions(true), isLibreOffice: true),
         new(Push, "fromLeft", null, TransitionKind.Push, Side(SideDirection.Right)),
         new(Push, "fromTop", null, TransitionKind.Push, Side(SideDirection.Down)),
         new(Push, "fromRight", null, TransitionKind.Push, Side(SideDirection.Left)),
         new(Push, "fromBottom", null, TransitionKind.Push, Side(SideDirection.Up)),
-        new(Push, "combHorizontal", null, TransitionKind.Comb, new OrientationOptions(TransitionOrientation.Horizontal), IsLibreOffice: true),
-        new(Push, "combVertical", null, TransitionKind.Comb, new OrientationOptions(TransitionOrientation.Vertical), IsLibreOffice: true),
+        new(Push, "combHorizontal", null, TransitionKind.Comb, new OrientationOptions(TransitionOrientation.Horizontal), isLibreOffice: true),
+        new(Push, "combVertical", null, TransitionKind.Comb, new OrientationOptions(TransitionOrientation.Vertical), isLibreOffice: true),
         new(Slide, "fromLeft", false, TransitionKind.Cover, Eight(EightDirection.Right)),
         new(Slide, "fromTop", false, TransitionKind.Cover, Eight(EightDirection.Down)),
         new(Slide, "fromRight", false, TransitionKind.Cover, Eight(EightDirection.Left)),
         new(Slide, "fromBottom", false, TransitionKind.Cover, Eight(EightDirection.Up)),
-        new(Slide, "fromTopLeft", false, TransitionKind.Cover, Eight(EightDirection.RightDown), IsLibreOffice: true),
-        new(Slide, "fromTopRight", false, TransitionKind.Cover, Eight(EightDirection.LeftDown), IsLibreOffice: true),
-        new(Slide, "fromBottomLeft", false, TransitionKind.Cover, Eight(EightDirection.RightUp), IsLibreOffice: true),
-        new(Slide, "fromBottomRight", false, TransitionKind.Cover, Eight(EightDirection.LeftUp), IsLibreOffice: true),
+        new(Slide, "fromTopLeft", false, TransitionKind.Cover, Eight(EightDirection.RightDown), isLibreOffice: true),
+        new(Slide, "fromTopRight", false, TransitionKind.Cover, Eight(EightDirection.LeftDown), isLibreOffice: true),
+        new(Slide, "fromBottomLeft", false, TransitionKind.Cover, Eight(EightDirection.RightUp), isLibreOffice: true),
+        new(Slide, "fromBottomRight", false, TransitionKind.Cover, Eight(EightDirection.LeftUp), isLibreOffice: true),
         new(Slide, "fromLeft", true, TransitionKind.Pull, Eight(EightDirection.Right)),
         new(Slide, "fromTop", true, TransitionKind.Pull, Eight(EightDirection.Down)),
         new(Slide, "fromRight", true, TransitionKind.Pull, Eight(EightDirection.Left)),
         new(Slide, "fromBottom", true, TransitionKind.Pull, Eight(EightDirection.Up)),
-        new(Slide, "fromTopLeft", true, TransitionKind.Pull, Eight(EightDirection.RightDown), IsLibreOffice: true),
-        new(Slide, "fromTopRight", true, TransitionKind.Pull, Eight(EightDirection.LeftDown), IsLibreOffice: true),
-        new(Slide, "fromBottomLeft", true, TransitionKind.Pull, Eight(EightDirection.RightUp), IsLibreOffice: true),
-        new(Slide, "fromBottomRight", true, TransitionKind.Pull, Eight(EightDirection.LeftUp), IsLibreOffice: true),
+        new(Slide, "fromTopLeft", true, TransitionKind.Pull, Eight(EightDirection.RightDown), isLibreOffice: true),
+        new(Slide, "fromTopRight", true, TransitionKind.Pull, Eight(EightDirection.LeftDown), isLibreOffice: true),
+        new(Slide, "fromBottomLeft", true, TransitionKind.Pull, Eight(EightDirection.RightUp), isLibreOffice: true),
+        new(Slide, "fromBottomRight", true, TransitionKind.Pull, Eight(EightDirection.LeftUp), isLibreOffice: true),
         new("barnDoorWipe", "vertical", false, TransitionKind.Split, new SplitOptions(TransitionOrientation.Vertical, InOutDirection.Out)),
         new("barnDoorWipe", "vertical", true, TransitionKind.Split, new SplitOptions(TransitionOrientation.Vertical, InOutDirection.In)),
         new("barnDoorWipe", "horizontal", false, TransitionKind.Split, new SplitOptions(TransitionOrientation.Horizontal, InOutDirection.Out)),
@@ -81,20 +107,20 @@ internal static class SlideTransitionTable
         new("irisWipe", "rectangle", true, TransitionKind.Zoom, new InOutOptions(InOutDirection.In)),
         new("irisWipe", "diamond", null, TransitionKind.Diamond, s_none),
         new("ellipseWipe", "circle", null, TransitionKind.Circle, s_none),
-        new("ellipseWipe", "horizontal", null, TransitionKind.Circle, s_none, IsApproximated: true),
-        new("ellipseWipe", "vertical", null, TransitionKind.Circle, s_none, IsApproximated: true),
+        new("ellipseWipe", "horizontal", null, TransitionKind.Circle, s_none, isApproximated: true),
+        new("ellipseWipe", "vertical", null, TransitionKind.Circle, s_none, isApproximated: true),
         new("fourBoxWipe", "cornersOut", null, TransitionKind.Plus, s_none),
-        new("fourBoxWipe", "cornersIn", null, TransitionKind.Plus, s_none, IsApproximated: true),
+        new("fourBoxWipe", "cornersIn", null, TransitionKind.Plus, s_none, isApproximated: true),
         new("pinWheelWipe", "oneBlade", null, TransitionKind.Wheel, new WheelOptions(1)),
         new("pinWheelWipe", "twoBladeVertical", null, TransitionKind.Wheel, new WheelOptions(2)),
-        new("pinWheelWipe", "twoBladeHorizontal", null, TransitionKind.Wheel, new WheelOptions(2), IsApproximated: true),
+        new("pinWheelWipe", "twoBladeHorizontal", null, TransitionKind.Wheel, new WheelOptions(2), isApproximated: true),
         new("pinWheelWipe", "threeBlade", null, TransitionKind.Wheel, new WheelOptions(3)),
         new("pinWheelWipe", "fourBlade", null, TransitionKind.Wheel, new WheelOptions(4)),
         new("pinWheelWipe", "eightBlade", null, TransitionKind.Wheel, new WheelOptions(8)),
         new("clockWipe", "clockwiseTwelve", null, TransitionKind.Wheel, new WheelOptions(1)),
-        new("clockWipe", null, null, TransitionKind.Wheel, new WheelOptions(1), IsApproximated: true),
+        new("clockWipe", null, null, TransitionKind.Wheel, new WheelOptions(1), isApproximated: true),
         new("fanWipe", "centerTop", null, TransitionKind.Wedge, s_none),
-        new("fanWipe", null, null, TransitionKind.Wedge, s_none, IsApproximated: true),
+        new("fanWipe", null, null, TransitionKind.Wedge, s_none, isApproximated: true),
         new("blindsWipe", "vertical", null, TransitionKind.Blinds, new OrientationOptions(TransitionOrientation.Vertical)),
         new("blindsWipe", "horizontal", null, TransitionKind.Blinds, new OrientationOptions(TransitionOrientation.Horizontal)),
         new("checkerBoardWipe", "across", null, TransitionKind.Checker, new OrientationOptions(TransitionOrientation.Horizontal)),
@@ -107,19 +133,19 @@ internal static class SlideTransitionTable
         new("waterfallWipe", "horizontalLeft", true, TransitionKind.Strips, Corner(CornerDirection.LeftUp)),
         new("waterfallWipe", "horizontalRight", false, TransitionKind.Strips, Corner(CornerDirection.LeftDown)),
         new("waterfallWipe", "horizontalRight", true, TransitionKind.Strips, Corner(CornerDirection.RightUp)),
-        new("snakeWipe", null, null, TransitionKind.Strips, Corner(CornerDirection.RightDown), IsApproximated: true),
-        new("zoom", "rotateIn", null, TransitionKind.Newsflash, s_none, IsLibreOffice: true),
+        new("snakeWipe", null, null, TransitionKind.Strips, Corner(CornerDirection.RightDown), isApproximated: true),
+        new("zoom", "rotateIn", null, TransitionKind.Newsflash, s_none, isLibreOffice: true),
         new("zoom", null, null, TransitionKind.Zoom, new InOutOptions(InOutDirection.Out)),
-        new(Misc, "vertical", null, TransitionKind.Vortex, Side(SideDirection.Left), IsLibreOffice: true),
-        new(Misc, "horizontal", null, TransitionKind.Ripple, new RippleOptions(RippleOrigin.Center), IsLibreOffice: true),
-        new(Misc, "heart", null, TransitionKind.Honeycomb, s_none, IsLibreOffice: true),
-        new(Misc, "cornersOut", null, TransitionKind.Cube, Side(SideDirection.Left), IsLibreOffice: true),
-        new(Misc, "cornersIn", null, TransitionKind.Box, Side(SideDirection.Left), IsLibreOffice: true),
-        new(Misc, "diamond", null, TransitionKind.Glitter, new GlitterOptions(SideDirection.Left, GlitterPattern.Hexagon), IsLibreOffice: true),
-        new(Misc, "leftToRight", null, TransitionKind.FallOver, new PresetTransitionOptions(false, false), IsLibreOffice: true),
-        new(Misc, "topToBottom", null, TransitionKind.Flip, new LeftRightOptions(LeftRightDirection.Left), IsLibreOffice: true),
-        new(Misc, "bottomRight", null, TransitionKind.Switch, new LeftRightOptions(LeftRightDirection.Right), IsLibreOffice: true),
-        new(Misc, null, null, TransitionKind.Fade, new ThroughBlackOptions(false), IsApproximated: true),
+        new(Misc, "vertical", null, TransitionKind.Vortex, Side(SideDirection.Left), isLibreOffice: true),
+        new(Misc, "horizontal", null, TransitionKind.Ripple, new RippleOptions(RippleOrigin.Center), isLibreOffice: true),
+        new(Misc, "heart", null, TransitionKind.Honeycomb, s_none, isLibreOffice: true),
+        new(Misc, "cornersOut", null, TransitionKind.Cube, Side(SideDirection.Left), isLibreOffice: true),
+        new(Misc, "cornersIn", null, TransitionKind.Box, Side(SideDirection.Left), isLibreOffice: true),
+        new(Misc, "diamond", null, TransitionKind.Glitter, new GlitterOptions(SideDirection.Left, GlitterPattern.Hexagon), isLibreOffice: true),
+        new(Misc, "leftToRight", null, TransitionKind.FallOver, new PresetTransitionOptions(false, false), isLibreOffice: true),
+        new(Misc, "topToBottom", null, TransitionKind.Flip, new LeftRightOptions(LeftRightDirection.Left), isLibreOffice: true),
+        new(Misc, "bottomRight", null, TransitionKind.Switch, new LeftRightOptions(LeftRightDirection.Right), isLibreOffice: true),
+        new(Misc, null, null, TransitionKind.Fade, new ThroughBlackOptions(false), isApproximated: true),
     ];
 
     private static readonly LegacyTransitionRow[] s_legacy =
@@ -158,35 +184,35 @@ internal static class SlideTransitionTable
         new("open-horizontal", TransitionKind.Split, new SplitOptions(TransitionOrientation.Vertical, InOutDirection.Out)),
         new("close-vertical", TransitionKind.Split, new SplitOptions(TransitionOrientation.Horizontal, InOutDirection.In)),
         new("close-horizontal", TransitionKind.Split, new SplitOptions(TransitionOrientation.Vertical, InOutDirection.In)),
-        new("open", TransitionKind.Split, new SplitOptions(TransitionOrientation.Vertical, InOutDirection.Out), IsApproximated: true),
-        new("close", TransitionKind.Split, new SplitOptions(TransitionOrientation.Vertical, InOutDirection.In), IsApproximated: true),
+        new("open", TransitionKind.Split, new SplitOptions(TransitionOrientation.Vertical, InOutDirection.Out), isApproximated: true),
+        new("close", TransitionKind.Split, new SplitOptions(TransitionOrientation.Vertical, InOutDirection.In), isApproximated: true),
         new("roll-from-left", TransitionKind.Push, Side(SideDirection.Right)),
         new("roll-from-top", TransitionKind.Push, Side(SideDirection.Down)),
         new("roll-from-right", TransitionKind.Push, Side(SideDirection.Left)),
         new("roll-from-bottom", TransitionKind.Push, Side(SideDirection.Up)),
-        new("stretch-from-left", TransitionKind.Wipe, Side(SideDirection.Right), IsApproximated: true),
-        new("stretch-from-top", TransitionKind.Wipe, Side(SideDirection.Down), IsApproximated: true),
-        new("stretch-from-right", TransitionKind.Wipe, Side(SideDirection.Left), IsApproximated: true),
-        new("stretch-from-bottom", TransitionKind.Wipe, Side(SideDirection.Up), IsApproximated: true),
-        new("wavyline-from-left", TransitionKind.Wipe, Side(SideDirection.Right), IsApproximated: true),
-        new("wavyline-from-top", TransitionKind.Wipe, Side(SideDirection.Down), IsApproximated: true),
-        new("wavyline-from-right", TransitionKind.Wipe, Side(SideDirection.Left), IsApproximated: true),
-        new("wavyline-from-bottom", TransitionKind.Wipe, Side(SideDirection.Up), IsApproximated: true),
-        new("spiralin-left", TransitionKind.Zoom, new InOutOptions(InOutDirection.In), IsApproximated: true),
-        new("spiralin-right", TransitionKind.Zoom, new InOutOptions(InOutDirection.In), IsApproximated: true),
-        new("spiralout-left", TransitionKind.Zoom, new InOutOptions(InOutDirection.Out), IsApproximated: true),
-        new("spiralout-right", TransitionKind.Zoom, new InOutOptions(InOutDirection.Out), IsApproximated: true),
-        new("interlocking-horizontal-left", TransitionKind.Comb, new OrientationOptions(TransitionOrientation.Horizontal), IsApproximated: true),
-        new("interlocking-horizontal-right", TransitionKind.Comb, new OrientationOptions(TransitionOrientation.Horizontal), IsApproximated: true),
-        new("interlocking-vertical-top", TransitionKind.Comb, new OrientationOptions(TransitionOrientation.Vertical), IsApproximated: true),
-        new("interlocking-vertical-bottom", TransitionKind.Comb, new OrientationOptions(TransitionOrientation.Vertical), IsApproximated: true),
+        new("stretch-from-left", TransitionKind.Wipe, Side(SideDirection.Right), isApproximated: true),
+        new("stretch-from-top", TransitionKind.Wipe, Side(SideDirection.Down), isApproximated: true),
+        new("stretch-from-right", TransitionKind.Wipe, Side(SideDirection.Left), isApproximated: true),
+        new("stretch-from-bottom", TransitionKind.Wipe, Side(SideDirection.Up), isApproximated: true),
+        new("wavyline-from-left", TransitionKind.Wipe, Side(SideDirection.Right), isApproximated: true),
+        new("wavyline-from-top", TransitionKind.Wipe, Side(SideDirection.Down), isApproximated: true),
+        new("wavyline-from-right", TransitionKind.Wipe, Side(SideDirection.Left), isApproximated: true),
+        new("wavyline-from-bottom", TransitionKind.Wipe, Side(SideDirection.Up), isApproximated: true),
+        new("spiralin-left", TransitionKind.Zoom, new InOutOptions(InOutDirection.In), isApproximated: true),
+        new("spiralin-right", TransitionKind.Zoom, new InOutOptions(InOutDirection.In), isApproximated: true),
+        new("spiralout-left", TransitionKind.Zoom, new InOutOptions(InOutDirection.Out), isApproximated: true),
+        new("spiralout-right", TransitionKind.Zoom, new InOutOptions(InOutDirection.Out), isApproximated: true),
+        new("interlocking-horizontal-left", TransitionKind.Comb, new OrientationOptions(TransitionOrientation.Horizontal), isApproximated: true),
+        new("interlocking-horizontal-right", TransitionKind.Comb, new OrientationOptions(TransitionOrientation.Horizontal), isApproximated: true),
+        new("interlocking-vertical-top", TransitionKind.Comb, new OrientationOptions(TransitionOrientation.Vertical), isApproximated: true),
+        new("interlocking-vertical-bottom", TransitionKind.Comb, new OrientationOptions(TransitionOrientation.Vertical), isApproximated: true),
         new("vertical-lines", TransitionKind.RandomBar, new OrientationOptions(TransitionOrientation.Vertical)),
         new("horizontal-lines", TransitionKind.RandomBar, new OrientationOptions(TransitionOrientation.Horizontal)),
         new("vertical-checkerboard", TransitionKind.Checker, new OrientationOptions(TransitionOrientation.Vertical)),
         new("horizontal-checkerboard", TransitionKind.Checker, new OrientationOptions(TransitionOrientation.Horizontal)),
         new("dissolve", TransitionKind.Dissolve, s_none),
-        new("melt", TransitionKind.Dissolve, s_none, IsApproximated: true),
-        new("fly-away", TransitionKind.Flythrough, new FlyThroughOptions(InOutDirection.Out, false), IsApproximated: true),
+        new("melt", TransitionKind.Dissolve, s_none, isApproximated: true),
+        new("fly-away", TransitionKind.Flythrough, new FlyThroughOptions(InOutDirection.Out, false), isApproximated: true),
         new("random", TransitionKind.Random, s_none),
     ];
 

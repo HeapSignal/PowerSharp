@@ -13,7 +13,8 @@
 //! machine are replaced here.
 //!
 //! What builds a RID: `cargo` with the linker of the system for Windows and Apple, `cargo zigbuild` for Linux, which links against
-//! the symbols of glibc 2.17 whatever the machine has (FR-NAT-121), and `cargo` with the NDK for Android (`android.rs`).
+//! the symbols of glibc 2.17 whatever the machine has (FR-NAT-121), `cargo` with the NDK for Android (`android.rs`), and `cargo` with the cross
+//! compiler of Ubuntu for RISC-V and LoongArch (FR-NAT-125), which glibc 2.17 did not know.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -25,6 +26,7 @@ use crate::exports;
 use crate::rids::{Rid, System};
 use crate::size;
 use crate::tool::{self, Failure, Outcome};
+use crate::wasm;
 
 /// The cargo package that builds the library.
 pub const PACKAGE: &str = "powersharp-render";
@@ -147,6 +149,55 @@ fn linker_for_zig(rid: &Rid, folder: &Path) -> Result<Option<PathBuf>, Failure> 
     Ok(Some(path))
 }
 
+/// The compiler of Ubuntu 24.04 for a system on another processor.
+#[derive(Debug, Clone, Copy)]
+pub struct CrossCompiler {
+    /// What the names of the programs and the folder of the system begin with.
+    prefix: &'static str,
+    /// The version in the names of the programs. Ubuntu has no compiler without one for LoongArch.
+    version: &'static str,
+    /// The emulator of qemu-user.
+    emulator: &'static str,
+}
+
+impl CrossCompiler {
+    /// The compiler for `rid`, a row of [`System::NewGlibc`].
+    #[must_use]
+    pub fn of(rid: &Rid) -> Self {
+        if rid.triple.starts_with("riscv64") {
+            Self {
+                prefix: "riscv64-linux-gnu",
+                version: "",
+                emulator: "qemu-riscv64",
+            }
+        } else {
+            Self {
+                prefix: "loongarch64-linux-gnu",
+                version: "-14",
+                emulator: "qemu-loongarch64",
+            }
+        }
+    }
+
+    /// The variables that cargo and the crate `cc` take the programs from.
+    #[must_use]
+    pub fn variables(&self, rid: &Rid) -> [(String, String); 3] {
+        let triple = rid.triple.replace('-', "_");
+        let program = |name: &str| format!("{}-{name}{}", self.prefix, self.version);
+        [
+            (tool::target_variable(rid.triple, "LINKER"), program("gcc")),
+            (format!("CC_{triple}"), program("gcc")),
+            (format!("CXX_{triple}"), program("g++")),
+        ]
+    }
+
+    /// The emulator with the libraries that belong to the compiler.
+    #[must_use]
+    pub fn emulator(&self) -> String {
+        format!("{} -L /usr/{}", self.emulator, self.prefix)
+    }
+}
+
 /// The build of `rid`.
 fn command(rid: &Rid, root: &Path, target_directory: &Path) -> Result<Command, Failure> {
     let mut cargo = tool::cargo();
@@ -168,6 +219,14 @@ fn command(rid: &Rid, root: &Path, target_directory: &Path) -> Result<Command, F
     }
     if rid.system() == System::Android {
         cargo.envs(android::environment(rid)?);
+    }
+    if rid.system() == System::NewGlibc {
+        let variables = CrossCompiler::of(rid).variables(rid);
+        cargo.envs(
+            variables
+                .into_iter()
+                .filter(|(name, _)| std::env::var_os(name).is_none()),
+        );
     }
     cargo
         .env("CARGO_INCREMENTAL", "0")
@@ -229,6 +288,9 @@ fn divide(rid: &Rid, library: &Path, out: &Path) -> Outcome {
             "--strip-all"
         })
         .args([library, out]);
+    if rid.system() == System::Browser {
+        strip.args(wasm::feature_arguments(out)?);
+    }
     tool::run(&mut strip, "rust-objcopy")?;
     if rid.is_static() {
         return Ok(());
@@ -248,25 +310,6 @@ fn symbol_file(library: &Path, extension: &str) -> PathBuf {
     name.into()
 }
 
-fn copy(from: &Path, to: &Path) -> Outcome {
-    let failed = |error: std::io::Error| {
-        Failure::new(format!(
-            "cannot copy {} to {}: {error}",
-            from.display(),
-            to.display()
-        ))
-    };
-    if !from.is_dir() {
-        return std::fs::copy(from, to).map(|_| ()).map_err(failed);
-    }
-    std::fs::create_dir_all(to).map_err(failed)?;
-    for entry in std::fs::read_dir(from).map_err(failed)? {
-        let entry = entry.map_err(failed)?;
-        copy(&entry.path(), &to.join(entry.file_name()))?;
-    }
-    Ok(())
-}
-
 /// Copies the library and its symbol file to `folder` and returns the path of the library there.
 fn collect(rid: &Rid, artifact: &Path, folder: &Path) -> Result<PathBuf, Failure> {
     let library = folder.join(rid.artifact);
@@ -274,7 +317,7 @@ fn collect(rid: &Rid, artifact: &Path, folder: &Path) -> Result<PathBuf, Failure
         divide(rid, artifact, &library)?;
         return Ok(library);
     }
-    copy(artifact, &library)?;
+    tool::copy(artifact, &library)?;
     let symbols = match rid.system() {
         System::Windows => artifact.with_extension("pdb"),
         _ => symbol_file(artifact, "dSYM"),
@@ -286,9 +329,25 @@ fn collect(rid: &Rid, artifact: &Path, folder: &Path) -> Result<PathBuf, Failure
         )));
     }
     if let Some(name) = symbols.file_name() {
-        copy(&symbols, &folder.join(name))?;
+        let copied = folder.join(name);
+        tool::copy(&symbols, &copied)?;
+        remove_relocation_map(&copied)?;
     }
     Ok(library)
+}
+
+/// Removes the relocation map of a `.dSYM` folder. dsymutil writes it for tools that change a library after it is linked, no debugger
+/// reads it, and it has the path of the library on this machine, which must not be in what ships (FR-NAT-213).
+fn remove_relocation_map(symbols: &Path) -> Outcome {
+    let map = symbols
+        .join("Contents")
+        .join("Resources")
+        .join("Relocations");
+    if map.is_dir() {
+        std::fs::remove_dir_all(&map)
+            .map_err(|error| Failure::new(format!("cannot remove {}: {error}", map.display())))?;
+    }
+    Ok(())
 }
 
 /// What is wrong with the shared object of `rid`.
@@ -418,6 +477,31 @@ mod tests {
             arguments("win-x64"),
             "build --release --locked --target x86_64-pc-windows-msvc -p powersharp-render"
         );
+    }
+
+    #[test]
+    fn the_symbols_for_macos_have_no_path_of_the_machine() {
+        let root = std::env::temp_dir().join(format!("xtask-dsym-{}", std::process::id()));
+        let resources = root.join("a.dylib.dSYM").join("Contents").join("Resources");
+        for part in ["DWARF", "Relocations/aarch64"] {
+            std::fs::create_dir_all(resources.join(part)).unwrap();
+        }
+        std::fs::write(
+            resources.join("Relocations/aarch64/a.dylib.yml"),
+            "binary-path: '/home/me/a.dylib'",
+        )
+        .unwrap();
+
+        remove_relocation_map(&root.join("a.dylib.dSYM")).unwrap();
+        // A folder without the map stays as it is.
+        remove_relocation_map(&root.join("a.dylib.dSYM")).unwrap();
+
+        let left: Vec<_> = std::fs::read_dir(&resources)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name())
+            .collect();
+        std::fs::remove_dir_all(&root).unwrap();
+        assert_eq!(left, ["DWARF"]);
     }
 
     #[test]

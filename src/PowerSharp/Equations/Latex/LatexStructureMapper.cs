@@ -12,10 +12,17 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Equations;
 
 /// <summary>A construct that the LaTeX mapper converted with a loss: where it is in the input and what was dropped (FR-MTH-124).</summary>
-/// <param name="Position">The zero-based UTF-16 offset of the construct in the input.</param>
-/// <param name="Length">The number of UTF-16 code units of the construct.</param>
-/// <param name="Message">What was dropped, as one sentence without a final period.</param>
-internal sealed record LatexMappingWarning(int Position, int Length, string Message);
+/// <param name="position">The zero-based UTF-16 offset of the construct in the input.</param>
+/// <param name="length">The number of UTF-16 code units of the construct.</param>
+/// <param name="message">What was dropped, as one sentence without a final period.</param>
+internal sealed class LatexMappingWarning(int position, int length, string message)
+{
+    public int Position { get; } = position;
+
+    public int Length { get; } = length;
+
+    public string Message { get; } = message;
+}
 
 /// <summary>
 /// Maps the <see cref="LatexSyntax"/> tree of the LaTeX parser to math nodes (spec 19 section 6.3): runs for characters and symbols, scripts,

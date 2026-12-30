@@ -28,7 +28,10 @@ internal sealed class ConstraintSolver
     private readonly Dictionary<ConstraintBinding, LayoutItem?> _references = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<ConstraintBinding, (ConstraintBinding Binding, int Depth)> _declared = new(ReferenceEqualityComparer.Instance);
     private readonly List<ConstraintBinding> _groups = [];
+    private readonly List<ConstraintBinding> _followers = [];
     private readonly Dictionary<(int Item, ConstraintType Type), LayoutItem> _leaders = [];
+    private Dictionary<LayoutItem, List<ConstraintBinding>>? _groupsOf;
+    private Dictionary<LayoutItem, List<ConstraintBinding>>? _followersOf;
     private readonly long _limit;
     private long _evaluations;
 
@@ -62,6 +65,11 @@ internal sealed class ConstraintSolver
                 Store.Add(target, binding);
             }
 
+            if (constraint is { Operator: BoolOperator.Equal, ReferenceFor: not ConstraintRelationship.Self } && IsLength(constraint.Type) && IsLength(constraint.ReferenceType) && binding.Targets.Count > 0)
+            {
+                _followers.Add(binding);
+            }
+
             if (binding.Constraint.Operator == BoolOperator.Equal && IsFontSize(binding.Constraint.Type))
             {
                 fonts.Add(binding);
@@ -87,6 +95,18 @@ internal sealed class ConstraintSolver
 
     /// <summary>Gets the constraints with <c>op="equ"</c> that apply to several items.</summary>
     internal IReadOnlyList<ConstraintBinding> Groups => _groups;
+
+    /// <summary>Gets the constraints with <c>op="equ"</c> for several items that an item declares, in their order.</summary>
+    internal IReadOnlyList<ConstraintBinding> GetGroups(LayoutItem declarer)
+    {
+        return Find(_groupsOf ??= Index(_groups), declarer);
+    }
+
+    /// <summary>Gets the constraints with <c>op="equ"</c> of an item that set a height or width from the one of another item, which they follow when that item is drawn smaller.</summary>
+    internal IReadOnlyList<ConstraintBinding> GetFollowers(LayoutItem declarer)
+    {
+        return Find(_followersOf ??= Index(_followers), declarer);
+    }
 
     /// <summary>Gets a value indicating whether the limit is reached; every value is 0 then.</summary>
     internal bool IsExhausted => _evaluations > _limit;
@@ -272,7 +292,7 @@ internal sealed class ConstraintSolver
 
         if (Store.TryGetFitted(item, type, out double fitted))
         {
-            value = Math.Min(value, fitted);
+            value = IsFontSize(type) ? Math.Min(value, fitted) : fitted;
         }
 
         return IsFontSize(type) ? Math.Clamp(Math.Round(LayoutUnits.Bound(value), MidpointRounding.AwayFromZero), 1, 4000) : LayoutUnits.Bound(value);
@@ -295,8 +315,8 @@ internal sealed class ConstraintSolver
         return binding.Constraint.ReferenceType == ConstraintType.None || FindReference(binding) is not null;
     }
 
-    // The first match counts, as in PowerPoint.
-    private LayoutItem? FindReference(ConstraintBinding binding)
+    /// <summary>Finds the item that a constraint refers to. The first match counts, as in PowerPoint.</summary>
+    internal LayoutItem? FindReference(ConstraintBinding binding)
     {
         if (binding.Constraint.ReferenceFor == ConstraintRelationship.Self)
         {
@@ -316,6 +336,32 @@ internal sealed class ConstraintSolver
     internal static bool IsFontSize(ConstraintType type)
     {
         return type is ConstraintType.PrimaryFontSize or ConstraintType.SecondaryFontSize;
+    }
+
+    private static Dictionary<LayoutItem, List<ConstraintBinding>> Index(List<ConstraintBinding> bindings)
+    {
+        var index = new Dictionary<LayoutItem, List<ConstraintBinding>>();
+        foreach (ConstraintBinding binding in bindings)
+        {
+            if (!index.TryGetValue(binding.Declarer, out List<ConstraintBinding>? own))
+            {
+                index.Add(binding.Declarer, own = []);
+            }
+
+            own.Add(binding);
+        }
+
+        return index;
+    }
+
+    private static List<ConstraintBinding> Find(Dictionary<LayoutItem, List<ConstraintBinding>> index, LayoutItem declarer)
+    {
+        return index.TryGetValue(declarer, out List<ConstraintBinding>? found) ? found : [];
+    }
+
+    private static bool IsLength(ConstraintType type)
+    {
+        return type is ConstraintType.Height or ConstraintType.Width;
     }
 
     private double GetDefault(LayoutItem item, ConstraintType type, bool inCycle)

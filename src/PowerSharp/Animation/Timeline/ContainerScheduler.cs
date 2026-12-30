@@ -591,5 +591,12 @@ internal sealed partial class ContainerScheduler
         public double EndTime;
     }
 
-    private readonly record struct Happening(int Node, bool IsEnd, int Token);
+    private readonly struct Happening(int node, bool isEnd, int token)
+    {
+        public int Node { get; } = node;
+
+        public bool IsEnd { get; } = isEnd;
+
+        public int Token { get; } = token;
+    }
 }

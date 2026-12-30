@@ -14,7 +14,14 @@ using static PowerSharp.AgentInterface.Operations.Animations.AnimationErrorCodes
 namespace PowerSharp.AgentInterface.Operations.Animations;
 
 /// <summary>Where the trigger of an effect of an operation leads: the trigger of the effect and the sequence that it is in.</summary>
-internal sealed record TriggerChoice(EffectTrigger Trigger, Shape? Shape, MediaBookmark? Bookmark);
+internal sealed class TriggerChoice(EffectTrigger trigger, Shape? shape, MediaBookmark? bookmark)
+{
+    public EffectTrigger Trigger { get; } = trigger;
+
+    public Shape? Shape { get; } = shape;
+
+    public MediaBookmark? Bookmark { get; } = bookmark;
+}
 
 /// <summary>What the animation operations share: names of the catalog, triggers, sounds and the refs of effects.</summary>
 internal static class AnimationOperationSupport

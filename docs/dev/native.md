@@ -96,11 +96,11 @@ Run it anywhere in `native/`. It downloads and installs nothing; when something 
 | `cargo xtask test --rid <rid>` | The same for another system. linux-arm needs `qemu-arm` and the cross compiler, Android an emulator that `adb` sees (with the repository below `/data/local/tmp`), and a simulator of iOS or tvOS has to be booted |
 | `cargo xtask test --bless` | Writes the snapshots anew |
 | `cargo xtask test --sanitize address` | The tests under AddressSanitizer and LeakSanitizer, on linux-x64 |
-| `cargo xtask test --miri` | The crates with unsafe code under Miri |
+| `cargo xtask test --miri` | The crates with unsafe code under Miri. `--part 3/8` runs one of eight parts, as the workflow does |
 | `cargo xtask fuzz --target <name> --seconds <n>` | A fuzz target for n seconds of the processor |
 | `cargo xtask build --rid <rid>` | The library that ships, its symbol file and its size in `target/dist/<rid>`. It checks the exports, what the library needs from the system and the size budget of `size-budget.json` |
 | `cargo xtask pack --artifacts <dir> --out <dir>` | The files of the package: the libraries, the notices and the SBOM. `dotnet pack -p:PowerSharpNativeAssets=<dir>` takes them |
-| `cargo xtask gate --rid <rid>` | Not implemented yet (S26.15) |
+| `cargo xtask gate --rid <rid>` | Draws the pages of the render benchmarks with both rasterizers and prints the speedup and whether it is enough. It needs the .NET SDK and a computer with that runtime identifier. `--parity <file>` names the report of the parity job; without one the answer is `disabled` |
 | `cargo xtask repro-check --rid <rid>` | Builds twice in two folders and compares every file. `powersharp-eng native-double-build --rid <rid>`, which the job `reproducibility` runs, compares two builds too |
 
 What `build` needs:
@@ -128,5 +128,5 @@ What `build` needs:
 ## Parity and the gate
 
 - `NativeParitySuite` draws the conformance scenes and the pages of the corpus with both rasterizers. When a page differs, follow [the triage](../native/parity-triage.md).
-- The mode `Auto` uses the core only on systems where a gate run measured that it is at least 1.5 times faster and has parity (FR-NAT-190 to FR-NAT-194). The command for it is not there yet (S26.15), so `Auto` draws with the managed rasterizer everywhere and reports PS2605. Set `NativeMode.Prefer` to try the core.
+- The mode `Auto` uses the core only on systems where a gate run measured that it is at least 1.5 times faster and has parity (FR-NAT-190 to FR-NAT-194). The results are in [the table of the gate](../perf/native-gate.md), which `powersharp-bench native-gate` writes together with `NativeDefaults.g.cs`. A result that is older than the last change of `native/` does not count. No system has a result yet, so `Auto` draws with the managed rasterizer everywhere and reports PS2605. Set `NativeMode.Prefer` to try the core; [the guide for users](../guides/native-core.md) explains the modes.
 - A release needs the jobs that `.github/workflows/_native-gate.yml` lists, among them the fuzz targets, to have passed for the same content of `native/`.

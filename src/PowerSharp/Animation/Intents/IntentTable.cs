@@ -33,7 +33,16 @@ public enum AnimationIntent
 }
 
 /// <summary>What one intent expands into; <see cref="AnimationIntents.TableVersion"/> goes up with every change (FR-ANI-941).</summary>
-internal sealed record IntentRow(string Name, EffectClass Class, string Preset, long DurationMs);
+internal sealed class IntentRow(string name, EffectClass @class, string preset, long durationMs)
+{
+    public string Name { get; } = name;
+
+    public EffectClass Class { get; } = @class;
+
+    public string Preset { get; } = preset;
+
+    public long DurationMs { get; } = durationMs;
+}
 
 internal static class IntentTable
 {

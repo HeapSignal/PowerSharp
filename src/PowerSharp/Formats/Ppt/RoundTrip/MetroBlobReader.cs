@@ -16,20 +16,36 @@ using PowerSharp.SmartArt;
 namespace PowerSharp.Formats.Ppt.RoundTrip;
 
 /// <summary>What the DrawingML of a shape says.</summary>
-/// <param name="Shape">The shape, in no tree, or <see langword="null"/> for a background or a package without a shape.</param>
-/// <param name="Background">The background, or <see langword="null"/>.</param>
-/// <param name="Overhang">How far the binary shape reaches over the shape, or <see langword="null"/> when both have one frame.</param>
-internal sealed record MetroContent(Shape? Shape, SlideBackground? Background, MetroOverhang? Overhang = null);
+/// <param name="shape">The shape, in no tree, or <see langword="null"/> for a background or a package without a shape.</param>
+/// <param name="background">The background, or <see langword="null"/>.</param>
+/// <param name="overhang">How far the binary shape reaches over the shape, or <see langword="null"/> when both have one frame.</param>
+internal sealed class MetroContent(Shape? shape, SlideBackground? background, MetroOverhang? overhang = null)
+{
+    public Shape? Shape { get; } = shape;
+
+    public SlideBackground? Background { get; } = background;
+
+    public MetroOverhang? Overhang { get; } = overhang;
+}
 
 /// <summary>
 /// How far the picture of a shape reaches over its frame, as parts of the width and height, positive to the right and down: the <c>preciseEffectOffsets</c> of the
 /// <c>downRev</c> part, which PowerPoint writes when an effect needs a picture that is larger than the shape.
 /// </summary>
-/// <param name="Left">The offset of the left side.</param>
-/// <param name="Top">The offset of the top side.</param>
-/// <param name="Right">The offset of the right side.</param>
-/// <param name="Bottom">The offset of the bottom side.</param>
-internal readonly record struct MetroOverhang(double Left, double Top, double Right, double Bottom);
+/// <param name="left">The offset of the left side.</param>
+/// <param name="top">The offset of the top side.</param>
+/// <param name="right">The offset of the right side.</param>
+/// <param name="bottom">The offset of the bottom side.</param>
+internal readonly struct MetroOverhang(double left, double top, double right, double bottom)
+{
+    public double Left { get; } = left;
+
+    public double Top { get; } = top;
+
+    public double Right { get; } = right;
+
+    public double Bottom { get; } = bottom;
+}
 
 /// <summary>
 /// Reads the <c>metroBlob</c> of a shape (FR-PPT-291): the package in which PowerPoint 2007 and later keep the DrawingML of a shape that the binary format cannot

@@ -14,14 +14,18 @@ namespace PowerSharp.Formats.Pptx.Mapping;
 /// had no model for and the order of its extension list, which <see cref="PlaceholderMapper.Write(PptxXmlWriter, string, Placeholder, PlaceholderPreservation, PreservedXmlEmitter)"/>
 /// puts back (FR-PPTX-100 to FR-PPTX-104, SR-DOM-033).
 /// </summary>
-/// <param name="Payloads">
+/// <param name="payloads">
 /// The payloads that the read recorded for the element, in the order they were recorded: its attributes that no mapper reads (<see cref="PreservedKind.Attribute"/>), its extensions
 /// (<see cref="PreservedKind.Extension"/>) and its other content. They are also on the node that was the target of the recorder, which owns them in the model, so that the
 /// inventory of preserved content and the planning of the emitter see them; the writer of that node must not write them a second time.
 /// </param>
-/// <param name="ExtensionLayout">The order of the <c>ext</c> elements of the extension list, or <see langword="null"/> when the element had none.</param>
-internal readonly record struct PlaceholderPreservation(ImmutableArray<PreservedPayload> Payloads, ExtensionListLayout? ExtensionLayout)
+/// <param name="extensionLayout">The order of the <c>ext</c> elements of the extension list, or <see langword="null"/> when the element had none.</param>
+internal readonly struct PlaceholderPreservation(ImmutableArray<PreservedPayload> payloads, ExtensionListLayout? extensionLayout)
 {
+    public ImmutableArray<PreservedPayload> Payloads { get; } = payloads;
+
+    public ExtensionListLayout? ExtensionLayout { get; } = extensionLayout;
+
     /// <summary>Gets the preservation of an element that was made in memory or had nothing to keep.</summary>
     public static PlaceholderPreservation None => new([], null);
 

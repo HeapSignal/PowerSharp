@@ -42,6 +42,12 @@ internal sealed record OdfShapeAttributes
     /// <summary>Gets a value indicating whether a master page marks the element as one of its layout (<c>ps:layout-shape</c>).</summary>
     public bool IsLayoutShape { get; init; }
 
+    /// <summary>Gets a value indicating whether the element names a page by its number.</summary>
+    public bool HasPageNumber { get; init; }
+
+    /// <summary>Gets a value indicating whether the element says that its place is not that of the layout.</summary>
+    public bool IsTransformed { get; init; }
+
     /// <summary>Gets the box before <c>draw:transform</c>, or <see langword="null"/> when the element has no valid size.</summary>
     public Rect2D? Box { get; init; }
 
@@ -118,6 +124,8 @@ internal static class ShapeCommonReader
             Location = location,
             Name = OdfNamespaces.GetAttribute(reader, OdfNamespace.Draw, "name"),
             Layer = OdfNamespaces.GetAttribute(reader, OdfNamespace.Draw, "layer"),
+            HasPageNumber = OdfNamespaces.GetAttribute(reader, OdfNamespace.Draw, "page-number") is not null,
+            IsTransformed = OdfNamespaces.GetAttribute(reader, OdfNamespace.Presentation, "user-transformed") == "true",
             ZIndex = zIndex,
             ShapeId = shapeId,
             IsLayoutShape = layoutShape,
@@ -188,6 +196,7 @@ internal static class ShapeCommonReader
             shape.SetIdFromFile(id);
         }
 
+        page.Part.Document.SourceShapes.Add(shape, attributes.Name is { Length: > 0 }, attributes.Layer, attributes.HasPageNumber, attributes.IsTransformed);
         page.Layers.Apply(shape, attributes.Layer, page.Part.Names);
         OdfDrawingReader.Format(shape, attributes, page);
     }

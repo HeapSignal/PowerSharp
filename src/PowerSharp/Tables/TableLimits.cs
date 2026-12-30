@@ -40,6 +40,11 @@ public sealed partial class Table
     // The limits for the edits, as the reader applies them to a file.
     internal void CheckTableSize(long rows, long columns)
     {
+        if (TableLimits.Exceeded(rows, columns) is null)
+        {
+            return;
+        }
+
         using var budget = new ResourceBudget(s_editLimits, TextLimits.ReporterOf(this), CancellationToken.None);
         _ = budget.Check(LimitIds.MaxTableRows, rows);
         _ = budget.Check(LimitIds.MaxTableColumns, columns);

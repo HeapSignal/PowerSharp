@@ -84,4 +84,9 @@ public sealed class SmartArtShapeProperties : ModelNode
 }
 
 // What the mapping of chapter 09 keeps of a:xfrm, the geometry and the attributes of the element.
-internal sealed record SmartArtShapeReadDetails(ShapeTransformTable.Entry? Transform, ShapeGeometryTable.Entry? Geometry);
+internal sealed class SmartArtShapeReadDetails(ShapeTransformTable.Entry? transform, ShapeGeometryTable.Entry? geometry)
+{
+    public ShapeTransformTable.Entry? Transform { get; } = transform;
+
+    public ShapeGeometryTable.Entry? Geometry { get; } = geometry;
+}

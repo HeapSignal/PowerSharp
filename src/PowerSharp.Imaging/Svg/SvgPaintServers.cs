@@ -42,9 +42,9 @@ internal interface ISvgPaintServerHost
 /// (<see cref="SvgPatterns"/>).
 /// </summary>
 /// <remarks>
-/// A server that is in error or paints nothing (no stops, <c>objectBoundingBox</c> units on a shape without width or height, a
-/// transform that cannot be inverted, a reference cycle) is handled and gives no paint, so that the fallback of the <c>url(…)</c> does not
-/// apply; only a request without a host is declined. An instance belongs to one interpretation, is shared by the render trees that
+/// A server that is in error or paints nothing (no stops, a transform that cannot be inverted, a reference cycle) is handled and gives no paint, so that the
+/// fallback of the <c>url(…)</c> does not apply. A server with <c>objectBoundingBox</c> units is declined for a shape without width or height (SVG 1.1 section
+/// 7.11: it is ignored), and the fallback applies; so is a request without a host. An instance belongs to one interpretation, is shared by the render trees that
 /// render the content of its patterns, and is not safe for concurrent use.
 /// </remarks>
 internal sealed class SvgPaintServers : ISvgPaintServerSource

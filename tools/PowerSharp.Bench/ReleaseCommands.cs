@@ -1,6 +1,5 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 
@@ -13,10 +12,10 @@ internal static class ReleaseCommands
         "  regressions         --store folder --out issues.json\n"
         + "  release-gate <results.json>...   --commit sha [--budgets eng/perf-budgets.json] [--exceptions docs/perf/exceptions.md] [--date yyyy-mm-dd] [--out notes.md]\n"
         + "  release-report <results.json>... --version v --out folder [--store folder] [--budgets eng/perf-budgets.json]\n"
-        + "  native-gate <folder with <rid>/results.json> --evidence folder --version v --commit sha --rid r... [--report docs/perf/native-gate.md] [--defaults NativeDefaults.g.cs]\n";
+        + "  native-gate <folder with <rid>/results.json> --evidence folder --version v --commit sha --rid r... [--report docs/perf/native-gate.md] [--defaults NativeDefaults.g.cs] [--repository folder]\n";
 
     /// <summary>The options of these commands, each with a value.</summary>
-    public static readonly IReadOnlySet<string> Options = new HashSet<string>(StringComparer.Ordinal) { "--commit", "--budgets", "--exceptions", "--date", "--version", "--evidence", "--rid", "--report", "--defaults" };
+    public static readonly IReadOnlySet<string> Options = new HashSet<string>(StringComparer.Ordinal) { "--commit", "--budgets", "--exceptions", "--date", "--version", "--evidence", "--rid", "--report", "--defaults", "--repository" };
 
     private static readonly string[] s_names = ["regressions", "release-gate", "release-report", "native-gate"];
 
@@ -78,13 +77,8 @@ internal static class ReleaseCommands
     /// <summary>The commits of <c>git log</c>; none when Git does not know them, as in a checkout without history.</summary>
     private static string[] Commits(string from, string to)
     {
-        ProcessStartInfo start = new("git", ["log", "--format=%h %s", "--max-count=50", from + ".." + to]) { RedirectStandardOutput = true, RedirectStandardError = true };
-        using Process process = Process.Start(start)!;
-        Task<string> error = process.StandardError.ReadToEndAsync();
-        string text = process.StandardOutput.ReadToEnd();
-        process.WaitForExit();
-        _ = error.Result;
-        return process.ExitCode == 0 ? text.Split('\n', StringSplitOptions.RemoveEmptyEntries) : [];
+        (int exitCode, string text) = GitCommand.Run(".", ["log", "--format=%h %s", "--max-count=50", from + ".." + to]);
+        return exitCode == 0 ? text.Split('\n', StringSplitOptions.RemoveEmptyEntries) : [];
     }
 
     private static List<BenchmarkResult> Results(IReadOnlyList<string> words)
@@ -150,10 +144,11 @@ internal static class ReleaseCommands
         }
 
         string defaults = value("--defaults") ?? "src/PowerSharp.Rendering.Native/NativeDefaults.g.cs";
-        IReadOnlySet<string> before = File.Exists(defaults) ? NativeGate.EnabledRids(File.ReadAllText(defaults)) : new HashSet<string>();
+        IReadOnlyDictionary<string, ulong> before = File.Exists(defaults) ? NativeGate.EnabledRids(File.ReadAllText(defaults)) : new Dictionary<string, ulong>();
         List<NativeGateDecision> decisions = [];
+        string? stale = NativeSourceAge.Problem(value("--repository") ?? ".", commit);
         // A RID that is enabled now and not asked for would silently keep a decision that nobody checked.
-        foreach (string rid in rids.Union(before, StringComparer.Ordinal).Order(StringComparer.Ordinal))
+        foreach (string rid in rids.Union(before.Keys, StringComparer.Ordinal).Order(StringComparer.Ordinal))
         {
             string file = Path.Combine(words[1], rid, "results.json");
             IReadOnlyList<BenchmarkResult> results = File.Exists(file) ? ResultWriter.FromJson(File.ReadAllText(file)).Results : [];
@@ -162,7 +157,7 @@ internal static class ReleaseCommands
                 throw new ArgumentException($"{file} is of commit {other.CommitSha} and not of {commit}");
             }
 
-            NativeGateDecision decision = NativeGate.Decide(rid, results, NativeGateEvidence.Read(evidence, rid), before.Contains(rid));
+            NativeGateDecision decision = NativeGate.Decide(rid, results, NativeGateEvidence.Read(evidence, rid), before.ContainsKey(rid), stale);
             decisions.Add(decision);
             output.WriteLine($"{rid}: {(decision.Enabled ? "on by default" : "opt-in: " + string.Join("; ", decision.Problems))}");
         }
@@ -171,7 +166,7 @@ internal static class ReleaseCommands
         File.WriteAllText(defaults, NativeGate.DefaultsSource(decisions));
 
         // The release is built from what is committed: a decision that differs from it has to be committed first.
-        string[] changed = [.. decisions.Where(static decision => decision.Enabled != decision.WasEnabled).Select(static decision => decision.Rid)];
+        string[] changed = [.. decisions.Where(decision => decision.Enabled != decision.WasEnabled || (decision.Enabled && before[decision.Rid] != decision.CpuFeatures)).Select(static decision => decision.Rid)];
         foreach (string rid in changed)
         {
             output.WriteLine($"::error::The default of {rid} changes. Commit {defaults} and the report, and tag again.");

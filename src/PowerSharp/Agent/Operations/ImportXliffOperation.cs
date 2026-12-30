@@ -13,6 +13,7 @@ using PowerSharp.Localization;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Localization;
 
@@ -62,11 +63,11 @@ internal sealed class LocalizationOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(ImportXliffOperation))]
-[JsonSerializable(typeof(PseudoLocalizeOperation))]
-[JsonSerializable(typeof(MirrorForRtlOperation))]
-internal sealed partial class LocalizationOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(ImportXliffOperation))]
+[JsonContract(typeof(PseudoLocalizeOperation))]
+[JsonContract(typeof(MirrorForRtlOperation))]
+internal sealed partial class LocalizationOperationJsonContext : JsonContractContext;
 
 /// <summary>What the schemas of these operations say beyond their types.</summary>
 internal static class LocalizationSchemaConstraints

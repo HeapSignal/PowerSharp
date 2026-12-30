@@ -12,9 +12,14 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formats.Pptx.Mapping;
 
 /// <summary>The anchor that a comment moniker maps to, and whether the element it names is missing from the slide.</summary>
-/// <param name="Anchor">The anchor; a <see cref="SlideAnchor"/> when <paramref name="Retargeted"/> is <see langword="true"/>.</param>
-/// <param name="Retargeted"><see langword="true"/> when the moniker named a shape that the slide does not have, so that the comment now anchors to the slide (PS0709).</param>
-internal readonly record struct CommentMonikerRead(CommentAnchor Anchor, bool Retargeted);
+/// <param name="anchor">The anchor; a <see cref="SlideAnchor"/> when <paramref name="retargeted"/> is <see langword="true"/>.</param>
+/// <param name="retargeted"><see langword="true"/> when the moniker named a shape that the slide does not have, so that the comment now anchors to the slide (PS0709).</param>
+internal readonly struct CommentMonikerRead(CommentAnchor anchor, bool retargeted)
+{
+    public CommentAnchor Anchor { get; } = anchor;
+
+    public bool Retargeted { get; } = retargeted;
+}
 
 /// <summary>
 /// Maps the anchor monikers of a modern comment (<c>pc:sldMkLst</c>, <c>ac:deMkLst</c>, <c>ac:txMkLst</c> and <c>p188:unknownAnchor</c>, [MS-PPTX] 2.1.5 and 5.14) to the
@@ -360,5 +365,10 @@ internal static class CommentMonikerMapper
         };
     }
 
-    private readonly record struct DrawingMoniker(uint Id, Guid? CreationId);
+    private readonly struct DrawingMoniker(uint id, Guid? creationId)
+    {
+        public uint Id { get; } = id;
+
+        public Guid? CreationId { get; } = creationId;
+    }
 }

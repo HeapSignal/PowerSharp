@@ -7,7 +7,7 @@ using PowerSharp.Primitives;
 namespace PowerSharp.AgentInterface.Operations.Media;
 
 /// <summary>The values of a <c>setMediaPlayback</c> operation; <see langword="null"/> keeps what the frame has.</summary>
-internal sealed record MediaPlaybackChange
+internal sealed class MediaPlaybackChange
 {
     public MediaStart? Start { get; init; }
 

@@ -11,14 +11,27 @@ namespace PowerSharp.Formatting;
 /// One shadow of a preset shadow, relative to the distance, direction and color of the <c>a:prstShdw</c> element. The blur radius is
 /// always zero, the vertical skew is always zero and the shadow never rotates with the shape, so they are not members.
 /// </summary>
-/// <param name="DistanceFactor">The offset as a multiple of the element's distance; a negative factor points against the element's direction.</param>
-/// <param name="ScaleX">The horizontal scale in 1/100,000.</param>
-/// <param name="ScaleY">The vertical scale in 1/100,000; a negative scale mirrors the shadow.</param>
-/// <param name="SkewX">The horizontal skew in 1/60,000 degree.</param>
-/// <param name="Alignment">The anchor of scale and skew.</param>
-/// <param name="IsLightened">Whether the shadow has the lightened color of the second copy instead of the element's color.</param>
+/// <param name="distanceFactor">The offset as a multiple of the element's distance; a negative factor points against the element's direction.</param>
+/// <param name="scaleX">The horizontal scale in 1/100,000.</param>
+/// <param name="scaleY">The vertical scale in 1/100,000; a negative scale mirrors the shadow.</param>
+/// <param name="skewX">The horizontal skew in 1/60,000 degree.</param>
+/// <param name="alignment">The anchor of scale and skew.</param>
+/// <param name="isLightened">Whether the shadow has the lightened color of the second copy instead of the element's color.</param>
 /// <remarks>Maps to <c>a:prstShdw</c> (ECMA-376 Part 1, DrawingML and PresentationML).</remarks>
-internal readonly record struct PresetShadowLayer(int DistanceFactor, int ScaleX, int ScaleY, int SkewX, RectAlignment Alignment, bool IsLightened);
+internal readonly struct PresetShadowLayer(int distanceFactor, int scaleX, int scaleY, int skewX, RectAlignment alignment, bool isLightened)
+{
+    public int DistanceFactor { get; init; } = distanceFactor;
+
+    public int ScaleX { get; init; } = scaleX;
+
+    public int ScaleY { get; init; } = scaleY;
+
+    public int SkewX { get; init; } = skewX;
+
+    public RectAlignment Alignment { get; init; } = alignment;
+
+    public bool IsLightened { get; init; } = isLightened;
+}
 
 /// <summary>
 /// The team-authored expansion of the 20 preset shadows into outer shadows (FR-FMT-123, spec 10 section 6.13, ADR-0006 section 4). The
@@ -52,7 +65,7 @@ internal static class PresetShadowTable
     // atan(cos 30 degrees) = 40.893395 degrees: the sheared edge of shdw3 moves by 0.8660 of the shape's height.
     private const int Skew = 2_453_604;
 
-    private static readonly PresetShadowLayer s_drop = new(1, Full, Full, 0, RectAlignment.Bottom, IsLightened: false);
+    private static readonly PresetShadowLayer s_drop = new(1, Full, Full, 0, RectAlignment.Bottom, isLightened: false);
 
     private static readonly PresetShadowLayer[] s_single = [s_drop];
     private static readonly PresetShadowLayer[] s_backLeft = [s_drop with { ScaleY = Half, SkewX = Skew }];

@@ -42,6 +42,7 @@ internal static class SlideReader
         }
 
         slide.Layout = SelectLayout(context, reader, container, atom, target, slide);
+        context.Presentation.PptRecords?.AddSlide(slide, atom);
         slide.DrawsMasterShapes = atom.FollowsMasterObjects;
         slide.Name = PageRecords.ReadName(reader, container);
 

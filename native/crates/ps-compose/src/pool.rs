@@ -160,17 +160,25 @@ impl fmt::Debug for Pool {
     }
 }
 
+/// Whether this build can start a thread. WebAssembly can with the feature `atomics` only (FR-NAT-124); without it the system would refuse
+/// each attempt.
+const HAS_THREADS: bool = !cfg!(target_family = "wasm") || cfg!(target_feature = "atomics");
+
 impl Pool {
-    /// A pool for renders on up to `max_threads` threads, the calling one included; 0 is taken as 1. It starts no thread
-    /// yet.
+    /// A pool for renders on up to `max_threads` threads, the calling one included; 0 is taken as 1, and so is every number in a build
+    /// that cannot have threads. It starts no thread yet.
     #[must_use]
     pub fn new(max_threads: u32) -> Self {
         Self {
             shared: Arc::default(),
             workers: Vec::new(),
-            most: usize::try_from(max_threads)
-                .unwrap_or(usize::MAX)
-                .saturating_sub(1),
+            most: if HAS_THREADS {
+                usize::try_from(max_threads)
+                    .unwrap_or(usize::MAX)
+                    .saturating_sub(1)
+            } else {
+                0
+            },
             spawn: None,
         }
     }

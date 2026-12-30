@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout SnapshotPictureList. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/picture/SnapshotPictureList.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2009/3/layout/SnapshotPictureList">
+  <dgm:title val="Snapshot Picture List"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="picture" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="grid">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="snake">
+      <dgm:param type="grDir" val="tL"/>
+      <dgm:param type="flowDir" val="col"/>
+      <dgm:param type="contDir" val="sameDir"/>
+      <dgm:param type="off" val="off"/>
+    </dgm:alg>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="tile" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="tile" refType="h"/>
+      <dgm:constr type="h" for="ch" forName="tileGap" refType="h" fact="0.1"/>
+      <dgm:constr type="sp" refType="h" refFor="ch" refForName="tile" op="equ" fact="0.1"/>
+      <dgm:constr type="primFontSz" for="des" forName="title" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="notes" refType="primFontSz" refFor="des" refForName="title" op="equ"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachTile" axis="ch" ptType="node">
+      <dgm:layoutNode name="tile">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="2.02730072"/>
+        </dgm:alg>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:choose name="sides">
+          <dgm:if name="sidesNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="room" refType="w" fact="1"/>
+              <dgm:constr type="h" for="ch" forName="room" refType="h" fact="1"/>
+              <dgm:constr type="l" for="ch" forName="frameSecond" refType="w" fact="0.02379987"/>
+              <dgm:constr type="t" for="ch" forName="frameSecond" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="frameSecond" refType="w" fact="0.619"/>
+              <dgm:constr type="h" for="ch" forName="frameSecond" refType="h" fact="0.89300003"/>
+              <dgm:constr type="l" for="ch" forName="frameLast" refType="w" fact="0.02379987"/>
+              <dgm:constr type="t" for="ch" forName="frameLast" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="frameLast" refType="w" fact="0.619"/>
+              <dgm:constr type="h" for="ch" forName="frameLast" refType="h" fact="0.89300003"/>
+              <dgm:constr type="l" for="ch" forName="frameMiddle" refType="w" fact="0.02379987"/>
+              <dgm:constr type="t" for="ch" forName="frameMiddle" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="frameMiddle" refType="w" fact="0.619"/>
+              <dgm:constr type="h" for="ch" forName="frameMiddle" refType="h" fact="0.89300003"/>
+              <dgm:constr type="l" for="ch" forName="frameAlone" refType="w" fact="0.02379987"/>
+              <dgm:constr type="t" for="ch" forName="frameAlone" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="frameAlone" refType="w" fact="0.619"/>
+              <dgm:constr type="h" for="ch" forName="frameAlone" refType="h" fact="0.89300003"/>
+              <dgm:constr type="l" for="ch" forName="frameLater" refType="w" fact="0.02379987"/>
+              <dgm:constr type="t" for="ch" forName="frameLater" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="frameLater" refType="w" fact="0.619"/>
+              <dgm:constr type="h" for="ch" forName="frameLater" refType="h" fact="0.89300003"/>
+              <dgm:constr type="l" for="ch" forName="frameFirst" refType="w" fact="0.02379987"/>
+              <dgm:constr type="t" for="ch" forName="frameFirst" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="frameFirst" refType="w" fact="0.619"/>
+              <dgm:constr type="h" for="ch" forName="frameFirst" refType="h" fact="0.89300003"/>
+              <dgm:constr type="l" for="ch" forName="barSecond" refType="w" fact="0.97620013"/>
+              <dgm:constr type="t" for="ch" forName="barSecond" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="barSecond" refType="w" fact="0.02379987"/>
+              <dgm:constr type="h" for="ch" forName="barSecond" refType="h" fact="0.89300003"/>
+              <dgm:constr type="l" for="ch" forName="barAlone" refType="w" fact="0.97620013"/>
+              <dgm:constr type="t" for="ch" forName="barAlone" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="barAlone" refType="w" fact="0.02379987"/>
+              <dgm:constr type="h" for="ch" forName="barAlone" refType="h" fact="0.89300003"/>
+              <dgm:constr type="l" for="ch" forName="barLater" refType="w" fact="0.97620013"/>
+              <dgm:constr type="t" for="ch" forName="barLater" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="barLater" refType="w" fact="0.02379987"/>
+              <dgm:constr type="h" for="ch" forName="barLater" refType="h" fact="0.89300003"/>
+              <dgm:constr type="l" for="ch" forName="barFirst" refType="w" fact="0.97620013"/>
+              <dgm:constr type="t" for="ch" forName="barFirst" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="barFirst" refType="w" fact="0.02379987"/>
+              <dgm:constr type="h" for="ch" forName="barFirst" refType="h" fact="0.89300003"/>
+              <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.59519997"/>
+              <dgm:constr type="h" for="ch" forName="photo" refType="h" fact="0.84469999"/>
+              <dgm:constr type="l" for="ch" forName="title" refType="w" fact="0.04799984"/>
+              <dgm:constr type="t" for="ch" forName="title" refType="h" fact="0.84500029"/>
+              <dgm:constr type="w" for="ch" forName="title" refType="w" fact="0.571"/>
+              <dgm:constr type="h" for="ch" forName="title" refType="h" fact="0.10599996"/>
+              <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.668"/>
+              <dgm:constr type="t" for="ch" forName="notes" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.283"/>
+              <dgm:constr type="h" for="ch" forName="notes" refType="h" fact="0.89300003"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="sidesReversed">
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="room" refType="w" fact="1"/>
+              <dgm:constr type="h" for="ch" forName="room" refType="h" fact="1"/>
+              <dgm:constr type="l" for="ch" forName="frameSecond" refType="w" fact="0.35720013"/>
+              <dgm:constr type="t" for="ch" forName="frameSecond" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="frameSecond" refType="w" fact="0.619"/>
+              <dgm:constr type="h" for="ch" forName="frameSecond" refType="h" fact="0.89300003"/>
+              <dgm:constr type="l" for="ch" forName="frameLast" refType="w" fact="0.35720013"/>
+              <dgm:constr type="t" for="ch" forName="frameLast" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="frameLast" refType="w" fact="0.619"/>
+              <dgm:constr type="h" for="ch" forName="frameLast" refType="h" fact="0.89300003"/>
+              <dgm:constr type="l" for="ch" forName="frameMiddle" refType="w" fact="0.35720013"/>
+              <dgm:constr type="t" for="ch" forName="frameMiddle" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="frameMiddle" refType="w" fact="0.619"/>
+              <dgm:constr type="h" for="ch" forName="frameMiddle" refType="h" fact="0.89300003"/>
+              <dgm:constr type="l" for="ch" forName="frameAlone" refType="w" fact="0.35720013"/>
+              <dgm:constr type="t" for="ch" forName="frameAlone" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="frameAlone" refType="w" fact="0.619"/>
+              <dgm:constr type="h" for="ch" forName="frameAlone" refType="h" fact="0.89300003"/>
+              <dgm:constr type="l" for="ch" forName="frameLater" refType="w" fact="0.35720013"/>
+              <dgm:constr type="t" for="ch" forName="frameLater" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="frameLater" refType="w" fact="0.619"/>
+              <dgm:constr type="h" for="ch" forName="frameLater" refType="h" fact="0.89300003"/>
+              <dgm:constr type="l" for="ch" forName="frameFirst" refType="w" fact="0.35720013"/>
+              <dgm:constr type="t" for="ch" forName="frameFirst" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="frameFirst" refType="w" fact="0.619"/>
+              <dgm:constr type="h" for="ch" forName="frameFirst" refType="h" fact="0.89300003"/>
+              <dgm:constr type="t" for="ch" forName="barSecond" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="barSecond" refType="w" fact="0.02379987"/>
+              <dgm:constr type="h" for="ch" forName="barSecond" refType="h" fact="0.89300003"/>
+              <dgm:constr type="t" for="ch" forName="barAlone" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="barAlone" refType="w" fact="0.02379987"/>
+              <dgm:constr type="h" for="ch" forName="barAlone" refType="h" fact="0.89300003"/>
+              <dgm:constr type="t" for="ch" forName="barLater" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="barLater" refType="w" fact="0.02379987"/>
+              <dgm:constr type="h" for="ch" forName="barLater" refType="h" fact="0.89300003"/>
+              <dgm:constr type="t" for="ch" forName="barFirst" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="barFirst" refType="w" fact="0.02379987"/>
+              <dgm:constr type="h" for="ch" forName="barFirst" refType="h" fact="0.89300003"/>
+              <dgm:constr type="l" for="ch" forName="photo" refType="w" fact="0.40480003"/>
+              <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.59519997"/>
+              <dgm:constr type="h" for="ch" forName="photo" refType="h" fact="0.84469999"/>
+              <dgm:constr type="l" for="ch" forName="title" refType="w" fact="0.38100016"/>
+              <dgm:constr type="t" for="ch" forName="title" refType="h" fact="0.84500029"/>
+              <dgm:constr type="w" for="ch" forName="title" refType="w" fact="0.571"/>
+              <dgm:constr type="h" for="ch" forName="title" refType="h" fact="0.10599996"/>
+              <dgm:constr type="l" for="ch" forName="notes" refType="w" fact="0.049"/>
+              <dgm:constr type="t" for="ch" forName="notes" refType="h" fact="0.10699997"/>
+              <dgm:constr type="w" for="ch" forName="notes" refType="w" fact="0.283"/>
+              <dgm:constr type="h" for="ch" forName="notes" refType="h" fact="0.89300003"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="room">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:choose name="frameOrder">
+          <dgm:if name="frameOrderAlone" axis="par ch" ptType="all node" func="cnt" op="equ" val="1">
+            <dgm:layoutNode name="frameAlone" styleLbl="trBgShp">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="frame"><dgm:adjLst><dgm:adj idx="1" val="0.0545"/></dgm:adjLst></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:choose name="barAloneShown">
+              <dgm:if name="barAloneYes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                <dgm:layoutNode name="barAlone" styleLbl="trBgShp">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="rect" zOrderOff="-1"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:if>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:if name="frameOrderSecond" axis="self" ptType="node" func="pos" op="equ" val="2">
+            <dgm:choose name="secondFrame">
+              <dgm:if name="secondWithNotes" axis="par ch ch" ptType="all node node" func="cnt" op="gte" val="1">
+                <dgm:layoutNode name="frameSecond" styleLbl="trBgShp">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="frame" zOrderOff="-8"><dgm:adjLst><dgm:adj idx="1" val="0.0545"/></dgm:adjLst></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:choose name="barSecondShown">
+                  <dgm:if name="barSecondYes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                    <dgm:layoutNode name="barSecond" styleLbl="trBgShp">
+                      <dgm:alg type="sp"/>
+                      <dgm:shape type="rect" zOrderOff="-8"><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst/>
+                      <dgm:ruleLst/>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:if name="secondOfTwo" axis="par ch" ptType="all node" func="cnt" op="equ" val="2">
+                <dgm:layoutNode name="frameLast" styleLbl="trBgShp">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="frame" zOrderOff="-8"><dgm:adjLst><dgm:adj idx="1" val="0.0545"/></dgm:adjLst></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:if>
+              <dgm:else name="secondOther">
+                <dgm:layoutNode name="frameMiddle" styleLbl="trBgShp">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="frame" zOrderOff="-5"><dgm:adjLst><dgm:adj idx="1" val="0.0545"/></dgm:adjLst></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:if name="frameOrderLater" axis="self" ptType="node" func="pos" op="gte" val="3">
+            <dgm:layoutNode name="frameLater" styleLbl="trBgShp">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="frame" zOrderOff="-10"><dgm:adjLst><dgm:adj idx="1" val="0.0545"/></dgm:adjLst></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:choose name="barLaterShown">
+              <dgm:if name="barLaterYes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                <dgm:layoutNode name="barLater" styleLbl="trBgShp">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="rect" zOrderOff="-10"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:if>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:else name="frameOrderFirst">
+            <dgm:layoutNode name="frameFirst" styleLbl="trBgShp">
+              <dgm:alg type="sp"/>
+              <dgm:shape type="frame"><dgm:adjLst><dgm:adj idx="1" val="0.0545"/></dgm:adjLst></dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:choose name="barFirstShown">
+              <dgm:if name="barFirstYes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+                <dgm:layoutNode name="barFirst" styleLbl="trBgShp">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+              </dgm:if>
+            </dgm:choose>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:layoutNode name="photo" styleLbl="alignImgPlace1">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="rect" r:blip="" blipPhldr="1"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="title" styleLbl="revTx">
+          <dgm:varLst>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="parTxLTRAlign" val="l"/>
+          </dgm:alg>
+          <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="self" ptType="node"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.8"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.8"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="notes" styleLbl="revTx">
+          <dgm:varLst>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="parTxLTRAlign" val="l"/>
+            <dgm:param type="parTxRTLAlign" val="r"/>
+            <dgm:param type="txAnchorVert" val="t"/>
+            <dgm:param type="stBulletLvl" val="2"/>
+          </dgm:alg>
+          <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="des" ptType="node"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" val="0"/>
+            <dgm:constr type="tMarg" val="0"/>
+            <dgm:constr type="rMarg" val="0"/>
+            <dgm:constr type="bMarg" val="0"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:layoutNode>
+      <dgm:forEach name="eachTileGap" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="tileGap">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

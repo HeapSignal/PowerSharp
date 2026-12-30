@@ -114,7 +114,8 @@ public abstract class ModelList<T> : IReadOnlyList<T>, IJournaledCollection
 
     IEnumerator<T> IEnumerable<T>.GetEnumerator()
     {
-        return GetEnumerator();
+        // Many collections are empty (the items of an empty paragraph): the enumerator of an empty array is one object for all.
+        return _items.Count == 0 ? ((IEnumerable<T>)Array.Empty<T>()).GetEnumerator() : GetEnumerator();
     }
 
     IEnumerator IEnumerable.GetEnumerator()

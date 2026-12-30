@@ -7,10 +7,17 @@ using PowerSharp.Formats.Ppt.Actions;
 namespace PowerSharp.Formats.Ppt.Text;
 
 /// <summary>A link of a range of the text; the ranges of one list do not overlap and are in order.</summary>
-/// <param name="Begin">The first character.</param>
-/// <param name="End">The position behind the last character.</param>
-/// <param name="Link">The link.</param>
-internal readonly record struct TextLink(int Begin, int End, Hyperlink Link);
+/// <param name="begin">The first character.</param>
+/// <param name="end">The position behind the last character.</param>
+/// <param name="link">The link.</param>
+internal readonly struct TextLink(int begin, int end, Hyperlink link)
+{
+    public int Begin { get; init; } = begin;
+
+    public int End { get; } = end;
+
+    public Hyperlink Link { get; } = link;
+}
 
 /// <summary>Maps the interactive ranges of a text to run hyperlinks (T22.06.06, FR-PPT-107).</summary>
 /// <param name="actions">Maps the action of a range.</param>

@@ -370,5 +370,12 @@ public sealed record GuideFormula(GuideOperator Operator, GeometryValue A, Geome
     }
 
     /// <summary>Why formula text is not valid and where: the reason, the 1-based token number and the 0-based character position.</summary>
-    internal readonly record struct ParseError(string Reason, int Token, int Position);
+    internal readonly struct ParseError(string reason, int token, int position)
+    {
+        public string Reason { get; } = reason;
+
+        public int Token { get; } = token;
+
+        public int Position { get; } = position;
+    }
 }

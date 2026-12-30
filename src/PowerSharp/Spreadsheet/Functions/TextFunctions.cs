@@ -49,7 +49,12 @@ internal static class TextFunctions
         Star,
     }
 
-    private readonly record struct Token(TokenKind Kind, char Value);
+    private readonly struct Token(TokenKind kind, char value)
+    {
+        public TokenKind Kind { get; } = kind;
+
+        public char Value { get; } = value;
+    }
 
     /// <summary>Binds the text functions.</summary>
     /// <param name="bindings">The bindings to add them to.</param>

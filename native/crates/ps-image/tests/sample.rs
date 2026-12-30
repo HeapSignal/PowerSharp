@@ -9,8 +9,9 @@ mod support;
 use ps_geom::bounds::Rect;
 use ps_geom::matrix::Matrix;
 use ps_image::sample::target_size;
-use ps_image::{Axis, Mapping, Outside, Sampling, Texels};
-use ps_raster::ImageRef;
+use ps_image::{Axis, Columns, Mapping, Outside, Sampling, Texels};
+use ps_raster::simd::{Kernels, Level};
+use ps_raster::{Budget, ImageRef};
 use support::{cases, fixture, floats, numbers, sum_pixels, texture};
 
 const SIDE: i32 = 48;
@@ -129,4 +130,41 @@ fn an_image_is_asked_for_at_the_size_of_its_edges() {
         [40, 10]
     );
     assert_eq!(target_size(&device, [1.0, 1.0], [0, 0], 500), [50, 10]);
+}
+
+#[test]
+fn prepared_columns_give_the_colors_of_the_sampler() {
+    let pixels = texture(7, 5);
+    let budget = Budget::new(1 << 20);
+    let mut columns = Columns::default();
+    for outside in [Outside::Clamp, Outside::Wrap, Outside::Mirror] {
+        let texels = Texels {
+            image: ImageRef::from_slice(&pixels, 7, 5).unwrap(),
+            columns: Axis::whole(7, outside),
+            rows: Axis::whole(5, outside),
+        };
+        for (step, first) in [(0.37, -3), (-0.81, 4), (1.0, 0)] {
+            let place = |x: i32| (f64::from(x) * step) + 0.21;
+            let end = first + 45;
+            assert!(columns.prepare(&texels, first, (first..end).map(place), &budget));
+            for kernels in [Kernels::best(), Kernels::of(Level::Scalar).unwrap()] {
+                // Runs of every length and start, so that the batches are cut everywhere.
+                for (x, length) in (0..45).map(|start| (first + start, 45 - start)) {
+                    let row = (f64::from(x) * 0.4) + 0.13;
+                    let mut expected = vec![[0; 4]; usize::try_from(length).unwrap()];
+                    let mut actual = expected.clone();
+                    let places = (x..).map(|x| Some([place(x), row]));
+                    Sampling::Bilinear.row(kernels, &texels, places, &mut expected);
+                    assert!(columns.row(kernels, &texels, (x, row), &mut actual));
+                    assert_eq!(actual, expected, "{outside:?} {step} {x}");
+                }
+            }
+            let mut pixel = [[0; 4]];
+            for x in [first - 1, end] {
+                assert!(!columns.row(Kernels::best(), &texels, (x, 0.0), &mut pixel));
+            }
+        }
+    }
+    columns.release(&budget);
+    assert_eq!(budget.used(), 0);
 }

@@ -171,5 +171,5 @@ internal sealed class OverflowStepConverter() : EnumNameConverter<OverflowStep>(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     Converters = [typeof(OverflowStepConverter)])]
-[JsonSerializable(typeof(BuildReportContract))]
-internal sealed partial class BuildReportJsonContext : JsonSerializerContext;
+[JsonContract(typeof(BuildReportContract))]
+internal sealed partial class BuildReportJsonContext : JsonContractContext;

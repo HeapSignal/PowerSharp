@@ -74,11 +74,20 @@ internal enum OdfValueOrigin
 }
 
 /// <summary>The value one property resolved to through the layers, and where it came from.</summary>
-/// <param name="Property">The property.</param>
-/// <param name="Value">The attribute value as the document wrote it, or the canonical text of a structured property; its interpretation is the mapper's.</param>
-/// <param name="Style">The style whose property element defined the value; <see langword="null"/> for <see cref="OdfValueOrigin.OdfDefault"/>.</param>
-/// <param name="Origin">Where the value came from.</param>
-internal readonly record struct OdfEmittedValue(OdfPropertySpec Property, string Value, OdfStyle? Style, OdfValueOrigin Origin);
+/// <param name="property">The property.</param>
+/// <param name="value">The attribute value as the document wrote it, or the canonical text of a structured property; its interpretation is the mapper's.</param>
+/// <param name="style">The style whose property element defined the value; <see langword="null"/> for <see cref="OdfValueOrigin.OdfDefault"/>.</param>
+/// <param name="origin">Where the value came from.</param>
+internal readonly struct OdfEmittedValue(OdfPropertySpec property, string value, OdfStyle? style, OdfValueOrigin origin)
+{
+    public OdfPropertySpec Property { get; } = property;
+
+    public string Value { get; } = value;
+
+    public OdfStyle? Style { get; } = style;
+
+    public OdfValueOrigin Origin { get; } = origin;
+}
 
 /// <summary>
 /// The properties of one element that the reader declares on the model (FR-ODP-053, FR-ODP-054): the resolved values that differ from what the model
@@ -441,7 +450,12 @@ internal sealed class OdfStyleLayers
         builder.Append(element.Text).Append("</>");
     }
 
-    private readonly record struct Layer(OdfStyle? Style, string? DefaultFamily);
+    private readonly struct Layer(OdfStyle? style, string? defaultFamily)
+    {
+        public OdfStyle? Style { get; } = style;
+
+        public string? DefaultFamily { get; } = defaultFamily;
+    }
 }
 
 /// <summary>Decides whether two values of one property are the same value, so that a value that the model already inherits is not declared again.</summary>

@@ -51,11 +51,20 @@ internal enum PptSlideGeometry : uint
 }
 
 /// <summary>One row of the layout table.</summary>
-/// <param name="Geometry">The <c>geom</c> value.</param>
-/// <param name="Type">The layout type.</param>
-/// <param name="Name">The name PowerPoint gives to a layout of this type.</param>
-/// <param name="Placeholders">The placement IDs of the placeholders, in order.</param>
-internal sealed record SlideLayoutRow(PptSlideGeometry Geometry, SlideLayoutKind Type, string Name, byte[] Placeholders);
+/// <param name="geometry">The <c>geom</c> value.</param>
+/// <param name="type">The layout type.</param>
+/// <param name="name">The name PowerPoint gives to a layout of this type.</param>
+/// <param name="placeholders">The placement IDs of the placeholders, in order.</param>
+internal sealed class SlideLayoutRow(PptSlideGeometry geometry, SlideLayoutKind type, string name, byte[] placeholders)
+{
+    public PptSlideGeometry Geometry { get; } = geometry;
+
+    public SlideLayoutKind Type { get; } = type;
+
+    public string Name { get; } = name;
+
+    public byte[] Placeholders { get; } = placeholders;
+}
 
 /// <summary>
 /// The layouts of <c>SlideAtom.geom</c> and <c>rgPlaceholderTypes</c> (spec 22 table 5.2.3, SR-PPT-020). The types and names are those of the layouts that

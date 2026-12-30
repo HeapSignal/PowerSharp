@@ -268,10 +268,17 @@ internal sealed class OdfIdTable<TElement>
 }
 
 /// <summary>A reference to an identifier, as noted by a reader (FR-ODP-035).</summary>
-/// <param name="Kind">The space the reference names, or <see langword="null"/> when it names either.</param>
-/// <param name="Id">The identifier the reference holds, as written.</param>
-/// <param name="Location">Where the reference is, or <see langword="null"/>.</param>
-internal readonly record struct OdfIdReference(OdfIdKind? Kind, string Id, DiagnosticLocation? Location);
+/// <param name="kind">The space the reference names, or <see langword="null"/> when it names either.</param>
+/// <param name="id">The identifier the reference holds, as written.</param>
+/// <param name="location">Where the reference is, or <see langword="null"/>.</param>
+internal readonly struct OdfIdReference(OdfIdKind? kind, string id, DiagnosticLocation? location)
+{
+    public OdfIdKind? Kind { get; } = kind;
+
+    public string Id { get; } = id;
+
+    public DiagnosticLocation? Location { get; } = location;
+}
 
 /// <summary>The application family that wrote a document, from <c>meta:generator</c> (FR-ODP-036).</summary>
 internal enum OdfProducer

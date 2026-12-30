@@ -102,6 +102,21 @@ internal static class MetroBlobWriter
         }
     }
 
+    /// <summary>
+    /// Writes the package that was read with a shape for a binary shape that is written as it was. If they do not say the same, they did not in the file either, and a reader finds that out again.
+    /// </summary>
+    /// <param name="properties">The properties of the binary shape.</param>
+    /// <param name="shape">The shape.</param>
+    internal static void Keep(OfficeArtPropertyWriter properties, Shape shape)
+    {
+        ArgumentNullException.ThrowIfNull(properties);
+        ArgumentNullException.ThrowIfNull(shape);
+        if (FindKept(shape) is { } kept)
+        {
+            properties.SetComplex(PropertyIds.MetroBlob, kept);
+        }
+    }
+
     /// <summary>Gets whether a shape is of a kind that this property is written for.</summary>
     /// <param name="shape">The shape.</param>
     /// <param name="context">The save.</param>

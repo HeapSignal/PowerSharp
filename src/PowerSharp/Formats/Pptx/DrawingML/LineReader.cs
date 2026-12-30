@@ -22,10 +22,14 @@ namespace PowerSharp.Formats.Pptx.DrawingML;
 internal readonly record struct LineReadResult(LineProperties Line, LineReadDetails Details);
 
 /// <summary>One <c>a:ext</c> element of <c>a:ln/a:extLst</c> in file order.</summary>
-/// <param name="Uri">The <c>uri</c> attribute as written, or <see langword="null"/> when the element has none.</param>
-/// <param name="RawXml">The <c>a:ext</c> element as the raw XML of the file.</param>
-internal readonly record struct LineExtension(string? Uri, string RawXml)
+/// <param name="uri">The <c>uri</c> attribute as written, or <see langword="null"/> when the element has none.</param>
+/// <param name="rawXml">The <c>a:ext</c> element as the raw XML of the file.</param>
+internal readonly struct LineExtension(string? uri, string rawXml)
 {
+    public string? Uri { get; } = uri;
+
+    public string RawXml { get; } = rawXml;
+
     /// <summary>Gets what the relationship identifiers in <see cref="RawXml"/> led to, or default when the line was read without a part.</summary>
     public ImmutableArray<RawRelationship> Relationships { get; init; }
 

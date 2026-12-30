@@ -60,7 +60,7 @@ internal static class LegendEmitter
                 scene.Paint(ChartAreaLayout.GetOutline(box.CenterSquare(), (float)(Math.Min(box.Width, box.Height) / 2)), style with { Effects = null });
                 break;
             default:
-                scene.Paint(ChartAreaLayout.GetOutline(box), style with { Effects = null });
+                scene.PaintBoxes(ChartAreaLayout.GetOutline(box), style with { Effects = null });
                 break;
         }
     }

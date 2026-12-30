@@ -82,13 +82,35 @@ internal static class ArrowheadEmitter
             PathId path = builder.AddPath(GetPath(shape, place));
             if (shape.Type == LineEndType.Arrow)
             {
-                builder.StrokePath(path, builder.AddStroke(new StrokeStyle(shape.LineWidth, StrokeCap.Round, StrokeJoin.Miter)), paint);
+                builder.StrokePath(path, builder.AddStroke(GetStroke(shape.LineWidth)), paint);
             }
             else
             {
                 builder.FillPath(path, paint, FillRule.NonZero);
             }
         }
+    }
+
+    /// <summary>Gets the stroke of an open arrow.</summary>
+    internal static StrokeStyle GetStroke(float width)
+    {
+        return new StrokeStyle(width, StrokeCap.Round, StrokeJoin.Miter);
+    }
+
+    /// <summary>
+    /// Joins a straight line with an open arrow at both ends into one path, which PowerPoint fills at once: where the legs of the arrows meet each other and the line, a pixel has the ink of all of them.
+    /// The round caps of the line lie inside the tips of the arrows.
+    /// </summary>
+    /// <returns>The path for the stroke of an open arrow, or <see langword="null"/> when the line is drawn by itself.</returns>
+    internal static Path? TryJoin(Path path, StrokeStyle style, LineProperties line, ArrowheadShape? head, ArrowheadShape? tail, List<ArrowheadPlacement> heads, List<ArrowheadPlacement> tails)
+    {
+        if (head is not { Type: LineEndType.Arrow } start || tail is not { Type: LineEndType.Arrow } end || heads.Count != 1 || tails.Count != 1
+            || start.LineWidth != style.Width || end.LineWidth != style.Width || !style.DashArray.IsEmpty || !StrokeEmitter.IsPlain(line, style) || !path.Verbs.SequenceEqual([PathVerb.MoveTo, PathVerb.LineTo]))
+        {
+            return null;
+        }
+
+        return ShapeOutline.JoinPaths([path, GetPath(start, heads[0]), GetPath(end, tails[0])]);
     }
 
     /// <summary>Gets the outline of a head, or the center lines of an open arrow.</summary>

@@ -23,11 +23,17 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formats.Pptx.Objects;
 
 /// <summary>What the readers of embedded objects, controls and zooms need from the load beside the relationships of the part.</summary>
-/// <param name="Presentation">The presentation that is loaded; its slides and sections exist before its pages are read.</param>
-/// <param name="GetBlob">Gives what reads a binary part into the blob store, or <see langword="null"/> when the package has no such part. Nothing is read before that is called.</param>
-/// <param name="GetPart">Gives a part, or <see langword="null"/> when the package has no such part.</param>
-internal sealed record ObjectReadBindings(Presentation Presentation, Func<PartName, Func<BlobId>?> GetBlob, Func<PartName, OpcPart?> GetPart)
+/// <param name="presentation">The presentation that is loaded; its slides and sections exist before its pages are read.</param>
+/// <param name="getBlob">Gives what reads a binary part into the blob store, or <see langword="null"/> when the package has no such part. Nothing is read before that is called.</param>
+/// <param name="getPart">Gives a part, or <see langword="null"/> when the package has no such part.</param>
+internal sealed class ObjectReadBindings(Presentation presentation, Func<PartName, Func<BlobId>?> getBlob, Func<PartName, OpcPart?> getPart)
 {
+    public Presentation Presentation { get; } = presentation;
+
+    public Func<PartName, Func<BlobId>?> GetBlob { get; } = getBlob;
+
+    public Func<PartName, OpcPart?> GetPart { get; } = getPart;
+
     /// <summary>
     /// Gets what makes the asset of a media part while the page is read, for a package that is not the file of the presentation and is gone later; <see langword="null"/> when
     /// <see cref="MediaAssetList.GetByPart"/> finds the part at the first use of the media.

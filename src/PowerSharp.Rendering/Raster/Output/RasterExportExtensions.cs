@@ -51,6 +51,8 @@ public static class RasterExportExtensions
         ct.ThrowIfCancellationRequested();
         using var export = new RasterDispatch(presentation, raster, render ?? new RenderOptions());
         IReadOnlyList<PageRef> selected = export.Session.ListPages(pages ?? PageSelection.AllSlides, ct);
+        export.ShareThreads(selected.Count);
+
         // Pages that render at the same time are also encoded at the same time: the file of a PNG takes longer than its pixels.
         bool isAhead = PageScheduler.EffectiveDegree(export.Session.Options.MaxDegreeOfParallelism, selected.Count) > 1;
         PageScheduler.Run(
@@ -131,6 +133,7 @@ public static class RasterExportExtensions
             throw new InvalidOperationException("The selection has no page, and a TIFF file needs one.");
         }
 
+        export.ShareThreads(selected.Count);
         string?[] names = new string?[selected.Count];
         for (int i = 0; tiff.WritePageNames && i < names.Length; i++)
         {

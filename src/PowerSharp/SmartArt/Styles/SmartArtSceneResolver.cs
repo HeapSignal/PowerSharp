@@ -6,10 +6,17 @@ using PowerSharp.RichText;
 namespace PowerSharp.SmartArt;
 
 /// <summary>The 3D of a shape of a diagram (spec 18 section 6.5, FR-SMA-114).</summary>
-/// <param name="Scene">The scene: that of the whole diagram, or that of the label for a shape with <c>coherent3DOff</c>.</param>
-/// <param name="Shape">The shape 3D of the label.</param>
-/// <param name="Text">The text 3D of the label.</param>
-internal readonly record struct SmartArtScene(Scene3D? Scene, Shape3D? Shape, Text3DSpec? Text);
+/// <param name="scene">The scene: that of the whole diagram, or that of the label for a shape with <c>coherent3DOff</c>.</param>
+/// <param name="shape">The shape 3D of the label.</param>
+/// <param name="text">The text 3D of the label.</param>
+internal readonly struct SmartArtScene(Scene3D? scene, Shape3D? shape, Text3DSpec? text)
+{
+    public Scene3D? Scene { get; } = scene;
+
+    public Shape3D? Shape { get; } = shape;
+
+    public Text3DSpec? Text { get; } = text;
+}
 
 /// <summary>Applies the 3D of a quick style to the shapes of its labels, with one scene for the whole diagram.</summary>
 internal static class SmartArtSceneResolver

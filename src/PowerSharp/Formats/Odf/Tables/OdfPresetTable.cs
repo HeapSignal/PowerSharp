@@ -10,11 +10,17 @@ using PowerSharp.Shapes.Geometry;
 namespace PowerSharp.Formats.Odf.Tables;
 
 /// <summary>One row of table 5.4 of spec chapter 23.</summary>
-/// <param name="Name">The value of <c>draw:type</c>.</param>
-/// <param name="ShapeType">The value of <c>MSOSPT</c> with the same modifiers, or 0 for a preset without any in the binary format.</param>
-/// <param name="IsExact">Whether the preset with converted modifiers draws the path that LibreOffice writes; otherwise the path is used (FR-ODP-141).</param>
-internal readonly record struct OdfPresetRow(string Name, ushort ShapeType, bool IsExact)
+/// <param name="name">The value of <c>draw:type</c>.</param>
+/// <param name="shapeType">The value of <c>MSOSPT</c> with the same modifiers, or 0 for a preset without any in the binary format.</param>
+/// <param name="isExact">Whether the preset with converted modifiers draws the path that LibreOffice writes; otherwise the path is used (FR-ODP-141).</param>
+internal readonly struct OdfPresetRow(string name, ushort shapeType, bool isExact)
 {
+    public string Name { get; } = name;
+
+    public ushort ShapeType { get; } = shapeType;
+
+    public bool IsExact { get; } = isExact;
+
     /// <summary>Gets the preset for a row without a shape type.</summary>
     public PresetShape? OwnPreset { get; init; }
 

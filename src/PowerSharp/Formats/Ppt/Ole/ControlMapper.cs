@@ -18,10 +18,17 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formats.Ppt.Ole;
 
 /// <summary>What the file says about an ActiveX control.</summary>
-/// <param name="ClassId">The class of the control.</param>
-/// <param name="ProgId">The programmatic identifier, or <see langword="null"/>.</param>
-/// <param name="Storage">The persisted state of the control, or <see langword="null"/>.</param>
-internal sealed record PptControl(Guid ClassId, string? ProgId, ExOleObjStg? Storage);
+/// <param name="classId">The class of the control.</param>
+/// <param name="progId">The programmatic identifier, or <see langword="null"/>.</param>
+/// <param name="storage">The persisted state of the control, or <see langword="null"/>.</param>
+internal sealed class PptControl(Guid classId, string? progId, ExOleObjStg? storage)
+{
+    public Guid ClassId { get; } = classId;
+
+    public string? ProgId { get; } = progId;
+
+    public ExOleObjStg? Storage { get; } = storage;
+}
 
 /// <summary>
 /// Maps an <c>ExControlContainer</c> and its <c>ExControlStg</c> to an ActiveX control with the storage of its state (FR-PPT-237). The control is never

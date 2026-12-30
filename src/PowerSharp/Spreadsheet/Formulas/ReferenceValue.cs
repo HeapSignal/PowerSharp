@@ -9,13 +9,23 @@ namespace PowerSharp.Spreadsheet.Formulas;
 /// A rectangle of one worksheet, as zero-based inclusive bounds: one area of a <see cref="ReferenceValue"/> (spec 16 section 6.11.10). Whole
 /// columns and whole rows keep the full height or width of the grid, and <see cref="ClipToUsedRange"/> limits them for evaluation (FR-CHM-301).
 /// </summary>
-/// <param name="Sheet">The worksheet.</param>
-/// <param name="FirstRow">The first row.</param>
-/// <param name="FirstColumn">The first column.</param>
-/// <param name="LastRow">The last row; before <paramref name="FirstRow"/> when the block holds no cell.</param>
-/// <param name="LastColumn">The last column; before <paramref name="FirstColumn"/> when the block holds no cell.</param>
-internal readonly record struct ReferenceBlock(Worksheet Sheet, int FirstRow, int FirstColumn, int LastRow, int LastColumn)
+/// <param name="sheet">The worksheet.</param>
+/// <param name="firstRow">The first row.</param>
+/// <param name="firstColumn">The first column.</param>
+/// <param name="lastRow">The last row; before <paramref name="firstRow"/> when the block holds no cell.</param>
+/// <param name="lastColumn">The last column; before <paramref name="firstColumn"/> when the block holds no cell.</param>
+internal readonly struct ReferenceBlock(Worksheet sheet, int firstRow, int firstColumn, int lastRow, int lastColumn)
 {
+    public Worksheet Sheet { get; } = sheet;
+
+    public int FirstRow { get; init; } = firstRow;
+
+    public int FirstColumn { get; init; } = firstColumn;
+
+    public int LastRow { get; init; } = lastRow;
+
+    public int LastColumn { get; init; } = lastColumn;
+
     /// <summary>Gets a value that tells whether the block runs from the first row to the last row of the grid, as whole columns do.</summary>
     internal bool IsWholeHeight => FirstRow == 0 && LastRow == SpreadsheetGrid.MaxRows - 1;
 
@@ -69,12 +79,23 @@ internal readonly record struct ReferenceCell(Worksheet Sheet, int Row, int Colu
 /// A reference into another workbook, as the formula wrote it (<c>[1]Sheet1!A1:B2</c>, <c>[1]!Name</c>): what the external-link resolver of
 /// T16.23.06 reads the cached values of the external-link part by.
 /// </summary>
-/// <param name="WorkbookIndex">The one-based position in <c>x:externalReferences</c>.</param>
-/// <param name="FirstSheet">The worksheet, or the first worksheet of a three-dimensional reference; <see langword="null"/> for a name of the workbook.</param>
-/// <param name="LastSheet">The last worksheet of a three-dimensional reference, or <see langword="null"/>.</param>
-/// <param name="Name">The defined name of <c>[1]!Name</c>, or <see langword="null"/> for a reference to cells.</param>
-/// <param name="Areas">The rectangles on the worksheet, normalized to the top left and the bottom right corner; empty for a name.</param>
-internal sealed record ExternalReference(int WorkbookIndex, string? FirstSheet, string? LastSheet, string? Name, IReadOnlyList<GridRange> Areas);
+/// <param name="workbookIndex">The one-based position in <c>x:externalReferences</c>.</param>
+/// <param name="firstSheet">The worksheet, or the first worksheet of a three-dimensional reference; <see langword="null"/> for a name of the workbook.</param>
+/// <param name="lastSheet">The last worksheet of a three-dimensional reference, or <see langword="null"/>.</param>
+/// <param name="name">The defined name of <c>[1]!Name</c>, or <see langword="null"/> for a reference to cells.</param>
+/// <param name="areas">The rectangles on the worksheet, normalized to the top left and the bottom right corner; empty for a name.</param>
+internal sealed class ExternalReference(int workbookIndex, string? firstSheet, string? lastSheet, string? name, IReadOnlyList<GridRange> areas)
+{
+    public int WorkbookIndex { get; } = workbookIndex;
+
+    public string? FirstSheet { get; } = firstSheet;
+
+    public string? LastSheet { get; } = lastSheet;
+
+    public string? Name { get; } = name;
+
+    public IReadOnlyList<GridRange> Areas { get; } = areas;
+}
 
 /// <summary>What a <see cref="ReferenceValue"/> holds.</summary>
 internal enum ReferenceValueKind : byte

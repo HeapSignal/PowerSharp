@@ -1,0 +1,120 @@
+# Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+# Tests everything of eng/windows that needs no Office: the syntax of all scripts, the supervision of the worker, resuming, the choice of steps, privacy and the summary.
+# Runs in Windows PowerShell 5.1 and in PowerShell 7, on every system, without other modules:
+#
+#   powershell -ExecutionPolicy Bypass -File eng/windows/Test-WindowsTasks.ps1
+#
+# Exit code 1 when a test failed.
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'Common.ps1')
+. (Join-Path $PSScriptRoot 'Steps.ps1')
+$repository = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$shell = (Get-Process -Id $PID).Path
+$work = Join-Path ([IO.Path]::GetTempPath()) ('windows-tasks-' + [Guid]::NewGuid().ToString('N'))
+$null = New-Item -ItemType Directory -Path $work
+$script:failures = 0
+$script:tests = 0
+
+function Assert-Equal($Expected, $Actual, [string] $What) {
+    $script:tests++
+    if ([string] $Expected -ceq [string] $Actual) { return }
+    $script:failures++
+    "FAILED $What`n  expected: $Expected`n  actual:   $Actual"
+}
+
+try {
+    # Syntax, and characters that Windows PowerShell 5.1 would read as ANSI.
+    foreach ($file in @(Get-ChildItem -LiteralPath $PSScriptRoot, (Join-Path $repository 'eng/interop') -Recurse -Filter *.ps1)) {
+        $tokens = $null; $problems = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref] $tokens, [ref] $problems)
+        Assert-Equal '' (@($problems | Where-Object { $_ } | ForEach-Object { "$($_.Extent.StartLineNumber): $($_.Message)" }) -join '; ') "syntax of $($file.Name)"
+        if ($file.DirectoryName -notlike '*interop') { Assert-Equal $false ([IO.File]::ReadAllText($file.FullName) -match '[^\x00-\x7F]') "$($file.Name) has ASCII characters only" }
+    }
+
+    # Every step names tasks of the backlog, requirements that exist, and scripts that exist.
+    $steps = @(Get-Steps)
+    $backlog = (Get-ChildItem -LiteralPath (Join-Path $repository 'docs/backlog') -Filter 'E*.md' | ForEach-Object { [IO.File]::ReadAllText($_.FullName) }) -join "`n"
+    $needs = 'Windows', 'Sdk', 'PowerPoint', 'Excel', 'Store', 'Corpus', 'Build', 'Decks', 'VbaTrust', 'Escrow'
+    foreach ($step in $steps) {
+        foreach ($task in $step.Tasks) { Assert-Equal $true $backlog.Contains("#### $task ") "$($step.Id): $task is in the backlog" }
+        foreach ($need in $step.Needs) { Assert-Equal $true ($needs -contains $need) "$($step.Id): requirement $need" }
+        foreach ($match in [regex]::Matches([string] $step.Run, "'((?:eng|corpus|tools)[/\\][\w/\\.-]+\.ps1)'")) { Assert-Equal $true (Test-Path -LiteralPath (Join-Path $repository $match.Groups[1].Value)) "$($step.Id): $($match.Groups[1].Value) exists" }
+    }
+    Assert-Equal $steps.Count @($steps | ForEach-Object { $_.Id } | Select-Object -Unique).Count 'the names of the steps differ'
+
+    # The decks of the visual tests say how PowerPoint gives their pages.
+    foreach ($deck in (Read-JsonFile (Join-Path $repository 'corpus/visual/generated-decks.json')).decks) {
+        $kind = Get-Value $deck 'windows' 'slides'
+        $lacks = switch ($kind) { 'handout' { 'output', 'order' } 'print' { 'color' } default { @() } }
+        Assert-Equal $true ('slides', 'notes', 'handout', 'print', 'none' -contains $kind) "$($deck.name): $kind is known"
+        foreach ($name in $lacks) { Assert-Equal $true ((Get-Value $deck $name 0) -gt 0) "$($deck.name): $name" }
+        Assert-Equal $true ((Get-Value $deck 'width' 1280) -ge 1280) "$($deck.name): width"
+    }
+
+    # The choice of steps.
+    $sample = @([pscustomobject]@{ Id = 'a'; Tasks = @('T01.01.01'); Needs = @('X') }, [pscustomobject]@{ Id = 'b'; Tasks = @(); Needs = @() }, [pscustomobject]@{ Id = 'c'; Tasks = @('T01.01.01', 'T02.02.02'); Needs = @('X', 'Y') })
+    Assert-Equal 'a b c' (@(Select-Steps $sample @() @() | ForEach-Object { $_.Id }) -join ' ') 'all steps'
+    Assert-Equal 'a c' (@(Select-Steps $sample @('T01.01.01') @() | ForEach-Object { $_.Id }) -join ' ') 'steps of a task'
+    Assert-Equal 'b c' (@(Select-Steps $sample @() @('a') | ForEach-Object { $_.Id }) -join ' ') 'without a step'
+    $message = ''; try { $null = @(Select-Steps $sample @('nothing') @()) } catch { $message = $_.Exception.Message }
+    Assert-Equal $true ($message -like "Unknown step*") 'an unknown step is an error'
+    Assert-Equal 'Y' (@(Get-Lacking $sample[2] @{ X = [pscustomobject]@{ ok = $true }; Y = [pscustomobject]@{ ok = $false } }) -join ' ') 'what a step lacks'
+
+    # Privacy.
+    $pairs = @(@('C:\Users\anna\code', '<repository>'), @('C:\Users\anna', '<home>'), @('anna', '<user>'))
+    Assert-Equal '<repository>\x <home> <repository>/y "<home>\\z" <user> Hannah' (Protect-Text 'C:\Users\Anna\code\x C:\Users\anna C:/Users/anna/code/y "C:\\Users\\anna\\z" ANNA Hannah' $pairs) 'names and paths are replaced'
+    Assert-Equal '<user> <user>' (Protect-Text 'user User' @(, @('user', '<user>'))) 'a name that is in its placeholder'
+
+    # Files of the corpus.
+    $fake = Join-Path $work 'repository'
+    $text = Join-Path $work 'content'; Write-TextFile $text 'deck'
+    $hash = (Get-FileHash -LiteralPath $text -Algorithm SHA256).Hash.ToLowerInvariant()
+    $gone = '0' * 64
+    Write-JsonFile (Join-Path $fake 'corpus/manifest/team.json') @{ entries = @(@{ id = 'team/a'; sha256 = $hash; format = 'pptx'; status = 'active'; tags = @(); manualTags = @() }, @{ id = 'team/b'; sha256 = $gone; format = 'pptx'; status = 'active'; tags = @('macros'); manualTags = @() }) }
+    Write-JsonFile (Join-Path $fake 'corpus/manifest/hostile.json') @{ entries = @(@{ id = 'hostile/x'; sha256 = ('1' * 64); format = 'pptx'; status = 'active'; tags = @(); manualTags = @() }) }
+    $null = New-Item -ItemType Directory -Force -Path (Join-Path $work "store/$($hash.Substring(0, 2))")
+    Copy-Item -LiteralPath $text -Destination (Join-Path $work "store/$($hash.Substring(0, 2))/$hash")
+    $count = Copy-CorpusFiles $fake (Join-Path $work 'store')
+    Assert-Equal '0 1 1 team/b' "$($count.present) $($count.copied) $($count.missing) $($count.missingIds -join ' ')" 'files are copied, and hostile ones are not asked for'
+    Assert-Equal 'True False' (@(Get-CorpusFiles $fake | ForEach-Object { Test-IsQuiet $_ }) -join ' ') 'decks that ask something'
+
+    # The supervision: a job that hangs, one that ends the worker and one that fails do not stop the others.
+    $jobs = @([ordered]@{ id = 'one'; op = 'echo'; text = 'hello' }, [ordered]@{ id = 'hang'; op = 'sleep'; time = 60; seconds = 3 }, [ordered]@{ id = 'bad'; op = 'fail' }, [ordered]@{ id = 'crash'; op = 'exit' }, [ordered]@{ id = 'last'; op = 'echo'; text = 'end' })
+    $results = @(Invoke-OfficeJobs 'None' $jobs (Join-Path $work 'jobs') 30 $shell)
+    Assert-Equal 'one=ok hang=timeout bad=failed crash=crashed last=ok' (@($results | ForEach-Object { "$($_.id)=$($_.outcome)" }) -join ' ') 'outcomes of the jobs'
+    Assert-Equal 'hello' ($results[0].output -join '') 'output of a job'
+    # A second call does nothing again, also with an incomplete last line, and does what is new.
+    [IO.File]::AppendAllText((Join-Path $work 'jobs/results.jsonl'), '{"id":"new","outc')
+    [IO.File]::AppendAllText((Join-Path $work 'jobs/results.jsonl'), "`n")
+    $results = @(Invoke-OfficeJobs 'None' ($jobs + [ordered]@{ id = 'new'; op = 'echo'; text = 'x' }) (Join-Path $work 'jobs') 30 $shell)
+    Assert-Equal '6 1' "$($results.Count) $(@($results | Where-Object { $_.id -eq 'one' }).Count)" 'a stopped run goes on'
+    $script = Join-Path $work 'strict.ps1'; Write-TextFile $script 'param($app, $a, $b) $table = @{}; "$a-$b-$($table.missing)"'
+    $results = @(Invoke-OfficeJobs 'None' @([ordered]@{ id = 's'; op = 'script'; script = $script; arguments = @('x y', 'z') }) (Join-Path $work 'script') 30 $shell)
+    Assert-Equal 'ok x y-z-' "$($results[0].outcome) $($results[0].output)" 'a script gets its arguments'
+
+    # Only the recorded process is stopped.
+    $other = Start-Process -FilePath $shell -ArgumentList '-NoProfile -Command "Start-Sleep 60"' -PassThru
+    try {
+        Assert-Equal $false (Stop-OwnProcess $other.Id '2000-01-01T00:00:00.0000000Z') 'a process with another start is left alone'
+        Assert-Equal $false $other.HasExited 'it still runs'
+        Assert-Equal $true (Stop-OwnProcess $other.Id (Get-StartText $other)) 'the recorded process is stopped'
+        Assert-Equal $true $other.WaitForExit(10000) 'it ended'
+    }
+    finally { if (-not $other.HasExited) { $other.Kill() } }
+
+    # Programs, outcomes and the summary.
+    $code = Invoke-Program $shell @('-NoProfile', '-Command', 'Write-Output $env:PS_PROBE; exit 4') (Join-Path $work 'program.txt') 60 @{ PS_PROBE = 'seen' }
+    Assert-Equal '4 seen' "$code $([IO.File]::ReadAllText((Join-Path $work 'program.txt')).Trim())" 'exit code, output and environment of a program'
+    Assert-Equal '' ([string] $env:PS_PROBE) 'the environment is as before'
+    Assert-Equal '-1' (Invoke-Program $shell @('-NoProfile', '-Command', 'Start-Sleep 60') (Join-Path $work 'slow.txt') 2) 'a program that hangs is ended'
+    $outcome = Get-StepOutcome @([pscustomobject]@{ id = 'a'; outcome = 'ok' }, [pscustomobject]@{ id = 'b'; outcome = 'refused'; error = 'x' }) 'files'
+    Assert-Equal 'partly 1 of 2 files' "$($outcome.status) $($outcome.note)" 'a step with one bad file'
+    $out = Join-Path $work 'results'
+    Write-JsonFile (Join-Path $out 'steps/a/step.json') @{ status = 'done'; note = 'x | y'; data = @{ n = 1 } }
+    Write-Summary $sample $out
+    Assert-Equal 'a=done c=not run' (@((Read-JsonFile (Join-Path $out 'tasks/T01.01.01.json')).steps | ForEach-Object { "$($_.step)=$($_.status)" }) -join ' ') 'the log of a task'
+    Assert-Equal $true ([IO.File]::ReadAllText((Join-Path $out 'summary.md')).Contains('| a | done | x / y | T01.01.01 |')) 'the summary'
+}
+finally { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue }
+"$($script:tests) checks, $($script:failures) failed"
+if ($script:failures) { exit 1 }

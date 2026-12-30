@@ -1,8 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Text;
 using System.Xml;
+using PowerSharp.Formats.Odf.Text;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -69,6 +71,12 @@ internal sealed class StyleNameMemory
 
     /// <summary>Gets the attributes that name a style or a list of styles, the ones <see cref="RecordFrom"/> keeps.</summary>
     public static ReadOnlySpan<(OdfNamespace Namespace, string LocalName)> ReferenceAttributes => s_referenceAttributes;
+
+    /// <summary>Gets or sets what is told about a node whose look has more behind it than the style that it names, or <see langword="null"/>.</summary>
+    public Action<ModelNode>? OtherStyles { get; set; }
+
+    /// <summary>Gets or sets what is told the list items around a paragraph, or <see langword="null"/> for a list that has text outside its items.</summary>
+    public Action<ModelNode, IReadOnlyList<OdfSourceListItem>?>? Lists { get; set; }
 
     /// <summary>Gets the number of bytes of names this memory has recorded.</summary>
     public long RecordedBytes => _bytes;

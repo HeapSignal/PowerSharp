@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Objects;
 
@@ -73,19 +74,19 @@ internal sealed class ObjectOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow)]
-[JsonSerializable(typeof(AddOleObjectOperation))]
-[JsonSerializable(typeof(AddActiveXControlOperation))]
-[JsonSerializable(typeof(SetActiveXPropertiesOperation))]
-[JsonSerializable(typeof(AddModel3DOperation))]
-[JsonSerializable(typeof(SetModel3DViewOperation))]
-[JsonSerializable(typeof(ReplaceOleDataOperation))]
-[JsonSerializable(typeof(SetOleDisplayOperation))]
-[JsonSerializable(typeof(AddZoomOperation))]
-[JsonSerializable(typeof(SetZoomOptionsOperation))]
-[JsonSerializable(typeof(SetZoomTargetOperation))]
-[JsonSerializable(typeof(SetSummaryZoomSectionsOperation))]
-[JsonSerializable(typeof(AddInkOperation))]
-[JsonSerializable(typeof(SetInkBrushOperation))]
-[JsonSerializable(typeof(ConvertLegacyDiagramOperation))]
-internal sealed partial class ObjectOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow)]
+[JsonContract(typeof(AddOleObjectOperation))]
+[JsonContract(typeof(AddActiveXControlOperation))]
+[JsonContract(typeof(SetActiveXPropertiesOperation))]
+[JsonContract(typeof(AddModel3DOperation))]
+[JsonContract(typeof(SetModel3DViewOperation))]
+[JsonContract(typeof(ReplaceOleDataOperation))]
+[JsonContract(typeof(SetOleDisplayOperation))]
+[JsonContract(typeof(AddZoomOperation))]
+[JsonContract(typeof(SetZoomOptionsOperation))]
+[JsonContract(typeof(SetZoomTargetOperation))]
+[JsonContract(typeof(SetSummaryZoomSectionsOperation))]
+[JsonContract(typeof(AddInkOperation))]
+[JsonContract(typeof(SetInkBrushOperation))]
+[JsonContract(typeof(ConvertLegacyDiagramOperation))]
+internal sealed partial class ObjectOperationJsonContext : JsonContractContext;

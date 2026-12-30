@@ -11,11 +11,20 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formats.Ppt.Drawing;
 
 /// <summary>The edges of an anchor in the unit of its coordinate space.</summary>
-/// <param name="Left">The left edge.</param>
-/// <param name="Top">The top edge.</param>
-/// <param name="Right">The right edge.</param>
-/// <param name="Bottom">The bottom edge.</param>
-internal readonly record struct AnchorBox(int Left, int Top, int Right, int Bottom);
+/// <param name="left">The left edge.</param>
+/// <param name="top">The top edge.</param>
+/// <param name="right">The right edge.</param>
+/// <param name="bottom">The bottom edge.</param>
+internal readonly struct AnchorBox(int left, int top, int right, int bottom)
+{
+    public int Left { get; } = left;
+
+    public int Top { get; } = top;
+
+    public int Right { get; } = right;
+
+    public int Bottom { get; } = bottom;
+}
 
 /// <summary>Turns the anchors of shapes and the coordinate spaces of groups into transforms (FR-PPT-132 to 134, SR-PPT-002, T22.08.02).</summary>
 internal static class AnchorMapper

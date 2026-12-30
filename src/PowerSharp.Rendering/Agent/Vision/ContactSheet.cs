@@ -218,6 +218,7 @@ internal static class ContactSheetRenderer
         }
 
         using RenderedImage sheet = dispatch.RenderList(DrawPaper(grid, cells), ct);
+        dispatch.ShareThreads(pages.Count);
         PageScheduler.Run(
             pages.Count,
             dispatch.Session.Options.MaxDegreeOfParallelism,

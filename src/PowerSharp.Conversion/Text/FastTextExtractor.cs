@@ -210,7 +210,7 @@ internal static class ScannerTextSource
         }
 
         long start = stream.Position;
-        var scanOptions = new PptxTextScanOptions(IncludeNotes: options.IncludeNotes, IncludeComments: options.IncludeComments);
+        var scanOptions = new PptxTextScanOptions(includeNotes: options.IncludeNotes, includeComments: options.IncludeComments);
         PptxTextScan? scan = PptxTextScanner.ScanStream(stream, load, scanOptions);
         List<SlideTextParts>? slides = scan is null ? null : Assemble(scan, options);
         if (scan is null || slides is null)

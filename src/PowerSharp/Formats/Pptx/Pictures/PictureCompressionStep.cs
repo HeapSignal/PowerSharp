@@ -14,21 +14,37 @@ using PowerSharp.Primitives.Operations;
 namespace PowerSharp.Formats.Pptx.Pictures;
 
 /// <summary>What a save writes in place of an image that it recompressed.</summary>
-/// <param name="Data">The encoded image.</param>
-/// <param name="Format">Its format.</param>
-/// <param name="State">The compression state of the blips that use it (<c>cstate</c>, FR-IMG-077).</param>
-internal sealed record RecompressedImage(ReadOnlyMemory<byte> Data, ImageFormat Format, BlipCompression State);
+/// <param name="data">The encoded image.</param>
+/// <param name="format">Its format.</param>
+/// <param name="state">The compression state of the blips that use it (<c>cstate</c>, FR-IMG-077).</param>
+internal sealed class RecompressedImage(ReadOnlyMemory<byte> data, ImageFormat format, BlipCompression state)
+{
+    public ReadOnlyMemory<byte> Data { get; } = data;
+
+    public ImageFormat Format { get; } = format;
+
+    public BlipCompression State { get; } = state;
+}
 
 /// <summary>What a save writes for a picture whose cropped areas it deletes.</summary>
-/// <param name="Image">The image of the visible region.</param>
-/// <param name="SourceRect">The crop of that image.</param>
-internal sealed record RecroppedPicture(RecompressedImage Image, RelativeRect? SourceRect);
+/// <param name="image">The image of the visible region.</param>
+/// <param name="sourceRect">The crop of that image.</param>
+internal sealed class RecroppedPicture(RecompressedImage image, RelativeRect? sourceRect)
+{
+    public RecompressedImage Image { get; } = image;
+
+    public RelativeRect? SourceRect { get; } = sourceRect;
+}
 
 /// <summary>The changes that the compression of a save makes to what it writes.</summary>
-/// <param name="Images">The images that are written in place of others.</param>
-/// <param name="Frames">The pictures that are written with a cropped image of their own.</param>
-internal sealed record CompressedOutput(IReadOnlyDictionary<PresentationImage, RecompressedImage> Images, IReadOnlyDictionary<PictureShape, RecroppedPicture> Frames)
+/// <param name="images">The images that are written in place of others.</param>
+/// <param name="frames">The pictures that are written with a cropped image of their own.</param>
+internal sealed class CompressedOutput(IReadOnlyDictionary<PresentationImage, RecompressedImage> images, IReadOnlyDictionary<PictureShape, RecroppedPicture> frames)
 {
+    public IReadOnlyDictionary<PresentationImage, RecompressedImage> Images { get; } = images;
+
+    public IReadOnlyDictionary<PictureShape, RecroppedPicture> Frames { get; } = frames;
+
     /// <summary>Gets the output of a save that compresses nothing.</summary>
     internal static CompressedOutput None { get; } = new(ImmutableDictionary<PresentationImage, RecompressedImage>.Empty, ImmutableDictionary<PictureShape, RecroppedPicture>.Empty);
 }

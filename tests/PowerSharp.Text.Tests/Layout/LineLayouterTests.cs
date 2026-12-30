@@ -60,6 +60,43 @@ public sealed class LineLayouterTests
         }
     }
 
+    // Words on several lines, some of them with space behind them, with a word that is too wide or with marks that only the line breaker knows.
+    [TestMethod]
+    [Requirement("NFR-SCN-001")]
+    [DataRow(LayoutAlignment.Left, LayoutAutofitKind.None, 70f, 12f, 0f)]
+    [DataRow(LayoutAlignment.Center, LayoutAutofitKind.Shape, 52.5f, 9f, 0.35f)]
+    [DataRow(LayoutAlignment.Right, LayoutAutofitKind.Normal, 95f, 11.97f, 0f)]
+    public void WordsOnSeveralLines_AreLaidOutAsInFull(LayoutAlignment alignment, LayoutAutofitKind autofit, float width, float size, float spacing)
+    {
+        LayoutRunStyle style = Style("Latin", size: size) with { SpacingPt = spacing };
+        foreach (LayoutCompatibility profile in (LayoutCompatibility[])[LayoutCompatibility.PowerPointCharts, LayoutCompatibility.PowerPoint, LayoutCompatibility.Typographic])
+        {
+            using FontProvider fonts = Provider(s_font);
+            TextLayoutOptions options = TextLayoutOptions.Default with { Compatibility = profile };
+            LineLayouter layouter = LineLayouter.Create(InBox("0"), fonts, options)!;
+            int light = 0;
+            foreach (string text in RandomWords(400))
+            {
+                TextLayoutInput input = InBox(text);
+                TextLayout actual = layouter.Layout(text, default, input);
+                AssertSame(TextLayoutEngine.Layout(input, fonts, options), actual, text);
+                light += actual is { IsLight: true, Lines.Count: > 1 } ? 1 : 0;
+            }
+
+            Assert.IsGreaterThan(150, light);
+        }
+
+        TextLayoutInput InBox(string text)
+        {
+            return new TextLayoutInput
+            {
+                TextRectangle = new SizeF(width, 30),
+                Box = NoInsets with { Autofit = new LayoutAutofit(autofit), Anchor = LayoutAnchor.Center },
+                Paragraphs = [Paragraph(new LayoutParagraphStyle { Alignment = alignment, IndentPt = autofit == LayoutAutofitKind.None ? 6 : 0 }, (text, style))],
+            };
+        }
+    }
+
     // The cells of a table break their lines. The width of 40 points is that of six to eight characters, so that some texts fit, some just do not and some are far too long.
     [TestMethod]
     [Requirement("NFR-TBL-003")]
@@ -194,6 +231,19 @@ public sealed class LineLayouterTests
             state ^= state >> 17;
             state ^= state << 5;
             return state;
+        }
+    }
+
+    // One to eight words of one to seven letters and digits, some with a mark or a second space.
+    private static IEnumerable<string> RandomWords(int count)
+    {
+        const string Letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        var random = new Random(20261229);
+        for (int i = 0; i < count; i++)
+        {
+            string[] words = [.. Enumerable.Range(0, random.Next(1, 9)).Select(_ => new string([.. Enumerable.Range(0, random.Next(1, 8)).Select(_ => Letters[random.Next(Letters.Length)])]))];
+            string text = string.Join(' ', words);
+            yield return i % 20 == 7 ? text + " " : i % 20 == 11 ? text.Replace(" ", "  ", StringComparison.Ordinal) : i % 20 == 13 ? text.Replace(' ', '-') : text;
         }
     }
 

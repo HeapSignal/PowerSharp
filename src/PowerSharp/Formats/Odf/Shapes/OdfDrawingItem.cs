@@ -7,6 +7,7 @@ using PowerSharp.Formats.Odf.Masters;
 using PowerSharp.Formats.Odf.Slides;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Xml;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
@@ -113,6 +114,15 @@ internal sealed class OdfPageContext
 
     /// <summary>Gets the shapes that came out of the text of the shape being read; they follow it on the page.</summary>
     public List<OdfDrawingItem> Floating { get; } = [];
+
+    /// <summary>Gets or sets the element that the reader of an object or a medium has just read, for <see cref="OdfSourceContent"/>; <see langword="null"/> when it is not to be kept.</summary>
+    public OdfStyleElement? ContentElement { get; set; }
+
+    /// <summary>Gets or sets the package of the document of <see cref="ContentElement"/> with its media type, when the model has only what it says.</summary>
+    public (BlobId Package, string MediaType)? ContentDocument { get; set; }
+
+    /// <summary>Gets or sets what makes the object that the model cannot say, for a frame that has no picture of it either.</summary>
+    public Func<Shape?>? UnreadObject { get; set; }
 
     /// <summary>Records which connection site a glue point of a shape became.</summary>
     /// <param name="shape">The shape.</param>

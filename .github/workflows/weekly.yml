@@ -13,7 +13,8 @@
 # that run fails in exactly that step: a green job therefore means that the check can fail.
 #
 # No workload is installed for it: the interpreter build of the browser-wasm runtime needs neither the `wasm-tools` workload nor
-# emscripten, and `dotnet publish` runs the IL trimmer without it. No npm package is used (spec 02 section 2.4): run-headless.mjs
+# emscripten, and `dotnet publish` runs the IL trimmer without it. Two steps at the end install it: the one without vectors, and
+# the one that links the native core into the runtime (T26.17.05). No npm package is used (spec 02 section 2.4): run-headless.mjs
 # uses only what Node.js 22 and newer ship.
 #
 # The browser is Chrome for Testing's chrome-headless-shell. Its version, URL and SHA-256 are pinned in
@@ -142,13 +143,22 @@ jobs:
           dotnet workload install wasm-tools-net10 --skip-manifest-update
           dotnet publish tests/PowerSharp.Rendering.Wasm.Tests -c Release -p:WasmEnableSIMD=false -o artifacts/wasm-nosimd
           bash eng/ci/annotate.sh dotnet run tools/WasmHeadlessRunner/WasmHeadlessRunner.cs -- hash --app artifacts/wasm-nosimd/wwwroot
+      # T26.17.05, FR-NAT-124: the app with the native core linked into its runtime, which needs the workload too. Best effort like the library itself (P3).
+      - name: Run the smoke scenario with the native core
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          dotnet workload install wasm-tools-net10 --skip-manifest-update
+          bash eng/ci/annotate.sh bash eng/ci/native-smoke-library.sh artifacts/native-runtimes browser-wasm
+          bash eng/ci/annotate.sh dotnet publish tests/PowerSharp.Smoke.Browser -c Release -p:SmokeNativeRuntimes="$GITHUB_WORKSPACE/artifacts/native-runtimes" -o artifacts/browser-native
+          bash eng/ci/annotate.sh node tests/PowerSharp.Smoke.Browser/run-headless.mjs --app artifacts/browser-native/wwwroot --require --log artifacts/browser-smoke/native-console.log 2>&1 | tee artifacts/browser-smoke/native.log
       - name: Report the SMOKE lines
         if: always()
         run: |
           {
             echo "### browser-wasm smoke (no threads)"
             echo '```'
-            for log in artifacts/browser-smoke/run.log artifacts/browser-smoke/fixture.log; do
+            for log in artifacts/browser-smoke/run.log artifacts/browser-smoke/fixture.log artifacts/browser-smoke/native.log; do
               if [ -f "$log" ]; then echo "# $(basename "$log")"; grep -E '^SMOKE ' "$log" || true; fi
             done
             echo '```'
@@ -423,6 +433,18 @@ jobs:
       - name: Report the SMOKE lines
         if: ${{ !cancelled() && steps.publish.outputs.runtime == 'true' }}
         run: bash eng/ci/smoke-report.sh "Smoke $RID (emulated, best effort)" "artifacts/emulated/$RID.log"
+      # T02.07.06, FR-NAT-007: the package PowerSharp.Rendering.Native has no library for this system, so an app with it draws with the managed rasterizer.
+      - name: Draw with the package of the native core
+        if: ${{ !cancelled() && steps.publish.outputs.runtime == 'true' }}
+        timeout-minutes: 30
+        env:
+          QEMU: ${{ matrix.qemu }}
+          DOTNET_EnableWriteXorExecute: "0"
+        run: |
+          bash eng/ci/annotate.sh bash eng/ci/pack-native-smoke.sh --managed-only
+          env -u CI bash eng/ci/annotate.sh dotnet publish artifacts/native-smoke/project -c Release -r "$RID" --self-contained -p:PublishAot=false -o "artifacts/emulated/native-$RID"
+          "$QEMU" -L "$RUNNER_TEMP/sysroot" "artifacts/emulated/native-$RID/PowerSharp.Rendering.Native.Smoke" --expect-managed 2>&1 | tee "artifacts/emulated/native-$RID.log"
+          bash eng/ci/smoke-report.sh "Smoke native core $RID (no library, best effort)" "artifacts/emulated/native-$RID.log"
 
   # T02.05.04, FR-PLT-015: the APKs of the four ABIs, and the scenario on an emulator with the virtual machine of the runner.
   android:
@@ -453,9 +475,12 @@ jobs:
         run: |
           dotnet workload install android --skip-manifest-update
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "build-tools;36.0.0" platform-tools emulator "$IMAGE"
+      # T26.17.05: with it the scenario has the step "native-render".
+      - name: Build the native core for the four ABIs
+        run: bash eng/ci/annotate.sh bash eng/ci/native-smoke-library.sh artifacts/native-runtimes android-arm64 android-arm android-x64 android-x86
       - name: Build the APKs
         run: |
-          bash eng/ci/annotate.sh dotnet build tests/PowerSharp.Smoke.Android -c Release -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+          bash eng/ci/annotate.sh dotnet build tests/PowerSharp.Smoke.Android -c Release -p:SmokeNativeRuntimes="$GITHUB_WORKSPACE/artifacts/native-runtimes" -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="${JAVA_HOME_17_X64:-$JAVA_HOME}"
           missing=0
           for abi in arm64-v8a armeabi-v7a x86_64 x86; do
             apk="$APKS/org.powersharp.smoke-$abi-Signed.apk"
@@ -524,11 +549,15 @@ jobs:
           sudo xcode-select --switch "$xcode"
           xcodebuild -version | tee -a "$GITHUB_STEP_SUMMARY"
           dotnet workload install ios tvos maccatalyst --skip-manifest-update
+      # T26.17.05: with it the scenario has the step "native-render".
+      - name: Build the native core
+        timeout-minutes: 30
+        run: bash eng/ci/annotate.sh bash eng/ci/native-smoke-library.sh artifacts/native-runtimes iossimulator-arm64 maccatalyst-arm64 ios-arm64 tvos-arm64
       # A step for each platform, so that one that is slow or fails does not take the others with it. The two that run come first.
       - name: Build for the simulator of iOS
         if: ${{ !cancelled() }}
         timeout-minutes: 40
-        run: bash eng/ci/annotate.sh dotnet build "$PROJECT" -c Release -p:SmokeRid=iossimulator-arm64 -p:ValidateXcodeVersion=false
+        run: bash eng/ci/annotate.sh dotnet build "$PROJECT" -c Release -p:SmokeRid=iossimulator-arm64 -p:SmokeNativeRuntimes="$GITHUB_WORKSPACE/artifacts/native-runtimes" -p:ValidateXcodeVersion=false
       # `--console` waits for the app and shows its standard output; the app ends itself when the scenario is done.
       - name: Run in the simulator of iOS
         if: ${{ !cancelled() }}
@@ -549,7 +578,7 @@ jobs:
       - name: Build for Mac Catalyst
         if: ${{ !cancelled() }}
         timeout-minutes: 40
-        run: bash eng/ci/annotate.sh dotnet build "$PROJECT" -c Release -p:SmokeRid=maccatalyst-arm64 -p:ValidateXcodeVersion=false
+        run: bash eng/ci/annotate.sh dotnet build "$PROJECT" -c Release -p:SmokeRid=maccatalyst-arm64 -p:SmokeNativeRuntimes="$GITHUB_WORKSPACE/artifacts/native-runtimes" -p:ValidateXcodeVersion=false
       - name: Run as an app of Mac Catalyst
         if: ${{ !cancelled() }}
         timeout-minutes: 10
@@ -564,11 +593,11 @@ jobs:
       - name: Build for devices with iOS
         if: ${{ !cancelled() }}
         timeout-minutes: 60
-        run: bash eng/ci/annotate.sh dotnet build "$PROJECT" -c Release -p:SmokeRid=ios-arm64 -p:ValidateXcodeVersion=false
+        run: bash eng/ci/annotate.sh dotnet build "$PROJECT" -c Release -p:SmokeRid=ios-arm64 -p:SmokeNativeRuntimes="$GITHUB_WORKSPACE/artifacts/native-runtimes" -p:ValidateXcodeVersion=false
       - name: Build for devices with tvOS
         if: ${{ !cancelled() }}
         timeout-minutes: 60
-        run: bash eng/ci/annotate.sh dotnet build "$PROJECT" -c Release -p:SmokeRid=tvos-arm64 -p:ValidateXcodeVersion=false
+        run: bash eng/ci/annotate.sh dotnet build "$PROJECT" -c Release -p:SmokeRid=tvos-arm64 -p:SmokeNativeRuntimes="$GITHUB_WORKSPACE/artifacts/native-runtimes" -p:ValidateXcodeVersion=false
       - name: Upload the logs and the lock file
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

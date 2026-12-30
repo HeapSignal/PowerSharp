@@ -6,10 +6,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.IO.Hashing;
+using System.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Pictures;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
@@ -39,6 +41,7 @@ internal sealed class BlipStoreWriter
 {
     private const byte EntryVersion = 2;
     private const byte Tag = 0xFF;
+    private const int BlipEntryDelay = 28;
     private const int UidSize = Md4.DigestSize;
     private const int PlaceableHeaderSize = 22;
     private const uint PlaceableKey = 0x9AC6CDD7;
@@ -58,10 +61,13 @@ internal sealed class BlipStoreWriter
     private readonly LayoutServices _services;
     private readonly PptWriteLosses _losses;
     private readonly List<Entry> _entries = [];
+    private readonly List<int?> _places;
+    private readonly PptSourceRecords? _records;
     private readonly Dictionary<BlobId, int> _byImage = [];
     private readonly Dictionary<PresetPattern, int> _byPattern = [];
     private readonly List<StoredBlip> _bullets = [];
     private readonly Dictionary<BlobId, int?> _byBullet = [];
+    private Dictionary<BlobId, (uint Index, Guid Id)>? _sources;
     private long _position;
 
     /// <summary>Initializes a new instance of the <see cref="BlipStoreWriter"/> class.</summary>
@@ -82,10 +88,21 @@ internal sealed class BlipStoreWriter
         _services = services;
         ArgumentNullException.ThrowIfNull(losses);
         _losses = losses;
+        _records = options.WriteRoundTripRecords && presentation.PptRecords is { IsUntouched: true } records ? records : null;
+        _places = [.. new int?[_records?.PictureCount ?? 0]];
+        foreach ((Guid id, ImageReference picture) in _records?.Bullets ?? [])
+        {
+            // The texts of a presentation that nobody has changed name them by their places.
+            if (presentation.Images.FindForUse(picture) is { } image && Create(image, id) is { } blip)
+            {
+                _ = _byBullet.TryAdd(image.Id, _bullets.Count);
+                _bullets.Add(blip);
+            }
+        }
     }
 
     /// <summary>Gets the number of pictures in the store.</summary>
-    internal int Count => _entries.Count;
+    internal int Count => _places.Count;
 
     /// <summary>Counts a use of a picture and adds it to the store at the first one.</summary>
     /// <param name="blip">The picture.</param>
@@ -98,14 +115,84 @@ internal sealed class BlipStoreWriter
             return 0;
         }
 
+        return Use(image);
+    }
+
+    /// <summary>Counts a use of a picture of the file that was read and adds it to the store at the first one.</summary>
+    /// <param name="picture">The picture.</param>
+    /// <param name="source">Its index in that file, which it keeps while nobody has changed the presentation, also when two entries have the same picture.</param>
+    /// <returns>The index, from 1, or 0 when the store does not get it.</returns>
+    internal uint Add(ImageReference picture, uint source)
+    {
+        if (_presentation.Images.FindForUse(picture) is not { } image)
+        {
+            return 0;
+        }
+
+        if (_records is null || source == 0 || source > _records.PictureCount)
+        {
+            return Use(image);
+        }
+
+        if (_places[(int)source - 1] is null)
+        {
+            Guid uid = _records.Pictures.FirstOrDefault(item => item.Index == source).Id;
+            if (Store(Create(image, uid), source) == 0)
+            {
+                return 0;
+            }
+
+            _ = _byImage.TryAdd(image.Id, (int)source);
+        }
+
+        return Use((int)source);
+    }
+
+    private uint Use(PresentationImage image)
+    {
         BlobId key = image.Id;
         if (!_byImage.TryGetValue(key, out int index))
         {
-            index = Store(Create(image));
+            (uint place, Guid uid) = Sources.GetValueOrDefault(key);
+            index = Store(Create(image, uid), _records is null ? 0 : place);
             _byImage.Add(key, index);
         }
 
         return Use(index);
+    }
+
+    // The pictures of the file that was read, with the first entry of each. A presentation that nobody has changed keeps their order; an entry that no page uses stays without a picture.
+    private Dictionary<BlobId, (uint Index, Guid Id)> Sources
+    {
+        get
+        {
+            if (_sources is null)
+            {
+                _sources = [];
+                foreach ((uint index, Guid id, ImageReference picture) in _presentation.PptRecords?.Pictures.OrderBy(static item => item.Index) ?? Enumerable.Empty<(uint Index, Guid Id, ImageReference Picture)>())
+                {
+                    if (_presentation.Images.FindForUse(picture) is { } image)
+                    {
+                        _ = _sources.TryAdd(image.Id, (index, id));
+                    }
+                }
+            }
+
+            return _sources;
+        }
+    }
+
+    // The identifier of a picture stays that of the file: PowerPoint computes it when it inserts a picture, and not from the bytes that it keeps.
+    private StoredBlip? Create(PresentationImage image, Guid uid)
+    {
+        StoredBlip? blip = Create(image);
+        if (blip is null || uid == Guid.Empty || KeptPict.IsKept(image))
+        {
+            return blip;
+        }
+
+        byte[] id = uid.ToByteArray();
+        return blip with { Uid = id, Prefix = [.. id, .. blip.Prefix.AsSpan(UidSize)] };
     }
 
     /// <summary>Counts a use of a pattern and adds its bitmap to the store at the first one.</summary>
@@ -115,7 +202,9 @@ internal sealed class BlipStoreWriter
     {
         if (!_byPattern.TryGetValue(pattern, out int index))
         {
-            index = PatternMasks.Find(pattern) is { } mask ? Store(CreatePng(CreatePatternPng(mask.Foreground))) : 0;
+            index = PatternMasks.Find(pattern) is { } mask
+                ? Store(CreatePng(CreatePatternPng(mask.Foreground)), _records?.Patterns.FirstOrDefault(item => item.Mask == mask.Foreground).Index ?? 0)
+                : 0;
             _byPattern.Add(pattern, index);
         }
 
@@ -157,9 +246,19 @@ internal sealed class BlipStoreWriter
         }
 
         // The instance has twelve bits; readers count the entries.
-        writer.BeginContainer((ushort)RecordType.OfficeArtBStoreContainer, (ushort)Math.Min(_entries.Count, MaxInstance));
-        foreach (Entry entry in _entries)
+        writer.BeginContainer((ushort)RecordType.OfficeArtBStoreContainer, (ushort)Math.Min(_places.Count, MaxInstance));
+        Span<byte> empty = stackalloc byte[BlipEntry.FixedSize];
+        empty.Clear();
+        BinaryPrimitives.WriteUInt32LittleEndian(empty[BlipEntryDelay..], BlipEntry.NoDelayOffset);
+        foreach (int? place in _places)
         {
+            if (place is not { } at)
+            {
+                writer.WriteAtom((ushort)RecordType.OfficeArtFBSE, empty, EntryVersion);
+                continue;
+            }
+
+            Entry entry = _entries[at];
             writer.BeginAtom((ushort)RecordType.OfficeArtFBSE, EntryVersion, entry.Blip.WindowsType);
             writer.WriteByte(entry.Blip.WindowsType);
             writer.WriteByte(entry.Blip.MacintoshType);
@@ -321,8 +420,9 @@ internal sealed class BlipStoreWriter
     {
         if (index > 0)
         {
-            Entry entry = _entries[index - 1];
-            _entries[index - 1] = entry with { Uses = entry.Uses + 1 };
+            int at = _places[index - 1]!.Value;
+            Entry entry = _entries[at];
+            _entries[at] = entry with { Uses = entry.Uses + 1 };
         }
 
         return (uint)index;
@@ -386,7 +486,7 @@ internal sealed class BlipStoreWriter
         }
     }
 
-    private int Store(StoredBlip? blip)
+    private int Store(StoredBlip? blip, uint place = 0)
     {
         if (blip is null)
         {
@@ -394,11 +494,18 @@ internal sealed class BlipStoreWriter
         }
 
         PptLimits limits = PptLimits.Default;
-        PptLimits.Require(_scope.Diagnostics, PptLimits.BlipEntriesId, limits.MaxBlipEntries, _entries.Count + 1L);
+        PptLimits.Require(_scope.Diagnostics, PptLimits.BlipEntriesId, limits.MaxBlipEntries, _places.Count + 1L);
         PptLimits.Require(_scope.Diagnostics, RecordWriter.PersistObjectBytesId, uint.MaxValue, _position + blip.Length);
         _entries.Add(new Entry(blip, (uint)_position, 0));
         _position += blip.Length;
-        return _entries.Count;
+        if (place == 0 || place > _places.Count || _places[(int)place - 1] is not null)
+        {
+            _places.Add(null);
+            place = (uint)_places.Count;
+        }
+
+        _places[(int)place - 1] = _entries.Count - 1;
+        return (int)place;
     }
 
     private StoredBlip? Create(PresentationImage image)
@@ -607,7 +714,14 @@ internal sealed class BlipStoreWriter
         return target.ToArray();
     }
 
-    private readonly record struct Entry(StoredBlip Blip, uint Offset, uint Uses);
+    private readonly struct Entry(StoredBlip blip, uint offset, uint uses)
+    {
+        public StoredBlip Blip { get; } = blip;
+
+        public uint Offset { get; } = offset;
+
+        public uint Uses { get; init; } = uses;
+    }
 
     // A blip record: its header, what stands in front of the picture, and the picture, which is read again when it is written.
     private sealed record StoredBlip(byte WindowsType, byte MacintoshType, RecordType Type, ushort Instance, byte[] Uid, byte[] Prefix, long ContentLength, Func<Stream> OpenContent)

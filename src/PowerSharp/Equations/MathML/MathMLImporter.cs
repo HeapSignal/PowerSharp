@@ -1290,5 +1290,8 @@ internal sealed class MathMLImporter
 
     private readonly record struct RunStyle(MathStyle? Style, EquationScript? Script, bool Normal = false);
 
-    private readonly record struct Environment(string? Variant);
+    private readonly struct Environment(string? variant)
+    {
+        public string? Variant { get; } = variant;
+    }
 }

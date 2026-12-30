@@ -18,6 +18,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 using PowerSharp.Themes;
 
@@ -233,11 +234,11 @@ internal sealed record FinishDeckOperation() : DeckOperation("finishDeck")
     public BuildSession? Session { get; init; }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(StartDeckOperation))]
-[JsonSerializable(typeof(BuildSlideOperation))]
-[JsonSerializable(typeof(FinishDeckOperation))]
-internal sealed partial class BuilderOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(StartDeckOperation))]
+[JsonContract(typeof(BuildSlideOperation))]
+[JsonContract(typeof(FinishDeckOperation))]
+internal sealed partial class BuilderOperationJsonContext : JsonContractContext;
 
 internal sealed class BuilderOperationModule : IOperationModule
 {

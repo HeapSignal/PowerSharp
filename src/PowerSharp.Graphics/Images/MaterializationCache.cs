@@ -134,6 +134,28 @@ public sealed class MaterializationCache : IImageMaterializer, IDisposable
     /// <exception cref="InvalidOperationException">The wrapped materializer returned <see langword="null"/>.</exception>
     public MaterializedImage Materialize(ImageResource image, Size2I targetPixelSize, CancellationToken cancellationToken = default)
     {
+        return Materialize(image, targetPixelSize, null, cancellationToken);
+    }
+
+    /// <summary>Gets the materializer that does the work on a miss.</summary>
+    internal IImageMaterializer Inner => _inner;
+
+    /// <summary>Tells whether a request would be served without a decode of its own. It counts neither as a hit nor as a use of the entry.</summary>
+    internal bool Contains(ImageResource image, Size2I targetPixelSize)
+    {
+        Size2I bucket = GetBucket(image, targetPixelSize);
+        lock (_gate)
+        {
+            return _entries.ContainsKey(new CacheKey(image, bucket.Width, bucket.Height));
+        }
+    }
+
+    /// <summary>
+    /// Does what <see cref="Materialize(ImageResource, Size2I, CancellationToken)"/> does, with another way to the pixels on a miss: <paramref name="decode"/> gets
+    /// the image, the bucket and the token, and has to give or throw what the wrapped materializer would.
+    /// </summary>
+    internal MaterializedImage Materialize(ImageResource image, Size2I targetPixelSize, Func<ImageResource, Size2I, CancellationToken, MaterializedImage>? decode, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(image);
         Size2I bucket = GetBucket(image, targetPixelSize);
         var key = new CacheKey(image, bucket.Width, bucket.Height);
@@ -172,7 +194,7 @@ public sealed class MaterializationCache : IImageMaterializer, IDisposable
 
             if (leader)
             {
-                return Decode(entry, bucket, cancellationToken);
+                return Decode(entry, bucket, decode ?? _inner.Materialize, cancellationToken);
             }
 
             MaterializedImage? shared = Wait(entry, cancellationToken);
@@ -222,12 +244,12 @@ public sealed class MaterializationCache : IImageMaterializer, IDisposable
         return (int)Math.Min(bucket, int.MaxValue);
     }
 
-    private MaterializedImage Decode(Entry entry, Size2I bucket, CancellationToken cancellationToken)
+    private MaterializedImage Decode(Entry entry, Size2I bucket, Func<ImageResource, Size2I, CancellationToken, MaterializedImage> decode, CancellationToken cancellationToken)
     {
         MaterializedImage result;
         try
         {
-            result = _inner.Materialize(entry.Key.Image, bucket, cancellationToken)
+            result = decode(entry.Key.Image, bucket, cancellationToken)
                 ?? throw new InvalidOperationException("The wrapped materializer returned null.");
         }
         catch (Exception exception)

@@ -29,32 +29,56 @@ internal enum SvgPathCommandKind : byte
 /// <summary>
 /// One command of parsed SVG path data (T09.22.01, FR-SHP-165), in absolute user coordinates. The coordinates a kind does not use are 0.
 /// </summary>
-/// <param name="Kind">The kind of command.</param>
-/// <param name="Offset">The zero-based UTF-16 offset in the data of the command letter, or of the first character of the argument set for a repeated set; for the move that follows a <c>Z</c> by implication, the offset of the command that needed it.</param>
-/// <param name="StartX">The x of the current point before the command; for a <see cref="SvgPathCommandKind.MoveTo"/>, the x of the point it starts from, which a converter may ignore.</param>
-/// <param name="StartY">The y of the current point before the command.</param>
-/// <param name="X1">The x of the control point of a <see cref="SvgPathCommandKind.QuadTo"/>, of the first control point of a <see cref="SvgPathCommandKind.CubicTo"/>, or the radius <c>rx</c> of an <see cref="SvgPathCommandKind.ArcTo"/> as written (the sign is kept; Appendix F.6.6 takes the absolute value).</param>
-/// <param name="Y1">The y of the control point of a quadratic, of the first control point of a cubic, or the radius <c>ry</c> of an arc as written.</param>
-/// <param name="X2">The x of the second control point of a <see cref="SvgPathCommandKind.CubicTo"/>, or the <c>x-axis-rotation</c> of an arc in degrees as written.</param>
-/// <param name="Y2">The y of the second control point of a <see cref="SvgPathCommandKind.CubicTo"/>.</param>
-/// <param name="X">The x of the end point (the start of the subpath for a <see cref="SvgPathCommandKind.Close"/>).</param>
-/// <param name="Y">The y of the end point (the start of the subpath for a <see cref="SvgPathCommandKind.Close"/>).</param>
-/// <param name="LargeArc">The <c>large-arc-flag</c> of an arc.</param>
-/// <param name="Sweep">The <c>sweep-flag</c> of an arc.</param>
-internal readonly record struct SvgPathCommand(
-    SvgPathCommandKind Kind,
-    int Offset,
-    double StartX,
-    double StartY,
-    double X1,
-    double Y1,
-    double X2,
-    double Y2,
-    double X,
-    double Y,
-    bool LargeArc = false,
-    bool Sweep = false)
+/// <param name="kind">The kind of command.</param>
+/// <param name="offset">The zero-based UTF-16 offset in the data of the command letter, or of the first character of the argument set for a repeated set; for the move that follows a <c>Z</c> by implication, the offset of the command that needed it.</param>
+/// <param name="startX">The x of the current point before the command; for a <see cref="SvgPathCommandKind.MoveTo"/>, the x of the point it starts from, which a converter may ignore.</param>
+/// <param name="startY">The y of the current point before the command.</param>
+/// <param name="x1">The x of the control point of a <see cref="SvgPathCommandKind.QuadTo"/>, of the first control point of a <see cref="SvgPathCommandKind.CubicTo"/>, or the radius <c>rx</c> of an <see cref="SvgPathCommandKind.ArcTo"/> as written (the sign is kept; Appendix F.6.6 takes the absolute value).</param>
+/// <param name="y1">The y of the control point of a quadratic, of the first control point of a cubic, or the radius <c>ry</c> of an arc as written.</param>
+/// <param name="x2">The x of the second control point of a <see cref="SvgPathCommandKind.CubicTo"/>, or the <c>x-axis-rotation</c> of an arc in degrees as written.</param>
+/// <param name="y2">The y of the second control point of a <see cref="SvgPathCommandKind.CubicTo"/>.</param>
+/// <param name="x">The x of the end point (the start of the subpath for a <see cref="SvgPathCommandKind.Close"/>).</param>
+/// <param name="y">The y of the end point (the start of the subpath for a <see cref="SvgPathCommandKind.Close"/>).</param>
+/// <param name="largeArc">The <c>large-arc-flag</c> of an arc.</param>
+/// <param name="sweep">The <c>sweep-flag</c> of an arc.</param>
+internal readonly struct SvgPathCommand(
+    SvgPathCommandKind kind,
+    int offset,
+    double startX,
+    double startY,
+    double x1,
+    double y1,
+    double x2,
+    double y2,
+    double x,
+    double y,
+    bool largeArc = false,
+    bool sweep = false)
 {
+    public SvgPathCommandKind Kind { get; } = kind;
+
+    public int Offset { get; } = offset;
+
+    public double StartX { get; } = startX;
+
+    public double StartY { get; } = startY;
+
+    public double X1 { get; } = x1;
+
+    public double Y1 { get; } = y1;
+
+    public double X2 { get; } = x2;
+
+    public double Y2 { get; } = y2;
+
+    public double X { get; } = x;
+
+    public double Y { get; } = y;
+
+    public bool LargeArc { get; } = largeArc;
+
+    public bool Sweep { get; } = sweep;
+
     /// <summary>Gets the radius <c>rx</c> of an arc, as written.</summary>
     internal double RadiusX => X1;
 

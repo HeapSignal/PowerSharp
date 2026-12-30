@@ -45,6 +45,7 @@ internal sealed partial class SiteBuilder(string repository, string output, stri
         File.WriteAllText(Path.Combine(output, "assets", "search.json"), _search.ToJsonString(s_json));
         File.WriteAllLines(Path.Combine(output, "pages.txt"), _written.Order(StringComparer.Ordinal));
         Problems.AddRange(LinkChecker.Check(output));
+        Problems.AddRange(AccessibilityChecker.Check(output));
     }
 
     // llms.txt links to files beside it in docs/; on the site they are pages.
@@ -101,7 +102,8 @@ internal sealed partial class SiteBuilder(string repository, string output, stri
             _ = i > 0 ? body.Append(CultureInfo.InvariantCulture, $"<a rel=\"prev\" href=\"{all[i - 1].Page["guides/".Length..]}\"><small>Previous</small>{MarkdownHtml.Escape(all[i - 1].Article.Title)}</a>") : body;
             _ = i < all.Length - 1 ? body.Append(CultureInfo.InvariantCulture, $"<a rel=\"next\" href=\"{all[i + 1].Page["guides/".Length..]}\"><small>Next</small>{MarkdownHtml.Escape(all[i + 1].Article.Title)}</a>") : body;
             _ = body.Append(CultureInfo.InvariantCulture, $"</nav><p class=\"edit\"><a href=\"{_config.Repository}/edit/main/{source}\">Improve this page</a></p></main>").Append(Html.OnPage(article.Headings)).Append("</div>");
-            Write(page, article.Title, article.Lead, "guides", body.ToString(), "reading");
+            string title = all.Count(a => a.Article.Title == article.Title) > 1 ? $"{article.Title} ({section})" : article.Title;
+            Write(page, title, article.Lead, "guides", body.ToString(), "reading");
             Find(article.Title, page, "Guide", article.Lead, string.Join(' ', article.Headings.Select(static h => h.Text)));
             foreach (Heading heading in article.Headings.Where(static h => h.Level <= 3))
             {
@@ -237,7 +239,8 @@ internal sealed partial class SiteBuilder(string repository, string output, stri
         {
             string contents = Html.Contents("Types", [(page.Namespace, namespaces.Single(n => n.Key == page.Namespace).Select(p => (p.Path[(p.Path.LastIndexOf('/') + 1)..], p.Name, p == page)))]);
             string body = $"<div class=\"frame\">{contents}<main id=\"content\" class=\"type\"><p class=\"where\">{page.Kind}</p><h1>{Breaks(page.Name)}</h1>\n{page.Html}</main>{Html.OnPage(page.Headings)}</div>";
-            Write(page.Path, page.Name, page.Summary, "api", body, "reading");
+            string title = pages.Count(p => p.Name == page.Name) > 1 ? $"{page.Name} ({page.Namespace})" : page.Name;
+            Write(page.Path, title, page.Summary, "api", body, "reading");
             Find(page.Name, page.Path, page.Namespace, page.Summary, string.Join(' ', page.Members.Distinct(StringComparer.Ordinal)));
         }
 
@@ -252,7 +255,7 @@ internal sealed partial class SiteBuilder(string repository, string output, stri
 
     private void Schemas()
     {
-        var html = new StringBuilder("<main id=\"content\" class=\"wide\"><h1>Schemas</h1><p class=\"lead\">The JSON Schema of everything that a program or model exchanges with PowerSharp.</p><div class=\"table\"><table><thead><tr><th scope=\"col\">Schema</th><th scope=\"col\">What it describes</th></tr></thead><tbody>");
+        var html = new StringBuilder("<main id=\"content\" class=\"wide\"><h1>Schemas</h1><p class=\"lead\">The JSON Schema of everything that a program or model exchanges with PowerSharp.</p>" + MarkdownHtml.TableStart("Schema", "What it describes") + "<thead><tr><th scope=\"col\">Schema</th><th scope=\"col\">What it describes</th></tr></thead><tbody>");
         string source = Path.Combine(repository, "schemas", "agent");
         foreach (string file in Directory.EnumerateFiles(source, "*.schema.json").Order(StringComparer.Ordinal))
         {

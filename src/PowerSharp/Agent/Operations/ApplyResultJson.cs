@@ -339,6 +339,6 @@ internal sealed class OpErrorContract
     public string? CorrelationId { get; init; }
 }
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, GenerationMode = JsonSourceGenerationMode.Metadata)]
-[JsonSerializable(typeof(ApplyResultContract))]
-internal sealed partial class ApplyResultJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonContract(typeof(ApplyResultContract))]
+internal sealed partial class ApplyResultJsonContext : JsonContractContext;

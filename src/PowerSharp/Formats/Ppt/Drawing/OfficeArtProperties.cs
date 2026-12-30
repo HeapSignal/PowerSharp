@@ -254,11 +254,20 @@ internal sealed class OfficeArtProperties
     /// <returns>The record with its header, or an empty array when everything is mapped.</returns>
     internal byte[] EncodeUnmapped()
     {
+        return Encode(static id => !PropertyIds.IsMapped(id));
+    }
+
+    /// <summary>Writes properties of the shape as they are as one <c>OfficeArtFOPT</c> record, in ascending order, with their complex data.</summary>
+    /// <param name="selects">Whether a property is wanted.</param>
+    /// <returns>The record with its header, or an empty array when no property is wanted.</returns>
+    internal byte[] Encode(Func<ushort, bool> selects)
+    {
+        ArgumentNullException.ThrowIfNull(selects);
         var ids = new List<ushort>();
         long complex = 0;
         foreach ((ushort id, Entry entry) in _entries)
         {
-            if (!PropertyIds.IsMapped(id))
+            if (selects(id))
             {
                 ids.Add(id);
                 complex += entry.IsComplex ? entry.Data.Length : 0;
@@ -377,19 +386,35 @@ internal sealed class OfficeArtProperties
         return _entries.TryGetValue(id, out entry);
     }
 
-    private readonly record struct Entry(ushort RawId, uint Value, ReadOnlyMemory<byte> Data, long Offset)
+    private readonly struct Entry(ushort rawId, uint value, ReadOnlyMemory<byte> data, long offset)
     {
+        public ushort RawId { get; } = rawId;
+
+        public uint Value { get; } = value;
+
+        public ReadOnlyMemory<byte> Data { get; } = data;
+
+        public long Offset { get; } = offset;
+
         internal bool IsComplex => (RawId & ComplexFlag) != 0;
     }
 }
 
 /// <summary>The checked elements of an <c>IMsoArray</c>.</summary>
-/// <param name="Data">The bytes of the elements.</param>
-/// <param name="Count">The number of elements.</param>
-/// <param name="ElementSize">The bytes of one element.</param>
-/// <param name="IsTruncated">Whether <c>cbElem</c> was 0xFFF0: 8-byte elements stored as their low 16-bit halves.</param>
-internal readonly record struct OfficeArtArray(ReadOnlyMemory<byte> Data, int Count, int ElementSize, bool IsTruncated)
+/// <param name="data">The bytes of the elements.</param>
+/// <param name="count">The number of elements.</param>
+/// <param name="elementSize">The bytes of one element.</param>
+/// <param name="isTruncated">Whether <c>cbElem</c> was 0xFFF0: 8-byte elements stored as their low 16-bit halves.</param>
+internal readonly struct OfficeArtArray(ReadOnlyMemory<byte> data, int count, int elementSize, bool isTruncated)
 {
+    public ReadOnlyMemory<byte> Data { get; } = data;
+
+    public int Count { get; } = count;
+
+    public int ElementSize { get; } = elementSize;
+
+    public bool IsTruncated { get; } = isTruncated;
+
     /// <summary>Gets the bytes of one element.</summary>
     /// <param name="index">The index, below <see cref="Count"/>.</param>
     /// <returns>The bytes.</returns>

@@ -136,7 +136,7 @@ public sealed class PptxTextScannerEntryTests
     {
         byte[] package = Package(null, [("rId1", 256, Slide(Text(2, "body")))], notes: "rId1");
 
-        PptxTextScan withoutNotes = Scan(package, scanOptions: new PptxTextScanOptions(IncludeNotes: false));
+        PptxTextScan withoutNotes = Scan(package, scanOptions: new PptxTextScanOptions(includeNotes: false));
 
         AssertSequence(withoutNotes.Items.Select(static i => i.Text), "body");
         Assert.AreEqual(1, withoutNotes.Slides.Count);

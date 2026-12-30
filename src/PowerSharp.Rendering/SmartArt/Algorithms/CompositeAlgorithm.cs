@@ -26,11 +26,11 @@ internal static class CompositeAlgorithm
             pass.Solver.Give(item, boxWidth, boxHeight);
         }
 
-        LayoutBlock block = pass.Flow(item, box, (scale, probe) => Place(pass, item, box, scale, probe));
-        return left == 0 && top == 0 ? block : new LayoutBlock(item, block.X + left, block.Y + top, block.Width, block.Height, Move(block.Children, left, top)) { Fits = block.Fits, IsScaled = block.IsScaled };
+        LayoutBlock block = pass.Flow(item, box, (scale, probe) => Place(pass, item, box, slot, scale, probe));
+        return left == 0 && top == 0 ? block : new LayoutBlock(item, block.X + left, block.Y + top, block.Width, block.Height, Move(block.Children, left, top)) { Fits = block.Fits, IsScaled = block.IsScaled, Squeeze = block.Squeeze };
     }
 
-    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot box, double scale, bool probe)
+    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot box, LayoutSlot room, double scale, bool probe)
     {
         var placed = new List<PlacedBlock>(item.Children.Count);
         foreach (LayoutItem child in item.Children)
@@ -38,10 +38,10 @@ internal static class CompositeAlgorithm
             (child.ScaleX, child.ScaleY) = (item.ScaleX, item.ScaleY);
             (double x, double width) = Solve(
                 pass, child, box.Width, ConstraintType.Left, ConstraintType.Right, ConstraintType.CenterX, ConstraintType.Width,
-                ConstraintType.LeftOffset, ConstraintType.CenterXOffset, ConstraintType.WidthOffset);
+                ConstraintType.LeftOffset, ConstraintType.RightOffset, ConstraintType.CenterXOffset, ConstraintType.WidthOffset);
             (double y, double height) = Solve(
                 pass, child, box.Height, ConstraintType.Top, ConstraintType.Bottom, ConstraintType.CenterY, ConstraintType.Height,
-                ConstraintType.TopOffset, ConstraintType.CenterYOffset, ConstraintType.HeightOffset);
+                ConstraintType.TopOffset, ConstraintType.BottomOffset, ConstraintType.CenterYOffset, ConstraintType.HeightOffset);
             if (child.Algorithm == AlgorithmType.Connector)
             {
                 // It takes room as if it were a shape there, until it goes to its neighbors.
@@ -56,22 +56,24 @@ internal static class CompositeAlgorithm
         }
 
         var bounds = BlockBounds.Of(placed);
-        bool fits = bounds.Width <= box.Width + LayoutPass.FitTolerance && bounds.Height <= box.Height + LayoutPass.FitTolerance;
-        double scaleX = bounds.Width > box.Width ? box.Width / bounds.Width : 1;
-        double scaleY = bounds.Height > box.Height ? box.Height / bounds.Height : 1;
+        // Content that is larger than the box with the aspect ratio may take the rest of the room (macOS 16.118.1, Picture Strips).
+        bool fits = bounds.Width <= room.Width + LayoutPass.FitTolerance && bounds.Height <= room.Height + LayoutPass.FitTolerance;
+        double scaleX = bounds.Width > room.Width ? room.Width / bounds.Width : 1;
+        double scaleY = bounds.Height > room.Height ? room.Height / bounds.Height : 1;
 
         // Without an alignment the coordinates count from the corner of the box, and what is still outside after the scaling is cut off.
         double keepX = Alignment.KeepsHorizontal(item) ? Math.Max(0, bounds.Left) * scaleX : 0;
         double keepY = Alignment.KeepsVertical(item) ? Math.Max(0, bounds.Top) * scaleY : 0;
-        if (!fits && scale < 1)
+        bool isSqueezed = !fits && scale < 1;
+        if (isSqueezed)
         {
             for (int i = 0; i < placed.Count; i++)
             {
                 PlacedBlock old = placed[i];
                 double x = (old.ContentLeft - bounds.Left) * scaleX;
                 double y = (old.ContentTop - bounds.Top) * scaleY;
-                double width = Math.Max(0, Math.Min(old.Block.Width * scaleX, box.Width - keepX - x));
-                double height = Math.Max(0, Math.Min(old.Block.Height * scaleY, box.Height - keepY - y));
+                double width = Math.Max(0, Math.Min(old.Block.Width * scaleX, room.Width - keepX - x));
+                double height = Math.Max(0, Math.Min(old.Block.Height * scaleY, room.Height - keepY - y));
                 (old.Block.Item.ScaleX, old.Block.Item.ScaleY) = (item.ScaleX * scaleX, item.ScaleY * scaleY);
                 LayoutBlock block = pass.Arrange(old.Block.Item, new LayoutSlot(width, height, width, height, probe));
                 block.GrewHigher = old.Block.GrewHigher;
@@ -94,16 +96,16 @@ internal static class CompositeAlgorithm
         }
 
         ConnectorAlgorithm.Connect(pass, item, placed, isRing: false);
-        return new LayoutBlock(item, bounds.Left + moveX, bounds.Top + moveY, bounds.Width, bounds.Height, placed) { Fits = fits, Slack = 0 };
+        return new LayoutBlock(item, bounds.Left + moveX, bounds.Top + moveY, bounds.Width, bounds.Height, placed) { Fits = fits, Slack = 0, Squeeze = isSqueezed ? (scaleX, scaleY) : (1, 1) };
     }
 
     // The start and the size of a child in one direction. A start and a size win over an end; a center gives the size only together with an edge.
     private static (double Start, double Size) Solve(
         LayoutPass pass, LayoutItem child, double available, ConstraintType startType, ConstraintType endType, ConstraintType centerType, ConstraintType sizeType,
-        ConstraintType startOffset, ConstraintType centerOffset, ConstraintType sizeOffset)
+        ConstraintType startOffset, ConstraintType endOffset, ConstraintType centerOffset, ConstraintType sizeOffset)
     {
         double? start = Find(startType);
-        double? end = Find(endType);
+        double? end = Find(endType) + pass.Solver.Get(child, endOffset);
         double? center = Find(centerType);
         double size = Find(sizeType)
             ?? (start is { } from && end is { } to ? to - from

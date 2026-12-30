@@ -32,11 +32,11 @@ internal delegate void ListStyleElementReader(PptxReadContext context, PptxPartR
 /// </summary>
 internal sealed class TextBodyReadResult
 {
-    private readonly HashSet<ModelNode> _present;
+    private readonly PresentNodes _present;
     private readonly Dictionary<RunProperties, RunPropertiesReadResult> _hyperlinkExtensions;
 
     internal TextBodyReadResult(
-        HashSet<ModelNode> present,
+        PresentNodes present,
         Dictionary<RunProperties, RunPropertiesReadResult> hyperlinkExtensions)
     {
         _present = present;
@@ -44,13 +44,13 @@ internal sealed class TextBodyReadResult
     }
 
     /// <summary>Gets the result of a body that was not read: no element present in a source, no hyperlink extensions.</summary>
-    public static TextBodyReadResult None { get; } = new(new HashSet<ModelNode>(ReferenceEqualityComparer.Instance), new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance));
+    public static TextBodyReadResult None { get; } = new(new PresentNodes(), new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance));
 
     /// <summary>Creates the result of a body that is cloned, which <see cref="CopyNode"/> fills.</summary>
     /// <returns>An empty result.</returns>
     internal static TextBodyReadResult Create()
     {
-        return new TextBodyReadResult(new HashSet<ModelNode>(ReferenceEqualityComparer.Instance), new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance));
+        return new TextBodyReadResult(new PresentNodes(), new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance));
     }
 
     /// <summary>Takes over what another result holds for a node, for the clone of the node.</summary>
@@ -61,7 +61,7 @@ internal sealed class TextBodyReadResult
     {
         if (read._present.Contains(source))
         {
-            _ = _present.Add(clone);
+            _present.Add(clone);
         }
 
         if (source is RunProperties from && clone is RunProperties to && read._hyperlinkExtensions.TryGetValue(from, out RunPropertiesReadResult extensions))
@@ -337,7 +337,7 @@ internal static class TextBodyReader
                             if (state.Claim(ref hasProperties))
                             {
                                 ParagraphPropertiesReader.Read(context, reader, paragraph.Properties, recorder, state.DefaultRunProperties, state.ImageHost);
-                                _ = state.Present.Add(paragraph.Properties);
+                                state.Present.Add(paragraph.Properties);
                             }
 
                             break;
@@ -515,7 +515,7 @@ internal static class TextBodyReader
                     if (state.Claim(ref hasText))
                     {
                         text = state.ReadText();
-                        _ = state.Present.Add(field);
+                        state.Present.Add(field);
                         tracker.Add(index);
                     }
 
@@ -634,7 +634,7 @@ internal static class TextBodyReader
             return MathReader.Read(Context, element, _host, Reader.PartName ?? string.Empty, ImageHost, CopyHyperlinkExtensions);
         }
 
-        public HashSet<ModelNode> Present { get; } = new(ReferenceEqualityComparer.Instance);
+        public PresentNodes Present { get; } = new();
 
         public Dictionary<RunProperties, RunPropertiesReadResult> HyperlinkExtensions { get; } = new(ReferenceEqualityComparer.Instance);
 
@@ -669,7 +669,7 @@ internal static class TextBodyReader
         public void ReadRunProperties(RunProperties target)
         {
             RunPropertiesReadResult result = RunPropertiesReader.Read(Context, Reader, target, _host, Recorder, ImageHost);
-            _ = Present.Add(target);
+            Present.Add(target);
             CopyHyperlinkExtensions(target, result);
         }
 

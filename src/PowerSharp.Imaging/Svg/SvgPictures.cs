@@ -26,7 +26,9 @@ internal sealed class SvgPictures : IDisposable
     private readonly DiagnosticsReporter _reporter;
     private readonly Func<SvgRenderOptions> _createOptions;
     private readonly Dictionary<SvgImageContent, ImageResource> _images = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<BlobId, ReadOnlyMemory<byte>> _files = [];
     private readonly Dictionary<SvgImageContent, DisplayList> _drawings = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<(SvgImageContent Content, float Width, float Height), SvgImageContent> _sized = [];
     private readonly Dictionary<(DisplayListBuilder Builder, SvgImageContent Content), SubListId> _imported = [];
 
     /// <summary>Initializes the pictures of an interpretation.</summary>
@@ -70,9 +72,50 @@ internal sealed class SvgPictures : IDisposable
             BlobId id = _store.Add(stream.GetBuffer().AsSpan(0, checked((int)stream.Length)));
             resource = ImageResource.CreateRaster(id, ImageFormat.Png, new Size2I(raster.Width, raster.Height));
             _images.Add(content, resource);
+            if (!content.JpegFile.IsEmpty)
+            {
+                _files[id] = content.JpegFile;
+            }
         }
 
         return builder.AddImage(resource);
+    }
+
+    /// <summary>Gets the file of a raster image, for a caller that keeps the picture: the JPEG file of the SVG where there is one, else the PNG file in the store.</summary>
+    /// <param name="id">The source of an image resource that <see cref="AddImage"/> made.</param>
+    /// <returns>The bytes of the file.</returns>
+    internal ReadOnlyMemory<byte> GetFile(BlobId id)
+    {
+        if (_files.TryGetValue(id, out ReadOnlyMemory<byte> file))
+        {
+            return file;
+        }
+
+        using Stream stream = _store.Get(id).OpenRead();
+        byte[] png = new byte[checked((int)stream.Length)];
+        stream.ReadExactly(png);
+        return png;
+    }
+
+    /// <summary>Gives a nested SVG that has neither a size nor a <c>viewBox</c> the size of the box that it is shown in.</summary>
+    /// <param name="content">The content of an element.</param>
+    /// <param name="width">The width of the box of the element in user units.</param>
+    /// <param name="height">The height of the box of the element in user units.</param>
+    /// <returns>The content with that size, the same one for the same box; any other content unchanged.</returns>
+    internal SvgImageContent FitTo(SvgImageContent content, float width, float height)
+    {
+        if (content.Document is not { } document || !SvgImageElement.IsWithoutSize(document))
+        {
+            return content;
+        }
+
+        if (!_sized.TryGetValue((content, width, height), out SvgImageContent? sized))
+        {
+            sized = SvgImageContent.FromSvg(document, width, height, content.NestingLevel);
+            _sized.Add((content, width, height), sized);
+        }
+
+        return sized;
     }
 
     /// <summary>Adds the drawing of a nested SVG to a builder.</summary>

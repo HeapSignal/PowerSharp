@@ -185,7 +185,22 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
     // ---- the records --------------------------------------------------------------------------------------------------------------------------------------------------------
 
     // The records of a slide, those in its tags included.
-    private readonly record struct Record(ushort Type, int Instance, int Start, int Length, bool IsInTags, bool IsTags, bool IsPrivate);
+    private readonly struct Record(ushort type, int instance, int start, int length, bool isInTags, bool isTags, bool isPrivate)
+    {
+        public ushort Type { get; } = type;
+
+        public int Instance { get; } = instance;
+
+        public int Start { get; } = start;
+
+        public int Length { get; } = length;
+
+        public bool IsInTags { get; } = isInTags;
+
+        public bool IsTags { get; } = isTags;
+
+        public bool IsPrivate { get; } = isPrivate;
+    }
 
     private static List<Record>? ReadRecords(ReadOnlySpan<byte> slide)
     {

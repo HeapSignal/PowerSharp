@@ -59,6 +59,9 @@ internal sealed class OdfReadContext
     /// <summary>Gets the presentation that the readers fill.</summary>
     public Presentation Presentation { get; }
 
+    /// <summary>Gets what the drawing elements say that the model holds in another form.</summary>
+    public OdfSourceShapes SourceShapes { get; } = new();
+
     /// <summary>Gets the operation scope.</summary>
     public OperationScope Scope { get; }
 
@@ -169,7 +172,7 @@ internal sealed class OdfPartContext
         Source = source;
         PartName = partName;
         Capture = new OdfPreservationCapture(document.Scope, document.Options, partName);
-        Names = new StyleNameMemory(document.Scope, partName);
+        Names = new StyleNameMemory(document.Scope, partName) { OtherStyles = document.SourceShapes.AddOtherStyles, Lists = document.SourceShapes.AddLists };
         ShapeIds = new OdfIdTable<Shape>(document.Scope);
         ParagraphIds = new OdfIdTable<Paragraph>(document.Scope);
         _formatter = new OdfTextFormatter(document);

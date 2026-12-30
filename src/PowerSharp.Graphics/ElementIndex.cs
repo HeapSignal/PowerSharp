@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using System.Threading;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Primitives.Geometry;
 
@@ -28,29 +29,45 @@ namespace PowerSharp.Graphics;
 public sealed class ElementIndex
 {
     private readonly ElementEntry[] _entries;
-    private readonly Dictionary<string, int[]> _byRef;
+    private Dictionary<string, int[]>? _byRef;
 
     // The caller hands over ownership of the array and must not change it afterwards.
     internal ElementIndex(ElementEntry[] entries, bool hasBounds)
     {
         _entries = entries;
         HasBounds = hasBounds;
-        var groups = new Dictionary<string, List<int>>(StringComparer.Ordinal);
-        for (int i = 0; i < entries.Length; i++)
+    }
+
+    // Made for the first search, as most lists are drawn and never searched. Threads that search at the same time make equal tables.
+    private Dictionary<string, int[]> ByRef
+    {
+        get
         {
-            if (!groups.TryGetValue(entries[i].Ref, out List<int>? list))
+            if (Volatile.Read(ref _byRef) is { } known)
             {
-                list = [];
-                groups.Add(entries[i].Ref, list);
+                return known;
             }
 
-            list.Add(i);
-        }
+            var groups = new Dictionary<string, List<int>>(StringComparer.Ordinal);
+            for (int i = 0; i < _entries.Length; i++)
+            {
+                if (!groups.TryGetValue(_entries[i].Ref, out List<int>? list))
+                {
+                    list = [];
+                    groups.Add(_entries[i].Ref, list);
+                }
 
-        _byRef = new Dictionary<string, int[]>(groups.Count, StringComparer.Ordinal);
-        foreach (KeyValuePair<string, List<int>> group in groups)
-        {
-            _byRef.Add(group.Key, group.Value.ToArray());
+                list.Add(i);
+            }
+
+            var table = new Dictionary<string, int[]>(groups.Count, StringComparer.Ordinal);
+            foreach (KeyValuePair<string, List<int>> group in groups)
+            {
+                table.Add(group.Key, group.Value.ToArray());
+            }
+
+            Volatile.Write(ref _byRef, table);
+            return table;
         }
     }
 
@@ -84,7 +101,7 @@ public sealed class ElementIndex
     public bool Contains(string elementRef)
     {
         ArgumentNullException.ThrowIfNull(elementRef);
-        return _byRef.ContainsKey(elementRef);
+        return ByRef.ContainsKey(elementRef);
     }
 
     /// <summary>Gets the first scope, in drawing order, that carries a ref.</summary>
@@ -95,7 +112,7 @@ public sealed class ElementIndex
     public bool TryGetEntry(string elementRef, out ElementEntry entry)
     {
         ArgumentNullException.ThrowIfNull(elementRef);
-        if (_byRef.TryGetValue(elementRef, out int[]? indexes))
+        if (ByRef.TryGetValue(elementRef, out int[]? indexes))
         {
             entry = _entries[indexes[0]];
             return true;
@@ -112,7 +129,7 @@ public sealed class ElementIndex
     public ElementEntry[] FindAll(string elementRef)
     {
         ArgumentNullException.ThrowIfNull(elementRef);
-        if (!_byRef.TryGetValue(elementRef, out int[]? indexes))
+        if (!ByRef.TryGetValue(elementRef, out int[]? indexes))
         {
             return [];
         }
@@ -135,7 +152,7 @@ public sealed class ElementIndex
     {
         ArgumentNullException.ThrowIfNull(elementRef);
         bounds = default;
-        if (!_byRef.TryGetValue(elementRef, out int[]? indexes))
+        if (!ByRef.TryGetValue(elementRef, out int[]? indexes))
         {
             return false;
         }

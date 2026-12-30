@@ -18,16 +18,23 @@ using PowerSharp.Themes;
 namespace PowerSharp.Formats.Pptx.Themes;
 
 /// <summary>A theme part or a theme override part that a load read into the model, as the save needs to know it.</summary>
-/// <param name="Part">The name of the part in the source package.</param>
-/// <param name="Relationships">
+/// <param name="part">The name of the part in the source package.</param>
+/// <param name="relationships">
 /// The relationships of the part as the source package has them, internal targets resolved to the names of the source package; the save keeps the ones that the content of the
 /// part still refers to.
 /// </param>
-/// <param name="Shared">
+/// <param name="shared">
 /// <see langword="true"/> when an earlier owner was read from the same part: a part belongs to its first owner, and this owner is saved with a part of its own (INV-THM-1,
 /// FR-THM-003).
 /// </param>
-internal sealed record LoadedThemePart(PartName Part, ImmutableArray<Relationship> Relationships, bool Shared);
+internal sealed class LoadedThemePart(PartName part, ImmutableArray<Relationship> relationships, bool shared)
+{
+    public PartName Part { get; } = part;
+
+    public ImmutableArray<Relationship> Relationships { get; } = relationships;
+
+    public bool Shared { get; } = shared;
+}
 
 /// <summary>
 /// The theme parts and theme override parts that a load read, by the node that owns what was read (spec 08 sections 5.1 and 5.2): the memory of the load that
@@ -89,10 +96,17 @@ internal sealed class ThemePartSources
 }
 
 /// <summary>A master of a load with the part of its theme, for <see cref="ThemePartWiring.Read"/>.</summary>
-/// <param name="Master">The slide master, the notes master or the handout master.</param>
-/// <param name="MasterPart">The name of the part of the master, which names the master in diagnostics.</param>
-/// <param name="ThemePart">The part of the theme that the master relates to (<see cref="Parts.SlideMasterPartReadResult.ThemePart"/>), or <see langword="null"/> when it has none.</param>
-internal readonly record struct MasterThemeBinding(SlideBase Master, PartName MasterPart, PartGraphNode? ThemePart);
+/// <param name="master">The slide master, the notes master or the handout master.</param>
+/// <param name="masterPart">The name of the part of the master, which names the master in diagnostics.</param>
+/// <param name="themePart">The part of the theme that the master relates to (<see cref="Parts.SlideMasterPartReadResult.ThemePart"/>), or <see langword="null"/> when it has none.</param>
+internal readonly struct MasterThemeBinding(SlideBase master, PartName masterPart, PartGraphNode? themePart)
+{
+    public SlideBase Master { get; } = master;
+
+    public PartName MasterPart { get; } = masterPart;
+
+    public PartGraphNode? ThemePart { get; } = themePart;
+}
 
 /// <summary>The theme parts of a save, one for every master (INV-THM-1), with what the save needs of them.</summary>
 internal sealed class MasterThemePlan

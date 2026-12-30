@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Animations;
 
@@ -70,18 +71,19 @@ internal sealed class AnimationOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(SetAnimationOperation))]
-[JsonSerializable(typeof(RemoveAnimationOperation))]
-[JsonSerializable(typeof(MoveAnimationOperation))]
-[JsonSerializable(typeof(ClearAnimationsOperation))]
-[JsonSerializable(typeof(SetAnimationTimingOperation))]
-[JsonSerializable(typeof(SetTextBuildOperation))]
-[JsonSerializable(typeof(SetMotionPathOperation))]
-[JsonSerializable(typeof(SetEffectBehaviorsOperation))]
-[JsonSerializable(typeof(NormalizeTimingOperation))]
-[JsonSerializable(typeof(SetTransitionOperation))]
-[JsonSerializable(typeof(RemoveTransitionOperation))]
-[JsonSerializable(typeof(ApplyTransitionToAllOperation))]
-[JsonSerializable(typeof(AnimateIntentOperation))]
-internal sealed partial class AnimationOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(SetAnimationOperation))]
+[JsonContract(typeof(RemoveAnimationOperation))]
+[JsonContract(typeof(MoveAnimationOperation))]
+[JsonContract(typeof(ClearAnimationsOperation))]
+[JsonContract(typeof(SetAnimationTimingOperation))]
+[JsonContract(typeof(SetTextBuildOperation))]
+[JsonContract(typeof(SetMotionPathOperation))]
+[JsonContract(typeof(SetEffectBehaviorsOperation))]
+[JsonContract(typeof(NormalizeTimingOperation))]
+[JsonContract(typeof(SetTransitionOperation))]
+[JsonContract(typeof(RemoveTransitionOperation))]
+[JsonContract(typeof(ApplyTransitionToAllOperation))]
+[JsonContract(typeof(AnimateIntentOperation))]
+[JsonContract(typeof(AfterAnimationJson))]
+internal sealed partial class AnimationOperationJsonContext : JsonContractContext;

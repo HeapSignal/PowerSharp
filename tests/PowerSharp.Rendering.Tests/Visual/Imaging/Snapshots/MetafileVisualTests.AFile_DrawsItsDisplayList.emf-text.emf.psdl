@@ -1,0 +1,151 @@
+psdl-text 1
+page Slide 0 ""
+size 144 144
+background none
+PushTransform [0.72 0 0 0.72 0 0]
+  PushTransform [1 0 0 1 10 10]
+    PushTransform [1 0 0 1 0 0]
+      face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+      run1 = GlyphRun {
+        face face1
+        em 24
+        origin (0 26.976)
+        text "Plain text"
+        glyph 51 16 (0 0) 0 1
+        glyph 79 5 (0 0) 1 1
+        glyph 68 13 (0 0) 2 1
+        glyph 76 5 (0 0) 3 1
+        glyph 81 13 (0 0) 4 1
+        glyph 3 7 (0 0) 5 1
+        glyph 87 7 (0 0) 6 1
+        glyph 72 13 (0 0) 7 1
+        glyph 91 12 (0 0) 8 1
+        glyph 87 7 (0 0) 9 1
+      }
+      paint1 = Solid rgba(0.1882 0.1882 0.2197 1)
+      DrawGlyphRun run1 fill paint1
+    PopTransform
+  PopTransform
+  PushTransform [1 0 0 1 10 42]
+    PushTransform [1 0 0 1 0 0]
+      run2 = GlyphRun {
+        face face1
+        em 20
+        origin (0 22.48)
+        bold 0.025
+        text "Bold"
+        glyph 37 14 (0 0) 0 1
+        glyph 82 12 (0 0) 1 1
+        glyph 79 5 (0 0) 2 1
+        glyph 71 12 (0 0) 3 1
+      }
+      paint2 = Solid rgba(0.2354 0.4707 0.7217 1)
+      DrawGlyphRun run2 fill paint2
+    PopTransform
+  PopTransform
+  PushTransform [1 0 0 1 100 42]
+    PushTransform [1 0 0 1 0 0]
+      run3 = GlyphRun {
+        face face1
+        em 20
+        origin (0 22.48)
+        text "Below"
+        glyph 37 13 (0 0) 0 1
+        glyph 72 11 (0 0) 1 1
+        glyph 79 4 (0 0) 2 1
+        glyph 82 11 (0 0) 3 1
+        glyph 90 14 (0 0) 4 1
+      }
+      paint3 = Solid rgba(0.8157 0.4707 0.157 1)
+      DrawGlyphRun run3 fill paint3
+    PopTransform
+    path1 = M 0 24.48 L 53 24.48 L 53 25.48 L 0 25.48 Z
+    FillPath path1 paint3 NonZero
+  PopTransform
+  PushTransform [0.866 -0.5 0.5 0.866 20 130]
+    PushTransform [1 0 0 1 0 0]
+      run4 = GlyphRun {
+        face face1
+        em 16
+        origin (0 17.984)
+        text "Turned by 30"
+        glyph 55 10 (0 0) 0 1
+        glyph 88 9 (0 0) 1 1
+        glyph 85 5 (0 0) 2 1
+        glyph 81 9 (0 0) 3 1
+        glyph 72 9 (0 0) 4 1
+        glyph 71 9 (0 0) 5 1
+        glyph 3 4 (0 0) 6 1
+        glyph 69 9 (0 0) 7 1
+        glyph 92 8 (0 0) 8 1
+        glyph 3 4 (0 0) 9 1
+        glyph 22 9 (0 0) 10 1
+        glyph 19 9 (0 0) 11 1
+      }
+      paint4 = Solid rgba(0.251 0.5647 0.3765 1)
+      DrawGlyphRun run4 fill paint4
+    PopTransform
+  PopTransform
+  PushTransform [1 0 0 1 100 140]
+    PushTransform [1 0 0 1 0 0]
+      run5 = GlyphRun {
+        face face1
+        em 18
+        origin (-35 20.232)
+        text "centered"
+        glyph 70 9 (0 0) 0 1
+        glyph 72 10 (0 0) 1 1
+        glyph 81 10 (0 0) 2 1
+        glyph 87 5 (0 0) 3 1
+        glyph 72 10 (0 0) 4 1
+        glyph 85 6 (0 0) 5 1
+        glyph 72 10 (0 0) 6 1
+        glyph 71 10 (0 0) 7 1
+      }
+      DrawGlyphRun run5 fill paint1
+    PopTransform
+  PopTransform
+  PushTransform [1 0 0 1 190 160]
+    PushTransform [1 0 0 1 0 0]
+      run6 = GlyphRun {
+        face face1
+        em 18
+        origin (-85 20.232)
+        text "at the right"
+        glyph 68 10 (0 0) 0 1
+        glyph 87 5 (0 0) 1 1
+        glyph 3 5 (0 0) 2 1
+        glyph 87 5 (0 0) 3 1
+        glyph 75 10 (0 0) 4 1
+        glyph 72 10 (0 0) 5 1
+        glyph 3 5 (0 0) 6 1
+        glyph 85 6 (0 0) 7 1
+        glyph 76 4 (0 0) 8 1
+        glyph 74 10 (0 0) 9 1
+        glyph 75 10 (0 0) 10 1
+        glyph 87 5 (0 0) 11 1
+      }
+      DrawGlyphRun run6 fill paint1
+    PopTransform
+  PopTransform
+  PushTransform [1 0 0 1 10 195]
+    PushTransform [1 0 0 1 0 0]
+      run7 = GlyphRun {
+        face face1
+        em 18
+        origin (0 0)
+        text "base line"
+        glyph 69 10 (0 0) 0 1
+        glyph 68 10 (0 0) 1 1
+        glyph 86 9 (0 0) 2 1
+        glyph 72 10 (0 0) 3 1
+        glyph 3 5 (0 0) 4 1
+        glyph 79 4 (0 0) 5 1
+        glyph 76 4 (0 0) 6 1
+        glyph 81 10 (0 0) 7 1
+        glyph 72 10 (0 0) 8 1
+      }
+      DrawGlyphRun run7 fill paint1
+    PopTransform
+  PopTransform
+PopTransform

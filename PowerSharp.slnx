@@ -77,6 +77,7 @@
     <Project Path="tests/PowerSharp.Primitives.Tests/PowerSharp.Primitives.Tests.csproj" />
     <Project Path="tests/PowerSharp.Provenance.Tests/PowerSharp.Provenance.Tests.csproj" />
     <Project Path="tests/PowerSharp.Rendering.Native.AotProbe/PowerSharp.Rendering.Native.AotProbe.csproj" />
+    <Project Path="tests/PowerSharp.Rendering.Native.Smoke/PowerSharp.Rendering.Native.Smoke.csproj" />
     <Project Path="tests/PowerSharp.Rendering.Native.Tests/PowerSharp.Rendering.Native.Tests.csproj" />
     <Project Path="tests/PowerSharp.Rendering.Tests/PowerSharp.Rendering.Tests.csproj" />
     <Project Path="tests/PowerSharp.Samples.Tests/PowerSharp.Samples.Tests.csproj" />
@@ -140,6 +141,7 @@
     <Project Path="samples/PowerSharp.Samples.Serverless/PowerSharp.Samples.Serverless.csproj" />
     <Project Path="samples/PowerSharp.Samples.TypedTemplate/PowerSharp.Samples.TypedTemplate.csproj" />
     <Project Path="samples/PowerSharp.Samples.TemplateBinding/PowerSharp.Samples.TemplateBinding.csproj" />
+    <Project Path="samples/NativeRendering/NativeRendering.csproj" />
     <Project Path="samples/DocumentModel/BuildFromTemplate/BuildFromTemplate.csproj" />
     <Project Path="samples/DocumentModel/MergeDecks/MergeDecks.csproj" />
     <Project Path="samples/DocumentModel/ReviewComments/ReviewComments.csproj" />

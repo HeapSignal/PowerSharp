@@ -215,7 +215,7 @@ internal static class NumberFormatParser
                     i += 2;
                     break;
                 case '*':
-                    tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Fill, Char: i + 1 < end ? code[i + 1] : '\0'));
+                    tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Fill, @char: i + 1 < end ? code[i + 1] : '\0'));
                     i += 2;
                     break;
                 case '[':
@@ -230,7 +230,7 @@ internal static class NumberFormatParser
                 case '0':
                 case '#':
                 case '?':
-                    tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Digit, Char: c));
+                    tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Digit, @char: c));
                     i++;
                     break;
                 case '1':
@@ -242,7 +242,7 @@ internal static class NumberFormatParser
                 case '7':
                 case '8':
                 case '9':
-                    tokens.Add(new NumberFormatToken(NumberFormatTokenKind.RawDigit, Char: c));
+                    tokens.Add(new NumberFormatToken(NumberFormatTokenKind.RawDigit, @char: c));
                     i++;
                     break;
                 case '.':
@@ -307,7 +307,7 @@ internal static class NumberFormatParser
                     if (i + 1 < end && (code[i + 1] == '1' || code[i + 1] == '2'))
                     {
                         // B1 and B2 select the Gregorian or the Hijri calendar. The Gregorian calendar is always used.
-                        tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Ignored, Char: code[i + 1] == '2' ? NumberFormatToken.Approximated : '\0'));
+                        tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Ignored, @char: code[i + 1] == '2' ? NumberFormatToken.Approximated : '\0'));
                         i += 2;
                     }
                     else
@@ -331,12 +331,12 @@ internal static class NumberFormatParser
     {
         if (i + 1 < end && (code[i + 1] == '+' || code[i + 1] == '-'))
         {
-            tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Exponent, code[i + 1] == '+' ? 1 : 0, Char: code[i]));
+            tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Exponent, code[i + 1] == '+' ? 1 : 0, @char: code[i]));
             i += 2;
             int digits = 0;
             while (i < end && (code[i] == '0' || code[i] == '#' || code[i] == '?'))
             {
-                tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Digit, Char: code[i], Part: NumberFormatDigitPart.Exponent));
+                tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Digit, @char: code[i], part: NumberFormatDigitPart.Exponent));
                 digits++;
                 i++;
             }
@@ -350,7 +350,7 @@ internal static class NumberFormatParser
         }
 
         int run = RunLength(code, i, end, 'e');
-        tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Year, 4, Char: NumberFormatToken.Approximated));
+        tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Year, 4, @char: NumberFormatToken.Approximated));
         return i + run;
     }
 
@@ -360,13 +360,13 @@ internal static class NumberFormatParser
         if (Matches(code, i, end, "AM/PM"))
         {
             bool lower = string.CompareOrdinal(code, i, "am/pm", 0, 5) == 0;
-            tokens.Add(new NumberFormatToken(NumberFormatTokenKind.AmPm, 2, Char: lower ? 'a' : 'A'));
+            tokens.Add(new NumberFormatToken(NumberFormatTokenKind.AmPm, 2, @char: lower ? 'a' : 'A'));
             return i + 5;
         }
 
         if (Matches(code, i, end, "A/P"))
         {
-            tokens.Add(new NumberFormatToken(NumberFormatTokenKind.AmPm, 1, Char: code[i] == 'a' ? 'a' : 'A'));
+            tokens.Add(new NumberFormatToken(NumberFormatTokenKind.AmPm, 1, @char: code[i] == 'a' ? 'a' : 'A'));
             return i + 3;
         }
 
@@ -422,11 +422,11 @@ internal static class NumberFormatParser
         int last = tokens.Count - 1;
         if (last >= 0 && tokens[last].Kind == NumberFormatTokenKind.Literal)
         {
-            tokens[last] = new NumberFormatToken(NumberFormatTokenKind.Literal, Text: tokens[last].Text + text);
+            tokens[last] = new NumberFormatToken(NumberFormatTokenKind.Literal, text: tokens[last].Text + text);
         }
         else
         {
-            tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Literal, Text: text));
+            tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Literal, text: text));
         }
     }
 
@@ -461,7 +461,7 @@ internal static class NumberFormatParser
 
         if (TryParseElapsed(content, out char unit, out int letters))
         {
-            scan.Tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Elapsed, letters, Char: unit));
+            scan.Tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Elapsed, letters, @char: unit));
         }
         else if (TryParseColor(content, out int color))
         {
@@ -470,7 +470,7 @@ internal static class NumberFormatParser
         else if (IsIgnoredTag(content))
         {
             // Numeral systems ([DBNum1] to [DBNum4], [NatNum..]) are replaced by Western digits.
-            scan.Tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Ignored, Char: NumberFormatToken.Approximated));
+            scan.Tokens.Add(new NumberFormatToken(NumberFormatTokenKind.Ignored, @char: NumberFormatToken.Approximated));
         }
         else
         {
@@ -848,10 +848,10 @@ internal static class NumberFormatParser
             {
                 tokens[i] = tokens[i].Kind switch
                 {
-                    NumberFormatTokenKind.RawDot => new NumberFormatToken(NumberFormatTokenKind.Literal, Text: "."),
-                    NumberFormatTokenKind.RawComma => new NumberFormatToken(NumberFormatTokenKind.Literal, Text: ","),
-                    NumberFormatTokenKind.RawSlash => new NumberFormatToken(NumberFormatTokenKind.Literal, Text: "/"),
-                    NumberFormatTokenKind.RawDigit => new NumberFormatToken(NumberFormatTokenKind.Literal, Text: tokens[i].Char.ToString()),
+                    NumberFormatTokenKind.RawDot => new NumberFormatToken(NumberFormatTokenKind.Literal, text: "."),
+                    NumberFormatTokenKind.RawComma => new NumberFormatToken(NumberFormatTokenKind.Literal, text: ","),
+                    NumberFormatTokenKind.RawSlash => new NumberFormatToken(NumberFormatTokenKind.Literal, text: "/"),
+                    NumberFormatTokenKind.RawDigit => new NumberFormatToken(NumberFormatTokenKind.Literal, text: tokens[i].Char.ToString()),
                     _ => tokens[i],
                 };
             }
@@ -868,7 +868,7 @@ internal static class NumberFormatParser
             if (token.Kind == NumberFormatTokenKind.RawDot)
             {
                 tokens[i] = seenDot
-                    ? new NumberFormatToken(NumberFormatTokenKind.Literal, Text: ".")
+                    ? new NumberFormatToken(NumberFormatTokenKind.Literal, text: ".")
                     : new NumberFormatToken(NumberFormatTokenKind.DecimalPoint);
                 seenDot = true;
             }
@@ -886,11 +886,11 @@ internal static class NumberFormatParser
             NumberFormatToken token = tokens[i];
             if (token.Kind == NumberFormatTokenKind.RawSlash)
             {
-                tokens[i] = new NumberFormatToken(NumberFormatTokenKind.Literal, Text: "/");
+                tokens[i] = new NumberFormatToken(NumberFormatTokenKind.Literal, text: "/");
             }
             else if (token.Kind == NumberFormatTokenKind.RawDigit)
             {
-                tokens[i] = new NumberFormatToken(NumberFormatTokenKind.Literal, Text: token.Char.ToString());
+                tokens[i] = new NumberFormatToken(NumberFormatTokenKind.Literal, text: token.Char.ToString());
             }
         }
 
@@ -1018,7 +1018,7 @@ internal static class NumberFormatParser
             }
 
             tokens[i] = kind == NumberFormatTokenKind.Literal
-                ? new NumberFormatToken(NumberFormatTokenKind.Literal, Text: ",")
+                ? new NumberFormatToken(NumberFormatTokenKind.Literal, text: ",")
                 : new NumberFormatToken(kind);
         }
     }

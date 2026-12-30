@@ -26,9 +26,14 @@ internal enum OdfMediaTypeSource
 }
 
 /// <summary>One of the core XML parts of an ODF package: its name in the package and its entry in the ZIP archive.</summary>
-/// <param name="Name">The entry name, as ODF spells it (<c>content.xml</c>, with no leading slash).</param>
-/// <param name="Entry">The entry of the central directory; always a readable one.</param>
-internal sealed record OdfPart(string Name, ZipPackageEntry Entry);
+/// <param name="name">The entry name, as ODF spells it (<c>content.xml</c>, with no leading slash).</param>
+/// <param name="entry">The entry of the central directory; always a readable one.</param>
+internal sealed class OdfPart(string name, ZipPackageEntry entry)
+{
+    public string Name { get; } = name;
+
+    public ZipPackageEntry Entry { get; } = entry;
+}
 
 /// <summary>
 /// An ODP or OTP package that is open for reading: the ZIP archive, what the package is, and where its core XML parts are (OASIS ODF 1.4

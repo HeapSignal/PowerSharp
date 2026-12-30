@@ -199,5 +199,12 @@ internal static class LatexDiagnostics
         return name.SequenceCompareTo(other.Name);
     }
 
-    private readonly record struct Candidate(string Name, int Distance, int Mismatch);
+    private readonly struct Candidate(string name, int distance, int mismatch)
+    {
+        public string Name { get; } = name;
+
+        public int Distance { get; } = distance;
+
+        public int Mismatch { get; } = mismatch;
+    }
 }

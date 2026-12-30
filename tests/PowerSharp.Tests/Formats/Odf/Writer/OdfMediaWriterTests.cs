@@ -312,7 +312,7 @@ public sealed class OdfMediaWriterTests
 
         XElement frame = Session.Frame(xml => session.Media.WriteMedia(
             xml,
-            new OdfMediaSource(content, ".MP4", poster, Loop: true, Mute: false, VolumeDecibel: -6.5)));
+            new OdfMediaSource(content, ".MP4", poster, loop: true, mute: false, volumeDecibel: -6.5)));
 
         XElement plugin = frame.Element(s_draw + "plugin")!;
         string path = "Media/" + Hash16(content) + ".mp4";
@@ -332,8 +332,8 @@ public sealed class OdfMediaWriterTests
     {
         using var session = new Session();
 
-        _ = Session.Frame(xml => session.Media.WriteMedia(xml, new OdfMediaSource(new Bytes(1), "mp3", HasBookmarks: true, HasTrim: true)));
-        _ = Session.Frame(xml => session.Media.WriteMedia(xml, new OdfMediaSource(new Bytes(2), "mp3", HasFade: true)));
+        _ = Session.Frame(xml => session.Media.WriteMedia(xml, new OdfMediaSource(new Bytes(1), "mp3", hasBookmarks: true, hasTrim: true)));
+        _ = Session.Frame(xml => session.Media.WriteMedia(xml, new OdfMediaSource(new Bytes(2), "mp3", hasFade: true)));
 
         Assert.AreEqual(1, session.Count("PS2350"));
         Assert.AreEqual("audio/mpeg", session.Files.Files[0].MediaType);
@@ -362,8 +362,8 @@ public sealed class OdfMediaWriterTests
         var compound = new Bytes(0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, 9);
         Bytes replacement = Png(20, 10);
 
-        XElement frame = Session.Frame(xml => session.Media.WriteOle(xml, new OdfOleSource(compound, Replacement: replacement)));
-        XElement second = Session.Frame(xml => session.Media.WriteOle(xml, new OdfOleSource(compound, Replacement: replacement)));
+        XElement frame = Session.Frame(xml => session.Media.WriteOle(xml, new OdfOleSource(compound, replacement: replacement)));
+        XElement second = Session.Frame(xml => session.Media.WriteOle(xml, new OdfOleSource(compound, replacement: replacement)));
 
         Assert.AreEqual("./Object 1", Link(frame.Element(s_draw + "object-ole")!));
         Assert.AreEqual("./ObjectReplacements/Object 1", Link(frame.Element(s_draw + "image")!));
@@ -383,7 +383,7 @@ public sealed class OdfMediaWriterTests
         Bytes rendered = Png(5, 5);
         var services = new OdfRenderingServices { RenderOleReplacement = source => { seen = source; return rendered; } };
         using var session = new Session(services: services);
-        var source = new OdfOleSource(new Bytes(1, 2, 3), ProgId: "Excel.Sheet.12");
+        var source = new OdfOleSource(new Bytes(1, 2, 3), progId: "Excel.Sheet.12");
 
         XElement frame = Session.Frame(xml => session.Media.WriteOle(xml, source));
 
@@ -404,7 +404,7 @@ public sealed class OdfMediaWriterTests
         int calls = 0;
         var services = new OdfRenderingServices { RenderOleReplacement = _ => { calls++; return Png(); } };
         using var off = new Session(new OdpSaveOptions { WriteObjectReplacements = false }, services);
-        XElement without = Session.Frame(xml => off.Media.WriteOle(xml, new OdfOleSource(new Bytes(1), Replacement: Png())));
+        XElement without = Session.Frame(xml => off.Media.WriteOle(xml, new OdfOleSource(new Bytes(1), replacement: Png())));
         Assert.AreEqual(0, calls);
         Assert.IsNull(without.Element(s_draw + "image"));
         Assert.AreEqual(1, off.Files.Files.Count);
@@ -599,9 +599,9 @@ public sealed class OdfMediaWriterTests
     public void FontFaceWriter_DeclaresTheFacesInOrdinalOrderWithTheirHints()
     {
         using var session = new Session();
-        session.Fonts.Add(new OdfFontSource("Verdana", PitchFamily: 0x22, Panose: "020B0604030504040204"));
-        session.Fonts.Add(new OdfFontSource("Courier New", PitchFamily: 0x31));
-        session.Fonts.Add(new OdfFontSource("Wingdings", PitchFamily: 0x42, Charset: 2));
+        session.Fonts.Add(new OdfFontSource("Verdana", pitchFamily: 0x22, panose: "020B0604030504040204"));
+        session.Fonts.Add(new OdfFontSource("Courier New", pitchFamily: 0x31));
+        session.Fonts.Add(new OdfFontSource("Wingdings", pitchFamily: 0x42, charset: 2));
         session.Fonts.Add("Plain");
         session.Fonts.Add("Plain");
         session.Fonts.AddRange(["Arial", "Verdana"]);
@@ -645,7 +645,7 @@ public sealed class OdfMediaWriterTests
         using var session = new Session();
         for (int i = 0; i < cases.Length; i++)
         {
-            session.Fonts.Add(new OdfFontSource("F" + i.ToString(CultureInfo.InvariantCulture), PitchFamily: cases[i].Hint));
+            session.Fonts.Add(new OdfFontSource("F" + i.ToString(CultureInfo.InvariantCulture), pitchFamily: cases[i].Hint));
         }
 
         XElement decls = session.Decls();
@@ -686,8 +686,8 @@ public sealed class OdfMediaWriterTests
     public void FontFaceWriter_FirstDescriptionOfAFaceWinsAndALaterOneFillsTheGaps()
     {
         using var session = new Session();
-        session.Fonts.Add(new OdfFontSource("Mixed", PitchFamily: 0x12));
-        session.Fonts.Add(new OdfFontSource("Mixed", PitchFamily: 0x31, Panose: "020B0604030504040204", Charset: 2));
+        session.Fonts.Add(new OdfFontSource("Mixed", pitchFamily: 0x12));
+        session.Fonts.Add(new OdfFontSource("Mixed", pitchFamily: 0x31, panose: "020B0604030504040204", charset: 2));
         session.Fonts.Add(new OdfFontSource(string.Empty));
 
         XElement face = session.Decls().Elements(s_style + "font-face").Single();
@@ -702,8 +702,8 @@ public sealed class OdfMediaWriterTests
     public void FontFaceWriter_IgnoresAMalformedPanose()
     {
         using var session = new Session();
-        session.Fonts.Add(new OdfFontSource("Short", Panose: "0204"));
-        session.Fonts.Add(new OdfFontSource("Bad", Panose: "ZZ0B0604030504040204"));
+        session.Fonts.Add(new OdfFontSource("Short", panose: "0204"));
+        session.Fonts.Add(new OdfFontSource("Bad", panose: "ZZ0B0604030504040204"));
 
         XElement decls = session.Decls();
 
@@ -715,7 +715,7 @@ public sealed class OdfMediaWriterTests
     {
         using var session = new Session(new OdpSaveOptions { EmbedFonts = true });
         Bytes font = TrueType();
-        session.Fonts.Add(new OdfFontSource("Embedded", EmbeddedData: font, EmbeddingPermitted: true));
+        session.Fonts.Add(new OdfFontSource("Embedded", embeddedData: font, embeddingPermitted: true));
 
         XElement face = session.Decls().Elements(s_style + "font-face").Single();
 
@@ -728,7 +728,7 @@ public sealed class OdfMediaWriterTests
         Assert.AreEqual("font/ttf", session.Files.Get(path).MediaType);
         Assert.AreEqual(0, session.Sink.Diagnostics.Count);
 
-        session.Fonts.Add(new OdfFontSource("Again", EmbeddedData: TrueType(), EmbeddingPermitted: true));
+        session.Fonts.Add(new OdfFontSource("Again", embeddedData: TrueType(), embeddingPermitted: true));
         Assert.AreEqual(1, session.Files.Files.Count);
     }
 
@@ -736,9 +736,9 @@ public sealed class OdfMediaWriterTests
     public void FontFaceWriter_WritesEachFormatWithItsOdfName()
     {
         using var session = new Session(new OdpSaveOptions { EmbedFonts = true });
-        session.Fonts.Add(new OdfFontSource("A", EmbeddedData: FontFile("OTTO"), EmbeddingPermitted: true));
-        session.Fonts.Add(new OdfFontSource("B", EmbeddedData: FontFile("wOFF"), EmbeddingPermitted: true));
-        session.Fonts.Add(new OdfFontSource("C", EmbeddedData: FontFile("wOF2"), EmbeddingPermitted: true));
+        session.Fonts.Add(new OdfFontSource("A", embeddedData: FontFile("OTTO"), embeddingPermitted: true));
+        session.Fonts.Add(new OdfFontSource("B", embeddedData: FontFile("wOFF"), embeddingPermitted: true));
+        session.Fonts.Add(new OdfFontSource("C", embeddedData: FontFile("wOF2"), embeddingPermitted: true));
 
         XElement decls = session.Decls();
 
@@ -761,29 +761,29 @@ public sealed class OdfMediaWriterTests
     {
         // The option is off.
         using var off = new Session();
-        off.Fonts.Add(new OdfFontSource("Off", EmbeddedData: TrueType(), EmbeddingPermitted: true));
+        off.Fonts.Add(new OdfFontSource("Off", embeddedData: TrueType(), embeddingPermitted: true));
         Assert.IsNull(off.Decls().Descendants(s_svg + "font-face-src").FirstOrDefault());
         Assert.AreEqual(0, off.Files.Files.Count);
         Assert.AreEqual(1, off.Count("PS2362"));
 
         // The license of the font does not permit it.
         using var forbidden = new Session(new OdpSaveOptions { EmbedFonts = true });
-        forbidden.Fonts.Add(new OdfFontSource("Locked", EmbeddedData: TrueType(), EmbeddingPermitted: false));
+        forbidden.Fonts.Add(new OdfFontSource("Locked", embeddedData: TrueType(), embeddingPermitted: false));
         Assert.AreEqual(0, forbidden.Files.Files.Count);
         Assert.AreEqual(1, forbidden.Count("PS2362"));
 
         // The file is larger than the limit.
         using var large = new Session(new OdpSaveOptions { EmbedFonts = true }, limits: ResourceLimits.Server with { MaxFontBytes = 32 });
-        large.Fonts.Add(new OdfFontSource("Large", EmbeddedData: TrueType(33), EmbeddingPermitted: true));
+        large.Fonts.Add(new OdfFontSource("Large", embeddedData: TrueType(33), embeddingPermitted: true));
         Assert.AreEqual(0, large.Files.Files.Count);
         Assert.AreEqual(1, large.Count("PS2362"));
-        large.Fonts.Add(new OdfFontSource("Fits", EmbeddedData: TrueType(32), EmbeddingPermitted: true));
+        large.Fonts.Add(new OdfFontSource("Fits", embeddedData: TrueType(32), embeddingPermitted: true));
         Assert.AreEqual(1, large.Files.Files.Count);
 
         // The file is not a font ODF names a format for.
         using var unknown = new Session(new OdpSaveOptions { EmbedFonts = true });
-        unknown.Fonts.Add(new OdfFontSource("Junk", EmbeddedData: new Bytes(1, 2, 3, 4, 5, 6, 7, 8), EmbeddingPermitted: true));
-        unknown.Fonts.Add(new OdfFontSource("Empty", EmbeddedData: new Bytes(), EmbeddingPermitted: true));
+        unknown.Fonts.Add(new OdfFontSource("Junk", embeddedData: new Bytes(1, 2, 3, 4, 5, 6, 7, 8), embeddingPermitted: true));
+        unknown.Fonts.Add(new OdfFontSource("Empty", embeddedData: new Bytes(), embeddingPermitted: true));
         Assert.AreEqual(0, unknown.Files.Files.Count);
         Assert.AreEqual(2, unknown.Count("PS2362"));
         Assert.AreEqual(2, unknown.Fonts.Count);

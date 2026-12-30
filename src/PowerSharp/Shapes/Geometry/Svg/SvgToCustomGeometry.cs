@@ -224,5 +224,22 @@ internal static class SvgToCustomGeometry
     }
 
     // A command in user coordinates, after the arcs are converted; the coordinates a kind does not use are 0.
-    private readonly record struct Primitive(SvgPathCommandKind Kind, int Offset, double X1, double Y1, double X2, double Y2, double X, double Y);
+    private readonly struct Primitive(SvgPathCommandKind kind, int offset, double x1, double y1, double x2, double y2, double x, double y)
+    {
+        public SvgPathCommandKind Kind { get; } = kind;
+
+        public int Offset { get; } = offset;
+
+        public double X1 { get; } = x1;
+
+        public double Y1 { get; } = y1;
+
+        public double X2 { get; } = x2;
+
+        public double Y2 { get; } = y2;
+
+        public double X { get; } = x;
+
+        public double Y { get; } = y;
+    }
 }

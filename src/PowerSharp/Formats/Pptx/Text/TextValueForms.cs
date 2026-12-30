@@ -335,12 +335,24 @@ internal static class TextValueForms
     /// Where a numeric value of a text element goes in the model, for its lexical value (SR-TXT-162): the node that holds it, and a name that tells it apart from the other values of
     /// that node, such as <c>numCol</c> or <c>lnSpc/spcPct</c>. The default slot keeps nothing.
     /// </summary>
-    /// <param name="Node">The model node, or <see langword="null"/>.</param>
-    /// <param name="Name">The name of the value on the node.</param>
-    internal readonly record struct ValueSlot(ModelNode? Node, string? Name);
+    /// <param name="node">The model node, or <see langword="null"/>.</param>
+    /// <param name="name">The name of the value on the node.</param>
+    internal readonly struct ValueSlot(ModelNode? node, string? name)
+    {
+        public ModelNode? Node { get; } = node;
+
+        public string? Name { get; } = name;
+    }
 
     // The lexical value of one clamped attribute: the text of the file, the value it denotes and the value the model got.
-    private readonly record struct LexicalValue(string Token, long Original, long Clamped);
+    private readonly struct LexicalValue(string token, long original, long clamped)
+    {
+        public string Token { get; } = token;
+
+        public long Original { get; } = original;
+
+        public long Clamped { get; } = clamped;
+    }
 
     // The lexical values of one node. A node is read on one thread, but a model may be written on several threads at once, so access is locked.
     private sealed class LexicalValues

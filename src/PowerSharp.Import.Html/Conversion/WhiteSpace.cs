@@ -127,7 +127,8 @@ internal sealed class WhiteSpace
         }
 
         int count = _items[^1].Text is null ? _items.Count - 1 : _items.Count;
-        HtmlInline[] result = [.. _items[..count]];
+        var result = new HtmlInline[count];
+        _items.CopyTo(0, result, 0, count);
         _items.Clear();
         TextCase.Apply(result);
         return result;

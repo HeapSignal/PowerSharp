@@ -191,12 +191,27 @@ public sealed class SvgGradientTests
 
     // ---- zero-size bounding boxes ----
 
+    /// <summary>The gradient is ignored (SVG 1.1 section 7.11), so that the fallback of the paint applies, as in the test pservers-grad-17-b of the W3C suite.</summary>
     [TestMethod]
-    public void BoundingBoxUnits_OnAShapeWithoutHeight_PaintNothingAndSkipTheFallback()
+    [Requirement("FR-IMG-510")]
+    [DataRow("linearGradient", RedBlue)]
+    [DataRow("pattern", "<rect width=\"1\" height=\"1\"/>")]
+    public void BoundingBoxUnits_OnAShapeWithoutHeight_UseTheFallback(string server, string content)
+    {
+        string actual = SvgServerHarness.Render(
+            $"<{server} id=\"g\" width=\"1\" height=\"1\">{content}</{server}>"
+            + "<line x1=\"10\" y1=\"10\" x2=\"30\" y2=\"10\" fill=\"none\" stroke=\"url(#g) lime\" stroke-width=\"4\"/>");
+
+        Assert.Contains("StrokePath", actual);
+        Assert.Contains("rgba(0 1 0 1)", actual);
+    }
+
+    [TestMethod]
+    public void BoundingBoxUnits_OnAShapeWithoutHeightAndWithoutAFallback_PaintNothing()
     {
         string actual = SvgServerHarness.Render(
             "<linearGradient id=\"g\">" + RedBlue + "</linearGradient>"
-            + "<line x1=\"10\" y1=\"10\" x2=\"30\" y2=\"10\" fill=\"none\" stroke=\"url(#g) green\" stroke-width=\"4\"/>");
+            + "<line x1=\"10\" y1=\"10\" x2=\"30\" y2=\"10\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"4\"/>");
 
         Assert.DoesNotContain("StrokePath", actual);
     }

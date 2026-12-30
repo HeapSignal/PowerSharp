@@ -6,7 +6,7 @@ using PowerSharp.Rendering.Charts;
 namespace PowerSharp.Rendering.Tests.Charts.Legends;
 
 /// <summary>
-/// Entries S1 to S9 are 10 pt wide and the ones after them 15 pt, with a key of 5.4 pt in a slot of 10.8 pt; a row is 18 pt high. The chart is 500 x 300 pt
+/// Entries S1 to S9 are 10 pt wide and the ones after them 15 pt, with a key of 5.4 pt in a slot of 10.8 pt; a row is 17.88 pt high: 0.99 of a line of 12 pt, and 6 pt. The chart is 500 x 300 pt
 /// with a margin of 6 pt.
 /// </summary>
 [TestClass]
@@ -14,9 +14,9 @@ public sealed class LegendLayouterTests
 {
     // 288 pt hold 16 rows.
     [TestMethod]
-    [DataRow(3, 20.8 + 6, 54.0, 0)]
-    [DataRow(12, 25.8 + 6, 216.0, 0)]
-    [DataRow(60, 25.8 + 6, 288.0, 44)]
+    [DataRow(3, 20.8 + 6, 3 * 17.88, 0)]
+    [DataRow(12, 25.8 + 6, 12 * 17.88, 0)]
+    [DataRow(60, 25.8 + 6, 16 * 17.88, 44)]
     public void Layout_Vertical_IsOneColumn(int series, double width, double height, int truncated)
     {
         using var deck = new ChartTestDeck();
@@ -33,9 +33,9 @@ public sealed class LegendLayouterTests
     // One row of up to 450 pt has a fifth more than its entries need: 3 x 20.8, or 9 x 20.8 + 3 x 25.8. For 60 entries 17 columns of 25.8 pt fit, which
     // makes 4 rows, for which 15 columns are enough.
     [TestMethod]
-    [DataRow(3, 1.2 * 62.4, 18.0, 3)]
-    [DataRow(12, 1.2 * 264.6, 18.0, 12)]
-    [DataRow(60, 15 * 25.8, (4 * 18) - 1.5, 15)]
+    [DataRow(3, 1.2 * 62.4, 17.88, 3)]
+    [DataRow(12, 1.2 * 264.6, 17.88, 12)]
+    [DataRow(60, 15 * 25.8, (4 * 17.88) - 1.5, 15)]
     public void Layout_Horizontal_IsAGridFilledByRows(int series, double width, double height, int columns)
     {
         using var deck = new ChartTestDeck();
@@ -48,6 +48,19 @@ public sealed class LegendLayouterTests
         double first = legend.Entries[0].Bounds.Y;
         Assert.AreEqual(columns, legend.Entries.Count(entry => Math.Abs(entry.Bounds.Y - first) < 0.01));
         ChartTestDeck.AssertItems(string.Join('|', Enumerable.Range(1, series).Select(static i => "S" + i)), legend.Entries.Select(static entry => entry.Text.Text.Input.Text));
+    }
+
+    // The heights of the legends of PowerPoint 16 for macOS at 8 to 32 pt, less the 6 pt of a row: 0.99 times the ascent and the descent of Arial, 1.1172 of the size.
+    [TestMethod]
+    [DataRow(8, 14.84)]
+    [DataRow(12, 19.27)]
+    [DataRow(18, 25.90)]
+    [DataRow(32, 41.39)]
+    public void RowLineHeights_GiveTheRowsOfPowerPoint(double size, double height)
+    {
+        ChartLayoutParameters parameters = ChartRenderParameters.Default.Layout;
+
+        Assert.AreEqual(height, (parameters.LegendRowLineHeights * 1.1172 * size) + parameters.LegendRowGap, 0.02);
     }
 
     // 100 x 120 pt at (50, 30): three columns of 33.3 pt, and four rows of 30 pt with the entry in the middle.

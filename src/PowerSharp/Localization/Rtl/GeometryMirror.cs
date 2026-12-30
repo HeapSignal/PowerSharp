@@ -191,8 +191,20 @@ internal static class GeometryMirror
     }
 
     // One end of a connector with the place that it had on the slide.
-    private sealed record GluedEnd(Connector Connector, bool IsStart, ConnectionEnd Glue, Shape Target, double X, double Y)
+    private sealed class GluedEnd(Connector connector, bool isStart, ConnectionEnd glue, Shape target, double x, double y)
     {
+        public Connector Connector { get; } = connector;
+
+        public bool IsStart { get; } = isStart;
+
+        public ConnectionEnd Glue { get; } = glue;
+
+        public Shape Target { get; } = target;
+
+        public double X { get; } = x;
+
+        public double Y { get; } = y;
+
         public void Mirror(long width)
         {
             ResolvedEnd[] sites = ConnectionResolver.ResolveAll(Target);

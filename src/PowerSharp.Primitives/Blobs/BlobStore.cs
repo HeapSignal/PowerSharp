@@ -232,8 +232,38 @@ public sealed class BlobStore : IDisposable
     public BlobId Add(Stream source, CancellationToken cancellationToken = default)
     {
         ValidateSource(source);
+        return AddCore(source, ExpectedLength(source), cancellationToken);
+    }
+
+    /// <summary>
+    /// Stores a copy of the remaining content of a stream whose length the caller knows although the stream cannot seek, so that the content is written once and not joined from pieces.
+    /// </summary>
+    /// <param name="source">A readable stream, read from its current position to its end. It is not closed.</param>
+    /// <param name="expectedLength">
+    /// The number of bytes that are expected. Their memory is taken at once, so check a length that only a file states before. The stream may be shorter or longer.
+    /// </param>
+    /// <param name="cancellationToken">A token that cancels the copy; the partial copy is discarded.</param>
+    /// <returns>The id of the content; the same id as before when the store already had it.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="source"/> is not readable.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="expectedLength"/> is negative.</exception>
+    /// <exception cref="ObjectDisposedException">The store was disposed.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    /// <exception cref="ResourceLimitExceededException">
+    /// The content does not fit in memory and temporary files are not allowed.
+    /// </exception>
+    /// <exception cref="IOException">The stream or the temporary file failed.</exception>
+    public BlobId AddKnownLength(Stream source, long expectedLength, CancellationToken cancellationToken)
+    {
+        ValidateSource(source);
+        ArgumentOutOfRangeException.ThrowIfNegative(expectedLength);
+        return AddCore(source, expectedLength, cancellationToken);
+    }
+
+    // An expected length of -1 is an unknown one.
+    private BlobId AddCore(Stream source, long expected, CancellationToken cancellationToken)
+    {
         ThrowIfDisposed();
-        long expected = ExpectedLength(source);
         if (MightBeRefused(source, expected))
         {
             long start = source.Position;
@@ -718,7 +748,8 @@ public sealed class BlobStore : IDisposable
             else if (expectedLength <= Array.MaxLength && store.TryReserveMemory(expectedLength))
             {
                 _reserved = expectedLength;
-                _exact = new byte[expectedLength];
+                // Only what was filled is ever given out, so that nothing has to be cleared before.
+                _exact = GC.AllocateUninitializedArray<byte>((int)expectedLength);
             }
             else
             {

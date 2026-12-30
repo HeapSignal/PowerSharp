@@ -293,7 +293,14 @@ internal static class FutureFunctionPrefixes
         return table;
     }
 
-    private readonly record struct Edit(int Position, int Remove, string Insert);
+    private readonly struct Edit(int position, int remove, string insert)
+    {
+        public int Position { get; } = position;
+
+        public int Remove { get; } = remove;
+
+        public string Insert { get; } = insert;
+    }
 
     /// <summary>The names that the enclosing <c>LET</c> calls declare, innermost first.</summary>
     private sealed class Scope(string name, Scope? parent)

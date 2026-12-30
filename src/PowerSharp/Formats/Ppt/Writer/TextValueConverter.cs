@@ -14,14 +14,24 @@ using PowerSharp.Themes;
 namespace PowerSharp.Formats.Ppt.Writer;
 
 /// <summary>The paragraph formatting of a text or of a level of a style, with a value for every bit, in the units of the file.</summary>
-/// <param name="Values">The formatting that PowerPoint 97 knows; its masks name every field.</param>
-/// <param name="Bullet">The automatic number or picture of the bullet, or the default value for neither.</param>
-internal readonly record struct ParagraphValues(TextPFException Values, BulletExtension Bullet);
+/// <param name="values">The formatting that PowerPoint 97 knows; its masks name every field.</param>
+/// <param name="bullet">The automatic number or picture of the bullet, or the default value for neither.</param>
+internal readonly struct ParagraphValues(TextPFException values, BulletExtension bullet)
+{
+    public TextPFException Values { get; init; } = values;
+
+    public BulletExtension Bullet { get; } = bullet;
+}
 
 /// <summary>The character formatting of a run or of a level of a style, with a value for every bit, in the units of the file.</summary>
-/// <param name="Values">The formatting that PowerPoint 97 knows; its masks name every field.</param>
-/// <param name="ComplexScriptFont">The index in the font collection of PowerPoint 2002, or <see cref="FontTableBuilder.NoFont"/>.</param>
-internal readonly record struct CharacterValues(TextCFException Values, ushort ComplexScriptFont);
+/// <param name="values">The formatting that PowerPoint 97 knows; its masks name every field.</param>
+/// <param name="complexScriptFont">The index in the font collection of PowerPoint 2002, or <see cref="FontTableBuilder.NoFont"/>.</param>
+internal readonly struct CharacterValues(TextCFException values, ushort complexScriptFont)
+{
+    public TextCFException Values { get; init; } = values;
+
+    public ushort ComplexScriptFont { get; } = complexScriptFont;
+}
 
 /// <summary>The bullet formatting that a <c>TextPFException9</c> has.</summary>
 /// <param name="Picture">The index of the picture plus one, or 0.</param>
@@ -236,6 +246,57 @@ internal sealed class TextValueConverter
             | (value.Color != inherited.Color ? CFMasks.Color : CFMasks.None)
             | (value.Position != inherited.Position ? CFMasks.Position : CFMasks.None);
         return value with { Masks = masks };
+    }
+
+    /// <summary>Puts the paragraph values that a record states over others.</summary>
+    /// <param name="value">The values that apply without the record.</param>
+    /// <param name="stated">The record; its masks name what it states.</param>
+    /// <returns>Every value, with the masks of all.</returns>
+    internal static TextPFException Merge(in TextPFException value, in TextPFException stated)
+    {
+        ushort flags = (ushort)((uint)stated.Masks & (uint)PFMasks.AnyBulletFlag);
+        ushort wraps = (ushort)((uint)(stated.Masks & PFMasks.AnyWrapFlag) >> 17);
+        return new TextPFException
+        {
+            Masks = AllParagraphBits,
+            BulletFlags = (ushort)((value.BulletFlags & ~flags) | (stated.BulletFlags & flags)),
+            BulletChar = stated.Has(PFMasks.BulletChar) ? stated.BulletChar : value.BulletChar,
+            BulletFontRef = stated.Has(PFMasks.BulletFont) ? stated.BulletFontRef : value.BulletFontRef,
+            BulletSize = stated.Has(PFMasks.BulletSize) ? stated.BulletSize : value.BulletSize,
+            BulletColor = stated.Has(PFMasks.BulletColor) ? stated.BulletColor : value.BulletColor,
+            Alignment = stated.Has(PFMasks.Align) ? stated.Alignment : value.Alignment,
+            LineSpacing = stated.Has(PFMasks.LineSpacing) ? stated.LineSpacing : value.LineSpacing,
+            SpaceBefore = stated.Has(PFMasks.SpaceBefore) ? stated.SpaceBefore : value.SpaceBefore,
+            SpaceAfter = stated.Has(PFMasks.SpaceAfter) ? stated.SpaceAfter : value.SpaceAfter,
+            LeftMargin = stated.Has(PFMasks.LeftMargin) ? stated.LeftMargin : value.LeftMargin,
+            Indent = stated.Has(PFMasks.Indent) ? stated.Indent : value.Indent,
+            DefaultTabSize = stated.Has(PFMasks.DefaultTabSize) ? stated.DefaultTabSize : value.DefaultTabSize,
+            TabStops = stated.Has(PFMasks.TabStops) ? stated.TabStops : value.TabStops,
+            FontAlign = stated.Has(PFMasks.FontAlign) ? stated.FontAlign : value.FontAlign,
+            WrapFlags = (ushort)((value.WrapFlags & ~wraps) | (stated.WrapFlags & wraps)),
+            TextDirection = stated.Has(PFMasks.TextDirection) ? stated.TextDirection : value.TextDirection,
+        };
+    }
+
+    /// <summary>Puts the character values that a record states over others.</summary>
+    /// <param name="value">The values that apply without the record.</param>
+    /// <param name="stated">The record; its masks name what it states.</param>
+    /// <returns>Every value, with the masks of all.</returns>
+    internal static TextCFException Merge(in TextCFException value, in TextCFException stated)
+    {
+        ushort flags = (ushort)((uint)stated.Masks & (uint)FlagBits);
+        return new TextCFException
+        {
+            Masks = AllCharacterBits,
+            FontStyle = (ushort)((value.FontStyle & ~flags) | (stated.FontStyle & flags)),
+            FontRef = stated.Has(CFMasks.Typeface) ? stated.FontRef : value.FontRef,
+            OldEastAsianFontRef = stated.Has(CFMasks.OldEastAsianTypeface) ? stated.OldEastAsianFontRef : value.OldEastAsianFontRef,
+            AnsiFontRef = stated.Has(CFMasks.AnsiTypeface) ? stated.AnsiFontRef : value.AnsiFontRef,
+            SymbolFontRef = stated.Has(CFMasks.SymbolTypeface) ? stated.SymbolFontRef : value.SymbolFontRef,
+            FontSize = stated.Has(CFMasks.Size) ? stated.FontSize : value.FontSize,
+            Color = stated.Has(CFMasks.Color) ? stated.Color : value.Color,
+            Position = stated.Has(CFMasks.Position) ? stated.Position : value.Position,
+        };
     }
 
     /// <summary>Gives the masks of what a paragraph declares itself.</summary>

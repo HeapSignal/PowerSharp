@@ -476,6 +476,8 @@ internal sealed class ShapeGeometryTable
 
         to.DeclaredGeometry = from.DeclaredGeometry ?? to.DeclaredGeometry;
         from.DeclaredGeometry = null;
+        to.SketchedGeometry = from.SketchedGeometry ?? to.SketchedGeometry;
+        from.SketchedGeometry = null;
         if (_reads.Remove(from, out ReadRecord? read))
         {
             _reads[to] = read;
@@ -494,24 +496,37 @@ internal sealed class ShapeGeometryTable
         }
     }
     /// <summary>The geometry of one shape with what the read of its elements recorded.</summary>
-    /// <param name="Geometry">The geometry of the shape, or <see langword="null"/>.</param>
-    /// <param name="ReadGeometry">The geometry as it was read, or <see langword="null"/> when none was read.</param>
-    /// <param name="Preserved">The payloads that the geometry element kept; the shape holds them.</param>
-    /// <param name="AdjustmentListPreserved">The payloads that the adjust value list kept, anchored among its guides; the shape holds them.</param>
-    /// <param name="CustomRead">
+    /// <param name="geometry">The geometry of the shape, or <see langword="null"/>.</param>
+    /// <param name="readGeometry">The geometry as it was read, or <see langword="null"/> when none was read.</param>
+    /// <param name="preserved">The payloads that the geometry element kept; the shape holds them.</param>
+    /// <param name="adjustmentListPreserved">The payloads that the adjust value list kept, anchored among its guides; the shape holds them.</param>
+    /// <param name="customRead">
     /// What <see cref="CustomGeometryReader"/> returned for the shape, or <see langword="null"/> when no custom geometry was read: the children and path attributes that the file declared, for the writer of custom
     /// geometry (<see cref="CustomGeometryWriter"/>), and the payloads that its elements kept, which the shape holds.
     /// </param>
-    /// <param name="PropertiesPreserved">
+    /// <param name="propertiesPreserved">
     /// The payloads that <c>p:spPr</c> itself kept (<see cref="SetPropertiesRead"/>): attributes other than <c>bwMode</c> and children that no reader took, which the shape holds; default when the element was not read.
     /// </param>
-    internal sealed record Entry(
-        ShapeGeometry? Geometry,
-        ShapeGeometry? ReadGeometry,
-        ImmutableArray<PreservedPayload> Preserved,
-        ImmutableArray<PreservedPayload> AdjustmentListPreserved,
-        CustomGeometryRead? CustomRead = null,
-        ImmutableArray<PreservedPayload> PropertiesPreserved = default);
+    internal sealed class Entry(
+        ShapeGeometry? geometry,
+        ShapeGeometry? readGeometry,
+        ImmutableArray<PreservedPayload> preserved,
+        ImmutableArray<PreservedPayload> adjustmentListPreserved,
+        CustomGeometryRead? customRead = null,
+        ImmutableArray<PreservedPayload> propertiesPreserved = default)
+    {
+        public ShapeGeometry? Geometry { get; } = geometry;
+
+        public ShapeGeometry? ReadGeometry { get; } = readGeometry;
+
+        public ImmutableArray<PreservedPayload> Preserved { get; } = preserved;
+
+        public ImmutableArray<PreservedPayload> AdjustmentListPreserved { get; } = adjustmentListPreserved;
+
+        public CustomGeometryRead? CustomRead { get; } = customRead;
+
+        public ImmutableArray<PreservedPayload> PropertiesPreserved { get; } = propertiesPreserved;
+    }
 
     // What the read recorded for one shape: the members of Entry without the geometry that the shape has now.
     private sealed record ReadRecord(

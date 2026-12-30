@@ -11,13 +11,20 @@ namespace PowerSharp.Formats.Pptx.Charts;
 /// <summary>
 /// One chart part that <see cref="ChartPartNaming.Normalize"/> names: its family, the name it has now and the place of its first reference.
 /// </summary>
-/// <param name="Family">The family of the part: one that has a generated name.</param>
-/// <param name="Current">The name the part has now.</param>
-/// <param name="Position">
+/// <param name="family">The family of the part: one that has a generated name.</param>
+/// <param name="current">The name the part has now.</param>
+/// <param name="position">
 /// The zero-based ordinal of the first reference to the part in document order (spec 21 section 6.4). A chart's style, color style, drawing,
 /// theme-override and workbook parts take their positions when the chart is first reached, so the caller gives them the position of the chart.
 /// </param>
-internal readonly record struct ChartPartNameEntry(ChartPartFamily Family, PartName Current, int Position);
+internal readonly struct ChartPartNameEntry(ChartPartFamily family, PartName current, int position)
+{
+    public ChartPartFamily Family { get; } = family;
+
+    public PartName Current { get; } = current;
+
+    public int Position { get; } = position;
+}
 
 /// <summary>
 /// Names new chart parts (spec 16 section 5.1, SR-CHM-005): the two behaviours of the save option <c>PartNaming</c> for the families of table 5.1.

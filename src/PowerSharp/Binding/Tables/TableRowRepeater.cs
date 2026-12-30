@@ -222,5 +222,14 @@ internal sealed class RowBlock
         }
     }
 
-    private readonly record struct Place(TextBody Body, Paragraph Paragraph, ParagraphScan? Scan, BindingNode? Node);
+    private readonly struct Place(TextBody body, Paragraph paragraph, ParagraphScan? scan, BindingNode? node)
+    {
+        public TextBody Body { get; } = body;
+
+        public Paragraph Paragraph { get; } = paragraph;
+
+        public ParagraphScan? Scan { get; } = scan;
+
+        public BindingNode? Node { get; } = node;
+    }
 }

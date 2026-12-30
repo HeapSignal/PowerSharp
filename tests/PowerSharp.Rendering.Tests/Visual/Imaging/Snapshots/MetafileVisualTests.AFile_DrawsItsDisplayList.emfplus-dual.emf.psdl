@@ -1,0 +1,12 @@
+psdl-text 1
+page Slide 0 ""
+size 144 144
+background none
+PushTransform [0.72 0 0 0.72 0 0]
+  path1 = M 90 55 C 90 74.33 74.33 90 55 90 C 35.67 90 20 74.33 20 55 C 20 35.67 35.67 20 55 20 C 74.33 20 90 35.67 90 55 Z
+  paint1 = Solid rgba(0.2354 0.4707 0.7217 1)
+  FillPath path1 paint1 EvenOdd
+  path2 = M 180 145 C 180 164.33 164.33 180 145 180 C 125.67 180 110 164.33 110 145 C 110 125.67 125.67 110 145 110 C 164.33 110 180 125.67 180 145 Z
+  paint2 = Solid rgba(0.8157 0.4707 0.157 1)
+  FillPath path2 paint2 EvenOdd
+PopTransform

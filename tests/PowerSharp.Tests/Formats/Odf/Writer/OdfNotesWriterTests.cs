@@ -97,7 +97,7 @@ public sealed class OdfNotesWriterTests
 
         public MasterPageEntry AddMaster(string layout, NotesPageSource? notes)
         {
-            return Masters.Add(new MasterPageSource("Office Theme", layout, 2_147_483_648, 2_147_483_649, new MasterTextStyles(), [new MasterPagePlaceholder(PlaceholderRole.Title, Mm(25, 10, 300, 25))], Notes: notes));
+            return Masters.Add(new MasterPageSource("Office Theme", layout, 2_147_483_648, 2_147_483_649, new MasterTextStyles(), [new MasterPagePlaceholder(PlaceholderRole.Title, Mm(25, 10, 300, 25))], notes: notes));
         }
 
         public XElement StylesPart()
@@ -354,7 +354,7 @@ public sealed class OdfNotesWriterTests
     {
         using var run = new Run();
         MasterPageEntry master = run.AddMaster("Title Slide", OdfNotesWriter.MasterNotes(NotesMasterPlaceholders()));
-        var source = new NotesSlideSource([new NotesPlaceholder(PlaceholderRole.SlideImage, Mm(20, 20, 150, 84))], DrawsMasterShapes: false, Background: ColorSpec.FromHex("FF8800"));
+        var source = new NotesSlideSource([new NotesPlaceholder(PlaceholderRole.SlideImage, Mm(20, 20, 150, 84))], showMasterShapes: false, background: ColorSpec.FromHex("FF8800"));
 
         _ = run.Pages.Add(new PageSource("n", master, [], Notes: run.Notes.ForSlide(source)));
         XElement content = run.ContentPart();

@@ -487,18 +487,46 @@ internal sealed class ActiveXControlMapping
         return output.ToArray();
     }
 
-    private sealed record ControlPart(Guid ClassId, ActiveXPersistence Persistence, List<ActiveXProperty> Properties, Func<BlobId>? Binary);
+    private sealed class ControlPart(Guid classId, ActiveXPersistence persistence, List<ActiveXProperty> properties, Func<BlobId>? binary)
+    {
+        public Guid ClassId { get; } = classId;
 
-    private sealed record ReadControl(
-        string? WrittenName,
-        string? RelationshipId,
-        PartName? Part,
-        string Name,
-        ShapePlacement Frame,
-        PictureFill? Fallback,
-        FillReadDetails? Details,
-        IReadOnlyList<ActiveXProperty> Properties,
-        string? VmlShapeId);
+        public ActiveXPersistence Persistence { get; } = persistence;
+
+        public List<ActiveXProperty> Properties { get; } = properties;
+
+        public Func<BlobId>? Binary { get; } = binary;
+    }
+
+    private sealed class ReadControl(
+        string? writtenName,
+        string? relationshipId,
+        PartName? part,
+        string name,
+        ShapePlacement frame,
+        PictureFill? fallback,
+        FillReadDetails? details,
+        IReadOnlyList<ActiveXProperty> properties,
+        string? vmlShapeId)
+    {
+        public string? WrittenName { get; } = writtenName;
+
+        public string? RelationshipId { get; } = relationshipId;
+
+        public PartName? Part { get; } = part;
+
+        public string Name { get; } = name;
+
+        public ShapePlacement Frame { get; } = frame;
+
+        public PictureFill? Fallback { get; } = fallback;
+
+        public FillReadDetails? Details { get; } = details;
+
+        public IReadOnlyList<ActiveXProperty> Properties { get; } = properties;
+
+        public string? VmlShapeId { get; } = vmlShapeId;
+    }
 
     private Rect2D? FindVmlFrame(OperationScope scope, string shapeId)
     {

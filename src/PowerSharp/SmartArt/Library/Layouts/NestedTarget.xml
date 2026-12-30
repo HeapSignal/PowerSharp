@@ -1,0 +1,880 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout NestedTarget. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/relationship/NestedTarget.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/target2">
+  <dgm:title val="Nested Target"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="relationship" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="target">
+    <dgm:varLst>
+      <dgm:chMax val="3"/>
+      <dgm:chPref val="3"/>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="composite"/>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="turn">
+      <dgm:if name="turnNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:choose name="room">
+          <dgm:if name="roomOne" axis="ch" ptType="node" func="cnt" op="lte" val="1">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="outer"/>
+              <dgm:constr type="t" for="ch" forName="outer"/>
+              <dgm:constr type="w" for="ch" forName="outer" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="outer" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="outerKids" refType="w" fact="0.025"/>
+              <dgm:constr type="t" for="ch" forName="outerKids" refType="h" fact="0.45"/>
+              <dgm:constr type="w" for="ch" forName="outerKids" refType="w" fact="0.95"/>
+              <dgm:constr type="h" for="ch" forName="outerKids" refType="h" fact="0.45"/>
+              <dgm:constr type="bMarg" for="ch" forName="outer" refType="h" refFor="ch" refForName="outer" fact="1.75"/>
+              <dgm:constr type="w" for="des" forName="outerKid" refType="w" refFor="ch" refForName="outerKids"/>
+              <dgm:constr type="h" for="des" forName="outerKid" refType="h" refFor="ch" refForName="outerKids"/>
+              <dgm:constr type="w" for="des" forName="outerGap" refType="w" fact="0.015"/>
+              <dgm:constr type="h" for="des" forName="outerGap" refType="w" fact="0.015"/>
+              <dgm:constr type="primFontSz" for="ch" forName="outer" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="outerKid" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:if name="roomTwo" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+            <dgm:choose name="twoSide">
+              <dgm:if name="twoSideYes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="1">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="outer"/>
+                  <dgm:constr type="t" for="ch" forName="outer"/>
+                  <dgm:constr type="w" for="ch" forName="outer" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="outer" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="outerKids" refType="w" fact="0.025"/>
+                  <dgm:constr type="t" for="ch" forName="outerKids" refType="h" fact="0.25"/>
+                  <dgm:constr type="w" for="ch" forName="outerKids" refType="w" fact="0.15"/>
+                  <dgm:constr type="h" for="ch" forName="outerKids" refType="h" fact="0.7"/>
+                  <dgm:constr type="l" for="ch" forName="middle" refType="w" fact="0.2"/>
+                  <dgm:constr type="t" for="ch" forName="middle" refType="h" fact="0.25"/>
+                  <dgm:constr type="w" for="ch" forName="middle" refType="w" fact="0.775"/>
+                  <dgm:constr type="h" for="ch" forName="middle" refType="h" fact="0.7"/>
+                  <dgm:constr type="l" for="ch" forName="middleKids" refType="w" fact="0.219375"/>
+                  <dgm:constr type="t" for="ch" forName="middleKids" refType="h" fact="0.565"/>
+                  <dgm:constr type="w" for="ch" forName="middleKids" refType="w" fact="0.73625"/>
+                  <dgm:constr type="h" for="ch" forName="middleKids" refType="h" fact="0.315"/>
+                  <dgm:constr type="bMarg" for="ch" forName="outer" refType="h" refFor="ch" refForName="outer" fact="2.2"/>
+                  <dgm:constr type="bMarg" for="ch" forName="middle" refType="h" refFor="ch" refForName="middle" fact="1.8"/>
+                  <dgm:constr type="w" for="des" forName="outerKid" refType="w" refFor="ch" refForName="outerKids"/>
+                  <dgm:constr type="h" for="des" forName="outerKid" refType="h" refFor="ch" refForName="outerKids"/>
+                  <dgm:constr type="w" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                  <dgm:constr type="h" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                  <dgm:constr type="w" for="des" forName="middleKid" refType="w" refFor="ch" refForName="middleKids"/>
+                  <dgm:constr type="h" for="des" forName="middleKid" refType="h" refFor="ch" refForName="middleKids"/>
+                  <dgm:constr type="w" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                  <dgm:constr type="h" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="outer" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="middle" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="outerKid" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="middleKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="twoSideOther">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="outer"/>
+                  <dgm:constr type="t" for="ch" forName="outer"/>
+                  <dgm:constr type="w" for="ch" forName="outer" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="outer" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="middle" refType="w" fact="0.025"/>
+                  <dgm:constr type="t" for="ch" forName="middle" refType="h" fact="0.25"/>
+                  <dgm:constr type="w" for="ch" forName="middle" refType="w" fact="0.95"/>
+                  <dgm:constr type="h" for="ch" forName="middle" refType="h" fact="0.7"/>
+                  <dgm:constr type="l" for="ch" forName="middleKids" refType="w" fact="0.04875"/>
+                  <dgm:constr type="t" for="ch" forName="middleKids" refType="h" fact="0.565"/>
+                  <dgm:constr type="w" for="ch" forName="middleKids" refType="w" fact="0.9025"/>
+                  <dgm:constr type="h" for="ch" forName="middleKids" refType="h" fact="0.315"/>
+                  <dgm:constr type="bMarg" for="ch" forName="outer" refType="h" refFor="ch" refForName="outer" fact="2.2"/>
+                  <dgm:constr type="bMarg" for="ch" forName="middle" refType="h" refFor="ch" refForName="middle" fact="1.8"/>
+                  <dgm:constr type="w" for="des" forName="outerKid" refType="w" refFor="ch" refForName="outerKids"/>
+                  <dgm:constr type="h" for="des" forName="outerKid" refType="h" refFor="ch" refForName="outerKids"/>
+                  <dgm:constr type="w" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                  <dgm:constr type="h" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                  <dgm:constr type="w" for="des" forName="middleKid" refType="w" refFor="ch" refForName="middleKids"/>
+                  <dgm:constr type="h" for="des" forName="middleKid" refType="h" refFor="ch" refForName="middleKids"/>
+                  <dgm:constr type="w" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                  <dgm:constr type="h" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="outer" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="middle" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="outerKid" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="middleKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:else name="roomOther">
+            <dgm:choose name="threeSide">
+              <dgm:if name="threeSideYes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="1">
+                <dgm:choose name="threeBoth">
+                  <dgm:if name="threeBothYes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="outer"/>
+                      <dgm:constr type="t" for="ch" forName="outer"/>
+                      <dgm:constr type="w" for="ch" forName="outer" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="outer" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="outerKids" refType="w" fact="0.025"/>
+                      <dgm:constr type="t" for="ch" forName="outerKids" refType="h" fact="0.25"/>
+                      <dgm:constr type="w" for="ch" forName="outerKids" refType="w" fact="0.15"/>
+                      <dgm:constr type="h" for="ch" forName="outerKids" refType="h" fact="0.7"/>
+                      <dgm:constr type="l" for="ch" forName="middle" refType="w" fact="0.2"/>
+                      <dgm:constr type="t" for="ch" forName="middle" refType="h" fact="0.25"/>
+                      <dgm:constr type="w" for="ch" forName="middle" refType="w" fact="0.775"/>
+                      <dgm:constr type="h" for="ch" forName="middle" refType="h" fact="0.7"/>
+                      <dgm:constr type="l" for="ch" forName="middleKids" refType="w" fact="0.219375"/>
+                      <dgm:constr type="t" for="ch" forName="middleKids" refType="h" fact="0.495"/>
+                      <dgm:constr type="w" for="ch" forName="middleKids" refType="w" fact="0.155"/>
+                      <dgm:constr type="h" for="ch" forName="middleKids" refType="h" fact="0.4025"/>
+                      <dgm:constr type="l" for="ch" forName="inner" refType="w" fact="0.395"/>
+                      <dgm:constr type="t" for="ch" forName="inner" refType="h" fact="0.5"/>
+                      <dgm:constr type="w" for="ch" forName="inner" refType="w" fact="0.555"/>
+                      <dgm:constr type="h" for="ch" forName="inner" refType="h" fact="0.4"/>
+                      <dgm:constr type="l" for="ch" forName="innerKids" refType="w" fact="0.408875"/>
+                      <dgm:constr type="t" for="ch" forName="innerKids" refType="h" fact="0.68"/>
+                      <dgm:constr type="w" for="ch" forName="innerKids" refType="w" fact="0.52725"/>
+                      <dgm:constr type="h" for="ch" forName="innerKids" refType="h" fact="0.18"/>
+                      <dgm:constr type="bMarg" for="ch" forName="outer" refType="h" refFor="ch" refForName="outer" fact="2.2"/>
+                      <dgm:constr type="bMarg" for="ch" forName="middle" refType="h" refFor="ch" refForName="middle" fact="1.8"/>
+                      <dgm:constr type="w" for="des" forName="outerKid" refType="w" refFor="ch" refForName="outerKids"/>
+                      <dgm:constr type="h" for="des" forName="outerKid" refType="h" refFor="ch" refForName="outerKids"/>
+                      <dgm:constr type="w" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="w" for="des" forName="middleKid" refType="w" refFor="ch" refForName="middleKids"/>
+                      <dgm:constr type="h" for="des" forName="middleKid" refType="h" refFor="ch" refForName="middleKids"/>
+                      <dgm:constr type="w" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="w" for="des" forName="innerKid" refType="w" refFor="ch" refForName="innerKids"/>
+                      <dgm:constr type="h" for="des" forName="innerKid" refType="h" refFor="ch" refForName="innerKids"/>
+                      <dgm:constr type="w" for="des" forName="innerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="innerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="outer" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="middle" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="inner" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                      <dgm:constr type="primFontSz" for="des" forName="outerKid" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="des" forName="middleKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                      <dgm:constr type="primFontSz" for="des" forName="innerKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="threeBothOther">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="outer"/>
+                      <dgm:constr type="t" for="ch" forName="outer"/>
+                      <dgm:constr type="w" for="ch" forName="outer" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="outer" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="outerKids" refType="w" fact="0.025"/>
+                      <dgm:constr type="t" for="ch" forName="outerKids" refType="h" fact="0.25"/>
+                      <dgm:constr type="w" for="ch" forName="outerKids" refType="w" fact="0.15"/>
+                      <dgm:constr type="h" for="ch" forName="outerKids" refType="h" fact="0.7"/>
+                      <dgm:constr type="l" for="ch" forName="middle" refType="w" fact="0.2"/>
+                      <dgm:constr type="t" for="ch" forName="middle" refType="h" fact="0.25"/>
+                      <dgm:constr type="w" for="ch" forName="middle" refType="w" fact="0.775"/>
+                      <dgm:constr type="h" for="ch" forName="middle" refType="h" fact="0.7"/>
+                      <dgm:constr type="l" for="ch" forName="inner" refType="w" fact="0.225"/>
+                      <dgm:constr type="t" for="ch" forName="inner" refType="h" fact="0.5"/>
+                      <dgm:constr type="w" for="ch" forName="inner" refType="w" fact="0.725"/>
+                      <dgm:constr type="h" for="ch" forName="inner" refType="h" fact="0.4"/>
+                      <dgm:constr type="l" for="ch" forName="innerKids" refType="w" fact="0.243125"/>
+                      <dgm:constr type="t" for="ch" forName="innerKids" refType="h" fact="0.68"/>
+                      <dgm:constr type="w" for="ch" forName="innerKids" refType="w" fact="0.68875"/>
+                      <dgm:constr type="h" for="ch" forName="innerKids" refType="h" fact="0.18"/>
+                      <dgm:constr type="bMarg" for="ch" forName="outer" refType="h" refFor="ch" refForName="outer" fact="2.2"/>
+                      <dgm:constr type="bMarg" for="ch" forName="middle" refType="h" refFor="ch" refForName="middle" fact="1.8"/>
+                      <dgm:constr type="w" for="des" forName="outerKid" refType="w" refFor="ch" refForName="outerKids"/>
+                      <dgm:constr type="h" for="des" forName="outerKid" refType="h" refFor="ch" refForName="outerKids"/>
+                      <dgm:constr type="w" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="w" for="des" forName="middleKid" refType="w" refFor="ch" refForName="middleKids"/>
+                      <dgm:constr type="h" for="des" forName="middleKid" refType="h" refFor="ch" refForName="middleKids"/>
+                      <dgm:constr type="w" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="w" for="des" forName="innerKid" refType="w" refFor="ch" refForName="innerKids"/>
+                      <dgm:constr type="h" for="des" forName="innerKid" refType="h" refFor="ch" refForName="innerKids"/>
+                      <dgm:constr type="w" for="des" forName="innerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="innerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="outer" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="middle" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="inner" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                      <dgm:constr type="primFontSz" for="des" forName="outerKid" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="des" forName="middleKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                      <dgm:constr type="primFontSz" for="des" forName="innerKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:else name="threeSideOther">
+                <dgm:choose name="threeLate">
+                  <dgm:if name="threeLateYes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="outer"/>
+                      <dgm:constr type="t" for="ch" forName="outer"/>
+                      <dgm:constr type="w" for="ch" forName="outer" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="outer" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="middle" refType="w" fact="0.025"/>
+                      <dgm:constr type="t" for="ch" forName="middle" refType="h" fact="0.25"/>
+                      <dgm:constr type="w" for="ch" forName="middle" refType="w" fact="0.95"/>
+                      <dgm:constr type="h" for="ch" forName="middle" refType="h" fact="0.7"/>
+                      <dgm:constr type="l" for="ch" forName="middleKids" refType="w" fact="0.04875"/>
+                      <dgm:constr type="t" for="ch" forName="middleKids" refType="h" fact="0.495"/>
+                      <dgm:constr type="w" for="ch" forName="middleKids" refType="w" fact="0.19"/>
+                      <dgm:constr type="h" for="ch" forName="middleKids" refType="h" fact="0.4025"/>
+                      <dgm:constr type="l" for="ch" forName="inner" refType="w" fact="0.26"/>
+                      <dgm:constr type="t" for="ch" forName="inner" refType="h" fact="0.5"/>
+                      <dgm:constr type="w" for="ch" forName="inner" refType="w" fact="0.69"/>
+                      <dgm:constr type="h" for="ch" forName="inner" refType="h" fact="0.4"/>
+                      <dgm:constr type="l" for="ch" forName="innerKids" refType="w" fact="0.27725"/>
+                      <dgm:constr type="t" for="ch" forName="innerKids" refType="h" fact="0.68"/>
+                      <dgm:constr type="w" for="ch" forName="innerKids" refType="w" fact="0.6555"/>
+                      <dgm:constr type="h" for="ch" forName="innerKids" refType="h" fact="0.18"/>
+                      <dgm:constr type="bMarg" for="ch" forName="outer" refType="h" refFor="ch" refForName="outer" fact="2.2"/>
+                      <dgm:constr type="bMarg" for="ch" forName="middle" refType="h" refFor="ch" refForName="middle" fact="1.8"/>
+                      <dgm:constr type="w" for="des" forName="outerKid" refType="w" refFor="ch" refForName="outerKids"/>
+                      <dgm:constr type="h" for="des" forName="outerKid" refType="h" refFor="ch" refForName="outerKids"/>
+                      <dgm:constr type="w" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="w" for="des" forName="middleKid" refType="w" refFor="ch" refForName="middleKids"/>
+                      <dgm:constr type="h" for="des" forName="middleKid" refType="h" refFor="ch" refForName="middleKids"/>
+                      <dgm:constr type="w" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="w" for="des" forName="innerKid" refType="w" refFor="ch" refForName="innerKids"/>
+                      <dgm:constr type="h" for="des" forName="innerKid" refType="h" refFor="ch" refForName="innerKids"/>
+                      <dgm:constr type="w" for="des" forName="innerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="innerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="outer" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="middle" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="inner" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                      <dgm:constr type="primFontSz" for="des" forName="outerKid" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="des" forName="middleKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                      <dgm:constr type="primFontSz" for="des" forName="innerKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="threeLateOther">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="outer"/>
+                      <dgm:constr type="t" for="ch" forName="outer"/>
+                      <dgm:constr type="w" for="ch" forName="outer" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="outer" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="middle" refType="w" fact="0.025"/>
+                      <dgm:constr type="t" for="ch" forName="middle" refType="h" fact="0.25"/>
+                      <dgm:constr type="w" for="ch" forName="middle" refType="w" fact="0.95"/>
+                      <dgm:constr type="h" for="ch" forName="middle" refType="h" fact="0.7"/>
+                      <dgm:constr type="l" for="ch" forName="inner" refType="w" fact="0.05"/>
+                      <dgm:constr type="t" for="ch" forName="inner" refType="h" fact="0.5"/>
+                      <dgm:constr type="w" for="ch" forName="inner" refType="w" fact="0.9"/>
+                      <dgm:constr type="h" for="ch" forName="inner" refType="h" fact="0.4"/>
+                      <dgm:constr type="l" for="ch" forName="innerKids" refType="w" fact="0.0725"/>
+                      <dgm:constr type="t" for="ch" forName="innerKids" refType="h" fact="0.68"/>
+                      <dgm:constr type="w" for="ch" forName="innerKids" refType="w" fact="0.855"/>
+                      <dgm:constr type="h" for="ch" forName="innerKids" refType="h" fact="0.18"/>
+                      <dgm:constr type="bMarg" for="ch" forName="outer" refType="h" refFor="ch" refForName="outer" fact="2.2"/>
+                      <dgm:constr type="bMarg" for="ch" forName="middle" refType="h" refFor="ch" refForName="middle" fact="1.8"/>
+                      <dgm:constr type="w" for="des" forName="outerKid" refType="w" refFor="ch" refForName="outerKids"/>
+                      <dgm:constr type="h" for="des" forName="outerKid" refType="h" refFor="ch" refForName="outerKids"/>
+                      <dgm:constr type="w" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="w" for="des" forName="middleKid" refType="w" refFor="ch" refForName="middleKids"/>
+                      <dgm:constr type="h" for="des" forName="middleKid" refType="h" refFor="ch" refForName="middleKids"/>
+                      <dgm:constr type="w" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="w" for="des" forName="innerKid" refType="w" refFor="ch" refForName="innerKids"/>
+                      <dgm:constr type="h" for="des" forName="innerKid" refType="h" refFor="ch" refForName="innerKids"/>
+                      <dgm:constr type="w" for="des" forName="innerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="innerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="outer" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="middle" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="inner" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                      <dgm:constr type="primFontSz" for="des" forName="outerKid" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="des" forName="middleKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                      <dgm:constr type="primFontSz" for="des" forName="innerKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:else name="turnOther">
+        <dgm:choose name="roomBack">
+          <dgm:if name="roomOneBack" axis="ch" ptType="node" func="cnt" op="lte" val="1">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="outer"/>
+              <dgm:constr type="t" for="ch" forName="outer"/>
+              <dgm:constr type="w" for="ch" forName="outer" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="outer" refType="h"/>
+              <dgm:constr type="l" for="ch" forName="outerKids" refType="w" fact="0.025"/>
+              <dgm:constr type="t" for="ch" forName="outerKids" refType="h" fact="0.45"/>
+              <dgm:constr type="w" for="ch" forName="outerKids" refType="w" fact="0.95"/>
+              <dgm:constr type="h" for="ch" forName="outerKids" refType="h" fact="0.45"/>
+              <dgm:constr type="bMarg" for="ch" forName="outer" refType="h" refFor="ch" refForName="outer" fact="1.75"/>
+              <dgm:constr type="w" for="des" forName="outerKid" refType="w" refFor="ch" refForName="outerKids"/>
+              <dgm:constr type="h" for="des" forName="outerKid" refType="h" refFor="ch" refForName="outerKids"/>
+              <dgm:constr type="w" for="des" forName="outerGap" refType="w" fact="0.015"/>
+              <dgm:constr type="h" for="des" forName="outerGap" refType="w" fact="0.015"/>
+              <dgm:constr type="primFontSz" for="ch" forName="outer" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="outerKid" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:if name="roomTwoBack" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+            <dgm:choose name="twoSideBack">
+              <dgm:if name="twoSideBackYes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="1">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="outer"/>
+                  <dgm:constr type="t" for="ch" forName="outer"/>
+                  <dgm:constr type="w" for="ch" forName="outer" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="outer" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="outerKids" refType="w" fact="0.825"/>
+                  <dgm:constr type="t" for="ch" forName="outerKids" refType="h" fact="0.25"/>
+                  <dgm:constr type="w" for="ch" forName="outerKids" refType="w" fact="0.15"/>
+                  <dgm:constr type="h" for="ch" forName="outerKids" refType="h" fact="0.7"/>
+                  <dgm:constr type="l" for="ch" forName="middle" refType="w" fact="0.025"/>
+                  <dgm:constr type="t" for="ch" forName="middle" refType="h" fact="0.25"/>
+                  <dgm:constr type="w" for="ch" forName="middle" refType="w" fact="0.775"/>
+                  <dgm:constr type="h" for="ch" forName="middle" refType="h" fact="0.7"/>
+                  <dgm:constr type="l" for="ch" forName="middleKids" refType="w" fact="0.044375"/>
+                  <dgm:constr type="t" for="ch" forName="middleKids" refType="h" fact="0.565"/>
+                  <dgm:constr type="w" for="ch" forName="middleKids" refType="w" fact="0.73625"/>
+                  <dgm:constr type="h" for="ch" forName="middleKids" refType="h" fact="0.315"/>
+                  <dgm:constr type="bMarg" for="ch" forName="outer" refType="h" refFor="ch" refForName="outer" fact="2.2"/>
+                  <dgm:constr type="bMarg" for="ch" forName="middle" refType="h" refFor="ch" refForName="middle" fact="1.8"/>
+                  <dgm:constr type="w" for="des" forName="outerKid" refType="w" refFor="ch" refForName="outerKids"/>
+                  <dgm:constr type="h" for="des" forName="outerKid" refType="h" refFor="ch" refForName="outerKids"/>
+                  <dgm:constr type="w" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                  <dgm:constr type="h" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                  <dgm:constr type="w" for="des" forName="middleKid" refType="w" refFor="ch" refForName="middleKids"/>
+                  <dgm:constr type="h" for="des" forName="middleKid" refType="h" refFor="ch" refForName="middleKids"/>
+                  <dgm:constr type="w" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                  <dgm:constr type="h" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="outer" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="middle" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="outerKid" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="middleKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="twoSideBackOther">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="outer"/>
+                  <dgm:constr type="t" for="ch" forName="outer"/>
+                  <dgm:constr type="w" for="ch" forName="outer" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="outer" refType="h"/>
+                  <dgm:constr type="l" for="ch" forName="middle" refType="w" fact="0.025"/>
+                  <dgm:constr type="t" for="ch" forName="middle" refType="h" fact="0.25"/>
+                  <dgm:constr type="w" for="ch" forName="middle" refType="w" fact="0.95"/>
+                  <dgm:constr type="h" for="ch" forName="middle" refType="h" fact="0.7"/>
+                  <dgm:constr type="l" for="ch" forName="middleKids" refType="w" fact="0.04875"/>
+                  <dgm:constr type="t" for="ch" forName="middleKids" refType="h" fact="0.565"/>
+                  <dgm:constr type="w" for="ch" forName="middleKids" refType="w" fact="0.9025"/>
+                  <dgm:constr type="h" for="ch" forName="middleKids" refType="h" fact="0.315"/>
+                  <dgm:constr type="bMarg" for="ch" forName="outer" refType="h" refFor="ch" refForName="outer" fact="2.2"/>
+                  <dgm:constr type="bMarg" for="ch" forName="middle" refType="h" refFor="ch" refForName="middle" fact="1.8"/>
+                  <dgm:constr type="w" for="des" forName="outerKid" refType="w" refFor="ch" refForName="outerKids"/>
+                  <dgm:constr type="h" for="des" forName="outerKid" refType="h" refFor="ch" refForName="outerKids"/>
+                  <dgm:constr type="w" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                  <dgm:constr type="h" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                  <dgm:constr type="w" for="des" forName="middleKid" refType="w" refFor="ch" refForName="middleKids"/>
+                  <dgm:constr type="h" for="des" forName="middleKid" refType="h" refFor="ch" refForName="middleKids"/>
+                  <dgm:constr type="w" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                  <dgm:constr type="h" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="outer" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="ch" forName="middle" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="outerKid" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="middleKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:else name="roomBackOther">
+            <dgm:choose name="threeSideBack">
+              <dgm:if name="threeSideBackYes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="1">
+                <dgm:choose name="threeBothBack">
+                  <dgm:if name="threeBothBackYes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="outer"/>
+                      <dgm:constr type="t" for="ch" forName="outer"/>
+                      <dgm:constr type="w" for="ch" forName="outer" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="outer" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="outerKids" refType="w" fact="0.825"/>
+                      <dgm:constr type="t" for="ch" forName="outerKids" refType="h" fact="0.25"/>
+                      <dgm:constr type="w" for="ch" forName="outerKids" refType="w" fact="0.15"/>
+                      <dgm:constr type="h" for="ch" forName="outerKids" refType="h" fact="0.7"/>
+                      <dgm:constr type="l" for="ch" forName="middle" refType="w" fact="0.025"/>
+                      <dgm:constr type="t" for="ch" forName="middle" refType="h" fact="0.25"/>
+                      <dgm:constr type="w" for="ch" forName="middle" refType="w" fact="0.775"/>
+                      <dgm:constr type="h" for="ch" forName="middle" refType="h" fact="0.7"/>
+                      <dgm:constr type="l" for="ch" forName="middleKids" refType="w" fact="0.625625"/>
+                      <dgm:constr type="t" for="ch" forName="middleKids" refType="h" fact="0.495"/>
+                      <dgm:constr type="w" for="ch" forName="middleKids" refType="w" fact="0.155"/>
+                      <dgm:constr type="h" for="ch" forName="middleKids" refType="h" fact="0.4025"/>
+                      <dgm:constr type="l" for="ch" forName="inner" refType="w" fact="0.05"/>
+                      <dgm:constr type="t" for="ch" forName="inner" refType="h" fact="0.5"/>
+                      <dgm:constr type="w" for="ch" forName="inner" refType="w" fact="0.55"/>
+                      <dgm:constr type="h" for="ch" forName="inner" refType="h" fact="0.4"/>
+                      <dgm:constr type="l" for="ch" forName="innerKids" refType="w" fact="0.06375"/>
+                      <dgm:constr type="t" for="ch" forName="innerKids" refType="h" fact="0.68"/>
+                      <dgm:constr type="w" for="ch" forName="innerKids" refType="w" fact="0.5225"/>
+                      <dgm:constr type="h" for="ch" forName="innerKids" refType="h" fact="0.18"/>
+                      <dgm:constr type="bMarg" for="ch" forName="outer" refType="h" refFor="ch" refForName="outer" fact="2.2"/>
+                      <dgm:constr type="bMarg" for="ch" forName="middle" refType="h" refFor="ch" refForName="middle" fact="1.8"/>
+                      <dgm:constr type="w" for="des" forName="outerKid" refType="w" refFor="ch" refForName="outerKids"/>
+                      <dgm:constr type="h" for="des" forName="outerKid" refType="h" refFor="ch" refForName="outerKids"/>
+                      <dgm:constr type="w" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="w" for="des" forName="middleKid" refType="w" refFor="ch" refForName="middleKids"/>
+                      <dgm:constr type="h" for="des" forName="middleKid" refType="h" refFor="ch" refForName="middleKids"/>
+                      <dgm:constr type="w" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="w" for="des" forName="innerKid" refType="w" refFor="ch" refForName="innerKids"/>
+                      <dgm:constr type="h" for="des" forName="innerKid" refType="h" refFor="ch" refForName="innerKids"/>
+                      <dgm:constr type="w" for="des" forName="innerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="innerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="outer" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="middle" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="inner" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                      <dgm:constr type="primFontSz" for="des" forName="outerKid" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="des" forName="middleKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                      <dgm:constr type="primFontSz" for="des" forName="innerKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="threeBothBackOther">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="outer"/>
+                      <dgm:constr type="t" for="ch" forName="outer"/>
+                      <dgm:constr type="w" for="ch" forName="outer" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="outer" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="outerKids" refType="w" fact="0.825"/>
+                      <dgm:constr type="t" for="ch" forName="outerKids" refType="h" fact="0.25"/>
+                      <dgm:constr type="w" for="ch" forName="outerKids" refType="w" fact="0.15"/>
+                      <dgm:constr type="h" for="ch" forName="outerKids" refType="h" fact="0.7"/>
+                      <dgm:constr type="l" for="ch" forName="middle" refType="w" fact="0.025"/>
+                      <dgm:constr type="t" for="ch" forName="middle" refType="h" fact="0.25"/>
+                      <dgm:constr type="w" for="ch" forName="middle" refType="w" fact="0.775"/>
+                      <dgm:constr type="h" for="ch" forName="middle" refType="h" fact="0.7"/>
+                      <dgm:constr type="l" for="ch" forName="inner" refType="w" fact="0.05"/>
+                      <dgm:constr type="t" for="ch" forName="inner" refType="h" fact="0.5"/>
+                      <dgm:constr type="w" for="ch" forName="inner" refType="w" fact="0.725"/>
+                      <dgm:constr type="h" for="ch" forName="inner" refType="h" fact="0.4"/>
+                      <dgm:constr type="l" for="ch" forName="innerKids" refType="w" fact="0.068125"/>
+                      <dgm:constr type="t" for="ch" forName="innerKids" refType="h" fact="0.68"/>
+                      <dgm:constr type="w" for="ch" forName="innerKids" refType="w" fact="0.68875"/>
+                      <dgm:constr type="h" for="ch" forName="innerKids" refType="h" fact="0.18"/>
+                      <dgm:constr type="bMarg" for="ch" forName="outer" refType="h" refFor="ch" refForName="outer" fact="2.2"/>
+                      <dgm:constr type="bMarg" for="ch" forName="middle" refType="h" refFor="ch" refForName="middle" fact="1.8"/>
+                      <dgm:constr type="w" for="des" forName="outerKid" refType="w" refFor="ch" refForName="outerKids"/>
+                      <dgm:constr type="h" for="des" forName="outerKid" refType="h" refFor="ch" refForName="outerKids"/>
+                      <dgm:constr type="w" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="w" for="des" forName="middleKid" refType="w" refFor="ch" refForName="middleKids"/>
+                      <dgm:constr type="h" for="des" forName="middleKid" refType="h" refFor="ch" refForName="middleKids"/>
+                      <dgm:constr type="w" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="w" for="des" forName="innerKid" refType="w" refFor="ch" refForName="innerKids"/>
+                      <dgm:constr type="h" for="des" forName="innerKid" refType="h" refFor="ch" refForName="innerKids"/>
+                      <dgm:constr type="w" for="des" forName="innerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="innerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="outer" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="middle" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="inner" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                      <dgm:constr type="primFontSz" for="des" forName="outerKid" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="des" forName="middleKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                      <dgm:constr type="primFontSz" for="des" forName="innerKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:if>
+              <dgm:else name="threeSideBackOther">
+                <dgm:choose name="threeLateBack">
+                  <dgm:if name="threeLateBackYes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="1">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="outer"/>
+                      <dgm:constr type="t" for="ch" forName="outer"/>
+                      <dgm:constr type="w" for="ch" forName="outer" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="outer" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="middle" refType="w" fact="0.025"/>
+                      <dgm:constr type="t" for="ch" forName="middle" refType="h" fact="0.25"/>
+                      <dgm:constr type="w" for="ch" forName="middle" refType="w" fact="0.95"/>
+                      <dgm:constr type="h" for="ch" forName="middle" refType="h" fact="0.7"/>
+                      <dgm:constr type="l" for="ch" forName="middleKids" refType="w" fact="0.76125"/>
+                      <dgm:constr type="t" for="ch" forName="middleKids" refType="h" fact="0.495"/>
+                      <dgm:constr type="w" for="ch" forName="middleKids" refType="w" fact="0.19"/>
+                      <dgm:constr type="h" for="ch" forName="middleKids" refType="h" fact="0.4025"/>
+                      <dgm:constr type="l" for="ch" forName="inner" refType="w" fact="0.05"/>
+                      <dgm:constr type="t" for="ch" forName="inner" refType="h" fact="0.5"/>
+                      <dgm:constr type="w" for="ch" forName="inner" refType="w" fact="0.69"/>
+                      <dgm:constr type="h" for="ch" forName="inner" refType="h" fact="0.4"/>
+                      <dgm:constr type="l" for="ch" forName="innerKids" refType="w" fact="0.06725"/>
+                      <dgm:constr type="t" for="ch" forName="innerKids" refType="h" fact="0.68"/>
+                      <dgm:constr type="w" for="ch" forName="innerKids" refType="w" fact="0.6555"/>
+                      <dgm:constr type="h" for="ch" forName="innerKids" refType="h" fact="0.18"/>
+                      <dgm:constr type="bMarg" for="ch" forName="outer" refType="h" refFor="ch" refForName="outer" fact="2.2"/>
+                      <dgm:constr type="bMarg" for="ch" forName="middle" refType="h" refFor="ch" refForName="middle" fact="1.8"/>
+                      <dgm:constr type="w" for="des" forName="outerKid" refType="w" refFor="ch" refForName="outerKids"/>
+                      <dgm:constr type="h" for="des" forName="outerKid" refType="h" refFor="ch" refForName="outerKids"/>
+                      <dgm:constr type="w" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="w" for="des" forName="middleKid" refType="w" refFor="ch" refForName="middleKids"/>
+                      <dgm:constr type="h" for="des" forName="middleKid" refType="h" refFor="ch" refForName="middleKids"/>
+                      <dgm:constr type="w" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="w" for="des" forName="innerKid" refType="w" refFor="ch" refForName="innerKids"/>
+                      <dgm:constr type="h" for="des" forName="innerKid" refType="h" refFor="ch" refForName="innerKids"/>
+                      <dgm:constr type="w" for="des" forName="innerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="innerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="outer" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="middle" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="inner" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                      <dgm:constr type="primFontSz" for="des" forName="outerKid" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="des" forName="middleKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                      <dgm:constr type="primFontSz" for="des" forName="innerKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="threeLateBackOther">
+                    <dgm:constrLst>
+                      <dgm:constr type="l" for="ch" forName="outer"/>
+                      <dgm:constr type="t" for="ch" forName="outer"/>
+                      <dgm:constr type="w" for="ch" forName="outer" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="outer" refType="h"/>
+                      <dgm:constr type="l" for="ch" forName="middle" refType="w" fact="0.025"/>
+                      <dgm:constr type="t" for="ch" forName="middle" refType="h" fact="0.25"/>
+                      <dgm:constr type="w" for="ch" forName="middle" refType="w" fact="0.95"/>
+                      <dgm:constr type="h" for="ch" forName="middle" refType="h" fact="0.7"/>
+                      <dgm:constr type="l" for="ch" forName="inner" refType="w" fact="0.05"/>
+                      <dgm:constr type="t" for="ch" forName="inner" refType="h" fact="0.5"/>
+                      <dgm:constr type="w" for="ch" forName="inner" refType="w" fact="0.9"/>
+                      <dgm:constr type="h" for="ch" forName="inner" refType="h" fact="0.4"/>
+                      <dgm:constr type="l" for="ch" forName="innerKids" refType="w" fact="0.0725"/>
+                      <dgm:constr type="t" for="ch" forName="innerKids" refType="h" fact="0.68"/>
+                      <dgm:constr type="w" for="ch" forName="innerKids" refType="w" fact="0.855"/>
+                      <dgm:constr type="h" for="ch" forName="innerKids" refType="h" fact="0.18"/>
+                      <dgm:constr type="bMarg" for="ch" forName="outer" refType="h" refFor="ch" refForName="outer" fact="2.2"/>
+                      <dgm:constr type="bMarg" for="ch" forName="middle" refType="h" refFor="ch" refForName="middle" fact="1.8"/>
+                      <dgm:constr type="w" for="des" forName="outerKid" refType="w" refFor="ch" refForName="outerKids"/>
+                      <dgm:constr type="h" for="des" forName="outerKid" refType="h" refFor="ch" refForName="outerKids"/>
+                      <dgm:constr type="w" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="outerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="w" for="des" forName="middleKid" refType="w" refFor="ch" refForName="middleKids"/>
+                      <dgm:constr type="h" for="des" forName="middleKid" refType="h" refFor="ch" refForName="middleKids"/>
+                      <dgm:constr type="w" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="middleGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="w" for="des" forName="innerKid" refType="w" refFor="ch" refForName="innerKids"/>
+                      <dgm:constr type="h" for="des" forName="innerKid" refType="h" refFor="ch" refForName="innerKids"/>
+                      <dgm:constr type="w" for="des" forName="innerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="h" for="des" forName="innerGap" refType="w" fact="0.015"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="outer" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="middle" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                      <dgm:constr type="primFontSz" for="ch" forName="inner" refType="primFontSz" refFor="ch" refForName="outer" op="equ"/>
+                      <dgm:constr type="primFontSz" for="des" forName="outerKid" op="equ" val="65"/>
+                      <dgm:constr type="primFontSz" for="des" forName="middleKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                      <dgm:constr type="primFontSz" for="des" forName="innerKid" refType="primFontSz" refFor="des" refForName="outerKid" op="equ"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:choose name="outerRing">
+      <dgm:if name="outerRingYes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+        <dgm:layoutNode name="outer" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="parTxLTRAlign" val="l"/>
+            <dgm:param type="parTxRTLAlign" val="l"/>
+            <dgm:param type="txAnchorVert" val="t"/>
+          </dgm:alg>
+          <dgm:shape type="roundRect">
+            <dgm:adjLst>
+              <dgm:adj idx="1" val="0.085"/>
+            </dgm:adjLst>
+          </dgm:shape>
+          <dgm:presOf axis="ch" ptType="node" st="1" cnt="1"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:choose name="outerAny">
+          <dgm:if name="outerAnyYes" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="1">
+            <dgm:layoutNode name="outerKids">
+              <dgm:choose name="outerFlow">
+                <dgm:if name="outerLast" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+                  <dgm:choose name="outerRow">
+                    <dgm:if name="outerRowNormal" func="var" arg="dir" op="equ" val="norm">
+                      <dgm:alg type="lin">
+                        <dgm:param type="linDir" val="fromL"/>
+                      </dgm:alg>
+                    </dgm:if>
+                    <dgm:else name="outerRowOther">
+                      <dgm:alg type="lin">
+                        <dgm:param type="linDir" val="fromR"/>
+                      </dgm:alg>
+                    </dgm:else>
+                  </dgm:choose>
+                </dgm:if>
+                <dgm:else name="outerFlowOther">
+                  <dgm:alg type="lin">
+                    <dgm:param type="linDir" val="fromT"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:shape>
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+              <dgm:forEach name="outerEachKid" axis="ch ch" ptType="node node" st="1 1" cnt="1 0">
+                <dgm:layoutNode name="outerKid" styleLbl="fgAcc1">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx"/>
+                  <dgm:shape type="roundRect">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.105"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                  <dgm:presOf axis="desOrSelf" ptType="node"/>
+                  <dgm:constrLst>
+                    <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                  </dgm:constrLst>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+                <dgm:forEach name="outerNext" axis="followSib" ptType="sibTrans" cnt="1">
+                  <dgm:layoutNode name="outerGap">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape>
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+              </dgm:forEach>
+            </dgm:layoutNode>
+          </dgm:if>
+        </dgm:choose>
+      </dgm:if>
+    </dgm:choose>
+    <dgm:choose name="middleRing">
+      <dgm:if name="middleRingYes" axis="ch" ptType="node" func="cnt" op="gte" val="2">
+        <dgm:layoutNode name="middle" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="parTxLTRAlign" val="l"/>
+            <dgm:param type="parTxRTLAlign" val="l"/>
+            <dgm:param type="txAnchorVert" val="t"/>
+          </dgm:alg>
+          <dgm:shape type="roundRect">
+            <dgm:adjLst>
+              <dgm:adj idx="1" val="0.105"/>
+            </dgm:adjLst>
+          </dgm:shape>
+          <dgm:presOf axis="ch" ptType="node" st="2" cnt="1"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:choose name="middleAny">
+          <dgm:if name="middleAnyYes" axis="ch ch" ptType="node node" st="2 1" cnt="1 0" func="cnt" op="gte" val="1">
+            <dgm:layoutNode name="middleKids">
+              <dgm:choose name="middleFlow">
+                <dgm:if name="middleLast" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+                  <dgm:choose name="middleRow">
+                    <dgm:if name="middleRowNormal" func="var" arg="dir" op="equ" val="norm">
+                      <dgm:alg type="lin">
+                        <dgm:param type="linDir" val="fromL"/>
+                      </dgm:alg>
+                    </dgm:if>
+                    <dgm:else name="middleRowOther">
+                      <dgm:alg type="lin">
+                        <dgm:param type="linDir" val="fromR"/>
+                      </dgm:alg>
+                    </dgm:else>
+                  </dgm:choose>
+                </dgm:if>
+                <dgm:else name="middleFlowOther">
+                  <dgm:alg type="lin">
+                    <dgm:param type="linDir" val="fromT"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:shape>
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+              <dgm:forEach name="middleEachKid" axis="ch ch" ptType="node node" st="2 1" cnt="1 0">
+                <dgm:layoutNode name="middleKid" styleLbl="fgAcc1">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx"/>
+                  <dgm:shape type="roundRect">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.105"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                  <dgm:presOf axis="desOrSelf" ptType="node"/>
+                  <dgm:constrLst>
+                    <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                  </dgm:constrLst>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+                <dgm:forEach name="middleNext" axis="followSib" ptType="sibTrans" cnt="1">
+                  <dgm:layoutNode name="middleGap">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape>
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+              </dgm:forEach>
+            </dgm:layoutNode>
+          </dgm:if>
+        </dgm:choose>
+      </dgm:if>
+    </dgm:choose>
+    <dgm:choose name="innerRing">
+      <dgm:if name="innerRingYes" axis="ch" ptType="node" func="cnt" op="gte" val="3">
+        <dgm:layoutNode name="inner" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="parTxLTRAlign" val="l"/>
+            <dgm:param type="parTxRTLAlign" val="l"/>
+            <dgm:param type="txAnchorVert" val="t"/>
+          </dgm:alg>
+          <dgm:shape type="roundRect">
+            <dgm:adjLst>
+              <dgm:adj idx="1" val="0.105"/>
+            </dgm:adjLst>
+          </dgm:shape>
+          <dgm:presOf axis="ch" ptType="node" st="3" cnt="1"/>
+          <dgm:choose name="innerFoot">
+            <dgm:if name="innerFootKids" axis="ch ch" ptType="node node" st="3 1" cnt="1 0" func="cnt" op="gte" val="1">
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="h" fact="1.6"/>
+              </dgm:constrLst>
+            </dgm:if>
+            <dgm:else name="innerFootOther">
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:choose name="innerAny">
+          <dgm:if name="innerAnyYes" axis="ch ch" ptType="node node" st="3 1" cnt="1 0" func="cnt" op="gte" val="1">
+            <dgm:layoutNode name="innerKids">
+              <dgm:choose name="innerRow">
+                <dgm:if name="innerRowNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:alg type="lin">
+                    <dgm:param type="linDir" val="fromL"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="innerRowOther">
+                  <dgm:alg type="lin">
+                    <dgm:param type="linDir" val="fromR"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:shape>
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+              <dgm:forEach name="innerEachKid" axis="ch ch" ptType="node node" st="3 1" cnt="1 0">
+                <dgm:layoutNode name="innerKid" styleLbl="fgAcc1">
+                  <dgm:varLst>
+                    <dgm:bulletEnabled val="1"/>
+                  </dgm:varLst>
+                  <dgm:alg type="tx"/>
+                  <dgm:shape type="roundRect">
+                    <dgm:adjLst>
+                      <dgm:adj idx="1" val="0.105"/>
+                    </dgm:adjLst>
+                  </dgm:shape>
+                  <dgm:presOf axis="desOrSelf" ptType="node"/>
+                  <dgm:constrLst>
+                    <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+                    <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+                  </dgm:constrLst>
+                  <dgm:ruleLst>
+                    <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                  </dgm:ruleLst>
+                </dgm:layoutNode>
+                <dgm:forEach name="innerNext" axis="followSib" ptType="sibTrans" cnt="1">
+                  <dgm:layoutNode name="innerGap">
+                    <dgm:alg type="sp"/>
+                    <dgm:shape>
+                      <dgm:adjLst/>
+                    </dgm:shape>
+                    <dgm:presOf/>
+                    <dgm:constrLst/>
+                    <dgm:ruleLst/>
+                  </dgm:layoutNode>
+                </dgm:forEach>
+              </dgm:forEach>
+            </dgm:layoutNode>
+          </dgm:if>
+        </dgm:choose>
+      </dgm:if>
+    </dgm:choose>
+  </dgm:layoutNode>
+</dgm:layoutDef>

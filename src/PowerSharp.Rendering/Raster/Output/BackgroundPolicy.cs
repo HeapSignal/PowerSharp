@@ -3,6 +3,7 @@
 using System.Runtime.InteropServices;
 using PowerSharp.Graphics;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Rendering.Raster.Surfaces;
 
 namespace PowerSharp.Rendering.Raster.Output;
 
@@ -65,6 +66,12 @@ internal readonly record struct BackgroundPolicy(Rgba32? Fill, bool SkipBackgrou
         }
 
         uint pixel = MemoryMarshal.Read<uint>([fill.R, fill.G, fill.B, fill.A]);
+        if (surface is IFillableSurface fillable)
+        {
+            fillable.Fill(pixel);
+            return;
+        }
+
         for (int y = 0; y < surface.Height; y++)
         {
             MemoryMarshal.Cast<byte, uint>(surface.GetRow(y)).Fill(pixel);

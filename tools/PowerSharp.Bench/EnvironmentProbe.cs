@@ -46,7 +46,10 @@ public static class EnvironmentProbe
             GCSettings.IsServerGC,
             IsTieredPgo(),
             !RuntimeFeature.IsDynamicCodeSupported,
-            NativeRenderCore.IsAvailable);
+            NativeRenderCore.IsAvailable)
+        {
+            NativeCpuFeatures = NativeRenderCore.IsAvailable ? NativeRenderCore.Status.CpuFeatures : null,
+        };
         return new EnvironmentProbeResult(info, Commit());
     }
 

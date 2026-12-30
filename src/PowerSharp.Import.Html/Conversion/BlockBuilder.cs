@@ -31,6 +31,10 @@ internal sealed class BlockBuilder
     private readonly List<HtmlBlock> _main = [];
     private readonly List<ListState> _lists = [];
     private readonly List<HtmlPictureBlock> _pictures = [];
+    private readonly Stack<Frame> _frames = new();
+
+    // Frames that were left, for the next elements: a document has thousands of elements but few levels.
+    private readonly Stack<Frame> _spareFrames = new();
     private readonly bool _keepsUndeclared;
 
     private List<HtmlBlock> _output;
@@ -87,7 +91,7 @@ internal sealed class BlockBuilder
         var builder = new BlockBuilder(conversion, target);
         if (style.Display != DisplayKind.None)
         {
-            InlineFormat format = conversion.Derive(new InlineFormat(conversion.Cascade.InitialStyle), html, style, isInline: false);
+            InlineFormat format = conversion.Derive(conversion.InitialFormat, html, style, isInline: false);
             builder.Walk(new Frame(html, FrameKind.Root, format, [conversion.Document.Body]));
         }
 
@@ -101,16 +105,37 @@ internal sealed class BlockBuilder
     /// <returns>The paragraphs.</returns>
     internal static List<HtmlTextBlock> BuildContent(HtmlConversion conversion, HtmlNode element, InlineFormat format)
     {
-        var builder = new BlockBuilder(conversion, FlowTarget.Text);
+        // Each cell of each table comes here, so the conversion keeps the builder.
+        BlockBuilder builder = conversion.TextBuilder ?? new BlockBuilder(conversion, FlowTarget.Text);
+        conversion.TextBuilder = null;
 
         // The margins and the padding of the element are those of the cell, not of its text.
         builder.Walk(new Frame(element, FrameKind.Root, format, element.Children));
-        return [.. builder._main.Cast<HtmlTextBlock>()];
+        var blocks = new List<HtmlTextBlock>(builder._main.Count);
+        foreach (HtmlBlock block in builder._main)
+        {
+            blocks.Add((HtmlTextBlock)block);
+        }
+
+        builder.Reset();
+        conversion.TextBuilder = builder;
+        return blocks;
+    }
+
+    // Every frame was left, so the text, the lists and the depth are as in a new builder.
+    private void Reset()
+    {
+        _main.Clear();
+        _last = null;
+        _after = default;
+        _before = default;
+        _marker = null;
+        _markerDepth = 0;
     }
 
     private void Walk(Frame root)
     {
-        var stack = new Stack<Frame>();
+        Stack<Frame> stack = _frames;
         stack.Push(root);
         while (stack.TryPeek(out Frame? frame))
         {
@@ -135,7 +160,11 @@ internal sealed class BlockBuilder
             }
 
             Leave(frame);
-            stack.Pop();
+            _ = stack.Pop();
+            if (!ReferenceEquals(frame, root))
+            {
+                _spareFrames.Push(frame);
+            }
         }
 
         Flush(root);
@@ -206,7 +235,7 @@ internal sealed class BlockBuilder
 
         if (InlineTables.IsRowGroup(element))
         {
-            return parent.Below(element, FrameKind.Inline, format);
+            return Below(parent, element, FrameKind.Inline, format);
         }
 
         if (element.IsElement("tr"))
@@ -227,18 +256,18 @@ internal sealed class BlockBuilder
             }
 
             _cellDepth++;
-            return parent.Below(element, FrameKind.Cell, format);
+            return Below(parent, element, FrameKind.Cell, format);
         }
 
         if (isInline)
         {
-            return parent.Below(element, FrameKind.Inline, format);
+            return Below(parent, element, FrameKind.Inline, format);
         }
 
         if (_cellDepth > 0)
         {
             _text.AppendSpace(format);
-            return parent.Below(element, FrameKind.CellBlock, format);
+            return Below(parent, element, FrameKind.CellBlock, format);
         }
 
         return EnterBlock(element, format, parent);
@@ -248,7 +277,7 @@ internal sealed class BlockBuilder
     {
         Flush(parent);
         ComputedStyle style = format.Style;
-        Frame frame = parent.Below(element, FrameKind.Block, format);
+        Frame frame = Below(parent, element, FrameKind.Block, format);
         if (style.BackgroundColor.Alpha > 0)
         {
             _conversion.ReportCss("background-color");
@@ -306,7 +335,7 @@ internal sealed class BlockBuilder
         if (_cellDepth > 0)
         {
             _text.AppendSpace(format);
-            return parent.Below(element, FrameKind.CellBlock, format, InlineTables.InDisplayOrder(element));
+            return Below(parent, element, FrameKind.CellBlock, format, InlineTables.InDisplayOrder(element));
         }
 
         // A table in a list item, a heading or a caption is a shape too: only one in a cell of another is not of the top level.
@@ -334,7 +363,7 @@ internal sealed class BlockBuilder
         }
 
         Flush(parent);
-        Frame frame = parent.Below(element, FrameKind.Block, format, InlineTables.InDisplayOrder(element));
+        Frame frame = Below(parent, element, FrameKind.Block, format, InlineTables.InDisplayOrder(element));
         if (format.Style.BackgroundColor.Alpha > 0)
         {
             _conversion.ReportCss("background-color");
@@ -350,11 +379,11 @@ internal sealed class BlockBuilder
         if (_cellDepth > 0)
         {
             _text.AppendSpace(format);
-            return parent.Below(element, FrameKind.CellBlock, format);
+            return Below(parent, element, FrameKind.CellBlock, format);
         }
 
         Flush(parent);
-        return parent.Below(element, FrameKind.Row, format);
+        return Below(parent, element, FrameKind.Row, format);
     }
 
     private void Leave(Frame frame)
@@ -527,8 +556,9 @@ internal sealed class BlockBuilder
         TextDirection? direction = null;
         bool isFirst = true;
         bool isMixed = false;
-        foreach (HtmlInline item in items)
+        for (int i = 0; i < items.Count; i++)
         {
+            HtmlInline item = items[i];
             if (string.IsNullOrWhiteSpace(item.Text))
             {
                 continue;
@@ -664,19 +694,31 @@ internal sealed class BlockBuilder
         internal List<HtmlBlock> Caption { get; } = [];
     }
 
+    private Frame Below(Frame parent, HtmlNode child, FrameKind kind, InlineFormat format, IReadOnlyList<HtmlNode>? children = null)
+    {
+        children ??= child.Children;
+        if (!_spareFrames.TryPop(out Frame? frame))
+        {
+            frame = new Frame(child, kind, format, children);
+        }
+
+        frame.Enter(parent, child, kind, format, children);
+        return frame;
+    }
+
     /// <summary>An element whose children are being read.</summary>
     private sealed class Frame(HtmlNode element, FrameKind kind, InlineFormat format, IReadOnlyList<HtmlNode> children)
     {
-        internal HtmlNode Element { get; } = element;
+        internal HtmlNode Element { get; private set; } = element;
 
         internal FrameKind Kind { get; set; } = kind;
 
-        internal InlineFormat Format { get; } = format;
+        internal InlineFormat Format { get; private set; } = format;
 
         /// <summary>Gets the formatting of the nearest block, which a paragraph between the blocks has.</summary>
-        internal InlineFormat BlockFormat { get; private init; } = format;
+        internal InlineFormat BlockFormat { get; private set; } = format;
 
-        internal IReadOnlyList<HtmlNode> Children { get; } = children;
+        internal IReadOnlyList<HtmlNode> Children { get; private set; } = children;
 
         internal int Next { get; set; }
 
@@ -702,17 +744,26 @@ internal sealed class BlockBuilder
 
         internal SpaceChain OuterAfter { get; set; }
 
-        internal Frame Below(HtmlNode child, FrameKind kind, InlineFormat format, IReadOnlyList<HtmlNode>? children = null)
+        /// <summary>Makes the frame one of a child, whatever it was before.</summary>
+        internal void Enter(Frame parent, HtmlNode child, FrameKind kind, InlineFormat format, IReadOnlyList<HtmlNode> children)
         {
-            return new Frame(child, kind, format, children ?? child.Children)
-            {
-                HeadingLevel = HeadingLevel,
-                HeadingStyle = HeadingStyle,
-                ListDepth = ListDepth,
-                MarginLeft = MarginLeft,
-                Figure = Figure,
-                BlockFormat = kind == FrameKind.Inline ? BlockFormat : format,
-            };
+            Element = child;
+            Kind = kind;
+            Format = format;
+            BlockFormat = kind == FrameKind.Inline ? parent.BlockFormat : format;
+            Children = children;
+            Next = 0;
+            CellCount = 0;
+            HeadingLevel = parent.HeadingLevel;
+            HeadingStyle = parent.HeadingStyle;
+            ListDepth = parent.ListDepth;
+            OpensList = false;
+            HasMarker = false;
+            MarginLeft = parent.MarginLeft;
+            Figure = parent.Figure;
+            Outer = null;
+            OuterLast = null;
+            OuterAfter = default;
         }
     }
 }

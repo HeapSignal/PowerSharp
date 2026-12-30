@@ -304,8 +304,16 @@ public sealed class OperationRegistryBuilder
     }
 
     // A descriptor with the label of its module, the module's position and its own position in the module.
-    private readonly record struct Entry(OperationDescriptor Descriptor, string Module, int Order, int Index)
+    private readonly struct Entry(OperationDescriptor descriptor, string module, int order, int index)
     {
+        public OperationDescriptor Descriptor { get; } = descriptor;
+
+        public string Module { get; } = module;
+
+        public int Order { get; } = order;
+
+        public int Index { get; } = index;
+
         // Ordinal by name, then registration order, so that the order is total and duplicates are next to each other.
         public static int Compare(Entry a, Entry b)
         {

@@ -7,24 +7,49 @@ using PowerSharp.AgentInterface;
 namespace PowerSharp.Animation;
 
 /// <summary>A condition that another node or a click fulfills.</summary>
-/// <param name="Node">The index of the node that has the condition.</param>
-/// <param name="IsEnd">Whether the node ends, and does not start.</param>
-/// <param name="Delay">The time between.</param>
-/// <param name="IsSync">Whether the condition is the one that ends a container without a duration.</param>
-internal readonly record struct TimeGraphListener(int Node, bool IsEnd, double Delay, bool IsSync = false);
+/// <param name="node">The index of the node that has the condition.</param>
+/// <param name="isEnd">Whether the node ends, and does not start.</param>
+/// <param name="delay">The time between.</param>
+/// <param name="isSync">Whether the condition is the one that ends a container without a duration.</param>
+internal readonly struct TimeGraphListener(int node, bool isEnd, double delay, bool isSync = false)
+{
+    public int Node { get; } = node;
+
+    public bool IsEnd { get; } = isEnd;
+
+    public double Delay { get; } = delay;
+
+    public bool IsSync { get; } = isSync;
+}
 
 /// <summary>A condition that waits for a click on a shape or for a bookmark.</summary>
-/// <param name="Condition">The condition.</param>
-/// <param name="Listener">What it does.</param>
-internal readonly record struct TimeGraphTrigger(TimeGraphCondition Condition, TimeGraphListener Listener);
+/// <param name="condition">The condition.</param>
+/// <param name="listener">What it does.</param>
+internal readonly struct TimeGraphTrigger(TimeGraphCondition condition, TimeGraphListener listener)
+{
+    public TimeGraphCondition Condition { get; } = condition;
+
+    public TimeGraphListener Listener { get; } = listener;
+}
 
 /// <summary>An effect of the slide.</summary>
-/// <param name="Node">The index of its node.</param>
-/// <param name="ShapeId">The shape that it animates, or <see langword="null"/>.</param>
-/// <param name="Class">Its class, or <see langword="null"/>.</param>
-/// <param name="PresetId">The number of its preset, or <see langword="null"/>.</param>
-/// <param name="Reference">Its ref, or <see langword="null"/> when the node has no ID.</param>
-internal sealed record TimeGraphEffect(int Node, uint? ShapeId, EffectClass? Class, int? PresetId, ElementRef? Reference);
+/// <param name="node">The index of its node.</param>
+/// <param name="shapeId">The shape that it animates, or <see langword="null"/>.</param>
+/// <param name="class">Its class, or <see langword="null"/>.</param>
+/// <param name="presetId">The number of its preset, or <see langword="null"/>.</param>
+/// <param name="reference">Its ref, or <see langword="null"/> when the node has no ID.</param>
+internal sealed class TimeGraphEffect(int node, uint? shapeId, EffectClass? @class, int? presetId, ElementRef? reference)
+{
+    public int Node { get; } = node;
+
+    public uint? ShapeId { get; } = shapeId;
+
+    public EffectClass? Class { get; } = @class;
+
+    public int? PresetId { get; } = presetId;
+
+    public ElementRef? Reference { get; } = reference;
+}
 
 /// <summary>The timing tree of a slide, compiled: every node with its times, its conditions and what it changes (FR-ANI-400). It is not changed after it was compiled, and it holds nothing of the presentation.</summary>
 internal sealed partial class TimeGraph

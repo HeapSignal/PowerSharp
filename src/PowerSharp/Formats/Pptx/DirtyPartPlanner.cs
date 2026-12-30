@@ -87,15 +87,27 @@ internal sealed record PlannedPart(PartName Name, string ContentType, ImmutableA
 }
 
 /// <summary>The options of the save that the planner reads (spec 21 section 3.4).</summary>
-/// <param name="Conformance">The conformance class of the save; <see cref="OoxmlConformance.AsLoaded"/> keeps the class of the source.</param>
-/// <param name="ForceRewrite">Writes every entry from the model (FR-ARC-050).</param>
-internal readonly record struct DirtyPartPlanOptions(OoxmlConformance Conformance = OoxmlConformance.AsLoaded, bool ForceRewrite = false);
+/// <param name="conformance">The conformance class of the save; <see cref="OoxmlConformance.AsLoaded"/> keeps the class of the source.</param>
+/// <param name="forceRewrite">Writes every entry from the model (FR-ARC-050).</param>
+internal readonly struct DirtyPartPlanOptions(OoxmlConformance conformance = OoxmlConformance.AsLoaded, bool forceRewrite = false)
+{
+    public OoxmlConformance Conformance { get; } = conformance;
+
+    public bool ForceRewrite { get; } = forceRewrite;
+}
 
 /// <summary>The decisions for a part and its relationships part.</summary>
-/// <param name="Part">The part.</param>
-/// <param name="Content">The decision for the part.</param>
-/// <param name="Relationships">The decision for the relationships part, or <see langword="null"/> when the part is written without relationships.</param>
-internal sealed record PartDecision(PlannedPart Part, EntryDecision Content, EntryDecision? Relationships);
+/// <param name="part">The part.</param>
+/// <param name="content">The decision for the part.</param>
+/// <param name="relationships">The decision for the relationships part, or <see langword="null"/> when the part is written without relationships.</param>
+internal sealed class PartDecision(PlannedPart part, EntryDecision content, EntryDecision? relationships)
+{
+    public PlannedPart Part { get; } = part;
+
+    public EntryDecision Content { get; } = content;
+
+    public EntryDecision? Relationships { get; } = relationships;
+}
 
 /// <summary>What a save copies verbatim and what it writes from the model (spec 21 section 6.6).</summary>
 internal sealed class DirtyPartPlan

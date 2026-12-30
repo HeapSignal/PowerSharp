@@ -479,15 +479,29 @@ internal sealed class EnhancedGeometryBuilder
 /// Stretch points (FR-ODP-148): a shape that is wider than its view box is not stretched but keeps the scale of its height, and everything to the right of
 /// <c>draw:path-stretchpoint-x</c> moves along with the right edge; the same goes for one that is higher and the point down.
 /// </summary>
-/// <param name="ViewBox">The view box.</param>
-/// <param name="ScaleX">The EMU in a horizontal unit.</param>
-/// <param name="ScaleY">The EMU in a vertical unit.</param>
-/// <param name="StretchX">The place after which horizontal places move.</param>
-/// <param name="StretchY">The place after which vertical places move.</param>
-/// <param name="ExtraX">How far horizontal places move.</param>
-/// <param name="ExtraY">How far vertical places move.</param>
-internal sealed record EnhancedStretch(OdfViewBox ViewBox, double ScaleX, double ScaleY, double StretchX, double StretchY, double ExtraX, double ExtraY)
+/// <param name="viewBox">The view box.</param>
+/// <param name="scaleX">The EMU in a horizontal unit.</param>
+/// <param name="scaleY">The EMU in a vertical unit.</param>
+/// <param name="stretchX">The place after which horizontal places move.</param>
+/// <param name="stretchY">The place after which vertical places move.</param>
+/// <param name="extraX">How far horizontal places move.</param>
+/// <param name="extraY">How far vertical places move.</param>
+internal sealed class EnhancedStretch(OdfViewBox viewBox, double scaleX, double scaleY, double stretchX, double stretchY, double extraX, double extraY)
 {
+    public OdfViewBox ViewBox { get; } = viewBox;
+
+    public double ScaleX { get; } = scaleX;
+
+    public double ScaleY { get; } = scaleY;
+
+    public double StretchX { get; } = stretchX;
+
+    public double StretchY { get; } = stretchY;
+
+    public double ExtraX { get; } = extraX;
+
+    public double ExtraY { get; } = extraY;
+
     /// <summary>Gets the stretch of a shape.</summary>
     /// <param name="space">The space of the shape.</param>
     /// <returns>The stretch, or <see langword="null"/> when the shape has no stretch point for the side that is longer.</returns>

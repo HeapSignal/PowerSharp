@@ -708,5 +708,14 @@ internal sealed class ChartChildren
     }
 
     // Before is how many children of the same place come in front of the content.
-    private readonly record struct Kept(PreservedPayload Payload, int Rank, int Before, int Order);
+    private readonly struct Kept(PreservedPayload payload, int rank, int before, int order)
+    {
+        public PreservedPayload Payload { get; } = payload;
+
+        public int Rank { get; init; } = rank;
+
+        public int Before { get; init; } = before;
+
+        public int Order { get; } = order;
+    }
 }

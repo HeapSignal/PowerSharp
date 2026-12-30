@@ -7,7 +7,7 @@ using PowerSharp.Animation.Formulas;
 namespace PowerSharp.Animation;
 
 /// <summary>A number of a behavior: a constant or a formula (FR-ANI-415).</summary>
-internal readonly record struct ValueSource
+internal readonly struct ValueSource
 {
     private readonly double _constant;
     private readonly FormulaEvaluator? _formula;
@@ -85,10 +85,17 @@ internal readonly record struct ValueSource
 }
 
 /// <summary>A keyframe of a number.</summary>
-/// <param name="Time">The time, 0 to 1.</param>
-/// <param name="Value">The value, or <see langword="null"/> when only the formula gives one.</param>
-/// <param name="Formula">The formula that turns the interpolated value into the result, or <see langword="null"/>.</param>
-internal readonly record struct NumberFrame(double Time, ValueSource? Value, ValueSource? Formula);
+/// <param name="time">The time, 0 to 1.</param>
+/// <param name="value">The value, or <see langword="null"/> when only the formula gives one.</param>
+/// <param name="formula">The formula that turns the interpolated value into the result, or <see langword="null"/>.</param>
+internal readonly struct NumberFrame(double time, ValueSource? value, ValueSource? formula)
+{
+    public double Time { get; } = time;
+
+    public ValueSource? Value { get; } = value;
+
+    public ValueSource? Formula { get; } = formula;
+}
 
 /// <summary>Finds where a progress is between keyframes (FR-ANI-413).</summary>
 internal static class ValueInterpolator

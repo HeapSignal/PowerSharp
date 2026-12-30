@@ -357,18 +357,52 @@ internal sealed class ConnectorReader
         return OdfNamespaces.GetAttribute(reader, OdfNamespace.Draw, localName);
     }
 
-    private sealed record Plan(string Type, string? Path, long Skew, int? StartGlue, int? EndGlue);
+    private sealed class Plan(string type, string? path, long skew, int? startGlue, int? endGlue)
+    {
+        public string Type { get; } = type;
 
-    private sealed record Pending(Connector Connector, OdfPageContext Page, Plan Plan, OdfLineEnds Ends, string? Start, string? End, DiagnosticLocation? Location);
+        public string? Path { get; } = path;
+
+        public long Skew { get; } = skew;
+
+        public int? StartGlue { get; } = startGlue;
+
+        public int? EndGlue { get; } = endGlue;
+    }
+
+    private sealed class Pending(Connector connector, OdfPageContext page, Plan plan, OdfLineEnds ends, string? start, string? end, DiagnosticLocation? location)
+    {
+        public Connector Connector { get; } = connector;
+
+        public OdfPageContext Page { get; } = page;
+
+        public Plan Plan { get; } = plan;
+
+        public OdfLineEnds Ends { get; } = ends;
+
+        public string? Start { get; } = start;
+
+        public string? End { get; } = end;
+
+        public DiagnosticLocation? Location { get; } = location;
+    }
 }
 
 /// <summary>A <c>draw:glue-point</c> of a shape (FR-ODP-130).</summary>
-/// <param name="Id">The number that connectors use; from 4 on.</param>
-/// <param name="X">The place across, as a fraction of the width.</param>
-/// <param name="Y">The place down, as a fraction of the height.</param>
-/// <param name="Angle">The direction a connector leaves in, clockwise from the right in 60,000ths of a degree.</param>
-internal readonly record struct OdfGluePoint(int Id, double X, double Y, long Angle)
+/// <param name="id">The number that connectors use; from 4 on.</param>
+/// <param name="x">The place across, as a fraction of the width.</param>
+/// <param name="y">The place down, as a fraction of the height.</param>
+/// <param name="angle">The direction a connector leaves in, clockwise from the right in 60,000ths of a degree.</param>
+internal readonly struct OdfGluePoint(int id, double x, double y, long angle)
 {
+    public int Id { get; } = id;
+
+    public double X { get; } = x;
+
+    public double Y { get; } = y;
+
+    public long Angle { get; } = angle;
+
     // Further than a thousand times the shape away nothing can be glued.
     private const double MaxFraction = 1_000;
 

@@ -4,12 +4,16 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf.Flat;
+using PowerSharp.Formats.Odf.Formatting;
+using PowerSharp.Formats.Odf.Media;
+using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Blobs;
@@ -38,7 +42,7 @@ internal delegate IBlobSource? OdfThumbnailRenderer(int maxLongEdge);
 /// The rendering services that a save may use (spec 23 FR-ODP-384, FR-ODP-385, FR-ODP-391). The layout services of the library are not defined yet, so the
 /// writer asks for what it needs through these members; a member that is <see langword="null"/> is a service that does not exist.
 /// </summary>
-internal sealed record OdfRenderingServices
+internal sealed class OdfRenderingServices
 {
     /// <summary>Gets the services of a save that has none.</summary>
     public static OdfRenderingServices None { get; } = new();
@@ -54,30 +58,54 @@ internal sealed record OdfRenderingServices
 }
 
 /// <summary>A picture to write (spec 23 FR-ODP-384).</summary>
-/// <param name="Image">The image file: PNG, JPEG, GIF, BMP, TIFF, WebP, EMF, WMF or SVG.</param>
-/// <param name="RasterFallback">For an SVG picture, the raster image that the model keeps as its fallback, or <see langword="null"/> to render one at save time.</param>
-internal sealed record OdfPictureSource(IBlobSource Image, IBlobSource? RasterFallback = null);
+/// <param name="image">The image file: PNG, JPEG, GIF, BMP, TIFF, WebP, EMF, WMF or SVG.</param>
+/// <param name="rasterFallback">For an SVG picture, the raster image that the model keeps as its fallback, or <see langword="null"/> to render one at save time.</param>
+internal sealed class OdfPictureSource(IBlobSource image, IBlobSource? rasterFallback = null)
+{
+    public IBlobSource Image { get; } = image;
+
+    public IBlobSource? RasterFallback { get; } = rasterFallback;
+}
 
 /// <summary>An audio or video file to write (spec 23 FR-ODP-384, FR-ODP-408).</summary>
-/// <param name="Content">The media file.</param>
-/// <param name="Extension">The extension of the file without a dot, for example <c>mp4</c>; it names the file in the package and tells its media type.</param>
-/// <param name="Poster">The image that the media shows before it plays, or <see langword="null"/>.</param>
-/// <param name="Loop">Whether the media plays in a loop.</param>
-/// <param name="Mute">Whether the sound is off.</param>
-/// <param name="VolumeDecibel">The volume change in decibels, or <see langword="null"/> for none.</param>
-/// <param name="HasBookmarks">Whether the model has bookmarks in the media, which ODF cannot hold (PS2350).</param>
-/// <param name="HasTrim">Whether the model trims the media, which ODF cannot hold (PS2350).</param>
-/// <param name="HasFade">Whether the model fades the media in or out, which ODF cannot hold (PS2350).</param>
-internal sealed record OdfMediaSource(
-    IBlobSource Content,
-    string Extension,
-    IBlobSource? Poster = null,
-    bool Loop = false,
-    bool Mute = false,
-    double? VolumeDecibel = null,
-    bool HasBookmarks = false,
-    bool HasTrim = false,
-    bool HasFade = false);
+/// <param name="content">The media file.</param>
+/// <param name="extension">The extension of the file without a dot, for example <c>mp4</c>; it names the file in the package and tells its media type.</param>
+/// <param name="poster">The image that the media shows before it plays, or <see langword="null"/>.</param>
+/// <param name="loop">Whether the media plays in a loop.</param>
+/// <param name="mute">Whether the sound is off.</param>
+/// <param name="volumeDecibel">The volume change in decibels, or <see langword="null"/> for none.</param>
+/// <param name="hasBookmarks">Whether the model has bookmarks in the media, which ODF cannot hold (PS2350).</param>
+/// <param name="hasTrim">Whether the model trims the media, which ODF cannot hold (PS2350).</param>
+/// <param name="hasFade">Whether the model fades the media in or out, which ODF cannot hold (PS2350).</param>
+internal sealed class OdfMediaSource(
+    IBlobSource content,
+    string extension,
+    IBlobSource? poster = null,
+    bool loop = false,
+    bool mute = false,
+    double? volumeDecibel = null,
+    bool hasBookmarks = false,
+    bool hasTrim = false,
+    bool hasFade = false)
+{
+    public IBlobSource Content { get; } = content;
+
+    public string Extension { get; } = extension;
+
+    public IBlobSource? Poster { get; } = poster;
+
+    public bool Loop { get; } = loop;
+
+    public bool Mute { get; } = mute;
+
+    public double? VolumeDecibel { get; } = volumeDecibel;
+
+    public bool HasBookmarks { get; } = hasBookmarks;
+
+    public bool HasTrim { get; } = hasTrim;
+
+    public bool HasFade { get; } = hasFade;
+}
 
 /// <summary>What the content of an OLE object is.</summary>
 internal enum OdfOleContent
@@ -90,25 +118,45 @@ internal enum OdfOleContent
 }
 
 /// <summary>An OLE object to write (spec 23 FR-ODP-385).</summary>
-/// <param name="Content">The compound file, or the OOXML package.</param>
-/// <param name="Kind">What <paramref name="Content"/> is.</param>
-/// <param name="Replacement">The image that stands in for the object (PNG, SVG, EMF or WMF), or <see langword="null"/> to render one at save time.</param>
-/// <param name="ProgId">The programmatic identifier, for example <c>Excel.Sheet.12</c>; the wrapper of an OOXML package names it.</param>
-/// <param name="UserType">The name that the user sees for the kind of object, for the wrapper of an OOXML package; the ProgID is used when it is <see langword="null"/>.</param>
-/// <param name="ClassId">The class identifier of the object, for the wrapper of an OOXML package.</param>
-internal sealed record OdfOleSource(
-    IBlobSource Content,
-    OdfOleContent Kind = OdfOleContent.CompoundFile,
-    IBlobSource? Replacement = null,
-    string? ProgId = null,
-    string? UserType = null,
-    Guid ClassId = default);
+/// <param name="content">The compound file, or the OOXML package.</param>
+/// <param name="kind">What <paramref name="content"/> is.</param>
+/// <param name="replacement">The image that stands in for the object (PNG, SVG, EMF or WMF), or <see langword="null"/> to render one at save time.</param>
+/// <param name="progId">The programmatic identifier, for example <c>Excel.Sheet.12</c>; the wrapper of an OOXML package names it.</param>
+/// <param name="userType">The name that the user sees for the kind of object, for the wrapper of an OOXML package; the ProgID is used when it is <see langword="null"/>.</param>
+/// <param name="classId">The class identifier of the object, for the wrapper of an OOXML package.</param>
+internal sealed class OdfOleSource(
+    IBlobSource content,
+    OdfOleContent kind = OdfOleContent.CompoundFile,
+    IBlobSource? replacement = null,
+    string? progId = null,
+    string? userType = null,
+    Guid classId = default)
+{
+    public IBlobSource Content { get; } = content;
+
+    public OdfOleContent Kind { get; } = kind;
+
+    public IBlobSource? Replacement { get; } = replacement;
+
+    public string? ProgId { get; } = progId;
+
+    public string? UserType { get; } = userType;
+
+    public Guid ClassId { get; } = classId;
+}
 
 /// <summary>A file of a document that is written into another.</summary>
-/// <param name="Path">The path in the inner document.</param>
-/// <param name="MediaType">The media type.</param>
-/// <param name="Content">The content, or <see langword="null"/> for a folder.</param>
-internal sealed record OdfObjectFile(string Path, string MediaType, IBlobSource? Content);
+/// <param name="path">The path in the inner document.</param>
+/// <param name="mediaType">The media type.</param>
+/// <param name="content">The content, or <see langword="null"/> for a folder.</param>
+internal sealed class OdfObjectFile(string path, string mediaType, IBlobSource? content)
+{
+    public string Path { get; } = path;
+
+    public string MediaType { get; } = mediaType;
+
+    public IBlobSource? Content { get; } = content;
+}
 
 /// <summary>
 /// Writes the binary content of a presentation and the elements that refer to it (spec 23 FR-ODP-384, FR-ODP-385, FR-ODP-391, FR-ODP-408): pictures,
@@ -151,7 +199,7 @@ internal sealed class OdfMediaWriter
     public const int MaxThumbnailEdge = 256;
 
     private const string OleMediaType = "application/vnd.sun.star.oleobject";
-    private const string ChartMediaType = "application/vnd.oasis.opendocument.chart";
+    internal const string ChartMediaType = "application/vnd.oasis.opendocument.chart";
     private const string FormulaMediaType = "application/vnd.oasis.opendocument.formula";
     private const string MediaMimeType = "application/vnd.sun.star.media";
     private const int PrefixLength = 512;
@@ -383,12 +431,71 @@ internal sealed class OdfMediaWriter
         WriteDocument(writer, document.MediaType, document.Files, replacement, "object.replacement", "omitted: there is no picture of the object");
     }
 
-    private void WriteDocument(XmlWriter writer, string mediaType, IReadOnlyList<OdfObjectFile> files, IBlobSource? replacement, string feature, string loss)
+    /// <summary>Writes the pictures, the medium or the object of a frame that has not changed, as children of the frame that the caller has started.</summary>
+    /// <param name="writer">The writer, inside the <c>draw:frame</c>.</param>
+    /// <param name="content">What the frame had in the file that was read.</param>
+    /// <param name="find">Finds a file of the presentation.</param>
+    /// <param name="isFlat">Whether the document is one XML file, whose links have another base.</param>
+    /// <param name="mediaType">The media type of the document inside of the package that the frame shows, if any.</param>
+    /// <param name="files">The files of that document.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public void WriteContent(XmlWriter writer, OdfSourceContent content, Func<BlobId, IBlobSource> find, bool isFlat, string mediaType = "", IReadOnlyList<OdfObjectFile>? files = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        ArgumentNullException.ThrowIfNull(files);
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(find);
         _scope.Cancellation.ThrowIfCancellationRequested();
-        int number = ++_objects;
+        int number = 0;
+        foreach (OdfStyleElement element in content.Elements)
+        {
+            string path = OdfSourceContent.ReferenceOf(element)!;
+            if (content.Links.TryGetValue(path, out Uri? link))
+            {
+                path = OdfDocumentContent.GetReference(link, isFlat);
+            }
+            else if (!content.Files.TryGetValue(path, out OdfSourceFile? file))
+            {
+                path = FlatOdfResourceNames.ObjectLink(AddDocument(mediaType, files ?? [], out number));
+            }
+            else if (element.LocalName is "object" or "object-ole")
+            {
+                number = ++_objects;
+                path = FlatOdfResourceNames.ObjectPath(number);
+                _addFile(path, file.MediaType.Length > 0 ? file.MediaType : OleMediaType, find(file.Id));
+                path = FlatOdfResourceNames.ObjectLink(path);
+            }
+            else if (element.LocalName == "image" && number > 0)
+            {
+                path = OdfPackageNames.ObjectReplacementPath(number);
+                _addFile(path, file.MediaType, find(file.Id));
+                path = FlatOdfResourceNames.ObjectLink(path);
+            }
+            else
+            {
+                path = AddFile(file, find(file.Id), isPicture: element.LocalName == "image");
+            }
+
+            OdfResourcePreservation.Write(writer, OdfSourceContent.Refer(element, path));
+        }
+    }
+
+    // A file keeps its extension where its first bytes do not say what it is: the metafiles that LibreOffice puts beside tables.
+    private string AddFile(OdfSourceFile file, IBlobSource source, bool isPicture)
+    {
+        string extension = Path.GetExtension(file.Path).TrimStart('.').ToLowerInvariant();
+        if (isPicture && (PictureMediaType(FlatOdfResourceNames.PictureExtension(ReadPrefix(source, PrefixLength))).Length > 0 || extension.Length is 0 or > 5 || !extension.All(char.IsAsciiLetterOrDigit)))
+        {
+            return AddPicture(source);
+        }
+
+        string path = Place(file.Id, digits => isPicture ? Path.ChangeExtension(OdfPackageNames.PicturePath(file.Id, [], digits), extension) : OdfPackageNames.MediaPath(file.Id, extension, digits));
+        Register(path, file.Id, file.MediaType.Length > 0 ? file.MediaType : isPicture ? string.Empty : MediaType(extension), source);
+        return path;
+    }
+
+    private string AddDocument(string mediaType, IReadOnlyList<OdfObjectFile> files, out int number)
+    {
+        number = ++_objects;
         string path = FlatOdfResourceNames.ObjectPath(number);
         AddObjectDirectory?.Invoke(path + "/", mediaType);
         foreach (OdfObjectFile file in files)
@@ -403,6 +510,15 @@ internal sealed class OdfMediaWriter
             }
         }
 
+        return path;
+    }
+
+    private void WriteDocument(XmlWriter writer, string mediaType, IReadOnlyList<OdfObjectFile> files, IBlobSource? replacement, string feature, string loss)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(files);
+        _scope.Cancellation.ThrowIfCancellationRequested();
+        string path = AddDocument(mediaType, files, out int number);
         MasterPageWriter.Start(writer, OdfNamespace.Draw, "object");
         WriteLink(writer, FlatOdfResourceNames.ObjectLink(path));
         writer.WriteEndElement();

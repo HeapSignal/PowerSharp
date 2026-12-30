@@ -10,6 +10,7 @@
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
     <!-- T12.11.01: the reference evaluation of the attachment XML, shared with PowerSharp.Tests. -->
     <Compile Include="..\PowerSharp.Tests\Shapes\Geometry\ReferenceGeometry.cs" Link="Shared\ReferenceGeometry.cs" />
+    <Compile Include="..\PowerSharp.Export.Web.Tests\Visual\AccessibleDeck.cs" Link="Shared\AccessibleDeck.cs" />
     <Compile Include="..\PowerSharp.Tests\Diagnostics\RepositoryFiles.cs" Link="Shared\RepositoryFiles.cs" />
     <!-- T04.09.04: the deck of the color calibration. -->
     <Compile Include="..\..\tools\calibration\ColorCalibrationDeck.cs" Link="Shared\ColorCalibrationDeck.cs" />
@@ -19,6 +20,8 @@
     <Compile Include="..\PowerSharp.Conformance\Determinism\DeterminismHarness.cs;..\PowerSharp.Conformance\Determinism\DeflateNeutral.cs;..\PowerSharp.Conformance\Determinism\EnvironmentVariation.cs" Link="Shared\%(Filename).cs" />
     <!-- T15.15.07: the deck builder of the object tests. -->
     <Compile Include="..\PowerSharp.Tests\Formats\Pptx\Objects\ObjectDecks.cs" Link="Shared\ObjectDecks.cs" />
+    <!-- The writer of enhanced metafiles record by record, for the files of MetafileVisualTests. -->
+    <Compile Include="..\PowerSharp.Imaging.Tests\Metafiles\EmfBuilder.cs" Link="Shared\EmfBuilder.cs" />
     <!-- T25.15.02, T25.15.03: the display-list generator and the work of the raster fuzz target, with the scenes that it draws. -->
     <Compile Include="..\..\fuzz\PowerSharp.Fuzz.Raster\RandomDisplayListGenerator.cs;..\..\fuzz\PowerSharp.Fuzz.Raster\RasterFuzzCase.cs" Link="Shared\%(Filename).cs" />
     <!-- T24.28.02: what the scene fuzz target checks of every page. -->

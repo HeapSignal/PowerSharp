@@ -45,7 +45,7 @@ public sealed class KeptRelationshipTests
     private const string Blue = "<a:srgbClr val=\"0000FF\"/>";
     private const string Stretch = "<a:stretch><a:fillRect/></a:stretch>";
     private const string Sketch = "<a:ext uri=\"{C807C97D-BFC1-408E-A445-0C87EB9F89A2}\"><ask:lineSketchStyleProps xmlns:ask=\"http://schemas.microsoft.com/office/drawing/2018/sketchyshapes\" sd=\"7\">"
-        + "<ask:type><ask:lineSketchScribble/></ask:type><a:extLst>" + Ext + "</a:extLst></ask:lineSketchStyleProps></a:ext>";
+        + "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><ask:type><ask:lineSketchScribble/></ask:type><a:extLst>" + Ext + "</a:extLst></ask:lineSketchStyleProps></a:ext>";
 
     private static readonly Dictionary<string, string> s_properties = new(StringComparer.Ordinal)
     {

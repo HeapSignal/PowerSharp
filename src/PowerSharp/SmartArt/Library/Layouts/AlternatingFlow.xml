@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout AlternatingFlow. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/process/AlternatingFlow.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/hProcess4">
+  <dgm:title val="Alternating Flow"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="process" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="run">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="runTurn">
+      <dgm:if name="runTurnNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromL"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="runTurnOther">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromR"/>
+          <dgm:param type="fallback" val="2D"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="stage" refType="h" fact="0.6601"/>
+      <dgm:constr type="w" for="ch" forName="stage" refType="w" op="lte"/>
+      <dgm:constr type="h" for="ch" forName="stage" refType="h" fact="0.7"/>
+      <dgm:constr type="h" for="ch" forName="stage" refType="w" op="lte" fact="1.06045"/>
+      <dgm:constr type="w" for="ch" forName="rise" refType="w" fact="0.05"/>
+      <dgm:constr type="h" for="ch" forName="rise" refType="w" fact="0.0175"/>
+      <dgm:constr type="w" for="ch" forName="fall" refType="w" fact="0.05"/>
+      <dgm:constr type="h" for="ch" forName="fall" refType="w" fact="0.0175"/>
+      <dgm:constr type="primFontSz" for="des" forName="label" op="equ" val="65"/>
+      <dgm:constr type="secFontSz" for="des" forName="panelText" op="equ" val="65"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachStage" axis="ch" ptType="node">
+      <dgm:layoutNode name="stage">
+        <dgm:alg type="composite"/>
+        <dgm:shape>
+          <dgm:adjLst/>
+        </dgm:shape>
+        <dgm:presOf/>
+        <dgm:choose name="roomTurn">
+          <dgm:if name="roomTurnNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:choose name="room">
+              <dgm:if name="roomOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="panel"/>
+                  <dgm:constr type="t" for="ch" forName="panel" refType="h" fact="0.15"/>
+                  <dgm:constr type="w" for="ch" forName="panel" refType="w" fact="0.9"/>
+                  <dgm:constr type="h" for="ch" forName="panel" refType="h" fact="0.7"/>
+                  <dgm:constr type="l" for="ch" forName="panelText"/>
+                  <dgm:constr type="t" for="ch" forName="panelText" refType="h" fact="0.15"/>
+                  <dgm:constr type="w" for="ch" forName="panelText" refType="w" fact="0.9"/>
+                  <dgm:constr type="h" for="ch" forName="panelText" refType="h" fact="0.55"/>
+                  <dgm:constr type="l" for="ch" forName="label" refType="w" fact="0.2"/>
+                  <dgm:constr type="t" for="ch" forName="label" refType="h" fact="0.7"/>
+                  <dgm:constr type="w" for="ch" forName="label" refType="w" fact="0.8"/>
+                  <dgm:constr type="h" for="ch" forName="label" refType="h" fact="0.3"/>
+                  <dgm:constr type="l" for="ch" forName="landing" refType="w" fact="0.3545"/>
+                  <dgm:constr type="t" for="ch" forName="landing"/>
+                  <dgm:constr type="w" for="ch" forName="landing" refType="w" fact="0.001"/>
+                  <dgm:constr type="h" for="ch" forName="landing" refType="h" fact="0.3"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="roomOther">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="panel"/>
+                  <dgm:constr type="t" for="ch" forName="panel" refType="h" fact="0.15"/>
+                  <dgm:constr type="w" for="ch" forName="panel" refType="w" fact="0.9"/>
+                  <dgm:constr type="h" for="ch" forName="panel" refType="h" fact="0.7"/>
+                  <dgm:constr type="l" for="ch" forName="panelText"/>
+                  <dgm:constr type="t" for="ch" forName="panelText" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="panelText" refType="w" fact="0.9"/>
+                  <dgm:constr type="h" for="ch" forName="panelText" refType="h" fact="0.55"/>
+                  <dgm:constr type="l" for="ch" forName="label" refType="w" fact="0.2"/>
+                  <dgm:constr type="t" for="ch" forName="label"/>
+                  <dgm:constr type="w" for="ch" forName="label" refType="w" fact="0.8"/>
+                  <dgm:constr type="h" for="ch" forName="label" refType="h" fact="0.3"/>
+                  <dgm:constr type="l" for="ch" forName="landing" refType="w" fact="0.2545"/>
+                  <dgm:constr type="t" for="ch" forName="landing" refType="h" fact="0.7"/>
+                  <dgm:constr type="w" for="ch" forName="landing" refType="w" fact="0.001"/>
+                  <dgm:constr type="h" for="ch" forName="landing" refType="h" fact="0.3"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:else name="roomTurnOther">
+            <dgm:choose name="roomBack">
+              <dgm:if name="roomBackOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="panel" refType="w" fact="0.1"/>
+                  <dgm:constr type="t" for="ch" forName="panel" refType="h" fact="0.15"/>
+                  <dgm:constr type="w" for="ch" forName="panel" refType="w" fact="0.9"/>
+                  <dgm:constr type="h" for="ch" forName="panel" refType="h" fact="0.7"/>
+                  <dgm:constr type="l" for="ch" forName="panelText" refType="w" fact="0.1"/>
+                  <dgm:constr type="t" for="ch" forName="panelText" refType="h" fact="0.15"/>
+                  <dgm:constr type="w" for="ch" forName="panelText" refType="w" fact="0.9"/>
+                  <dgm:constr type="h" for="ch" forName="panelText" refType="h" fact="0.55"/>
+                  <dgm:constr type="l" for="ch" forName="label"/>
+                  <dgm:constr type="t" for="ch" forName="label" refType="h" fact="0.7"/>
+                  <dgm:constr type="w" for="ch" forName="label" refType="w" fact="0.8"/>
+                  <dgm:constr type="h" for="ch" forName="label" refType="h" fact="0.3"/>
+                  <dgm:constr type="l" for="ch" forName="landing" refType="w" fact="0.6545"/>
+                  <dgm:constr type="t" for="ch" forName="landing"/>
+                  <dgm:constr type="w" for="ch" forName="landing" refType="w" fact="0.001"/>
+                  <dgm:constr type="h" for="ch" forName="landing" refType="h" fact="0.3"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="roomBackOther">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="panel" refType="w" fact="0.1"/>
+                  <dgm:constr type="t" for="ch" forName="panel" refType="h" fact="0.15"/>
+                  <dgm:constr type="w" for="ch" forName="panel" refType="w" fact="0.9"/>
+                  <dgm:constr type="h" for="ch" forName="panel" refType="h" fact="0.7"/>
+                  <dgm:constr type="l" for="ch" forName="panelText" refType="w" fact="0.1"/>
+                  <dgm:constr type="t" for="ch" forName="panelText" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="panelText" refType="w" fact="0.9"/>
+                  <dgm:constr type="h" for="ch" forName="panelText" refType="h" fact="0.55"/>
+                  <dgm:constr type="l" for="ch" forName="label"/>
+                  <dgm:constr type="t" for="ch" forName="label"/>
+                  <dgm:constr type="w" for="ch" forName="label" refType="w" fact="0.8"/>
+                  <dgm:constr type="h" for="ch" forName="label" refType="h" fact="0.3"/>
+                  <dgm:constr type="l" for="ch" forName="landing" refType="w" fact="0.8545"/>
+                  <dgm:constr type="t" for="ch" forName="landing" refType="h" fact="0.7"/>
+                  <dgm:constr type="w" for="ch" forName="landing" refType="w" fact="0.001"/>
+                  <dgm:constr type="h" for="ch" forName="landing" refType="h" fact="0.3"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst/>
+        <dgm:layoutNode name="landing">
+          <dgm:alg type="sp"/>
+          <dgm:shape>
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="panel" styleLbl="bgAcc1">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="roundRect">
+            <dgm:adjLst>
+              <dgm:adj idx="1" val="0.1"/>
+            </dgm:adjLst>
+          </dgm:shape>
+          <dgm:presOf axis="des" ptType="node"/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="panelText" styleLbl="bgAcc1">
+          <dgm:varLst>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx">
+            <dgm:param type="stBulletLvl" val="1"/>
+          </dgm:alg>
+          <dgm:shape type="roundRect" hideGeom="1">
+            <dgm:adjLst>
+              <dgm:adj idx="1" val="0.1"/>
+            </dgm:adjLst>
+          </dgm:shape>
+          <dgm:presOf axis="des" ptType="node"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="secFontSz" fact="0.15"/>
+            <dgm:constr type="tMarg" refType="secFontSz" fact="0.15"/>
+            <dgm:constr type="rMarg" refType="secFontSz" fact="0.15"/>
+            <dgm:constr type="bMarg" refType="secFontSz" fact="0.15"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="secFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+        <dgm:layoutNode name="label" styleLbl="node1">
+          <dgm:varLst>
+            <dgm:chMax val="0"/>
+            <dgm:chPref val="0"/>
+            <dgm:bulletEnabled val="1"/>
+          </dgm:varLst>
+          <dgm:alg type="tx"/>
+          <dgm:shape type="roundRect">
+            <dgm:adjLst>
+              <dgm:adj idx="1" val="0.1"/>
+            </dgm:adjLst>
+          </dgm:shape>
+          <dgm:presOf axis="self"/>
+          <dgm:constrLst>
+            <dgm:constr type="lMarg" refType="primFontSz" fact="0.15"/>
+            <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+            <dgm:constr type="rMarg" refType="primFontSz" fact="0.15"/>
+            <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+          </dgm:constrLst>
+          <dgm:ruleLst>
+            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          </dgm:ruleLst>
+        </dgm:layoutNode>
+      </dgm:layoutNode>
+      <dgm:choose name="way">
+        <dgm:if name="wayOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+          <dgm:forEach name="eachRise" axis="followSib" ptType="sibTrans" cnt="1">
+            <dgm:layoutNode name="rise" styleLbl="sibTrans2D1">
+              <dgm:alg type="conn">
+                <dgm:param type="dim" val="2D"/>
+                <dgm:param type="connRout" val="curve"/>
+                <dgm:param type="srcNode" val="label"/>
+                <dgm:param type="dstNode" val="landing"/>
+                <dgm:param type="begPts" val="bCtr"/>
+                <dgm:param type="endPts" val="bCtr"/>
+              </dgm:alg>
+              <dgm:shape type="conn" zOrderOff="-2">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:choose name="riseBow">
+                <dgm:if name="riseBowNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="connDist"/>
+                    <dgm:constr type="diam" refType="connDist" fact="-1.15"/>
+                    <dgm:constr type="wArH" refType="h"/>
+                    <dgm:constr type="hArH" refType="h"/>
+                    <dgm:constr type="begPad"/>
+                    <dgm:constr type="endPad"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="riseBowOther">
+                  <dgm:constrLst>
+                    <dgm:constr type="connDist"/>
+                    <dgm:constr type="diam" refType="connDist" fact="1.15"/>
+                    <dgm:constr type="wArH" refType="h"/>
+                    <dgm:constr type="hArH" refType="h"/>
+                    <dgm:constr type="begPad"/>
+                    <dgm:constr type="endPad"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:if>
+        <dgm:else name="wayOther">
+          <dgm:forEach name="eachFall" axis="followSib" ptType="sibTrans" cnt="1">
+            <dgm:layoutNode name="fall" styleLbl="sibTrans2D1">
+              <dgm:alg type="conn">
+                <dgm:param type="dim" val="2D"/>
+                <dgm:param type="connRout" val="curve"/>
+                <dgm:param type="srcNode" val="label"/>
+                <dgm:param type="dstNode" val="landing"/>
+                <dgm:param type="begPts" val="tCtr"/>
+                <dgm:param type="endPts" val="tCtr"/>
+              </dgm:alg>
+              <dgm:shape type="conn" zOrderOff="-2">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:choose name="fallBow">
+                <dgm:if name="fallBowNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="connDist"/>
+                    <dgm:constr type="diam" refType="connDist" fact="1.15"/>
+                    <dgm:constr type="wArH" refType="h"/>
+                    <dgm:constr type="hArH" refType="h"/>
+                    <dgm:constr type="begPad"/>
+                    <dgm:constr type="endPad"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="fallBowOther">
+                  <dgm:constrLst>
+                    <dgm:constr type="connDist"/>
+                    <dgm:constr type="diam" refType="connDist" fact="-1.15"/>
+                    <dgm:constr type="wArH" refType="h"/>
+                    <dgm:constr type="hArH" refType="h"/>
+                    <dgm:constr type="begPad"/>
+                    <dgm:constr type="endPad"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:else>
+      </dgm:choose>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

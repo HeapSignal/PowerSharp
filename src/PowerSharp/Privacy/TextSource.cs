@@ -23,9 +23,11 @@ internal abstract class RedactionUnit
 }
 
 /// <summary>Makes the text that takes the place of a match.</summary>
-/// <param name="Mask">The fixed text, or <see langword="null"/> to repeat the mask character.</param>
-internal readonly record struct MaskWriter(string? Mask)
+/// <param name="mask">The fixed text, or <see langword="null"/> to repeat the mask character.</param>
+internal readonly struct MaskWriter(string? mask)
 {
+    public string? Mask { get; } = mask;
+
     /// <summary>What stands for a match in a link target, which has no room for other characters.</summary>
     public const string Address = "redacted";
 
@@ -41,10 +43,17 @@ internal readonly record struct MaskWriter(string? Mask)
 }
 
 /// <summary>A piece of the text of a source that one object holds, for example a run.</summary>
-/// <param name="Start">The index in the text of the source.</param>
-/// <param name="Length">The number of UTF-16 code units.</param>
-/// <param name="Set">Gives the object another text.</param>
-internal readonly record struct TextPiece(int Start, int Length, Action<string> Set);
+/// <param name="start">The index in the text of the source.</param>
+/// <param name="length">The number of UTF-16 code units.</param>
+/// <param name="set">Gives the object another text.</param>
+internal readonly struct TextPiece(int start, int length, Action<string> set)
+{
+    public int Start { get; } = start;
+
+    public int Length { get; } = length;
+
+    public Action<string> Set { get; } = set;
+}
 
 /// <summary>A text of a presentation that the detectors look at (T40.13.01).</summary>
 internal abstract class TextSource

@@ -52,7 +52,7 @@ internal sealed class OdfTargetProfile
 
     private static readonly LaterConstruct[] s_later =
     [
-        new(OdfNamespace.Meta, "creator-initials", IsElement: true, OdfVersion.Odf13, "comment.creatorInitials"),
+        new(OdfNamespace.Meta, "creator-initials", isElement: true, OdfVersion.Odf13, "comment.creatorInitials"),
     ];
 
     private static readonly (string LocalName, string Feature)[] s_effects =
@@ -276,7 +276,18 @@ internal sealed class OdfTargetProfile
         }
     }
 
-    private readonly record struct LaterConstruct(OdfNamespace Namespace, string LocalName, bool IsElement, OdfVersion Since, string Feature);
+    private readonly struct LaterConstruct(OdfNamespace @namespace, string localName, bool isElement, OdfVersion since, string feature)
+    {
+        public OdfNamespace Namespace { get; } = @namespace;
+
+        public string LocalName { get; } = localName;
+
+        public bool IsElement { get; } = isElement;
+
+        public OdfVersion Since { get; } = since;
+
+        public string Feature { get; } = feature;
+    }
 
     private sealed class OmissionComparer : IComparer<(string Code, string Feature)>
     {

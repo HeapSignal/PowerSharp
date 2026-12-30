@@ -7,14 +7,13 @@ use ps_raster::{
     SurfaceMut,
 };
 
-use ps_raster::glyph_mask_cache::GlyphMaskCache;
-
 use crate::clip_path::ClipPath;
+use crate::glyph_store::GlyphStore;
 
 /// The parts of an executor that a drawing uses, borrowed one by one so that the paint can stay bound to the caches.
 pub(crate) struct Parts<'a, 'b> {
     pub(crate) fill: &'b mut PathCoverage,
-    pub(crate) masks: &'b mut GlyphMaskCache,
+    pub(crate) glyphs: &'b mut GlyphStore,
     pub(crate) canvas: Canvas<'a, 'b>,
 }
 
@@ -24,7 +23,7 @@ macro_rules! parts {
         let scratch = &mut *$executor.scratch;
         $crate::draw::Parts {
             fill: &mut scratch.fill,
-            masks: &mut scratch.glyphs,
+            glyphs: &mut scratch.glyphs,
             canvas: $crate::draw::Canvas {
                 target: $executor.layers.target($executor.target),
                 clip: &mut $executor.clip,

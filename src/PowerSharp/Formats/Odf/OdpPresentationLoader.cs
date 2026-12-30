@@ -108,12 +108,13 @@ internal sealed class OdpPresentationLoader
     {
         BlobStore? blobs = null;
         Presentation? presentation = null;
+        DocumentSource? source = null;
         try
         {
             blobs = new BlobStore(options.Blobs, scope.Diagnostics);
-            using DocumentSource source = SourceOpener.Open(stream, options, blobs, scope);
+            source = SourceOpener.Open(stream, options, blobs, scope);
             using OdfPackageDecryption? opened = format == DocumentFormat.Fodp ? null : OdfPackageDecryption.Open(source, options, blobs, scope);
-            PartSource parts = opened is null ? ReadFlat(source, blobs, scope) : new PackageParts(opened.Package, blobs, scope);
+            PartSource parts = opened is null ? ReadFlat(source, blobs, scope) : new PackageParts(opened.Package, blobs, scope, opened.Encryption is null ? source : null);
 
             // The package says whether it is a template; the caller may have named the format by the extension.
             DocumentFormat actual = opened?.Package.Format ?? DocumentFormat.Fodp;
@@ -133,14 +134,16 @@ internal sealed class OdpPresentationLoader
             BlobId? signed = opened?.KeepSigned(blobs, scope.Cancellation);
             if (signed is { } archive)
             {
-                presentation.RecordedSecurity.Signatures.SignedFile = new SignedFile(IsOdf: true, blobs, archive, options);
+                presentation.RecordedSecurity.Signatures.SignedFile = new SignedFile(isOdf: true, blobs, archive, options);
             }
 
             new OdpPresentationLoader(options, scope, presentation, actual, parts) { _signed = signed, _isEncrypted = opened?.Encryption is not null }.Run();
+            presentation.KeepSource(source, source.HasRanges, source.Access == SourceAccess.KeepOpen ? stream : null);
             return presentation;
         }
         catch (Exception exception)
         {
+            source?.Dispose();
             presentation?.Dispose();
             blobs?.Dispose();
             if (exception is PowerSharpException)
@@ -331,6 +334,20 @@ internal sealed class OdpPresentationLoader
         return count > 0 && _load.TryDrop(EmbeddedBinaryKind.MacroProject, count) ? OdfMacros.Empty : macros;
     }
 
+    private static Dictionary<SlideBase, OdfSourceMasterPage> PagesOf(MasterPageReader masters)
+    {
+        var pages = new Dictionary<SlideBase, OdfSourceMasterPage>(ReferenceEqualityComparer.Instance);
+        foreach (OdfMasterPage page in masters.Pages)
+        {
+            if (page.DisplayName.Length > 0 && ((SlideBase?)page.Layout ?? page.Master) is { } target)
+            {
+                _ = pages.TryAdd(target, new OdfSourceMasterPage(page.DisplayName, target.Name, StyleNameMemory.TryGet(page.Extras, OdfNamespace.Draw, "style-name", out string style) ? style : null, page.Notes));
+            }
+        }
+
+        return pages;
+    }
+
     private void Finish(OdfReadContext document, MasterPageReader masters, ProgressScope progress)
     {
         foreach (OdfMasterPage page in masters.Pages)
@@ -356,7 +373,8 @@ internal sealed class OdpPresentationLoader
         progress.Complete();
         _scope.Diagnostics.ThrowIfAborted();
         _presentation.SetConversionReport(document.Losses.Build(_format));
-        _presentation.OdfSource = _presentation.OdfSource! with { Approximated = document.Losses.FeaturesByElement() };
+        _presentation.OdfSource = _presentation.OdfSource! with { Approximated = document.Losses.FeaturesByElement(), Shapes = document.SourceShapes, Styles = OdfKeptStyles.From(document.Index), MasterPages = PagesOf(masters), TableTemplates = document.TableTemplates.Names };
+        document.SourceShapes.Complete(_presentation);
         _presentation.EditDiagnostics = _options.Diagnostics.CreateReporter();
         _presentation.ChartOptions = _options.Charts;
         _presentation.ChartResources = _options.Resources;
@@ -453,11 +471,11 @@ internal sealed class OdpPresentationLoader
         private readonly OdfPackage _package;
         private readonly OperationScope _scope;
 
-        public PackageParts(OdfPackage package, BlobStore blobs, OperationScope scope)
+        public PackageParts(OdfPackage package, BlobStore blobs, OperationScope scope, DocumentSource? source)
         {
             _package = package;
             _scope = scope;
-            Registry = OdfResourceRegistry.Create(package, blobs);
+            Registry = OdfResourceRegistry.Create(package, blobs, source);
             Content = new OdfDocumentContent(package, Registry, blobs, scope);
         }
 

@@ -41,7 +41,7 @@ internal static class ElementAnnotations
             return new ElementIndex([], hasBounds);
         }
 
-        var entries = new List<ElementEntry>();
+        var entries = new List<ElementEntry>(payloads.ElementRefCount);
         var open = new List<int>();
         for (int i = 0; i < commands.Length; i++)
         {

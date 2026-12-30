@@ -75,8 +75,16 @@ internal sealed partial class TypedNumberingRule : ILintRule
     private static partial Regex Prefix();
 
     // What a paragraph starts with: a bullet character, or a number or letter that counts.
-    private readonly record struct Marker(int Length, string? Scheme, int Number, char Bullet)
+    private readonly struct Marker(int length, string? scheme, int number, char bullet)
     {
+        public int Length { get; } = length;
+
+        public string? Scheme { get; } = scheme;
+
+        public int Number { get; } = number;
+
+        public char Bullet { get; } = bullet;
+
         public static Marker? Of(string text)
         {
             Match match = Prefix().Match(text);

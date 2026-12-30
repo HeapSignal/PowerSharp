@@ -139,6 +139,9 @@ internal sealed class DocumentSource : IDisposable
         _guard?.Verify();
     }
 
+    /// <summary>Gets a value indicating whether a blob is read from the document on demand, which then has to stay open as long as the store is used.</summary>
+    internal bool HasRanges { get; private set; }
+
     /// <summary>
     /// Registers a range of the document as a blob that is read from the source on demand (FR-ARC-040), and returns its id; a range
     /// whose content the store already holds keeps the first backing.
@@ -151,6 +154,7 @@ internal sealed class DocumentSource : IDisposable
     public BlobId AddRange(long offset, long length)
     {
         CheckRange(offset, length);
+        HasRanges = true;
         return Blobs.AddRange(OpenRead, offset, length);
     }
 
@@ -168,6 +172,7 @@ internal sealed class DocumentSource : IDisposable
     public BlobId AddRange(BlobId id, long offset, long length)
     {
         CheckRange(offset, length);
+        HasRanges = true;
         return Blobs.AddRange(id, OpenRead, offset, length);
     }
 

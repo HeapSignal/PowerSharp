@@ -17,11 +17,17 @@ namespace PowerSharp.Formats.Pptx.Preservation;
 internal delegate void PptxPreservedPayloadWriter(PptxXmlWriter writer, PreservedPayload payload);
 
 /// <summary>One <c>ext</c> element of an extension list as the reader found it: handed to its owner, or preserved.</summary>
-/// <param name="Uri">The <c>uri</c> attribute as written, in its case and brace form (SR-PPTX-043), or <see langword="null"/> when the element had none.</param>
-/// <param name="Payload">The preserved payload of the extension, or <see langword="null"/> when the extension was handed to its owner.</param>
-/// <param name="Row">The row of the extension table that lists the extension, or <see langword="null"/> when the table does not list it under its parent.</param>
-internal readonly record struct ExtensionListEntry(string? Uri, PreservedPayload? Payload, PptxExtensionRow? Row)
+/// <param name="uri">The <c>uri</c> attribute as written, in its case and brace form (SR-PPTX-043), or <see langword="null"/> when the element had none.</param>
+/// <param name="payload">The preserved payload of the extension, or <see langword="null"/> when the extension was handed to its owner.</param>
+/// <param name="row">The row of the extension table that lists the extension, or <see langword="null"/> when the table does not list it under its parent.</param>
+internal readonly struct ExtensionListEntry(string? uri, PreservedPayload? payload, PptxExtensionRow? row)
 {
+    public string? Uri { get; } = uri;
+
+    public PreservedPayload? Payload { get; } = payload;
+
+    public PptxExtensionRow? Row { get; } = row;
+
     /// <summary>Gets a value indicating whether the extension went to its owner and has no payload.</summary>
     public bool IsHandedToOwner => Payload is null;
 }
@@ -165,6 +171,12 @@ internal sealed class ExtensionListHandler
         ArgumentNullException.ThrowIfNull(preserved);
         ArgumentNullException.ThrowIfNull(writePayload);
 
+        // Nearly every element has no extension: the lists of the plan are made only for one that has.
+        if (layout is null && !HasExtension(preserved) && !HasWritableRow(parentNamespace, parentLocalName, owner))
+        {
+            return false;
+        }
+
         List<PlannedExtension> plan = Plan(parentNamespace, parentLocalName, owner, preserved, layout);
         if (plan.Count == 0)
         {
@@ -188,6 +200,38 @@ internal sealed class ExtensionListHandler
 
         writer.EndElement();
         return true;
+    }
+
+    private static bool HasExtension(IEnumerable<PreservedPayload> preserved)
+    {
+        // An empty content is asked for its count, which needs no enumerator.
+        if (preserved is IReadOnlyCollection<PreservedPayload> { Count: 0 })
+        {
+            return false;
+        }
+
+        foreach (PreservedPayload payload in preserved)
+        {
+            if (payload.Kind == PreservedKind.Extension)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool HasWritableRow(string parentNamespace, string parentLocalName, object owner)
+    {
+        foreach (PptxExtensionRow row in _table.GetRows(parentNamespace, parentLocalName))
+        {
+            if (row.Write is not null && (row.IsPresent is null || row.IsPresent(owner)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // The extensions to write, in order: the layout of the read, the preserved extensions it does not know, and the new extensions of the owner in table order.
@@ -296,7 +340,14 @@ internal sealed class ExtensionListHandler
     }
 
     // One extension to write: a payload, or a row of the owner with the URI to write.
-    private readonly record struct PlannedExtension(string? Uri, PptxExtensionRow? Row, PreservedPayload? Payload);
+    private readonly struct PlannedExtension(string? uri, PptxExtensionRow? row, PreservedPayload? payload)
+    {
+        public string? Uri { get; } = uri;
+
+        public PptxExtensionRow? Row { get; } = row;
+
+        public PreservedPayload? Payload { get; } = payload;
+    }
 
     // The state of one walk over the children of an extension list.
     private sealed class ReadWalk

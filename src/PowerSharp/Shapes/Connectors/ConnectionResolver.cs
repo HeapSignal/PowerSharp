@@ -82,7 +82,10 @@ internal static class ConnectionResolver
         }
 
         ShapeTransform transform = GetTransform(target);
-        IReadOnlyList<EvaluatedConnectionSite> sites = GeometryEvaluator.Evaluate(target.CurrentGeometry, transform.LocalSize.Width, transform.LocalSize.Height).ConnectionSites;
+
+        // The index of an end counts the sites of the geometry in the file, which has others than the preset when PowerPoint sketched it.
+        ShapeGeometry geometry = SketchedGeometry.FindBent(target) ?? target.CurrentGeometry;
+        IReadOnlyList<EvaluatedConnectionSite> sites = GeometryEvaluator.Evaluate(geometry, transform.LocalSize.Width, transform.LocalSize.Height).ConnectionSites;
         (double centerX, double centerY) = transform.TransformPoint(transform.LocalWidth / 2.0, transform.LocalHeight / 2.0);
         var box = new RouteBox(
             centerX - (transform.LocalWidth / 2.0),
@@ -95,7 +98,7 @@ internal static class ConnectionResolver
             EvaluatedConnectionSite site = sites[i];
             (double x, double y) = transform.TransformPoint(site.X, site.Y);
             (double sin, double cos) = DeterministicMath.SinCos(site.Direction);
-            ends[i] = new ResolvedEnd(x, y, DeterministicMath.Atan2((cos * transform.M12) + (sin * transform.M22), (cos * transform.M11) + (sin * transform.M21)), box, IsAttached: true);
+            ends[i] = new ResolvedEnd(x, y, DeterministicMath.Atan2((cos * transform.M12) + (sin * transform.M22), (cos * transform.M11) + (sin * transform.M21)), box, isAttached: true);
         }
 
         return ends;

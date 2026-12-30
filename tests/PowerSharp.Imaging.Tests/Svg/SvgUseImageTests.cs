@@ -531,11 +531,11 @@ public sealed class SvgUseImageTests
     [TestMethod]
     public void SelectChild_ConditionalAttributes_FollowTheRules()
     {
-        // requiredFeatures is always true; requiredExtensions is true only when empty; an empty systemLanguage names no language.
+        // requiredFeatures is always true; requiredExtensions is true only when absent; an empty systemLanguage names no language.
         Assert.AreEqual("a", Select("<g id=\"a\" requiredFeatures=\"http://www.w3.org/TR/SVG11/feature#Shape\"/><g id=\"b\"/>", "en")!.Id);
         Assert.AreEqual("a", Select("<g id=\"a\" requiredFeatures=\"\"/><g id=\"b\"/>", "en")!.Id);
         Assert.AreEqual("b", Select("<g id=\"a\" requiredExtensions=\"http://example.test/ext\"/><g id=\"b\"/>", "en")!.Id);
-        Assert.AreEqual("a", Select("<g id=\"a\" requiredExtensions=\"\"/><g id=\"b\"/>", "en")!.Id);
+        Assert.AreEqual("b", Select("<g id=\"a\" requiredExtensions=\"\"/><g id=\"b\"/>", "en")!.Id);
         Assert.AreEqual("b", Select("<g id=\"a\" systemLanguage=\"\"/><g id=\"b\"/>", "en")!.Id);
         Assert.AreEqual("b", Select("<g id=\"a\" systemLanguage=\"en\" requiredExtensions=\"x\"/><g id=\"b\"/>", "en")!.Id);
     }

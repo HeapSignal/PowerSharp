@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Pictures;
 
@@ -63,19 +64,19 @@ internal sealed class PictureOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(AddPictureOperation))]
-[JsonSerializable(typeof(ReplaceImageOperation))]
-[JsonSerializable(typeof(CropImageOperation))]
-[JsonSerializable(typeof(ScalePictureOperation))]
-[JsonSerializable(typeof(SetPictureLocksOperation))]
-[JsonSerializable(typeof(SetPictureCorrectionsOperation))]
-[JsonSerializable(typeof(EmbedLinkedImagesOperation))]
-[JsonSerializable(typeof(SetImageLinkOperation))]
-[JsonSerializable(typeof(RemoveUnusedImagesOperation))]
-[JsonSerializable(typeof(CompressImagesOperation))]
-[JsonSerializable(typeof(RefreshSvgFallbacksOperation))]
-internal sealed partial class PictureOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(AddPictureOperation))]
+[JsonContract(typeof(ReplaceImageOperation))]
+[JsonContract(typeof(CropImageOperation))]
+[JsonContract(typeof(ScalePictureOperation))]
+[JsonContract(typeof(SetPictureLocksOperation))]
+[JsonContract(typeof(SetPictureCorrectionsOperation))]
+[JsonContract(typeof(EmbedLinkedImagesOperation))]
+[JsonContract(typeof(SetImageLinkOperation))]
+[JsonContract(typeof(RemoveUnusedImagesOperation))]
+[JsonContract(typeof(CompressImagesOperation))]
+[JsonContract(typeof(RefreshSvgFallbacksOperation))]
+internal sealed partial class PictureOperationJsonContext : JsonContractContext;
 
 internal static class PictureSchemaConstraints
 {

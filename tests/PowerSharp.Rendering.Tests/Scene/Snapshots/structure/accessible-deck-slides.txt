@@ -1,0 +1,46 @@
+Sect title="Results of the quarter"
+  H1 lang="en-US" [Results of the quarter]
+  L
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Revenue grew]
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Costs fell]
+  P lang="en-US" [Read ] [the whole report]
+  P lang="de-DE" [Guten Tag]
+Sect title="Figures"
+  H1 lang="en-US" [Figures]
+  Figure alt="The office in the north, seen from the harbor"
+  Figure alt="Revenue by quarter: 3 and 4 million" [Q1] [Q2] [0] [1] [2] [3] [4] [5] [North]
+  Table
+    TR
+      TH
+      TH [Q1]
+      TH [Q2]
+    TR
+      TH [North]
+      TD [3]
+      TD [4]
+  Artifact Layout
+Sect title="Costs of the regions"
+  H1 lang="en-US" [Costs of the regions]
+  Table alt="Costs of the regions"
+    Artifact Layout
+    TR
+      TH
+        P lang="en-US" [Region]
+      TH
+        P lang="en-US" [Costs]
+    TR
+      TD
+        P lang="en-US" [North]
+      TD
+        P lang="en-US" [12]
+    TR
+      TD
+        P lang="en-US" [South]
+      TD
+        P lang="en-US" [9]
+Sect title="Slide 4"
+  P lang="en-US" [Questions?]

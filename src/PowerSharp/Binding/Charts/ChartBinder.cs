@@ -95,8 +95,12 @@ internal static class ChartBinder
     }
 
     /// <summary>The data as a table: a column of categories and one for each series.</summary>
-    private sealed record ChartValues(string[] Columns, object?[][] Rows)
+    private sealed class ChartValues(string[] columns, object?[][] rows)
     {
+        public string[] Columns { get; } = columns;
+
+        public object?[][] Rows { get; } = rows;
+
         public static ChartValues? Read(JsonElement json, BindingPath path, BindingSession session)
         {
             if (!json.TryGetProperty("categories", out JsonElement categories) || categories.ValueKind != JsonValueKind.Array

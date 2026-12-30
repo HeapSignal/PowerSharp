@@ -74,6 +74,9 @@ internal sealed class OdfMacros
     /// <summary>Gets the content id of the <c>office:scripts</c> element with content, as UTF-8 XML, or <see langword="null"/>.</summary>
     internal BlobId? ScriptsElement { get; }
 
+    /// <summary>Gets a value indicating whether the document had an <c>office:scripts</c> element with nothing in it, as LibreOffice writes it. It is no macro.</summary>
+    internal bool HasEmptyElement { get; init; }
+
     /// <summary>Gets the names of the macro libraries, distinct and in ordinal order, for <c>DeckView</c>: Basic libraries by name, scripts as <c>language/library</c>.</summary>
     internal ImmutableArray<string> Libraries { get; }
 
@@ -88,7 +91,7 @@ internal sealed class OdfMacros
     /// <returns>The changed macros.</returns>
     internal OdfMacros WithFiles(ImmutableArray<OdfMacroFile> files)
     {
-        return new OdfMacros(files, Directories, Signatures, ScriptsElement, Libraries, _signed);
+        return new OdfMacros(files, Directories, Signatures, ScriptsElement, Libraries, _signed) { HasEmptyElement = HasEmptyElement };
     }
 }
 
@@ -160,10 +163,11 @@ internal static class OdfMacroPreserver
         }
 
         ImmutableArray<ManifestEntry> directories = [.. (registry?.PreservedDirectories ?? []).Where(static entry => PrefixOf(entry.FullPath) is not null)];
-        BlobId? scripts = content is null ? null : ReadScriptsElement(content, blobs, scope, libraries);
+        bool hasEmptyElement = false;
+        BlobId? scripts = content is null ? null : ReadScriptsElement(content, blobs, scope, libraries, out hasEmptyElement);
         return files.Count == 0 && signatures.Count == 0 && directories.IsEmpty && scripts is null
-            ? OdfMacros.Empty
-            : new OdfMacros(files.ToImmutable(), directories, signatures.ToImmutable(), scripts, [.. libraries]);
+            ? hasEmptyElement ? new OdfMacros([], [], [], null, []) { HasEmptyElement = true } : OdfMacros.Empty
+            : new OdfMacros(files.ToImmutable(), directories, signatures.ToImmutable(), scripts, [.. libraries]) { HasEmptyElement = hasEmptyElement };
     }
 
     /// <summary>Adds the macros to a package (FR-ODP-364) and their signatures when these still hold (FR-ODP-362).</summary>
@@ -248,6 +252,12 @@ internal static class OdfMacroPreserver
         ArgumentNullException.ThrowIfNull(blobs);
         if (macros.ScriptsElement is not { } id)
         {
+            if (macros.HasEmptyElement)
+            {
+                MasterPageWriter.Start(writer, OdfNamespace.Office, "scripts");
+                writer.WriteEndElement();
+            }
+
             return;
         }
 
@@ -361,8 +371,9 @@ internal static class OdfMacroPreserver
     }
 
     // office:scripts comes before the styles and the body, so a content without it is given up at the first of those.
-    private static BlobId? ReadScriptsElement(XmlReader reader, BlobStore blobs, OperationScope scope, SortedSet<string> libraries)
+    private static BlobId? ReadScriptsElement(XmlReader reader, BlobStore blobs, OperationScope scope, SortedSet<string> libraries, out bool isEmpty)
     {
+        isEmpty = false;
         if (reader.MoveToContent() != XmlNodeType.Element || reader.IsEmptyElement)
         {
             return null;
@@ -380,7 +391,8 @@ internal static class OdfMacroPreserver
 
             if (OdfNamespaces.IsElement(reader, OdfNamespace.Office, "scripts"))
             {
-                return reader.IsEmptyElement ? null : CopyElement(reader, blobs, scope, libraries);
+                isEmpty = reader.IsEmptyElement;
+                return isEmpty ? null : CopyElement(reader, blobs, scope, libraries);
             }
 
             if (OdfNamespaces.IsElement(reader, OdfNamespace.Office, "automatic-styles") || OdfNamespaces.IsElement(reader, OdfNamespace.Office, "body"))

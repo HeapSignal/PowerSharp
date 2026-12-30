@@ -6,10 +6,17 @@ using System.Collections.Generic;
 namespace PowerSharp.Vba.Risk;
 
 /// <summary>A string literal of a logical line: where its opening quote is and how long it is, quotes included.</summary>
-/// <param name="Start">The offset of the opening quote.</param>
-/// <param name="Length">The length including the quotes; an unterminated literal runs to the end of the line.</param>
-/// <param name="Terminated">Whether the closing quote is present.</param>
-internal readonly record struct MacroLiteral(int Start, int Length, bool Terminated);
+/// <param name="start">The offset of the opening quote.</param>
+/// <param name="length">The length including the quotes; an unterminated literal runs to the end of the line.</param>
+/// <param name="terminated">Whether the closing quote is present.</param>
+internal readonly struct MacroLiteral(int start, int length, bool terminated)
+{
+    public int Start { get; } = start;
+
+    public int Length { get; } = length;
+
+    public bool Terminated { get; } = terminated;
+}
 
 /// <summary>
 /// One statement line as the rules see it: the code of one physical line, or of several that are joined by line continuations, without

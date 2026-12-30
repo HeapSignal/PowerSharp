@@ -129,7 +129,7 @@ public sealed class ValueRenderingTests
         EffectiveTheme theme = deck.Slides[0].GetEffectiveTheme();
         Assert.IsTrue(ColorText.TryParse("#4472C4 hueOff(30deg) lumMod(50%) gray()", out ColorSpec? color, out _));
 
-        DeckViewObject[] steps = [.. ValueRendering.ColorOf(color, new ColorScope(theme, Explain: true)).AsObject()["explain"].AsArray().Select(static step => step.AsObject())];
+        DeckViewObject[] steps = [.. ValueRendering.ColorOf(color, new ColorScope(theme, explain: true)).AsObject()["explain"].AsArray().Select(static step => step.AsObject())];
 
         Assert.HasCount(4, steps);
         Assert.AreEqual("""{"hex":"#4472C4"}""", DeckViewValue.FromObject(steps[0]).ToString());

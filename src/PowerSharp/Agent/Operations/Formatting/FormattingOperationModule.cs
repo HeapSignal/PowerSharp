@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Formatting;
 
@@ -52,12 +53,12 @@ internal sealed class FormattingOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(SetFillOperation))]
-[JsonSerializable(typeof(SetLineOperation))]
-[JsonSerializable(typeof(SetEffectsOperation))]
-[JsonSerializable(typeof(SetImageEffectsOperation))]
-[JsonSerializable(typeof(Set3DOperation))]
-[JsonSerializable(typeof(SetBackgroundOperation))]
-[JsonSerializable(typeof(CopyFormatOperation))]
-internal sealed partial class FormattingOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(SetFillOperation))]
+[JsonContract(typeof(SetLineOperation))]
+[JsonContract(typeof(SetEffectsOperation))]
+[JsonContract(typeof(SetImageEffectsOperation))]
+[JsonContract(typeof(Set3DOperation))]
+[JsonContract(typeof(SetBackgroundOperation))]
+[JsonContract(typeof(CopyFormatOperation))]
+internal sealed partial class FormattingOperationJsonContext : JsonContractContext;

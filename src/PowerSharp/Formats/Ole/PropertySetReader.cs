@@ -12,18 +12,27 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Formats.Ole;
 
 /// <summary>One property of an <see cref="OlePropertySection"/>: its identifier, where it lies and its decoded value.</summary>
-/// <param name="Id">The property identifier.</param>
-/// <param name="Offset">The offset of the typed value from the start of the stream, for diagnostics.</param>
-/// <param name="Value">
+/// <param name="id">The property identifier.</param>
+/// <param name="offset">The offset of the typed value from the start of the stream, for diagnostics.</param>
+/// <param name="value">
 /// The decoded value, or <see langword="null"/> when the variant type is one the reader does not interpret (arrays, stream and storage names,
-/// vectors of blobs): <paramref name="Raw"/> still holds the bytes, so the caller can preserve the property (FR-PPT-258).
+/// vectors of blobs): <paramref name="raw"/> still holds the bytes, so the caller can preserve the property (FR-PPT-258).
 /// </param>
-/// <param name="Raw">
+/// <param name="raw">
 /// The bytes of the typed value as they lie in the stream, starting with the 2-byte type and 2 bytes of padding. For a value that was
 /// decoded they end at the padding after it; for one that was not they reach to the start of the next property or the end of the section.
 /// They are a slice of the data given to <see cref="PropertySetReader"/> and are valid while that data is.
 /// </param>
-internal readonly record struct OleProperty(uint Id, long Offset, OleValue? Value, ReadOnlyMemory<byte> Raw);
+internal readonly struct OleProperty(uint id, long offset, OleValue? value, ReadOnlyMemory<byte> raw)
+{
+    public uint Id { get; } = id;
+
+    public long Offset { get; } = offset;
+
+    public OleValue? Value { get; } = value;
+
+    public ReadOnlyMemory<byte> Raw { get; } = raw;
+}
 
 /// <summary>One section of a property set stream: the properties of one format identifier (<c>PropertySet</c>, [MS-OLEPS] section 2.20).</summary>
 /// <remarks>

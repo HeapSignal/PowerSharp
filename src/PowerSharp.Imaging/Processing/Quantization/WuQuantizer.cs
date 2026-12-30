@@ -4,6 +4,7 @@ using System;
 using System.Buffers;
 using System.Buffers.Binary;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using System.Threading;
 using PowerSharp.Primitives.Limits;
 
@@ -61,8 +62,14 @@ internal static class WuQuantizer
         byte[] row = ArrayPool<byte>.Shared.Rent(checked(width * 4));
         try
         {
-            byte[] palette = ExactPalette(source, row, maxColors, alphaThreshold, cancellationToken)
-                ?? BoxPalette(source, row, maxColors, alphaThreshold, cancellationToken);
+            byte[]? exact = ExactPalette(source, row, maxColors, alphaThreshold, cancellationToken);
+            byte[] palette = exact ?? BoxPalette(source, row, maxColors, alphaThreshold, cancellationToken);
+            if (exact is not null && dither == DitherKind.FloydSteinberg)
+            {
+                // Every colour has an entry, so there is no error to diffuse.
+                dither = DitherKind.None;
+            }
+
             RasterImage indices = budget is null
                 ? RasterImage.Create(width, source.Height, PixelFormat.Indexed8)
                 : RasterImage.Create(width, source.Height, PixelFormat.Indexed8, budget);
@@ -100,16 +107,15 @@ internal static class WuQuantizer
         {
             cancellationToken.ThrowIfCancellationRequested();
             ReadOnlySpan<byte> rgba = PixelRows.Load(source, y, row, alphaThreshold);
-            for (int i = 0; i < rgba.Length; i += 4)
+            foreach (uint pixel in MemoryMarshal.Cast<byte, uint>(rgba))
             {
-                uint colour = BinaryPrimitives.ReadUInt32BigEndian(rgba[i..]);
-                if (any && colour == previous)
+                if (any && pixel == previous)
                 {
                     continue;
                 }
 
-                (previous, any) = (colour, true);
-                if (colours.Add(colour) && colours.Count > maxColors)
+                (previous, any) = (pixel, true);
+                if (colours.Add(BitConverter.IsLittleEndian ? BinaryPrimitives.ReverseEndianness(pixel) : pixel) && colours.Count > maxColors)
                 {
                     return false;
                 }

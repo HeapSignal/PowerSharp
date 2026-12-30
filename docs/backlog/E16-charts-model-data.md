@@ -135,7 +135,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.02.01 — Chart round-trip corpus and suite
 
-- Status: in-progress (33 files with 960 charts; missing are files of further producers and files that PowerPoint saved as Strict, with user shapes and with links)
+- Status: in-progress (33 files with 960 charts; the steps `resave` and `chart-corpus` of the Windows PC make files saved as Strict, with user shapes and with links; missing: the run, and files of further producers)
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-CHM-001, FR-CHM-410, FR-CHM-412, FR-CHM-413
@@ -165,7 +165,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.02.04 — Element-coverage audit
 
-- Status: in-progress (225 rows of the mapping tables have no check yet, listed in tests/PowerSharp.Conformance/Charts/Generated/open-mapping-rows.txt)
+- Status: done
 - Estimate: S
 - Depends on: T16.02.01
 - Spec: TR-CHM-004
@@ -219,7 +219,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.03.01 — End-to-end edit, recalculate, refresh and save scenarios
 
-- Status: todo
+- Status: in-progress (the ten scenarios are compared with cells, caches and XML that follow from the spec; PowerPoint's files are recorded for 0 of 10, see corpus/charts/workbooks/scenarios/manifest.json)
 - Estimate: M
 - Depends on: T16.06.04, T16.07.05, T16.23.02, T16.23.03
 - Spec: FR-CHM-340, FR-CHM-341, FR-CHM-342, TR-CHM-015
@@ -1324,7 +1324,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.08 — PowerPoint-equivalence scenarios for data edits
 
-- Status: todo
+- Status: in-progress (the ten scenarios are compared with cells and caches that follow from the spec; PowerPoint's files are recorded for 0 of 10, see corpus/charts/dataapi/manifest.json)
 - Estimate: M
 - Depends on: T16.17.05, T16.17.06, T16.17.07
 - Spec: TR-CHM-016
@@ -2423,7 +2423,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.29.06 — Chart model and mapping benchmarks
 
-- Status: review (quiet: load 7.3 ms and 3.7 MB, save 6.3 ms, no workbook byte read; 1,000,000 points take 13.1 MB of 12, and no gate asserts the budgets of chapter 16)
+- Status: review (1,000,000 points keep 7.9 MB of 12, load 3.6 MB of 4 and no workbook byte; eng/chart-perf-budgets.json has the budgets NFR-CHM-001 to 010 and perf-nightly.yml judges them; missing is a green nightly run)
 - Estimate: M
 - Priority: P1
 - Depends on: T16.26.02

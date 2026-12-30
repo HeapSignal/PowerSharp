@@ -212,7 +212,14 @@ internal sealed class ChartPartSaver(
     }
 
     // What a save writes into the drawing part of a chart.
-    private sealed record DrawingChanges(ChartUserShapes Shapes, ChartDrawingChanges Changes, bool IsResized);
+    private sealed class DrawingChanges(ChartUserShapes shapes, ChartDrawingChanges changes, bool isResized)
+    {
+        public ChartUserShapes Shapes { get; } = shapes;
+
+        public ChartDrawingChanges Changes { get; } = changes;
+
+        public bool IsResized { get; } = isResized;
+    }
 
     private PptxReadContext Xml => xml;
 

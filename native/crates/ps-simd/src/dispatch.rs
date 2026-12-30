@@ -21,16 +21,19 @@ pub enum Level {
     Avx512,
     /// NEON.
     Neon,
+    /// WebAssembly `simd128`.
+    Simd128,
 }
 
 impl Level {
     /// Every level, the lowest first.
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Scalar,
         Self::Sse41,
         Self::Avx2,
         Self::Avx512,
         Self::Neon,
+        Self::Simd128,
     ];
 }
 
@@ -50,6 +53,9 @@ impl Kernels {
             Level::Avx2 if detect::features() & detect::AVX2 != 0 => {
                 Some(&crate::x86::avx2::KERNELS)
             }
+            // A property of the build and not of the computer.
+            #[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
+            Level::Simd128 => Some(&crate::wasm::simd128::KERNELS),
             _ => None,
         }
     }

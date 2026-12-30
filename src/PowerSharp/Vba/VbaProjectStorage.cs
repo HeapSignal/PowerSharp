@@ -18,10 +18,14 @@ namespace PowerSharp.Vba;
 /// storage keeps its whole subtree with the class identifier, state bits and times of every entry. It is valid until the
 /// <see cref="VbaProjectStorage"/> that holds it is disposed.
 /// </remarks>
-/// <param name="ParentPath">The storage that holds the entry: empty for the root storage, <c>VBA</c> for the <c>VBA</c> storage.</param>
-/// <param name="Entry">The preserved stream or storage.</param>
-internal sealed record VbaPreservedEntry(string ParentPath, CfbEntry Entry)
+/// <param name="parentPath">The storage that holds the entry: empty for the root storage, <c>VBA</c> for the <c>VBA</c> storage.</param>
+/// <param name="entry">The preserved stream or storage.</param>
+internal sealed class VbaPreservedEntry(string parentPath, CfbEntry entry)
 {
+    public string ParentPath { get; } = parentPath;
+
+    public CfbEntry Entry { get; } = entry;
+
     /// <summary>Gets the path of the entry from the root, with <c>/</c> between the names.</summary>
     internal string Path => ParentPath.Length == 0 ? Entry.Name : ParentPath + "/" + Entry.Name;
 }

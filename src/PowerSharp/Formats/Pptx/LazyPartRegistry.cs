@@ -344,5 +344,10 @@ internal sealed class LazyPartRegistry
         Interlocked.Increment(ref _parsedCount);
     }
 
-    private sealed record Registration(Type ValueType, Func<LazyPartContext, object> Parser);
+    private sealed class Registration(Type valueType, Func<LazyPartContext, object> parser)
+    {
+        public Type ValueType { get; } = valueType;
+
+        public Func<LazyPartContext, object> Parser { get; } = parser;
+    }
 }

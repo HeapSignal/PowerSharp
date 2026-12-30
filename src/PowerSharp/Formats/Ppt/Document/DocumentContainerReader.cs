@@ -16,38 +16,42 @@ namespace PowerSharp.Formats.Ppt.Document;
 /// The values of a <c>PrintOptionsAtom</c> (<c>RT_PrintOptionsAtom</c> 0x1770, FR-PPT-051).
 /// </summary>
 /// <remarks>
-/// The layout is read as: byte 0 holds the flags <c>fBlackWhite</c> (bit 0), <c>fPureBlackWhite</c> (bit 1), <c>fScaleToFit</c> (bit 2),
-/// <c>fFrameSlides</c> (bit 3) and <c>fPrintHidden</c> (bit 4); bytes 1 to 4, when present, hold the print-what value as a 32-bit integer
-/// of <c>PpPrintOutputType</c> (1 slides, 2 to 4 handouts of 2, 3 and 6 slides, 5 notes pages, 6 outline, 8 handouts of 4, 9 handouts of 9,
-/// 10 handouts of 1 slide). The repository holds no copy of this record's definition in [MS-PPT]; the layout is the one the spec
-/// task assumes and is to be confirmed against the published definition.
+/// Five bytes: what is printed, the color mode, then three Booleans of one byte for hidden slides, the scale to fit the paper and the frame around slides. The repository has no copy of [MS-PPT], so order and
+/// values are measured: PowerPoint for macOS 16.118.1 saved decks with each value of <c>p:prnPr</c> as PPT. What is printed: 0 slides, 2, 3 and 4 handouts of 2, 3 and 6 slides, 5 notes pages, 6 the outline,
+/// 7, 8 and 9 handouts of 4, 9 and 1 slides; no setting of a PPTX file gives 1, which counts as slides. The color mode: 0 black and white, 1 grayscale, 2 color.
 /// </remarks>
-/// <param name="Flags">Byte 0.</param>
-/// <param name="PrintWhatCode">The 32-bit print-what value, or 0 when the atom has no such field.</param>
-internal sealed record PrintOptionsInfo(byte Flags, uint PrintWhatCode)
+/// <param name="printWhatCode">What is printed.</param>
+/// <param name="colorModeCode">The color mode.</param>
+/// <param name="printHidden">Whether hidden slides are printed.</param>
+/// <param name="scaleToFit">Whether the page is scaled to fit the paper.</param>
+/// <param name="frameSlides">Whether slides have a frame.</param>
+internal sealed class PrintOptionsInfo(byte printWhatCode, byte colorModeCode, bool printHidden, bool scaleToFit, bool frameSlides)
 {
+    public byte PrintWhatCode { get; } = printWhatCode;
+
+    public byte ColorModeCode { get; } = colorModeCode;
+
+    public bool PrintHidden { get; } = printHidden;
+
+    public bool ScaleToFit { get; } = scaleToFit;
+
+    public bool FrameSlides { get; } = frameSlides;
+
     /// <summary>The <c>recType</c> of the atom.</summary>
     internal const ushort RecordTypeValue = 0x1770;
 
-    /// <summary>Gets <c>fBlackWhite</c>.</summary>
-    internal bool BlackWhite => (Flags & 0x01) != 0;
+    /// <summary>The length of the atom in bytes.</summary>
+    internal const int Length = 5;
 
-    /// <summary>Gets <c>fPureBlackWhite</c>.</summary>
-    internal bool PureBlackWhite => (Flags & 0x02) != 0;
+    /// <summary>Gets the color mode; an unknown value is color.</summary>
+    internal PrintColorMode ColorMode => ColorModeCode switch
+    {
+        0 => PrintColorMode.BlackAndWhite,
+        1 => PrintColorMode.Grayscale,
+        _ => PrintColorMode.Color,
+    };
 
-    /// <summary>Gets <c>fScaleToFit</c>.</summary>
-    internal bool ScaleToFit => (Flags & 0x04) != 0;
-
-    /// <summary>Gets <c>fFrameSlides</c>.</summary>
-    internal bool FrameSlides => (Flags & 0x08) != 0;
-
-    /// <summary>Gets <c>fPrintHidden</c>.</summary>
-    internal bool PrintHidden => (Flags & 0x10) != 0;
-
-    /// <summary>Gets the color mode: pure black and white, grayscale for black and white without the pure flag, otherwise color.</summary>
-    internal PrintColorMode ColorMode => PureBlackWhite ? PrintColorMode.BlackAndWhite : BlackWhite ? PrintColorMode.Grayscale : PrintColorMode.Color;
-
-    /// <summary>Gets what is printed; an unknown or missing value is slides.</summary>
+    /// <summary>Gets what is printed; an unknown value is slides.</summary>
     internal PrintWhat What => PrintWhatCode switch
     {
         2 => PowerSharp.PrintWhat.Handouts2,
@@ -55,11 +59,56 @@ internal sealed record PrintOptionsInfo(byte Flags, uint PrintWhatCode)
         4 => PowerSharp.PrintWhat.Handouts6,
         5 => PowerSharp.PrintWhat.Notes,
         6 => PowerSharp.PrintWhat.Outline,
-        8 => PowerSharp.PrintWhat.Handouts4,
-        9 => PowerSharp.PrintWhat.Handouts9,
-        10 => PowerSharp.PrintWhat.Handouts1,
+        7 => PowerSharp.PrintWhat.Handouts4,
+        8 => PowerSharp.PrintWhat.Handouts9,
+        9 => PowerSharp.PrintWhat.Handouts1,
         _ => PowerSharp.PrintWhat.Slides,
     };
+
+    /// <summary>Makes the options of print settings.</summary>
+    /// <param name="settings">The settings.</param>
+    /// <returns>The options with the values that are in effect.</returns>
+    internal static PrintOptionsInfo From(PrintSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        byte what = settings.EffectiveWhat switch
+        {
+            PowerSharp.PrintWhat.Handouts2 => 2,
+            PowerSharp.PrintWhat.Handouts3 => 3,
+            PowerSharp.PrintWhat.Handouts6 => 4,
+            PowerSharp.PrintWhat.Notes => 5,
+            PowerSharp.PrintWhat.Outline => 6,
+            PowerSharp.PrintWhat.Handouts4 => 7,
+            PowerSharp.PrintWhat.Handouts9 => 8,
+            PowerSharp.PrintWhat.Handouts1 => 9,
+            _ => 0,
+        };
+        byte color = settings.EffectiveColorMode switch
+        {
+            PrintColorMode.BlackAndWhite => 0,
+            PrintColorMode.Grayscale => 1,
+            _ => 2,
+        };
+        return new PrintOptionsInfo(what, color, settings.EffectivePrintHiddenSlides, settings.EffectiveScaleToFitPaper, settings.EffectiveFrameSlides);
+    }
+
+    /// <summary>Reads the body of the atom.</summary>
+    /// <param name="body">The body; what a short one does not have is the default.</param>
+    /// <returns>The options.</returns>
+    internal static PrintOptionsInfo Read(ReadOnlySequence<byte> body)
+    {
+        Span<byte> data = [0, 2, 0, 0, 0];
+        int length = (int)Math.Min(body.Length, Length);
+        body.Slice(0, length).CopyTo(data);
+        return new PrintOptionsInfo(data[0], data[1], data[2] != 0, data[3] != 0, data[4] != 0);
+    }
+
+    /// <summary>Gives the body of the atom.</summary>
+    /// <returns>The bytes.</returns>
+    internal byte[] ToBytes()
+    {
+        return [PrintWhatCode, ColorModeCode, PrintHidden ? (byte)1 : (byte)0, ScaleToFit ? (byte)1 : (byte)0, FrameSlides ? (byte)1 : (byte)0];
+    }
 
     /// <summary>Applies the options to the print settings, declaring only values that differ from the schema defaults.</summary>
     /// <param name="settings">The print settings of the presentation.</param>
@@ -94,11 +143,20 @@ internal sealed record PrintOptionsInfo(byte Flags, uint PrintWhatCode)
 }
 
 /// <summary>A record of the document container that the model does not map, kept with its header so the writer re-emits it unchanged (FR-PPT-050).</summary>
-/// <param name="Name">The record type name of [MS-PPT], for example <c>RT_DocRoutingSlipAtom</c>.</param>
-/// <param name="RecordType">The <c>recType</c>.</param>
-/// <param name="Offset">The offset of the record in the stream it was read from.</param>
-/// <param name="Bytes">The 8-byte header and the body; a stated length that overran its parent is clamped to the bytes that exist.</param>
-internal sealed record PreservedDocumentRecord(string Name, ushort RecordType, long Offset, byte[] Bytes);
+/// <param name="name">The record type name of [MS-PPT], for example <c>RT_DocRoutingSlipAtom</c>.</param>
+/// <param name="recordType">The <c>recType</c>.</param>
+/// <param name="offset">The offset of the record in the stream it was read from.</param>
+/// <param name="bytes">The 8-byte header and the body; a stated length that overran its parent is clamped to the bytes that exist.</param>
+internal sealed class PreservedDocumentRecord(string name, ushort recordType, long offset, byte[] bytes)
+{
+    public string Name { get; } = name;
+
+    public ushort RecordType { get; } = recordType;
+
+    public long Offset { get; } = offset;
+
+    public byte[] Bytes { get; } = bytes;
+}
 
 /// <summary>What <see cref="DocumentContainerReader"/> found in the document container.</summary>
 internal sealed class DocumentContainerInfo
@@ -313,7 +371,7 @@ internal static class DocumentContainerReader
                     }
                     else if (reader.TryGetBody(child, 1, out ReadOnlySequence<byte> body))
                     {
-                        print = ReadPrintOptions(body);
+                        print = PrintOptionsInfo.Read(body);
                     }
 
                     break;
@@ -353,15 +411,6 @@ internal static class DocumentContainerReader
         }
 
         return new DocumentContainerInfo(atom, print, preserved, fonts, externalObjects, sounds, docInfo);
-    }
-
-    private static PrintOptionsInfo ReadPrintOptions(ReadOnlySequence<byte> body)
-    {
-        Span<byte> data = stackalloc byte[5];
-        int length = (int)Math.Min(body.Length, data.Length);
-        body.Slice(0, length).CopyTo(data);
-        uint what = length >= 5 ? BinaryPrimitives.ReadUInt32LittleEndian(data[1..]) : 0;
-        return new PrintOptionsInfo(data[0], what);
     }
 
     // ProgTags -> ProgBinaryTag -> BinaryTagDataBlob holds a sequence of records; the HTML publish, broadcast and envelope records are among them.

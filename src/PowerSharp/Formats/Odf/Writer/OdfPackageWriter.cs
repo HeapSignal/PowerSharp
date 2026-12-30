@@ -486,9 +486,25 @@ internal sealed class OdfPackageWriter
         return null;
     }
 
-    private sealed record PartSource(Action<XmlWriter> WriteChildren, IReadOnlyCollection<OdfNamespace>? AlsoDeclare);
+    private sealed class PartSource(Action<XmlWriter> writeChildren, IReadOnlyCollection<OdfNamespace>? alsoDeclare)
+    {
+        public Action<XmlWriter> WriteChildren { get; } = writeChildren;
 
-    private sealed record PackageFile(string Path, string MediaType, IBlobSource? Source, OdfEncryptionData? Encryption, long? Size);
+        public IReadOnlyCollection<OdfNamespace>? AlsoDeclare { get; } = alsoDeclare;
+    }
+
+    private sealed class PackageFile(string path, string mediaType, IBlobSource? source, OdfEncryptionData? encryption, long? size)
+    {
+        public string Path { get; } = path;
+
+        public string MediaType { get; } = mediaType;
+
+        public IBlobSource? Source { get; } = source;
+
+        public OdfEncryptionData? Encryption { get; } = encryption;
+
+        public long? Size { get; } = size;
+    }
 
     // A core part that was serialized to memory, as the input of the encryptor.
     private sealed class MemorySource(byte[] content) : IBlobSource

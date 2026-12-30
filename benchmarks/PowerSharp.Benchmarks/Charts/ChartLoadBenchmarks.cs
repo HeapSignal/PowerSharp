@@ -1,11 +1,16 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using PowerSharp.Charts;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Shapes;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Benchmarks.Charts;
 
@@ -18,9 +23,45 @@ public static class ChartLoadBenchmarks
     {
         byte[] package = CreatePackage(10, 1000);
         double time = ChartBenchmarkDecks.Median(5, () => Load(package));
+        return (time, CountAllocatedBytes(package));
+    }
+
+    /// <summary>Loads a deck, reads its chart, and counts the bytes that this allocates on the thread. The first load of a process counts what is made once too.</summary>
+    /// <param name="package">The package.</param>
+    /// <returns>The bytes.</returns>
+    public static long CountAllocatedBytes(byte[] package)
+    {
         long before = GC.GetAllocatedBytesForCurrentThread();
         Load(package);
-        return (time, GC.GetAllocatedBytesForCurrentThread() - before);
+        return GC.GetAllocatedBytesForCurrentThread() - before;
+    }
+
+    /// <summary>Counts what the numbers of a chart keep in memory: a scatter chart of 50 series, which have two numbers for each point, less the same chart with one point (NFR-CHM-008).</summary>
+    /// <param name="pointsOfSeries">The points of each series; 10,000 for 1,000,000 numbers.</param>
+    /// <returns>The bytes.</returns>
+    public static long CountRetainedBytes(int pointsOfSeries)
+    {
+        return Retained(CreateScatterPackage(pointsOfSeries)) - Retained(CreateScatterPackage(1));
+    }
+
+    internal static byte[] CreateScatterPackage(int points)
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
+        var bounds = new Rect2D(Length.FromPoints(10), Length.FromPoints(10), Length.FromPoints(600), Length.FromPoints(400));
+        NewChartSeries[] series = [.. Enumerable.Range(1, 50).Select(s => new NewChartSeries("s" + s.ToString(CultureInfo.InvariantCulture), [.. Enumerable.Range(1, points).Select(i => (double?)(i * s % 97))]))];
+        _ = slide.Shapes.Shapes.AddChart(ChartVariant.ScatterWithMarkers, bounds, new NewChartData(series) { XValues = [.. Enumerable.Range(1, points).Select(static i => (double)i)] });
+        return ChartBenchmarkDecks.Save(presentation);
+    }
+
+    internal static long Retained(byte[] package)
+    {
+        long before = RetainedMemory.Read();
+        using var presentation = Presentation.Load(new MemoryStream(package));
+        _ = ChartBenchmarkDecks.ChartOf(presentation).Series.Count;
+        long bytes = RetainedMemory.Read() - before;
+        GC.KeepAlive(presentation);
+        return bytes;
     }
 
     /// <summary>Builds the saved deck.</summary>

@@ -280,6 +280,21 @@ internal sealed class AgileBlockCipher : IDisposable
         return plaintext;
     }
 
+    /// <summary>Creates a decryptor that chains the blocks of everything it is given, from a vector of zeros.</summary>
+    /// <returns>The decryptor, which the caller disposes, or <see langword="null"/> when the chaining is not CBC.</returns>
+    internal ICryptoTransform? CreateCbcDecryptor()
+    {
+        if (_chaining != EncryptionCipherChaining.Cbc)
+        {
+            return null;
+        }
+
+        _algorithm.Mode = CipherMode.CBC;
+        _algorithm.Padding = PaddingMode.None;
+        _algorithm.IV = new byte[BlockBytes];
+        return _algorithm.CreateDecryptor();
+    }
+
     /// <summary>Encrypts into a destination that is as long as the plaintext; the ranges may be the same memory.</summary>
     /// <param name="iv">The initialization vector, <see cref="BlockBytes"/> long.</param>
     /// <param name="plaintext">The plaintext; a multiple of <see cref="BlockBytes"/> for CBC.</param>

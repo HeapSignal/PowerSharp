@@ -179,5 +179,10 @@ internal sealed class JsonPointerTracker
     }
 
     // A member name, or an array index when Name is null.
-    private readonly record struct Segment(string? Name, int Index);
+    private readonly struct Segment(string? name, int index)
+    {
+        public string? Name { get; } = name;
+
+        public int Index { get; } = index;
+    }
 }

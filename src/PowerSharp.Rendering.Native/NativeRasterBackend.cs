@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Threading;
 using PowerSharp.Graphics;
@@ -8,6 +9,7 @@ using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Imaging;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
@@ -19,6 +21,7 @@ using PowerSharp.Rendering.Native.Rendering;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Raster.Effects;
 using PowerSharp.Rendering.Raster.Execution;
+using PowerSharp.Rendering.Raster.Images;
 using PowerSharp.Rendering.Raster.Islands;
 using PowerSharp.Rendering.Raster.Layers;
 using PowerSharp.Rendering.Raster.Surfaces;
@@ -33,6 +36,9 @@ internal sealed class NativeRasterResources(INativeRenderApi api)
 
     /// <summary>Gets the display lists that the library has loaded. Each one is released after its <see cref="DisplayList"/> is collected.</summary>
     internal EncodedListCache Lists { get; } = new(api);
+
+    /// <summary>Gets the contexts that no backend uses at the moment.</summary>
+    internal IdleContexts Contexts { get; } = new(api);
 
     /// <summary>Gets the pixel buffers.</summary>
     internal PinnedSurfacePool Surfaces { get; } = new();
@@ -61,6 +67,7 @@ internal sealed class NativeRasterBackend : IRasterEngine
     private readonly NativeRasterResources _shared;
     private readonly ContextPool _contexts;
     private readonly ManagedRasterEngine _managed;
+    private readonly int _maxThreads;
 
     /// <summary>Initializes a new instance.</summary>
     /// <param name="shared">The loaded library.</param>
@@ -71,8 +78,9 @@ internal sealed class NativeRasterBackend : IRasterEngine
         _shared = shared;
         _options = options;
         _managed = new ManagedRasterEngine(options);
+        _maxThreads = ContextOptions.Threads(native);
         ResourceLimits limits = LimitsOf(options);
-        _contexts = new ContextPool(shared.Api, radius => ContextOptions.Create(limits, native, radius));
+        _contexts = new ContextPool(shared.Contexts, radius => ContextOptions.Create(limits, native, radius));
     }
 
     /// <inheritdoc/>
@@ -108,7 +116,8 @@ internal sealed class NativeRasterBackend : IRasterEngine
         (bool isDrawn, DiagnosticCode? fallback) = Run(
             page,
             budget,
-            (parameters.Antialias, parameters.InterpolationOverride),
+            (parameters.Antialias, parameters.InterpolationOverride, parameters.PictureThreads),
+            (parameters.DeviceTransform, new Size2I(own.Width, own.Height)),
             (parameters, own),
             static (api, context, list, state, page) => NativeRenderCall.RenderPage(api, context, list, NativeRenderCall.PageParameters(page.parameters), state, page.own.Describe()),
             ct);
@@ -150,7 +159,7 @@ internal sealed class NativeRasterBackend : IRasterEngine
         }
     }
 
-    /// <summary>Destroys the contexts of the backend.</summary>
+    /// <summary>Gives the contexts of the backend back to <see cref="IdleContexts"/>.</summary>
     public void Dispose()
     {
         _contexts.Dispose();
@@ -244,7 +253,8 @@ internal sealed class NativeRasterBackend : IRasterEngine
                 (isDrawn, _) = Run(
                     page,
                     budget,
-                    (true, null),
+                    (true, null, 1),
+                    default,
                     (parameters, target),
                     static (api, context, list, state, island) => NativeRenderCall.RenderIsland(api, context, list, island.parameters, state, island.target),
                     ct);
@@ -273,7 +283,8 @@ internal sealed class NativeRasterBackend : IRasterEngine
     private (bool IsDrawn, DiagnosticCode? Fallback) Run<TArguments>(
         DisplayList page,
         ResourceBudget budget,
-        (bool Antialias, ImageInterpolation? Interpolation) settings,
+        (bool Antialias, ImageInterpolation? Interpolation, int PictureThreads) settings,
+        (Matrix3x2 Transform, Size2I Size) device,
         TArguments arguments,
         Func<INativeRenderApi, NativeContext, NativeListHandle, RenderCallState, TArguments, PsStatus> call,
         CancellationToken ct)
@@ -298,6 +309,7 @@ internal sealed class NativeRasterBackend : IRasterEngine
             PsStatus status = _shared.Lists.Get(page, context.Handle, out EncodedList encoded);
             if (status != PsStatus.Ok)
             {
+                _shared.Contexts.Forget(context.Handle);
                 return Decide(new NativeCallResult(status, api.LastError(context.Handle), LibraryVersion: api.LibraryVersion), reporter, ct);
             }
 
@@ -311,7 +323,9 @@ internal sealed class NativeRasterBackend : IRasterEngine
                 ? CancellationTokenSource.CreateLinkedTokenSource(ct, budget.Cancellation)
                 : null;
             CancellationToken token = linked?.Token ?? (ct.CanBeCanceled ? ct : budget.Cancellation);
-            using var images = new PageImages(page, _options.ImageMaterializer, budget, _options.Limits, settings.Antialias, settings.Interpolation, token);
+            using ImageReadAhead? ahead = PagePictures.ReadAhead(
+                page, _options.ImageMaterializer, _options.Limits, device.Transform, device.Size, Math.Min(settings.PictureThreads, _maxThreads), token);
+            using var images = new PageImages(page, ahead ?? _options.ImageMaterializer, budget, _options.Limits, settings.Antialias, settings.Interpolation, token);
             using var state = new RenderCallState(page, images, api.SinkFunctions(), token);
             status = call(api, context, encoded.Handle, state, arguments);
             if (status == PsStatus.Ok)
@@ -319,6 +333,8 @@ internal sealed class NativeRasterBackend : IRasterEngine
                 // The report of a radius that was cut (PS2502) names the effect and its command, which only the managed rasterizer knows.
                 return (state.DegradedFlags == 0, null);
             }
+
+            _shared.Contexts.Forget(context.Handle);
 
             if (status == PsStatus.Cancelled || (status == PsStatus.Callback && state.Captured is OperationCanceledException))
             {
@@ -370,6 +386,12 @@ internal sealed class NativeRasterBackend : IRasterEngine
 
         internal static SurfaceContent Capture(NativeRasterSurface surface, ManagedRasterEngine managed, ResourceBudget budget)
         {
+            // Its colour is known when nothing but the background was drawn.
+            if (surface.Uniform is { } colour)
+            {
+                return new SurfaceContent(colour, null);
+            }
+
             ReadOnlySpan<uint> first = MemoryMarshal.Cast<byte, uint>(surface.GetRow(0));
             bool isUniform = !first.ContainsAnyExcept(first[0]);
             for (int y = 1; isUniform && y < surface.Height; y++)
@@ -420,11 +442,14 @@ internal sealed class NativeRasterBackend : IRasterEngine
 }
 
 /// <summary>A surface of the core: a pinned buffer whose size is charged to the memory budget of the render (FR-NAT-096).</summary>
-internal sealed class NativeRasterSurface : IRasterSurface
+internal sealed class NativeRasterSurface : IRasterSurface, IFillableSurface
 {
     private readonly ResourceBudget _budget;
     private readonly PinnedSurface _surface;
     private readonly long _charged;
+
+    // A rented buffer holds the pixels of an earlier page until something asks for its pixels.
+    private bool _isCleared;
     private int _disposed;
 
     internal NativeRasterSurface(PinnedSurfacePool pool, int width, int height, ResourceBudget budget)
@@ -447,19 +472,28 @@ internal sealed class NativeRasterSurface : IRasterSurface
             budget.Release(LimitIds.MemoryBudgetBytes, length);
             throw;
         }
-
-        // A rented buffer holds the pixels of an earlier page.
-        _surface.Pixels.Clear();
     }
 
     public int Width => _surface.Width;
 
     public int Height => _surface.Height;
 
+    /// <summary>Gets the pixel that the whole surface holds, or <see langword="null"/> when that is not known.</summary>
+    internal uint? Uniform { get; private set; }
+
+    public void Fill(uint pixel)
+    {
+        MemoryMarshal.Cast<byte, uint>(_surface.Pixels).Fill(pixel);
+        _isCleared = true;
+        Uniform = pixel;
+    }
+
     public Span<byte> GetRow(int y)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(y);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(y, Height);
+        Clear();
+        Uniform = null;
         return _surface.Pixels.Slice(y * _surface.Stride, Width * Surface.BytesPerPixel);
     }
 
@@ -472,8 +506,19 @@ internal sealed class NativeRasterSurface : IRasterSurface
         }
     }
 
+    /// <summary>Describes the buffer for the core, which draws into it.</summary>
     internal PsSurfaceDesc Describe()
     {
+        Clear();
+        Uniform = null;
         return _surface.Describe();
+    }
+
+    private void Clear()
+    {
+        if (!_isCleared)
+        {
+            Fill(0);
+        }
     }
 }

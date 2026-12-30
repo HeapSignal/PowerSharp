@@ -109,7 +109,14 @@ public static class Redactor
     }
 
     // What the search of one page found, for as long as the page stays as it is.
-    private sealed record PageFindings((TextSource Source, IReadOnlyList<PiiMatch> Matches)[] Found, UncoveredPlace[] Uncovered, string[] Addresses);
+    private sealed class PageFindings((TextSource Source, IReadOnlyList<PiiMatch> Matches)[] found, UncoveredPlace[] uncovered, string[] addresses)
+    {
+        public (TextSource Source, IReadOnlyList<PiiMatch> Matches)[] Found { get; } = found;
+
+        public UncoveredPlace[] Uncovered { get; } = uncovered;
+
+        public string[] Addresses { get; } = addresses;
+    }
 
     private sealed class Run
     {

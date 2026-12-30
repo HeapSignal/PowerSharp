@@ -3,9 +3,11 @@
 using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Formats.Ppt.Text;
 using PowerSharp.RichText;
@@ -57,6 +59,12 @@ internal sealed class PptTextWriter
         _math = math;
     }
 
+    /// <summary>Gets the number of the date format in the header and footer settings of the slides, which the date of a master follows.</summary>
+    internal int SlideDateFormat { get; init; } = MetaCharacterMapper.DateFormatCount;
+
+    /// <summary>Gets the number of the date format in the header and footer settings of the notes pages.</summary>
+    internal int NotesDateFormat { get; init; } = MetaCharacterMapper.DateFormatCount;
+
     /// <summary>Gives the type of the text of a shape.</summary>
     /// <param name="shape">The shape.</param>
     /// <param name="page">The kind of its page.</param>
@@ -99,16 +107,17 @@ internal sealed class PptTextWriter
     /// <param name="styles">What the master gives the text.</param>
     /// <param name="defaults">What the document environment gives it. PowerPoint takes this for the type "other" and other readers the style of the master, so such text states what differs from either.</param>
     /// <param name="page">The kind of the page.</param>
+    /// <param name="source">The records of the text in the file that was read, if the text and what it follows are still the same, or <see langword="null"/>.</param>
     /// <returns>The text, ready to be written.</returns>
-    internal PptShapeText Create(TextBody body, PptTextType type, TextStyleLevels styles, TextStyleLevels defaults, PageKind page)
+    internal PptShapeText Create(TextBody body, PptTextType type, TextStyleLevels styles, TextStyleLevels defaults, PageKind page, PptTextRecords? source = null)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(styles);
         ArgumentNullException.ThrowIfNull(defaults);
         (ParagraphValues, CharacterValues)[] own = styles[type].ToArray();
-        var builder = new Builder(_converter, body, own, type == PptTextType.Other ? defaults[type].ToArray() : own, page, _math);
+        var builder = new Builder(_converter, body, own, type == PptTextType.Other ? defaults[type].ToArray() : own, page, page is PageKind.NotesMaster or PageKind.HandoutMaster ? NotesDateFormat : SlideDateFormat, _math);
         builder.Read();
-        return builder.ToText(type, _stage);
+        return builder.ToText(type, _stage, source);
     }
 
     private static RunProperties? PropertiesOf(InlineItem item)
@@ -129,6 +138,7 @@ internal sealed class PptTextWriter
         private readonly (ParagraphValues Paragraph, CharacterValues Characters)[] _styles;
         private readonly (ParagraphValues Paragraph, CharacterValues Characters)[] _defaults;
         private readonly PageKind _page;
+        private readonly int _dateFormat;
         private readonly Func<EquationItem, string> _math;
         private readonly StringBuilder _text = new();
         private readonly List<ParagraphRun> _paragraphs = [];
@@ -146,6 +156,7 @@ internal sealed class PptTextWriter
             (ParagraphValues Paragraph, CharacterValues Characters)[] styles,
             (ParagraphValues Paragraph, CharacterValues Characters)[] defaults,
             PageKind page,
+            int dateFormat,
             Func<EquationItem, string> math)
         {
             _converter = converter;
@@ -153,6 +164,7 @@ internal sealed class PptTextWriter
             _styles = styles;
             _defaults = defaults;
             _page = page;
+            _dateFormat = dateFormat;
             _math = math;
         }
 
@@ -171,7 +183,7 @@ internal sealed class PptTextWriter
             }
         }
 
-        internal PptShapeText ToText(PptTextType type, PptContentStage stage)
+        internal PptShapeText ToText(PptTextType type, PptContentStage stage, PptTextRecords? source)
         {
             // Only the levels whose margins differ from the style need the ruler.
             for (int level = 0; level < _margins.Length; level++)
@@ -186,6 +198,7 @@ internal sealed class PptTextWriter
 
             return new PptShapeText(stage)
             {
+                Source = source,
                 Type = type,
                 IsMasterBody = _page == PageKind.Master ? type is PptTextType.Title or PptTextType.Body : _page == PageKind.NotesMaster && type == PptTextType.Notes,
                 Text = _text.ToString(),
@@ -382,13 +395,13 @@ internal sealed class PptTextWriter
                         return new MetaRecord(RecordType.RtfDateTimeMetaCharAtom, position, format);
                     }
 
-                    // The date of a master follows the header and footer settings of the document, which have the format of the figure date.
-                    if (isMaster && field.Type.DateTimeFormatNumber is null)
+                    // The date of a master follows the header and footer settings of the document, which have the format of its date.
+                    int index = field.Type.DateTimeFormatNumber is { } number and >= 1 and <= MetaCharacterMapper.DateFormatCount ? number - 1 : MetaCharacterMapper.DateFormatCount;
+                    if (isMaster && index == _dateFormat)
                     {
                         return new MetaRecord(RecordType.GenericDateMetaCharAtom, position, null);
                     }
 
-                    int index = field.Type.DateTimeFormatNumber is { } number and >= 1 and <= MetaCharacterMapper.DateFormatCount ? number - 1 : MetaCharacterMapper.DateFormatCount;
                     return new MetaRecord(RecordType.DateTimeMetaCharAtom, position, [(byte)index, 0, 0, 0]);
                 default:
                     return null;
@@ -469,10 +482,26 @@ internal sealed class PptTextWriter
 }
 
 /// <summary>A meta character of a text: its record and what follows the position in it.</summary>
-internal readonly record struct MetaRecord(RecordType Type, int Position, byte[]? Data);
+internal readonly struct MetaRecord(RecordType type, int position, byte[]? data)
+{
+    public RecordType Type { get; } = type;
+
+    public int Position { get; } = position;
+
+    public byte[]? Data { get; } = data;
+}
 
 /// <summary>The characters that have a link.</summary>
-internal readonly record struct LinkRange(int Begin, int End, Hyperlink Link, bool IsHover);
+internal readonly struct LinkRange(int begin, int end, Hyperlink link, bool isHover)
+{
+    public int Begin { get; } = begin;
+
+    public int End { get; init; } = end;
+
+    public Hyperlink Link { get; } = link;
+
+    public bool IsHover { get; } = isHover;
+}
 
 /// <summary>The records of the text of a shape: <see cref="WriteTextBox"/> writes the client text box, and <see cref="WriteTags"/> what belongs to the shape data before it.</summary>
 internal sealed class PptShapeText
@@ -483,6 +512,9 @@ internal sealed class PptShapeText
     {
         _stage = stage;
     }
+
+    /// <summary>Gets the records that said the same in the file that was read, or <see langword="null"/>. They are written as they are, except those of links.</summary>
+    internal PptTextRecords? Source { get; init; }
 
     internal required PptTextType Type { get; init; }
 
@@ -513,13 +545,19 @@ internal sealed class PptShapeText
     internal required ReadOnlyMemory<byte>? SmartTags { get; init; }
 
     /// <summary>Gets a value indicating whether <see cref="WriteTags"/> writes records.</summary>
-    internal bool HasTags => Extensions.Count > 0 || SmartTags is not null;
+    internal bool HasTags => Source is { } source ? source.Tags.Length > 0 : Extensions.Count > 0 || SmartTags is not null;
 
     /// <summary>Writes the <c>ProgBinaryTag</c> containers of the text extensions.</summary>
     /// <param name="writer">The writer, in the <c>ProgTags</c> of the client data.</param>
     internal void WriteTags(RecordWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
+        if (Source is { } source)
+        {
+            writer.WriteRecords(source.Tags);
+            return;
+        }
+
         if (Extensions.Count > 0)
         {
             ProgTagWriter.BeginBinary(writer, ProgTagWriter.Tag9);
@@ -547,6 +585,15 @@ internal sealed class PptShapeText
     {
         ArgumentNullException.ThrowIfNull(writer);
         writer.BeginContainer((ushort)RecordType.OfficeArtClientTextbox);
+        if (Source is { } source)
+        {
+            writer.WriteRecords(source.TextBox.AsSpan(0, source.LinksAt));
+            WriteLinks(writer);
+            writer.WriteRecords(source.TextBox.AsSpan(source.LinksAt));
+            writer.EndContainer();
+            return;
+        }
+
         Span<byte> number = stackalloc byte[sizeof(uint)];
         BinaryPrimitives.WriteUInt32LittleEndian(number, (uint)Type);
         writer.WriteAtom((ushort)RecordType.TextHeaderAtom, number);
@@ -590,7 +637,7 @@ internal sealed class PptShapeText
         writer.EndContainer();
     }
 
-    // The characters up to U+00FF have one byte each when no other is in the text.
+    // The characters up to U+00FF have one byte each when no other is in the text. PowerPoint writes the text of a field with two bytes for each character (measured).
     private void WriteCharacters(RecordWriter writer)
     {
         if (Text.Length == 0)
@@ -598,7 +645,7 @@ internal sealed class PptShapeText
             return;
         }
 
-        bool narrow = Text.AsSpan().IndexOfAnyExceptInRange('\0', '\u00FF') < 0;
+        bool narrow = Meta.Count == 0 && Text.AsSpan().IndexOfAnyExceptInRange('\0', '\u00FF') < 0;
         writer.BeginAtom((ushort)(narrow ? RecordType.TextBytesAtom : RecordType.TextCharsAtom));
         foreach (char c in Text)
         {
@@ -623,7 +670,20 @@ internal sealed class PptShapeText
 
     private void WriteLinks(RecordWriter writer)
     {
-        foreach (LinkRange link in Links)
+        // The order says nothing; a text that is as it was has that of the file.
+        IEnumerable<LinkRange> links = Source is not { Links: { Count: > 1 } order } ? Links : Links.OrderBy(link =>
+        {
+            for (int i = 0; i < order.Count; i++)
+            {
+                if (order[i] == ((uint)link.Begin, (uint)link.End, link.IsHover))
+                {
+                    return i;
+                }
+            }
+
+            return order.Count;
+        });
+        foreach (LinkRange link in links)
         {
             ushort instance = link.IsHover ? (ushort)1 : (ushort)0;
             if (_stage.WriteInteractiveInfo(writer, link.Link, link.IsHover))

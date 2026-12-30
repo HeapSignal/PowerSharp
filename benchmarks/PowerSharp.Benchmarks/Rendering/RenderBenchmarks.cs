@@ -19,6 +19,8 @@ namespace PowerSharp.Benchmarks.Rendering;
 /// </summary>
 internal static class RenderBenchmarks
 {
+    private static readonly Lazy<RasterBackendRegistry> s_native = new(static () => RasterBackendRegistry.ManagedOnly.WithNative(NativeRenderCore.CreateFactory(new NativeBackendOptions(NativeMode.Prefer))));
+
     public static IEnumerable<IBenchmark> Create()
     {
         var xs = Input.Deck(SizeClass.XS);
@@ -61,7 +63,17 @@ internal static class RenderBenchmarks
 
     public static RasterOptions Options(int width, int height, RasterBackendKind backend)
     {
-        return new RasterOptions { Width = width, Height = height, Backend = backend };
+        var options = new RasterOptions { Width = width, Height = height, Backend = backend };
+
+        // Without the factory a render that asks for the native backend is drawn by the managed one.
+        return backend == RasterBackendKind.Native ? options with { BackendOptions = new RasterBackendOptions { Backends = s_native.Value } } : options;
+    }
+
+    /// <summary>The options for the native backend with a number of threads.</summary>
+    public static RasterOptions NativeOptions(int width, int height, int threads)
+    {
+        RasterBackendRegistry registry = RasterBackendRegistry.ManagedOnly.WithNative(NativeRenderCore.CreateFactory(new NativeBackendOptions(NativeMode.Prefer, MaxThreads: threads)));
+        return new RasterOptions { Width = width, Height = height, Backend = RasterBackendKind.Native, BackendOptions = new RasterBackendOptions { Backends = registry } };
     }
 
     /// <summary>A benchmark that renders the first slide of a deck.</summary>
@@ -73,6 +85,11 @@ internal static class RenderBenchmarks
             {
                 var presentation = Presentation.Load(deck.Bytes);
                 using RenderedImage first = presentation.Slides[0].RenderToImage(options);
+                if (first.Backend != options.Backend)
+                {
+                    throw new InvalidOperationException($"{id} asks for the backend {options.Backend} and was drawn by {first.Backend} ({first.BackendFallback}).");
+                }
+
                 return presentation;
             },
             presentation =>

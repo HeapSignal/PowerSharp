@@ -159,9 +159,9 @@ internal sealed class BindingOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(BindTemplateOperation))]
-internal sealed partial class BindingOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(BindTemplateOperation))]
+internal sealed partial class BindingOperationJsonContext : JsonContractContext;
 
 /// <summary>What the schema of <c>bindTemplate</c> says beyond its types.</summary>
 internal static class BindingSchemaConstraints

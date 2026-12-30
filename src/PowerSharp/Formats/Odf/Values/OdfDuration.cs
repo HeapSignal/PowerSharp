@@ -168,9 +168,14 @@ internal enum OdfSmilTimeKind
 }
 
 /// <summary>A SMIL time value: an offset, or a keyword.</summary>
-/// <param name="Kind">What the value is.</param>
-/// <param name="Offset">The offset of an <see cref="OdfSmilTimeKind.Offset"/>; zero for a keyword.</param>
-internal readonly record struct OdfSmilTime(OdfSmilTimeKind Kind, TimeSpan Offset);
+/// <param name="kind">What the value is.</param>
+/// <param name="offset">The offset of an <see cref="OdfSmilTimeKind.Offset"/>; zero for a keyword.</param>
+internal readonly struct OdfSmilTime(OdfSmilTimeKind kind, TimeSpan offset)
+{
+    public OdfSmilTimeKind Kind { get; } = kind;
+
+    public TimeSpan Offset { get; } = offset;
+}
 
 /// <summary>
 /// SMIL clock values of <c>smil:dur</c> and the offsets of <c>smil:begin</c> (SR-ODP-005, SMIL 3.0 section 5.4.3 and ODF 1.4 Part 3 section

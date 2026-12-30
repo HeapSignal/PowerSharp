@@ -151,6 +151,8 @@ internal sealed class MasterRegrouper
                 else
                 {
                     item.Shape.Placeholder = null;
+                    OdfLayoutSynthesis.MakeTextBox(item.Shape);
+                    _document.SourceShapes.AddClass(item.Shape, frame.Class);
                     PlaceholderReader.ReportUnmatched(_document.Scope, frame.Class, frame.Location);
                 }
             }
@@ -186,7 +188,7 @@ internal sealed class MasterRegrouper
         foreach (OdfMasterPage page in group)
         {
             SlideLayout layout = page.Layout!;
-            layout.Name = page.LayoutMarkerName ?? page.DisplayName;
+            layout.Name = page.LayoutMarkerName ?? (page.MasterMarkerName is null ? page.DisplayName : null);
             if (shown is not null && !page.Items.Exists(IsMasterShape))
             {
                 layout.DrawsMasterShapes = false;

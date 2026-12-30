@@ -166,11 +166,17 @@ internal static class ProjectStreamReader
 /// One line of the property part of the <c>PROJECT</c> stream, as read: its text, and when it is <c>name=value</c> the key and the
 /// value (FR-VBA-060, FR-VBA-061).
 /// </summary>
-/// <param name="Text">The line as decoded, without its line ending.</param>
-/// <param name="Key">The key, trimmed, or <see langword="null"/> when the line is not <c>name=value</c>.</param>
-/// <param name="Value">The value, trimmed and with one pair of surrounding double quotes removed, or <see langword="null"/> when the line is not <c>name=value</c>.</param>
-internal sealed record ProjectStreamLine(string Text, string? Key, string? Value)
+/// <param name="text">The line as decoded, without its line ending.</param>
+/// <param name="key">The key, trimmed, or <see langword="null"/> when the line is not <c>name=value</c>.</param>
+/// <param name="value">The value, trimmed and with one pair of surrounding double quotes removed, or <see langword="null"/> when the line is not <c>name=value</c>.</param>
+internal sealed class ProjectStreamLine(string text, string? key, string? value)
 {
+    public string Text { get; } = text;
+
+    public string? Key { get; } = key;
+
+    public string? Value { get; } = value;
+
     /// <summary>Gets the text after the <c>=</c> exactly as it stands in the line (quotes and blanks included), or <see langword="null"/> when the line is not <c>name=value</c>.</summary>
     internal string? RawValue => Key is null ? null : Text[(Text.IndexOf('=', StringComparison.Ordinal) + 1)..];
 
@@ -205,10 +211,17 @@ internal sealed record ProjectStreamLine(string Text, string? Key, string? Value
 /// A section of the <c>PROJECT</c> stream (<c>[Host Extender Info]</c>, <c>[Workspace]</c> or one the reader does not know): its
 /// header, its lines and its exact bytes, kept verbatim (FR-VBA-062).
 /// </summary>
-/// <param name="Header">The header line, trimmed, with its square brackets.</param>
-/// <param name="Lines">The lines after the header up to the next section, as decoded and without line endings; blank lines are left out.</param>
-/// <param name="RawBytes">The bytes from the start of the header line to the start of the next section or the end of the stream, line endings included.</param>
-internal sealed record ProjectStreamSection(string Header, IReadOnlyList<string> Lines, ReadOnlyMemory<byte> RawBytes);
+/// <param name="header">The header line, trimmed, with its square brackets.</param>
+/// <param name="lines">The lines after the header up to the next section, as decoded and without line endings; blank lines are left out.</param>
+/// <param name="rawBytes">The bytes from the start of the header line to the start of the next section or the end of the stream, line endings included.</param>
+internal sealed class ProjectStreamSection(string header, IReadOnlyList<string> lines, ReadOnlyMemory<byte> rawBytes)
+{
+    public string Header { get; } = header;
+
+    public IReadOnlyList<string> Lines { get; } = lines;
+
+    public ReadOnlyMemory<byte> RawBytes { get; } = rawBytes;
+}
 
 /// <summary>A <c>Document=name/&amp;Hcookie</c> line of the <c>PROJECT</c> stream (FR-VBA-064).</summary>
 /// <param name="Name">The name of the document module.</param>

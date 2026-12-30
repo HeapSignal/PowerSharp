@@ -10,16 +10,21 @@ document.querySelector(".theme").addEventListener("click", () => {
   try { localStorage.setItem("theme", next); } catch { /* It holds for this page only. */ }
 });
 
+// What a screen reader is told when something changes that has no focus
+const say = text => { document.querySelector(".said").textContent = text; };
+
 // Copy
 for (const button of all(".copy")) {
   button.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(button.parentElement.querySelector("code").textContent);
       button.textContent = "Copied";
+      say("Copied");
     } catch {
       button.textContent = "Select and copy by hand";
+      say("The code was not copied. Select it and copy it by hand.");
     }
-    setTimeout(() => { button.textContent = "Copy"; }, 1800);
+    setTimeout(() => { button.textContent = "Copy"; say(""); }, 1800);
   });
 }
 
@@ -40,7 +45,11 @@ if (entries.size) {
   const heads = [...entries.keys()].map(id => document.getElementById(id)).filter(Boolean);
   const mark = () => {
     const passed = heads.filter(h => h.getBoundingClientRect().top < 140).at(-1) ?? heads[0];
-    for (const [id, a] of entries) a.classList.toggle("here", id === passed.id);
+    for (const [id, a] of entries) {
+      a.classList.toggle("here", id === passed.id);
+      if (id === passed.id) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    }
   };
   addEventListener("scroll", mark, { passive: true });
   mark();
@@ -80,13 +89,30 @@ if (slide) {
 
 // Versions
 fetch(root + "../versions.json").then(r => r.ok ? r.json() : []).then(versions => {
-  const label = document.querySelector(".version");
   if (versions.length < 2) return;
-  const choice = document.createElement("select");
+  const label = document.querySelector(".top .version");
+  const links = () => versions.map(version => {
+    const link = document.createElement("a");
+    link.href = `${root}../v${version}/index.html`;
+    link.textContent = version;
+    if (version === label.textContent) link.setAttribute("aria-current", "true");
+    return link;
+  });
+  // Links and not a <select>, which would leave the page as soon as an arrow key changes its value. The list at the end of the page is there on a narrow screen too.
+  document.querySelector(".bottom .versions").append("Versions: ", ...links());
+  const choice = document.createElement("details");
   choice.className = "version";
-  choice.setAttribute("aria-label", "Version");
-  for (const version of versions) choice.add(new Option(version, version, false, version === label.textContent));
-  choice.addEventListener("change", () => { location.href = `${root}../v${choice.value}/index.html`; });
+  const summary = choice.appendChild(document.createElement("summary"));
+  summary.setAttribute("aria-label", "Version " + label.textContent);
+  summary.textContent = label.textContent;
+  choice.appendChild(document.createElement("div")).append(...links());
+  choice.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !choice.open) return;
+    choice.open = false;
+    summary.focus();
+  });
+  choice.addEventListener("focusout", event => { if (event.relatedTarget && !choice.contains(event.relatedTarget)) choice.open = false; });
+  addEventListener("click", event => { if (!choice.contains(event.target)) choice.open = false; });
   label.replaceWith(choice);
 }).catch(() => { /* The number stays. */ });
 
@@ -108,9 +134,10 @@ const open = async () => {
   }
 };
 document.querySelector(".find").addEventListener("click", open);
+// No shortcut of a single character: speech input would press it in the middle of a word.
+if (/Mac|iPhone|iPad/.test(navigator.platform)) document.querySelector(".find kbd").textContent = "\u2318 K";
 addEventListener("keydown", event => {
-  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? "");
-  if ((event.key === "/" && !typing) || (event.key === "k" && (event.metaKey || event.ctrlKey))) {
+  if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
     event.preventDefault();
     open();
   }
@@ -150,12 +177,12 @@ function show() {
     if (about) link.appendChild(document.createElement("span")).textContent = about;
     return item;
   }));
-  hint.textContent = terms.length === 0 ? "Try a type such as Presentation, a code such as PS0411, or a word such as animation." : found.length === 0 ? `Nothing found for “${input.value.trim()}”. Try a shorter word.` : "";
+  hint.textContent = terms.length === 0 ? "Try a type such as Presentation, a code such as PS0411, or a word such as animation." : found.length === 0 ? `Nothing found for “${input.value.trim()}”. Try a shorter word.` : found.length === 24 ? "The 24 best results" : found.length === 1 ? "1 result" : `${found.length} results`;
 }
 input.addEventListener("input", show);
 results.addEventListener("click", () => dialog.close());
+dialog.querySelector("form button").addEventListener("click", () => dialog.close());
 dialog.querySelector("form").addEventListener("submit", event => {
-  if (event.submitter && event.submitter === document.activeElement) return;
   event.preventDefault();
   results.querySelector("a")?.click();
 });

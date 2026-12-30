@@ -12,15 +12,29 @@ using PowerSharp.Shapes.Geometry;
 namespace PowerSharp.Formats.Odf.Geometry;
 
 /// <summary>What the constants of formulas stand for in one shape.</summary>
-/// <param name="ViewBox">The coordinate space; without an extent the unit is 1/100 mm and the space is the shape itself.</param>
-/// <param name="Width">The width of the shape.</param>
-/// <param name="Height">The height of the shape.</param>
-/// <param name="StretchX">The horizontal stretch point, or <see langword="null"/>.</param>
-/// <param name="StretchY">The vertical stretch point, or <see langword="null"/>.</param>
-/// <param name="HasStroke">Whether the shape has a line.</param>
-/// <param name="HasFill">Whether the shape has a fill.</param>
-internal sealed record OdfGeometrySpace(OdfViewBox ViewBox, Length Width, Length Height, double? StretchX, double? StretchY, bool HasStroke, bool HasFill)
+/// <param name="viewBox">The coordinate space; without an extent the unit is 1/100 mm and the space is the shape itself.</param>
+/// <param name="width">The width of the shape.</param>
+/// <param name="height">The height of the shape.</param>
+/// <param name="stretchX">The horizontal stretch point, or <see langword="null"/>.</param>
+/// <param name="stretchY">The vertical stretch point, or <see langword="null"/>.</param>
+/// <param name="hasStroke">Whether the shape has a line.</param>
+/// <param name="hasFill">Whether the shape has a fill.</param>
+internal sealed class OdfGeometrySpace(OdfViewBox viewBox, Length width, Length height, double? stretchX, double? stretchY, bool hasStroke, bool hasFill)
 {
+    public OdfViewBox ViewBox { get; } = viewBox;
+
+    public Length Width { get; } = width;
+
+    public Length Height { get; } = height;
+
+    public double? StretchX { get; } = stretchX;
+
+    public double? StretchY { get; } = stretchY;
+
+    public bool HasStroke { get; } = hasStroke;
+
+    public bool HasFill { get; } = hasFill;
+
     /// <summary>The EMU in 1/100 mm.</summary>
     internal const int EmuPerLogicalUnit = 360;
 
@@ -607,7 +621,12 @@ internal sealed class OdfFormulaToGuides
     }
 
     /// <summary>A number, or the name of a guide.</summary>
-    private readonly record struct Operand(double Number, string? Guide);
+    private readonly struct Operand(double number, string? guide)
+    {
+        public double Number { get; } = number;
+
+        public string? Guide { get; } = guide;
+    }
 
     private sealed class Equation(string? formula)
     {

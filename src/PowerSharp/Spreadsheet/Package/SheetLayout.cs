@@ -5,18 +5,36 @@ using System.Collections.Generic;
 namespace PowerSharp.Spreadsheet.Package;
 
 /// <summary>The width and the outline state that one <c>x:col</c> gives to the columns <c>FirstColumn</c> to <c>LastColumn</c> (zero-based, inclusive).</summary>
-/// <param name="FirstColumn">The first column.</param>
-/// <param name="LastColumn">The last column.</param>
-/// <param name="Width">The width in characters, or <see langword="null"/> when the element has none.</param>
-/// <param name="OutlineLevel">The outline level; 0 when the columns are in no group.</param>
-/// <param name="Collapsed">Whether the group next to the columns is collapsed.</param>
-internal readonly record struct ColumnLayout(int FirstColumn, int LastColumn, double? Width, int OutlineLevel, bool Collapsed);
+/// <param name="firstColumn">The first column.</param>
+/// <param name="lastColumn">The last column.</param>
+/// <param name="width">The width in characters, or <see langword="null"/> when the element has none.</param>
+/// <param name="outlineLevel">The outline level; 0 when the columns are in no group.</param>
+/// <param name="collapsed">Whether the group next to the columns is collapsed.</param>
+internal readonly struct ColumnLayout(int firstColumn, int lastColumn, double? width, int outlineLevel, bool collapsed)
+{
+    public int FirstColumn { get; } = firstColumn;
+
+    public int LastColumn { get; } = lastColumn;
+
+    public double? Width { get; } = width;
+
+    public int OutlineLevel { get; } = outlineLevel;
+
+    public bool Collapsed { get; } = collapsed;
+}
 
 /// <summary>The height and the outline state of one row.</summary>
-/// <param name="Height">The height in points, or <see langword="null"/> when the row has the default height.</param>
-/// <param name="OutlineLevel">The outline level; 0 when the row is in no group.</param>
-/// <param name="Collapsed">Whether the group next to the row is collapsed.</param>
-internal readonly record struct RowLayout(double? Height, int OutlineLevel, bool Collapsed);
+/// <param name="height">The height in points, or <see langword="null"/> when the row has the default height.</param>
+/// <param name="outlineLevel">The outline level; 0 when the row is in no group.</param>
+/// <param name="collapsed">Whether the group next to the row is collapsed.</param>
+internal readonly struct RowLayout(double? height, int outlineLevel, bool collapsed)
+{
+    public double? Height { get; } = height;
+
+    public int OutlineLevel { get; } = outlineLevel;
+
+    public bool Collapsed { get; } = collapsed;
+}
 
 /// <summary>
 /// What a worksheet part says about the look of its grid and not about its values (spec 31 SR-IMP-101): sizes, outlines, the drawing and the rich

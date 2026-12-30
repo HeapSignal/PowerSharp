@@ -6,10 +6,17 @@ using System.Collections.Immutable;
 namespace PowerSharp.Formats.Ppt;
 
 /// <summary>What the reader of a binary file found out besides the content, for the view of the presentation (spec 22 section 12.1, FR-PPT-500).</summary>
-/// <param name="UserEdits">The number of saves that the file holds: the first one and every incremental one after it.</param>
-/// <param name="RoundTrip">What was read from the records that newer versions of PowerPoint add.</param>
-/// <param name="Approximated">The feature keys that the load approximated, by slide or shape.</param>
-internal sealed record PptLoadFacts(int UserEdits, PptRoundTripUse RoundTrip, IReadOnlyDictionary<ModelNode, ImmutableArray<string>> Approximated);
+/// <param name="userEdits">The number of saves that the file holds: the first one and every incremental one after it.</param>
+/// <param name="roundTrip">What was read from the records that newer versions of PowerPoint add.</param>
+/// <param name="approximated">The feature keys that the load approximated, by slide or shape.</param>
+internal sealed class PptLoadFacts(int userEdits, PptRoundTripUse roundTrip, IReadOnlyDictionary<ModelNode, ImmutableArray<string>> approximated)
+{
+    public int UserEdits { get; } = userEdits;
+
+    public PptRoundTripUse RoundTrip { get; } = roundTrip;
+
+    public IReadOnlyDictionary<ModelNode, ImmutableArray<string>> Approximated { get; } = approximated;
+}
 
 /// <summary>How many objects of the model came from the round-trip records of a binary file instead of its binary records.</summary>
 internal sealed class PptRoundTripUse

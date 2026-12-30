@@ -201,7 +201,8 @@ internal static class SnakeAlgorithm
     private sealed class Tile(LayoutItem item)
     {
         private readonly List<(LayoutItem Item, ConstraintType Type, double Value)> _sizes = [];
-        private LayoutBlock? _whole;
+        private (double Width, double Height)? _whole;
+        private double _squeeze = 1;
 
         internal void Reset(ConstraintSolver solver)
         {
@@ -224,9 +225,18 @@ internal static class SnakeAlgorithm
                 return;
             }
 
-            _whole = block;
+            double ratio = item.Parameters.GetDouble(ParameterId.AspectRatio, 0);
+            _whole = (block.Width, block.Height);
+            _squeeze = 1;
+            if (ratio > 0 && Math.Min(block.Squeeze.X, block.Squeeze.Y) is > 0 and < 1 and var squeeze)
+            {
+                // The content was larger than the box with the aspect ratio. Its full size counts for the lines, and it is squeezed for the full box and again for the smaller one.
+                _whole = (block.Width / block.Squeeze.X, block.Height / block.Squeeze.Y);
+                _squeeze = squeeze * squeeze;
+            }
+
             (double width, double height) = pass.SizeOf(item, slot, 1, 1, cuts: false);
-            (width, height) = FrameFitter.FitAspect(width, height, item.Parameters.GetDouble(ParameterId.AspectRatio, 0));
+            (width, height) = FrameFitter.FitAspect(width, height, ratio);
             pass.Solver.Give(item, width, height);
             foreach (LayoutItem child in item.Children)
             {
@@ -244,16 +254,16 @@ internal static class SnakeAlgorithm
 
         internal void Shrink(ConstraintSolver solver, double scale)
         {
-            if (_whole is null)
+            if (_whole is not { } whole)
             {
                 return;
             }
 
-            solver.Store.Replace(item, ConstraintType.Width, _whole.Width);
-            solver.Store.Replace(item, ConstraintType.Height, _whole.Height);
+            solver.Store.Replace(item, ConstraintType.Width, whole.Width);
+            solver.Store.Replace(item, ConstraintType.Height, whole.Height);
             foreach ((LayoutItem child, ConstraintType type, double value) in _sizes)
             {
-                solver.Store.Fix(child, type, value * scale);
+                solver.Store.Fix(child, type, value * scale * _squeeze);
             }
         }
     }

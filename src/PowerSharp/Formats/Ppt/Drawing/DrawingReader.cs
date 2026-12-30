@@ -159,6 +159,7 @@ internal sealed class DrawingReader(DrawingGroup group)
             }
 
             _background ??= owner.RoundTrip?.ReadBackground(shape);
+            page.HomePresentation.PptRecords?.AddBackground(page, shape, Group.Blips);
             return FillMapper.Map(new ShapeFormatContext(shape.Properties, shape.ShapeType, false, Group.Blips, Reporter)).Fill;
         }
 
@@ -174,6 +175,11 @@ internal sealed class DrawingReader(DrawingGroup group)
                 {
                     case RecordType.OfficeArtSpContainer when isFirst:
                         isFirst = false;
+                        if (depth == 0 && OfficeArtShape.Read(reader, record, Reporter) is { ShapeId: not 0 } patriarch)
+                        {
+                            page.HomePresentation.PptRecords?.AddDrawing(page, patriarch.ShapeId);
+                        }
+
                         break;
                     case RecordType.OfficeArtSpContainer:
                         if (OfficeArtShape.Read(reader, record, Reporter) is { } shape && !IsDropped(shape))
@@ -223,6 +229,7 @@ internal sealed class DrawingReader(DrawingGroup group)
             }
 
             uint? originalId = ShapeRoundTripMapper.ReadId(reader, contents.RoundTrip);
+            bool hasOwnId = originalId is not null;
             Shape? modern = owner.RoundTrip?.Read(source, shape);
             TableGroupReader? grid = groupContainer is { } cells && TableGroupReader.IsTable(source)
                 ? TableGroupReader.Read(reader, cells, source, depth > 0, limits, Reporter)
@@ -278,6 +285,12 @@ internal sealed class DrawingReader(DrawingGroup group)
             if (source.ShapeId != 0)
             {
                 _ = _shapes.TryAdd(source.ShapeId, shape);
+            }
+
+            page.HomePresentation.PptRecords?.AddShape(shape, reader, source, hasOwnId, shape is ShapeGroup ? null : groupContainer, Group.Blips);
+            if (contents.ExternalObjectId is { } objectId)
+            {
+                page.HomePresentation.PptRecords?.AddObject(shape, objectId);
             }
 
             if (originalId is { } original)

@@ -53,6 +53,21 @@ public sealed class NativeGateWorkflowTests
         }
     }
 
+    /// <summary>T26.15.04, FR-NAT-194: the age of a result is read from the history, and nothing is published without the decision.</summary>
+    [TestMethod]
+    public void ReleaseGate_KnowsTheHistoryAndIsNeededForPublishing()
+    {
+        string decide = Read("native-gate.yml").Split("\n  gate:\n")[1];
+        StringAssert.Contains(decide, "\n          fetch-depth: 0\n", StringComparison.Ordinal);
+        StringAssert.Contains(decide, "-- native-gate artifacts/native-gate/results ", StringComparison.Ordinal);
+        StringAssert.Contains(decide, "--commit \"$GITHUB_SHA\"", StringComparison.Ordinal);
+
+        string release = Read("release.yml");
+        StringAssert.Contains(release, "\n  native-default:\n    needs: version\n    uses: ./.github/workflows/native-gate.yml\n", StringComparison.Ordinal);
+        string publish = release.Split("\n  publish-nuget:\n")[1].Split('\n')[0];
+        StringAssert.Contains(publish, " native-default,", StringComparison.Ordinal);
+    }
+
     [TestMethod]
     [DataRow("test --sanitize address")]
     [DataRow("test --miri --part \"$PART\"")]

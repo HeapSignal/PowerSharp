@@ -10,10 +10,17 @@ using PowerSharp.RichText;
 namespace PowerSharp.Formats.Odf.Masters;
 
 /// <summary>What the outline styles of a master page say that is not part of the master's own text styles (FR-ODP-055).</summary>
-/// <param name="Name">The <c>style:name</c> of the master page, the prefix of its outline styles.</param>
-/// <param name="Subtitle">The text of subtitles, for the subtitle placeholders of the title layouts.</param>
-/// <param name="Notes">The text of notes, for the notes master.</param>
-internal sealed record OdfOutlineStyles(string Name, ListStyle Subtitle, ListStyle Notes);
+/// <param name="name">The <c>style:name</c> of the master page, the prefix of its outline styles.</param>
+/// <param name="subtitle">The text of subtitles, for the subtitle placeholders of the title layouts.</param>
+/// <param name="notes">The text of notes, for the notes master.</param>
+internal sealed class OdfOutlineStyles(string name, ListStyle subtitle, ListStyle notes)
+{
+    public string Name { get; } = name;
+
+    public ListStyle Subtitle { get; } = subtitle;
+
+    public ListStyle Notes { get; } = notes;
+}
 
 /// <summary>
 /// Maps the outline styles of a master page (<c>&lt;master&gt;-title</c>, <c>-subtitle</c>, <c>-outline1</c> to <c>-outline9</c>, <c>-notes</c>) to list
@@ -148,6 +155,9 @@ internal sealed class OutlineStyleMapper
         OdfStyleLayers layers = _document.TextStyles.ResolveParagraphLayers(refs, container);
         var paragraphs = new OdfParagraphPropertiesMapper(_document.TextStyles, _document.Scope, _document.Losses);
         paragraphs.Apply(target, layers, layers.Emit(OdfParagraphPropertiesMapper.Properties, null), style?.Location);
+
+        // These levels inherit from nothing, so what every text has by itself is no value of theirs.
+        target.DefaultTabSize = target.DefaultTabSize == TextDefaults.TabSize ? null : target.DefaultTabSize;
         var runs = new OdfTextPropertiesMapper(_document.Scope, _document.TextStyles, _document.Resolver, _document.Index.FontFaces, container, losses: _document.Losses);
         runs.FormatRun(target.DefaultRunProperties, in refs, []);
     }

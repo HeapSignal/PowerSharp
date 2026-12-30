@@ -74,11 +74,14 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
     {
         RectangleF visual = geometry;
         outset = 0;
-        if (element.Shape is VectorShape or Connector or PictureShape && element.Format.Line.IsVisible && element.Outline.Paths.Any(static path => path.IsStroked && !path.Path.IsEmpty))
+        if (element.Shape is VectorShape or Connector or PictureShape && element.Format.Line.IsVisible && element.Outline.HasLine)
         {
             (outset, float around) = GetLineReach(element);
             visual = isExact ? GetStroked(element, geometry, outset) : geometry.Inflate(around, around);
-            visual = GetArrowheads(element.Outline, element.Line, element.Transform).Aggregate(visual, Unite);
+            if (element.Line is not { Head: null, Tail: null })
+            {
+                visual = GetArrowheads(element.Outline, element.Line, element.Transform).Aggregate(visual, Unite);
+            }
         }
 
         if (ThreeDEmitter.GetContourReach(element) is > 0 and var contour)
@@ -103,7 +106,7 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
             return geometry;
         }
 
-        StrokeStyle style = StrokeStyleMapper.Map(element.Line);
+        StrokeStyle style = element.Stroke;
         var wide = new StrokeStyle(2 * outset, style.Cap, style.Join, Math.Min(style.MiterLimit, MaxMiterLimit));
         return element.Outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty)
             .Select(path => Stroker.Stroke(path.Path, wide, StrokeTolerance)).Where(static path => !path.IsEmpty)
@@ -132,24 +135,26 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
     {
         if (!ThreeDEmitter.HasBevel(element))
         {
-            return GetLineReach(element.Shape, element.Line);
+            return GetLineReach(element.Shape, element.Line, element.Stroke);
         }
 
-        float half = StrokeStyleMapper.Map(element.Line).Width / 2;
-        float noise = SketchProfiles.Get(element.Line.Sketch)?.GetAmplitude(2 * half) ?? 0;
-        return (half + noise, (half * MaxMiterLimit) + noise);
+        float half = element.Stroke.Width / 2;
+        return (half, half * MaxMiterLimit);
     }
 
     /// <summary>Gets how far a line reaches out of the outline: beside a straight side, and at most at a corner.</summary>
     internal static (float Side, float Corner) GetLineReach(Shape shape, LineProperties line)
     {
-        StrokeStyle style = StrokeStyleMapper.Map(line);
+        return GetLineReach(shape, line, StrokeStyleMapper.Map(line));
+    }
+
+    private static (float Side, float Corner) GetLineReach(Shape shape, LineProperties line, StrokeStyle style)
+    {
         float half = style.Width / 2;
 
-        // The line of a picture lies outside of it, an inset one inside, and a sketched one on both sides.
-        SketchProfile? sketch = SketchProfiles.Get(line.Sketch);
-        float center = (shape is PictureShape ? half : 0) + (sketch?.GetAmplitude(style.Width) ?? 0);
-        float reach = shape is not PictureShape && line.Alignment == PenAlignment.Inset && sketch is null ? 0 : half;
+        // The line of a picture lies outside of it and an inset one inside.
+        float center = shape is PictureShape ? half : 0;
+        float reach = shape is not PictureShape && line.Alignment == PenAlignment.Inset ? 0 : half;
         return (center + reach, center + (reach * (style.Join == StrokeJoin.Miter ? Math.Min(style.MiterLimit, MaxMiterLimit) : 1)));
     }
 
@@ -199,7 +204,7 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
         TableScene scene = element.Table;
         SizeF size = TableScene.ToSize(scene.Content.Layout.Size.Width, scene.Content.Layout.Size.Height);
         var box = new RectangleF(scene.ToPage.M31, scene.ToPage.M32, size.Width, size.Height);
-        float outset = TableSceneBuilder.GetOutset(BorderPainter.GetLines(scene));
+        float outset = TableSceneBuilder.GetOutset(scene.Borders);
         EffectProperties effects = scene.Table.GetEffectiveTableFormat().Effects.Value;
         return new VisualBounds(box, AddEffects(element, effects, box.Inflate(outset, outset), new EffectPlacement(scene.ToPage, size, outset)), null);
     }

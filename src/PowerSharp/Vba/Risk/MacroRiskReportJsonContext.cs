@@ -22,8 +22,8 @@ namespace PowerSharp.Vba.Risk;
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     RespectNullableAnnotations = true,
     Converters = [typeof(MacroRiskReportJsonContext.CategoryConverter), typeof(MacroRiskReportJsonContext.SeverityConverter)])]
-[JsonSerializable(typeof(MacroRiskReport))]
-internal sealed partial class MacroRiskReportJsonContext : JsonSerializerContext
+[JsonContract(typeof(MacroRiskReport))]
+internal sealed partial class MacroRiskReportJsonContext : JsonContractContext
 {
     /// <summary>Writes a <see cref="MacroCategory"/> as its camelCase name.</summary>
     internal sealed class CategoryConverter : EnumNameConverter<MacroCategory>

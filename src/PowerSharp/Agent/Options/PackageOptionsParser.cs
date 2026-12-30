@@ -12,6 +12,7 @@ using PowerSharp.Formats.Pptx;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Options;
 
@@ -20,7 +21,7 @@ namespace PowerSharp.AgentInterface.Options;
 /// shape, and <see cref="PackageOptionsParser"/> reads it.
 /// </summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-internal sealed record PackageOptionsJson
+internal sealed class PackageOptionsJson
 {
     /// <summary>Gets when Zip64 records are written: one of <see cref="PackageOptionsParser.Zip64Names"/>.</summary>
     public string? Zip64 { get; init; }
@@ -36,12 +37,20 @@ internal sealed record PackageOptionsJson
 }
 
 /// <summary>What the options have to be compared with: the size of the package and what Strict cannot hold.</summary>
-/// <param name="Entries">The number of ZIP entries that the save writes at least.</param>
-/// <param name="LargestPart">The bytes of the largest part.</param>
-/// <param name="StoredBytes">The bytes of the parts that are stored without compression, such as pictures and media.</param>
-/// <param name="FindStrictContent">Finds the parts and constructs that Strict cannot hold. It is called only for options that ask for Strict.</param>
-internal sealed record PackageDeckFacts(long Entries, long LargestPart, long StoredBytes, Func<IReadOnlyList<(string PartName, string Construct)>> FindStrictContent)
+/// <param name="entries">The number of ZIP entries that the save writes at least.</param>
+/// <param name="largestPart">The bytes of the largest part.</param>
+/// <param name="storedBytes">The bytes of the parts that are stored without compression, such as pictures and media.</param>
+/// <param name="findStrictContent">Finds the parts and constructs that Strict cannot hold. It is called only for options that ask for Strict.</param>
+internal sealed class PackageDeckFacts(long entries, long largestPart, long storedBytes, Func<IReadOnlyList<(string PartName, string Construct)>> findStrictContent)
 {
+    public long Entries { get; } = entries;
+
+    public long LargestPart { get; } = largestPart;
+
+    public long StoredBytes { get; } = storedBytes;
+
+    public Func<IReadOnlyList<(string PartName, string Construct)>> FindStrictContent { get; } = findStrictContent;
+
     /// <summary>Gets whether a ZIP file of the deck cannot do without Zip64 records.</summary>
     internal bool NeedsZip64 => Entries > ushort.MaxValue - 1 || LargestPart > uint.MaxValue - 1L || StoredBytes > uint.MaxValue - 1L;
 
@@ -270,6 +279,6 @@ internal static class PackageOptionsParser
 }
 
 /// <summary>The source-generated metadata of <see cref="PackageOptionsJson"/>.</summary>
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(PackageOptionsJson))]
-internal sealed partial class PackageOptionsJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(PackageOptionsJson))]
+internal sealed partial class PackageOptionsJsonContext : JsonContractContext;

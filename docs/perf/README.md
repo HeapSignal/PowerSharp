@@ -8,6 +8,7 @@ The budgets are in [spec 35 section 9](../spec/35-nfr-performance.md#9-non-funct
 | [machines.md](machines.md), [r1-runbook.md](r1-runbook.md) | The computers, and how to set up the reference computer R1 |
 | [exceptions.md](exceptions.md) | Budgets that a release may miss, accepted by the owner |
 | [native-gate.md](native-gate.md) | Where the native core is on by default, and why |
+| [native-render-time.md](native-render-time.md) | Where the time of a native render goes, and how fast it can become |
 | [tracing.md](tracing.md) | How to find out where the time goes |
 
 ## Published numbers

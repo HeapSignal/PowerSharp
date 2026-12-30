@@ -28,7 +28,11 @@ internal static class ChartModelBenchmarks
             static () => new Tuple<byte[]>(ChartLoadBenchmarks.CreatePackage(Series, Points)),
             static deck => ChartLoadBenchmarks.Load(deck.Item1))
         {
-            Figures = static deck => new Dictionary<string, double>(StringComparer.Ordinal) { ["workbookReadBytes"] = ChartLoadBenchmarks.CountWorkbookBytes(deck.Item1) },
+            Figures = static deck => new Dictionary<string, double>(StringComparer.Ordinal)
+            {
+                ["workbookReadBytes"] = ChartLoadBenchmarks.CountWorkbookBytes(deck.Item1),
+                ["chartBytes"] = ChartLoadBenchmarks.CountAllocatedBytes(deck.Item1) - ChartLoadBenchmarks.CountAllocatedBytes(ChartLoadBenchmarks.CreatePackage(0)),
+            },
         };
         yield return Save("chart.save.without", static deck => deck.Presentation.Slides[0].Name = deck.NextName());
         yield return Save("chart.save.10x1000", static deck => deck.Chart.RoundedCorners = !deck.Chart.RoundedCorners, "NFR-CHM-007");
@@ -181,8 +185,8 @@ internal static class ChartModelBenchmarks
 
         public void Setup(int degreeOfParallelism)
         {
-            _points = CreatePackage(10_000);
-            _plain = CreatePackage(1);
+            _points = ChartLoadBenchmarks.CreateScatterPackage(10_000);
+            _plain = ChartLoadBenchmarks.CreateScatterPackage(1);
         }
 
         public void Run(int worker)
@@ -192,27 +196,7 @@ internal static class ChartModelBenchmarks
 
         public IReadOnlyDictionary<string, double> Measure()
         {
-            return new Dictionary<string, double>(StringComparer.Ordinal) { ["pointsBytes"] = Retained(_points) - Retained(_plain) };
-        }
-
-        private static byte[] CreatePackage(int points)
-        {
-            using var presentation = Presentation.Create();
-            Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
-            var bounds = new Rect2D(Length.FromPoints(10), Length.FromPoints(10), Length.FromPoints(600), Length.FromPoints(400));
-            NewChartSeries[] series = [.. Enumerable.Range(1, 50).Select(s => new NewChartSeries("s" + s.ToString(CultureInfo.InvariantCulture), [.. Enumerable.Range(1, points).Select(i => (double?)(i * s % 97))]))];
-            _ = slide.Shapes.Shapes.AddChart(ChartVariant.ScatterWithMarkers, bounds, new NewChartData(series) { XValues = [.. Enumerable.Range(1, points).Select(static i => (double)i)] });
-            return ChartBenchmarkDecks.Save(presentation);
-        }
-
-        private static long Retained(byte[] package)
-        {
-            long before = RetainedMemory.Read();
-            using var presentation = Presentation.Load(new MemoryStream(package));
-            _ = ChartBenchmarkDecks.ChartOf(presentation).Series.Count;
-            long bytes = RetainedMemory.Read() - before;
-            GC.KeepAlive(presentation);
-            return bytes;
+            return new Dictionary<string, double>(StringComparer.Ordinal) { ["pointsBytes"] = ChartLoadBenchmarks.Retained(_points) - ChartLoadBenchmarks.Retained(_plain) };
         }
     }
 }

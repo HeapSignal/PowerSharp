@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Vba;
 
@@ -58,16 +59,16 @@ internal sealed class VbaOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(DescribeMacrosOperation))]
-[JsonSerializable(typeof(AnalyzeMacrosOperation))]
-[JsonSerializable(typeof(GetMacroSourceOperation))]
-[JsonSerializable(typeof(SetMacroSourceOperation))]
-[JsonSerializable(typeof(RemoveModuleOperation))]
-[JsonSerializable(typeof(RemoveVbaProjectOperation))]
-[JsonSerializable(typeof(SetMacroReferenceOperation))]
-[JsonSerializable(typeof(RemoveMacroReferenceOperation))]
-internal sealed partial class VbaOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(DescribeMacrosOperation))]
+[JsonContract(typeof(AnalyzeMacrosOperation))]
+[JsonContract(typeof(GetMacroSourceOperation))]
+[JsonContract(typeof(SetMacroSourceOperation))]
+[JsonContract(typeof(RemoveModuleOperation))]
+[JsonContract(typeof(RemoveVbaProjectOperation))]
+[JsonContract(typeof(SetMacroReferenceOperation))]
+[JsonContract(typeof(RemoveMacroReferenceOperation))]
+internal sealed partial class VbaOperationJsonContext : JsonContractContext;
 
 /// <summary>What the schemas of the operations say beyond their types.</summary>
 internal static class VbaSchemaConstraints

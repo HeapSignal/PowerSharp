@@ -13,11 +13,16 @@
     {
       "name": "o200k_base",
       "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    },
+    {
+      "name": "r50k_base",
+      "version": "sha256:306cd27f03c1a714eca7108e03d66b7dc042abe8c258b44c199a7ed9838dd930"
     }
   ],
   "samples": ["slide:256/outline/json", "slide:256/outline/prompt", "slide:256/content/json", "slide:256/content/prompt", "slide:256/layout/json", "slide:256/layout/prompt", "slide:256/style/json", "slide:256/style/prompt", "slide:256/full/json", "slide:256/full/prompt", "slide:257/outline/json", "slide:257/outline/prompt", "slide:257/content/json", "slide:257/content/prompt", "slide:257/layout/json", "slide:257/layout/prompt", "slide:257/style/json", "slide:257/style/prompt", "slide:257/full/json", "slide:257/full/prompt"],
   "counts": {
     "cl100k_base": [138, 136, 274, 288, 578, 554, 667, 642, 882, 877, 138, 137, 279, 300, 582, 564, 725, 726, 1041, 1072],
-    "o200k_base": [142, 139, 283, 292, 587, 549, 676, 637, 894, 874, 142, 139, 287, 304, 590, 560, 738, 723, 1058, 1070]
+    "o200k_base": [142, 139, 283, 292, 587, 549, 676, 637, 894, 874, 142, 139, 287, 304, 590, 560, 738, 723, 1058, 1070],
+    "r50k_base": [152, 161, 300, 450, 618, 726, 713, 828, 948, 1105, 154, 163, 309, 468, 628, 745, 786, 938, 1130, 1348]
   }
 }

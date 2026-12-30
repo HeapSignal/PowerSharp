@@ -16,14 +16,23 @@ using PowerSharp.Primitives.Operations;
 namespace PowerSharp.Security;
 
 /// <summary>The label metadata part that a load found, as the save needs to know it.</summary>
-/// <param name="Part">The name of the part in the source package.</param>
-/// <param name="Content">The part of the source package, whose bytes the save copies when the part could not be read.</param>
-/// <param name="Relationships">The relationships of the part as the source package has them (a label metadata part has none in practice).</param>
-/// <param name="Usable">
+/// <param name="part">The name of the part in the source package.</param>
+/// <param name="content">The part of the source package, whose bytes the save copies when the part could not be read.</param>
+/// <param name="relationships">The relationships of the part as the source package has them (a label metadata part has none in practice).</param>
+/// <param name="usable">
 /// <see langword="false"/> when the part is not well-formed (PS2103) or its root is not <c>clbl:labelList</c> (PS2108): it was not read and is kept as it was read, uninterpreted
 /// (spec 21 section 6.10).
 /// </param>
-internal sealed record LoadedLabelInfo(PartName Part, OpcPart Content, ImmutableArray<Relationship> Relationships, bool Usable);
+internal sealed class LoadedLabelInfo(PartName part, OpcPart content, ImmutableArray<Relationship> relationships, bool usable)
+{
+    public PartName Part { get; } = part;
+
+    public OpcPart Content { get; } = content;
+
+    public ImmutableArray<Relationship> Relationships { get; } = relationships;
+
+    public bool Usable { get; } = usable;
+}
 
 /// <summary>
 /// The label metadata part of one save and its package relationship, as <see cref="LabelInfoWiring.Plan"/> works them out (FR-SEC-183). The plan holds the part to write
@@ -283,5 +292,8 @@ internal static class LabelInfoWiring
     }
 
     // The result of reading the content, as a class for the scan-then-read helper.
-    private sealed record LabelInfoPartRead(bool IsLabelList);
+    private sealed class LabelInfoPartRead(bool isLabelList)
+    {
+        public bool IsLabelList { get; } = isLabelList;
+    }
 }

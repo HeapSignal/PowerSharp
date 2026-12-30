@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Runtime.InteropServices;
 
 namespace PowerSharp.Imaging.Processing.Quantization;
 
@@ -15,20 +16,28 @@ internal static class PixelRows
     {
         Span<byte> rgba = row.AsSpan(0, source.Width * 4);
         PixelConverter.ConvertRow(source.GetRowSpan(y), source.PixelFormat, rgba, PixelFormat.Rgba32, source.Width);
-        for (int i = 0; i < rgba.Length; i += 4)
+        Span<uint> pixels = MemoryMarshal.Cast<byte, uint>(rgba);
+        uint opaque = BitConverter.IsLittleEndian ? 0xFF00_0000u : 0xFFu;
+        if (ignoreAlpha || alphaThreshold == 0)
         {
-            byte alpha = rgba[i + 3];
-            if (ignoreAlpha)
+            for (int i = 0; i < pixels.Length; i++)
             {
-                rgba[i + 3] = 255;
+                pixels[i] |= opaque;
             }
-            else if (alphaThreshold is byte threshold ? alpha < threshold : alpha == 0)
+
+            return rgba;
+        }
+
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            byte alpha = rgba[(i * 4) + 3];
+            if (alphaThreshold is byte threshold ? alpha < threshold : alpha == 0)
             {
-                rgba.Slice(i, 4).Clear();
+                pixels[i] = 0;
             }
             else if (alphaThreshold is not null)
             {
-                rgba[i + 3] = 255;
+                pixels[i] |= opaque;
             }
         }
 

@@ -29,6 +29,11 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
 
     private const float Unlimited = 1_000_000;
 
+    // Many items show the same text or one that differs only in its words.
+    private const int MaxLayouts = 256;
+
+    private readonly TextLayoutCache _layouts = new(MaxLayouts);
+    private readonly Dictionary<LayoutItem, PresetGeometry?> _geometries = [];
     private readonly Dictionary<LayoutItem, IReadOnlyList<ShownParagraph>> _paragraphs = [];
     private readonly Dictionary<(int Item, float Width, float Primary, float Secondary), (float Height, bool Broken)> _measured = [];
 
@@ -66,7 +71,7 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
 
         double rotation = item.Instance.Shape?.Rotation.Degrees ?? 0;
         (width, height) = ShapeTurn.Fit(width, height, rotation);
-        RectangleF rectangle = GetRectangle(OutputGeometry.Get(item, adjustments), LayoutUnits.ToLength(width), LayoutUnits.ToLength(height));
+        RectangleF rectangle = GetRectangle(adjustments is null ? GetGeometry(item) : OutputGeometry.Get(item, adjustments), LayoutUnits.ToLength(width), LayoutUnits.ToLength(height));
         TextMargins margins = GetMargins(item);
         (float across, float down) = Math.Abs(TextAlgorithm.GetTurn(item, rotation + GetPathTurn(item))) == 90 ? (rectangle.Height, rectangle.Width) : (rectangle.Width, rectangle.Height);
         across -= margins.Left + margins.Right;
@@ -81,6 +86,16 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
             item, available, (float)solver.Get(item, ConstraintType.PrimaryFontSize), (float)solver.Get(item, ConstraintType.SecondaryFontSize));
         float excess = needed - room;
         return broken ? double.PositiveInfinity : excess > TolerancePt ? excess : Math.Min(excess, 0);
+    }
+
+    private PresetGeometry? GetGeometry(LayoutItem item)
+    {
+        if (!_geometries.TryGetValue(item, out PresetGeometry? geometry))
+        {
+            _geometries.Add(item, geometry = OutputGeometry.Get(item));
+        }
+
+        return geometry;
     }
 
     // The box of the text turns with the shape, and a circle may turn the shape or a container of it.
@@ -147,6 +162,14 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
             }
         }
 
+        KnownWidth measured = MeasureLines(item, shown, width, primary, secondary, keepsSizes);
+        _measured.Add((item.Index, width, primary, secondary), (measured.Height, measured.Broken));
+        widths?.Add(width, measured);
+        return (measured.Height, measured.Broken);
+    }
+
+    private KnownWidth MeasureLines(LayoutItem item, IReadOnlyList<ShownParagraph> shown, float width, float primary, float secondary, bool keepsSizes)
+    {
         bool hasBullets = shown.Any(static paragraph => paragraph.HasBullet);
         LayoutParagraph[] paragraphs = [.. shown.Select(paragraph => Format(item, paragraph, hasBullets, paragraph.HasBullet ? secondary : primary, keepsSizes))];
         var input = new TextLayoutInput
@@ -155,11 +178,8 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
             Box = new TextBoxSettings { InsetLeftPt = 0, InsetTopPt = 0, InsetRightPt = 0, InsetBottomPt = 0 },
             Paragraphs = paragraphs,
         };
-        TextLayout layout = TextLayoutEngine.Layout(input, fonts(), cancellationToken: cancellationToken);
-        (float, bool) result = (layout.ContentBounds.Height, layout.Lines.Any(static line => line.EndReason == LineEndReason.Emergency));
-        _measured.Add((item.Index, width, primary, secondary), result);
-        widths?.Add(width, new KnownWidth(result.Item1, result.Item2, layout.Lines.Count <= shown.Count));
-        return result;
+        TextLayout layout = _layouts.GetOrLayout(input, fonts(), cancellationToken: cancellationToken);
+        return new KnownWidth(layout.ContentBounds.Height, layout.Lines.Any(static line => line.EndReason == LineEndReason.Emergency), layout.Lines.Count <= shown.Count);
     }
 
     private static (float Height, bool Broken)? FindBetween(SortedList<float, KnownWidth> widths, float width)

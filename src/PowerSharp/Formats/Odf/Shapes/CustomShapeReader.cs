@@ -60,6 +60,7 @@ internal static class CustomShapeReader
 
                 Primitives.Diagnostics.DiagnosticLocation? location = page.Part.Locate(child);
                 source = EnhancedGeometry.Read(OdfStyleElement.Read(child, page.Part.Scope), page.Part.Document, location);
+                page.Part.Document.SourceShapes.AddGeometry(shape, source.Element);
                 return true;
             },
             () => source is null ? null : ApplyGeometry(source, shape, page));

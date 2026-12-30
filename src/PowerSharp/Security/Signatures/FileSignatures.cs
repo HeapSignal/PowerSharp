@@ -13,11 +13,20 @@ using PowerSharp.Primitives.Operations;
 namespace PowerSharp.Security.Signatures;
 
 /// <summary>A loaded ODF or binary file that has signatures, kept as it was loaded because they cover its bytes.</summary>
-/// <param name="IsOdf">Whether it is an ODF package; else it is a binary file.</param>
-/// <param name="Blobs">The store of the presentation.</param>
-/// <param name="File">The file.</param>
-/// <param name="Load">The options of the load, for the limits and the clock.</param>
-internal sealed record SignedFile(bool IsOdf, BlobStore Blobs, BlobId File, LoadOptions Load);
+/// <param name="isOdf">Whether it is an ODF package; else it is a binary file.</param>
+/// <param name="blobs">The store of the presentation.</param>
+/// <param name="file">The file.</param>
+/// <param name="load">The options of the load, for the limits and the clock.</param>
+internal sealed class SignedFile(bool isOdf, BlobStore blobs, BlobId file, LoadOptions load)
+{
+    public bool IsOdf { get; } = isOdf;
+
+    public BlobStore Blobs { get; } = blobs;
+
+    public BlobId File { get; } = file;
+
+    public LoadOptions Load { get; } = load;
+}
 
 /// <summary>
 /// Verifies and makes the signatures of ODF and binary files. The loaders and the savers know only this type; the presentation connects <see cref="FileSignatures"/> when a caller reads its

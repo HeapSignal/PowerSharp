@@ -36,6 +36,8 @@ internal sealed class ShapeKindMapper(DrawingGroup group)
     private const ushort HostControl = 201;
     private const ushort TextBox = 202;
 
+    private readonly InkMapper _ink = new();
+
     /// <summary>The drawing group of the document.</summary>
     internal DrawingGroup Group => group;
 
@@ -102,6 +104,7 @@ internal sealed class ShapeKindMapper(DrawingGroup group)
 
         Shape shape = kind switch
         {
+            ShapeKind.Picture or ShapeKind.VectorShape when _ink.TryCreate(source, contents) is { } ink => ink,
             ShapeKind.OleObject => CreateOle(source, contents),
             ShapeKind.Picture or ShapeKind.VectorShape when contents.ExternalObjectId is { } id && group.Media?.Create(id, reader, contents.Click) is { } media => media,
             ShapeKind.Connector => new Connector(),
@@ -130,6 +133,15 @@ internal sealed class ShapeKindMapper(DrawingGroup group)
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(contents);
         ArgumentNullException.ThrowIfNull(shape);
+        CompleteLook(reader, source, contents, shape);
+        ShapeMetadataMapper.Apply(shape, source.Properties);
+        shape.IsPhoto = contents.IsPhoto && shape is PictureShape;
+        Preserve(reader, source, contents, shape);
+    }
+
+    // The geometry and the formatting.
+    private void CompleteLook(RecordReader reader, OfficeArtShape source, PptClientData contents, Shape shape)
+    {
         bool isPlaceholder = contents.IsPlaceholder;
         OfficeArtProperties properties = source.Properties;
         var context = new ShapeFormatContext(properties, source.ShapeType, isPlaceholder, group.Blips, Reporter);
@@ -160,13 +172,21 @@ internal sealed class ShapeKindMapper(DrawingGroup group)
             case ShapeGroup when ShapeMetadataMapper.IsLegacyDiagram(source.Properties):
                 group.Sources.Report?.Later(shape, static (report, target) => report.LegacyDiagram(target));
                 break;
+            case InkShape ink:
+                // What shows the ink in the file, for programs and saves that need it.
+                Shape look = GetKind(source, isGroup: false) == ShapeKind.Picture ? new PictureShape() : new VectorShape();
+                look.DeclaredTransform = ink.DeclaredTransform;
+                CompleteLook(reader, source, contents, look);
+                ink.SetBinaryForm(look);
+                break;
             default:
                 break;
         }
 
-        ShapeMetadataMapper.Apply(shape, source.Properties);
-        shape.IsPhoto = contents.IsPhoto && shape is PictureShape;
-        Preserve(reader, source, contents, shape);
+        if (shape is VectorShape or PictureShape && InkMapper.HasInk(properties) && _ink.GetProblem(source) is { } problem)
+        {
+            group.Sources.Report?.Later(shape, (report, target) => report.UnreadInk(problem, target));
+        }
     }
 
     /// <summary>Creates the geometry of a shape.</summary>
@@ -360,6 +380,7 @@ internal sealed class ShapeKindMapper(DrawingGroup group)
         ActiveXControl made = controls.Create(control, source.Properties.GetString(PropertyIds.ShapeName) ?? string.Empty, frame);
         made.Fallback = fallback;
         slide.Controls.Add(made);
+        page.HomePresentation.PptRecords?.AddObject(made, id);
         return true;
     }
 

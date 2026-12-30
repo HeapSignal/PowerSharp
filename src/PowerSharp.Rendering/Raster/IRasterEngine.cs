@@ -83,6 +83,9 @@ public sealed record RasterDrawParameters
     // Leaves glyph runs out, so that the pixels under the text remain (the layout measurement of the lint rules).
     internal bool SkipGlyphs { get; init; }
 
+    // The most threads that decode the pictures of the page, that of the caller included. Only the native core uses more than one (D-199).
+    internal int PictureThreads { get; init; } = 1;
+
     // Hears whether the managed rasterizer drew the page for the engine.
     internal RasterDrawReport? Report { get; init; }
 }

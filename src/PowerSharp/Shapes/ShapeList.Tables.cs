@@ -108,10 +108,14 @@ public sealed partial class ShapeList
             _ = CreateFrame(frame, null, null, nameof(bounds));
         }
 
-        new Table().CheckTableSize(rows, columns);
+        if (TableLimits.Exceeded(rows, columns) is not null)
+        {
+            new Table().CheckTableSize(rows, columns);
+        }
+
         Presentation? presentation = FindPresentation();
         Rect2D area = TableFactory.GetBounds(bounds, rows, presentation);
-        Table table = TableFactory.Create(options.ColumnWidths ?? TableFactory.Share(area.Width, columns), TableFactory.Share(area.Height, rows), area.Location, presentation);
+        Table table = TableFactory.Create(options.ColumnWidths ?? TableFactory.Share(area.Width, columns), TableFactory.Share(area.Height, rows), area.Location, presentation, options.TextOf);
         table.Style = options.Style ?? (presentation is null ? new BuiltInTableStyleReference(BuiltInTableStyle.MediumStyle2Accent1) : TableStyleResolver.DefaultReference(presentation.TableStyles));
         table.Options = options.Options;
         for (int r = 0; r < (data?.Count ?? 0); r++)

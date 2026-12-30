@@ -26,6 +26,7 @@ internal sealed class ChartScene
     private readonly Matrix3x2 _toPage;
     private readonly ChartElementPainter _painter;
     private readonly ChartTextEmitter _texts;
+    private readonly ChartPixelGrid? _pixels;
     private bool _isInShapes;
 
     internal ChartScene(ElementContext element, Matrix3x2 toPage, ChartRenderInput input, ChartFrameLayout layout, ChartTextMeasurer text, ChartRenderParameters parameters)
@@ -35,6 +36,7 @@ internal sealed class ChartScene
         _toPage = toPage;
         _painter = new ChartElementPainter(element);
         _texts = new ChartTextEmitter(element, toPage);
+        _pixels = input is { IsExtended: false } ? ChartPixelGrid.Create(element.Page) : null;
         Input = input;
         Layout = layout;
         Text = text;
@@ -105,6 +107,25 @@ internal sealed class ChartScene
 
         using BuilderScope space = _element.Builder.Transform(_toPage);
         _painter.Paint(path, style, _toPage, fillRule);
+    }
+
+    /// <summary>Draws upright and level lines, in an image on whole pixels.</summary>
+    internal void PaintLines(Path path, ChartElementStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        Paint(_pixels is { } pixels && GetLineWidth(style) is { } width ? pixels.AlignLines(path, width, _toPage.Translation) : path, style);
+    }
+
+    /// <summary>Draws boxes, in an image on whole pixels.</summary>
+    internal void PaintBoxes(Path path, ChartElementStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        Paint(_pixels is { } pixels ? pixels.AlignBoxes(path, GetLineWidth(style), _toPage.Translation) : path, style);
+    }
+
+    private static float? GetLineWidth(ChartElementStyle style)
+    {
+        return style.Line is { Fill: not (null or NoFill) } line ? StrokeStyleMapper.GetWidth(line.Width ?? LineDefaults.Width) : null;
     }
 
     /// <summary>Draws a shape around the origin at a place. Equal shapes share one path in the display list.</summary>

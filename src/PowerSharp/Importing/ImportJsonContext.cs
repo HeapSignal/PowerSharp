@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text.Json.Serialization;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Formats;
 
@@ -24,9 +25,9 @@ namespace PowerSharp.Formats;
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     RespectNullableAnnotations = true,
     RespectRequiredConstructorParameters = true)]
-[JsonSerializable(typeof(ImportReport))]
-[JsonSerializable(typeof(ImportedUnitReport))]
-[JsonSerializable(typeof(FontSubstitution))]
-internal sealed partial class ImportJsonContext : JsonSerializerContext
+[JsonContract(typeof(ImportReport))]
+[JsonContract(typeof(ImportedUnitReport))]
+[JsonContract(typeof(FontSubstitution))]
+internal sealed partial class ImportJsonContext : JsonContractContext
 {
 }

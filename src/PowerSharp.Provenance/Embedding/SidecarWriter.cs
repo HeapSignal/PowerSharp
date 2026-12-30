@@ -54,7 +54,7 @@ public static class SidecarWriter
             throw new FormatException("The data is a sidecar itself.");
         }
 
-        manifest = ManifestPreparation.AddExisting(manifest, existing.Store, null, options);
+        manifest = ManifestPreparation.AddExisting(manifest, existing.Store, null, options, existing.Store is null ? null : ProvenanceVerifier.Describe(existing, asset, options.Limits));
 
         // Nothing is reserved here; the call ends with the reason when the store would be too large.
         _ = ManifestPreparation.Reserve(manifest, signer, 0, options);

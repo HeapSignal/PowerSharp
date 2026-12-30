@@ -1,16 +1,21 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Buffers.Binary;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Slides;
 using PowerSharp.Formats.Ppt.Text;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Formats.Ppt.Writer;
@@ -47,12 +52,38 @@ internal static class DocumentSettingsWriter
     /// <summary>Writes the <c>HeadersFooters</c> container of the slides or notes pages of the document. The pages have the items themselves, so it turns none on.</summary>
     /// <param name="writer">The writer, in the document container.</param>
     /// <param name="instance"><see cref="HeadersFooters.SlidesInstance"/> or <see cref="HeadersFooters.NotesInstance"/>.</param>
-    internal static void WriteHeadersFooters(RecordWriter writer, int instance)
+    /// <param name="master">The first master of the slides, or the notes master; its date has the format of the document (measured).</param>
+    internal static void WriteHeadersFooters(RecordWriter writer, int instance, SlideBase? master)
     {
         ArgumentNullException.ThrowIfNull(writer);
         writer.BeginContainer((ushort)RecordType.HeadersFooters, (ushort)instance);
-        WriteHeadersFootersAtom(writer, MetaCharacterMapper.DateFormatCount, TodayFlag);
+        WriteHeadersFootersAtom(writer, GetDateFormat(master), TodayFlag);
         writer.EndContainer();
+    }
+
+    /// <summary>Gives the number of the format that the date of a master has in the settings of the document.</summary>
+    /// <param name="master">The master, or <see langword="null"/>.</param>
+    /// <returns>The number, from 0; that of the figure date when the master has no date or one of another format.</returns>
+    internal static int GetDateFormat(SlideBase? master)
+    {
+        foreach (Shape shape in master?.Shapes.Shapes ?? Enumerable.Empty<Shape>())
+        {
+            if (shape is VectorShape { Placeholder.Type: PlaceholderRole.DateTime, TextBody: { } body })
+            {
+                foreach (Paragraph paragraph in body.Paragraphs)
+                {
+                    foreach (InlineItem item in paragraph.Items)
+                    {
+                        if (item is TextField { Type.Kind: FieldKind.DateTime } field)
+                        {
+                            return field.Type.DateTimeFormatNumber is { } number and >= 1 and <= MetaCharacterMapper.DateFormatCount ? number - 1 : MetaCharacterMapper.DateFormatCount;
+                        }
+                    }
+                }
+            }
+        }
+
+        return MetaCharacterMapper.DateFormatCount;
     }
 
     /// <summary>Writes the <c>HeadersFooters</c> container of a slide that shows an item, for a file without round-trip records.</summary>
@@ -86,9 +117,11 @@ internal static class DocumentSettingsWriter
     /// <param name="writer">The writer, in the data of the <c>___PPT10</c> tag of the slide.</param>
     /// <param name="slide">The slide.</param>
     /// <param name="omitsReplies">Whether the replies to modern comments are left out.</param>
-    internal static void WriteComments(RecordWriter writer, Slide slide, bool omitsReplies)
+    /// <param name="context">The save.</param>
+    internal static void WriteComments(RecordWriter writer, Slide slide, bool omitsReplies, PptWriteContext context)
     {
         ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(slide);
         if (slide.CommentsOrNull is not { } comments)
         {
@@ -100,7 +133,7 @@ internal static class DocumentSettingsWriter
             bool isModern = comment.Storage == CommentStorage.Modern;
             string text = isModern && !omitsReplies ? Quote(comment) : comment.Text;
             bool isQuoted = isModern && text.Length <= MaxCommentLength;
-            WriteComment(writer, comment, isQuoted ? text : comment.Text, comment.Position ?? default);
+            WriteComment(writer, comment, context.GetCommentIndex(comment), isQuoted ? text : comment.Text, comment.Position ?? default);
             if (isQuoted)
             {
                 continue;
@@ -108,31 +141,31 @@ internal static class DocumentSettingsWriter
 
             foreach (Comment reply in comment.Replies)
             {
-                WriteComment(writer, reply, reply.Text, comment.Position ?? default);
+                WriteComment(writer, reply, context.GetCommentIndex(reply), reply.Text, comment.Position ?? default);
             }
         }
     }
 
     /// <summary>Writes the <c>CommentIndex10</c> container of each comment author.</summary>
     /// <param name="writer">The writer, in the data of the <c>___PPT10</c> tag of the document.</param>
-    /// <param name="presentation">The presentation.</param>
-    internal static void WriteCommentAuthors(RecordWriter writer, Presentation presentation)
+    /// <param name="context">The save.</param>
+    internal static void WriteCommentAuthors(RecordWriter writer, PptWriteContext context)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        ArgumentNullException.ThrowIfNull(presentation);
-        foreach (Commenter author in presentation.Commenters)
+        ArgumentNullException.ThrowIfNull(context);
+        foreach (Commenter author in context.Presentation.Commenters)
         {
-            int last = 0;
+            uint last = author.LegacyIndexes.LastIdx;
             foreach (Comment comment in author.Comments)
             {
-                last = Math.Max(last, comment.RefNumber);
+                last = Math.Max(last, context.GetCommentIndex(comment));
             }
 
             writer.BeginContainer((ushort)RecordType.CommentIndex10);
             ProgTagWriter.WriteString(writer, 0, Cut(author.Name, MaxAuthorLength));
             writer.BeginAtom((ushort)RecordType.CommentIndex10Atom);
             writer.WriteInt32(author.ColorIndex);
-            writer.WriteInt32(last);
+            writer.WriteUInt32(last);
             writer.EndAtom();
             writer.EndContainer();
         }
@@ -145,7 +178,7 @@ internal static class DocumentSettingsWriter
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(context);
-        WriteShowSettings(writer, context.Presentation.SlideShowForReading, context);
+        WriteSettings(writer, context.Presentation.PptRecords, data => WriteShowSettings(data, context.Presentation.SlideShowForReading, context.Presentation));
         if (context.Presentation.CustomShowsOrNull is not { Count: > 0 } shows)
         {
             return;
@@ -184,37 +217,75 @@ internal static class DocumentSettingsWriter
             return;
         }
 
-        int flags = settings.EffectiveColorMode switch
-        {
-            PrintColorMode.BlackAndWhite => 3,
-            PrintColorMode.Grayscale => 1,
-            _ => 0,
-        };
-        flags |= (settings.EffectiveScaleToFitPaper ? 4 : 0) | (settings.EffectiveFrameSlides ? 8 : 0) | (settings.EffectivePrintHiddenSlides ? 16 : 0);
-        writer.BeginAtom(PrintOptionsInfo.RecordTypeValue);
-        writer.WriteByte((byte)flags);
-        writer.WriteUInt32(settings.EffectiveWhat switch
-        {
-            PrintWhat.Handouts1 => 10,
-            PrintWhat.Handouts2 => 2,
-            PrintWhat.Handouts3 => 3,
-            PrintWhat.Handouts4 => 8,
-            PrintWhat.Handouts6 => 4,
-            PrintWhat.Handouts9 => 9,
-            PrintWhat.Notes => 5,
-            PrintWhat.Outline => 6,
-            _ => 1u,
-        });
-        writer.EndAtom();
+        writer.WriteAtom(PrintOptionsInfo.RecordTypeValue, PrintOptionsInfo.From(settings).ToBytes());
     }
 
     /// <summary>Writes the containers of the views that the presentation has settings for, in the order of PowerPoint 16.0.</summary>
     /// <param name="writer">The writer, in the document information list.</param>
     /// <param name="views">The settings.</param>
-    internal static void WriteViews(RecordWriter writer, ViewSettings views)
+    /// <param name="records">The records of the file that was read, or <see langword="null"/>.</param>
+    internal static void WriteViews(RecordWriter writer, ViewSettings views, PptSourceRecords? records)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(views);
+        WriteSettings(writer, records, data => WriteViews(data, views));
+    }
+
+    /// <summary>Notes the records of the views and of the slide show of the file, each with what the settings read from it write.</summary>
+    /// <param name="records">The records of the file.</param>
+    /// <param name="reader">The reader of the document container.</param>
+    /// <param name="document">The document container.</param>
+    /// <param name="info">The document information list.</param>
+    /// <param name="presentation">The presentation, with the settings of the file.</param>
+    internal static void KeepSettings(PptSourceRecords records, RecordReader reader, in RecordEntry document, DocInfoList info, Presentation presentation)
+    {
+        ArgumentNullException.ThrowIfNull(records);
+        ArgumentNullException.ThrowIfNull(reader);
+        ArgumentNullException.ThrowIfNull(info);
+        ArgumentNullException.ThrowIfNull(presentation);
+        byte[] own = ProgTagWriter.Capture(new DiagnosticsReporter(DiagnosticsSinks.Null), data =>
+        {
+            WriteViews(data, presentation.ViewPropertiesForReading);
+            WriteShowSettings(data, presentation.SlideShowForReading, presentation);
+        });
+        var sources = new List<RecordEntry>(info.Views.Select(static view => view.Record));
+        foreach (RecordEntry child in reader.Children(document))
+        {
+            if (child.Header.Type == (ushort)RecordType.SlideShowDocInfoAtom)
+            {
+                sources.Add(child);
+            }
+        }
+
+        foreach (RecordEntry source in sources)
+        {
+            foreach (ReadOnlyMemory<byte> record in PreservedRecords.Split(own))
+            {
+                if (!source.IsClamped && PreservedRecords.GetType(record.Span) == (RecordType)source.Header.Type
+                    && BinaryPrimitives.ReadUInt16LittleEndian(record.Span) >> 4 == source.Header.Instance)
+                {
+                    records.AddSetting(record, reader.Tail(source.Offset).Slice(0, RecordHeader.Size + (int)source.BodyLength).ToArray());
+                }
+            }
+        }
+    }
+
+    private static void WriteSettings(RecordWriter writer, PptSourceRecords? records, Action<RecordWriter> write)
+    {
+        if (records is null)
+        {
+            write(writer);
+            return;
+        }
+
+        foreach (ReadOnlyMemory<byte> record in PreservedRecords.Split(ProgTagWriter.Capture(new DiagnosticsReporter(DiagnosticsSinks.Null), write)))
+        {
+            writer.WriteRecord((records.FindSetting(record.Span) ?? record).Span);
+        }
+    }
+
+    private static void WriteViews(RecordWriter writer, ViewSettings views)
+    {
         if (views.Normal is { } normal)
         {
             WriteNormalView(writer, normal);
@@ -227,13 +298,14 @@ internal static class DocumentSettingsWriter
         WriteView(writer, RecordType.SorterViewInfo, views.Sorter, views.Sorter?.ShowFormatting == false);
     }
 
-    /// <summary>Writes the settings that are in the data of the <c>___PPT10</c> tag of the document: the grid, the subset flag and the privacy flag.</summary>
+    /// <summary>Writes the settings that are in the data of the <c>___PPT10</c> tag of the document: the grid, the subset flag, the authors of comments and the privacy flag.</summary>
     /// <param name="writer">The writer, in the data.</param>
-    /// <param name="presentation">The presentation.</param>
-    internal static void WriteDocumentFlags(RecordWriter writer, Presentation presentation)
+    /// <param name="context">The save.</param>
+    internal static void WriteDocumentFlags(RecordWriter writer, PptWriteContext context)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        ArgumentNullException.ThrowIfNull(presentation);
+        ArgumentNullException.ThrowIfNull(context);
+        Presentation presentation = context.Presentation;
         if (presentation.ViewPropertiesForReading.GridSpacing is { } grid)
         {
             // The unit is 1/1024 of a master unit, of which an inch has 576.
@@ -248,6 +320,7 @@ internal static class DocumentSettingsWriter
             SlideWriter.WriteNumber(writer, RecordType.FontEmbedFlags10Atom, 1);
         }
 
+        WriteCommentAuthors(writer, context);
         if (presentation.Settings.RemovePersonalInfoOnSave == true)
         {
             SlideWriter.WriteNumber(writer, RecordType.FilterPrivacyFlags10Atom, 1);
@@ -331,19 +404,19 @@ internal static class DocumentSettingsWriter
         return text.ToString();
     }
 
-    private static void WriteComment(RecordWriter writer, Comment comment, string text, Point2D position)
+    private static void WriteComment(RecordWriter writer, Comment comment, uint index, string text, Point2D position)
     {
         writer.BeginContainer((ushort)RecordType.Comment10);
         ProgTagWriter.WriteString(writer, 0, Cut(comment.Author.Name, MaxAuthorLength));
-        ProgTagWriter.WriteString(writer, 1, Cut(text.Replace('\n', '\r'), MaxCommentLength));
+        ProgTagWriter.WriteString(writer, 1, Cut(text, MaxCommentLength));
         ProgTagWriter.WriteString(writer, 2, Cut(comment.Author.Initials, MaxInitialsLength));
         writer.BeginAtom((ushort)RecordType.Comment10Atom);
-        writer.WriteInt32(comment.RefNumber);
+        writer.WriteUInt32(index);
 
-        // A SYSTEMTIME: year, month, day of the week, day, hour, minute, second and millisecond. Zeros stand for no date.
+        // A SYSTEMTIME: year, month, day of the week, day, hour, minute, second and millisecond. Zeros stand for no date. PowerPoint 16.0 writes 0 for every day of the week.
         DateTime? created = comment.Created?.DateTime;
         foreach (int part in (ReadOnlySpan<int>)[
-            created?.Year ?? 0, created?.Month ?? 0, (int)(created?.DayOfWeek ?? 0), created?.Day ?? 0, created?.Hour ?? 0, created?.Minute ?? 0, created?.Second ?? 0, created?.Millisecond ?? 0])
+            created?.Year ?? 0, created?.Month ?? 0, 0, created?.Day ?? 0, created?.Hour ?? 0, created?.Minute ?? 0, created?.Second ?? 0, created?.Millisecond ?? 0])
         {
             writer.WriteUInt16((ushort)part);
         }
@@ -355,7 +428,7 @@ internal static class DocumentSettingsWriter
         writer.EndContainer();
     }
 
-    private static void WriteShowSettings(RecordWriter writer, ShowSettings settings, PptWriteContext context)
+    private static void WriteShowSettings(RecordWriter writer, ShowSettings settings, Presentation presentation)
     {
         bool isDefault = settings is
         {
@@ -377,7 +450,7 @@ internal static class DocumentSettingsWriter
         Span<byte> body = stackalloc byte[ShowInfoLength];
         body.Clear();
         ColorIndexStruct pen = settings.PenColor is { } color
-            ? TextValueConverter.ToColor(color, context.Presentation.Masters.Count > 0 ? context.Presentation.Masters[0].GetEffectiveTheme() : null)
+            ? TextValueConverter.ToColor(color, presentation.Masters.Count > 0 ? presentation.Masters[0].GetEffectiveTheme() : null)
             : new ColorIndexStruct(0xFF, 0, 0, ColorIndexStruct.SRgb);
         (body[0], body[1], body[2], body[3]) = (pen.Red, pen.Green, pen.Blue, pen.Index);
         BinaryPrimitives.WriteInt32LittleEndian(body[4..], settings.KioskRestart is { } restart ? (int)Math.Clamp(restart.TotalMilliseconds, 0, int.MaxValue - 1) : int.MaxValue);

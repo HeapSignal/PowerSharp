@@ -396,7 +396,7 @@ internal static class CssProperties
         Add(CssProperty.Cursor, "cursor", true, "auto");
         Add(CssProperty.Direction, "direction", true, "ltr", keywords: ["ltr", "rtl"]);
         Add(CssProperty.Display, "display", false, "inline");
-        Add(CssProperty.DominantBaseline, "dominant-baseline", false, "auto");
+        Add(CssProperty.DominantBaseline, "dominant-baseline", true, "auto");
         Add(CssProperty.EnableBackground, "enable-background", false, "accumulate");
         Add(CssProperty.Fill, "fill", true, "black", ValueKind.Paint);
         Add(CssProperty.FillOpacity, "fill-opacity", true, "1");

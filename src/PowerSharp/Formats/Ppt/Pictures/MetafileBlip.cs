@@ -23,26 +23,44 @@ internal enum MetafileCompression : byte
 }
 
 /// <summary>The <c>OfficeArtMetafileHeader</c> before the bytes of an EMF, WMF or PICT blip ([MS-ODRAW] 2.2.31, FR-PPT-173).</summary>
-/// <param name="UncompressedSize">The size of the metafile (<c>cbSize</c>).</param>
-/// <param name="Left">The left side of the clipping rectangle (<c>rcBounds</c>).</param>
-/// <param name="Top">The top of the clipping rectangle.</param>
-/// <param name="Right">The right side of the clipping rectangle.</param>
-/// <param name="Bottom">The bottom of the clipping rectangle.</param>
-/// <param name="Width">The width to draw the metafile in, in EMU (<c>ptSize</c>).</param>
-/// <param name="Height">The height to draw the metafile in, in EMU.</param>
-/// <param name="StoredSize">The size of the bytes that follow (<c>cbSave</c>).</param>
-/// <param name="Compression">Whether they are compressed.</param>
-internal readonly record struct MetafileHeader(
-    uint UncompressedSize,
-    int Left,
-    int Top,
-    int Right,
-    int Bottom,
-    int Width,
-    int Height,
-    uint StoredSize,
-    MetafileCompression Compression)
+/// <param name="uncompressedSize">The size of the metafile (<c>cbSize</c>).</param>
+/// <param name="left">The left side of the clipping rectangle (<c>rcBounds</c>).</param>
+/// <param name="top">The top of the clipping rectangle.</param>
+/// <param name="right">The right side of the clipping rectangle.</param>
+/// <param name="bottom">The bottom of the clipping rectangle.</param>
+/// <param name="width">The width to draw the metafile in, in EMU (<c>ptSize</c>).</param>
+/// <param name="height">The height to draw the metafile in, in EMU.</param>
+/// <param name="storedSize">The size of the bytes that follow (<c>cbSave</c>).</param>
+/// <param name="compression">Whether they are compressed.</param>
+internal readonly struct MetafileHeader(
+    uint uncompressedSize,
+    int left,
+    int top,
+    int right,
+    int bottom,
+    int width,
+    int height,
+    uint storedSize,
+    MetafileCompression compression)
 {
+    public uint UncompressedSize { get; } = uncompressedSize;
+
+    public int Left { get; init; } = left;
+
+    public int Top { get; init; } = top;
+
+    public int Right { get; init; } = right;
+
+    public int Bottom { get; init; } = bottom;
+
+    public int Width { get; } = width;
+
+    public int Height { get; } = height;
+
+    public uint StoredSize { get; } = storedSize;
+
+    public MetafileCompression Compression { get; } = compression;
+
     /// <summary>The size of the header in bytes.</summary>
     internal const int Size = 34;
 

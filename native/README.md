@@ -153,13 +153,18 @@ message and you install it. Exit status: 0 success, 1 a check or command failed,
 | `build --rid <rid> [--out <dir>]` | Builds the release library of a RID, checks its exports, what it needs from the system and its size, and puts it with its symbol file and `size-report.json` into `<dir>/<rid>/` (default `<dir>`: `target/dist`) |
 | `test [--rid <rid>] [--bless]` | Checks that `rust-toolchain.toml` pins an exact `1.MINOR.PATCH`, that every crate is on edition 2024 and that no `allow` of `clippy::disallowed_methods` or `clippy::disallowed_types` appears outside a `tests` folder; runs `cargo test --workspace --locked`; builds the release library and checks that it exports only `ps_get_api` (PE export table read directly, `nm -D --defined-only` on Linux and Android, `nm -gU` on macOS; static libraries have no exports and are skipped). `--bless` sets `PS_NATIVE_BLESS=1` for the test processes so that snapshot tests rewrite their expected files, and first derives `tests/fixtures/psdl-malformed` again from the golden files |
 | `fuzz --target <name> --seconds <n>` | Runs a fuzz target for n seconds of the processor with the corpus of `fuzz/corpus/<name>`, which it reduces afterwards. Findings go to `target/fuzz/findings` |
-| `pack --artifacts <dir> --out <dir>` | Puts the libraries of `<artifacts>/<rid>/`, the notices (cargo-about) and the SBOM of the crates together for `dotnet pack -p:PowerSharpNativeAssets=<out>` |
+| `pack --artifacts <dir> --out <dir> [--symbols <dir>] [--partial]` | Puts the libraries of `<artifacts>/<rid>/`, the notices (cargo-about) and the SBOM of the crates together for `dotnet pack -p:PowerSharpNativeAssets=<out>`. With `--symbols` the symbol files go to `<symbols>/<rid>-<build ID>/`. A missing library of a release, a file that no build writes and symbols of another build are refused; `--partial` allows missing libraries, for a package of your own |
 | `gate --rid <rid> [--parity <file>]` | Builds the release library, times both backends with the category `render` of the benchmarks (at least 3 warm-up and 15 timed renders a page) and prints the medians, the speedup and the decision of spec 26 §6.4. Runs only on a computer with that RID. The parity result is the `parity-report.json` of the job `parity` for the same commit and RID, by default `artifacts/parity/parity-report.json`; without it the decision is `disabled` |
 | `repro-check --rid <rid>` | Copies `native/` to two folders, builds the library in each with its own `CARGO_HOME` and target folder, and compares the SHA-256 of every file; a difference names the file and its first byte |
 
 `--rid` takes any RID of the table; for a RID other than the machine's own, the Rust target must already be installed
 (`rustup target add <triple>`), and `test` runs the tests of that target through whatever runner the cargo configuration
 names. Set `RUSTUP_TOOLCHAIN` as described above when the machine does not have every target of `rust-toolchain.toml`.
+
+`test --rid browser-wasm` runs the tests that need neither files nor threads in Node.js, without and with the kernels for
+`simd128`. It needs `emcc` on the path; `bash eng/ci/emscripten-env.sh <folder>` prints the variables for the one of the
+.NET workload `wasm-tools-net10`. `test` and `build` for `linux-riscv64` and `linux-loongarch64` take the cross compilers
+and the emulator of Ubuntu 24.04.
 
 ## ABI rule
 

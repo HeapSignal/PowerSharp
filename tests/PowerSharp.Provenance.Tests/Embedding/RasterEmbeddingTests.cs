@@ -160,6 +160,33 @@ public sealed class RasterEmbeddingTests
         Assert.AreEqual(2, BinaryPrimitives.ReadUInt16BigEndian(signed.AsSpan((int)range.Start + 6)));
     }
 
+    /// <summary>The ingredient says what was found when its own manifest was checked: C2PA asks for it, and its reference tool calls the file invalid without it.</summary>
+    [TestMethod]
+    [Requirement("TR-ENH-007")]
+    public void AnExistingManifest_IsCheckedBeforeItBecomesAnIngredient()
+    {
+        foreach ((byte[] file, Embedder embed, _) in Formats)
+        {
+            byte[] once = embed(file, SignedImages.Manifest, SignedImages.Signer(), null);
+            byte[] changed = [.. once];
+            changed[^20] ^= 1;
+            Assert.AreEqual(ManifestStatus.Invalid, ProvenanceVerifier.Verify(changed).Status);
+
+            CollectionAssert.IsSubsetOf((string[])["claimSignature.validated", "assertion.dataHash.match"], Codes(embed(once, SignedImages.Manifest, SignedImages.Signer(), null), "success"));
+            Assert.IsEmpty(Codes(embed(once, SignedImages.Manifest, SignedImages.Signer(), null), "failure"));
+            CollectionAssert.AreEqual((string[])["assertion.dataHash.mismatch"], Codes(embed(changed, SignedImages.Manifest, SignedImages.Signer(), null), "failure"));
+        }
+
+        static string[] Codes(byte[] signed, string kind)
+        {
+            CborValue ingredient = TestImages.Assertion(Store(signed), IngredientAssertion.AssertionLabel);
+            Assert.IsTrue(ingredient.TryGetValue("validationResults", out CborValue? results));
+            Assert.IsTrue(results.TryGetValue("activeManifest", out CborValue? active));
+            Assert.IsTrue(active.TryGetValue(kind, out CborValue? found));
+            return [.. found.Items.Select(static status => TestImages.Text(status, "code"))];
+        }
+    }
+
     [TestMethod]
     public void AnExistingManifest_BecomesAnIngredient()
     {

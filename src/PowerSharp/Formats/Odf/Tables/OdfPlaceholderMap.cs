@@ -9,9 +9,14 @@ using PowerSharp.Primitives.Geometry;
 namespace PowerSharp.Formats.Odf.Tables;
 
 /// <summary>One row of the class table: a <c>presentation:class</c> and the placeholder type it stands for.</summary>
-/// <param name="Class">The value of <c>presentation:class</c> or <c>presentation:object</c>.</param>
-/// <param name="Type">The placeholder type.</param>
-internal readonly record struct OdfPlaceholderRow(string Class, PlaceholderRole Type);
+/// <param name="class">The value of <c>presentation:class</c> or <c>presentation:object</c>.</param>
+/// <param name="type">The placeholder type.</param>
+internal readonly struct OdfPlaceholderRow(string @class, PlaceholderRole type)
+{
+    public string Class { get; } = @class;
+
+    public PlaceholderRole Type { get; } = type;
+}
 
 /// <summary>
 /// Table 5.2 of spec 23 (FR-ODP-088, SR-ODP-030): <c>presentation:class</c> to placeholder type and back, and the boxes of the AutoLayout table. The types of a

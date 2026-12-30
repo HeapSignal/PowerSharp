@@ -1,0 +1,104 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using PowerSharp.Eng.Tests.Support;
+
+namespace PowerSharp.Eng.Tests.Workflows;
+
+/// <summary><c>eng/ci/retry-lost-jobs.sh</c> starts a run again only when GitHub had no runner for one of its jobs. It runs against a <c>gh</c> with prepared answers.</summary>
+[TestClass]
+[OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+public sealed class RetryLostJobsTests
+{
+    private const string Gh = """
+        #!/usr/bin/env bash
+        filter="."
+        file="jobs.json"
+        post=""
+        while [ $# -gt 0 ]; do
+          case "$1" in
+            --jq) filter="$2"; shift ;;
+            --method) post="$2 "; shift ;;
+            repos/*) url="$1"; case "$1" in */check-runs/*) id="${1#*/check-runs/}"; file="notes-${id%%/*}.json" ;; esac ;;
+          esac
+          shift
+        done
+        if [ -n "$post" ]; then printf '%s%s\n' "$post" "$url" >> "$FAKE/calls.txt"; exit; fi
+        jq -r "$filter" "$FAKE/$file"
+        """;
+
+    private const string Jobs = """
+        {"jobs":[{"id":1,"conclusion":"success","runner_id":5,"steps":[{}]},{"id":2,"conclusion":"failure","runner_id":6,"steps":[{}]},
+                 {"id":3,"conclusion":"cancelled","runner_id":7,"steps":[{}]},{"id":4,"conclusion":"cancelled","runner_id":0,"steps":[]}]}
+        """;
+
+    private const string NoRunner = """[{"message":"The job was not acquired by Runner of type hosted even after multiple attempts"},{"message":"Due to capacity constraints"}]""";
+
+    [TestMethod]
+    [DataRow("1", NoRunner, true)]
+    [DataRow("4", NoRunner, true)]
+    [DataRow("5", NoRunner, false)]
+    [DataRow("1", """[{"message":"The run was canceled by a person."}]""", false)]
+    [DataRow("1", "[]", false)]
+    public void Run_IsStartedAgain_OnlyWhenAJobHadNoRunner(string attempt, string annotations, bool isStarted)
+    {
+        using TempFolder folder = new();
+        _ = folder.Write("jobs.json", Jobs);
+        _ = folder.Write("notes-4.json", annotations);
+
+        string[] calls = Run(folder, "77", attempt, exitCode: 0);
+
+        string[] expected = isStarted ? ["POST repos/o/r/actions/runs/77/rerun-failed-jobs"] : [];
+        CollectionAssert.AreEqual(expected, calls);
+    }
+
+    [TestMethod]
+    public void Run_WithoutACancelledJob_IsLeftAlone()
+    {
+        using TempFolder folder = new();
+        _ = folder.Write("jobs.json", """{"jobs":[{"id":2,"conclusion":"failure","runner_id":6,"steps":[{}]}]}""");
+
+        Assert.IsEmpty(Run(folder, "77", "1", exitCode: 0));
+    }
+
+    [TestMethod]
+    public void Run_IdThatIsNoNumber_IsRefused()
+    {
+        using TempFolder folder = new();
+
+        Assert.IsEmpty(Run(folder, "7/../8", "1", exitCode: 2));
+    }
+
+    // The workflow may start jobs, so nothing of a pull request may reach it.
+    [TestMethod]
+    public void Workflow_LooksAtPushesToMainOnly()
+    {
+        string text = File.ReadAllText(RepoPaths.Combine(".github", "workflows", "retry-lost-jobs.yml"));
+
+        Assert.Contains("branches: [main]", text);
+        Assert.Contains("github.event.workflow_run.event == 'push'", text);
+        Assert.DoesNotContain("ref:", text);
+        Assert.DoesNotContain("download-artifact", text);
+    }
+
+    private static string[] Run(TempFolder folder, string run, string attempt, int exitCode)
+    {
+        string gh = folder.Write("bin/gh", Gh.Replace("\r\n", "\n", StringComparison.Ordinal));
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(gh, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
+        string calls = folder.Write("calls.txt", string.Empty);
+        Dictionary<string, string?> environment = new()
+        {
+            ["PATH"] = folder.Combine("bin") + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH"),
+            ["FAKE"] = folder.Path,
+            ["GITHUB_REPOSITORY"] = "o/r",
+            ["RUN_ID"] = run,
+            ["RUN_ATTEMPT"] = attempt,
+        };
+        ProcessResult result = ProcessRunner.Run("bash", [RepoPaths.Combine("eng", "ci", "retry-lost-jobs.sh")], folder.Path, environment, timeoutSeconds: 60);
+        Assert.AreEqual(exitCode, result.ExitCode, result.AllOutput);
+        return File.ReadAllText(calls).Split('\n', StringSplitOptions.RemoveEmptyEntries);
+    }
+}

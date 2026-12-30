@@ -208,7 +208,7 @@ internal sealed class CodeShapeKindConverter() : RequiredEnumTextConverter<CodeS
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     Converters = [typeof(CodePageKindConverter), typeof(CodeShapeKindConverter)])]
-[JsonSerializable(typeof(DeckAsCodeContract))]
-[JsonSerializable(typeof(DeckDocumentContract))]
-[JsonSerializable(typeof(PageDocumentContract))]
-internal sealed partial class DeckAsCodeJsonContext : JsonSerializerContext;
+[JsonContract(typeof(DeckAsCodeContract))]
+[JsonContract(typeof(DeckDocumentContract))]
+[JsonContract(typeof(PageDocumentContract))]
+internal sealed partial class DeckAsCodeJsonContext : JsonContractContext;

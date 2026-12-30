@@ -276,5 +276,12 @@ internal sealed class MediaPlaybackTiming : IMediaTimingService
         Other,
     }
 
-    private readonly record struct Call(TimeNode Effect, CallPlace Place, bool IsToggle);
+    private readonly struct Call(TimeNode effect, CallPlace place, bool isToggle)
+    {
+        public TimeNode Effect { get; } = effect;
+
+        public CallPlace Place { get; } = place;
+
+        public bool IsToggle { get; } = isToggle;
+    }
 }

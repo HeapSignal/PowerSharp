@@ -447,7 +447,16 @@ public sealed class TextRange
     }
 
     // A boundary: the paragraph that holds it, its offset in that paragraph and the body offset where the paragraph starts.
-    private readonly record struct Position(int Index, Paragraph? Paragraph, int Offset, int Base);
+    private readonly struct Position(int index, Paragraph? paragraph, int offset, int @base)
+    {
+        public int Index { get; } = index;
+
+        public Paragraph? Paragraph { get; } = paragraph;
+
+        public int Offset { get; } = offset;
+
+        public int Base { get; } = @base;
+    }
 
     // Why a range does not fit: what was found, in numbers only.
     private readonly struct Fault

@@ -80,5 +80,16 @@ internal sealed class NodeTreeIndex
     }
 
     // Connection is the parOf connection to the parent.
-    internal sealed record NodePlace(SmartArtItem? Parent, SmartArtConnection? Connection, IReadOnlyList<SmartArtItem> Children, int Level, int Position);
+    internal sealed class NodePlace(SmartArtItem? parent, SmartArtConnection? connection, IReadOnlyList<SmartArtItem> children, int level, int position)
+    {
+        public SmartArtItem? Parent { get; } = parent;
+
+        public SmartArtConnection? Connection { get; } = connection;
+
+        public IReadOnlyList<SmartArtItem> Children { get; } = children;
+
+        public int Level { get; } = level;
+
+        public int Position { get; } = position;
+    }
 }

@@ -83,7 +83,11 @@ internal static class ProgTagWriter
         ArgumentNullException.ThrowIfNull(writer);
         writer.BeginContainer((ushort)RecordType.ProgStringTag);
         WriteString(writer, 0, name);
-        WriteString(writer, 1, value);
+        if (value.Length > 0)
+        {
+            WriteString(writer, 1, value);
+        }
+
         writer.EndContainer();
     }
 

@@ -118,5 +118,5 @@ internal sealed class MergeResolutionConverter() : RequiredEnumTextConverter<Mer
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     Converters = [typeof(DiffElementKindConverter), typeof(MergeResolutionConverter)])]
-[JsonSerializable(typeof(MergeReportContract))]
-internal sealed partial class MergeReportJsonContext : JsonSerializerContext;
+[JsonContract(typeof(MergeReportContract))]
+internal sealed partial class MergeReportJsonContext : JsonContractContext;

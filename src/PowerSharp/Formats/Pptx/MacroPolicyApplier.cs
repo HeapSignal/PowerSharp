@@ -13,18 +13,24 @@ using PowerSharp.Vba;
 namespace PowerSharp.Formats.Pptx;
 
 /// <summary>What <see cref="MacroPolicyApplier.Apply"/> decided and the candidates it leaves for <see cref="PartPlan.Build"/>.</summary>
-/// <param name="Vba">The plan of the VBA project: the outcome, the part, its relationship, its bytes and the main content type of the variant.</param>
-/// <param name="Candidates">
+/// <param name="vba">The plan of the VBA project: the outcome, the part, its relationship, its bytes and the main content type of the variant.</param>
+/// <param name="candidates">
 /// The parts the save would write, in the order they were given: the presentation part with the content type of the variant and the vbaProject
 /// relationship the plan wants, the <c>vbaProject.bin</c> part of the plan in the place of the one the source had (or at the end when it had none), and
 /// no stale <c>vbaProject.bin</c> candidate. A new list; the one that was passed is not changed.
 /// </param>
-/// <param name="Hyperlinks">
+/// <param name="hyperlinks">
 /// The macro actions that the save writes as <see cref="Hyperlink.None"/> (FR-VBA-101), when the project was dropped and the presentation was given;
 /// otherwise <see langword="null"/>.
 /// </param>
-internal sealed record MacroPolicyResult(VbaPartPlan Vba, List<PartPlanEntry> Candidates, MacroHyperlinkCleanup? Hyperlinks)
+internal sealed class MacroPolicyResult(VbaPartPlan vba, List<PartPlanEntry> candidates, MacroHyperlinkCleanup? hyperlinks)
 {
+    public VbaPartPlan Vba { get; } = vba;
+
+    public List<PartPlanEntry> Candidates { get; } = candidates;
+
+    public MacroHyperlinkCleanup? Hyperlinks { get; } = hyperlinks;
+
     /// <summary>Gets what the plan decided about the VBA project.</summary>
     public VbaPartOutcome Outcome => Vba.Outcome;
 

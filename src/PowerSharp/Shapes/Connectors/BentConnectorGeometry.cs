@@ -8,7 +8,12 @@ using PowerSharp.Shapes.Geometry;
 namespace PowerSharp.Shapes;
 
 /// <summary>The geometry of a routed connector and its place on the slide.</summary>
-internal readonly record struct RoutedConnector(PresetGeometry Geometry, ShapePose Pose);
+internal readonly struct RoutedConnector(PresetGeometry geometry, ShapePose pose)
+{
+    public PresetGeometry Geometry { get; } = geometry;
+
+    public ShapePose Pose { get; } = pose;
+}
 
 /// <summary>
 /// Turns an elbow route into one of the presets <c>bentConnector2</c> to <c>bentConnector5</c> with its frame and adjust values (spec 09 section 6.9, FR-SHP-187, T09.11.04).

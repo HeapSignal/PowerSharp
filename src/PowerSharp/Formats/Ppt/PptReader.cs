@@ -175,11 +175,23 @@ internal sealed class PptReader
     internal static OpcPackage OpenZipPayload(ReadOnlyMemory<byte> payload, OperationScope scope)
     {
         ArgumentNullException.ThrowIfNull(scope);
+        return scope.Register(OpenUnregisteredZipPayload(payload, scope));
+    }
+
+    /// <summary>
+    /// Opens a payload as <see cref="OpenZipPayload(ReadOnlyMemory{byte}, OperationScope)"/> does, without making the operation keep it. A deck can have a payload for each shape, so the operation
+    /// would hold all of them until the load ends (NFR-PPT-002). The package reads nothing but <paramref name="payload"/>, so there is nothing to release but memory.
+    /// </summary>
+    /// <param name="payload">The bytes of the package.</param>
+    /// <param name="scope">The operation that the reads belong to.</param>
+    /// <returns>The package.</returns>
+    internal static OpcPackage OpenUnregisteredZipPayload(ReadOnlyMemory<byte> payload, OperationScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
         MemoryStream stream = MemoryMarshal.TryGetArray(payload, out ArraySegment<byte> segment) && segment.Array is not null
             ? new MemoryStream(segment.Array, segment.Offset, segment.Count, writable: false)
             : new MemoryStream(payload.ToArray(), writable: false);
-        _ = scope.Register(stream);
-        return scope.Register(OpcPackage.Open(stream, PackageReadOptions.Default, scope));
+        return OpcPackage.Open(stream, PackageReadOptions.Default, scope);
     }
 
     // FR-PPT-437: damage that the compound-file layer finds while the file is opened is a CorruptDocumentException of the PPT reader.
@@ -196,21 +208,21 @@ internal sealed class PptReader
         }
     }
 
-    // Reads a whole stream of the compound file. The buffer grows with the bytes that the sector chain delivers, never with the size that the
-    // directory states (FR-PPT-431), and a failure of the layer names the stream (FR-PPT-437).
+    // Reads a whole stream of the compound file. The length of an open stream is what its sector chain in the file has, never more, so that the size that the
+    // directory states allocates nothing (FR-PPT-431), and a failure of the layer names the stream (FR-PPT-437).
     private static ReadOnlyMemory<byte> ReadStream(CfbStreamEntry entry, string name, OperationScope scope)
     {
         try
         {
             using Stream input = entry.OpenRead();
-            using var buffer = new MemoryStream();
-            input.CopyTo(buffer);
-            if (!buffer.TryGetBuffer(out ArraySegment<byte> segment))
+            if (input.Length > Array.MaxLength)
             {
-                return buffer.ToArray();
+                throw new IOException("The stream is too long to be read into memory.");
             }
 
-            return new ReadOnlyMemory<byte>(segment.Array!, segment.Offset, segment.Count);
+            byte[] content = new byte[input.Length];
+            input.ReadExactly(content);
+            return content;
         }
         catch (Exception exception) when (PptErrors.IsCompoundFileDamage(exception))
         {

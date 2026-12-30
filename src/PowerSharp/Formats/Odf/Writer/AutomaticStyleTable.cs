@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Xml;
 using PowerSharp.Formats.Odf.Styles;
@@ -150,10 +151,17 @@ internal readonly record struct AutomaticStyleProperty(
 }
 
 /// <summary>An attribute of the style element itself, other than its name, family and parent: <c>style:list-style-name</c>, <c>style:master-page-name</c>, <c>style:data-style-name</c> and the like.</summary>
-/// <param name="Namespace">The namespace of the attribute; a namespace of the table.</param>
-/// <param name="LocalName">The local name of the attribute.</param>
-/// <param name="Value">The attribute value.</param>
-internal readonly record struct AutomaticStyleAttribute(OdfNamespace Namespace, string LocalName, string Value);
+/// <param name="namespace">The namespace of the attribute; a namespace of the table.</param>
+/// <param name="localName">The local name of the attribute.</param>
+/// <param name="value">The attribute value.</param>
+internal readonly struct AutomaticStyleAttribute(OdfNamespace @namespace, string localName, string value)
+{
+    public OdfNamespace Namespace { get; } = @namespace;
+
+    public string LocalName { get; } = localName;
+
+    public string Value { get; } = value;
+}
 
 /// <summary>
 /// The content of one automatic style, after the context was subtracted (spec 23 section 6.8 steps 2 and 3): its parent, the attributes of the style
@@ -189,6 +197,7 @@ internal sealed class AutomaticStyleSpec
     private readonly AutomaticStyleProperty[] _properties;
     private readonly OdfStyleElement[] _children;
     private string? _key;
+    private Dictionary<OdfStyleElement, int>? _order;
 
     /// <summary>Initializes the content of a style.</summary>
     /// <param name="parentName"><c>style:parent-style-name</c>, or <see langword="null"/> for none.</param>
@@ -262,6 +271,14 @@ internal sealed class AutomaticStyleSpec
     /// <summary>Gets the child elements of a list style in document order.</summary>
     public IReadOnlyList<OdfStyleElement> Children => _children;
 
+    /// <summary>Gets the place of a structured property among those that were read, which it keeps when the style is written; the order says nothing.</summary>
+    /// <param name="element">The element of the property.</param>
+    /// <returns>The place, or 0 for a content that was not read.</returns>
+    internal int PlaceOf(OdfStyleElement element)
+    {
+        return _order?.GetValueOrDefault(element) ?? 0;
+    }
+
     /// <summary>Gets a value indicating whether the content says nothing: no parent, attribute, property or child. The context already provides everything, so no style is needed.</summary>
     public bool IsEmpty => ParentName is null && _properties.Length == 0 && _attributes.Length == 0 && _children.Length == 0;
 
@@ -290,6 +307,7 @@ internal sealed class AutomaticStyleSpec
         }
 
         var properties = new Dictionary<(OdfPropertyGroup, OdfNamespace, string, bool), AutomaticStyleProperty>();
+        var order = new Dictionary<OdfStyleElement, int>(ReferenceEqualityComparer.Instance);
         foreach (OdfStylePropertySet set in style.PropertySets)
         {
             foreach (OdfStyleAttribute attribute in set.Element.Attributes)
@@ -310,11 +328,12 @@ internal sealed class AutomaticStyleSpec
                 if (child.Namespace != OdfNamespace.Unknown)
                 {
                     _ = properties.TryAdd((set.Group, child.Namespace, child.LocalName, true), AutomaticStyleProperty.FromElement(set.Group, child));
+                    _ = order.TryAdd(child, order.Count);
                 }
             }
         }
 
-        return new AutomaticStyleSpec(style.ParentName, properties.Values, attributes);
+        return new AutomaticStyleSpec(style.ParentName, properties.Values, attributes) { _order = order.Count > 1 ? order : null };
     }
 
     /// <summary>Reads the content of a loaded <c>text:list-style</c>: its attributes other than the name and its level elements.</summary>
@@ -480,15 +499,27 @@ internal sealed class AutomaticStyleSpec
 }
 
 /// <summary>The style that an element had when it was loaded: the name it used and the content that style had, so the table can reuse the name while that content is unchanged (FR-ODP-371).</summary>
-/// <param name="Name">The name of the automatic style.</param>
-/// <param name="Spec">What the style said, as <see cref="AutomaticStyleSpec.FromStyle"/> reads it.</param>
-internal readonly record struct PreservedAutomaticStyle(string Name, AutomaticStyleSpec Spec);
+/// <param name="name">The name of the automatic style.</param>
+/// <param name="spec">What the style said, as <see cref="AutomaticStyleSpec.FromStyle"/> reads it.</param>
+internal readonly struct PreservedAutomaticStyle(string name, AutomaticStyleSpec spec)
+{
+    public string Name { get; } = name;
+
+    public AutomaticStyleSpec Spec { get; } = spec;
+}
 
 /// <summary>One style of the table: its family, its name and what it says.</summary>
-/// <param name="Family">The family.</param>
-/// <param name="Name">The name that elements refer to.</param>
-/// <param name="Spec">The content.</param>
-internal sealed record AutomaticStyleEntry(AutomaticStyleFamily Family, string Name, AutomaticStyleSpec Spec);
+/// <param name="family">The family.</param>
+/// <param name="name">The name that elements refer to.</param>
+/// <param name="spec">The content.</param>
+internal sealed class AutomaticStyleEntry(AutomaticStyleFamily family, string name, AutomaticStyleSpec spec)
+{
+    public AutomaticStyleFamily Family { get; } = family;
+
+    public string Name { get; } = name;
+
+    public AutomaticStyleSpec Spec { get; } = spec;
+}
 
 /// <summary>
 /// The automatic styles of one part of an ODP package (spec 23 section 6.8, FR-ODP-371): it takes the content that remains after the context was
@@ -599,14 +630,15 @@ internal sealed class AutomaticStyleTable
     /// <param name="family">The family of the element's style.</param>
     /// <param name="spec">What the element needs beyond its context.</param>
     /// <param name="preserved">The style that the element had when it was loaded, or <see langword="null"/>.</param>
+    /// <param name="isEmptyKept">Whether a style without any property gets a name too.</param>
     /// <returns>The name, or <see langword="null"/> when <paramref name="spec"/> is empty: the element needs no automatic style.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="spec"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="family"/> is not a member of <see cref="AutomaticStyleFamily"/>.</exception>
-    public string? GetName(AutomaticStyleFamily family, AutomaticStyleSpec spec, PreservedAutomaticStyle? preserved = null)
+    public string? GetName(AutomaticStyleFamily family, AutomaticStyleSpec spec, PreservedAutomaticStyle? preserved = null, bool isEmptyKept = false)
     {
         AutomaticStyleFamilies.Check(family);
         ArgumentNullException.ThrowIfNull(spec);
-        if (spec.IsEmpty)
+        if (spec.IsEmpty && !isEmptyKept)
         {
             return null;
         }
@@ -758,9 +790,9 @@ internal sealed class AutomaticStyleTable
         while (at < properties.Count)
         {
             OdfPropertyGroup group = properties[at].Group;
-            if (group == OdfPropertyGroup.Graphic && entry.Family == AutomaticStyleFamily.TableCell)
+            if (group == OdfPropertyGroup.Graphic && entry.Family is (AutomaticStyleFamily.TableCell or AutomaticStyleFamily.Paragraph or AutomaticStyleFamily.Text))
             {
-                // The standard has no graphic properties in a cell style; this is where LibreOffice has them.
+                // The standard has no graphic properties in the style of a cell or a text; this is where LibreOffice has them.
                 writer.WriteStartElement("loext", "graphic-properties", OdfNamespaces.LoextUri);
             }
             else
@@ -779,12 +811,9 @@ internal sealed class AutomaticStyleTable
                 end++;
             }
 
-            for (int i = at; i < end; i++)
+            foreach (OdfStyleElement element in properties.Skip(at).Take(end - at).Where(static property => property.IsElement).Select(static property => property.Element!).OrderBy(spec.PlaceOf))
             {
-                if (properties[i].IsElement)
-                {
-                    WriteElement(writer, properties[i].Element!);
-                }
+                WriteElement(writer, element);
             }
 
             writer.WriteEndElement();

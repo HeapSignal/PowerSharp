@@ -16,7 +16,20 @@ using static PowerSharp.AgentInterface.Operations.Animations.AnimationOperationS
 namespace PowerSharp.AgentInterface.Operations.Animations;
 
 /// <summary>What the target of <c>setAnimation</c> names, after its ref is resolved.</summary>
-internal sealed record AnimationTargetChoice(Slide Slide, Shape Shape, Paragraph? Paragraph, SmartArtItem? Node, int? Series, int? Point);
+internal sealed class AnimationTargetChoice(Slide slide, Shape shape, Paragraph? paragraph, SmartArtItem? node, int? series, int? point)
+{
+    public Slide Slide { get; } = slide;
+
+    public Shape Shape { get; } = shape;
+
+    public Paragraph? Paragraph { get; } = paragraph;
+
+    public SmartArtItem? Node { get; } = node;
+
+    public int? Series { get; } = series;
+
+    public int? Point { get; } = point;
+}
 
 /// <summary>Checks and applies <c>setAnimation</c>.</summary>
 internal static class SetAnimationOperations

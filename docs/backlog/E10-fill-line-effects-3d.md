@@ -734,7 +734,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.09.05 — Arrowhead visual tests
 
-- Status: review (323 of 324 arrowheads pass with PowerPoint for macOS; the small and long `straight` arrow has 0.9754)
+- Status: review (every arrowhead passes with PowerPoint for macOS, the lowest 0.98; missing: the pictures of PowerPoint for Windows, step `pictures`)
 - Estimate: S
 - Depends on: T10.09.03, S36.04
 - Spec: TR-FMT-007
@@ -991,11 +991,11 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.13.03 — Sketched line rendering
 
-- Status: todo
+- Status: review (sketched shapes are stored with the bent outline and pass against the picture of PowerPoint for macOS; missing: the picture of PowerPoint for Windows)
 - Estimate: M
 - Depends on: T10.08.01, T10.02.05
 - Spec: RR-FMT-025
-- Files: src/PowerSharp.Rendering/Scene/Strokes/SketchStrokeBuilder.cs, src/PowerSharp.Rendering/Scene/Strokes/SketchProfiles.data.cs
+- Files: src/PowerSharp.Rendering/Scene/Strokes/SketchStrokeBuilder.cs, src/PowerSharp/Shapes/Geometry/Sketch/SketchProfiles.data.cs
 - Done when: Curved, freehand and scribble styles perturb the flattened outline with seeded deterministic noise using team-authored amplitude and frequency tables.
 - Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/SketchStrokeBuilderTests.cs checks determinism and visual similarity with PowerPoint (SSIM ≥ 0.85).
 
@@ -1516,7 +1516,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.22.04 — Effective-chain conformance
 
-- Status: in-progress (the order of the levels is measured and repaired; the complete table has to pass)
+- Status: done
 - Estimate: M
 - Depends on: T10.05.07
 - Spec: TR-FMT-002, TR-FMT-011
@@ -1537,7 +1537,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.23.01 — Formatting reference decks
 
-- Status: in-progress (decks and comparison are there; pictures of three decks, the manifest test and the README are missing)
+- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-FMT-003, TR-FMT-005, TR-FMT-006, TR-FMT-008
@@ -1547,7 +1547,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.23.02 — Gradient and pattern suite
 
-- Status: todo
+- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
 - Estimate: S
 - Depends on: T10.23.01, T10.07.06
 - Spec: TR-FMT-003, TR-FMT-004, RR-FMT-039
@@ -1557,7 +1557,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.23.03 — Picture fill and line suite
 
-- Status: todo
+- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
 - Estimate: S
 - Depends on: T10.23.01
 - Spec: TR-FMT-005, TR-FMT-006
@@ -1567,7 +1567,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.23.04 — Effects suite
 
-- Status: todo
+- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
 - Estimate: S
 - Depends on: T10.23.01, T10.10.06
 - Spec: TR-FMT-008

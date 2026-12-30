@@ -38,7 +38,7 @@ public sealed partial class ListStyle
         {
             if (source._levels[level] is { } declared)
             {
-                _ = SetChildAt(_levels, level, TextCloning.CloneParagraphProperties(declared, map));
+                _ = SetChildAt(LevelsToWrite(), level, TextCloning.CloneParagraphProperties(declared, map));
             }
         }
 

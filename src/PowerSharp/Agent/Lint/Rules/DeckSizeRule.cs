@@ -48,16 +48,22 @@ internal sealed class DeckSizeRule : ILintRule
 }
 
 /// <summary>The estimated size of a deck as a PPTX file, from the sizes of its parts and blobs.</summary>
-/// <param name="FileBytes">The whole file.</param>
-/// <param name="MediaBytes">The embedded audio and video.</param>
-/// <param name="ImageBytes">The images that are used.</param>
+/// <param name="fileBytes">The whole file.</param>
+/// <param name="mediaBytes">The embedded audio and video.</param>
+/// <param name="imageBytes">The images that are used.</param>
 /// <remarks>
 /// Images, media, fonts and embedded objects are stored as they are or hardly get smaller, so they count with their size. The XML of a loaded deck is what its
 /// file has besides them, corrected for the slides that were added and removed since. A deck without a PPTX file has its XML estimated from its content. The
 /// estimate is within a few percent when the deck has a size worth a warning; that of a small deck without a file is rough.
 /// </remarks>
-internal readonly record struct DeckSizeEstimate(long FileBytes, long MediaBytes, long ImageBytes)
+internal readonly struct DeckSizeEstimate(long fileBytes, long mediaBytes, long imageBytes)
 {
+    public long FileBytes { get; } = fileBytes;
+
+    public long MediaBytes { get; } = mediaBytes;
+
+    public long ImageBytes { get; } = imageBytes;
+
     // Measured on decks that the library wrote: the compressed size of what every new deck has, and of the XML of one slide, shape, paragraph and chart.
     private const long BaseBytes = 21_000;
     private const long SlideBytes = 860;

@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Accessibility;
 
@@ -46,12 +47,12 @@ internal sealed class AccessibilityOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(FixReadingOrderOperation))]
-[JsonSerializable(typeof(FixTableHeadersOperation))]
-[JsonSerializable(typeof(FixContrastOperation))]
-[JsonSerializable(typeof(FixAltTextOperation))]
-internal sealed partial class AccessibilityOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(FixReadingOrderOperation))]
+[JsonContract(typeof(FixTableHeadersOperation))]
+[JsonContract(typeof(FixContrastOperation))]
+[JsonContract(typeof(FixAltTextOperation))]
+internal sealed partial class AccessibilityOperationJsonContext : JsonContractContext;
 
 /// <summary>What the schemas of these operations say beyond their types.</summary>
 internal static class AccessibilitySchemaConstraints

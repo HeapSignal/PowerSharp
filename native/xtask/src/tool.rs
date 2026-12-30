@@ -282,6 +282,33 @@ pub fn ensure_target_installed(triple: &str) -> Outcome {
     }
 }
 
+/// Copies a file, or a folder with all that is in it. Makes the folder of `to`.
+///
+/// # Errors
+///
+/// Returns a [`Failure`] when a file cannot be read or written.
+pub fn copy(from: &Path, to: &Path) -> Outcome {
+    let failed = |error: std::io::Error| {
+        Failure::new(format!(
+            "cannot copy {} to {}: {error}",
+            from.display(),
+            to.display()
+        ))
+    };
+    if let Some(folder) = to.parent() {
+        std::fs::create_dir_all(folder).map_err(failed)?;
+    }
+    if !from.is_dir() {
+        return std::fs::copy(from, to).map(|_| ()).map_err(failed);
+    }
+    std::fs::create_dir_all(to).map_err(failed)?;
+    for entry in std::fs::read_dir(from).map_err(failed)? {
+        let entry = entry.map_err(failed)?;
+        copy(&entry.path(), &to.join(entry.file_name()))?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

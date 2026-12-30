@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout PictureStrips. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/picture/PictureStrips.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2008/layout/PictureStrips">
+  <dgm:title val="Picture Strips"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="list" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="grid">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="gridDirection">
+      <dgm:if name="gridDirectionNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="snake">
+          <dgm:param type="grDir" val="tL"/>
+          <dgm:param type="flowDir" val="row"/>
+          <dgm:param type="contDir" val="sameDir"/>
+          <dgm:param type="off" val="ctr"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="gridDirectionReversed">
+        <dgm:alg type="snake">
+          <dgm:param type="grDir" val="tR"/>
+          <dgm:param type="flowDir" val="row"/>
+          <dgm:param type="contDir" val="sameDir"/>
+          <dgm:param type="off" val="ctr"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="tile" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="tile" refType="h"/>
+      <dgm:constr type="w" for="ch" forName="tileGap" refType="h" fact="0.1"/>
+      <dgm:constr type="sp" refType="h" refFor="ch" refForName="tile" op="equ" fact="0.1"/>
+      <dgm:constr type="primFontSz" for="des" forName="strip" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="stripReversed" op="equ" val="65"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachTile" axis="ch" ptType="node">
+      <dgm:layoutNode name="tile">
+        <dgm:alg type="composite">
+          <dgm:param type="ar" val="3"/>
+        </dgm:alg>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:choose name="tilePlaces">
+          <dgm:if name="tilePlacesNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:constrLst>
+              <dgm:constr type="l" for="ch" forName="strip" refType="w" fact="0.04"/>
+              <dgm:constr type="t" for="ch" forName="strip" refType="w" fact="0.0433333"/>
+              <dgm:constr type="w" for="ch" forName="strip" refType="w" fact="0.96"/>
+              <dgm:constr type="h" for="ch" forName="strip" refType="w" fact="0.3"/>
+              <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.21"/>
+              <dgm:constr type="h" for="ch" forName="photo" refType="w" fact="0.315"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="tilePlacesReversed">
+            <dgm:constrLst>
+              <dgm:constr type="t" for="ch" forName="stripReversed" refType="w" fact="0.0433333"/>
+              <dgm:constr type="w" for="ch" forName="stripReversed" refType="w" fact="0.96"/>
+              <dgm:constr type="h" for="ch" forName="stripReversed" refType="w" fact="0.3"/>
+              <dgm:constr type="l" for="ch" forName="photo" refType="w" fact="0.79"/>
+              <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.21"/>
+              <dgm:constr type="h" for="ch" forName="photo" refType="w" fact="0.315"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:ruleLst/>
+        <dgm:choose name="stripSide">
+          <dgm:if name="stripSideNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:layoutNode name="strip" styleLbl="trAlignAcc1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="l"/>
+              </dgm:alg>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="desOrSelf" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="w" refFor="self" fact="0.6"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" refFor="self" fact="0.3"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:if>
+          <dgm:else name="stripSideReversed">
+            <dgm:layoutNode name="stripReversed" styleLbl="trAlignAcc1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="parTxLTRAlign" val="l"/>
+              </dgm:alg>
+              <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+              <dgm:presOf axis="desOrSelf" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" refFor="self" fact="0.3"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="w" refFor="self" fact="0.6"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:layoutNode name="photo" styleLbl="fgImgPlace1">
+          <dgm:alg type="sp"/>
+          <dgm:shape type="rect" r:blip="" blipPhldr="1"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:layoutNode>
+      <dgm:forEach name="eachTileGap" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="tileGap">
+          <dgm:alg type="sp"/>
+          <dgm:shape><dgm:adjLst/></dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

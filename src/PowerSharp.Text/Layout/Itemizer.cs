@@ -87,19 +87,11 @@ internal sealed class Itemizer
             }
             else
             {
-                items.Add(CreateStyleItem(span.Inline.Style) with
-                {
-                    Kind = span.Inline is LayoutInline.Object ? LayoutItemKind.Object : LayoutItemKind.Break,
-                    Start = span.Start,
-                    Length = span.Length,
-                    InlineIndex = i,
-                    Level = bidi.Levels[span.Start],
-                    InlineObject = span.Inline as LayoutInline.Object,
-                });
+                items.Add(CreateStyleItem(span.Inline.Style, span.Start, span.Length, i, bidi.Levels[span.Start], span.Inline as LayoutInline.Object));
             }
         }
 
-        LayoutItem end = CreateStyleItem(paragraph.EndStyle) with { Start = text.Length, InlineIndex = spans.Length, Level = bidi.ParagraphLevel };
+        LayoutItem end = CreateStyleItem(paragraph.EndStyle, text.Length, 0, spans.Length, bidi.ParagraphLevel, null);
         return new ItemizedParagraph(paragraph, text, spans, bidi, items.AsReadOnly(), end, letters);
     }
 
@@ -107,16 +99,18 @@ internal sealed class Itemizer
     /// Creates an item without text that has the face and the size of a style: the height of a line break, of an empty paragraph and of an
     /// inline object comes from it. The face is that of the Latin slot.
     /// </summary>
-    private LayoutItem CreateStyleItem(LayoutRunStyle style)
+    private LayoutItem CreateStyleItem(LayoutRunStyle style, int start, int length, int inlineIndex, byte level, LayoutInline.Object? inlineObject)
     {
         ResolvedTypeface primary = ResolvePrimary(style, FontSlot.Latin, UnicodeScript.Common);
         return new LayoutItem
         {
-            Kind = LayoutItemKind.Break,
-            Start = 0,
-            Length = 0,
-            InlineIndex = 0,
+            Kind = inlineObject is null ? LayoutItemKind.Break : LayoutItemKind.Object,
+            Start = start,
+            Length = length,
+            InlineIndex = inlineIndex,
             Style = style,
+            Level = level,
+            InlineObject = inlineObject,
             Typeface = primary.Request.Family ?? string.Empty,
             Face = primary.Face,
             SyntheticBold = primary.SyntheticBold,

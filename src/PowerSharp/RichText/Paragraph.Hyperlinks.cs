@@ -41,8 +41,8 @@ public sealed partial class Paragraph
     public IReadOnlyList<HyperlinkRange> GetHyperlinkRanges()
     {
         _ = RequireBody("get the links of");
-        var result = new List<HyperlinkRange>();
-        string text = Text;
+        List<HyperlinkRange>? result = null;
+        string? text = null;
         HyperlinkComparer comparer = HyperlinkComparer.Instance;
         Hyperlink? click = null;
         Hyperlink? hover = null;
@@ -67,12 +67,14 @@ public sealed partial class Paragraph
         }
 
         Add();
-        return result;
+        return result is null ? [] : result;
 
         void Add()
         {
             if (click is not null || hover is not null)
             {
+                text ??= Text;
+                result ??= [];
                 result.Add(new HyperlinkRange(GetRange(start, offset - start), click, hover, text[start..offset]));
             }
         }

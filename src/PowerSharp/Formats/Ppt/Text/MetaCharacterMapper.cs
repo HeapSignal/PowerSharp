@@ -11,21 +11,36 @@ using PowerSharp.RichText;
 namespace PowerSharp.Formats.Ppt.Text;
 
 /// <summary>What text needs to know about its page.</summary>
-/// <param name="HeadersFooters">The settings that govern the page.</param>
-/// <param name="SlideNumber">The text of a slide-number field.</param>
-/// <param name="Now">The local time that date fields show.</param>
-internal sealed record TextPageContext(HeadersFooters HeadersFooters, string SlideNumber, DateTime Now)
+/// <param name="headersFooters">The settings that govern the page.</param>
+/// <param name="slideNumber">The text of a slide-number field.</param>
+/// <param name="now">The local time that date fields show.</param>
+internal sealed class TextPageContext(HeadersFooters headersFooters, string slideNumber, DateTime now)
 {
+    public HeadersFooters HeadersFooters { get; } = headersFooters;
+
+    public string SlideNumber { get; } = slideNumber;
+
+    public DateTime Now { get; } = now;
+
     /// <summary>The text of a slide-number field of a master or layout, as PowerPoint writes it.</summary>
     internal const string AnyNumber = "\u2039#\u203A";
 }
 
 /// <summary>A meta-character: a character of the text that stands for a field.</summary>
-/// <param name="Position">The position in the text.</param>
-/// <param name="RecordType">The type of its record.</param>
-/// <param name="FormatIndex">The date format, 0 to 12.</param>
-/// <param name="CustomFormat">The custom date format, or <see langword="null"/>.</param>
-internal readonly record struct MetaCharacter(int Position, ushort RecordType, int FormatIndex, string? CustomFormat);
+/// <param name="position">The position in the text.</param>
+/// <param name="recordType">The type of its record.</param>
+/// <param name="formatIndex">The date format, 0 to 12.</param>
+/// <param name="customFormat">The custom date format, or <see langword="null"/>.</param>
+internal readonly struct MetaCharacter(int position, ushort recordType, int formatIndex, string? customFormat)
+{
+    public int Position { get; } = position;
+
+    public ushort RecordType { get; } = recordType;
+
+    public int FormatIndex { get; } = formatIndex;
+
+    public string? CustomFormat { get; } = customFormat;
+}
 
 /// <summary>Maps meta-characters to fields and texts (T22.06.06, FR-PPT-104 to FR-PPT-106).</summary>
 internal static class MetaCharacterMapper

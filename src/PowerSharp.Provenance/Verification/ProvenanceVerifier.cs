@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using PowerSharp.Enhancements;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Provenance.Binding;
 using PowerSharp.Provenance.Cbor;
@@ -28,6 +29,7 @@ public static class ProvenanceVerifier
 {
     private const string FirstClaimLabel = "c2pa.claim";
     private const string Self = "self#jumbf=";
+    private const string UnusableValue = "The manifest has a certificate, a key or a value that cannot be used.";
     private const int MaxCertificates = 16;
     private const int MaxSourceTypeLength = 128;
 
@@ -106,6 +108,72 @@ public static class ProvenanceVerifier
             : new VerificationResult(ManifestStatus.Invalid, ManifestLocation.Sidecar, found.Location == ManifestLocation.Sidecar ? found.Error : "The sidecar is not a manifest store.");
     }
 
+    /// <summary>
+    /// Checks the manifest store of a file that becomes an ingredient and writes down what was found, as the <c>validationResults</c> of the ingredient assertion. Trust and the validity of
+    /// certificates are not checked, so nothing is said about them.
+    /// </summary>
+    /// <param name="found">The store and its place.</param>
+    /// <param name="asset">The file that has the store.</param>
+    /// <param name="limits">The limits.</param>
+    /// <returns>The map with the results of the active manifest.</returns>
+    internal static CborValue Describe(ManifestReader.Extraction found, ReadOnlyMemory<byte> asset, EnhancementLimits limits)
+    {
+        using MemoryStream? archive = found.Location == ManifestLocation.Pptx ? ManifestReader.Open(asset) : null;
+        return Describe(found, assertion => assertion.Verify(asset.Span), archive, limits);
+    }
+
+    /// <summary>The same for a package of the PPTX family.</summary>
+    /// <param name="found">The store and its place.</param>
+    /// <param name="package">The package, readable and seekable.</param>
+    /// <param name="limits">The limits.</param>
+    /// <returns>The map with the results of the active manifest.</returns>
+    internal static CborValue DescribePackage(ManifestReader.Extraction found, Stream package, EnhancementLimits limits)
+    {
+        return Describe(
+            found,
+            assertion =>
+            {
+                package.Position = 0;
+                return assertion.Verify(package);
+            },
+            package,
+            limits);
+    }
+
+    /// <summary>The same for a store whose file is not known: nothing is said about its binding.</summary>
+    /// <param name="store">The bytes of the store.</param>
+    /// <param name="limits">The limits.</param>
+    /// <returns>The map with the results of the active manifest.</returns>
+    internal static CborValue DescribeStore(ReadOnlyMemory<byte> store, EnhancementLimits limits)
+    {
+        return Describe(new ManifestReader.Extraction(store.ToArray(), ManifestLocation.Sidecar, 0, 0, null), null, null, limits);
+    }
+
+    private static CborValue Describe(ManifestReader.Extraction found, Func<DataHashAssertion, DataHashStatus>? bind, Stream? archive, EnhancementLimits limits)
+    {
+        var verification = new Verification(found, bind, archive, ProvenanceVerifierOptions.Default with { Limits = limits });
+        try
+        {
+            _ = verification.Run();
+        }
+        catch (InvalidManifestException exception)
+        {
+            return ValidationResults.Create(verification.Passed, new ValidationStatus(exception.Code, verification.ManifestUri, exception.Message));
+        }
+        catch (Exception exception) when (IsDamage(exception))
+        {
+            return ValidationResults.Create(verification.Passed, new ValidationStatus("general.error", verification.ManifestUri, UnusableValue));
+        }
+
+        return ValidationResults.Create(verification.Passed);
+    }
+
+    // The framework refuses some damaged keys and certificates only when they are used. Its text can quote the input.
+    private static bool IsDamage(Exception exception)
+    {
+        return exception is CryptographicException or FormatException or ArgumentException or InvalidOperationException or NotSupportedException or OverflowException;
+    }
+
     private static VerificationResult Check(ManifestReader.Extraction found, Func<DataHashAssertion, DataHashStatus> bind, Stream? archive, ProvenanceVerifierOptions options)
     {
         try
@@ -116,19 +184,28 @@ public static class ProvenanceVerifier
         {
             return new VerificationResult(ManifestStatus.Invalid, found.Location, exception.Message);
         }
-        catch (Exception exception) when (exception is CryptographicException or FormatException or ArgumentException or InvalidOperationException or NotSupportedException or OverflowException)
+        catch (Exception exception) when (IsDamage(exception))
         {
-            // The framework refuses some damaged keys and certificates only when they are used. Its text can quote the input.
-            return new VerificationResult(ManifestStatus.Invalid, found.Location, "The manifest has a certificate, a key or a value that cannot be used.");
+            return new VerificationResult(ManifestStatus.Invalid, found.Location, UnusableValue);
         }
     }
 
     /// <summary>Ends a check. It never leaves this class.</summary>
-    private sealed class InvalidManifestException(string reason) : Exception(reason);
+    private sealed class InvalidManifestException(string reason, string code = "general.error") : Exception(reason)
+    {
+        /// <summary>Gets the status code of C2PA for the reason.</summary>
+        public string Code { get; } = code;
+    }
 
-    private sealed class Verification(ManifestReader.Extraction found, Func<DataHashAssertion, DataHashStatus> bind, Stream? archive, ProvenanceVerifierOptions options)
+    private sealed class Verification(ManifestReader.Extraction found, Func<DataHashAssertion, DataHashStatus>? bind, Stream? archive, ProvenanceVerifierOptions options)
     {
         private readonly CborDecodeOptions _cbor = CborDecodeOptions.FromEnhancementLimits(options.Limits);
+
+        /// <summary>Gets the checks that passed, in their order.</summary>
+        public List<ValidationStatus> Passed { get; } = [];
+
+        /// <summary>Gets the URI of the active manifest, or <see langword="null"/> before it is found.</summary>
+        public string? ManifestUri { get; private set; }
 
         public VerificationResult Run()
         {
@@ -142,9 +219,10 @@ public static class ProvenanceVerifier
                 : throw new InvalidManifestException("The manifest store has no manifest.");
             RequireType(boxes[0], C2paContentTypes.ManifestStore);
             RequireType(manifest, C2paContentTypes.Manifest);
-            JumbfBox claimBox = Single(manifest, Claim.Label) ?? Single(manifest, FirstClaimLabel) ?? throw new InvalidManifestException("The manifest has no claim.");
+            ManifestUri = Self + "/" + ManifestStoreWriter.StoreLabel + "/" + manifest.Label;
+            JumbfBox claimBox = Single(manifest, Claim.Label) ?? Single(manifest, FirstClaimLabel) ?? throw new InvalidManifestException("The manifest has no claim.", "claim.missing");
             RequireType(claimBox, C2paContentTypes.Claim);
-            JumbfBox signatureBox = Single(manifest, C2paLabels.Signature) ?? throw new InvalidManifestException("The manifest has no signature.");
+            JumbfBox signatureBox = Single(manifest, C2paLabels.Signature) ?? throw new InvalidManifestException("The manifest has no signature.", "claimSignature.missing");
             RequireType(signatureBox, C2paContentTypes.ClaimSignature);
             JumbfBox assertions = Single(manifest, C2paLabels.AssertionStore) ?? throw new InvalidManifestException("The manifest has no assertions.");
             RequireType(assertions, C2paContentTypes.AssertionStore);
@@ -152,11 +230,12 @@ public static class ProvenanceVerifier
             CborValue claim = Decode(claimBytes, "claim");
             if (claim.Kind != CborKind.Map || TextOf(claim, "signature") is not { } signatureUri || !Names(signatureUri, manifest, C2paLabels.Signature))
             {
-                throw new InvalidManifestException("The claim does not name its signature.");
+                throw new InvalidManifestException("The claim does not name its signature.", "claimSignature.missing");
             }
 
             // The signature first: nothing else of the manifest means anything without it.
             (ProvenanceSigningAlgorithm algorithm, X509Certificate2Collection certificates) = CheckSignature(ContentOf(signatureBox, "signature"), claimBytes.Span);
+            Passed.Add(new ValidationStatus("claimSignature.validated", ManifestUri + "/" + C2paLabels.Signature));
             try
             {
                 List<JumbfBox> declared = CheckAssertions(claim, manifest, assertions);
@@ -246,7 +325,7 @@ public static class ProvenanceVerifier
         }
 
         // Every assertion of the store has to be in the claim with its hash, and every one of the claim in the store.
-        private static List<JumbfBox> CheckAssertions(CborValue claim, JumbfBox manifest, JumbfBox assertions)
+        private List<JumbfBox> CheckAssertions(CborValue claim, JumbfBox manifest, JumbfBox assertions)
         {
             string claimAlgorithm = TextOf(claim, "alg") ?? Claim.HashAlgorithm;
             var declared = new List<JumbfBox>();
@@ -273,7 +352,7 @@ public static class ProvenanceVerifier
                     string label = url[(url.LastIndexOf('/') + 1)..];
                     if (!Names(url, manifest, C2paLabels.AssertionStore + "/" + label) || Single(assertions, label) is not { IsSuperbox: true } box)
                     {
-                        throw new InvalidManifestException("The claim names an assertion that is not there.");
+                        throw new InvalidManifestException("The claim names an assertion that is not there.", "assertion.missing");
                     }
 
                     if (!seen.Add(label))
@@ -283,56 +362,77 @@ public static class ProvenanceVerifier
 
                     if (!DataHashing.TryGetAlgorithm(TextOf(item, "alg") ?? claimAlgorithm, out HashAlgorithmName algorithm))
                     {
-                        throw new InvalidManifestException("The hash algorithm of an assertion is not supported.");
+                        throw new InvalidManifestException("The hash algorithm of an assertion is not supported.", "algorithm.unsupported");
                     }
 
                     if (!CryptographicOperations.FixedTimeEquals(CryptographicOperations.HashData(algorithm, HashedUri.ContentOf(box)), hash.ByteStringValue.Span))
                     {
-                        throw new InvalidManifestException("An assertion was changed: " + MessageText.Sanitize(label) + ".");
+                        throw new InvalidManifestException("An assertion was changed: " + MessageText.Sanitize(label) + ".", "assertion.hashedURI.mismatch");
                     }
 
+                    Passed.Add(new ValidationStatus("assertion.hashedURI.match", AssertionUri(label)));
                     declared.Add(box);
                 }
             }
 
-            return declared.Count == assertions.Children.Count ? declared : throw new InvalidManifestException("The manifest has an assertion that the claim does not name.");
+            return declared.Count == assertions.Children.Count ? declared : throw new InvalidManifestException("The manifest has an assertion that the claim does not name.", "assertion.undeclared");
+        }
+
+        private string AssertionUri(string label)
+        {
+            return ManifestUri + "/" + C2paLabels.AssertionStore + "/" + label;
         }
 
         private bool CheckBinding(List<JumbfBox> declared, string? claimAlgorithm)
         {
+            if (bind is null)
+            {
+                return false;
+            }
+
             JumbfBox? collection = archive is null ? null : declared.SingleOrDefault(static box => box.Label == CollectionHash.AssertionLabel);
             JumbfBox? box = declared.SingleOrDefault(static box => box.Label == DataHashBinding.AssertionLabel);
             if (collection is not null)
             {
                 // C2PA allows one binding to the file.
                 return box is not null
-                    ? throw new InvalidManifestException("The manifest is bound to the file in two ways.")
-                    : CollectionHash.TryVerify(Decode(ContentOf(collection, "hash of the collection"), "hash of the collection"), claimAlgorithm, archive!, out bool isComplete, out string? error)
-                        ? !isComplete
-                        : throw new InvalidManifestException(error);
+                    ? throw new InvalidManifestException("The manifest is bound to the file in two ways.", "assertion.multipleHardBindings")
+                    : VerifyCollection(collection, claimAlgorithm);
             }
 
             if (box is null)
             {
-                throw new InvalidManifestException("The manifest is not bound to the bytes of the file by a data hash or, in a package, by the hash of a collection, the only bindings that are supported.");
+                throw new InvalidManifestException("The manifest is not bound to the bytes of the file by a data hash or, in a package, by the hash of a collection, the only bindings that are supported.", "claim.hardBindings.missing");
             }
 
             if (!DataHashAssertion.TryParse(Decode(ContentOf(box, "data hash"), "data hash"), out DataHashAssertion? assertion))
             {
-                throw new InvalidManifestException("The data hash cannot be read.");
+                throw new InvalidManifestException("The data hash cannot be read.", "assertion.dataHash.malformed");
             }
 
             switch (bind(assertion))
             {
                 case DataHashStatus.Valid:
+                    Passed.Add(new ValidationStatus("assertion.dataHash.match", AssertionUri(DataHashBinding.AssertionLabel)));
                     return assertion.Exclusions.Any(range => !found.Covers(range));
                 case DataHashStatus.HashMismatch:
-                    throw new InvalidManifestException("The file was changed after it was signed.");
+                    throw new InvalidManifestException("The file was changed after it was signed.", "assertion.dataHash.mismatch");
                 case DataHashStatus.InvalidExclusions:
-                    throw new InvalidManifestException("The data hash leaves out bytes that the file does not have.");
+                    throw new InvalidManifestException("The data hash leaves out bytes that the file does not have.", "assertion.dataHash.malformed");
                 default:
-                    throw new InvalidManifestException("The algorithm of the data hash is not supported.");
+                    throw new InvalidManifestException("The algorithm of the data hash is not supported.", "algorithm.unsupported");
             }
+        }
+
+        private bool VerifyCollection(JumbfBox collection, string? claimAlgorithm)
+        {
+            if (!CollectionHash.TryVerify(Decode(ContentOf(collection, "hash of the collection"), "hash of the collection"), claimAlgorithm, archive!, out bool isComplete, out string? error))
+            {
+                throw new InvalidManifestException(error, "assertion.collectionHash.mismatch");
+            }
+
+            Passed.Add(new ValidationStatus("assertion.collectionHash.match", AssertionUri(CollectionHash.AssertionLabel)));
+            return !isComplete;
         }
 
         private List<string> SourceTypesOf(List<JumbfBox> declared)
@@ -385,7 +485,7 @@ public static class ProvenanceVerifier
             CborValue protectedHeader = Decode(header.ByteStringValue, "header of the signature");
             if (protectedHeader.Kind != CborKind.Map || !protectedHeader.TryGetValue(CoseSign1.AlgorithmLabel, out CborValue? id) || id.Kind != CborKind.Integral || !TryGetAlgorithm(id.IntegerValue, out ProvenanceSigningAlgorithm algorithm))
             {
-                throw new InvalidManifestException("The algorithm of the signature is not supported.");
+                throw new InvalidManifestException("The algorithm of the signature is not supported.", "algorithm.unsupported");
             }
 
             // The padding is the only part of the store that nothing signs and nobody reads.
@@ -398,7 +498,7 @@ public static class ProvenanceVerifier
             byte[] signed = CoseSign1.EncodeSignatureStructure(header.ByteStringValue.ToArray(), claim);
             return IsSignedBy(certificates[0], algorithm, signed, value.ByteStringValue.Span)
                 ? (algorithm, certificates)
-                : throw new InvalidManifestException("The signature does not fit the claim.");
+                : throw new InvalidManifestException("The signature does not fit the claim.", "claimSignature.mismatch");
         }
 
         private static X509Certificate2Collection ReadCertificates(CborValue protectedHeader, CborValue unprotectedHeader)
@@ -406,13 +506,13 @@ public static class ProvenanceVerifier
             // The first versions of C2PA had the chain in the unprotected header.
             if (!protectedHeader.TryGetValue(CoseSign1.X5ChainLabel, out CborValue? chain) && !unprotectedHeader.TryGetValue(CoseSign1.X5ChainLabel, out chain) && !unprotectedHeader.TryGetValue("x5chain", out chain))
             {
-                throw new InvalidManifestException("The signature has no certificate.");
+                throw new InvalidManifestException("The signature has no certificate.", "signingCredential.invalid");
             }
 
             IReadOnlyList<CborValue> items = chain.Kind == CborKind.Array ? chain.Items : [chain];
             if (items.Count is 0 or > MaxCertificates || items.Any(static item => item.Kind != CborKind.ByteString))
             {
-                throw new InvalidManifestException("The list of certificates is wrong.");
+                throw new InvalidManifestException("The list of certificates is wrong.", "signingCredential.invalid");
             }
 
             var certificates = new X509Certificate2Collection();
@@ -425,7 +525,7 @@ public static class ProvenanceVerifier
             }
             catch (CryptographicException)
             {
-                throw new InvalidManifestException("A certificate cannot be read.");
+                throw new InvalidManifestException("A certificate cannot be read.", "signingCredential.invalid");
             }
 
             return certificates;

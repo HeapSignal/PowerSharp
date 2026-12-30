@@ -78,32 +78,58 @@ internal readonly record struct ScannedText(
     int ParagraphCount = 0);
 
 /// <summary>What <see cref="PptxTextScanner.Scan"/> enumerates.</summary>
-/// <param name="IncludeNotes">Whether the body of each slide's notes slide follows the text of the slide. The default is <see langword="true"/>.</param>
-/// <param name="IncludeLayouts">Whether the text of the slide layouts follows the slides, each layout after the master that lists it. The default is <see langword="false"/>.</param>
-/// <param name="IncludeMasters">Whether the text of the slide masters follows the slides. The default is <see langword="false"/>.</param>
-/// <param name="IncludeComments">Whether the text of the legacy and then the modern comments of each slide follows its notes. The default is <see langword="false"/>.</param>
-internal sealed record PptxTextScanOptions(bool IncludeNotes = true, bool IncludeLayouts = false, bool IncludeMasters = false, bool IncludeComments = false)
+/// <param name="includeNotes">Whether the body of each slide's notes slide follows the text of the slide. The default is <see langword="true"/>.</param>
+/// <param name="includeLayouts">Whether the text of the slide layouts follows the slides, each layout after the master that lists it. The default is <see langword="false"/>.</param>
+/// <param name="includeMasters">Whether the text of the slide masters follows the slides. The default is <see langword="false"/>.</param>
+/// <param name="includeComments">Whether the text of the legacy and then the modern comments of each slide follows its notes. The default is <see langword="false"/>.</param>
+internal sealed class PptxTextScanOptions(bool includeNotes = true, bool includeLayouts = false, bool includeMasters = false, bool includeComments = false)
 {
+    public bool IncludeNotes { get; } = includeNotes;
+
+    public bool IncludeLayouts { get; } = includeLayouts;
+
+    public bool IncludeMasters { get; } = includeMasters;
+
+    public bool IncludeComments { get; } = includeComments;
+
     /// <summary>Gets the default options.</summary>
     public static PptxTextScanOptions Default { get; } = new();
 }
 
 /// <summary>What the scanner reports about one slide of <c>p:sldIdLst</c>, whether or not the slide holds text (spec 21 section 6.12, FR-PPTX-262).</summary>
-/// <param name="Index">The zero-based position of the slide in <c>p:sldIdLst</c>; the <see cref="ScannedText.SlideIndex"/> of its items.</param>
-/// <param name="Number">The number of the slide: <see cref="PptxTextScan.FirstSlideNumber"/> plus <paramref name="Index"/>, held at <see cref="int.MaxValue"/> when the sum would overflow.</param>
-/// <param name="SlideId">The <c>id</c> of the slide's <c>p:sldId</c>, or <see langword="null"/> when it has none or it is not a number.</param>
-/// <param name="Hidden">Whether the slide is hidden: its <c>p:sld</c> has <c>show</c> set to false. A slide part that cannot be read is not hidden.</param>
-internal readonly record struct ScannedSlide(int Index, int Number, uint? SlideId, bool Hidden);
+/// <param name="index">The zero-based position of the slide in <c>p:sldIdLst</c>; the <see cref="ScannedText.SlideIndex"/> of its items.</param>
+/// <param name="number">The number of the slide: <see cref="PptxTextScan.FirstSlideNumber"/> plus <paramref name="index"/>, held at <see cref="int.MaxValue"/> when the sum would overflow.</param>
+/// <param name="slideId">The <c>id</c> of the slide's <c>p:sldId</c>, or <see langword="null"/> when it has none or it is not a number.</param>
+/// <param name="hidden">Whether the slide is hidden: its <c>p:sld</c> has <c>show</c> set to false. A slide part that cannot be read is not hidden.</param>
+internal readonly struct ScannedSlide(int index, int number, uint? slideId, bool hidden)
+{
+    public int Index { get; } = index;
+
+    public int Number { get; } = number;
+
+    public uint? SlideId { get; } = slideId;
+
+    public bool Hidden { get; } = hidden;
+}
 
 /// <summary>
 /// The text of a package that <see cref="PptxTextScanner.ScanStream"/> read: the items of <see cref="PptxTextScanner.Scan"/> and the facts of the
 /// presentation that the text needs (spec 21 section 6.12, FR-PPTX-262; spec 34 FR-LOW-127).
 /// </summary>
-/// <param name="FirstSlideNumber"><c>firstSlideNum</c> of <c>p:presentation</c>, as read (1 when it is missing or not a number).</param>
-/// <param name="Title">The <c>dc:title</c> of the core properties, or <see langword="null"/> when the package has none or it is empty or unreadable.</param>
-/// <param name="Slides">One entry per slide of <c>p:sldIdLst</c>, in list order, whether or not the slide has items.</param>
-/// <param name="Items">The items, slide by slide, in the order of <see cref="PptxTextScanner.Scan"/>.</param>
-internal sealed record PptxTextScan(int FirstSlideNumber, string? Title, IReadOnlyList<ScannedSlide> Slides, IReadOnlyList<ScannedText> Items);
+/// <param name="firstSlideNumber"><c>firstSlideNum</c> of <c>p:presentation</c>, as read (1 when it is missing or not a number).</param>
+/// <param name="title">The <c>dc:title</c> of the core properties, or <see langword="null"/> when the package has none or it is empty or unreadable.</param>
+/// <param name="slides">One entry per slide of <c>p:sldIdLst</c>, in list order, whether or not the slide has items.</param>
+/// <param name="items">The items, slide by slide, in the order of <see cref="PptxTextScanner.Scan"/>.</param>
+internal sealed class PptxTextScan(int firstSlideNumber, string? title, IReadOnlyList<ScannedSlide> slides, IReadOnlyList<ScannedText> items)
+{
+    public int FirstSlideNumber { get; } = firstSlideNumber;
+
+    public string? Title { get; } = title;
+
+    public IReadOnlyList<ScannedSlide> Slides { get; } = slides;
+
+    public IReadOnlyList<ScannedText> Items { get; } = items;
+}
 
 /// <summary>
 /// Enumerates the text of the slides of a PPTX-family package, and of their notes, directly from the parts with the streaming reader and without
@@ -1022,7 +1048,12 @@ internal sealed class PptxTextScanner
     }
 
     // One entry of an id list (a slide, a master or a layout): the part and the id of the entry.
-    private readonly record struct ListEntry(OpcPart Part, uint? Id);
+    private readonly struct ListEntry(OpcPart part, uint? id)
+    {
+        public OpcPart Part { get; } = part;
+
+        public uint? Id { get; } = id;
+    }
 
     // A shape that is open (or a comment or a reply, which have a frame of the same kind); frames are reused, so a deck of any size makes as many as
     // its deepest nesting of groups.

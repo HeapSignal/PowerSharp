@@ -21,16 +21,30 @@ using PowerSharp.Security;
 namespace PowerSharp.Formats.Odf.Crypto;
 
 /// <summary>One file that the writer encrypts: its path in the package and its plaintext.</summary>
-/// <param name="Path">The path in the package, as the manifest spells it.</param>
-/// <param name="Plaintext">The plaintext, which must stay readable until the entry has been encrypted.</param>
-internal readonly record struct OdfEntryInput(string Path, IBlobSource Plaintext);
+/// <param name="path">The path in the package, as the manifest spells it.</param>
+/// <param name="plaintext">The plaintext, which must stay readable until the entry has been encrypted.</param>
+internal readonly struct OdfEntryInput(string path, IBlobSource plaintext)
+{
+    public string Path { get; } = path;
+
+    public IBlobSource Plaintext { get; } = plaintext;
+}
 
 /// <summary>One encrypted file: the ciphertext as the archive stores it, and what the manifest says about it.</summary>
-/// <param name="Path">The path in the package.</param>
-/// <param name="Ciphertext">The deflated and encrypted bytes. They live in the blob store of the encryptor.</param>
-/// <param name="Data">The encryption data for <c>manifest:encryption-data</c>.</param>
-/// <param name="Size">The size of the plaintext in bytes, for <c>manifest:size</c>.</param>
-internal sealed record OdfEncryptedEntry(string Path, IBlobSource Ciphertext, OdfEncryptionData Data, long Size);
+/// <param name="path">The path in the package.</param>
+/// <param name="ciphertext">The deflated and encrypted bytes. They live in the blob store of the encryptor.</param>
+/// <param name="data">The encryption data for <c>manifest:encryption-data</c>.</param>
+/// <param name="size">The size of the plaintext in bytes, for <c>manifest:size</c>.</param>
+internal sealed class OdfEncryptedEntry(string path, IBlobSource ciphertext, OdfEncryptionData data, long size)
+{
+    public string Path { get; } = path;
+
+    public IBlobSource Ciphertext { get; } = ciphertext;
+
+    public OdfEncryptionData Data { get; } = data;
+
+    public long Size { get; } = size;
+}
 
 /// <summary>
 /// Encrypts the entries of an ODF package that is saved with a password (OASIS ODF 1.4 Part 2, encryption; FR-ODP-346, FR-ODP-350, NFR-ODP-004):

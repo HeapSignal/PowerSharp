@@ -39,17 +39,33 @@ internal enum AdjustTransform : byte
 }
 
 /// <summary>One guide of a preset.</summary>
-/// <param name="Transform">The transform.</param>
-/// <param name="Adjust">The number of the adjust value, from 1; 0 for a constant.</param>
-/// <param name="Factor">The factor of the adjust value.</param>
-/// <param name="Offset">The offset in shape units, or the constant.</param>
-/// <param name="Scale">The side that the binary value is measured against.</param>
-internal readonly record struct AdjustGuide(AdjustTransform Transform, byte Adjust, sbyte Factor, int Offset, AdjustScale Scale);
+/// <param name="transform">The transform.</param>
+/// <param name="adjust">The number of the adjust value, from 1; 0 for a constant.</param>
+/// <param name="factor">The factor of the adjust value.</param>
+/// <param name="offset">The offset in shape units, or the constant.</param>
+/// <param name="scale">The side that the binary value is measured against.</param>
+internal readonly struct AdjustGuide(AdjustTransform transform, byte adjust, sbyte factor, int offset, AdjustScale scale)
+{
+    public AdjustTransform Transform { get; } = transform;
+
+    public byte Adjust { get; } = adjust;
+
+    public sbyte Factor { get; } = factor;
+
+    public int Offset { get; } = offset;
+
+    public AdjustScale Scale { get; } = scale;
+}
 
 /// <summary>The adjust values of one shape type.</summary>
-/// <param name="Defaults">The value of each adjust value that the file does not state, in shape units or 16.16 degrees.</param>
-/// <param name="Guides">The guides of the model in their order, <c>adj</c> or <c>adj1</c> onwards.</param>
-internal sealed record AdjustRow(int[] Defaults, AdjustGuide[] Guides);
+/// <param name="defaults">The value of each adjust value that the file does not state, in shape units or 16.16 degrees.</param>
+/// <param name="guides">The guides of the model in their order, <c>adj</c> or <c>adj1</c> onwards.</param>
+internal sealed class AdjustRow(int[] defaults, AdjustGuide[] guides)
+{
+    public int[] Defaults { get; } = defaults;
+
+    public AdjustGuide[] Guides { get; } = guides;
+}
 
 /// <summary>
 /// Converts the adjust values of the binary format, 0 to 21600 shape units or 16.16 degrees, to the guides of the preset geometries and text

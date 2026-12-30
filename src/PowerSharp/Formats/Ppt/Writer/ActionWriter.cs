@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
@@ -33,14 +34,14 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
     private const ushort TargetInstance = 1;
     private const ushort NameInstance = 2;
     private const ushort LocationInstance = 3;
-    private const ushort ScreenTipInstance = 1;
+    private const ushort ScreenTipInstance = 0;
     private const byte AnimatedFlag = 1;
     private const byte StopSoundFlag = 2;
     private const byte ShowReturnFlag = 4;
     private const string FileScheme = "file:///";
 
-    private readonly Dictionary<ExternalLink, uint> _ids = [];
-    private readonly List<(uint Id, string ScreenTip)> _screenTips = [];
+    private readonly Dictionary<(ExternalLink Link, uint FileId), uint> _ids = [];
+    private readonly List<(uint Id, string ScreenTip, uint? Flags)> _screenTips = [];
 
     /// <summary>Gets or sets the pages of the file, which give the identifiers of slides.</summary>
     internal PptWriteContext? Context { get; set; }
@@ -80,12 +81,12 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
         writer.BeginContainer((ushort)RecordType.InteractiveInfo, isHover ? (ushort)1 : (ushort)0);
         writer.BeginAtom((ushort)RecordType.InteractiveInfoAtom);
         writer.WriteUInt32(link.Sound is { } sound ? objects.AddSound(sound.Name, sound.Data) : 0);
-        writer.WriteUInt32(action.External is { } external ? AddLink(external) : 0);
+        writer.WriteUInt32(action.External is { } external ? AddLink(external, link) : 0);
         writer.WriteByte((byte)action.Kind);
         writer.WriteByte(action.Verb);
         writer.WriteByte(action.Jump);
         writer.WriteByte((byte)((link.FlashesOnClick ? AnimatedFlag : 0) | (link.EndSounds ? StopSoundFlag : 0) | (action.Returns ? ShowReturnFlag : 0)));
-        writer.WriteByte((byte)action.LinkKind);
+        writer.WriteByte((byte)(action is { LinkKind: PptLinkKind.CustomShow, Returns: false } ? PptLinkKind.Nil : action.LinkKind));
         writer.WriteByte(0);
         writer.WriteByte(0);
         writer.WriteByte(0);
@@ -104,13 +105,34 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
     internal void WriteScreenTips(RecordWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        foreach ((uint id, string screenTip) in _screenTips)
+        var records = new SortedDictionary<uint, Action<RecordWriter>>();
+        foreach ((uint id, byte[] kept) in Context is { Plan.WritesRoundTripRecords: true } context ? context.Presentation.PptRecords?.GetUnusedLinkExtensions() ?? [] : [])
         {
-            writer.BeginContainer((ushort)RecordType.ExternalHyperlink9);
-            WriteId(writer, id);
-            ProgTagWriter.WriteString(writer, ScreenTipInstance, screenTip);
-            writer.EndContainer();
+            records[id] = target => target.WriteRecord(kept);
         }
+
+        foreach ((uint id, string screenTip, uint? flags) in _screenTips)
+        {
+            records[id] = target => WriteScreenTip(target, id, screenTip, flags);
+        }
+
+        foreach (Action<RecordWriter> write in records.Values)
+        {
+            write(writer);
+        }
+    }
+
+    private static void WriteScreenTip(RecordWriter writer, uint id, string screenTip, uint? flags)
+    {
+        writer.BeginContainer((ushort)RecordType.ExternalHyperlink9);
+        WriteId(writer, id);
+        ProgTagWriter.WriteString(writer, ScreenTipInstance, screenTip);
+        if (flags is { } known)
+        {
+            SlideWriter.WriteNumber(writer, RecordType.ExternalHyperlinkFlagsAtom, known);
+        }
+
+        writer.EndContainer();
     }
 
     /// <summary>Gives the path that PowerPoint writes for a <c>file</c> address with a drive or a server, which the reader makes such an address of.</summary>
@@ -154,15 +176,22 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
         writer.EndContainer();
     }
 
-    private uint AddLink(ExternalLink link)
+    private uint AddLink(ExternalLink link, Hyperlink owner)
     {
-        if (!_ids.TryGetValue(link, out uint id))
+        // The file that was read can have more than one entry for the same target, and a text for people that is not the target.
+        PptLinkRecords? source = Context is { Plan.WritesRoundTripRecords: true } context ? context.Presentation.PptRecords?.FindLink(owner) : null;
+        if (source is { FriendlyName: { } name } && source.Target == link.Target && source.Location == link.Location)
         {
-            id = objects.Add((writer, own) => WriteLink(writer, own, link));
-            _ids.Add(link, id);
+            link = link with { FriendlyName = name };
+        }
+
+        if (!_ids.TryGetValue((link, source?.Id ?? 0), out uint id))
+        {
+            id = objects.Add((writer, own) => WriteLink(writer, own, link), owner);
+            _ids.Add((link, source?.Id ?? 0), id);
             if (link.ScreenTip is { Length: > 0 } tip)
             {
-                _screenTips.Add((id, tip));
+                _screenTips.Add((id, tip, source?.ScreenTip == tip ? source.Flags : null));
             }
         }
 
@@ -248,8 +277,10 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
         return title is null ? string.Empty : MessageText.Sanitize(title).Trim();
     }
 
-    private readonly record struct Action(PptAction Kind)
+    private readonly struct Action(PptAction kind)
     {
+        public PptAction Kind { get; } = kind;
+
         internal PptLinkKind LinkKind { get; init; } = PptLinkKind.Nil;
 
         internal byte Jump { get; init; }

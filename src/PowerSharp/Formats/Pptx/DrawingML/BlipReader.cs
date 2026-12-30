@@ -144,11 +144,17 @@ internal enum BlipExtensionKind
 }
 
 /// <summary>One <c>ext</c> element of <c>a:blip/a:extLst</c> in file order.</summary>
-/// <param name="Kind">What the extension was mapped to.</param>
-/// <param name="Uri">The <c>uri</c> attribute as written, or <see langword="null"/> when the element has none.</param>
-/// <param name="RawXml">The <c>ext</c> element as the raw XML of the file.</param>
-internal readonly record struct BlipExtension(BlipExtensionKind Kind, string? Uri, string RawXml)
+/// <param name="kind">What the extension was mapped to.</param>
+/// <param name="uri">The <c>uri</c> attribute as written, or <see langword="null"/> when the element has none.</param>
+/// <param name="rawXml">The <c>ext</c> element as the raw XML of the file.</param>
+internal readonly struct BlipExtension(BlipExtensionKind kind, string? uri, string rawXml)
 {
+    public BlipExtensionKind Kind { get; } = kind;
+
+    public string? Uri { get; } = uri;
+
+    public string RawXml { get; } = rawXml;
+
     /// <summary>
     /// Gets what the relationship identifiers inside <see cref="RawXml"/> led to, in document order, so that the writer can replace them (spec 14 SR-IMG-017). It is filled for a preserved
     /// extension, and for <c>asvg:svgBlip</c> only when that element has an <c>r:link</c>, which no member of <see cref="Blip"/> holds (SR-IMG-014).
@@ -776,7 +782,14 @@ internal static class BlipReader
     }
 
     // The attributes of an element found in the raw XML of an extension.
-    private readonly record struct FoundElement(string? Embed, string? Link, string? Value);
+    private readonly struct FoundElement(string? embed, string? link, string? value)
+    {
+        public string? Embed { get; } = embed;
+
+        public string? Link { get; } = link;
+
+        public string? Value { get; } = value;
+    }
 
     // What the children of one a:blip gave.
     private sealed class BlipContent

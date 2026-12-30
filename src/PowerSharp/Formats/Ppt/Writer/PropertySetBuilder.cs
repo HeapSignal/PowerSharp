@@ -16,12 +16,16 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// The thumbnail of the presentation as the <c>PIDSI_THUMBNAIL</c> property holds it (FR-PPT-180, FR-PPT-336): a Windows clipboard format
 /// and the data of that format without the clipboard header.
 /// </summary>
-/// <param name="ClipboardFormat">
-/// The Windows clipboard format of <paramref name="Data"/>: <c>CF_METAFILEPICT</c> (3), <c>CF_DIB</c> (8) or <c>CF_ENHMETAFILE</c> (14).
+/// <param name="clipboardFormat">
+/// The Windows clipboard format of <paramref name="data"/>: <c>CF_METAFILEPICT</c> (3), <c>CF_DIB</c> (8) or <c>CF_ENHMETAFILE</c> (14).
 /// </param>
-/// <param name="Data">The data of the format, for <c>CF_DIB</c> a device-independent bitmap with its <c>BITMAPINFOHEADER</c>.</param>
-internal readonly record struct PropertySetThumbnail(uint ClipboardFormat, ReadOnlyMemory<byte> Data)
+/// <param name="data">The data of the format, for <c>CF_DIB</c> a device-independent bitmap with its <c>BITMAPINFOHEADER</c>.</param>
+internal readonly struct PropertySetThumbnail(uint clipboardFormat, ReadOnlyMemory<byte> data)
 {
+    public uint ClipboardFormat { get; } = clipboardFormat;
+
+    public ReadOnlyMemory<byte> Data { get; } = data;
+
     /// <summary>The <c>ulFormat</c> of a <c>ClipboardData</c> whose first 4 data bytes are a Windows clipboard format value.</summary>
     internal const uint WindowsFormatMarker = 0xFFFF_FFFF;
 

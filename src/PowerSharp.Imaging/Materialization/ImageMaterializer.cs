@@ -81,7 +81,7 @@ public sealed partial class ImageMaterializer : IImageMaterializer
         RasterImage decoded;
         try
         {
-            decoded = DecodeFrame(image, targetPixelSize, cancellationToken);
+            decoded = DecodeFrame(image, targetPixelSize, _decoding, cancellationToken);
         }
         // An image whose bytes are not there cannot be decoded either.
         catch (Exception exception) when (exception is ImageDecodeException or KeyNotFoundException && _options.PlaceholderForUndecodable)
@@ -90,20 +90,65 @@ public sealed partial class ImageMaterializer : IImageMaterializer
             return MissingImagePlaceholder.Create(targetPixelSize, _budget);
         }
 
+        using RasterImage shaped = Shape(decoded, image, targetPixelSize, cancellationToken);
+        return Finish(shaped);
+    }
+
+    /// <summary>Gets a value that tells whether <see cref="Prepare"/> may run beside other work: nothing that belongs to the caller takes part in it.</summary>
+    internal bool CanPrepare => _options.Budget is null && _options.OverlayPaint is null;
+
+    /// <summary>
+    /// Does the part of <see cref="Materialize"/> that uses neither the budget of the materializer nor its sink: decoding, cropping, effects and resampling. It is for
+    /// decoding ahead of the request on another thread; <see cref="Finish"/> does the rest when the request comes.
+    /// </summary>
+    /// <returns>The pixels, or <see langword="null"/> when there is anything to report or to throw. The request then calls <see cref="Materialize"/>, which does so.</returns>
+    internal RasterImage? Prepare(ImageResource image, Size2I targetPixelSize, CancellationToken cancellationToken)
+    {
+        SilenceProbe? probe = _options.Diagnostics is null ? null : new SilenceProbe();
+        RasterImage? shaped = null;
+        try
+        {
+            shaped = Shape(DecodeFrame(image, targetPixelSize, _decoding with { Diagnostics = probe }, cancellationToken), image, targetPixelSize, cancellationToken);
+        }
+        catch (Exception)
+        {
+            // Nothing is lost: the request decodes the picture again on its own thread and meets the same failure there.
+            return null;
+        }
+
+        if (probe is { WasTold: true })
+        {
+            shaped.Dispose();
+            return null;
+        }
+
+        return shaped;
+    }
+
+    /// <summary>Copies the pixels of <see cref="Prepare"/> to a buffer that is charged to the budget of the materializer, premultiplied on the way.</summary>
+    internal MaterializedImage Finish(RasterImage prepared)
+    {
+        return Premultiplied(prepared);
+    }
+
+    // The cropped picture with its effects, no larger than the target needs. It takes over the decoded one.
+    private RasterImage Shape(RasterImage decoded, ImageResource image, Size2I targetPixelSize, CancellationToken cancellationToken)
+    {
         RasterImage kept = Crop(decoded, image.Crop);
         cancellationToken.ThrowIfCancellationRequested();
         var context = new EffectContext(_options.ColorChangeTolerance, _options.BlurPixelsPerPoint, _options.OverlayPaint, _options.Limits);
-        using RasterImage cropped = ImageEffectKernels.Apply(image.Effects, kept, context, cancellationToken);
+        RasterImage cropped = ImageEffectKernels.Apply(image.Effects, kept, context, cancellationToken);
         Size2I size = SizeBucket.Get(new Size2I(cropped.Width, cropped.Height), targetPixelSize);
-        using RasterImage premultiplied = PixelConverter.Convert(cropped, PixelFormat.Rgba32Premultiplied);
         if (size.Width == cropped.Width && size.Height == cropped.Height)
         {
-            return Copy(premultiplied);
+            return cropped;
         }
 
-        cancellationToken.ThrowIfCancellationRequested();
-        using RasterImage resampled = Resampler.Resample(premultiplied, size.Width, size.Height);
-        return Copy(resampled);
+        using (cropped)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Resampler.ResamplePremultiplied(cropped, size.Width, size.Height);
+        }
     }
 
     private void ReportUndecodable(ImageResource image)
@@ -116,9 +161,9 @@ public sealed partial class ImageMaterializer : IImageMaterializer
     }
 
     // The first frame, or the one that shows at the animation time.
-    private RasterImage DecodeFrame(ImageResource image, Size2I target, CancellationToken cancellationToken)
+    private RasterImage DecodeFrame(ImageResource image, Size2I target, DecodeOptions decoding, CancellationToken cancellationToken)
     {
-        RasterImage first = Decode(image, target, 0, cancellationToken);
+        RasterImage first = Decode(image, target, 0, decoding, cancellationToken);
         if (_options.AnimationTime is not { } time)
         {
             return first;
@@ -131,7 +176,7 @@ public sealed partial class ImageMaterializer : IImageMaterializer
         }
 
         first.Dispose();
-        return Decode(image, target, index, cancellationToken);
+        return Decode(image, target, index, decoding, cancellationToken);
     }
 
     // A frame without a delay shows for 100 ms, as browsers show it; after the last repetition the last frame stays.
@@ -166,11 +211,11 @@ public sealed partial class ImageMaterializer : IImageMaterializer
 
         return delays.Count - 1;
     }
-    private RasterImage Decode(ImageResource image, Size2I target, int frame, CancellationToken cancellationToken)
+    private RasterImage Decode(ImageResource image, Size2I target, int frame, DecodeOptions decoding, CancellationToken cancellationToken)
     {
         // The hint is the size of the whole image when its cropped part has the target size. Effects work on all pixels of the file (FR-FMT-168).
         Size2I? hint = image.Effects.IsEmpty ? new Size2I(Scale(target.Width, image.Crop.Width), Scale(target.Height, image.Crop.Height)) : null;
-        DecodeOptions options = _decoding with { TargetSize = hint, FrameIndex = frame };
+        DecodeOptions options = decoding with { TargetSize = hint, FrameIndex = frame };
         IBlobSource source = _options.Blobs.Get(image.Source);
         RasterImage decoded;
         if (source.TryGetMemory(out ReadOnlyMemory<byte> memory))
@@ -234,15 +279,37 @@ public sealed partial class ImageMaterializer : IImageMaterializer
         return (from, (int)Math.Clamp(end, from + 1.0, int.MaxValue / 2));
     }
 
-    private MaterializedImage Copy(RasterImage image)
+    // The pixels in a buffer of their own, premultiplied on the way.
+    private MaterializedImage Premultiplied(RasterImage image)
     {
         int stride = image.Width * 4;
         RentedBuffer<byte> buffer = _budget.Buffers.Rent<byte>(checked(stride * image.Height));
-        for (int y = 0; y < image.Height; y++)
+        try
         {
-            image.GetRowSpan(y).CopyTo(buffer.Span[(y * stride)..]);
-        }
+            for (int y = 0; y < image.Height; y++)
+            {
+                PixelConverter.ConvertRow(image.GetRowSpan(y), image.PixelFormat, buffer.Span.Slice(y * stride, stride), PixelFormat.Rgba32Premultiplied, image.Width);
+            }
 
-        return new MaterializedImage(buffer, new Size2I(image.Width, image.Height), stride);
+            var result = new MaterializedImage(buffer, new Size2I(image.Width, image.Height), stride);
+            buffer = null!;
+            return result;
+        }
+        finally
+        {
+            buffer?.Dispose();
+        }
+    }
+
+    // Hears whether a decode has anything to report.
+    private sealed class SilenceProbe : IDiagnosticsSink
+    {
+        internal bool WasTold { get; private set; }
+
+        public DiagnosticAction Report(Diagnostic diagnostic)
+        {
+            WasTold = true;
+            return DiagnosticAction.Continue;
+        }
     }
 }

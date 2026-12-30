@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Compression;
 
@@ -37,10 +38,10 @@ internal sealed class CompressionOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(RemoveUnusedMediaOperation))]
-[JsonSerializable(typeof(CompressPresentationOperation))]
-internal sealed partial class CompressionOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(RemoveUnusedMediaOperation))]
+[JsonContract(typeof(CompressPresentationOperation))]
+internal sealed partial class CompressionOperationJsonContext : JsonContractContext;
 
 internal static class CompressionSchemaConstraints
 {

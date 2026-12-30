@@ -93,5 +93,5 @@ internal sealed class SanitizeCategoryConverter() : EnumTextConverter<SanitizeCa
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     Converters = [typeof(InspectionCategoryConverter), typeof(SanitizeCategoryConverter)])]
-[JsonSerializable(typeof(InspectionReportContract))]
-internal sealed partial class InspectionReportJsonContext : JsonSerializerContext;
+[JsonContract(typeof(InspectionReportContract))]
+internal sealed partial class InspectionReportJsonContext : JsonContractContext;

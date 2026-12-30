@@ -18,6 +18,11 @@ internal interface IDeckReflower
 }
 
 /// <summary>A shape that lies outside the slide or over a placeholder after a reflow.</summary>
-/// <param name="Shape">The shape.</param>
-/// <param name="Message">What is wrong with it.</param>
-internal readonly record struct ReflowProblem(ElementRef Shape, string Message);
+/// <param name="shape">The shape.</param>
+/// <param name="message">What is wrong with it.</param>
+internal readonly struct ReflowProblem(ElementRef shape, string message)
+{
+    public ElementRef Shape { get; } = shape;
+
+    public string Message { get; } = message;
+}

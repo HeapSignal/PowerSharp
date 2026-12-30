@@ -78,6 +78,41 @@ internal static class RunImages
         }
     }
 
+    /// <summary>Tells whether a text body has a picture bullet or a run that can hold a picture, without an enumerator: nearly none has.</summary>
+    /// <param name="body">The body.</param>
+    /// <returns><see langword="true"/> when <see cref="OfHost"/> or <see cref="BulletImages.OfHost"/> finds something in it.</returns>
+    internal static bool HasAny(TextBody body)
+    {
+        if (!body.ListStyle.IsEmpty)
+        {
+            // Nine levels at most; the walks look closer.
+            return true;
+        }
+
+        foreach (Paragraph paragraph in body.ParagraphNodes)
+        {
+            if (HasAny(paragraph.PropertiesOrNull) || CanHoldImage(paragraph.EndProperties))
+            {
+                return true;
+            }
+
+            foreach (InlineItem item in paragraph.ItemNodes)
+            {
+                if ((item is TextField { ParagraphProperties: { } inField } && HasAny(inField)) || (RunSplitter.PropertiesOf(item) is { } properties && CanHoldImage(properties)))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasAny(ParagraphProperties? properties)
+    {
+        return properties is not null && (BulletImages.ImageOf(properties) is not null || DefaultOf(properties) is not null);
+    }
+
     private static IEnumerable<RunProperties> Of(TextBody body)
     {
         foreach (RunProperties found in Of(body.ListStyle))
@@ -85,14 +120,14 @@ internal static class RunImages
             yield return found;
         }
 
-        foreach (Paragraph paragraph in body.Paragraphs)
+        foreach (Paragraph paragraph in body.ParagraphNodes)
         {
-            if (DefaultOf(paragraph.Properties) is { } own)
+            if (DefaultOf(paragraph.PropertiesOrNull) is { } own)
             {
                 yield return own;
             }
 
-            foreach (InlineItem item in paragraph.Items)
+            foreach (InlineItem item in paragraph.ItemNodes)
             {
                 if (item is TextField { ParagraphProperties: { } inField } && DefaultOf(inField) is { } fieldDefault)
                 {

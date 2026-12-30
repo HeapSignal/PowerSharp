@@ -221,5 +221,14 @@ internal sealed class ShapeActionReader
         }
     }
 
-    private sealed record Pending(Shape Shape, string Name, DiagnosticLocation? Location, DiagnosticsReporter Diagnostics);
+    private sealed class Pending(Shape shape, string name, DiagnosticLocation? location, DiagnosticsReporter diagnostics)
+    {
+        public Shape Shape { get; } = shape;
+
+        public string Name { get; } = name;
+
+        public DiagnosticLocation? Location { get; } = location;
+
+        public DiagnosticsReporter Diagnostics { get; } = diagnostics;
+    }
 }

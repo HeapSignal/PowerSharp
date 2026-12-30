@@ -97,7 +97,7 @@ internal sealed class ChunkTextBuilder(Presentation presentation, CancellationTo
     {
         if (!IsEmpty)
         {
-            _lines.Add(new ChunkLine(string.Empty, null, null, null, IsTitle: false));
+            _lines.Add(new ChunkLine(string.Empty, null, null, null, isTitle: false));
         }
     }
 

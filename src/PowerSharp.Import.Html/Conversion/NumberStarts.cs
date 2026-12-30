@@ -9,7 +9,7 @@ namespace PowerSharp.Import.Html;
 /// </summary>
 internal sealed class NumberStarts
 {
-    private readonly Dictionary<object, int> _starts = [];
+    private Dictionary<object, int>? _starts;
 
     /// <summary>Gets the start value for the next paragraph of the text body.</summary>
     /// <param name="marker">The marker of the paragraph, or <see langword="null"/>.</param>
@@ -21,6 +21,7 @@ internal sealed class NumberStarts
             return null;
         }
 
+        _starts ??= [];
         if (!_starts.TryGetValue(sequence, out int start))
         {
             start = marker.Number;

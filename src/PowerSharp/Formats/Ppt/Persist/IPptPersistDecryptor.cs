@@ -10,18 +10,27 @@ namespace PowerSharp.Formats.Ppt.Persist;
 /// The encryption session of an encrypted PPT file as <see cref="PersistObjectStore"/> hands it to an <see cref="IPptPersistDecryptor"/>:
 /// the <c>CryptSession10Container</c> persist object, which is the only persist object of the file that is not encrypted (FR-PPT-027).
 /// </summary>
-/// <param name="PersistId">The persist identifier of the session: <c>encryptSessionPersistIdRef</c> of the newest user edit.</param>
-/// <param name="Offset">The offset of the record header of the session in the <c>PowerPoint Document</c> stream.</param>
-/// <param name="Body">
+/// <param name="persistId">The persist identifier of the session: <c>encryptSessionPersistIdRef</c> of the newest user edit.</param>
+/// <param name="offset">The offset of the record header of the session in the <c>PowerPoint Document</c> stream.</param>
+/// <param name="body">
 /// The body of the <c>CryptSession10Container</c> record, as the file has it: <c>EncryptionVersionInfo</c>, the flags, the header size, the
 /// <c>EncryptionHeader</c> and the <c>EncryptionVerifier</c> of [MS-OFFCRYPTO] 2.3.5.1. At least the 8 bytes of version and flags are there;
 /// the decryptor validates the rest (PS3208, FR-SEC-070).
 /// </param>
-/// <param name="Scheme">
+/// <param name="scheme">
 /// What <see cref="EncryptedContainerDetector.ClassifyCryptSession"/> made of the version and flags: always a supported
 /// <see cref="EncryptedContainerScheme.Rc4CryptoApi"/> here, because the store rejects every other scheme before it reaches the decryptor.
 /// </param>
-internal readonly record struct PptEncryptionSession(uint PersistId, long Offset, ReadOnlySequence<byte> Body, EncryptedContainerInfo Scheme);
+internal readonly struct PptEncryptionSession(uint persistId, long offset, ReadOnlySequence<byte> body, EncryptedContainerInfo scheme)
+{
+    public uint PersistId { get; } = persistId;
+
+    public long Offset { get; } = offset;
+
+    public ReadOnlySequence<byte> Body { get; } = body;
+
+    public EncryptedContainerInfo Scheme { get; } = scheme;
+}
 
 /// <summary>
 /// The seam between the PPT reader (chapter 22) and the RC4 CryptoAPI decryptor of chapter 32 (story S32.02): it opens the encryption

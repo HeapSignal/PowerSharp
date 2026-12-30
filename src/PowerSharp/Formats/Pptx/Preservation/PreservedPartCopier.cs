@@ -16,15 +16,20 @@ using PowerSharp.Primitives.Progress;
 namespace PowerSharp.Formats.Pptx.Preservation;
 
 /// <summary>A relationship that no reader of the model claims, so that the save keeps it as it was read (FR-PPTX-032).</summary>
-/// <param name="Owner">
+/// <param name="owner">
 /// The part that holds the relationship, as the source package names it, or <see langword="null"/> for a package relationship. The owner is a part of
 /// the model, or a preserved part that the closure of an earlier link reached.
 /// </param>
-/// <param name="Relationship">
+/// <param name="relationship">
 /// The relationship as read, with <see cref="Relationship.ResolvedTarget"/> set to the name of the part it leads to in the source package; an external
 /// relationship has none.
 /// </param>
-internal readonly record struct PreservedLink(PartName? Owner, Relationship Relationship);
+internal readonly struct PreservedLink(PartName? owner, Relationship relationship)
+{
+    public PartName? Owner { get; } = owner;
+
+    public Relationship Relationship { get; } = relationship;
+}
 
 /// <summary>
 /// A part that the model does not map and that a save therefore copies as it was read, with its relationships (FR-PPTX-032, FR-PPTX-021): a part that no row

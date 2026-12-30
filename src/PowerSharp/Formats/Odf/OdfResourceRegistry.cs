@@ -128,7 +128,7 @@ internal sealed class OdfResource
 /// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="Create(OdfPackage, BlobStore, PackageSource?)"/> walks the central directory and the manifest and reads no byte of any file: a load that
+/// <see cref="Create(OdfPackage, BlobStore, DocumentSource?)"/> walks the central directory and the manifest and reads no byte of any file: a load that
 /// only registers its resources keeps <see cref="BlobStoreMetrics.TotalBytesRead"/> of the store at zero and the store empty (NFR-ARC-002). The
 /// registry lists the files in the order of the archive. It leaves out <c>mimetype</c>, the manifest, the four core parts, folder items, files that cannot
 /// be read (the archive reported why when it was opened) and everything inside a subdocument directory, which is read on demand (FR-ODP-007).
@@ -157,13 +157,13 @@ internal sealed class OdfResourceRegistry
 
     private readonly OdfPackage? _package;
     private readonly BlobStore? _blobs;
-    private readonly PackageSource? _source;
+    private readonly DocumentSource? _source;
     private readonly Dictionary<string, OdfResource> _byPath;
 
     private OdfResourceRegistry(
         OdfPackage? package,
         BlobStore? blobs,
-        PackageSource? source,
+        DocumentSource? source,
         ImmutableArray<OdfResource> resources,
         ImmutableArray<ManifestEntry> preservedDirectories)
     {
@@ -216,7 +216,7 @@ internal sealed class OdfResourceRegistry
     /// <returns>The registry.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="package"/> or <paramref name="blobs"/> is <see langword="null"/>.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">Reading the manifest exceeds a limit (PS0511).</exception>
-    public static OdfResourceRegistry Create(OdfPackage package, BlobStore blobs, PackageSource? source = null)
+    public static OdfResourceRegistry Create(OdfPackage package, BlobStore blobs, DocumentSource? source = null)
     {
         ArgumentNullException.ThrowIfNull(package);
         ArgumentNullException.ThrowIfNull(blobs);
@@ -394,7 +394,7 @@ internal sealed class OdfResourceRegistry
         BlobStore blobs = _blobs!;
         ZipPackageEntry entry = resource.Entry!;
         BlobId id;
-        if (_source is { } source && entry.Method == 0 && entry.CompressedSize == entry.UncompressedSize)
+        if (_source is { } source && entry.Method == 0 && entry.CompressedSize == entry.UncompressedSize && entry.DataOffset + entry.UncompressedSize <= source.Length)
         {
             // The content is the bytes of the archive from the data offset on. It is hashed through the checked entry stream (CRC-32 and size are
             // verified), and the blob store then keeps the range and reads it only when somebody asks for it.
@@ -403,7 +403,7 @@ internal sealed class OdfResourceRegistry
                 id = BlobId.Compute(content);
             }
 
-            blobs.AddRange(id, source.OpenRead, entry.DataOffset, entry.UncompressedSize);
+            source.AddRange(id, entry.DataOffset, entry.UncompressedSize);
         }
         else
         {

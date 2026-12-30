@@ -1689,7 +1689,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.17.01 — Load test and memory limit
 
-- Status: in-progress (the limit and the load program are tested, three minutes passed; the hour has not run)
+- Status: in-progress (the thread check is repaired and finds planted leaks of three threads; the hour with it has not run, and on GitHub the working set grew by 19.2 %, 5 % allowed)
 - Estimate: L
 - Depends on: T35.10.01
 - Spec: NFR-AGT-006, TR-AGT-016

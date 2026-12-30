@@ -6,7 +6,12 @@ using System.Collections.Generic;
 namespace PowerSharp.Shapes.Arrangement;
 
 /// <summary>A rectangle after snapping, with the guides it now lies on.</summary>
-internal sealed record SnapResult(GuideRect Bounds, IReadOnlyList<GuideLine> Guides);
+internal sealed class SnapResult(GuideRect bounds, IReadOnlyList<GuideLine> guides)
+{
+    public GuideRect Bounds { get; } = bounds;
+
+    public IReadOnlyList<GuideLine> Guides { get; } = guides;
+}
 
 /// <summary>Snaps a moved or resized rectangle to guide lines (spec 09 section 6.13, FR-SHP-237), each axis on its own.</summary>
 internal static class SnapSolver

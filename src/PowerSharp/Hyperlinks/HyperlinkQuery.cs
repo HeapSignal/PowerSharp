@@ -461,6 +461,24 @@ public sealed class HyperlinkQuery : IEnumerable<HyperlinkUse>
         return false;
     }
 
+    // Whether the text of a table has a link, that of the continuation cells of merged areas included.
+    internal static bool HasLink(Table table)
+    {
+        for (int r = 0; r < table.Rows.Count; r++)
+        {
+            TableRow row = table.Rows[r];
+            for (int c = 0; c < row.CellList.Count; c++)
+            {
+                if (row.CellList[c].TextBody is { } body && HasLink(body))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static RunProperties? GetProperties(InlineItem item)
     {
         return item switch

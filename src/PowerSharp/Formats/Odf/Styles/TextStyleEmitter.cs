@@ -8,23 +8,41 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Formats.Odf.Styles;
 
 /// <summary>The style names that a paragraph (<c>text:p</c>, <c>text:h</c>) refers to (FR-ODP-054), as its attributes carry them.</summary>
-/// <param name="StyleName"><c>text:style-name</c>, a style of the paragraph family; <see langword="null"/> when the paragraph has none.</param>
-/// <param name="ClassNames"><c>text:class-names</c> as written: paragraph style names separated by white space; <see langword="null"/> when the paragraph has none.</param>
-/// <param name="CondStyleName"><c>text:cond-style-name</c>, the conditional style that <see cref="StyleName"/> was chosen from; <see langword="null"/> when the paragraph has none.</param>
-/// <param name="Source">The file that contains the paragraph: automatic style names are scoped to it.</param>
-/// <param name="Location">Where the paragraph is, for the report of a name that no style has (PS2306), or <see langword="null"/>.</param>
-internal readonly record struct OdfParagraphStyleRefs(
-    string? StyleName,
-    string? ClassNames,
-    string? CondStyleName,
-    OdfStyleSource Source,
-    DiagnosticLocation? Location = null);
+/// <param name="styleName"><c>text:style-name</c>, a style of the paragraph family; <see langword="null"/> when the paragraph has none.</param>
+/// <param name="classNames"><c>text:class-names</c> as written: paragraph style names separated by white space; <see langword="null"/> when the paragraph has none.</param>
+/// <param name="condStyleName"><c>text:cond-style-name</c>, the conditional style that <see cref="StyleName"/> was chosen from; <see langword="null"/> when the paragraph has none.</param>
+/// <param name="source">The file that contains the paragraph: automatic style names are scoped to it.</param>
+/// <param name="location">Where the paragraph is, for the report of a name that no style has (PS2306), or <see langword="null"/>.</param>
+internal readonly struct OdfParagraphStyleRefs(
+    string? styleName,
+    string? classNames,
+    string? condStyleName,
+    OdfStyleSource source,
+    DiagnosticLocation? location = null)
+{
+    public string? StyleName { get; } = styleName;
+
+    public string? ClassNames { get; } = classNames;
+
+    public string? CondStyleName { get; } = condStyleName;
+
+    public OdfStyleSource Source { get; } = source;
+
+    public DiagnosticLocation? Location { get; } = location;
+}
 
 /// <summary>The style name that a span (<c>text:span</c>) refers to, as its attribute carries it.</summary>
-/// <param name="StyleName"><c>text:style-name</c>, a style of the text family; <see langword="null"/> when the span has none.</param>
-/// <param name="Source">The file that contains the span: automatic style names are scoped to it.</param>
-/// <param name="Location">Where the span is, for the report of a name that no style has (PS2306), or <see langword="null"/>.</param>
-internal readonly record struct OdfSpanStyleRefs(string? StyleName, OdfStyleSource Source, DiagnosticLocation? Location = null);
+/// <param name="styleName"><c>text:style-name</c>, a style of the text family; <see langword="null"/> when the span has none.</param>
+/// <param name="source">The file that contains the span: automatic style names are scoped to it.</param>
+/// <param name="location">Where the span is, for the report of a name that no style has (PS2306), or <see langword="null"/>.</param>
+internal readonly struct OdfSpanStyleRefs(string? styleName, OdfStyleSource source, DiagnosticLocation? location = null)
+{
+    public string? StyleName { get; } = styleName;
+
+    public OdfStyleSource Source { get; } = source;
+
+    public DiagnosticLocation? Location { get; } = location;
+}
 
 /// <summary>
 /// Resolves the paragraph and text styles of paragraphs and spans and finds the paragraph and run properties that the reader must declare on the model

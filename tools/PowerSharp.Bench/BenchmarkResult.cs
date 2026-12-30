@@ -58,7 +58,12 @@ public sealed record EnvironmentInfo(
     bool ServerGc,
     bool TieredPgo,
     bool NativeAot,
-    bool NativeCoreAvailable);
+    bool NativeCoreAvailable)
+{
+    /// <summary>What the native core found in the processor, as the <c>PS_CPU_*</c> bits of its <c>cpu_features()</c> (FR-NAT-193), or <see langword="null"/> without the core.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ulong? NativeCpuFeatures { get; init; }
+}
 
 /// <summary>One result file.</summary>
 public sealed record BenchmarkRun(string SchemaVersion, IReadOnlyList<BenchmarkResult> Results)

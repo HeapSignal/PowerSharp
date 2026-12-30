@@ -27,13 +27,14 @@ public sealed record OdfDifference(string Path, string Kind, string Name, string
 /// <summary>
 /// Compares two OpenDocument presentations in a canonical form (T23.25.02, TR-ODP-002). An automatic style has no name of its own: every reference to it is replaced by a hash of what the style says, with the
 /// styles that it refers to, so renamed, shared and unused automatic styles make no difference. Neither do the order of attributes, prefixes, white space between elements, the unit of a length and an
-/// <c>xml:id</c> as long as the same elements refer to each other. The files of the package are compared by their content wherever they are referred to, because their names are free as well.
+/// <c>xml:id</c> as long as the same elements refer to each other, nor the round-trip markers of the library, which only add something. The files of the package are compared by their content wherever they are referred to, because their names are free as well.
 /// </summary>
 internal static partial class CanonicalOdfComparer
 {
     private static readonly XNamespace s_office = "urn:oasis:names:tc:opendocument:xmlns:office:1.0";
     private static readonly XNamespace s_style = "urn:oasis:names:tc:opendocument:xmlns:style:1.0";
     private static readonly XNamespace s_xlink = "http://www.w3.org/1999/xlink";
+    private const string MarkerNamespace = "urn:powersharp:odf:2026";
     private static readonly string[] s_parts = ["content.xml", "styles.xml"];
 
     /// <summary>Compares two files.</summary>
@@ -105,6 +106,10 @@ internal static partial class CanonicalOdfComparer
         }
 
         root.DescendantsAndSelf().Attributes().Where(static attribute => attribute.IsNamespaceDeclaration).Remove();
+
+        // The round-trip markers of the library (FR-ODP-089, FR-ODP-113, FR-ODP-410) are an addition in a namespace of their own that no other program reads; what they restore is compared itself.
+        root.Descendants().Where(static element => element.Name.NamespaceName == MarkerNamespace).ToList().ForEach(static element => element.Remove());
+        root.DescendantsAndSelf().Attributes().Where(static attribute => attribute.Name.NamespaceName == MarkerNamespace).Remove();
         var identifiers = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (XAttribute identifier in root.Descendants().Attributes().Where(static attribute => attribute.Name.LocalName == "id").ToArray())
         {

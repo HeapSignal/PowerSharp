@@ -169,5 +169,5 @@ internal sealed class DiffElementKindConverter() : RequiredEnumTextConverter<Dif
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     Converters = [typeof(DiffChangeKindConverter), typeof(DiffElementKindConverter)])]
-[JsonSerializable(typeof(DeckDiffContract))]
-internal sealed partial class DeckDiffJsonContext : JsonSerializerContext;
+[JsonContract(typeof(DeckDiffContract))]
+internal sealed partial class DeckDiffJsonContext : JsonContractContext;

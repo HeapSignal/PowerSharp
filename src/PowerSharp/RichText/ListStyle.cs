@@ -29,7 +29,10 @@ public sealed partial class ListStyle : ModelNode
     /// <summary>The number of levels of a list style.</summary>
     internal const int LevelCount = 9;
 
-    private readonly ParagraphProperties?[] _levels = new ParagraphProperties?[LevelCount];
+    // The list styles without a level share an array that nothing writes to; most text bodies have such a one.
+    private static readonly ParagraphProperties?[] s_noLevels = new ParagraphProperties?[LevelCount];
+
+    private ParagraphProperties?[] _levels = s_noLevels;
     private ParagraphProperties? _defaultLevel;
 
     /// <summary>
@@ -101,7 +104,7 @@ public sealed partial class ListStyle : ModelNode
 
         TextBody.MarkLayoutDirty(this);
         var created = new ParagraphProperties();
-        SetChildAt(_levels, level, created);
+        SetChildAt(LevelsToWrite(), level, created);
         return created;
     }
 
@@ -160,5 +163,16 @@ public sealed partial class ListStyle : ModelNode
         {
             throw new ArgumentOutOfRangeException(nameof(level), level, "A list style level must be from 0 to 8.");
         }
+    }
+
+    // The array that takes a level: the shared empty one is never written to.
+    private ParagraphProperties?[] LevelsToWrite()
+    {
+        if (ReferenceEquals(_levels, s_noLevels))
+        {
+            _levels = new ParagraphProperties?[LevelCount];
+        }
+
+        return _levels;
     }
 }

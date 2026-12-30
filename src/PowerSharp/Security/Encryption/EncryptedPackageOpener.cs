@@ -144,11 +144,17 @@ internal static class EncryptedPackageOpener
 }
 
 /// <summary>What <see cref="EncryptedPackageOpener"/> found in an encrypted container. Disposing it clears the password; the blob stays in its store.</summary>
-/// <param name="Package">The identifier of the plain package in the blob store.</param>
-/// <param name="Encryption">The encryption of the container.</param>
-/// <param name="Password">The accepted password.</param>
-internal sealed record DecryptedPackage(BlobId Package, EncryptionInfo Encryption, SecretValue Password) : IDisposable
+/// <param name="package">The identifier of the plain package in the blob store.</param>
+/// <param name="encryption">The encryption of the container.</param>
+/// <param name="password">The accepted password.</param>
+internal sealed class DecryptedPackage(BlobId package, EncryptionInfo encryption, SecretValue password) : IDisposable
 {
+    public BlobId Package { get; } = package;
+
+    public EncryptionInfo Encryption { get; } = encryption;
+
+    public SecretValue Password { get; } = password;
+
     /// <inheritdoc/>
     public void Dispose()
     {

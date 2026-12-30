@@ -13,9 +13,14 @@ using PowerSharp.Primitives.Operations;
 namespace PowerSharp.Security.Signatures;
 
 /// <summary>The loaded signatures that a save leaves out.</summary>
-/// <param name="Parts">The signature parts, by their names in the source.</param>
-/// <param name="All">Whether no signature stays, so that the origin goes too, and with it whatever only it led to.</param>
-internal sealed record SignatureRemoval(ImmutableArray<PartName> Parts, bool All);
+/// <param name="parts">The signature parts, by their names in the source.</param>
+/// <param name="all">Whether no signature stays, so that the origin goes too, and with it whatever only it led to.</param>
+internal sealed class SignatureRemoval(ImmutableArray<PartName> parts, bool all)
+{
+    public ImmutableArray<PartName> Parts { get; } = parts;
+
+    public bool All { get; } = all;
+}
 
 /// <summary>
 /// What a save does with the signatures that the source package has (T32.07.02, T32.07.03, FR-SEC-160, FR-SEC-162, FR-SEC-163): one that the caller removed is
@@ -46,7 +51,7 @@ internal static class SignatureSaveStage
         if (signatures is { IsCleared: true })
         {
             // Also a structure that a verifier would not read: without the origin relationship nothing leads to it.
-            return new SignatureRemoval([], All: true);
+            return new SignatureRemoval([], all: true);
         }
 
         LocatedSignatures located = OpcSignatureLocator.Locate(source, scope);

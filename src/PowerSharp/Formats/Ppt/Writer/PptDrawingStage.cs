@@ -17,7 +17,7 @@ namespace PowerSharp.Formats.Ppt.Writer;
 internal class PptDrawingStage : PptContentStage
 {
     private readonly BlipStoreWriter _pictures;
-    private readonly ExternalObjectWriter _objects = new();
+    private readonly ExternalObjectWriter _objects;
     private readonly ActionWriter _actions;
     private readonly MediaWriter _media;
     private readonly OleWriter _ole;
@@ -37,6 +37,7 @@ internal class PptDrawingStage : PptContentStage
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(scope);
         losses ??= new PptWriteLosses(scope.Diagnostics);
+        _objects = new ExternalObjectWriter(options.WriteRoundTripRecords ? presentation.PptRecords : null);
         _pictures = new BlipStoreWriter(presentation, options, scope, services ?? LayoutServices.None, losses);
         _actions = new ActionWriter(_objects, losses);
         _media = new MediaWriter(_objects, options.MediaLinks, losses);
@@ -54,6 +55,12 @@ internal class PptDrawingStage : PptContentStage
     internal override uint AddPicture(Blip blip)
     {
         return _pictures.Add(blip);
+    }
+
+    /// <inheritdoc />
+    internal override uint AddPicture(ImageReference picture, uint source)
+    {
+        return _pictures.Add(picture, source);
     }
 
     /// <inheritdoc />
@@ -78,6 +85,12 @@ internal class PptDrawingStage : PptContentStage
     internal override bool WriteInteractiveInfo(RecordWriter writer, Hyperlink link, bool isHover)
     {
         return _actions.Write(writer, link, isHover);
+    }
+
+    /// <inheritdoc />
+    internal override void KeepLink(uint id)
+    {
+        _objects.Keep(id);
     }
 
     /// <inheritdoc />
@@ -160,7 +173,7 @@ internal class PptDrawingStage : PptContentStage
     /// <inheritdoc/>
     internal override bool HasPageExtensions(PptPageEntry page)
     {
-        return PageAnimationWriter.HasTiming(page);
+        return _animation.HasRecords(page);
     }
 
     /// <inheritdoc/>

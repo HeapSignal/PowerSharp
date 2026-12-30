@@ -6,7 +6,14 @@ using System.Collections.Generic;
 namespace PowerSharp.Charts;
 
 /// <summary>A row of the rule table of spec 16 section 6.17.</summary>
-internal sealed record ChartRecommendationRule(string Reason, Func<ChartDataShape, bool> Matches, params (ChartVariant Type, double Score)[] Candidates);
+internal sealed class ChartRecommendationRule(string reason, Func<ChartDataShape, bool> matches, params (ChartVariant Type, double Score)[] candidates)
+{
+    public string Reason { get; } = reason;
+
+    public Func<ChartDataShape, bool> Matches { get; } = matches;
+
+    public (ChartVariant Type, double Score)[] Candidates { get; } = candidates;
+}
 
 /// <summary>The rule table, in the order in which the rules add their scores. It is versioned, so that a change of a ranking is visible.</summary>
 internal static class ChartRecommendationRules

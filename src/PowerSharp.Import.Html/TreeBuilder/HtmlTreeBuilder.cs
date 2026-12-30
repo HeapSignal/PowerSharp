@@ -531,14 +531,14 @@ internal sealed class HtmlTreeBuilder
 
     private string? InsertTextAndStop(string text)
     {
-        InsertText(text);
+        InsertText(text, text);
         return null;
     }
 
     private string? TextInBody(string text)
     {
         ReconstructFormatting();
-        InsertText(text);
+        InsertText(text, text);
         return null;
     }
 
@@ -573,7 +573,7 @@ internal sealed class HtmlTreeBuilder
 
         if (LeadingWhitespace(text) == text.Length)
         {
-            InsertText(text);
+            InsertText(text, text);
         }
         else
         {
@@ -2122,7 +2122,7 @@ internal sealed class HtmlTreeBuilder
         }
     }
 
-    private void InsertText(ReadOnlySpan<char> text)
+    private void InsertText(ReadOnlySpan<char> text, string? whole = null)
     {
         if (text.IsEmpty)
         {
@@ -2130,7 +2130,7 @@ internal sealed class HtmlTreeBuilder
         }
 
         (HtmlNode parent, HtmlNode? before) = AppropriatePlace();
-        parent.InsertText(text, before);
+        parent.InsertText(text, before, whole);
     }
 
     private void InsertComment(string data)
@@ -2178,20 +2178,20 @@ internal sealed class HtmlTreeBuilder
         HtmlNode? parent = index > 0 ? _stack[index].Parent : null;
         if (parent is null)
         {
-            InsertText(text);
+            InsertText(text, text);
             return;
         }
 
         HtmlNode table = _stack[index];
         if (parent.ChildBefore(table) is { IsFosterParagraph: true } paragraph)
         {
-            paragraph.InsertText(text, null);
+            paragraph.InsertText(text, null, text);
             return;
         }
 
         var created = HtmlNode.CreateElement("p", [], table.Level, fosterParagraph: true);
         parent.Insert(created, table);
-        created.InsertText(text, null);
+        created.InsertText(text, null, text);
     }
 
     private enum SkipNamespace

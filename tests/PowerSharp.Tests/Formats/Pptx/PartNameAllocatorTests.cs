@@ -330,9 +330,9 @@ public sealed class PartNameAllocatorTests
     {
         PartNamingEntry[] entries =
         [
-            new(PartKind.Slide, N("/ppt/slides/slide9.xml"), Position: 2),
-            new(PartKind.Slide, N("/ppt/slides/slide2.xml"), Position: 0),
-            new(PartKind.Slide, N("/ppt/slides/slide5.xml"), Position: 1),
+            new(PartKind.Slide, N("/ppt/slides/slide9.xml"), position: 2),
+            new(PartKind.Slide, N("/ppt/slides/slide2.xml"), position: 0),
+            new(PartKind.Slide, N("/ppt/slides/slide5.xml"), position: 1),
         ];
 
         AssertNames(
@@ -345,12 +345,12 @@ public sealed class PartNameAllocatorTests
     {
         PartNamingEntry[] entries =
         [
-            new(PartKind.SlideLayout, N("/ppt/slideLayouts/slideLayout8.xml"), Position: 1, SubPosition: 0),
-            new(PartKind.SlideLayout, N("/ppt/slideLayouts/slideLayout3.xml"), Position: 0, SubPosition: 1),
-            new(PartKind.SlideLayout, N("/ppt/slideLayouts/slideLayout1.xml"), Position: 0, SubPosition: 0),
-            new(PartKind.SlideLayout, N("/ppt/slideLayouts/slideLayout5.xml"), Position: 1, SubPosition: 1),
-            new(PartKind.SlideMaster, N("/ppt/slideMasters/slideMaster4.xml"), Position: 1),
-            new(PartKind.SlideMaster, N("/ppt/slideMasters/slideMaster2.xml"), Position: 0),
+            new(PartKind.SlideLayout, N("/ppt/slideLayouts/slideLayout8.xml"), position: 1, subPosition: 0),
+            new(PartKind.SlideLayout, N("/ppt/slideLayouts/slideLayout3.xml"), position: 0, subPosition: 1),
+            new(PartKind.SlideLayout, N("/ppt/slideLayouts/slideLayout1.xml"), position: 0, subPosition: 0),
+            new(PartKind.SlideLayout, N("/ppt/slideLayouts/slideLayout5.xml"), position: 1, subPosition: 1),
+            new(PartKind.SlideMaster, N("/ppt/slideMasters/slideMaster4.xml"), position: 1),
+            new(PartKind.SlideMaster, N("/ppt/slideMasters/slideMaster2.xml"), position: 0),
         ];
 
         AssertNames(
@@ -370,16 +370,16 @@ public sealed class PartNameAllocatorTests
     {
         PartNamingEntry[] entries =
         [
-            new(PartKind.NotesPage, N("/ppt/notesSlides/notesSlide4.xml"), Position: 3),
-            new(PartKind.NotesPage, N("/ppt/notesSlides/notesSlide1.xml"), Position: 0),
-            new(PartKind.LegacyComments, N("/ppt/comments/comment7.xml"), Position: 2),
-            new(PartKind.LegacyComments, N("/ppt/comments/comment6.xml"), Position: 1),
-            new(PartKind.Theme, N("/ppt/theme/theme3.xml"), Position: 2),
-            new(PartKind.Theme, N("/ppt/theme/theme1.xml"), Position: 0),
-            new(PartKind.Theme, N("/ppt/theme/theme2.xml"), Position: 1),
-            new(PartKind.ThemeOverride, N("/ppt/theme/themeOverride5.xml"), Position: 1),
-            new(PartKind.ThemeOverride, N("/ppt/theme/themeOverride4.xml"), Position: 0),
-            new(PartKind.Tags, N("/ppt/tags/tag9.xml"), Position: 0),
+            new(PartKind.NotesPage, N("/ppt/notesSlides/notesSlide4.xml"), position: 3),
+            new(PartKind.NotesPage, N("/ppt/notesSlides/notesSlide1.xml"), position: 0),
+            new(PartKind.LegacyComments, N("/ppt/comments/comment7.xml"), position: 2),
+            new(PartKind.LegacyComments, N("/ppt/comments/comment6.xml"), position: 1),
+            new(PartKind.Theme, N("/ppt/theme/theme3.xml"), position: 2),
+            new(PartKind.Theme, N("/ppt/theme/theme1.xml"), position: 0),
+            new(PartKind.Theme, N("/ppt/theme/theme2.xml"), position: 1),
+            new(PartKind.ThemeOverride, N("/ppt/theme/themeOverride5.xml"), position: 1),
+            new(PartKind.ThemeOverride, N("/ppt/theme/themeOverride4.xml"), position: 0),
+            new(PartKind.Tags, N("/ppt/tags/tag9.xml"), position: 0),
         ];
 
         AssertNames(
@@ -403,13 +403,13 @@ public sealed class PartNameAllocatorTests
     {
         PartNamingEntry[] entries =
         [
-            new(PartKind.Image, N("/ppt/media/image9.PNG"), Position: 3),
-            new(PartKind.Video, N("/ppt/media/media5.mp4"), Position: 1),
-            new(PartKind.Image, N("/ppt/media/photo.jpeg"), Position: 0),
-            new(PartKind.Audio, N("/ppt/media/media2.wav"), Position: 0),
-            new(PartKind.MediaFile, N("/ppt/media/media7.m4a"), Position: 2),
-            new(PartKind.Image, N("/ppt/media/noextension"), Position: 5),
-            new(PartKind.Image, N("/ppt/media/odd~name.p%C3%A9"), Position: 6),
+            new(PartKind.Image, N("/ppt/media/image9.PNG"), position: 3),
+            new(PartKind.Video, N("/ppt/media/media5.mp4"), position: 1),
+            new(PartKind.Image, N("/ppt/media/photo.jpeg"), position: 0),
+            new(PartKind.Audio, N("/ppt/media/media2.wav"), position: 0),
+            new(PartKind.MediaFile, N("/ppt/media/media7.m4a"), position: 2),
+            new(PartKind.Image, N("/ppt/media/noextension"), position: 5),
+            new(PartKind.Image, N("/ppt/media/odd~name.p%C3%A9"), position: 6),
         ];
 
         AssertNames(
@@ -430,9 +430,9 @@ public sealed class PartNameAllocatorTests
     {
         PartNamingEntry[] entries =
         [
-            new(PartKind.ModernComments, N("/ppt/comments/modernComment_258_AAAAAAAA.xml"), Position: 2, SlideId: 258),
-            new(PartKind.ModernComments, N("/ppt/comments/modernComment_256_BBBBBBBB.xml"), Position: 0, SlideId: 256),
-            new(PartKind.ModernComments, N("/ppt/comments/modernComment_300_CCCCCCCC.xml"), Position: 1, SlideId: 300),
+            new(PartKind.ModernComments, N("/ppt/comments/modernComment_258_AAAAAAAA.xml"), position: 2, slideId: 258),
+            new(PartKind.ModernComments, N("/ppt/comments/modernComment_256_BBBBBBBB.xml"), position: 0, slideId: 256),
+            new(PartKind.ModernComments, N("/ppt/comments/modernComment_300_CCCCCCCC.xml"), position: 1, slideId: 300),
         ];
 
         AssertNames(
@@ -478,12 +478,12 @@ public sealed class PartNameAllocatorTests
     {
         PartNamingEntry[] entries =
         [
-            new(PartKind.Slide, N("/ppt/slides/slide4.xml"), Position: 0),
+            new(PartKind.Slide, N("/ppt/slides/slide4.xml"), position: 0),
             new(PartKind.Unknown, N("/PPT/Slides/SLIDE2.XML")),
-            new(PartKind.Slide, N("/ppt/slides/slide6.xml"), Position: 1),
-            new(PartKind.Slide, N("/ppt/slides/slide7.xml"), Position: 2),
+            new(PartKind.Slide, N("/ppt/slides/slide6.xml"), position: 1),
+            new(PartKind.Slide, N("/ppt/slides/slide7.xml"), position: 2),
             new(PartKind.PrinterSettings, N("/ppt/slides/slide3.xml")),
-            new(PartKind.Image, N("/ppt/media/a.png"), Position: 0),
+            new(PartKind.Image, N("/ppt/media/a.png"), position: 0),
             new(PartKind.Unknown, N("/ppt/media/Image1.JPG")),
         ];
 
@@ -505,7 +505,7 @@ public sealed class PartNameAllocatorTests
     {
         PartNamingEntry[] entries =
         [
-            new(PartKind.ModernComments, N("/ppt/comments/modernComment_256_000000AA.xml"), Position: 0, SlideId: 256),
+            new(PartKind.ModernComments, N("/ppt/comments/modernComment_256_000000AA.xml"), position: 0, slideId: 256),
             new(PartKind.Unknown, N("/ppt/comments/MODERNCOMMENT_256_00000000.XML")),
         ];
 
@@ -520,9 +520,9 @@ public sealed class PartNameAllocatorTests
     {
         PartNamingEntry[] entries =
         [
-            new(PartKind.Chart, N("/ppt/charts/chart8.xml"), Position: 4),
-            new(PartKind.Chart, N("/ppt/charts/chart3.xml"), Position: 4),
-            new(PartKind.Chart, N("/ppt/charts/chart5.xml"), Position: 4),
+            new(PartKind.Chart, N("/ppt/charts/chart8.xml"), position: 4),
+            new(PartKind.Chart, N("/ppt/charts/chart3.xml"), position: 4),
+            new(PartKind.Chart, N("/ppt/charts/chart5.xml"), position: 4),
         ];
 
         AssertNames(
@@ -535,11 +535,11 @@ public sealed class PartNameAllocatorTests
     {
         PartNamingEntry[] entries =
         [
-            new(PartKind.Slide, N("/ppt/slides/slide3.xml"), Position: 2),
-            new(PartKind.Slide, N("/ppt/slides/slide1.xml"), Position: 0),
-            new(PartKind.Slide, N("/ppt/slides/slide2.xml"), Position: 1),
-            new(PartKind.Image, N("/ppt/media/image2.png"), Position: 1),
-            new(PartKind.Image, N("/ppt/media/image1.png"), Position: 0),
+            new(PartKind.Slide, N("/ppt/slides/slide3.xml"), position: 2),
+            new(PartKind.Slide, N("/ppt/slides/slide1.xml"), position: 0),
+            new(PartKind.Slide, N("/ppt/slides/slide2.xml"), position: 1),
+            new(PartKind.Image, N("/ppt/media/image2.png"), position: 1),
+            new(PartKind.Image, N("/ppt/media/image1.png"), position: 0),
             new(PartKind.Presentation, N("/ppt/presentation.xml")),
         ];
 

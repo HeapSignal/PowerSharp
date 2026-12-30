@@ -31,6 +31,7 @@ public sealed class GuideCodeTests
     [DataRow("render-cache.md", "PowerSharp.Samples.DistributedRenderCache")]
     [DataRow("import-pdf.md", "Import/PdfToDeck")]
     [DataRow("import-html.md", "Import/HtmlToSlides")]
+    [DataRow("native-core.md", "NativeRendering")]
     public void Code_IsThatOfTheSample(string guide, string samples)
     {
         string text = File.ReadAllText(Path.Combine(s_root, "docs", "guides", guide));

@@ -74,6 +74,7 @@ internal sealed class PptSounds
         {
             blob = RecordBlobs.Add(_presentation.Blobs, Content(sound));
             _blobs.Add(soundIdRef, blob);
+            _presentation.PptRecords?.AddSound(sound.Name, blob, soundIdRef);
         }
 
         return blob;

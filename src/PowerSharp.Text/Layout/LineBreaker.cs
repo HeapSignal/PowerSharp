@@ -732,7 +732,7 @@ internal sealed class LineBreaker
                 OverhangPt = end.Hangs ? Math.Max(0, pen.Position - area.EndPt) : 0,
                 Reason = end.Reason,
                 Hyphen = hyphen,
-                Tabs = tabs is null ? [] : tabs,
+                Tabs = tabs ?? (IReadOnlyList<LineTab>)Array.Empty<LineTab>(),
                 StartBlankPt = startBlank,
 
                 // The width has the blank at the start; a line that has one also has the list, by which the ellipsis knows it.

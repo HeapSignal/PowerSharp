@@ -113,18 +113,28 @@ internal enum NumberFormatDigitPart : byte
 }
 
 /// <summary>One token of a parsed section. Which members carry data depends on <see cref="Kind"/>.</summary>
-/// <param name="Kind">The kind of token.</param>
-/// <param name="Count">A repeat count, denominator, sign or LCID, by kind.</param>
-/// <param name="Text">The literal text or the currency symbol.</param>
-/// <param name="Char">A placeholder, letter or unit character, by kind.</param>
-/// <param name="Part">The part of the number a digit placeholder belongs to.</param>
-internal readonly record struct NumberFormatToken(
-    NumberFormatTokenKind Kind,
-    int Count = 0,
-    string? Text = null,
-    char Char = '\0',
-    NumberFormatDigitPart Part = NumberFormatDigitPart.None)
+/// <param name="kind">The kind of token.</param>
+/// <param name="count">A repeat count, denominator, sign or LCID, by kind.</param>
+/// <param name="text">The literal text or the currency symbol.</param>
+/// <param name="char">A placeholder, letter or unit character, by kind.</param>
+/// <param name="part">The part of the number a digit placeholder belongs to.</param>
+internal readonly struct NumberFormatToken(
+    NumberFormatTokenKind kind,
+    int count = 0,
+    string? text = null,
+    char @char = '\0',
+    NumberFormatDigitPart part = NumberFormatDigitPart.None)
 {
+    public NumberFormatTokenKind Kind { get; } = kind;
+
+    public int Count { get; } = count;
+
+    public string? Text { get; } = text;
+
+    public char Char { get; } = @char;
+
+    public NumberFormatDigitPart Part { get; init; } = part;
+
     /// <summary>The <see cref="Char"/> of a token that asks for something the engine does not have and shows in the closest way it can: a calendar, an era year or a numeral system.</summary>
     internal const char Approximated = '~';
 }

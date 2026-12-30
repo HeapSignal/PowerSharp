@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -76,6 +77,42 @@ internal static class TimingSourceSelector
         else
         {
             LegacyAnimationConverter.Convert(context, page, animated);
+        }
+
+        KeepRecords(context, reader, container, page, animated);
+    }
+
+    // What the file says about the animation counts for a save of a page that nobody has changed.
+    private static void KeepRecords(PptLoadContext context, RecordReader reader, in RecordEntry container, SlideBase page, IReadOnlyList<AnimatedShape> animated)
+    {
+        if (context.Presentation.PptRecords is not { } kept)
+        {
+            return;
+        }
+
+        var records = new ArrayBufferWriter<byte>();
+        if (FindTag(context, reader, container) is { } data)
+        {
+            foreach (RecordEntry record in reader.Walk(data.BodyOffset, data.EndOffset))
+            {
+                if (record.IsClamped)
+                {
+                    return;
+                }
+
+                if ((RecordType)record.Header.Type is RecordType.HashCodeAtom or RecordType.TimeExtTimeNodeContainer or RecordType.BuildList)
+                {
+                    int length = RecordHeader.Size + (int)record.BodyLength;
+                    reader.Tail(record.Offset).Slice(0, length).CopyTo(records.GetSpan(length));
+                    records.Advance(length);
+                }
+            }
+        }
+
+        if (records.WrittenCount > 0 || animated.Count > 0)
+        {
+            kept.AddTiming(page, new PptTimingRecords(
+                records.WrittenSpan.ToArray(), animated, RoundTripRecordSet.Read(reader, container).Find(RecordType.RoundTripAnimationAtom12Atom) is not null));
         }
     }
 

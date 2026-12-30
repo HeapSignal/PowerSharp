@@ -139,11 +139,12 @@ internal sealed class HtmlNode
     /// <returns>The value, or <see langword="null"/> when the element has no such attribute.</returns>
     public string? GetAttribute(string name)
     {
-        foreach (HtmlAttribute attribute in Attributes)
+        IReadOnlyList<HtmlAttribute> attributes = Attributes;
+        for (int i = 0; i < attributes.Count; i++)
         {
-            if (string.Equals(attribute.Name, name, StringComparison.Ordinal))
+            if (string.Equals(attributes[i].Name, name, StringComparison.Ordinal))
             {
-                return attribute.Value;
+                return attributes[i].Value;
             }
         }
 
@@ -224,7 +225,8 @@ internal sealed class HtmlNode
     }
 
     // "Insert a character": text goes into the text node just before the insertion point when there is one, else into a new text node.
-    internal void InsertText(ReadOnlySpan<char> text, HtmlNode? before)
+    // The string of the whole text, when there is one, becomes that of the node.
+    internal void InsertText(ReadOnlySpan<char> text, HtmlNode? before, string? whole = null)
     {
         if (text.IsEmpty)
         {
@@ -244,7 +246,13 @@ internal sealed class HtmlNode
             return;
         }
 
-        var node = new HtmlNode(HtmlNodeKind.Text, null, [], text.ToString(), Level) { Parent = this };
+        var node = new HtmlNode(HtmlNodeKind.Text, null, [], whole ?? text.ToString(), Level) { Parent = this };
+        if (children.Capacity == 0)
+        {
+            // Most elements with text have nothing else.
+            children.Capacity = 1;
+        }
+
         children.Insert(index, node);
     }
 

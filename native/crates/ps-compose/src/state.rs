@@ -4,9 +4,12 @@
 use ps_dl::Commands;
 use ps_geom::matrix::Matrix;
 use ps_geom::stroke::{Outline, Stroker};
+use ps_image::Columns;
 use ps_paint::shape::ShapeScratch;
 use ps_raster::glyph_mask_cache::GlyphMaskCache;
 use ps_raster::{Budget, BudgetError, Buffer, PathCoverage};
+
+use crate::glyph_store::GlyphStore;
 
 /// The buffers of a context. A fill resolves the clip while its own spans are produced, so there are two for coverage.
 #[derive(Debug, Default)]
@@ -17,8 +20,10 @@ pub struct Scratch {
     /// The outline of the stroke that is being drawn.
     pub(crate) outline: Outline,
     pub(crate) shape: ShapeScratch,
-    /// The coverage of the glyphs of the page.
-    pub(crate) glyphs: GlyphMaskCache,
+    /// The texels of the columns of the image that is drawn.
+    pub(crate) columns: Columns,
+    /// The coverage of the glyphs of this page and of those before it.
+    pub(crate) glyphs: GlyphStore,
 }
 
 impl Scratch {
@@ -33,7 +38,7 @@ impl Scratch {
     #[must_use]
     pub fn with_glyph_cache(bytes: u64) -> Self {
         Self {
-            glyphs: GlyphMaskCache::with_capacity(bytes),
+            glyphs: GlyphStore::new(GlyphMaskCache::with_capacity(bytes)),
             ..Self::default()
         }
     }
@@ -41,7 +46,7 @@ impl Scratch {
     /// The masks in the glyph cache.
     #[must_use]
     pub fn glyph_masks(&self) -> usize {
-        self.glyphs.len()
+        self.glyphs.masks.len()
     }
 
     /// Frees the memory.
@@ -51,7 +56,8 @@ impl Scratch {
         self.stroker.release(budget);
         self.outline.release(budget);
         self.shape.release(budget);
-        self.glyphs.clear(budget);
+        self.columns.release(budget);
+        self.glyphs.release(budget);
     }
 }
 

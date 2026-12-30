@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
@@ -174,8 +175,17 @@ public sealed partial class SmartArtLibrary
     {
         using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
         var context = new PptxReadContext(scope);
-        using PptxPartReader reader = context.OpenStream(EmbeddedXml.Open(ResourcePrefix + path.Replace('/', '.')), "/ppt/diagrams/library.xml", ownsStream: true);
-        return read(context, reader) ?? throw new InvalidOperationException("The embedded SmartArt definition " + path + " cannot be read.");
+
+        byte[] buffer = EmbeddedXml.Rent(ResourcePrefix + path.Replace('/', '.'), out int length);
+        try
+        {
+            using PptxPartReader reader = context.OpenStream(new MemoryStream(buffer, 0, length, writable: false), "/ppt/diagrams/library.xml", ownsStream: true);
+            return read(context, reader) ?? throw new InvalidOperationException("The embedded SmartArt definition " + path + " cannot be read.");
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
     }
 
     private static SmartArtLayoutInfo CreateLayoutInfo(SmartArtLayout member, JsonElement row)

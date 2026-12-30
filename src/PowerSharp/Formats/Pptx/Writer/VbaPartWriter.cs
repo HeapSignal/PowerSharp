@@ -28,13 +28,23 @@ internal enum VbaPartOutcome
 /// The plan of the VBA project of a PPTX-family save: the part, its relationship and the main-part content type that go with the target variant
 /// (spec 33 FR-VBA-090, SR-VBA-007, SR-VBA-008; spec 21 FR-PPTX-160 to FR-PPTX-162).
 /// </summary>
-/// <param name="Variant">The target variant; its <see cref="PptxVariant.MainContentType"/> is the one the presentation part is written with.</param>
-/// <param name="Outcome">What the plan decided.</param>
-/// <param name="Entry">The <c>vbaProject.bin</c> candidate for <c>PartPlan.Build</c> when <paramref name="Outcome"/> is <see cref="VbaPartOutcome.Emitted"/>; otherwise <see langword="null"/>.</param>
-/// <param name="Relationship">The relationship from the presentation part to <paramref name="Entry"/> (with the identifier <see cref="VbaPartWriter.PendingRelationshipId"/> until <see cref="ApplyTo"/> numbers it); otherwise <see langword="null"/>.</param>
-/// <param name="Content">The bytes of the part, which the <c>IPptxPartContent.GetBlob</c> of the save returns for <paramref name="Entry"/>; otherwise <see langword="null"/>.</param>
-internal sealed record VbaPartPlan(PptxVariant Variant, VbaPartOutcome Outcome, PartPlanEntry? Entry, Relationship? Relationship, IBlobSource? Content)
+/// <param name="variant">The target variant; its <see cref="PptxVariant.MainContentType"/> is the one the presentation part is written with.</param>
+/// <param name="outcome">What the plan decided.</param>
+/// <param name="entry">The <c>vbaProject.bin</c> candidate for <c>PartPlan.Build</c> when <paramref name="outcome"/> is <see cref="VbaPartOutcome.Emitted"/>; otherwise <see langword="null"/>.</param>
+/// <param name="relationship">The relationship from the presentation part to <paramref name="entry"/> (with the identifier <see cref="VbaPartWriter.PendingRelationshipId"/> until <see cref="ApplyTo"/> numbers it); otherwise <see langword="null"/>.</param>
+/// <param name="content">The bytes of the part, which the <c>IPptxPartContent.GetBlob</c> of the save returns for <paramref name="entry"/>; otherwise <see langword="null"/>.</param>
+internal sealed class VbaPartPlan(PptxVariant variant, VbaPartOutcome outcome, PartPlanEntry? entry, Relationship? relationship, IBlobSource? content)
 {
+    public PptxVariant Variant { get; } = variant;
+
+    public VbaPartOutcome Outcome { get; } = outcome;
+
+    public PartPlanEntry? Entry { get; } = entry;
+
+    public Relationship? Relationship { get; } = relationship;
+
+    public IBlobSource? Content { get; } = content;
+
     /// <summary>Gets the content type of the presentation part for the target variant (FR-PPTX-160).</summary>
     public string MainContentType => Variant.MainContentType;
 

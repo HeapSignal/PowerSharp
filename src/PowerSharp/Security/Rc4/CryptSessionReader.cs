@@ -19,30 +19,52 @@ namespace PowerSharp.Security.Rc4;
 /// the version, the flags, the <c>EncryptionHeader</c> and the <c>EncryptionVerifier</c> that make the body of the <c>CryptSession10Container</c>. The
 /// reader has checked that they agree with each other and with RC4 (PS3207, PS3208); the record holds nothing that a password makes known.
 /// </summary>
-/// <param name="Version">The version and the flags of the container: 2.2, 3.2 or 4.2, <c>fCryptoAPI</c> set and <c>fAES</c> clear, equal to <paramref name="HeaderFlags"/>.</param>
-/// <param name="HeaderFlags">The <c>Flags</c> of the <c>EncryptionHeader</c>.</param>
-/// <param name="AlgorithmId">The <c>AlgID</c> as the file has it: <c>0x6801</c> (RC4) or 0, which means RC4.</param>
-/// <param name="HashAlgorithmId">The <c>AlgIDHash</c> as the file has it: <c>0x8004</c> (SHA-1) or 0, which means SHA-1.</param>
-/// <param name="KeySize">The <c>KeySize</c> as the file has it: 0, or 40 to 128 in multiples of 8. 0 stands for 40 bits (see <see cref="KeyBits"/>).</param>
-/// <param name="ProviderType">The <c>ProviderType</c> as the file has it.</param>
-/// <param name="CspName">The <c>CSPName</c> without its terminator; it is informational and is never used in a message or a description.</param>
-/// <param name="Salt">The <c>Salt</c> of the verifier: 16 bytes.</param>
-/// <param name="EncryptedVerifier">The <c>EncryptedVerifier</c>: 16 bytes.</param>
-/// <param name="VerifierHashSize">The <c>VerifierHashSize</c>: 20, the size of a SHA-1 hash.</param>
-/// <param name="EncryptedVerifierHash">The <c>EncryptedVerifierHash</c>: 20 bytes, because RC4 is a stream cipher and does not pad.</param>
-internal sealed record CryptSessionInfo(
-    EncryptionVersion Version,
-    uint HeaderFlags,
-    uint AlgorithmId,
-    uint HashAlgorithmId,
-    int KeySize,
-    uint ProviderType,
-    string CspName,
-    ImmutableArray<byte> Salt,
-    ImmutableArray<byte> EncryptedVerifier,
-    int VerifierHashSize,
-    ImmutableArray<byte> EncryptedVerifierHash)
+/// <param name="version">The version and the flags of the container: 2.2, 3.2 or 4.2, <c>fCryptoAPI</c> set and <c>fAES</c> clear, equal to <paramref name="headerFlags"/>.</param>
+/// <param name="headerFlags">The <c>Flags</c> of the <c>EncryptionHeader</c>.</param>
+/// <param name="algorithmId">The <c>AlgID</c> as the file has it: <c>0x6801</c> (RC4) or 0, which means RC4.</param>
+/// <param name="hashAlgorithmId">The <c>AlgIDHash</c> as the file has it: <c>0x8004</c> (SHA-1) or 0, which means SHA-1.</param>
+/// <param name="keySize">The <c>KeySize</c> as the file has it: 0, or 40 to 128 in multiples of 8. 0 stands for 40 bits (see <see cref="KeyBits"/>).</param>
+/// <param name="providerType">The <c>ProviderType</c> as the file has it.</param>
+/// <param name="cspName">The <c>CSPName</c> without its terminator; it is informational and is never used in a message or a description.</param>
+/// <param name="salt">The <c>Salt</c> of the verifier: 16 bytes.</param>
+/// <param name="encryptedVerifier">The <c>EncryptedVerifier</c>: 16 bytes.</param>
+/// <param name="verifierHashSize">The <c>VerifierHashSize</c>: 20, the size of a SHA-1 hash.</param>
+/// <param name="encryptedVerifierHash">The <c>EncryptedVerifierHash</c>: 20 bytes, because RC4 is a stream cipher and does not pad.</param>
+internal sealed class CryptSessionInfo(
+    EncryptionVersion version,
+    uint headerFlags,
+    uint algorithmId,
+    uint hashAlgorithmId,
+    int keySize,
+    uint providerType,
+    string cspName,
+    ImmutableArray<byte> salt,
+    ImmutableArray<byte> encryptedVerifier,
+    int verifierHashSize,
+    ImmutableArray<byte> encryptedVerifierHash)
 {
+    public EncryptionVersion Version { get; } = version;
+
+    public uint HeaderFlags { get; } = headerFlags;
+
+    public uint AlgorithmId { get; } = algorithmId;
+
+    public uint HashAlgorithmId { get; } = hashAlgorithmId;
+
+    public int KeySize { get; } = keySize;
+
+    public uint ProviderType { get; } = providerType;
+
+    public string CspName { get; } = cspName;
+
+    public ImmutableArray<byte> Salt { get; } = salt;
+
+    public ImmutableArray<byte> EncryptedVerifier { get; } = encryptedVerifier;
+
+    public int VerifierHashSize { get; } = verifierHashSize;
+
+    public ImmutableArray<byte> EncryptedVerifierHash { get; } = encryptedVerifierHash;
+
     /// <summary>Gets the key size in bits: <see cref="KeySize"/>, with the 0 of the file read as 40 (FR-SEC-070); 40 to 128 in multiples of 8.</summary>
     internal int KeyBits => KeySize == 0 ? CryptSessionReader.DefaultKeyBits : KeySize;
 
@@ -54,13 +76,17 @@ internal sealed record CryptSessionInfo(
 /// What <see cref="CryptSessionReader"/> made of the body of a <c>CryptSession10Container</c>: the classification of the version and flags with the
 /// session, or with the reason the body cannot be used.
 /// </summary>
-/// <param name="Container">
+/// <param name="container">
 /// The classification of the version and flags (FR-SEC-011, FR-SEC-070), with <see cref="EncryptedContainerInfo.Rejection"/> set when the body cannot
 /// be used: PS3207 for a scheme or an algorithm that is not supported, PS3208 for a damaged or inconsistent header.
 /// </param>
-/// <param name="Session">The typed header, or <see langword="null"/> when the body is rejected.</param>
-internal sealed record CryptSessionReadResult(EncryptedContainerInfo Container, CryptSessionInfo? Session)
+/// <param name="session">The typed header, or <see langword="null"/> when the body is rejected.</param>
+internal sealed class CryptSessionReadResult(EncryptedContainerInfo container, CryptSessionInfo? session)
 {
+    public EncryptedContainerInfo Container { get; } = container;
+
+    public CryptSessionInfo? Session { get; } = session;
+
     /// <summary>Gets the reason the body cannot be used, or <see langword="null"/> when a header was read.</summary>
     internal EncryptionRejection? Rejection => Container.Rejection;
 }

@@ -76,4 +76,7 @@ fn a_level_gives_its_own_kernels_or_none() {
     if !cfg!(target_arch = "x86_64") {
         assert!(Kernels::of(Level::Avx2).is_none());
     }
+    if !cfg!(target_feature = "simd128") {
+        assert!(Kernels::of(Level::Simd128).is_none());
+    }
 }

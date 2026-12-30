@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Formatting;
 using PowerSharp.RichText;
@@ -67,7 +68,19 @@ internal sealed class PlaceholderFilter : IShapeFilter
     /// <summary>Tells whether a text holds characters, fields or inline objects.</summary>
     internal static bool HasContent(TextBody body)
     {
-        return body.Paragraphs.Any(static paragraph => paragraph.Items.Any(static item => item is not Run { Text.Length: 0 }));
+        for (int i = 0; i < body.Paragraphs.Count; i++)
+        {
+            IReadOnlyList<InlineItem> items = body.Paragraphs[i].Items;
+            for (int j = 0; j < items.Count; j++)
+            {
+                if (items[j] is not Run { Text.Length: 0 })
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     // Pictures and graphic frames hold a picture or a graphic by their kind.

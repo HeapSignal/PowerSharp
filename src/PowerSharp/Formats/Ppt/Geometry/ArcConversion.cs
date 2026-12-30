@@ -6,13 +6,26 @@ using PowerSharp.Primitives.Geometry;
 namespace PowerSharp.Formats.Ppt.Geometry;
 
 /// <summary>An arc of the binary format as the model draws it.</summary>
-/// <param name="StartX">The x of the point where the arc starts.</param>
-/// <param name="StartY">The y of the point where the arc starts.</param>
-/// <param name="WidthRadius">The horizontal radius.</param>
-/// <param name="HeightRadius">The vertical radius.</param>
-/// <param name="StartAngle">The direction of the start point from the center, clockwise in 60,000ths of a degree.</param>
-/// <param name="SwingAngle">The swing in 60,000ths of a degree; positive is clockwise.</param>
-internal readonly record struct ModelArc(double StartX, double StartY, double WidthRadius, double HeightRadius, long StartAngle, long SwingAngle);
+/// <param name="startX">The x of the point where the arc starts.</param>
+/// <param name="startY">The y of the point where the arc starts.</param>
+/// <param name="widthRadius">The horizontal radius.</param>
+/// <param name="heightRadius">The vertical radius.</param>
+/// <param name="startAngle">The direction of the start point from the center, clockwise in 60,000ths of a degree.</param>
+/// <param name="swingAngle">The swing in 60,000ths of a degree; positive is clockwise.</param>
+internal readonly struct ModelArc(double startX, double startY, double widthRadius, double heightRadius, long startAngle, long swingAngle)
+{
+    public double StartX { get; } = startX;
+
+    public double StartY { get; } = startY;
+
+    public double WidthRadius { get; } = widthRadius;
+
+    public double HeightRadius { get; } = heightRadius;
+
+    public long StartAngle { get; } = startAngle;
+
+    public long SwingAngle { get; } = swingAngle;
+}
 
 /// <summary>Converts the arcs of <c>MSOPATHESCAPE</c> to arcs of the model (spec 22 section 6.4, T22.10.03).</summary>
 internal static class ArcConversion

@@ -48,6 +48,21 @@ internal enum FilterPrimitiveKind : byte
 
     /// <summary><c>feTile</c> (FR-IMG-521).</summary>
     Tile,
+
+    /// <summary><c>feConvolveMatrix</c>.</summary>
+    ConvolveMatrix,
+
+    /// <summary><c>feDisplacementMap</c>.</summary>
+    DisplacementMap,
+
+    /// <summary><c>feDiffuseLighting</c>.</summary>
+    DiffuseLighting,
+
+    /// <summary><c>feSpecularLighting</c>.</summary>
+    SpecularLighting,
+
+    /// <summary><c>feTurbulence</c>.</summary>
+    Turbulence,
 }
 
 /// <summary>What an <c>in</c> or <c>in2</c> attribute names.</summary>
@@ -59,8 +74,17 @@ internal enum FilterInputKind : byte
     /// <summary><c>SourceAlpha</c>: the alpha of the rendering with black colour.</summary>
     SourceAlpha,
 
-    /// <summary>Transparent black: <c>BackgroundImage</c>, <c>BackgroundAlpha</c>, <c>FillPaint</c> and <c>StrokePaint</c>, which Filter Effects 1 does not define.</summary>
-    Empty,
+    /// <summary><c>BackgroundImage</c>: what lies below the element in the nearest container with <c>enable-background="new"</c>.</summary>
+    BackgroundImage,
+
+    /// <summary><c>BackgroundAlpha</c>: the alpha of <see cref="BackgroundImage"/> with black colour.</summary>
+    BackgroundAlpha,
+
+    /// <summary><c>FillPaint</c>: the filter region painted with the <c>fill</c> of the element.</summary>
+    FillPaint,
+
+    /// <summary><c>StrokePaint</c>: the filter region painted with the <c>stroke</c> of the element.</summary>
+    StrokePaint,
 
     /// <summary>The result of an earlier primitive.</summary>
     Result,
@@ -112,6 +136,12 @@ internal readonly record struct FilterFrame(
 
     /// <summary>Gets the pixels per user unit along y.</summary>
     internal double ScaleY => PixelHeight / RegionHeight;
+
+    /// <summary>Gets the pixels of the grid per pixel of the viewport along x, 1 or more: the distance of the elements of a kernel without <c>kernelUnitLength</c>, so that the look does not depend on the resolution of the grid.</summary>
+    internal double KernelUnitX { get => Math.Max(field, 1); init; }
+
+    /// <summary>Gets the pixels of the grid per pixel of the viewport along y, 1 or more.</summary>
+    internal double KernelUnitY { get => Math.Max(field, 1); init; }
 }
 
 /// <summary>The filter region of a <c>filter</c> element in user space, with the units of its primitives.</summary>
@@ -203,12 +233,57 @@ internal sealed class FilterNode
 
     /// <summary>Gets a value that tells whether a morphology dilates (<c>operator="dilate"</c>) rather than erodes.</summary>
     internal bool Dilate { get; init; }
+
+    /// <summary>Gets the matrix of a convolution, or <see langword="null"/> when its attributes are not valid: the input then passes through.</summary>
+    internal FilterKernel? Kernel { get; init; }
+
+    /// <summary>Gets the <c>kernelUnitLength</c> of a convolution or lighting along x, or 0 for one pixel of the viewport.</summary>
+    internal double KernelUnitX { get; init; }
+
+    /// <summary>Gets the <c>kernelUnitLength</c> along y, or 0.</summary>
+    internal double KernelUnitY { get; init; }
+
+    /// <summary>Gets the <c>scale</c> of a displacement.</summary>
+    internal double DisplacementScale { get; init; }
+
+    /// <summary>Gets the component of the map that displaces along x: 0 red, 1 green, 2 blue, 3 alpha.</summary>
+    internal int ChannelX { get; init; }
+
+    /// <summary>Gets the component of the map that displaces along y.</summary>
+    internal int ChannelY { get; init; }
+
+    /// <summary>Gets the surface of a lighting.</summary>
+    internal FilterSurface Surface { get; init; }
+
+    /// <summary>Gets the light source of a lighting, or <see langword="null"/> when it has none: the result is then transparent black.</summary>
+    internal FilterLight? Light { get; init; }
+
+    /// <summary>Gets the <c>lighting-color</c> in sRGB.</summary>
+    internal ColorF LightingColor { get; init; }
+
+    /// <summary>Gets the <c>baseFrequency</c> of a noise along x, per user unit.</summary>
+    internal double BaseFrequencyX { get; init; }
+
+    /// <summary>Gets the <c>baseFrequency</c> along y.</summary>
+    internal double BaseFrequencyY { get; init; }
+
+    /// <summary>Gets the <c>numOctaves</c> of a noise.</summary>
+    internal double Octaves { get; init; }
+
+    /// <summary>Gets the <c>seed</c> of a noise.</summary>
+    internal double Seed { get; init; }
+
+    /// <summary>Gets a value that tells whether a noise is <c>fractalNoise</c> rather than <c>turbulence</c>.</summary>
+    internal bool FractalNoise { get; init; }
+
+    /// <summary>Gets a value that tells whether the edges of a noise fit together (<c>stitchTiles="stitch"</c>).</summary>
+    internal bool StitchTiles { get; init; }
 }
 
 /// <summary>
 /// The graph of the primitives of a <c>filter</c> element and its evaluation on pixels (spec 14 section 6.9.10, FR-IMG-520, after Filter
 /// Effects Module Level 1): the filter region, the primitive subregions, the inputs and results, the colour space of each primitive and
-/// the nine supported primitives.
+/// the supported primitives.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -226,8 +301,8 @@ internal sealed class FilterNode
 /// </para>
 /// <para>
 /// <b>Inputs.</b> <c>in</c> is <c>SourceGraphic</c>, <c>SourceAlpha</c> or the <c>result</c> of an earlier primitive; without it (or with a
-/// name that no earlier primitive gave) the input is the previous primitive, or <c>SourceGraphic</c> for the first. The inputs
-/// <c>BackgroundImage</c>, <c>BackgroundAlpha</c>, <c>FillPaint</c> and <c>StrokePaint</c> are transparent black. The result of the last
+/// name that no earlier primitive gave) the input is the previous primitive, or <c>SourceGraphic</c> for the first. The images of
+/// <c>BackgroundImage</c>, <c>BackgroundAlpha</c>, <c>FillPaint</c> and <c>StrokePaint</c> come from the caller; they are transparent black without one. The result of the last
 /// primitive is the result of the filter.
 /// </para>
 /// <para>
@@ -243,19 +318,26 @@ internal sealed class FilterNode
 /// <c>feComponentTransfer</c> (<c>identity</c>, <c>table</c>, <c>discrete</c>, <c>linear</c>, <c>gamma</c>); and, for FR-IMG-521,
 /// <c>feMorphology</c> (<c>radius</c> of one or two numbers rounded to whole pixels, <c>erode</c> or <c>dilate</c>; a zero or negative radius
 /// passes the input through), <c>feTile</c> (the subregion of its input repeated over its own) and <c>feImage</c> (an image that the caller
-/// prepares, see <see cref="Evaluate(FilterImage, in FilterFrame, Func{FilterNode, FilterImage}, CancellationToken)"/>; it has no input, so its default subregion is the filter region). Any other primitive of the
-/// filter module makes <see cref="UnsupportedPrimitive"/> name it, and the whole filter is then not evaluated.
+/// prepares, see <see cref="Evaluate(FilterImage, in FilterFrame, Func{FilterNode, FilterImage}, Func{FilterInputKind, FilterImage}, CancellationToken)"/>; it has no input, so its default subregion is the filter region).
+/// <c>feConvolveMatrix</c> (<see cref="ConvolutionDisplacement"/>; a matrix with invalid attributes passes the input through),
+/// <c>feDisplacementMap</c>, <c>feDiffuseLighting</c> and <c>feSpecularLighting</c> with the three light sources (<see cref="Lighting"/>), and
+/// <c>feTurbulence</c> (<see cref="Turbulence"/>). A matrix with more than <see cref="MaxKernelCells"/> elements makes
+/// <see cref="UnsupportedPrimitive"/> name its primitive, and the whole filter is then not evaluated.
 /// </para>
 /// <para>
 /// <b>Safety.</b> The graph is built once per <c>filter</c> element and is immutable. The number of primitives is bounded by
 /// <see cref="MaxPrimitives"/>, the images that a primitive no later primitive reads are released as soon as the last reader is done, and the
-/// pixel grid is sized against <c>MaxPixels</c> by the caller before anything is allocated.
+/// pixel grid is sized against <c>MaxPixels</c> by the caller before anything is allocated. <see cref="Work"/> tells how many times the caller
+/// has to count the grid, because a pixel of a convolution, a lighting or a noise costs as much as many of the other primitives.
 /// </para>
 /// </remarks>
 internal sealed class SvgFilterGraph
 {
     /// <summary>The most primitives that one filter keeps; the rest is ignored. Each result is an image, so the count bounds the work of a filter.</summary>
     internal const int MaxPrimitives = 256;
+
+    /// <summary>The most elements of a convolution matrix.</summary>
+    internal const int MaxKernelCells = 1024;
 
     private static readonly SvgLength s_defaultOrigin = new(-10.0, SvgLengthUnit.Percent);
 
@@ -264,14 +346,26 @@ internal sealed class SvgFilterGraph
     private readonly FilterNode[] _nodes;
     private readonly int[] _lastUse;
 
-    private SvgFilterGraph(SvgElement filter, FilterNode[] nodes, string? unsupported, bool truncated, bool emptyInput)
+    private SvgFilterGraph(SvgElement filter, FilterNode[] nodes, string? unsupported, bool truncated, bool usesPaint, bool usesBackground)
     {
         Filter = filter;
         _nodes = nodes;
         UnsupportedPrimitive = unsupported;
         IsTruncated = truncated;
-        UsesEmptyInput = emptyInput;
+        UsesPaint = usesPaint;
+        UsesBackground = usesBackground;
         _lastUse = ComputeLastUse(nodes);
+        Work = 1;
+        foreach (FilterNode node in nodes)
+        {
+            Work += node.Kind switch
+            {
+                FilterPrimitiveKind.ConvolveMatrix when node.Kernel is { } kernel => kernel.Values.Length / 8,
+                FilterPrimitiveKind.DiffuseLighting or FilterPrimitiveKind.SpecularLighting => 2,
+                FilterPrimitiveKind.Turbulence => (int)Math.Clamp(node.Octaves, 0, Turbulence.MaxOctaves),
+                _ => 0,
+            };
+        }
     }
 
     /// <summary>Gets the <c>filter</c> element.</summary>
@@ -283,11 +377,25 @@ internal sealed class SvgFilterGraph
     /// <summary>Gets the name of the first primitive element of the filter module that is not supported, or <see langword="null"/> when the filter can be evaluated.</summary>
     internal string? UnsupportedPrimitive { get; }
 
+    /// <summary>Gets how many times the pixels of the grid count against the budget of an interpretation, at least 1.</summary>
+    internal int Work { get; }
+
     /// <summary>Gets a value that tells whether primitives beyond <see cref="MaxPrimitives"/> were dropped.</summary>
     internal bool IsTruncated { get; }
 
-    /// <summary>Gets a value that tells whether a primitive names an input that Filter Effects 1 does not define (<c>BackgroundImage</c> and the like), which is transparent black.</summary>
-    internal bool UsesEmptyInput { get; }
+    /// <summary>Gets a value that tells whether a primitive takes <c>FillPaint</c> or <c>StrokePaint</c>.</summary>
+    internal bool UsesPaint { get; }
+
+    /// <summary>Gets a value that tells whether a primitive takes <c>BackgroundImage</c> or <c>BackgroundAlpha</c>.</summary>
+    internal bool UsesBackground { get; }
+
+    /// <summary>Tells whether a primitive takes an input.</summary>
+    /// <param name="kind">The kind of input.</param>
+    /// <returns><see langword="true"/> when one does.</returns>
+    internal bool Uses(FilterInputKind kind)
+    {
+        return Array.Exists(_nodes, node => Array.Exists(node.Inputs, input => input.Kind == kind));
+    }
 
     /// <summary>Reads the primitives of a <c>filter</c> element.</summary>
     /// <param name="filter">The <c>filter</c> element.</param>
@@ -302,15 +410,8 @@ internal sealed class SvgFilterGraph
         var names = new Dictionary<string, int>(StringComparer.Ordinal);
         string? unsupported = null;
         bool truncated = false;
-        bool emptyInput = false;
         foreach (SvgElement child in filter.ChildElements)
         {
-            if (IsUnsupportedPrimitive(child.Name))
-            {
-                unsupported ??= child.Name;
-                continue;
-            }
-
             if (!TryGetKind(child.Name, out FilterPrimitiveKind kind))
             {
                 continue;
@@ -324,8 +425,13 @@ internal sealed class SvgFilterGraph
 
             SvgStyle style = cascade.GetStyle(child);
             FilterColorSpace space = style.GetValue(CssProperty.ColorInterpolationFilters) == "linearrgb" ? FilterColorSpace.LinearRgb : FilterColorSpace.Srgb;
-            FilterInput[] inputs = ReadInputs(child, kind, nodes.Count, names, ref emptyInput);
+            FilterInput[] inputs = ReadInputs(child, kind, nodes.Count, names);
             FilterNode node = ReadParameters(child, style, kind, space, inputs, cascade);
+            if (node.Kernel is { Values.Length: > MaxKernelCells })
+            {
+                unsupported ??= child.Name;
+            }
+
             string? result = child.GetAttribute("result")?.Trim();
             if (!string.IsNullOrEmpty(result))
             {
@@ -335,7 +441,9 @@ internal sealed class SvgFilterGraph
             nodes.Add(node);
         }
 
-        return new SvgFilterGraph(filter, [.. nodes], unsupported, truncated, emptyInput);
+        bool paint = nodes.Exists(static node => Array.Exists(node.Inputs, static input => input.Kind is FilterInputKind.FillPaint or FilterInputKind.StrokePaint));
+        bool background = nodes.Exists(static node => Array.Exists(node.Inputs, static input => input.Kind is FilterInputKind.BackgroundImage or FilterInputKind.BackgroundAlpha));
+        return new SvgFilterGraph(filter, [.. nodes], unsupported, truncated, paint, background);
     }
 
     /// <summary>Resolves the filter region and the units of the primitives of a <c>filter</c> element.</summary>
@@ -407,7 +515,7 @@ internal sealed class SvgFilterGraph
     /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
     internal FilterImage Evaluate(FilterImage source, in FilterFrame frame, CancellationToken ct)
     {
-        return Evaluate(source, frame, null, ct);
+        return Evaluate(source, frame, null, null, ct);
     }
 
     /// <summary>
@@ -416,13 +524,14 @@ internal sealed class SvgFilterGraph
     /// <param name="source">The rendering of the element (<c>SourceGraphic</c>) in sRGB, <c>PixelWidth × PixelHeight</c> pixels, covering the filter region.</param>
     /// <param name="frame">The geometry of the evaluation.</param>
     /// <param name="images">Gives the image of an <c>feImage</c> primitive in sRGB, premultiplied, of the size of the grid and placed on it, or <see langword="null"/> (also when there is no provider) for transparent black.</param>
+    /// <param name="inputs">Gives the image of <c>BackgroundImage</c>, <c>FillPaint</c> or <c>StrokePaint</c> in the same form, or <see langword="null"/> for transparent black.</param>
     /// <param name="ct">The token that cancels the evaluation.</param>
     /// <returns>The result of the last primitive in sRGB, or a transparent image when the filter has no primitive.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="source"/> does not have the size of the frame.</exception>
     /// <exception cref="InvalidOperationException"><see cref="UnsupportedPrimitive"/> is not <see langword="null"/>.</exception>
     /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
-    internal FilterImage Evaluate(FilterImage source, in FilterFrame frame, Func<FilterNode, FilterImage?>? images, CancellationToken ct)
+    internal FilterImage Evaluate(FilterImage source, in FilterFrame frame, Func<FilterNode, FilterImage?>? images, Func<FilterInputKind, FilterImage?>? inputs, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(source);
         if (UnsupportedPrimitive is not null)
@@ -435,7 +544,7 @@ internal sealed class SvgFilterGraph
             throw new ArgumentException("The source image must have the size of the frame.", nameof(source));
         }
 
-        var run = new Evaluation(this, source, frame, images, ct);
+        var run = new Evaluation(this, source, frame, images, inputs, ct);
         return run.Run();
     }
 
@@ -563,43 +672,52 @@ internal sealed class SvgFilterGraph
             case "feTile":
                 kind = FilterPrimitiveKind.Tile;
                 return true;
+            case "feConvolveMatrix":
+                kind = FilterPrimitiveKind.ConvolveMatrix;
+                return true;
+            case "feDisplacementMap":
+                kind = FilterPrimitiveKind.DisplacementMap;
+                return true;
+            case "feDiffuseLighting":
+                kind = FilterPrimitiveKind.DiffuseLighting;
+                return true;
+            case "feSpecularLighting":
+                kind = FilterPrimitiveKind.SpecularLighting;
+                return true;
+            case "feTurbulence":
+                kind = FilterPrimitiveKind.Turbulence;
+                return true;
             default:
                 kind = default;
                 return false;
         }
     }
 
-    // The primitives of the filter module that are not evaluated; they disable the whole filter.
-    private static bool IsUnsupportedPrimitive(string name)
-    {
-        return name is "feConvolveMatrix" or "feDiffuseLighting" or "feDisplacementMap" or "feSpecularLighting" or "feTurbulence";
-    }
-
-    private static FilterInput[] ReadInputs(SvgElement element, FilterPrimitiveKind kind, int index, Dictionary<string, int> names, ref bool emptyInput)
+    private static FilterInput[] ReadInputs(SvgElement element, FilterPrimitiveKind kind, int index, Dictionary<string, int> names)
     {
         switch (kind)
         {
-            case FilterPrimitiveKind.Flood or FilterPrimitiveKind.Image:
+            case FilterPrimitiveKind.Flood or FilterPrimitiveKind.Image or FilterPrimitiveKind.Turbulence:
                 return [];
-            case FilterPrimitiveKind.Composite or FilterPrimitiveKind.Blend:
-                return [ReadInput(element.GetAttribute("in"), index, names, ref emptyInput), ReadInput(element.GetAttribute("in2"), index, names, ref emptyInput)];
+            case FilterPrimitiveKind.Composite or FilterPrimitiveKind.Blend or FilterPrimitiveKind.DisplacementMap:
+                return [ReadInput(element.GetAttribute("in"), index, names), ReadInput(element.GetAttribute("in2"), index, names)];
             case FilterPrimitiveKind.Merge:
                 var merge = new List<FilterInput>();
                 foreach (SvgElement child in element.ChildElements)
                 {
                     if (child.Name == "feMergeNode" && merge.Count < MaxPrimitives)
                     {
-                        merge.Add(ReadInput(child.GetAttribute("in"), index, names, ref emptyInput));
+                        merge.Add(ReadInput(child.GetAttribute("in"), index, names));
                     }
                 }
 
                 return [.. merge];
             default:
-                return [ReadInput(element.GetAttribute("in"), index, names, ref emptyInput)];
+                return [ReadInput(element.GetAttribute("in"), index, names)];
         }
     }
 
-    private static FilterInput ReadInput(string? value, int index, Dictionary<string, int> names, ref bool emptyInput)
+    private static FilterInput ReadInput(string? value, int index, Dictionary<string, int> names)
     {
         switch (value?.Trim())
         {
@@ -607,9 +725,14 @@ internal sealed class SvgFilterGraph
                 return new FilterInput(FilterInputKind.SourceGraphic, 0);
             case "SourceAlpha":
                 return new FilterInput(FilterInputKind.SourceAlpha, 0);
-            case "BackgroundImage" or "BackgroundAlpha" or "FillPaint" or "StrokePaint":
-                emptyInput = true;
-                return new FilterInput(FilterInputKind.Empty, 0);
+            case "BackgroundImage":
+                return new FilterInput(FilterInputKind.BackgroundImage, 0);
+            case "BackgroundAlpha":
+                return new FilterInput(FilterInputKind.BackgroundAlpha, 0);
+            case "FillPaint":
+                return new FilterInput(FilterInputKind.FillPaint, 0);
+            case "StrokePaint":
+                return new FilterInput(FilterInputKind.StrokePaint, 0);
             case { Length: > 0 } name when names.TryGetValue(name, out int node):
                 return new FilterInput(FilterInputKind.Result, node);
             default:
@@ -684,9 +807,143 @@ internal sealed class SvgFilterGraph
                     RadiusY = ry,
                     Dilate = string.Equals(element.GetAttribute("operator")?.Trim(), "dilate", StringComparison.Ordinal),
                 };
+            case FilterPrimitiveKind.ConvolveMatrix:
+                (double kx, double ky) = ReadKernelUnit(element);
+                return new FilterNode(element, style, kind, space, inputs)
+                {
+                    Kernel = ReadKernel(element),
+                    KernelUnitX = kx,
+                    KernelUnitY = ky,
+                    Edge = element.GetAttribute("edgeMode")?.Trim() switch
+                    {
+                        "none" => FilterEdgeMode.None,
+                        "wrap" => FilterEdgeMode.Wrap,
+                        _ => FilterEdgeMode.Duplicate,
+                    },
+                };
+            case FilterPrimitiveKind.DisplacementMap:
+                return new FilterNode(element, style, kind, space, inputs)
+                {
+                    DisplacementScale = ReadNumber(element.GetAttribute("scale"), 0.0),
+                    ChannelX = ReadChannel(element.GetAttribute("xChannelSelector")),
+                    ChannelY = ReadChannel(element.GetAttribute("yChannelSelector")),
+                };
+            case FilterPrimitiveKind.DiffuseLighting or FilterPrimitiveKind.SpecularLighting:
+                bool specular = kind == FilterPrimitiveKind.SpecularLighting;
+                (double lx, double ly) = ReadKernelUnit(element);
+                return new FilterNode(element, style, kind, space, inputs)
+                {
+                    KernelUnitX = lx,
+                    KernelUnitY = ly,
+                    LightingColor = style.GetColor(CssProperty.LightingColor),
+                    Light = ReadLight(element),
+                    Surface = new FilterSurface(
+                        specular,
+                        ReadNumber(element.GetAttribute("surfaceScale"), 1.0),
+                        Math.Max(ReadNumber(element.GetAttribute(specular ? "specularConstant" : "diffuseConstant"), 1.0), 0.0),
+                        Math.Clamp(ReadNumber(element.GetAttribute("specularExponent"), 1.0), 1.0, 128.0)),
+                };
+            case FilterPrimitiveKind.Turbulence:
+                (double fx, double fy) = ReadNumberPair(element.GetAttribute("baseFrequency"), 0.0, 0.0);
+                return new FilterNode(element, style, kind, space, inputs)
+                {
+                    // A negative frequency is not valid and counts as not given.
+                    BaseFrequencyX = Math.Max(fx, 0.0),
+                    BaseFrequencyY = Math.Max(fy, 0.0),
+                    Octaves = Math.Floor(ReadNumber(element.GetAttribute("numOctaves"), 1.0)),
+                    Seed = ReadNumber(element.GetAttribute("seed"), 0.0),
+                    FractalNoise = string.Equals(element.GetAttribute("type")?.Trim(), "fractalNoise", StringComparison.Ordinal),
+                    StitchTiles = string.Equals(element.GetAttribute("stitchTiles")?.Trim(), "stitch", StringComparison.Ordinal),
+                };
             default:
                 return new FilterNode(element, style, kind, space, inputs);
         }
+    }
+
+    // The matrix of an feConvolveMatrix, or null when an attribute is not valid: the primitive then passes its input through.
+    private static FilterKernel? ReadKernel(SvgElement element)
+    {
+        (double columns, double rows) = element.GetAttribute("order") is { } order ? ReadNumberPair(order, 0.0, 0.0) : (3.0, 3.0);
+        List<double>? values = ReadNumberList(element.GetAttribute("kernelMatrix"));
+        if (values is null || !(columns >= 1.0) || !(rows >= 1.0) || columns != Math.Floor(columns) || rows != Math.Floor(rows) || columns * rows != values.Count)
+        {
+            return null;
+        }
+
+        double targetX = ReadNumber(element.GetAttribute("targetX"), Math.Floor(columns / 2.0));
+        double targetY = ReadNumber(element.GetAttribute("targetY"), Math.Floor(rows / 2.0));
+        if (!(targetX >= 0.0) || !(targetY >= 0.0) || targetX >= columns || targetY >= rows)
+        {
+            return null;
+        }
+
+        double sum = 0.0;
+        foreach (double value in values)
+        {
+            sum += value;
+        }
+
+        double divisor = ReadNumber(element.GetAttribute("divisor"), 0.0);
+        divisor = divisor != 0.0 ? divisor : sum != 0.0 ? sum : 1.0;
+        return new FilterKernel(
+            (int)columns,
+            (int)rows,
+            [.. values],
+            (int)targetX,
+            (int)targetY,
+            divisor,
+            ReadNumber(element.GetAttribute("bias"), 0.0),
+            string.Equals(element.GetAttribute("preserveAlpha")?.Trim(), "true", StringComparison.Ordinal));
+    }
+
+    // kernelUnitLength; a value that is missing or not positive is 0, the default.
+    private static (double X, double Y) ReadKernelUnit(SvgElement element)
+    {
+        (double x, double y) = ReadNumberPair(element.GetAttribute("kernelUnitLength"), 0.0, 0.0);
+        return x > 0.0 && y > 0.0 ? (x, y) : (0.0, 0.0);
+    }
+
+    private static int ReadChannel(string? value)
+    {
+        return value?.Trim() switch
+        {
+            "R" => 0,
+            "G" => 1,
+            "B" => 2,
+            _ => 3,
+        };
+    }
+
+    // The first light source of a lighting primitive.
+    private static FilterLight? ReadLight(SvgElement element)
+    {
+        foreach (SvgElement child in element.ChildElements)
+        {
+            switch (child.Name)
+            {
+                case "feDistantLight":
+                    (double sinA, double cosA) = DeterministicMath.SinCosDegrees(Number("azimuth", 0.0));
+                    (double sinE, double cosE) = DeterministicMath.SinCosDegrees(Number("elevation", 0.0));
+                    return new FilterLight(FilterLightKind.Distant, new Vector3D(cosA * cosE, sinA * cosE, sinE), new Vector3D(-cosA, -sinA, 0.0), 1.0, -1.0);
+                case "fePointLight":
+                    return new FilterLight(FilterLightKind.Point, new Vector3D(Number("x", 0.0), Number("y", 0.0), Number("z", 0.0)), default, 1.0, -1.0);
+                case "feSpotLight":
+                    double angle = Math.Abs(Number("limitingConeAngle", 180.0));
+                    return new FilterLight(
+                        FilterLightKind.Spot,
+                        new Vector3D(Number("x", 0.0), Number("y", 0.0), Number("z", 0.0)),
+                        new Vector3D(Number("pointsAtX", 0.0), Number("pointsAtY", 0.0), Number("pointsAtZ", 0.0)),
+                        Math.Max(Number("specularExponent", 1.0), 0.0),
+                        angle < 90.0 ? DeterministicMath.SinCosDegrees(angle).Cos : -1.0);
+            }
+
+            double Number(string name, double fallback)
+            {
+                return ReadNumber(child.GetAttribute(name), fallback);
+            }
+        }
+
+        return null;
     }
 
     private static ColorF ReadFloodColor(SvgStyle style)
@@ -886,6 +1143,7 @@ internal sealed class SvgFilterGraph
         private readonly FilterImage _source;
         private readonly FilterFrame _frame;
         private readonly Func<FilterNode, FilterImage?>? _images;
+        private readonly Func<FilterInputKind, FilterImage?>? _inputs;
         private readonly CancellationToken _ct;
         private readonly NodeResult?[] _results;
         private readonly UserRect _region;
@@ -893,12 +1151,13 @@ internal sealed class SvgFilterGraph
         private FilterImage? _sourceAlpha;
         private FilterImage? _empty;
 
-        internal Evaluation(SvgFilterGraph graph, FilterImage source, in FilterFrame frame, Func<FilterNode, FilterImage?>? images, CancellationToken ct)
+        internal Evaluation(SvgFilterGraph graph, FilterImage source, in FilterFrame frame, Func<FilterNode, FilterImage?>? images, Func<FilterInputKind, FilterImage?>? inputs, CancellationToken ct)
         {
             _graph = graph;
             _source = source;
             _frame = frame;
             _images = images;
+            _inputs = inputs;
             _ct = ct;
             _results = new NodeResult?[graph._nodes.Length];
             _region = new UserRect(frame.RegionX, frame.RegionY, frame.RegionWidth, frame.RegionHeight);
@@ -1021,6 +1280,38 @@ internal sealed class SvgFilterGraph
                         return MorphologyImageTile.Tile(input, ToPixels(InputRegion(node.Inputs[0])), pixels, _ct);
                     }
 
+                case FilterPrimitiveKind.ConvolveMatrix:
+                    {
+                        FilterImage input = GetInput(node.Inputs[0], node.Space);
+                        (double ux, double uy) = ScaleKernelUnit(node);
+                        return node.Kernel is { } kernel ? ConvolutionDisplacement.Convolve(input, pixels, kernel, node.Edge, ux, uy, _ct) : input;
+                    }
+
+                case FilterPrimitiveKind.DisplacementMap:
+                    {
+                        FilterImage input = GetInput(node.Inputs[0], node.Space);
+                        (double sx, double sy) = ScaleBy(node.DisplacementScale, node.DisplacementScale);
+                        return sx == 0.0 && sy == 0.0
+                            ? input
+                            : ConvolutionDisplacement.Displace(input, GetInput(node.Inputs[1], node.Space), pixels, sx, sy, node.ChannelX, node.ChannelY, _ct);
+                    }
+
+                case FilterPrimitiveKind.DiffuseLighting or FilterPrimitiveKind.SpecularLighting:
+                    {
+                        if (node.Light is not { } light)
+                        {
+                            return _empty ??= new FilterImage(width, height);
+                        }
+
+                        (double ux, double uy) = ScaleKernelUnit(node);
+                        (float r, float g, float b, _) = Components(node.LightingColor, node.Space);
+                        return Lighting.Light(GetInput(node.Inputs[0], node.Space), pixels, _frame, node.Surface, Place(light), (r, g, b), ux, uy, _ct);
+                    }
+
+                case FilterPrimitiveKind.Turbulence:
+                    UserRect tile = ResolveSubregion(node);
+                    return Turbulence.Fill(_frame, pixels, node, (tile.X, tile.Y, tile.Width, tile.Height), _ct);
+
                 default:
                     return FilterPrimitives.ComponentTransfer(
                         GetInput(node.Inputs[0], node.Space),
@@ -1053,9 +1344,13 @@ internal sealed class SvgFilterGraph
         // The colour of a flood in the colour space of the primitive, not premultiplied.
         private static (float R, float G, float B, float A) FloodComponents(FilterNode node)
         {
+            return Components(node.FloodColor, node.Space);
+        }
+
+        private static (float R, float G, float B, float A) Components(ColorF color, FilterColorSpace space)
+        {
             // The colour is sRGB: linear light needs it decoded, sRGB takes it as it is.
-            ColorF color = node.FloodColor;
-            bool linear = node.Space == FilterColorSpace.LinearRgb;
+            bool linear = space == FilterColorSpace.LinearRgb;
             return (
                 linear ? FilterPrimitives.ConvertComponent(color.R, FilterColorSpace.LinearRgb) : color.R,
                 linear ? FilterPrimitives.ConvertComponent(color.G, FilterColorSpace.LinearRgb) : color.G,
@@ -1071,8 +1366,14 @@ internal sealed class SvgFilterGraph
                     return space == FilterColorSpace.Srgb ? _source : (_sourceLinear ??= FilterPrimitives.ConvertSpace(_source, FilterColorSpace.Srgb, space, _ct));
                 case FilterInputKind.SourceAlpha:
                     return _sourceAlpha ??= FilterPrimitives.AlphaOnly(_source);
-                case FilterInputKind.Empty:
-                    return _empty ??= new FilterImage(_frame.PixelWidth, _frame.PixelHeight);
+                case FilterInputKind.BackgroundImage or FilterInputKind.BackgroundAlpha or FilterInputKind.FillPaint or FilterInputKind.StrokePaint:
+                    bool alpha = input.Kind == FilterInputKind.BackgroundAlpha;
+                    if (_inputs?.Invoke(alpha ? FilterInputKind.BackgroundImage : input.Kind) is not { } given || given.Width != _frame.PixelWidth || given.Height != _frame.PixelHeight)
+                    {
+                        return _empty ??= new FilterImage(_frame.PixelWidth, _frame.PixelHeight);
+                    }
+
+                    return alpha ? FilterPrimitives.AlphaOnly(given) : FilterPrimitives.ConvertSpace(given, FilterColorSpace.Srgb, space, _ct);
                 default:
                     NodeResult result = _results[input.Node]!;
                     return FilterPrimitives.ConvertSpace(result.Image, result.Space, space, _ct);
@@ -1179,6 +1480,42 @@ internal sealed class SvgFilterGraph
             }
 
             return (RoundOffset(x * _frame.ScaleX, _frame.PixelWidth), RoundOffset(y * _frame.ScaleY, _frame.PixelHeight));
+        }
+
+        // A length of the primitive units in both directions, in pixels.
+        private (double X, double Y) ScaleBy(double x, double y)
+        {
+            if (_frame.PrimitiveUnitsBoundingBox && _frame.BoundingBox is { } box)
+            {
+                x *= box.Width;
+                y *= box.Height;
+            }
+
+            return (x * _frame.ScaleX, y * _frame.ScaleY);
+        }
+
+        // The distance of the elements of a kernel in pixels.
+        private (double X, double Y) ScaleKernelUnit(FilterNode node)
+        {
+            return node.KernelUnitX > 0.0 ? ScaleBy(node.KernelUnitX, node.KernelUnitY) : (_frame.KernelUnitX, _frame.KernelUnitY);
+        }
+
+        // A light with its positions in user space.
+        private FilterLight Place(FilterLight light)
+        {
+            if (light.Kind == FilterLightKind.Distant || !_frame.PrimitiveUnitsBoundingBox || _frame.BoundingBox is not { } box)
+            {
+                return light;
+            }
+
+            // A height is a fraction of the normalized diagonal, as lengths that belong to no direction are.
+            double diagonal = Math.Sqrt((((double)box.Width * box.Width) + ((double)box.Height * box.Height)) / 2.0);
+            return light with { Position = InBox(light.Position), PointsAt = InBox(light.PointsAt) };
+
+            Vector3D InBox(Vector3D at)
+            {
+                return new Vector3D(box.X + (at.X * box.Width), box.Y + (at.Y * box.Height), at.Z * diagonal);
+            }
         }
 
         private static int RoundOffset(double value, int limit)

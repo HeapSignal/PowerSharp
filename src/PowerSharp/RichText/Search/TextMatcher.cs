@@ -8,7 +8,14 @@ using System.Text.RegularExpressions;
 namespace PowerSharp.RichText;
 
 /// <summary>A place in the searchable text of a paragraph; with a regular expression also what it captured.</summary>
-internal readonly record struct FoundText(int Start, int Length, Match? Captures);
+internal readonly struct FoundText(int start, int length, Match? captures)
+{
+    public int Start { get; } = start;
+
+    public int Length { get; } = length;
+
+    public Match? Captures { get; } = captures;
+}
 
 /// <summary>One pattern, ready to run over the searchable text of paragraphs (spec 11 section 6.8).</summary>
 internal sealed class TextMatcher

@@ -44,16 +44,30 @@ internal sealed class FlatOdfPart
 /// An inline binary of the flat file after it was decoded: a picture, an OLE object or an embedded font, in the blob store under the path that the
 /// parts refer to.
 /// </summary>
-/// <param name="Path">The path in the package form: <c>Pictures/&lt;16 hex digits&gt;.&lt;ext&gt;</c>, <c>Fonts/...</c> or <c>Object &lt;n&gt;</c>, relative to the document that holds it.</param>
-/// <param name="Id">The id (SHA-256) of the content in the blob store.</param>
-/// <param name="Length">The size of the content in bytes.</param>
-internal sealed record FlatOdfResource(string Path, BlobId Id, long Length);
+/// <param name="path">The path in the package form: <c>Pictures/&lt;16 hex digits&gt;.&lt;ext&gt;</c>, <c>Fonts/...</c> or <c>Object &lt;n&gt;</c>, relative to the document that holds it.</param>
+/// <param name="id">The id (SHA-256) of the content in the blob store.</param>
+/// <param name="length">The size of the content in bytes.</param>
+internal sealed class FlatOdfResource(string path, BlobId id, long length)
+{
+    public string Path { get; } = path;
+
+    public BlobId Id { get; } = id;
+
+    public long Length { get; } = length;
+}
 
 /// <summary>An inline subdocument (an <c>office:document</c> inside a <c>draw:object</c>) that reads like a subdocument directory of a package (FR-ODP-022).</summary>
-/// <param name="Path">The path in the package form, <c>Object &lt;n&gt;</c> (the directory name without a trailing slash), relative to the document that holds it.</param>
-/// <param name="MediaType">The <c>office:mimetype</c> of the subdocument as written, or <see langword="null"/> when it has none.</param>
-/// <param name="Document">The subdocument, split into virtual parts like the document that holds it.</param>
-internal sealed record FlatOdfSubdocument(string Path, string? MediaType, FlatOdfDocument Document);
+/// <param name="path">The path in the package form, <c>Object &lt;n&gt;</c> (the directory name without a trailing slash), relative to the document that holds it.</param>
+/// <param name="mediaType">The <c>office:mimetype</c> of the subdocument as written, or <see langword="null"/> when it has none.</param>
+/// <param name="document">The subdocument, split into virtual parts like the document that holds it.</param>
+internal sealed class FlatOdfSubdocument(string path, string? mediaType, FlatOdfDocument document)
+{
+    public string Path { get; } = path;
+
+    public string? MediaType { get; } = mediaType;
+
+    public FlatOdfDocument Document { get; } = document;
+}
 
 /// <summary>
 /// A flat OpenDocument file (<c>.fodp</c>) after reading: the <c>office:document</c> root split into the virtual parts of a package, its inline

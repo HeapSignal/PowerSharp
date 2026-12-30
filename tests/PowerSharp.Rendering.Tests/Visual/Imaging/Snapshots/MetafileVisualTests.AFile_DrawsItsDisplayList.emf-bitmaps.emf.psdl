@@ -1,0 +1,12 @@
+psdl-text 1
+page Slide 0 ""
+size 144 144
+background none
+PushTransform [0.72 0 0 0.72 0 0]
+  img1 = Raster blob sha256:3d49bcf4497b25fbf6cf076bfb22ab175cd8044957c8aa93d57d3e8ef71af218 format Png size 4 3
+  DrawImage img1 [100 0 0 75 10 10] interpolation Nearest
+  DrawImage img1 [70 0 0 75 120 10] src (0.25 0.3333 0.5 0.6667) interpolation Nearest
+  DrawImage img1 [-80 0 0 -80 190 180] interpolation Nearest
+  img2 = Raster blob sha256:f6d0076e2d1b7aa9f076f74351ca91bb60d2e69ed5853c1a3e3e0e3d3185c719 format Png size 32 4
+  DrawImage img2 [96 0 0 80 10 100] interpolation Nearest
+PopTransform

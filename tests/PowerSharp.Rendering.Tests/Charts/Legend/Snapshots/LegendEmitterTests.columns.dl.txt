@@ -16,19 +16,19 @@ BeginArtifact Layout
 EndArtifact
 BeginElement "slide:256/shape:5"
   PushTransform [1 0 0 1 100 50]
-    path2 = M 467.2 132 L 494 132 L 494 168 L 467.2 168 Z
+    path2 = M 467.2 132.12 L 494 132.12 L 494 167.88 L 467.2 167.88 Z
     stroke1 = width 0.75 join Round miterLimit 8
     paint2 = Solid rgba(0.7844 0 0 1)
     StrokePath path2 stroke1 paint2
   PopTransform
   PushTransform [1 0 0 1 100 50]
-    path3 = M 471.4 137.7 L 476.8 137.7 L 476.8 143.1 L 471.4 143.1 Z
+    path3 = M 471.4 137.82 L 476.8 137.82 L 476.8 143.22 L 471.4 143.22 Z
     FillPath path3 paint1 NonZero
     path4 = M 471.4 155.7 L 476.8 155.7 L 476.8 161.1 L 471.4 161.1 Z
     paint3 = Solid rgba(0.7058 0.3254 0.1216 1)
     FillPath path4 paint3 NonZero
   PopTransform
-  PushTransform [1 0 0 1 579.5 185]
+  PushTransform [1 0 0 1 579.5 185.12]
     face1 = Face "Arial" weight 400 stretch Normal style Normal index 0 hash sha256:8a78596afcc41af1ca56ae0bda23d25bdd6cc6264a0ea1f9f7e911e36c13d2cd
     run1 = GlyphRun {
       face face1

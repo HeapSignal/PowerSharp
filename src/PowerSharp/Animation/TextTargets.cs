@@ -40,6 +40,12 @@ internal sealed partial class TextTargets
             return null;
         }
 
+        return Create(timing, root, shape);
+    }
+
+    // Not a part of Find, whose closure would be made for each change of a text without animations.
+    private static TextTargets? Create(SlideTiming timing, ParallelTimeNode root, Shape shape)
+    {
         List<TimeNode> nodes = [.. EffectNodes.NodesOf(root).Where(node => EffectNodes.TargetOf(node) is ShapeTarget { Sub: ParagraphRangeSubTarget or CharacterRangeSubTarget } target && target.ShapeId == shape.Id && target.Sub != WholeText)];
         return nodes.Count == 0 ? null : new TextTargets(timing, shape, nodes);
     }

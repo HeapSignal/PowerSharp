@@ -15,34 +15,62 @@ using PowerSharp.Primitives.Operations;
 namespace PowerSharp.Formats.Odf.Writer;
 
 /// <summary>A guide of the slide view: a vertical or horizontal line at a position from the top-left corner of the page (FR-ODP-326).</summary>
-/// <param name="IsVertical"><see langword="true"/> for a vertical guide (a position along the width), <see langword="false"/> for a horizontal one.</param>
-/// <param name="Position">The distance from the left edge (vertical) or top edge (horizontal) of the page.</param>
-internal sealed record OdfGuide(bool IsVertical, Length Position);
+/// <param name="isVertical"><see langword="true"/> for a vertical guide (a position along the width), <see langword="false"/> for a horizontal one.</param>
+/// <param name="position">The distance from the left edge (vertical) or top edge (horizontal) of the page.</param>
+internal sealed class OdfGuide(bool isVertical, Length position)
+{
+    public bool IsVertical { get; } = isVertical;
+
+    public Length Position { get; } = position;
+}
 
 /// <summary>The view settings of <c>settings.xml</c> (FR-ODP-326): what the editor shows of the slide view. A member that is <see langword="null"/> is not written.</summary>
-/// <param name="VisibleArea">The visible area of the page.</param>
-/// <param name="GridVisible">Whether the grid shows.</param>
-/// <param name="SnapToGrid">Whether shapes snap to the grid.</param>
-/// <param name="SnapToGuides">Whether shapes snap to the guides.</param>
-/// <param name="SnapToPageMargins">Whether shapes snap to the page margins.</param>
-/// <param name="SnapToObjectFrame">Whether shapes snap to the frames of other shapes.</param>
-/// <param name="SnapToObjectPoints">Whether shapes snap to the points of other shapes.</param>
-/// <param name="GridSpacing">The resolution of the grid.</param>
-/// <param name="ZoomPercent">The zoom of the view in percent.</param>
-/// <param name="SelectedPageIndex">The position of the selected page, counted from 0.</param>
-/// <param name="Guides">The guides of the slide view.</param>
-internal sealed record OdfViewSettings(
-    Rect2D? VisibleArea = null,
-    bool? GridVisible = null,
-    bool? SnapToGrid = null,
-    bool? SnapToGuides = null,
-    bool? SnapToPageMargins = null,
-    bool? SnapToObjectFrame = null,
-    bool? SnapToObjectPoints = null,
-    Size2D? GridSpacing = null,
-    int? ZoomPercent = null,
-    int? SelectedPageIndex = null,
-    IReadOnlyList<OdfGuide>? Guides = null);
+/// <param name="visibleArea">The visible area of the page.</param>
+/// <param name="gridVisible">Whether the grid shows.</param>
+/// <param name="snapToGrid">Whether shapes snap to the grid.</param>
+/// <param name="snapToGuides">Whether shapes snap to the guides.</param>
+/// <param name="snapToPageMargins">Whether shapes snap to the page margins.</param>
+/// <param name="snapToObjectFrame">Whether shapes snap to the frames of other shapes.</param>
+/// <param name="snapToObjectPoints">Whether shapes snap to the points of other shapes.</param>
+/// <param name="gridSpacing">The resolution of the grid.</param>
+/// <param name="zoomPercent">The zoom of the view in percent.</param>
+/// <param name="selectedPageIndex">The position of the selected page, counted from 0.</param>
+/// <param name="guides">The guides of the slide view.</param>
+internal sealed class OdfViewSettings(
+    Rect2D? visibleArea = null,
+    bool? gridVisible = null,
+    bool? snapToGrid = null,
+    bool? snapToGuides = null,
+    bool? snapToPageMargins = null,
+    bool? snapToObjectFrame = null,
+    bool? snapToObjectPoints = null,
+    Size2D? gridSpacing = null,
+    int? zoomPercent = null,
+    int? selectedPageIndex = null,
+    IReadOnlyList<OdfGuide>? guides = null)
+{
+    public Rect2D? VisibleArea { get; } = visibleArea;
+
+    public bool? GridVisible { get; } = gridVisible;
+
+    public bool? SnapToGrid { get; } = snapToGrid;
+
+    public bool? SnapToGuides { get; } = snapToGuides;
+
+    public bool? SnapToPageMargins { get; } = snapToPageMargins;
+
+    public bool? SnapToObjectFrame { get; } = snapToObjectFrame;
+
+    public bool? SnapToObjectPoints { get; } = snapToObjectPoints;
+
+    public Size2D? GridSpacing { get; } = gridSpacing;
+
+    public int? ZoomPercent { get; } = zoomPercent;
+
+    public int? SelectedPageIndex { get; } = selectedPageIndex;
+
+    public IReadOnlyList<OdfGuide>? Guides { get; } = guides;
+}
 
 /// <summary>The kind of a node of the <c>config:</c> tree of <c>settings.xml</c>.</summary>
 internal enum OdfConfigKind
@@ -92,10 +120,14 @@ internal sealed record OdfConfigNode(OdfConfigKind Kind, string? Name, string? T
 }
 
 /// <summary>A custom show as <c>presentation:show</c> is written from it (FR-ODP-328): a name and the names of the pages it shows, in order.</summary>
-/// <param name="Name">The name of the show.</param>
-/// <param name="PageNames">The <c>draw:name</c> of each page, as <see cref="PageEntry.Name"/> gives them.</param>
-internal sealed record OdfCustomShow(string Name, IReadOnlyList<string> PageNames)
+/// <param name="name">The name of the show.</param>
+/// <param name="pageNames">The <c>draw:name</c> of each page, as <see cref="PageEntry.Name"/> gives them.</param>
+internal sealed class OdfCustomShow(string name, IReadOnlyList<string> pageNames)
 {
+    public string Name { get; } = name;
+
+    public IReadOnlyList<string> PageNames { get; } = pageNames;
+
     /// <summary>Makes the custom show of the model, naming its slides by the pages that were written for the slides of the deck.</summary>
     /// <param name="show">The custom show.</param>
     /// <param name="slides">The slides of the deck in order.</param>
@@ -308,16 +340,32 @@ internal sealed class OdfSettingsWriter
             Attribute(xml, written, "show", OdfMetaWriter.XmlSafe(custom.Name));
         }
 
+        // What the presentation does not declare has the same default in ODF, so nothing is said about it.
         bool kiosk = show.Mode == SlideShowMode.Kiosk;
-        Attribute(xml, written, "full-screen", OdfBoolean.Format(show.Mode != SlideShowMode.Browsed));
-        Attribute(xml, written, "endless", OdfBoolean.Format(kiosk || show.EffectiveLoop));
+        if (show.Mode == SlideShowMode.Browsed)
+        {
+            Attribute(xml, written, "full-screen", OdfBoolean.Format(false));
+        }
+
+        if (kiosk || show.Loop is not null)
+        {
+            Attribute(xml, written, "endless", OdfBoolean.Format(kiosk || show.EffectiveLoop));
+        }
+
         if (kiosk)
         {
             Attribute(xml, written, "pause", OdfDuration.Format(show.EffectiveKioskRestart));
         }
 
-        Attribute(xml, written, "force-manual", OdfBoolean.Format(!show.EffectiveUseTimings));
-        Attribute(xml, written, "animations", show.EffectiveShowAnimation ? "enabled" : "disabled");
+        if (show.UseTimings is { } timings)
+        {
+            Attribute(xml, written, "force-manual", OdfBoolean.Format(!timings));
+        }
+
+        if (show.ShowAnimation is { } animations)
+        {
+            Attribute(xml, written, "animations", animations ? "enabled" : "disabled");
+        }
     }
 
     private static void Attribute(XmlWriter xml, HashSet<string> written, string localName, string value)

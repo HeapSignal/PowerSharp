@@ -164,6 +164,8 @@ The later processes and the cycles of the catalog added these, measured with Pow
 - Text does not get larger when the containers around it shrink: the size that the rules found before is the greatest one afterwards. A round rectangle leaves the text more width when it gets lower, and PowerPoint does not use it (macOS 16.118.1, Vertical Block List with 4 nodes, 41 points where 43 would fit; Vertical Arrow List in a tall frame).
 - A height that follows the font size of the text itself (`h` with `refType="primFontSz"`) is the one of the size before the containers shrank, times their scale. The text then has to fit into that (Vertical Circle List).
 - `equ` between font sizes with a factor holds in both directions: when the text with the factor gets smaller, the text that it refers to gets smaller too, to the size of which the rounded part fits (Vertical Circle List: 17 and 13 points with 0.78).
+- A `w` that follows the font size of the text itself starts again from the smaller size when the rule for the font size follows the one for `w`, also where the first text had all the room already (macOS 16.118.1, Accented Picture and Circular Picture Callout).
+- A rule `w` with `INF` lets a text ask for more than its container has, so the row scales. Rules with growing values in millimeters end earlier and keep the precision of the small ones (macOS 16.118.1, Spiral Picture).
 - A rule with only a factor replaces the factor of the constraint, and has no effect on a value without a reference.
 - A container with rules for lengths of its children uses them only when the row does not fit.
 
@@ -176,18 +178,23 @@ The later processes and the cycles of the catalog added these, measured with Pow
 - `sp` of a `snake` that refers to such a child follows the smaller box only with `op="equ"`. Without it the distance is the declared one, times the scale. Whether the lines fit is decided with the declared one in both cases.
 - `pyra`: levels without a height are 100 mm high and shrink to the box. `linDir` `fromT` turns the pyramid upside down, and `txDir` tells whether the first level is at the top.
 - A container in a `lin` without a size across the flow has all the room there, not the 100 mm of a shape (macOS 16.118.1, Stacked List).
-- A width that a rule gave and that smaller text gave back still counts in a row (macOS 16.118.1, Continuous Block Process): the row scales as if every child had the greatest width that its text had asked for, so the gaps get smaller and the shapes do not. Where the children share width and font size, that is the width of the text that needs the smallest size; children with that smaller size do not ask for more.
+- A width that a rule gave and that smaller text gave back still counts in a row (macOS 16.118.1, Continuous Block Process): the row scales as if every child had the greatest width that its text had asked for, so the gaps get smaller and the shapes do not. Where the children share width and font size, that is the width of the text that needs the smallest size; children with that smaller size do not ask for more. Where they share the font size only, the first text with the smallest size counts with that width, and the others with what they need (macOS 16.118.1, Spiral Picture with long texts).
 - Margins that refer to a size use the final size of the shape or container, not the one of the constraints (Name and Title Organization Chart, Vertical Box List, Vertical Bullet List).
 - PowerPoint fits an empty text too: the title of a Name and Title Organization Chart without characters gets the size and margins that a line of text would have. PowerSharp leaves such a text at the size of its constraints; nothing of it shows.
 - An `sp` item with a shape counts for the thickness of a `lin` (Stacked List) and is a level of a `pyra` (`spaceLevels`); without a shape it does not.
-- With `ar` the constraints of the children of a `composite` count in the box with that aspect ratio (`aspectBox`).
+- With `ar` the constraints of the children of a `composite` count in the box with that aspect ratio (`aspectBox`). Content that is larger may take the rest of the room, and only what is larger than that is scaled (macOS 16.118.1, Picture Strips).
+- Such a `composite` in a `snake` that shrinks counts with the full size of its content for the lines. Its sizes get the scale that made the content fit twice, for the full box and for the smaller one (Picture Strips in a frame of 4:1; the sizes there differ from tile to tile by up to 0.5 %, ours do not).
+- `rOff` and `bOff` move the right and the bottom edge of a child of a `composite`, as `lOff` and `tOff` do with the others (Circular Picture Callout).
 - A `cycle` does not cut a child that is larger than its box; it scales the full size (`ringAlone`).
 - A root with a size of its own is in the corner of the frame. The rest of the content is aligned by its algorithm.
 - `cycle` keeps `sibSp`, which shrinks with the shapes, between neighbors: measured on the line between their centers from outline to outline, where an ellipse counts as one and every other shape as its box. An `sp` item has a place on the circle like a shape (macOS 16.118.1, Basic Cycle and Text Cycle). The constraint `sp` is the same distance between the shape in the center (`ctrShpMap` `fNode`) and each on the circle (Basic Radial).
 - `cycle` with `rotPath` `alongPath` turns each child by its angle. The text of a child keeps its size for the box that it has after the turn: with `autoTxRot` `grav` a child at 90 degrees measures its text across the height of its text rectangle (macOS 16.118.1, Converging Arrows and Diverging Arrows).
 - A negative `sibSp` or `sp` of a `cycle` lets neighbors, or the shape in the center and those around it, overlap by that much on the line between their centers (macOS 16.118.1, Diverging Arrows and Radial Venn). Without it two ellipses may overlap with the corners of their boxes, but not with their outlines (Radial Venn with 7 nodes).
 - `hierChild` with `linDir` `fromT`, `secLinDir` `fromR` and `secChAlign` `r` puts the units of a column of pairs at its right side (macOS 16.118.1, reversed Horizontal Organization Chart).
-- What the engine lacks: a `composite` without a width in a `lin` takes the width of its content in PowerPoint (probes for Table Hierarchy), where ours takes 100 mm; and the circles of Diverging Radial grow up to 1.25 times when their text gets small (long texts and tall frames), by a rule that is not known.
+- A `composite` without a width takes the width of its content in a row of `lin` (macOS 16.118.1, Table Hierarchy).
+- A text in a `cycle` whose `w` rule has a value grows in 32 equal steps to it. What it got stays at every scale of the circle, and `sibSp` and `sp` shrink by the part that `lte` cut off. With a shape in the center the circle may be larger than the narrower side of the box (macOS 16.118.1, Diverging Radial).
+- `w` or `h` with `op="equ"` and a reference to the `w` or `h` of an item before it in the tree follows the size that was drawn (macOS 16.118.1, Labeled Hierarchy). PowerPoint also makes the first item smaller when the second does not fit; the engine does not.
+- What the engine lacks: the circles of Radial List that come before the first text with the smallest font are drawn at 0.93301 of their size, 0.5598 in place of 0.6 of the large circle, when some text does not fit at 65 points; that turns the connectors by up to 1.13 degrees. When a text of the second level does not fit at another node either, all circles are smaller; when the first text does not fit, none is, and none is in the reversed direction. No definition of ours makes PowerPoint take that step (12 forms tried), so Radial List stays open. In Horizontal Labeled Hierarchy with more labels than bands fit only the bands get smaller; no form of a constraint does that (all macOS 16.118.1).
 
 **Reversal** (`reversal.json`). The variable `dir` has no effect of its own: the definition asks for it in a `dgm:if` and chooses `linDir`, `grDir` or a negative `spanAng`. An engine that mirrored as well would undo that. `dgm:alg/@rev` is a revision number in the schema (an unsigned integer) and does not reverse anything.
 
@@ -214,6 +221,7 @@ The later processes and the cycles of the catalog added these, measured with Pow
 
 **Text** (`text.json`; cases `text-`, `turn-`, `fit-` and `child-`)
 
+- A transition that a text shows is an empty paragraph with the level of the node that it leads to (macOS 16.118.1, Bubble Picture List).
 - A shape without bullets: anchored in the middle, centered, with `parTx…`, `txAnchorVert` and `txAnchorHorz`. A shape with a bullet: at the top and at the side where lines begin, with the parameters whose names end in `Ch`, in all of its paragraphs.
 - Levels from the second on have bullets and the secondary font size. `stBulletLvl` 1 gives them to the first too and moves all by a level; 0, 2 and 3 are the same. The variable `bulletEnabled` is not needed.
 - The indent of a level is a multiple of 57,150 EMU that grows with the font size. Lines have 90 % of their height, with 35 % after a paragraph and 15 % after one with a bullet.
@@ -228,7 +236,7 @@ The later processes and the cycles of the catalog added these, measured with Pow
 - A hidden shape (`hideGeom`) is drawn only when it is for the text of a node. A shape with one side of 0 is drawn, one with both sides of 0 is not.
 - A hidden text goes into the last visible `sp` shape before it that shows the same nodes, also when that stands in another container: one shape with the geometry of the visible item and the text box of the hidden one (macOS 16.118.1).
 - `chOrder` `t` puts the items below their container, the last first, and holds for everything inside.
-- `zOrderOff` counts two places for each shape, one for the shape and one for its text. A shape that shows no node has one place (macOS 16.118.1, Detailed Process). The shapes move one after the other.
+- `zOrderOff` counts two places for each shape, one for the shape and one for its text. A shape that shows no node has one place, unless its algorithm is `tx` and its `presOf` has an axis that found nothing (macOS 16.118.1, Detailed Process and Snapshot Picture List). The shapes move one after the other.
 
 **Known differences.** The engine gives other shapes than PowerPoint in these cases. Those with names from the corpus decks are in the list of `CorpusLayoutTests`.
 

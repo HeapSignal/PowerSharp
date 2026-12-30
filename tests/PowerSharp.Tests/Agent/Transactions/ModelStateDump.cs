@@ -4,6 +4,7 @@ using System.Collections;
 using System.Globalization;
 using System.Reflection;
 using System.Text;
+using PowerSharp.RichText;
 
 namespace PowerSharp.Tests.Agent.Transactions;
 
@@ -185,6 +186,14 @@ internal sealed class ModelStateDump(bool includeAllocators = false)
                 return;
             }
         }
+
+        // These properties are made when something asks for them. The dump asks first, so that reading changes nothing in it and every value is compared.
+        _ = value switch
+        {
+            TextBody body => body.Properties,
+            Paragraph paragraph => paragraph.Properties,
+            _ => (object?)null,
+        };
 
         builder.Append(' ').Append(type.Name).Append(" {");
         foreach (FieldInfo field in FieldsOf(type))

@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
 using PowerSharp.Security;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Security;
 
@@ -69,19 +70,19 @@ internal sealed class SecurityOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(SetPasswordOperation))]
-[JsonSerializable(typeof(RemovePasswordOperation))]
-[JsonSerializable(typeof(SetWriteProtectionOperation))]
-[JsonSerializable(typeof(RemoveWriteProtectionOperation))]
-[JsonSerializable(typeof(SetReadOnlyRecommendedOperation))]
-[JsonSerializable(typeof(SetMarkedAsFinalOperation))]
-[JsonSerializable(typeof(SetSensitivityLabelOperation))]
-[JsonSerializable(typeof(RemoveSensitivityLabelOperation))]
-[JsonSerializable(typeof(SignPresentationOperation))]
-[JsonSerializable(typeof(RemoveSignaturesOperation))]
-[JsonSerializable(typeof(VerifySignaturesOperation))]
-internal sealed partial class SecurityOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(SetPasswordOperation))]
+[JsonContract(typeof(RemovePasswordOperation))]
+[JsonContract(typeof(SetWriteProtectionOperation))]
+[JsonContract(typeof(RemoveWriteProtectionOperation))]
+[JsonContract(typeof(SetReadOnlyRecommendedOperation))]
+[JsonContract(typeof(SetMarkedAsFinalOperation))]
+[JsonContract(typeof(SetSensitivityLabelOperation))]
+[JsonContract(typeof(RemoveSensitivityLabelOperation))]
+[JsonContract(typeof(SignPresentationOperation))]
+[JsonContract(typeof(RemoveSignaturesOperation))]
+[JsonContract(typeof(VerifySignaturesOperation))]
+internal sealed partial class SecurityOperationJsonContext : JsonContractContext;
 
 /// <summary>What the schemas of the operations say beyond their types.</summary>
 internal static class SecuritySchemaConstraints

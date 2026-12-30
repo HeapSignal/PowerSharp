@@ -2,6 +2,7 @@
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.SmartArt;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Formats.Pptx.SmartArt;
 
@@ -26,6 +27,40 @@ public sealed class ConstraintReaderTests
                 ConstraintType.Height, ConstraintRelationship.Child, "a", ElementTypeFilter.Node, ConstraintType.Width,
                 ConstraintRelationship.Descendant, "b", ElementTypeFilter.SiblingTransition, BoolOperator.LessThanOrEqual, 2.5, 0.5),
             list.Constraints[1]);
+    }
+
+    /// <summary>The lists of a definition repeat many constraints, which take the memory of one (NFR-SMA-005). What keeps something of its own stays apart.</summary>
+    [TestMethod]
+    [Requirement("NFR-SMA-005")]
+    public void Constraints_ThatAreEqual_AreOneObject()
+    {
+        LayoutNode root = DefinitionXml.ReadRoot(
+            """
+            <dgm:constrLst><dgm:constr type="w" for="ch" forName="a" fact="0.5"/><dgm:constr type="h" for="ch" forName="a" fact="0.5"/></dgm:constrLst>
+            <dgm:constrLst><dgm:constr type="w" for="ch" forName="a" fact="0.5"/><dgm:constr type="h" for="ch" forName="a" fact="0.5" more="1"/></dgm:constrLst>
+            """);
+
+        var first = (ConstraintListElement)root.Children[0];
+        var second = (ConstraintListElement)root.Children[1];
+        Assert.AreSame(first.Constraints[0], second.Constraints[0]);
+        Assert.AreNotSame(first.Constraints[1], second.Constraints[1]);
+        Assert.AreSame(DefinitionPreservation.None, first.Constraints[1].Preservation);
+    }
+
+    /// <summary>So do the lists of equal iteration attributes. A value that is no number is kept by each element that has it.</summary>
+    [TestMethod]
+    [Requirement("NFR-SMA-005")]
+    public void Iterations_ThatAreEqual_ShareTheirLists()
+    {
+        LayoutNode root = DefinitionXml.ReadRoot(
+            """
+            <dgm:presOf axis="ch des" ptType="node"/><dgm:presOf axis="ch des" ptType="node"/><dgm:presOf axis="ch" st="x"/><dgm:presOf axis="ch" st="x"/>
+            """);
+
+        PresentationOfElement[] elements = [.. root.Children.Cast<PresentationOfElement>()];
+        Assert.AreSame(elements[0].Iteration.Axis, elements[1].Iteration.Axis);
+        Assert.AreEqual("x", elements[2].Preservation.RawValues["st"]);
+        Assert.AreEqual("x", elements[3].Preservation.RawValues["st"]);
     }
 
     [TestMethod]

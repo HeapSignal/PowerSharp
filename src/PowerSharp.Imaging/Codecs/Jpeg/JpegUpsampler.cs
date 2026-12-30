@@ -3,6 +3,7 @@
 using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using PowerSharp.Imaging.Processing.Simd;
 
 namespace PowerSharp.Imaging.Codecs.Jpeg;
 
@@ -47,7 +48,8 @@ internal enum JpegUpsampling
 /// padding of its last blocks.
 /// </para>
 /// <para>
-/// An upsampler belongs to one component of one decode and is not thread-safe: the 2:1 in both directions case keeps a row of sums.
+/// An upsampler belongs to one component of one decode and is not thread-safe: a horizontal step keeps a row of sums. The rows of bytes go through
+/// <see cref="JpegRowKernels"/>, which compute the same integers in 16 bits.
 /// </para>
 /// </remarks>
 internal sealed class JpegUpsampler
@@ -59,7 +61,8 @@ internal sealed class JpegUpsampler
     private readonly int _vertical;
     private readonly int _maxVertical;
     private readonly int[]? _columns;
-    private readonly int[]? _sums;
+    private readonly ushort[]? _sums;
+    private readonly SimdLevel _level;
 
     /// <summary>Creates the upsampler of one component.</summary>
     /// <param name="component">The component, with its sampling factors and size.</param>
@@ -67,7 +70,14 @@ internal sealed class JpegUpsampler
     /// <param name="maxVertical">The largest vertical sampling factor of the frame.</param>
     /// <param name="imageWidth">The width of the image in pixels.</param>
     internal JpegUpsampler(JpegComponent component, int maxHorizontal, int maxVertical, int imageWidth)
+        : this(component, maxHorizontal, maxVertical, imageWidth, SimdLevels.Best)
     {
+    }
+
+    /// <summary>Creates the upsampler of one component with the kernels of one vector width (TR-IMG-018).</summary>
+    internal JpegUpsampler(JpegComponent component, int maxHorizontal, int maxVertical, int imageWidth, SimdLevel level)
+    {
+        _level = level;
         _imageWidth = imageWidth;
         _componentWidth = component.Width;
         _componentHeight = component.Height;
@@ -84,6 +94,7 @@ internal sealed class JpegUpsampler
         else if (halfHorizontal && sameVertical)
         {
             _kind = JpegUpsampling.Horizontal;
+            _sums = new ushort[_componentWidth + 2];
         }
         else if (sameHorizontal && halfVertical)
         {
@@ -92,7 +103,7 @@ internal sealed class JpegUpsampler
         else if (halfHorizontal && halfVertical)
         {
             _kind = JpegUpsampling.Both;
-            _sums = new int[_componentWidth];
+            _sums = new ushort[_componentWidth + 2];
         }
         else
         {
@@ -171,15 +182,18 @@ internal sealed class JpegUpsampler
     private void Horizontal<T>(ReadOnlySpan<T> source, Span<T> output)
         where T : unmanaged, IBinaryInteger<T>
     {
-        int last = _componentWidth - 1;
-        for (int x = 0; x < output.Length; x++)
+        Span<ushort> sums = _sums.AsSpan(1, _componentWidth);
+        source = source[..sums.Length];
+        if (typeof(T) == typeof(byte))
         {
-            int i = x >> 1;
-            int near = int.CreateTruncating(source[i]);
-            output[x] = (x & 1) == 0
-                ? T.CreateTruncating(((3 * near) + int.CreateTruncating(source[Math.Max(i - 1, 0)]) + 1) >> 2)
-                : T.CreateTruncating(((3 * near) + int.CreateTruncating(source[Math.Min(i + 1, last)]) + 2) >> 2);
+            JpegRowKernels.Widen(MemoryMarshal.Cast<T, byte>(source), sums, _level);
         }
+        else
+        {
+            MemoryMarshal.Cast<T, ushort>(source).CopyTo(sums);
+        }
+
+        Spread(output, 1, 2, 2);
     }
 
     // out[2j] = (3 in[j] + in[j-1] + 1) >> 2, out[2j+1] = (3 in[j] + in[j+1] + 2) >> 2 on rows, with the edge row repeated.
@@ -188,10 +202,13 @@ internal sealed class JpegUpsampler
     {
         int j = row >> 1;
         bool upper = (row & 1) == 0;
-        ReadOnlySpan<T> near = Row<T>(plane, j);
-        ReadOnlySpan<T> far = Row<T>(plane, upper ? Math.Max(j - 1, 0) : Math.Min(j + 1, _componentHeight - 1));
+        ReadOnlySpan<T> near = Row<T>(plane, j)[..output.Length];
+        ReadOnlySpan<T> far = Row<T>(plane, upper ? Math.Max(j - 1, 0) : Math.Min(j + 1, _componentHeight - 1))[..output.Length];
         int bias = upper ? 1 : 2;
-        for (int x = 0; x < output.Length; x++)
+        int x = typeof(T) == typeof(byte)
+            ? JpegRowKernels.Mix(MemoryMarshal.Cast<T, byte>(near), MemoryMarshal.Cast<T, byte>(far), MemoryMarshal.Cast<T, byte>(output), bias, _level)
+            : 0;
+        for (; x < output.Length; x++)
         {
             output[x] = T.CreateTruncating(((3 * int.CreateTruncating(near[x])) + int.CreateTruncating(far[x]) + bias) >> 2);
         }
@@ -201,24 +218,37 @@ internal sealed class JpegUpsampler
     private void Both<T>(RasterImage plane, int row, Span<T> output)
         where T : unmanaged, IBinaryInteger<T>
     {
-        int[] sums = _sums!;
+        Span<ushort> sums = _sums.AsSpan(1, _componentWidth);
         int j = row >> 1;
-        ReadOnlySpan<T> near = Row<T>(plane, j);
-        ReadOnlySpan<T> far = Row<T>(plane, (row & 1) == 0 ? Math.Max(j - 1, 0) : Math.Min(j + 1, _componentHeight - 1));
-        int last = _componentWidth - 1;
-        int needed = Math.Min(_componentWidth, (output.Length + 1) >> 1);
-        for (int i = 0; i < needed; i++)
+        ReadOnlySpan<T> near = Row<T>(plane, j)[..sums.Length];
+        ReadOnlySpan<T> far = Row<T>(plane, (row & 1) == 0 ? Math.Max(j - 1, 0) : Math.Min(j + 1, _componentHeight - 1))[..sums.Length];
+        int i = typeof(T) == typeof(byte) ? JpegRowKernels.Sum(MemoryMarshal.Cast<T, byte>(near), MemoryMarshal.Cast<T, byte>(far), sums, _level) : 0;
+        for (; i < sums.Length; i++)
         {
-            sums[i] = (3 * int.CreateTruncating(near[i])) + int.CreateTruncating(far[i]);
+            sums[i] = (ushort)((3 * int.CreateTruncating(near[i])) + int.CreateTruncating(far[i]));
         }
 
-        for (int x = 0; x < output.Length; x++)
+        Spread(output, 8, 7, 4);
+    }
+
+    // The horizontal step on the sums: out[2i] = (3 s[i] + s[i-1] + even) >> shift, out[2i+1] = (3 s[i] + s[i+1] + odd) >> shift. A sum is at most 4 x 4,095, so
+    // four of them with the bias are below 2^16. The array has one more sum at each end, which repeats the edge.
+    private void Spread<T>(Span<T> output, int even, int odd, int shift)
+        where T : unmanaged, IBinaryInteger<T>
+    {
+        ushort[] sums = _sums!;
+        sums[0] = sums[1];
+        sums[_componentWidth + 1] = sums[_componentWidth];
+        int x = typeof(T) == typeof(byte)
+            ? JpegRowKernels.Spread(sums.AsSpan(0, _componentWidth + 2), MemoryMarshal.Cast<T, byte>(output), even, odd, shift, _level)
+            : 0;
+        for (; x < output.Length; x++)
         {
-            int i = x >> 1;
+            int i = (x >> 1) + 1;
             int sum = 3 * sums[i];
             output[x] = (x & 1) == 0
-                ? T.CreateTruncating((sum + sums[Math.Max(i - 1, 0)] + 8) >> 4)
-                : T.CreateTruncating((sum + sums[Math.Min(i + 1, last)] + 7) >> 4);
+                ? T.CreateTruncating((sum + sums[i - 1] + even) >> shift)
+                : T.CreateTruncating((sum + sums[i + 1] + odd) >> shift);
         }
     }
 }

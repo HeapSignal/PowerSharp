@@ -15,10 +15,17 @@ using PowerSharp.Vba.Modules;
 namespace PowerSharp.Vba.Signatures;
 
 /// <summary>The digests that a signature of a project may hold, and what they were computed over.</summary>
-/// <param name="Digests">The digests of the readings of the scheme that [MS-OVBA] allows; a signature matches when it holds one of them.</param>
-/// <param name="Covered">The streams and storages of the project whose content went into the digests.</param>
-/// <param name="Uncovered">The streams and storages with code or forms that the scheme leaves out.</param>
-internal sealed record VbaContentDigests(IReadOnlyList<byte[]> Digests, IReadOnlyList<string> Covered, IReadOnlyList<string> Uncovered);
+/// <param name="digests">The digests of the readings of the scheme that [MS-OVBA] allows; a signature matches when it holds one of them.</param>
+/// <param name="covered">The streams and storages of the project whose content went into the digests.</param>
+/// <param name="uncovered">The streams and storages with code or forms that the scheme leaves out.</param>
+internal sealed class VbaContentDigests(IReadOnlyList<byte[]> digests, IReadOnlyList<string> covered, IReadOnlyList<string> uncovered)
+{
+    public IReadOnlyList<byte[]> Digests { get; } = digests;
+
+    public IReadOnlyList<string> Covered { get; } = covered;
+
+    public IReadOnlyList<string> Uncovered { get; } = uncovered;
+}
 
 /// <summary>
 /// Computes the content hash of a stored VBA project for each signature scheme (T33.07.02, FR-VBA-123): the Content Hash of [MS-OVBA] 2.4.2.3 for the legacy scheme, the

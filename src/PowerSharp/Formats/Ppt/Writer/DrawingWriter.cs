@@ -3,10 +3,12 @@
 using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formatting;
 using PowerSharp.Media;
 using PowerSharp.Objects;
@@ -42,6 +44,8 @@ internal static class DrawingWriter
     private const uint GroupFlags = (uint)(OfficeArtShapeFlags.Group | OfficeArtShapeFlags.Patriarch);
     private const uint BackgroundFlags = (uint)(OfficeArtShapeFlags.Background | OfficeArtShapeFlags.HaveShapeType);
     private const ushort Rectangle = 1;
+    // The instance has twelve bits.
+    private const int MaxRules = 0xFFF;
     private const byte RuleVersion = 1;
     private const uint NoSite = uint.MaxValue;
 
@@ -57,15 +61,17 @@ internal static class DrawingWriter
         List<DrawnShape> shapes = PlaceholderDrawing.Collect(page, context);
         _ = shapes.RemoveAll(drawn => drawn.Control is { } control ? !CanWrite(control, page, context) : drawn.Shape is { } shape && !CanWrite(shape, context));
         var order = new List<Shape?>(shapes.Count);
+        var inner = new Dictionary<int, uint>();
         foreach (DrawnShape drawn in shapes)
         {
-            AddTree(order, drawn.Shape, context);
+            AddTree(order, inner, drawn.Shape, context);
         }
 
         uint[] wanted = new uint[order.Count];
         for (int i = 0; i < wanted.Length; i++)
         {
-            wanted[i] = order[i] is { HasId: true } shape ? shape.Id : 0;
+            // PowerPoint keeps the identifier of a shape in the DrawingML apart from the one of the binary shape.
+            wanted[i] = order[i] is { HasId: true } shape ? context.Presentation.PptRecords?.FindShapeId(shape) is > 0 and uint known ? known : shape.Id : inner.GetValueOrDefault(i);
         }
 
         DrawingShapeIds ids = context.ShapeIds.Allocate(page.DrawingNumber, wanted);
@@ -98,7 +104,7 @@ internal static class DrawingWriter
         }
 
         writer.EndContainer();
-        WriteBackground(writer, page, format, ids.Background);
+        WriteBackground(writer, page, format, ids.Background, context.FindBackground(page.Page), context.Stage);
         WriteRules(writer, order, ids.Shapes);
         writer.EndContainer();
         writer.EndContainer();
@@ -119,7 +125,7 @@ internal static class DrawingWriter
     internal static bool HasForm(Shape shape, PptWriteContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return context.Forms.Get(shape) is { } form ? form.HasForm : context.Stage.AddObject(shape) != 0 || shape is VectorShape or Connector or PictureShape or ShapeGroup or Table || GetPreview(shape) is not null;
+        return context.Forms.Get(shape) is { } form ? form.HasForm : context.Stage.AddObject(shape) != 0 || shape is VectorShape or Connector or PictureShape or ShapeGroup or Table or InkShape { BinaryForm: not null } || GetPreview(shape) is not null;
     }
 
     private static bool CanWrite(Shape shape, PptWriteContext context)
@@ -160,9 +166,20 @@ internal static class DrawingWriter
     }
 
     // The order in which ShapeWriter takes the identifiers: a group before its children.
-    private static void AddTree(List<Shape?> order, Shape? shape, PptWriteContext context)
+    private static void AddTree(List<Shape?> order, Dictionary<int, uint> inner, Shape? shape, PptWriteContext context)
     {
         order.Add(shape);
+        if (shape is not null && ShapeWriter.FindGroup(shape, context) is { } kept)
+        {
+            for (int i = 1; i < kept.ShapeIds.Count; i++)
+            {
+                inner.Add(order.Count, BinaryPrimitives.ReadUInt32LittleEndian(kept.Bytes.AsSpan(kept.ShapeIds[i])));
+                order.Add(null);
+            }
+
+            return;
+        }
+
         if (shape is Table table)
         {
             order.AddRange(new Shape?[context.GetTable(table).Parts.Count]);
@@ -174,7 +191,7 @@ internal static class DrawingWriter
             {
                 if (CanWrite(child, context))
                 {
-                    AddTree(order, child, context);
+                    AddTree(order, inner, child, context);
                 }
                 else
                 {
@@ -184,10 +201,22 @@ internal static class DrawingWriter
         }
     }
 
-    // A page without a background of its own has this shape too, and its flags say that it shows the one of its master.
-    private static void WriteBackground(RecordWriter writer, PptPageEntry page, FormatPropertyWriter format, uint id)
+    // A slide or a notes page without a background of its own has no such shape: its flags say that it shows the one of its master, and the second identifier of the drawing stays free
+    // (measured with PowerPoint 16). Every master has the shape.
+    private static void WriteBackground(RecordWriter writer, PptPageEntry page, FormatPropertyWriter format, uint id, PptShapeRecords? source, PptContentStage stage)
     {
+        if (page.Role is PptPageRole.Slide or PptPageRole.Notes && page.Page.BackgroundOrNull is null)
+        {
+            return;
+        }
+
         var properties = new OfficeArtPropertyWriter();
+        if (source is not null && OfficeArtPropertyWriter.Create(source, 0, 0, stage.AddPicture) is { } kept)
+        {
+            WriteBackground(writer, kept, id);
+            return;
+        }
+
         if (page.Page.BackgroundOrNull is { HasContent: true } || page.Role is PptPageRole.MainMaster)
         {
             Fill fill = page.Page.GetEffectiveBackground().Fill.Value;
@@ -203,6 +232,11 @@ internal static class DrawingWriter
         properties.SetBoolean(PropertyIds.LineBooleans, 3, false);
         properties.Set(PropertyIds.GrayscaleMode, 9u);
         properties.SetBoolean(PropertyIds.ShapeBooleans, 0, true);
+        WriteBackground(writer, properties, id);
+    }
+
+    private static void WriteBackground(RecordWriter writer, OfficeArtPropertyWriter properties, uint id)
+    {
         writer.BeginContainer((ushort)RecordType.OfficeArtSpContainer);
         ShapeWriter.WriteHeader(writer, Rectangle, id, BackgroundFlags);
         properties.Write(writer);
@@ -225,7 +259,7 @@ internal static class DrawingWriter
             }
         }
 
-        writer.BeginContainer((ushort)RecordType.OfficeArtSolverContainer);
+        writer.BeginContainer((ushort)RecordType.OfficeArtSolverContainer, (ushort)Math.Min(shapes.Count(static shape => shape is Connector), MaxRules));
         uint number = 0;
         for (int i = 0; i < ids.Length; i++)
         {

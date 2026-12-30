@@ -76,6 +76,7 @@ internal static class CellFillPainter
                     groups.Add(group);
                 }
 
+                group.Count++;
                 groupOf[i] = group;
             }
             else if (fill is not NoFill)
@@ -84,11 +85,16 @@ internal static class CellFillPainter
             }
         }
 
+        var neighbors = new List<int>();
+
         // The opaque colors come first, so that nothing reaches under a translucent one.
         groups.Sort(static (x, y) => x.IsOpaque == y.IsOpaque ? 0 : x.IsOpaque ? -1 : 1);
         for (int i = 0; i < groups.Count; i++)
         {
             groups[i].Order = i;
+
+            // Every rectangle, and as many again for what reaches under the neighbors.
+            groups[i].Path.EnsureCapacity(10 * groups[i].Count, 8 * groups[i].Count);
         }
 
         for (int i = 0; i < cells.Count; i++)
@@ -109,7 +115,8 @@ internal static class CellFillPainter
                 continue;
             }
 
-            foreach (int next in Neighbors(cell, owners))
+            FindNeighbors(cell, owners, neighbors);
+            foreach (int next in neighbors)
             {
                 if (groupOf[next] is not { IsOpaque: true } other || other.Order <= group.Order)
                 {
@@ -152,30 +159,31 @@ internal static class CellFillPainter
     }
 
     // The cells next to a cell, each once.
-    private static IEnumerable<int> Neighbors(CellLayout cell, int[,] owners)
+    private static void FindNeighbors(CellLayout cell, int[,] owners, List<int> found)
     {
+        found.Clear();
         int lastRow = cell.Row + cell.RowSpan;
         int lastColumn = cell.Column + cell.ColumnSpan;
-        foreach (int column in new[] { cell.Column - 1, lastColumn })
+        foreach (int column in (ReadOnlySpan<int>)[cell.Column - 1, lastColumn])
         {
             for (int r = cell.Row, previous = -1; column >= 0 && column < owners.GetLength(1) && r < lastRow; r++)
             {
                 if (owners[r, column] != previous)
                 {
                     previous = owners[r, column];
-                    yield return previous;
+                    found.Add(previous);
                 }
             }
         }
 
-        foreach (int row in new[] { cell.Row - 1, lastRow })
+        foreach (int row in (ReadOnlySpan<int>)[cell.Row - 1, lastRow])
         {
             for (int c = cell.Column, previous = -1; row >= 0 && row < owners.GetLength(0) && c < lastColumn; c++)
             {
                 if (owners[row, c] != previous)
                 {
                     previous = owners[row, c];
-                    yield return previous;
+                    found.Add(previous);
                 }
             }
         }
@@ -214,6 +222,8 @@ internal static class CellFillPainter
         internal bool IsOpaque { get; } = isOpaque;
 
         internal int Order { get; set; }
+
+        internal int Count { get; set; }
 
         internal PathBuilder Path { get; } = new();
 

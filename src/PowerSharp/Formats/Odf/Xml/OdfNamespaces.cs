@@ -396,7 +396,14 @@ internal static class OdfNamespaces
         return table;
     }
 
-    private sealed record NamespaceEntry(OdfNamespace Namespace, string Prefix, string Uri);
+    private sealed class NamespaceEntry(OdfNamespace @namespace, string prefix, string uri)
+    {
+        public OdfNamespace Namespace { get; } = @namespace;
+
+        public string Prefix { get; } = prefix;
+
+        public string Uri { get; } = uri;
+    }
 }
 
 /// <summary>Where the version of an ODF document came from (FR-ODP-031).</summary>

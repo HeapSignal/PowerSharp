@@ -72,6 +72,37 @@ public sealed class TrendFitTests
         Assert.IsTrue(noise.Passed);
     }
 
+    /// <summary>The pool follows the work: here it is as busy as in the hour of the agent server of 29 December, whose line rose by three threads and in which none was lost.</summary>
+    [TestMethod]
+    public void PoolThreads_ThatFollowTheWork_AreNoLeak()
+    {
+        SoakSample[] samples = [.. Day(static _ => 1000 * Megabyte).Select(static (sample, minute) => sample with { Threads = 72 + PoolAt(minute), PoolThreads = PoolAt(minute) + 10 })];
+
+        var verdict = SoakVerdict.Of(samples, TimeSpan.FromHours(1), idlePool: (3, 5));
+
+        Assert.IsGreaterThan(SoakVerdict.MaxCountRise, verdict.Threads.Rise);
+        Assert.AreEqual(0, verdict.OwnThreads.Rise, 1e-9);
+        Assert.IsTrue(verdict.Passed, string.Join('\n', verdict.Problems));
+
+        static int PoolAt(int minute)
+        {
+            return (minute * 7919 % 29) + (minute / 400);
+        }
+    }
+
+    /// <summary>In such a swing a leak of three threads is found, whoever has them.</summary>
+    [TestMethod]
+    public void ThreeLostThreads_AreFoundInABusyPool()
+    {
+        SoakSample[] samples = [.. Day(static _ => 1000 * Megabyte).Select(static (sample, minute) => sample with { Threads = 72 + (minute * 7919 % 29), PoolThreads = 10 + (minute * 7919 % 29) })];
+
+        var own = SoakVerdict.Of([.. samples.Select(static (sample, minute) => sample with { Threads = sample.Threads + (minute * 4 / 1440) })], TimeSpan.FromHours(1));
+        var pool = SoakVerdict.Of(samples, TimeSpan.FromHours(1), idlePool: (3, 6));
+
+        StringAssert.Contains(own.Problems.Single(), "not of the pool rose", StringComparison.Ordinal);
+        StringAssert.Contains(pool.Problems.Single(), "The pool kept 3 threads before the work and 6 after it", StringComparison.Ordinal);
+    }
+
     [TestMethod]
     public void RunWithoutWorkOrSamples_Fails()
     {

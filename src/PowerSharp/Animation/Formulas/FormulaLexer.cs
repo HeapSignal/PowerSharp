@@ -56,12 +56,23 @@ internal enum FormulaTokenKind
 }
 
 /// <summary>A token of the formula language with its place in the text.</summary>
-/// <param name="Kind">What the token is.</param>
-/// <param name="Start">The zero-based offset of its first character.</param>
-/// <param name="Length">The number of characters.</param>
-/// <param name="Value">The value of a <see cref="FormulaTokenKind.Number"/>, otherwise 0.</param>
-/// <param name="Problem">What is wrong with an <see cref="FormulaTokenKind.Invalid"/> token, otherwise <see langword="null"/>.</param>
-internal readonly record struct FormulaToken(FormulaTokenKind Kind, int Start, int Length, double Value, string? Problem);
+/// <param name="kind">What the token is.</param>
+/// <param name="start">The zero-based offset of its first character.</param>
+/// <param name="length">The number of characters.</param>
+/// <param name="value">The value of a <see cref="FormulaTokenKind.Number"/>, otherwise 0.</param>
+/// <param name="problem">What is wrong with an <see cref="FormulaTokenKind.Invalid"/> token, otherwise <see langword="null"/>.</param>
+internal readonly struct FormulaToken(FormulaTokenKind kind, int start, int length, double value, string? problem)
+{
+    public FormulaTokenKind Kind { get; } = kind;
+
+    public int Start { get; } = start;
+
+    public int Length { get; } = length;
+
+    public double Value { get; } = value;
+
+    public string? Problem { get; } = problem;
+}
 
 /// <summary>
 /// The lexer of the formula grammar of spec 20 section 6.6. White space (space, tab, carriage return, line feed) may separate any two

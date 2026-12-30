@@ -7,6 +7,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Imaging.Diagnostics;
+using PowerSharp.Imaging.Processing;
 using PowerSharp.Imaging.Svg.Css;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
@@ -53,6 +54,9 @@ internal sealed class SvgImageContent : IDisposable
     /// <summary>Gets the decoded image of a <see cref="SvgImageKind.Raster"/> picture, otherwise <see langword="null"/>.</summary>
     internal RasterImage? Raster { get; }
 
+    /// <summary>Gets the file of a JPEG picture that is stored upright, so that who keeps the picture need not encode it again; empty for every other one.</summary>
+    internal ReadOnlyMemory<byte> JpegFile { get; init; }
+
     /// <summary>Gets the document of a <see cref="SvgImageKind.Svg"/> picture, otherwise <see langword="null"/>.</summary>
     internal SvgDocument? Document { get; }
 
@@ -75,11 +79,12 @@ internal sealed class SvgImageContent : IDisposable
     /// <summary>Creates the content of a raster image; the content owns the image.</summary>
     /// <param name="image">The decoded image.</param>
     /// <param name="depth">The depth of the document that references it.</param>
+    /// <param name="jpegFile">The file of a JPEG picture that is stored upright.</param>
     /// <returns>The content.</returns>
-    internal static SvgImageContent FromRaster(RasterImage image, int depth)
+    internal static SvgImageContent FromRaster(RasterImage image, int depth, ReadOnlyMemory<byte> jpegFile = default)
     {
         ArgumentNullException.ThrowIfNull(image);
-        return new SvgImageContent(SvgImageKind.Raster, image, null, image.Width, image.Height, depth);
+        return new SvgImageContent(SvgImageKind.Raster, image, null, image.Width, image.Height, depth) { JpegFile = jpegFile };
     }
 
     /// <summary>Creates the content of an SVG document.</summary>
@@ -431,10 +436,18 @@ internal sealed class SvgImageSource : IDisposable
 
     private SvgImageContent? CreateRaster(byte[] data, int depth, CancellationToken ct)
     {
-        var options = new DecodeOptions { Limits = _options.Limits, Diagnostics = _options.Diagnostics, ApplyOrientation = true };
+        var options = new DecodeOptions { Limits = _options.Limits, Diagnostics = _options.Diagnostics };
         try
         {
-            return Own(SvgImageContent.FromRaster(RasterImage.Decode(data, options, ct), depth));
+            var raster = RasterImage.Decode(data, options, ct);
+            bool upright = raster.Metadata.Orientation is ExifOrientation.Unspecified or ExifOrientation.Normal;
+            if (!upright)
+            {
+                using RasterImage stored = raster;
+                raster = ImageGeometry.Orient(stored, stored.Metadata.Orientation);
+            }
+
+            return Own(SvgImageContent.FromRaster(raster, depth, upright && ImageSniffer.DetectFormat(data) == ImageFormat.Jpeg ? data : default(ReadOnlyMemory<byte>)));
         }
         catch (ImageDecodeException)
         {
@@ -610,6 +623,17 @@ internal static class SvgImageElement
         }
 
         return (hasWidth ? width : DefaultWidth, hasHeight ? height : DefaultHeight);
+    }
+
+    /// <summary>Tells whether a document says nothing about its size: no <c>viewBox</c>, and no absolute width and height.</summary>
+    /// <param name="document">The document.</param>
+    /// <returns><see langword="true"/> when both sides come from whoever shows the document.</returns>
+    internal static bool IsWithoutSize(SvgDocument document)
+    {
+        SvgElement root = document.Root;
+        return SvgViewport.GetViewBox(root) is not { IsEmpty: false }
+            && double.IsNaN(ReadAbsoluteLength(root.GetAttribute("width")))
+            && double.IsNaN(ReadAbsoluteLength(root.GetAttribute("height")));
     }
 
     private static bool TryResolveSize(string? text, in SvgLengthContext context, SvgLengthAxis axis, out double size)

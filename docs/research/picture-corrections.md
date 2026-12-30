@@ -17,6 +17,21 @@ All of them work on straight sRGB bytes, leave the alpha alone, and round half t
 
 A temperature is that of the light in the picture, so a low one makes the picture bluer. The blur is one of the premultiplied colors; beyond the edges the pixels of the edge go on.
 
+## Values alone do nothing
+
+PowerPoint for macOS 16.118.1 shows a correction only when the picture beside it is corrected already (measured on 29 December 2026). A deck had the same picture once without a correction and 17 times with an `a14:imgLayer` whose values were not baked into the main picture:
+
+| Correction | Values |
+|---|---|
+| Brightness and contrast | 40 and -40 percent brightness; 40 and -40 percent contrast; 20 percent of both |
+| Saturation | 0, 66, 200 and 400 percent |
+| Temperature | 4,700, 5,900, 7,200 and 11,200 K |
+| Sharpness | -50, -25, 25 and 50 percent |
+
+PowerPoint opened it without a question. Its PDF file has one image object, the picture of the file within 1 level per channel, for all 18 places (`pdfimages -list` shows the same object number, and `pdfimages -png` the same pixels 18 times). So the values are a note for the next edit, and what is seen is the main picture. Artistic effects were not in the deck; they stand in the same layer.
+
+What follows for files that PowerSharp writes: the corrected pixels have to be in the main picture. `WithPictureCorrections` and the operation `setPictureCorrections` do that (FR-FMT-170, T10.13.02). A caller who sets `Blip.ImageLayer` alone gets a picture that looks uncorrected in PowerPoint and in our renderer, which draws the main picture too. No formula can be read from such a deck.
+
 ## How to settle them
 
 1. A deck with a photograph, a gray wedge, the 27 swatches of the image-effect measurements and a sharp black edge, each once for every correction at -100, -50, -20, 20, 50 and 100 percent, and at 4,700, 5,300, 5,900, 7,200, 8,800 and 11,200 K. PowerPoint has to apply the corrections itself (`PictureFormat.Brightness`, `PictureFormat.Contrast` and the picture effects of the object model), because it shows the baked picture of a file and not the values beside it.
@@ -26,7 +41,7 @@ A temperature is that of the light in the picture, so a low one makes the pictur
 
 ## Pictures out of PowerPoint for macOS
 
-Learned while the recolor presets were compared (T10.12.03, 29 December 2026, PowerPoint for macOS 16.118.1); it holds for any effect on the pixels of a picture. Whether PowerPoint for macOS applies the corrections above when the file has only their values was not tried.
+Learned while the recolor presets were compared (T10.12.03, 29 December 2026, PowerPoint for macOS 16.118.1); it holds for any effect on the pixels of a picture.
 
 - The PDF file of PowerPoint holds a picture with an `a:blip` effect as pixels at 300 dots an inch, and one without an effect in its own size. `pdfimages -png` takes them out unchanged, in the order of the shapes. Some are JPEG: a picture without an effect and with a grain of single pixels came back with an SSIM of 0.939, one of flat fields with 1.000.
 - Do not compare a drawing of the page. Poppler (26.08.0) makes each picture a pixel wider and higher. At 1280 pixels a slide the flat fields without an effect fall from 1.000 to 0.925 through that alone, and at 4,000 pixels it still shows.

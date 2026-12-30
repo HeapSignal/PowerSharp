@@ -34,6 +34,16 @@ public sealed class ChildTextTests
         Assert.AreEqual((12d, 9d), (shape.Block.PrimaryPt, shape.Block.SecondaryPt));
     }
 
+    // As in Bubble Picture List, where the empty paragraph of a transition has the size of the text after it.
+    [TestMethod]
+    public void Transitions_HaveTheLevelOfTheNodeTheyLeadTo()
+    {
+        using var diagram = new TestDiagram(Box(string.Empty, presents: "every"), [new SmartArtNodeSpec("A", [new SmartArtNodeSpec("B", [new SmartArtNodeSpec("C")])])]);
+        (bool IsTransition, int Level)[] found = [.. diagram.Run().Single().Text.Select(static paragraph => (paragraph.Point.IsTransition, paragraph.Level))];
+        Assert.IsTrue(found.Any(static paragraph => paragraph.IsTransition));
+        Assert.IsTrue(found.Where(static paragraph => paragraph.IsTransition).All(static paragraph => paragraph.Level > 0), string.Join('|', found));
+    }
+
     [TestMethod]
     [DataRow(11, 4.5f)]
     [DataRow(12, 9f)]
@@ -47,7 +57,7 @@ public sealed class ChildTextTests
     // One shape of 60 by 30 in the middle of the frame, with margins of 0.
     private static string Box(string parameters, string shape = "", string presents = "self")
     {
-        string points = presents == "self" ? "axis=\"self\"" : "axis=\"desOrSelf\" ptType=\"node\"";
+        string points = presents == "self" ? "axis=\"self\"" : presents == "every" ? "axis=\"desOrSelf\"" : "axis=\"desOrSelf\" ptType=\"node\"";
         return $"""
             <layoutNode name="root"><alg type="composite"/><constrLst><constr type="w" for="ch" val="60"/><constr type="h" for="ch" val="30"/></constrLst>
             <forEach axis="ch" ptType="node" cnt="1"><layoutNode name="t"><alg type="tx">{parameters}</alg><shape type="rect" {shape}/><presOf {points}/>

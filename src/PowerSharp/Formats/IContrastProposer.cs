@@ -19,9 +19,20 @@ internal interface IContrastProposer
 }
 
 /// <summary>Text with too little contrast.</summary>
-/// <param name="Ref">The ref of the text range.</param>
-/// <param name="Ratio">The contrast ratio that it has.</param>
-/// <param name="Required">The ratio that WCAG 2.2 AA asks for.</param>
-/// <param name="Color">The nearest color with enough contrast, or <see langword="null"/> when no color has it on all of the background.</param>
-/// <param name="NewRatio">The ratio with that color, or 0.</param>
-internal sealed record ContrastProposal(ElementRef Ref, double Ratio, double Required, ColorSpec? Color, double NewRatio);
+/// <param name="ref">The ref of the text range.</param>
+/// <param name="ratio">The contrast ratio that it has.</param>
+/// <param name="required">The ratio that WCAG 2.2 AA asks for.</param>
+/// <param name="color">The nearest color with enough contrast, or <see langword="null"/> when no color has it on all of the background.</param>
+/// <param name="newRatio">The ratio with that color, or 0.</param>
+internal sealed class ContrastProposal(ElementRef @ref, double ratio, double required, ColorSpec? color, double newRatio)
+{
+    public ElementRef Ref { get; } = @ref;
+
+    public double Ratio { get; } = ratio;
+
+    public double Required { get; } = required;
+
+    public ColorSpec? Color { get; } = color;
+
+    public double NewRatio { get; } = newRatio;
+}

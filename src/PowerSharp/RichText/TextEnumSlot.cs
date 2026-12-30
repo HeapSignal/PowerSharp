@@ -11,11 +11,15 @@ namespace PowerSharp.RichText;
 /// member and its token change together in one mutation.
 /// </summary>
 /// <typeparam name="TEnum">The enumeration, with the default <see cref="int"/> underlying type.</typeparam>
-/// <param name="Value">The member, which is <c>Unknown</c> exactly when <paramref name="RawToken"/> is not <see langword="null"/>.</param>
-/// <param name="RawToken">The token of an unknown value, or <see langword="null"/> for a schema member.</param>
-internal readonly record struct TextEnumSlot<TEnum>(TEnum Value, string? RawToken)
+/// <param name="value">The member, which is <c>Unknown</c> exactly when <paramref name="rawToken"/> is not <see langword="null"/>.</param>
+/// <param name="rawToken">The token of an unknown value, or <see langword="null"/> for a schema member.</param>
+internal readonly struct TextEnumSlot<TEnum>(TEnum value, string? rawToken)
     where TEnum : unmanaged, Enum
 {
+    public TEnum Value { get; } = value;
+
+    public string? RawToken { get; } = rawToken;
+
     /// <summary>Makes the slot of a value set through a public setter: a schema member or <see langword="null"/>.</summary>
     /// <param name="tokens">The token table of the enumeration.</param>
     /// <param name="value">The value.</param>

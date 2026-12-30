@@ -264,9 +264,14 @@ internal static class XliffImporter
 }
 
 /// <summary>A planned change and the shape or comment that owns the text.</summary>
-/// <param name="Edit">The change.</param>
-/// <param name="Node">The owner.</param>
-internal readonly record struct XliffPlannedEdit(XliffEdit Edit, ModelNode? Node);
+/// <param name="edit">The change.</param>
+/// <param name="node">The owner.</param>
+internal readonly struct XliffPlannedEdit(XliffEdit edit, ModelNode? node)
+{
+    public XliffEdit Edit { get; } = edit;
+
+    public ModelNode? Node { get; } = node;
+}
 
 /// <summary>The changes that a document asks for, in document order, and the units that are not applied. It is valid until the deck changes.</summary>
 internal sealed class XliffImportPlan(

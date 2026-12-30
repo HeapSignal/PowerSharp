@@ -294,7 +294,12 @@ internal sealed class TextBodyEmitter : IElementPart
             }
 
             // Ranges count from the start of the body, where a line feed joins the paragraphs.
-            start += body.Paragraphs[i].Items.Sum(static item => item.AgentLength) + 1;
+            start++;
+            IReadOnlyList<InlineItem> items = body.Paragraphs[i].Items;
+            for (int j = 0; j < items.Count; j++)
+            {
+                start += items[j].AgentLength;
+            }
         }
 
         return links;

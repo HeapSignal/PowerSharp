@@ -5,8 +5,10 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
+using PowerSharp.Enhancements;
 using PowerSharp.Provenance.Cbor;
 using PowerSharp.Provenance.Jumbf;
+using PowerSharp.Provenance.Verification;
 
 namespace PowerSharp.Provenance.Manifest;
 
@@ -73,8 +75,8 @@ internal sealed class ManifestBuildContext(TimeProvider timeProvider, ClaimGener
     }
 }
 
-/// <summary>Hashed URIs to an ingredient's manifest and to that manifest's claim signature.</summary>
-internal sealed record NestedManifestReference(HashedUri Manifest, HashedUri ClaimSignature);
+/// <summary>Hashed URIs to an ingredient's manifest and to that manifest's claim signature, and what a check of it found.</summary>
+internal sealed record NestedManifestReference(HashedUri Manifest, HashedUri ClaimSignature, CborValue Results);
 
 /// <summary>
 /// Assembles a <see cref="ProvenanceManifest"/> into a C2PA manifest store in JUMBF: the <c>c2pa</c> superbox that holds
@@ -256,11 +258,18 @@ public sealed class ManifestStoreWriter
         return manifests;
     }
 
-    private static NestedManifestReference Refer(JumbfBox manifest)
+    private static NestedManifestReference Refer(JumbfBox manifest, CborValue? results = null)
     {
         _ = manifest.TryGetChildByLabel(C2paLabels.Signature, out JumbfBox signature);
         string url = "self#jumbf=/" + StoreLabel + "/" + manifest.Label;
-        return new NestedManifestReference(HashedUri.ForSuperbox(url, manifest), HashedUri.ForSuperbox(url + "/" + C2paLabels.Signature, signature));
+        return new NestedManifestReference(HashedUri.ForSuperbox(url, manifest), HashedUri.ForSuperbox(url + "/" + C2paLabels.Signature, signature), results ?? ResultsOf(manifest, url));
+    }
+
+    // A manifest of this writer: the hashes of its assertions were computed from them a moment ago. Nothing else was checked.
+    private static CborValue ResultsOf(JumbfBox manifest, string url)
+    {
+        _ = manifest.TryGetChildByLabel(C2paLabels.AssertionStore, out JumbfBox assertions);
+        return ValidationResults.Create(assertions.Children.Select(box => new ValidationStatus("assertion.hashedURI.match", url + "/" + C2paLabels.AssertionStore + "/" + box.Label)));
     }
 
     private JumbfBox BuildManifest(ProvenanceManifest manifest, List<JumbfBox> store, int depth)
@@ -296,7 +305,9 @@ public sealed class ManifestStoreWriter
                     AddManifest(store, box);
                 }
 
-                context.AddNestedManifest(ingredient, Refer(existing[^1]));
+                context.AddNestedManifest(ingredient, Refer(
+                    existing[^1],
+                    ingredient.CheckedResults ?? ProvenanceVerifier.DescribeStore(ingredient.ManifestStore, EnhancementLimits.Default)));
             }
             else if (ingredient.Manifest is { } nestedManifest)
             {

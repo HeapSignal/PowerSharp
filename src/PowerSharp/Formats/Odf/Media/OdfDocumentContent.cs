@@ -132,6 +132,14 @@ internal sealed class OdfDocumentContent
         return false;
     }
 
+    /// <summary>Gives the media type that the manifest has for a file.</summary>
+    /// <param name="path">The path of the file in the document.</param>
+    /// <returns>The media type, or an empty text.</returns>
+    public string MediaTypeOf(string path)
+    {
+        return _registry.TryGetResource(path, out OdfResource? resource) ? resource.MediaType : string.Empty;
+    }
+
     // Also a file that cannot be used, such as an image that cannot be decoded, is one of the document.
     private bool HasFile(string href)
     {

@@ -20,9 +20,10 @@ namespace PowerSharp.Rendering.SvgConversion;
 /// <summary>A picture of one element that shapes cannot express: the element is drawn alone, cut to what it painted (FR-IMG-571).</summary>
 internal static class RasterFallbackPieces
 {
-    private const int MaxSide = 4096;
+    internal const int MaxSide = 4096;
 
     /// <summary>Adds the picture of an element.</summary>
+    /// <param name="backend">What draws, with the pictures of the display list.</param>
     /// <param name="presentation">The presentation that keeps the picture.</param>
     /// <param name="list">The display list of the whole image.</param>
     /// <param name="node">The element.</param>
@@ -32,7 +33,7 @@ internal static class RasterFallbackPieces
     /// <param name="scaleX">The pixels of the picture per page pixel.</param>
     /// <param name="scaleY">The same in the other direction.</param>
     /// <param name="cancellationToken">Cancels the drawing.</param>
-    internal static void Add(Presentation presentation, DisplayList list, SvgNode node, Dictionary<int, int> popOfPush, ShapeList target, Matrix3x2 space, double scaleX, double scaleY, CancellationToken cancellationToken)
+    internal static void Add(ManagedRasterBackend backend, Presentation presentation, DisplayList list, SvgNode node, Dictionary<int, int> popOfPush, ShapeList target, Matrix3x2 space, double scaleX, double scaleY, CancellationToken cancellationToken)
     {
         // The element with the transforms, clips and layers around it.
         ReadOnlySpan<Command> all = list.Commands;
@@ -57,7 +58,7 @@ internal static class RasterFallbackPieces
         var size = new PixelSize(
             Math.Max((int)Math.Ceiling(list.PageSize.Width * scaleX * fit), 1),
             Math.Max((int)Math.Ceiling(list.PageSize.Height * scaleY * fit), 1));
-        using RasterImage drawn = new ManagedRasterBackend().Rasterize(alone, size, cancellationToken);
+        using RasterImage drawn = backend.Rasterize(alone, size, cancellationToken);
         using RasterImage straight = PixelConverter.Convert(drawn, PixelFormat.Rgba32);
         int left = size.Width;
         int top = size.Height;

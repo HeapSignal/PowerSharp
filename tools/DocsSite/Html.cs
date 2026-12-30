@@ -40,16 +40,17 @@ internal static class Html
             <body class="{bodyClass}">
             <a class="skip" href="#content">Skip to the content</a>
             <header class="top">
-            <a class="brand" href="{root}index.html">{Mark}<span>{config.Title}</span></a>
+            <a class="brand" href="{root}index.html" aria-label="{config.Title}">{Mark}<span>{config.Title}</span></a>
             <nav aria-label="Site"><a href="{root}guides/getting-started.html"{Current("guides")}>Guides</a><a href="{root}api/index.html"{Current("api")}>API</a><a href="{root}codes/index.html"{Current("codes")}>Codes</a></nav>
-            <button type="button" class="find" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 5 5"/></svg><span>Search</span><kbd>/</kbd></button>
+            <button type="button" class="find" aria-haspopup="dialog" aria-label="Search" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 5 5"/></svg><span>Search</span><kbd aria-hidden="true">Ctrl K</kbd></button>
             <span class="version">{MarkdownHtml.Escape(version)}</span>
             <a class="source" href="{config.Repository}">GitHub</a>
             <button type="button" class="theme" aria-label="Switch between light and dark colors"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z"/></svg></button>
             </header>
             {body}
-            <footer class="bottom"><p>{config.Title} is free software under the MIT license. It is a pre-release: its API can still change before 1.0.</p><nav aria-label="More"><a href="{config.Repository}">Source</a><a href="{root}llms.txt">llms.txt</a><a href="{root}schemas/index.html">Schemas</a><a href="{config.Repository}/issues">Report a problem</a></nav></footer>
-            <dialog class="search" aria-label="Search"><form method="dialog"><input type="search" placeholder="Search guides, types and codes" aria-label="Search guides, types and codes" autocomplete="off" spellcheck="false"><button>Close</button></form><ul></ul><p class="hint" role="status"></p></dialog>
+            <footer class="bottom"><p>{config.Title} is free software under the MIT license. It is a pre-release: its API can still change before 1.0.</p><nav class="versions" aria-label="Versions"></nav><nav aria-label="More"><a href="{config.Repository}">Source</a><a href="{root}llms.txt">llms.txt</a><a href="{root}schemas/index.html">Schemas</a><a href="{config.Repository}/issues">Report a problem</a></nav></footer>
+            <dialog class="search" aria-label="Search"><form method="dialog"><input type="search" placeholder="Search guides, types and codes" aria-label="Search guides, types and codes" autocomplete="off" spellcheck="false"><button type="button">Close</button></form><p class="hint" role="status"></p><ul></ul></dialog>
+            <p class="said" role="status"></p>
             </body>
             </html>
 

@@ -15,6 +15,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.IO;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Primitives.Threading;
 using PowerSharp.Security;
 using PowerSharp.Security.Kdf;
 
@@ -70,6 +71,7 @@ internal sealed class OdfEntryDecryptor : IDisposable
     private readonly object _gate = new();
     private readonly object _argon2Gate = new();
     private readonly Dictionary<string, byte[]> _argon2Keys = new(StringComparer.Ordinal);
+    private readonly Dictionary<OdfEncryptionData, byte[]> _preparedKeys = new(ReferenceEqualityComparer.Instance);
     private byte[]? _startSha1;
     private byte[]? _startSha256;
     private int _confirmed;
@@ -214,6 +216,57 @@ internal sealed class OdfEntryDecryptor : IDisposable
     }
 
     /// <summary>
+    /// Derives the PBKDF2 keys of entries that are opened next, on several threads where the platform has them (NFR-ODP-004). It changes the time only: an entry that <see cref="Open"/> would
+    /// refuse is left out, so that <see cref="Open"/> reports it in its turn.
+    /// </summary>
+    /// <param name="entries">The entries that will be opened, each once.</param>
+    /// <exception cref="ObjectDisposedException">The decryptor is disposed.</exception>
+    /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
+    internal void PrepareKeys(IReadOnlyList<ManifestEntry> entries)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        if (_sessionKey is not null)
+        {
+            return;
+        }
+
+        var pending = new List<(OdfEncryptionData Data, byte[] Key)>(entries.Count);
+        foreach (ManifestEntry entry in entries)
+        {
+            if (entry.Encryption is { KeyDerivation: OdfKeyDerivation.Pbkdf2HmacSha1, IterationCount: >= 1 } data
+                && data.IterationCount <= _scope.Limits.MaxEncryptionSpinCount
+                && data.Check(entry.FullPath) is null)
+            {
+                pending.Add((data, GC.AllocateUninitializedArray<byte>(data.ExpectedKeyLength!.Value, pinned: true)));
+            }
+        }
+
+        // The keys are kept before they are derived: Dispose clears them also when the operation is cancelled in between.
+        lock (_gate)
+        {
+            foreach ((OdfEncryptionData data, byte[] key) in pending)
+            {
+                _preparedKeys[data] = key;
+            }
+        }
+
+        try
+        {
+            ParallelismPolicy.ForEach(
+                pending,
+                null,
+                (item, _) => Rfc2898DeriveBytes.Pbkdf2(GetStartKey(item.Data.StartKeyHash), item.Data.Salt.AsSpan(), item.Key, item.Data.IterationCount!.Value, HashAlgorithmName.SHA1),
+                _scope.Cancellation);
+        }
+        catch
+        {
+            ClearPreparedKeys();
+            throw;
+        }
+    }
+
+    /// <summary>
     /// Opens the plaintext of an encrypted entry: decrypted, inflated and checked (FR-ODP-343, FR-ODP-344). The stream is lazy, forward-only and
     /// bounded by the limits of the operation; the checksum is judged on the first read, the size at the end of the data.
     /// </summary>
@@ -285,6 +338,7 @@ internal sealed class OdfEntryDecryptor : IDisposable
             CryptographicOperations.ZeroMemory(_sessionKey);
         }
 
+        ClearPreparedKeys();
         lock (_argon2Gate)
         {
             foreach (byte[] key in _argon2Keys.Values)
@@ -462,6 +516,11 @@ internal sealed class OdfEntryDecryptor : IDisposable
             return;
         }
 
+        if (TryTakePreparedKey(data, key))
+        {
+            return;
+        }
+
         byte[] startKey = GetStartKey(data.StartKeyHash);
         if (data.KeyDerivation == OdfKeyDerivation.Argon2id)
         {
@@ -478,6 +537,34 @@ internal sealed class OdfEntryDecryptor : IDisposable
         _scope.Cancellation.ThrowIfCancellationRequested();
         _ = _scope.Budget.Check(LimitIds.MaxEncryptionSpinCount, data.IterationCount!.Value, new DiagnosticLocation(PartName: partName));
         Rfc2898DeriveBytes.Pbkdf2(startKey, data.Salt.AsSpan(), key, data.IterationCount!.Value, HashAlgorithmName.SHA1);
+    }
+
+    private bool TryTakePreparedKey(OdfEncryptionData data, Span<byte> key)
+    {
+        lock (_gate)
+        {
+            if (!_preparedKeys.Remove(data, out byte[]? prepared))
+            {
+                return false;
+            }
+
+            prepared.CopyTo(key);
+            CryptographicOperations.ZeroMemory(prepared);
+            return true;
+        }
+    }
+
+    private void ClearPreparedKeys()
+    {
+        lock (_gate)
+        {
+            foreach (byte[] key in _preparedKeys.Values)
+            {
+                CryptographicOperations.ZeroMemory(key);
+            }
+
+            _preparedKeys.Clear();
+        }
     }
 
     // Argon2id keys are cached per start key hash, salt and parameters (the cache key holds public values only) and derived one at a time, which

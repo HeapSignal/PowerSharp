@@ -40,9 +40,15 @@ internal sealed class BoundedCache<TKey, TValue>(int maxEntries)
     /// <summary>Gets a value, made by <paramref name="create"/> if it is not there. When that throws, the next request tries again.</summary>
     internal TValue GetOrAdd(TKey key, Func<TValue> create)
     {
+        return GetOrAdd(key, create, static make => make());
+    }
+
+    /// <summary>Gets a value, made by <paramref name="create"/> if it is not there; a static method keeps the search free of allocations.</summary>
+    internal TValue GetOrAdd<TState>(TKey key, TState state, Func<TState, TValue> create)
+    {
         if (maxEntries <= 0)
         {
-            return Create(create);
+            return Create(state, create);
         }
 
         Entry entry = GetEntry(key);
@@ -54,7 +60,7 @@ internal sealed class BoundedCache<TKey, TValue>(int maxEntries)
                 return entry.Value!;
             }
 
-            entry.Value = Create(create);
+            entry.Value = Create(state, create);
             entry.HasValue = true;
             return entry.Value;
         }
@@ -93,9 +99,9 @@ internal sealed class BoundedCache<TKey, TValue>(int maxEntries)
         }
     }
 
-    private TValue Create(Func<TValue> create)
+    private TValue Create<TState>(TState state, Func<TState, TValue> create)
     {
-        TValue value = create();
+        TValue value = create(state);
         Interlocked.Increment(ref _builds);
         return value;
     }

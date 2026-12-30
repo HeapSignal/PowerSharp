@@ -162,10 +162,20 @@ internal sealed class OdfPackageDecryption : IDisposable
             }
 
             WriteBytes(writer, OdfFormatDetection.ManifestEntryName, EntryCompression.Default, output => ManifestWriter.Write(output, OdfVersion.Odf13, encrypted.MediaType, entries));
+            var locked = new List<ManifestEntry>();
+            foreach (ZipPackageEntry entry in encrypted.Zip.Entries)
+            {
+                if (IsCopied(entry) && manifest.TryGetEntry(entry.Name, out ManifestEntry? listed) && listed.IsEncrypted)
+                {
+                    locked.Add(listed);
+                }
+            }
+
+            decryptor.PrepareKeys(locked);
             foreach (ZipPackageEntry entry in encrypted.Zip.Entries)
             {
                 scope.Cancellation.ThrowIfCancellationRequested();
-                if (entry.IsFolder || !entry.IsReadable || entry.Name is OdfFormatDetection.MimetypeEntryName or OdfFormatDetection.ManifestEntryName)
+                if (!IsCopied(entry))
                 {
                     continue;
                 }
@@ -189,6 +199,11 @@ internal sealed class OdfPackageDecryption : IDisposable
         _owned.Add(plain);
         Package = plain;
         return plain;
+    }
+
+    private static bool IsCopied(ZipPackageEntry entry)
+    {
+        return !entry.IsFolder && entry.IsReadable && entry.Name is not (OdfFormatDetection.MimetypeEntryName or OdfFormatDetection.ManifestEntryName);
     }
 
     private OdfEntryDecryptor Unlock(OdfPackage encrypted, OdfManifest manifest, LoadOptions options, OperationScope scope, OdfEntryCipherFactory blowfish)

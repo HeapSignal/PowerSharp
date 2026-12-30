@@ -409,9 +409,18 @@ internal static class NodeEditor
     }
 
     /// <summary>A node of a new tree.</summary>
-    /// <param name="Parent">The index of the parent in the plan, or -1 for the top level.</param>
-    /// <param name="Text">The text, or <see langword="null"/> to keep it or, for a new node, for none.</param>
-    /// <param name="IsAssistant">Whether the node is an assistant.</param>
-    /// <param name="Existing">The node that is used again, or <see langword="null"/> for a new one.</param>
-    internal readonly record struct PlannedNode(int Parent, string? Text, bool IsAssistant, SmartArtItem? Existing);
+    /// <param name="parent">The index of the parent in the plan, or -1 for the top level.</param>
+    /// <param name="text">The text, or <see langword="null"/> to keep it or, for a new node, for none.</param>
+    /// <param name="isAssistant">Whether the node is an assistant.</param>
+    /// <param name="existing">The node that is used again, or <see langword="null"/> for a new one.</param>
+    internal readonly struct PlannedNode(int parent, string? text, bool isAssistant, SmartArtItem? existing)
+    {
+        public int Parent { get; } = parent;
+
+        public string? Text { get; } = text;
+
+        public bool IsAssistant { get; } = isAssistant;
+
+        public SmartArtItem? Existing { get; } = existing;
+    }
 }

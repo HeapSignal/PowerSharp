@@ -192,7 +192,12 @@ internal sealed class PreservedXmlEmitter
         ArgumentNullException.ThrowIfNull(node);
         ThrowIfRootWritten();
         int count = 0;
-        foreach (PreservedPayload payload in node.Preserved)
+        if (node.PreservedOrNull is not { Count: > 0 } preserved)
+        {
+            return count;
+        }
+
+        foreach (PreservedPayload payload in preserved)
         {
             if (Plan(payload))
             {
@@ -377,7 +382,17 @@ internal sealed class PreservedXmlEmitter
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(node);
         ThrowIfRootNotWritten();
+        if (!node.HasPreserved)
+        {
+            return 0;
+        }
+
         IReadOnlyList<PreservedPayload> payloads = node.Preserved.GetOfKind(PreservedAnchorKind.Attributes);
+        if (payloads.Count == 0)
+        {
+            return 0;
+        }
+
         var plans = new List<PlannedPayload>(payloads.Count);
         foreach (PreservedPayload payload in payloads)
         {
@@ -418,7 +433,7 @@ internal sealed class PreservedXmlEmitter
         ArgumentNullException.ThrowIfNull(node);
         ArgumentOutOfRangeException.ThrowIfNegative(gap);
         ThrowIfRootNotWritten();
-        return WriteElements(writer, node.Preserved.GetInGap(gap));
+        return node.HasPreserved ? WriteElements(writer, node.Preserved.GetInGap(gap)) : 0;
     }
 
     /// <summary>
@@ -437,6 +452,11 @@ internal sealed class PreservedXmlEmitter
         ArgumentNullException.ThrowIfNull(node);
         ArgumentOutOfRangeException.ThrowIfNegative(gap);
         ThrowIfRootNotWritten();
+        if (!node.HasPreserved)
+        {
+            return 0;
+        }
+
         var rest = new List<(int Gap, PreservedPayload Payload)>();
         foreach (PreservedPayload payload in node.Preserved)
         {

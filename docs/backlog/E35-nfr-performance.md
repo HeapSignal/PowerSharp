@@ -316,7 +316,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.05.06 — HTML5 and Markdown export benchmarks
 
-- Status: in-progress (a single page is measured for S only; the page of the M deck is refused with PS3010)
+- Status: review (the single page of the M and the L deck is measured with MaxEmbeddedBytes raised for the video, the option that PS3010 names: 1.27 and 13.3 s; missing is a nightly run. Only the M deck has a budget, 1.5 s)
 - Milestone: M6
 - Estimate: S
 - Depends on: T35.05.01, S30.13, S30.17, S30.18
@@ -493,7 +493,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.08.05 — Size budget checks
 
-- Status: in-progress (limits raised by D-194: load and save 30.1 MB of 36 and the MCP binary 107.2 MB of 120 on osx-arm64; linux-x64 needs a green run of ci, and the core assembly has 19.9 MB of 12, D-182)
+- Status: in-progress (limits raised by D-194: load and save 29.1 MB of 36 and the MCP binary 99.0 MB of 120 on osx-arm64; linux-x64 needs a green run of ci, and the core assembly has 16.0 MB of 12, from 20.1, D-182)
 - Estimate: S
 - Depends on: T02.06.06
 - Spec: NFR-NFR-140, NFR-NFR-141, NFR-NFR-142, NFR-NFR-143, NFR-NFR-144, NFR-NFR-145
@@ -535,7 +535,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.09.03 — Regression issue automation
 
-- Status: in-progress (the reporter and its tests exist; perf-nightly.yml does not call it yet)
+- Status: review (the job `issues for regressions` of `perf-nightly.yml` calls the reporter; it runs only when `R1_RUNNER` is true, and there is no R1 yet)
 - Estimate: S
 - Depends on: T35.09.02
 - Spec: FR-NFR-071
@@ -587,7 +587,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.10.01 — Soak harness
 
-- Status: in-progress (runs of 4 minutes pass; those of 30 minutes and 24 hours were not done)
+- Status: in-progress (the run of 30 minutes passed on a Mac on 29 December: 556 decks, 0 failures, working set 235 to 213 MB, 384 handles at both ends; missing: the 30 minutes in CI and the 24 hours)
 - Estimate: M
 - Depends on: T35.03.02
 - Spec: NFR-NFR-150, TR-NFR-003
@@ -617,7 +617,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.10.04 — Corpus robustness and exception audit
 
-- Status: in-progress (the long form passes except part 16: the GIF export of 145 slides with transitions takes more than 4 minutes)
+- Status: done
 - Estimate: S
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: NFR-NFR-153, NFR-NFR-157
@@ -637,7 +637,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.10.06 — Native fallback test
 
-- Status: in-progress (TruncatedLibrary_FallsBack fails on linux-x64 and linux-arm64)
+- Status: review (the cause is repaired since 067452e34: ElfFile refuses a cut-off library before the loader of Linux maps it. Missing: green parity jobs on linux-x64 and linux-arm64)
 - Estimate: S
 - Depends on: S26.01
 - Spec: NFR-NFR-156
@@ -873,7 +873,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.13.05 — Conformance report generator
 
-- Status: todo
+- Status: review (report, template, tests and `_accessibility-report.yml` are there and `release.yml` attaches the report; the job has not run on GitHub, and nobody has reviewed the manual notes of `docs/accessibility/conformance-template.md`). Locally the tool ran over real results without veraPDF: every clause that needs `pdfua` is then "Not evaluated")
 - Estimate: M
 - Depends on: T35.13.01, T35.13.02, T35.13.03
 - Spec: NFR-NFR-210, TR-NFR-008
@@ -883,7 +883,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.13.06 — Documentation site and CLI accessibility
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T35.16.04
 - Spec: NFR-NFR-216, NFR-NFR-217

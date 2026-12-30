@@ -29,6 +29,9 @@ internal sealed class TextLayoutCache
     private readonly Dictionary<Key, LinkedListNode<(Key Key, TextLayout Layout)>> _table = [];
     private readonly LinkedList<(Key Key, TextLayout Layout)> _order = new();
     private readonly Dictionary<Key, LineLayouts> _lines = [];
+
+    // The inputs of texts on one line of which a second one differs only in its characters, with what lays out the third and all others (NFR-SCN-001).
+    private readonly Dictionary<Key, LineLayouter?> _formats = new(Key.FormatComparer);
     private readonly TextCacheMetrics _metrics = new(TextCacheMetrics.Layouts);
 
     internal TextLayoutCache(int maxEntries = DefaultMaxEntries)
@@ -69,7 +72,8 @@ internal sealed class TextLayoutCache
         }
 
         _metrics.AddMiss();
-        TextLayout layout = TextLayoutEngine.Layout(input, fonts, key.Options, cancellationToken);
+        TextLayout layout = FindFormat(key, input, fonts)?.Layout(((LayoutInline.Text)input.Paragraphs[0].Inlines[0]).Value, cancellationToken, input)
+            ?? TextLayoutEngine.Layout(input, fonts, key.Options, cancellationToken);
         lock (_gate)
         {
             if (_maxEntries > 0 && !_table.ContainsKey(key))
@@ -84,6 +88,32 @@ internal sealed class TextLayoutCache
         }
 
         return layout;
+    }
+
+    /// <summary>Gets what lays out the text of an input that differs only in its characters from one that was laid out before, or <see langword="null"/>.</summary>
+    private LineLayouter? FindFormat(Key key, TextLayoutInput input, IFontProvider fonts)
+    {
+        // Without wrapping, what flows over is known from the full layout only, for which a drawing asks.
+        if (_maxEntries == 0 || !input.Box.Wrap || !LineLayouter.IsLine(input, key.Options) || !LineLayouter.HasSimpleText(input))
+        {
+            return null;
+        }
+
+        lock (_gate)
+        {
+            if (_formats.TryGetValue(key, out LineLayouter? known))
+            {
+                return known ?? (_formats[key] = LineLayouter.Create(input, fonts, key.Options));
+            }
+
+            if (_formats.Count >= MaxLineFormats)
+            {
+                _formats.Clear();
+            }
+
+            _formats.Add(key, null);
+            return null;
+        }
     }
 
     /// <summary>Gets the layouts of texts on one line that differ only in their characters.</summary>
@@ -131,6 +161,7 @@ internal sealed class TextLayoutCache
         lock (_gate)
         {
             _lines.Clear();
+            _formats.Clear();
             _table.Clear();
             _order.Clear();
         }
@@ -144,21 +175,17 @@ internal sealed class TextLayoutCache
         private readonly long _version = version;
         private readonly int _hash = Hash(input, version, options);
 
+        /// <summary>Gets what compares the inputs of texts on one line without their characters.</summary>
+        internal static IEqualityComparer<Key> FormatComparer { get; } = new Formats();
+
         internal TextLayoutOptions Options { get; } = options;
 
         public bool Equals(Key? other)
         {
             return other is not null
                 && _hash == other._hash
-                && ReferenceEquals(_fonts, other._fonts)
-                && _version == other._version
-                && Options == other.Options
-                && _input.TextRectangle == other._input.TextRectangle
-                && Equals(_input.Box, other._input.Box)
-                && Equals(_input.Kinsoku, other._input.Kinsoku)
-                && ReferenceEquals(_input.Transform, other._input.Transform)
-                && _input.Paragraphs.Count == other._input.Paragraphs.Count
-                && _input.Paragraphs.Zip(other._input.Paragraphs).All(static pair => Equals(pair.First, pair.Second));
+                && HasSameBox(other)
+                && HasSameParagraphs(other._input.Paragraphs);
         }
 
         public override bool Equals(object? obj)
@@ -169,6 +196,35 @@ internal sealed class TextLayoutCache
         public override int GetHashCode()
         {
             return _hash;
+        }
+
+        private bool HasSameParagraphs(IReadOnlyList<LayoutParagraph> others)
+        {
+            if (_input.Paragraphs.Count != others.Count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < others.Count; i++)
+            {
+                if (!Equals(_input.Paragraphs[i], others[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private bool HasSameBox(Key other)
+        {
+            return ReferenceEquals(_fonts, other._fonts)
+                && _version == other._version
+                && Options == other.Options
+                && _input.TextRectangle == other._input.TextRectangle
+                && Equals(_input.Box, other._input.Box)
+                && Equals(_input.Kinsoku, other._input.Kinsoku)
+                && ReferenceEquals(_input.Transform, other._input.Transform);
         }
 
         private static int Hash(TextLayoutInput input, long version, TextLayoutOptions options)
@@ -194,13 +250,10 @@ internal sealed class TextLayoutCache
 
         private static bool Equals(TextBoxSettings first, TextBoxSettings second)
         {
-            return first with { Warp = null } == second with { Warp = null }
-                && (first.Warp, second.Warp) switch
-                {
-                    (null, null) => true,
-                    ({ } a, { } b) => a.Preset == b.Preset && a.Adjustments.SequenceEqual(b.Adjustments),
-                    _ => false,
-                };
+            // Copies are made only where the comparison needs them.
+            return first.Warp is { } a && second.Warp is { } b
+                ? a.Preset == b.Preset && a.Adjustments.SequenceEqual(b.Adjustments) && first with { Warp = null } == second with { Warp = null }
+                : first == second;
         }
 
         private static bool Equals(KinsokuSet? first, KinsokuSet? second)
@@ -210,13 +263,49 @@ internal sealed class TextLayoutCache
 
         private static bool Equals(LayoutParagraph first, LayoutParagraph second)
         {
+            if (first.Inlines.Count != second.Inlines.Count || !HasSameFormat(first, second))
+            {
+                return false;
+            }
+
+            for (int i = 0; i < first.Inlines.Count; i++)
+            {
+                if (first.Inlines[i] != second.Inlines[i])
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static bool HasSameFormat(LayoutParagraph first, LayoutParagraph second)
+        {
             return first.SourceIndex == second.SourceIndex
                 && first.HasEndStyle == second.HasEndStyle
                 && first.EndStyle == second.EndStyle
                 && first.Bullet == second.Bullet
-                && first.Style with { TabStops = [] } == second.Style with { TabStops = [] }
-                && first.Style.TabStops.SequenceEqual(second.Style.TabStops)
-                && first.Inlines.SequenceEqual(second.Inlines);
+                && (ReferenceEquals(first.Style.TabStops, second.Style.TabStops)
+                    ? first.Style == second.Style
+                    : first.Style.TabStops.SequenceEqual(second.Style.TabStops) && first.Style with { TabStops = [] } == second.Style with { TabStops = [] });
+        }
+
+        // Only for inputs with one paragraph of one text.
+        private sealed class Formats : IEqualityComparer<Key>
+        {
+            public bool Equals(Key? x, Key? y)
+            {
+                return ReferenceEquals(x, y)
+                    || (x is not null && y is not null
+                        && x.HasSameBox(y)
+                        && HasSameFormat(x._input.Paragraphs[0], y._input.Paragraphs[0])
+                        && x._input.Paragraphs[0].Inlines[0].Style == y._input.Paragraphs[0].Inlines[0].Style);
+            }
+
+            public int GetHashCode(Key obj)
+            {
+                return HashCode.Combine(obj._version, obj._input.TextRectangle, obj._input.Paragraphs[0].Inlines[0].Style);
+            }
         }
     }
 }

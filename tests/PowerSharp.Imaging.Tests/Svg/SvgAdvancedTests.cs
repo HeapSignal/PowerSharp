@@ -327,6 +327,31 @@ public sealed class SvgAdvancedTests
         Assert.AreEqual("a:0,15 b:5,10", Describe(Layout("<text id=\"t\" x=\"0\" y=\"20\" font-size=\"10\"><tspan baseline-shift=\"5\">a<tspan baseline-shift=\"5\">b</tspan></tspan></text>")));
     }
 
+    // ---- dominant-baseline ----
+
+    [TestMethod]
+    [DataRow("alphabetic", "20")]
+    [DataRow("middle", "22")]
+    [DataRow("central", "23")]
+    [DataRow("hanging", "26.4")]
+    [DataRow("mathematical", "24")]
+    [DataRow("ideographic", "18")]
+    [DataRow("text-before-edge", "28")]
+    [DataRow("text-after-edge", "18")]
+    public void DominantBaseline_LiesOnY(string baseline, string y)
+    {
+        // Ascent 8 and descent 2, no x-height and no BASE table: half of half the ascent, the middle of the line, 0.8 and 0.5 of the ascent and the edges of the line. The property is inherited.
+        Assert.AreEqual($"a:0,{y}", Describe(Layout($"<g dominant-baseline=\"{baseline}\"><text id=\"t\" x=\"0\" y=\"20\" font-size=\"10\">a</text></g>")));
+    }
+
+    [TestMethod]
+    public void AlignmentBaseline_PutsABaselineOnThatOfTheParent()
+    {
+        // The middles are 3 above the baseline at size 10 and 6 at size 20: the larger letter goes down by 3. A baseline of its own counts from y as well.
+        Assert.AreEqual("a:0,20 b:5,23 c:15,20", Describe(Layout("<text id=\"t\" x=\"0\" y=\"20\" font-size=\"10\">a<tspan font-size=\"20\" alignment-baseline=\"central\">b</tspan>c</text>")));
+        Assert.AreEqual("a:0,23 b:5,26", Describe(Layout("<text id=\"t\" x=\"0\" y=\"20\" font-size=\"10\" dominant-baseline=\"central\">a<tspan font-size=\"20\">b</tspan></text>")));
+    }
+
     // ---- vertical writing modes ----
 
     [TestMethod]
@@ -511,12 +536,12 @@ public sealed class SvgAdvancedTests
     {
         SvgFilterGraph graph = Graph("<feImage href=\"#x\"/>");
         FilterImage prepared = Row(0.25f, 0.75f);
-        FilterImage result = graph.Evaluate(new FilterImage(2, 1), Frame(2, 1), node => node.Kind == FilterPrimitiveKind.Image ? prepared : null, s_none);
+        FilterImage result = graph.Evaluate(new FilterImage(2, 1), Frame(2, 1), node => node.Kind == FilterPrimitiveKind.Image ? prepared : null, null, s_none);
         AssertValues(Alphas(result), 0.25f, 0.75f);
 
         // Without prepared pixels, or with pixels of another size, the image is transparent black.
         AssertValues(Alphas(graph.Evaluate(Row(1f, 1f), Frame(2, 1), s_none)), 0f, 0f);
-        AssertValues(Alphas(graph.Evaluate(Row(1f, 1f), Frame(2, 1), _ => Row(1f), s_none)), 0f, 0f);
+        AssertValues(Alphas(graph.Evaluate(Row(1f, 1f), Frame(2, 1), _ => Row(1f), null, s_none)), 0f, 0f);
     }
 
     // ---- feImage in the render tree ----

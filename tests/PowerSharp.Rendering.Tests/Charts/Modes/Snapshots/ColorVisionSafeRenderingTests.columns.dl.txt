@@ -233,21 +233,22 @@ BeginElement "slide:256/shape:5"
       DrawGlyphRun run5 fill paint9
     PopTransform
     PushTransform [1 0 0 1 100 50]
-      path15 = M 471.4 128.7 L 476.8 128.7 L 476.8 134.1 L 471.4 134.1 Z
+      path15 = M 471.4 128.88 L 476.8 128.88 L 476.8 134.28 L 471.4 134.28 Z
       FillPath path15 paint1 NonZero
-      PushTransform [1 0 0 1 471.4 146.7]
+      PushTransform [1 0 0 1 471.4 146.76]
         path16 = M 0 0 L 5.4 0 L 5.4 5.4 L 0 5.4 Z
         FillPath path16 paint2 NonZero
-        paint12 = Pattern sub2 tile (0 0 6 6) transform [1 0 0 1 -571.4 -196.7]
+        paint12 = Pattern sub2 tile (0 0 6 6) transform [1 0 0 1 -571.4 -196.76]
         FillPath path16 paint12 NonZero
       PopTransform
-      PushTransform [1 0 0 1 471.4 164.7]
-        FillPath path16 paint5 NonZero
-        paint13 = Pattern sub3 tile (0 0 6 6) transform [1 0 0 1 -571.4 -214.7]
-        FillPath path16 paint13 NonZero
+      PushTransform [1 0 0 1 471.4 164.64]
+        path17 = M 0 0 L 5.4 0 L 5.4 5.4 L 0 5.4 Z
+        FillPath path17 paint5 NonZero
+        paint13 = Pattern sub3 tile (0 0 6 6) transform [1 0 0 1 -571.4 -214.64]
+        FillPath path17 paint13 NonZero
       PopTransform
     PopTransform
-    PushTransform [1 0 0 1 579.5 176]
+    PushTransform [1 0 0 1 579.5 176.18]
       run12 = GlyphRun {
         face face1
         em 10
@@ -259,7 +260,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run12 fill paint9
     PopTransform
-    PushTransform [1 0 0 1 579.5 194]
+    PushTransform [1 0 0 1 579.5 194.06]
       run13 = GlyphRun {
         face face1
         em 10
@@ -271,7 +272,7 @@ BeginElement "slide:256/shape:5"
       }
       DrawGlyphRun run13 fill paint9
     PopTransform
-    PushTransform [1 0 0 1 579.5 212]
+    PushTransform [1 0 0 1 579.5 211.94]
       run14 = GlyphRun {
         face face1
         em 10

@@ -12,9 +12,14 @@ namespace PowerSharp.Formats.Ppt.Writer.Losses;
 /// <summary>
 /// One font that the presentation embeds in its OOXML form, as far as the structural loss rules need to know it (FR-PPT-367).
 /// </summary>
-/// <param name="Family">The font family name.</param>
-/// <param name="EmbeddingAllowed">Whether the embedding permissions of the font allow it to be embedded again.</param>
-internal sealed record PptEmbeddedFontFact(string Family, bool EmbeddingAllowed);
+/// <param name="family">The font family name.</param>
+/// <param name="embeddingAllowed">Whether the embedding permissions of the font allow it to be embedded again.</param>
+internal sealed class PptEmbeddedFontFact(string family, bool embeddingAllowed)
+{
+    public string Family { get; } = family;
+
+    public bool EmbeddingAllowed { get; } = embeddingAllowed;
+}
 
 /// <summary>
 /// What <see cref="StructureLossRules"/> reads from the presentation about the structures that the model of this build does not hold yet:

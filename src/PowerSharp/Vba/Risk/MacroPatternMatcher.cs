@@ -5,10 +5,17 @@ using System;
 namespace PowerSharp.Vba.Risk;
 
 /// <summary>Where a pattern matched in a <see cref="MacroLogicalLine"/>.</summary>
-/// <param name="Start">The offset of the match in the line text.</param>
-/// <param name="Length">The length of the match.</param>
-/// <param name="Detail">What the pattern extracted from the match, or <see langword="null"/>.</param>
-internal readonly record struct MacroMatch(int Start, int Length, string? Detail);
+/// <param name="start">The offset of the match in the line text.</param>
+/// <param name="length">The length of the match.</param>
+/// <param name="detail">What the pattern extracted from the match, or <see langword="null"/>.</param>
+internal readonly struct MacroMatch(int start, int length, string? detail)
+{
+    public int Start { get; } = start;
+
+    public int Length { get; } = length;
+
+    public string? Detail { get; } = detail;
+}
 
 /// <summary>
 /// Applies the patterns of the rule table to one logical line. It looks at characters only: it never evaluates, compiles or resolves

@@ -274,7 +274,7 @@ internal sealed class CanonicalNodeWriter : IDisposable
         }
 
         _ = reader.MoveToElement();
-        _open.Add(new OpenElement(name, start, Children: 0, IsLeftOut: false, HasLess: false));
+        _open.Add(new OpenElement(name, start, children: 0, isLeftOut: false, hasLess: false));
         if (reader.IsEmptyElement)
         {
             CloseElement();
@@ -416,5 +416,16 @@ internal sealed class CanonicalNodeWriter : IDisposable
     }
 
     // An element whose end was not read: where its text starts, how many child elements it keeps, whether it goes, and whether a child went.
-    private readonly record struct OpenElement(string Name, int Start, int Children, bool IsLeftOut, bool HasLess);
+    private readonly struct OpenElement(string name, int start, int children, bool isLeftOut, bool hasLess)
+    {
+        public string Name { get; } = name;
+
+        public int Start { get; } = start;
+
+        public int Children { get; init; } = children;
+
+        public bool IsLeftOut { get; init; } = isLeftOut;
+
+        public bool HasLess { get; init; } = hasLess;
+    }
 }

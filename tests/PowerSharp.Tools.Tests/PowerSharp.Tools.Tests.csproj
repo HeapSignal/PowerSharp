@@ -99,4 +99,9 @@
     <Compile Include="..\..\tools\SizeCheck\SizeBudgets.cs" Link="SizeCheck\SizeBudgets.cs" />
   </ItemGroup>
 
+  <!-- tools/A11yReport is a file-based app too: the report is compiled into this project, apart from the entry file (T35.13.05). -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\A11yReport\ConformanceReport.cs" Link="A11yReport\ConformanceReport.cs" />
+  </ItemGroup>
+
 </Project>

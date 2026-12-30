@@ -105,6 +105,34 @@ public sealed class SoakRunTests
         }
     }
 
+    /// <summary>A worker of the pool that waits for ever stays when the idle ones have ended. It runs alone: it blocks workers of the pool, and counts all that the process has.</summary>
+    [TestMethod]
+    [DoNotParallelize]
+    [TestCategory("Slow")]
+    [Timeout(300_000)]
+    public void FewestPoolThreads_SeesTheWorkersThatDoNotComeBack()
+    {
+        const int Lost = 24;
+        using var end = new ManualResetEventSlim();
+        using var begun = new CountdownEvent(Lost);
+        for (int i = 0; i < Lost; i++)
+        {
+            _ = ThreadPool.QueueUserWorkItem(_ =>
+            {
+                _ = begun.Signal();
+                end.Wait();
+            });
+        }
+
+        begun.Wait();
+        int blocked = Soak.FewestPoolThreads(TimeSpan.FromSeconds(30));
+        end.Set();
+        int free = Soak.FewestPoolThreads(TimeSpan.FromSeconds(60));
+
+        Assert.IsGreaterThanOrEqualTo(Lost, blocked);
+        Assert.IsLessThan(Lost, free);
+    }
+
     [TestMethod]
     public void Measure_SeesThisProcess()
     {

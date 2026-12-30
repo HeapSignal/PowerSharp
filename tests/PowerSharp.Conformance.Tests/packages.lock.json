@@ -165,6 +165,13 @@
           "System.Security.Cryptography.Xml": "[11.0.1, )"
         }
       },
+      "powersharp-corpusgen": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Imaging": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.agents": {
         "type": "Project",
         "dependencies": {
@@ -220,7 +227,8 @@
           "PowerSharp.Imaging": "[0.1.0-dev, )",
           "PowerSharp.Packaging": "[0.1.0-dev, )",
           "PowerSharp.TestUtilities": "[0.1.0-dev, )",
-          "StylingSample": "[0.1.0-dev, )"
+          "StylingSample": "[0.1.0-dev, )",
+          "powersharp-corpusgen": "[0.1.0-dev, )"
         }
       },
       "powersharp.conversion": {

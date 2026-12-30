@@ -8,6 +8,7 @@ using System.Threading;
 using PowerSharp.AgentInterface.Builder;
 using PowerSharp.AgentInterface.Operations.Deck;
 using PowerSharp.AgentInterface.Operations.Sections;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Slides;
 
@@ -100,30 +101,30 @@ internal sealed class DocumentOperationModule : IOperationModule
 }
 
 /// <summary>The serialization metadata of the slide operations.</summary>
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(AddSlideOperation))]
-[JsonSerializable(typeof(DuplicateSlideOperation))]
-[JsonSerializable(typeof(DeleteSlideOperation))]
-[JsonSerializable(typeof(MoveSlideOperation))]
-[JsonSerializable(typeof(SetSlideHiddenOperation))]
-[JsonSerializable(typeof(ResetSlideOperation))]
-[JsonSerializable(typeof(SetSlideNameOperation))]
-[JsonSerializable(typeof(ApplyLayoutOperation))]
-[JsonSerializable(typeof(SetNotesOperation))]
-[JsonSerializable(typeof(DeleteNotesOperation))]
-[JsonSerializable(typeof(ImportSlidesOperation))]
-[JsonSerializable(typeof(SlideKind))]
-[JsonSerializable(typeof(IReadOnlyList<string>))]
-internal sealed partial class SlideOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(AddSlideOperation))]
+[JsonContract(typeof(DuplicateSlideOperation))]
+[JsonContract(typeof(DeleteSlideOperation))]
+[JsonContract(typeof(MoveSlideOperation))]
+[JsonContract(typeof(SetSlideHiddenOperation))]
+[JsonContract(typeof(ResetSlideOperation))]
+[JsonContract(typeof(SetSlideNameOperation))]
+[JsonContract(typeof(ApplyLayoutOperation))]
+[JsonContract(typeof(SetNotesOperation))]
+[JsonContract(typeof(DeleteNotesOperation))]
+[JsonContract(typeof(ImportSlidesOperation))]
+[JsonContract(typeof(SlideKind))]
+[JsonContract(typeof(IReadOnlyList<string>))]
+internal sealed partial class SlideOperationJsonContext : JsonContractContext;
 
 /// <summary>The serialization metadata of the section operations.</summary>
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(AddSectionOperation))]
-[JsonSerializable(typeof(RenameSectionOperation))]
-[JsonSerializable(typeof(DeleteSectionOperation))]
-[JsonSerializable(typeof(MoveSectionOperation))]
-[JsonSerializable(typeof(MoveSlidesToSectionOperation))]
-internal sealed partial class SectionOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(AddSectionOperation))]
+[JsonContract(typeof(RenameSectionOperation))]
+[JsonContract(typeof(DeleteSectionOperation))]
+[JsonContract(typeof(MoveSectionOperation))]
+[JsonContract(typeof(MoveSlidesToSectionOperation))]
+internal sealed partial class SectionOperationJsonContext : JsonContractContext;
 
 /// <summary>The rules of the schemas that the types do not say.</summary>
 internal static class DocumentSchemaConstraints

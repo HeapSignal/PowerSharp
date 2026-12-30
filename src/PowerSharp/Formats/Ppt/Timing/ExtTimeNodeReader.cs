@@ -102,8 +102,10 @@ internal sealed class TimeRecordContext(RecordReader reader, IReadOnlyDictionary
 }
 
 /// <summary>A value of a time property ([MS-PPT] 2.8.79 to 2.8.83).</summary>
-internal readonly record struct TimeVariant(object? Value)
+internal readonly struct TimeVariant(object? value)
 {
+    public object? Value { get; } = value;
+
     private const int TypeBool = 0;
     private const int TypeInt = 1;
     private const int TypeFloat = 2;

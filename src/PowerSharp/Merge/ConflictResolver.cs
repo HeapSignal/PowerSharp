@@ -20,11 +20,20 @@ internal enum MergeDecision
 }
 
 /// <summary>Where a conflict is.</summary>
-/// <param name="Kind">The kind of the element.</param>
-/// <param name="Base">The ref in the base deck.</param>
-/// <param name="Ours">The ref in ours.</param>
-/// <param name="Theirs">The ref in theirs.</param>
-internal readonly record struct MergePlace(DiffElementKind Kind, ElementRef? Base, ElementRef? Ours, ElementRef? Theirs);
+/// <param name="kind">The kind of the element.</param>
+/// <param name="base">The ref in the base deck.</param>
+/// <param name="ours">The ref in ours.</param>
+/// <param name="theirs">The ref in theirs.</param>
+internal readonly struct MergePlace(DiffElementKind kind, ElementRef? @base, ElementRef? ours, ElementRef? theirs)
+{
+    public DiffElementKind Kind { get; init; } = kind;
+
+    public ElementRef? Base { get; } = @base;
+
+    public ElementRef? Ours { get; } = ours;
+
+    public ElementRef? Theirs { get; } = theirs;
+}
 
 /// <summary>Collects the conflicts of a merge and settles each by the policy (spec 40 FR-ENH-007, T40.04.04).</summary>
 internal sealed class ConflictResolver(MergePolicy policy)

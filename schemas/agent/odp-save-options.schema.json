@@ -10,7 +10,7 @@
         "string",
         "null"
       ],
-      "description": "odf12, odf13 or odf14; odf13 by default."
+      "description": "odf12, odf13 or odf14; by default odf14 for a deck that was read from an ODF 1.4 file, odf13 otherwise."
     },
     "extensions": {
       "type": [

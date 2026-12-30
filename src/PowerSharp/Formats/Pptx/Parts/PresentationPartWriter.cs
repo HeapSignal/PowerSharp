@@ -17,9 +17,14 @@ using PowerSharp.Primitives.Values;
 namespace PowerSharp.Formats.Pptx.Parts;
 
 /// <summary>A part other than a page that the presentation part relates to, for <see cref="PresentationPartWriter.PlanRelationships"/>.</summary>
-/// <param name="Kind">The kind of the target part, which gives the relationship type and the place of a new relationship in the order of SR-PPTX-005.</param>
-/// <param name="Target">The name of the target part in the saved package.</param>
-internal readonly record struct PresentationPartTarget(PartKind Kind, PartName Target);
+/// <param name="kind">The kind of the target part, which gives the relationship type and the place of a new relationship in the order of SR-PPTX-005.</param>
+/// <param name="target">The name of the target part in the saved package.</param>
+internal readonly struct PresentationPartTarget(PartKind kind, PartName target)
+{
+    public PartKind Kind { get; } = kind;
+
+    public PartName Target { get; } = target;
+}
 
 /// <summary>
 /// The relationships of the presentation part that a save writes, with the identifiers that <see cref="PresentationPartWriter"/> writes in the ID lists, the custom
@@ -979,5 +984,12 @@ internal sealed class PresentationPartWriter
     }
 
     // One link of the presentation part: the kind and target of a relationship it needs, and the page it is for.
-    private readonly record struct Link(PartKind Kind, PartName Target, SlideBase? Page);
+    private readonly struct Link(PartKind kind, PartName target, SlideBase? page)
+    {
+        public PartKind Kind { get; } = kind;
+
+        public PartName Target { get; } = target;
+
+        public SlideBase? Page { get; } = page;
+    }
 }

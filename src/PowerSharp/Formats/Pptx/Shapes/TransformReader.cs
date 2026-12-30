@@ -14,17 +14,27 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formats.Pptx.Shapes;
 
 /// <summary>A transform that <see cref="TransformReader"/> read, with what the element held beyond it.</summary>
-/// <param name="Transform">The transform as the element declares it.</param>
-/// <param name="Preserved">
+/// <param name="transform">The transform as the element declares it.</param>
+/// <param name="preserved">
 /// The payloads that the read recorded for the element: attributes that no mapper reads and children that are not one of the four of the schema. They are also on the node that was
 /// the target of the recorder, which owns them in the model; the writer of that node must not write them a second time. Empty when no recorder was given or nothing was kept.
 /// </param>
-internal readonly record struct TransformRead(DeclaredTransform Transform, ImmutableArray<PreservedPayload> Preserved);
+internal readonly struct TransformRead(DeclaredTransform transform, ImmutableArray<PreservedPayload> preserved)
+{
+    public DeclaredTransform Transform { get; } = transform;
+
+    public ImmutableArray<PreservedPayload> Preserved { get; } = preserved;
+}
 
 /// <summary>A group transform that <see cref="TransformReader"/> read, with what the element held beyond it.</summary>
-/// <param name="Transform">The transform as the element declares it.</param>
-/// <param name="Preserved">The payloads that the read recorded for the element, as for <see cref="TransformRead"/>.</param>
-internal readonly record struct GroupTransformRead(DeclaredGroupTransform Transform, ImmutableArray<PreservedPayload> Preserved);
+/// <param name="transform">The transform as the element declares it.</param>
+/// <param name="preserved">The payloads that the read recorded for the element, as for <see cref="TransformRead"/>.</param>
+internal readonly struct GroupTransformRead(DeclaredGroupTransform transform, ImmutableArray<PreservedPayload> preserved)
+{
+    public DeclaredGroupTransform Transform { get; } = transform;
+
+    public ImmutableArray<PreservedPayload> Preserved { get; } = preserved;
+}
 
 /// <summary>
 /// Reads the transform of a shape: <c>a:xfrm</c> of <c>p:spPr</c> (<c>CT_Transform2D</c>), <c>p:xfrm</c> of a graphic frame and <c>a:xfrm</c> of <c>p:grpSpPr</c>

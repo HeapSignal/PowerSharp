@@ -354,7 +354,16 @@ internal static class TextStyleViewBuilder
             return Object(members);
         }
 
-        private readonly record struct StyledRange(int Start, int End, string Key, List<KeyValuePair<string, DeckViewValue>> Members);
+        private readonly struct StyledRange(int start, int end, string key, List<KeyValuePair<string, DeckViewValue>> members)
+        {
+            public int Start { get; } = start;
+
+            public int End { get; init; } = end;
+
+            public string Key { get; } = key;
+
+            public List<KeyValuePair<string, DeckViewValue>> Members { get; } = members;
+        }
     }
 
     private sealed class ParagraphFullContributor : DeckViewContributor<Paragraph>

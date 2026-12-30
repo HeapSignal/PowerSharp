@@ -341,8 +341,8 @@ public sealed class BuildPlan
             Step(options, "test", testTitle, "dotnet", test),
             Step(options, "layering", "run the architecture tests", "dotnet", ["test", "--project", "tests/PowerSharp.Architecture.Tests", "-c", configuration, "--no-build"]),
             Step(options, "audit-deps", "audit the runtime dependency closure (powersharp-eng audit-deps)", "dotnet", EngineRun(configuration, "audit-deps")),
-            Step(options, "pack", "pack the packable projects into artifacts/packages", "dotnet", ["pack", Solution, "-c", configuration, "--no-build", "-o", "artifacts/packages"]),
-            Step(options, "pack-again", "pack a second time into artifacts/packages-again", "dotnet", ["pack", Solution, "-c", configuration, "--no-build", "-o", "artifacts/packages-again"]),
+            Step(options, "pack", "pack the packable projects into artifacts/packages", "dotnet", PackArguments(options, "artifacts/packages")),
+            Step(options, "pack-again", "pack a second time into artifacts/packages-again", "dotnet", PackArguments(options, "artifacts/packages-again")),
             Step(options, "compare-packages", "require identical package contents from both pack runs (powersharp-eng compare-packages)", "dotnet", EngineRun(configuration, "compare-packages", "artifacts/packages", "artifacts/packages-again")),
             Step(options, "sbom", "validate the SBOM of every package and derive CycloneDX (powersharp-eng sbom-convert)", "dotnet", EngineRun(configuration, "sbom-convert", "artifacts/packages", "--output", "artifacts/sbom", "--skip", "PowerSharp.SpecTool")),
             Step(options, "verify-tools", "install every packed .NET tool and run its --version (powersharp-eng verify-tools)", "dotnet", EngineRun(configuration, "verify-tools", "artifacts/packages")),
@@ -361,6 +361,18 @@ public sealed class BuildPlan
     private static List<string> SpecRun(string configuration, params string[] arguments)
     {
         return ["run", "--project", "tools/PowerSharp.SpecTool", "-c", configuration, "--", .. arguments];
+    }
+
+    /// <summary>A pack of the solution. A local one has no libraries of the native core and says that it wants the package PowerSharp.Rendering.Native without them (T02.07.06); a workflow decides that itself.</summary>
+    private static List<string> PackArguments(BuildOptions options, string output)
+    {
+        List<string> arguments = ["pack", Solution, "-c", options.Configuration, "--no-build", "-o", output];
+        if (!options.Ci)
+        {
+            arguments.Add("-p:AllowManagedOnlyNativePackage=true");
+        }
+
+        return arguments;
     }
 
     private static BuildStep Step(

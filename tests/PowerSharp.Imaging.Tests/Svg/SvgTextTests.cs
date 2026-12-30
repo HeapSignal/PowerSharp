@@ -455,6 +455,33 @@ public sealed class SvgTextTests
         Assert.AreEqual("\u0645:80,0 \u0627:85,0 \u0644:90,0 \u0633:95,0", actual);
     }
 
+    [TestMethod]
+    [Requirement("FR-IMG-516")]
+    [DataRow("bidi-override", "rtl", "a:0,0 _:5,0 d:10,0 c:15,0 b:20,0 _:25,0 e:30,0")]
+    [DataRow("isolate-override", "rtl", "a:0,0 _:5,0 d:10,0 c:15,0 b:20,0 _:25,0 e:30,0")]
+    [DataRow("embed", "rtl", "a:0,0 _:5,0 b:10,0 c:15,0 d:20,0 _:25,0 e:30,0")]
+    [DataRow("normal", "rtl", "a:0,0 _:5,0 b:10,0 c:15,0 d:20,0 _:25,0 e:30,0")]
+    public void UnicodeBidi_OverridesTheOrderOfTheCharactersOfItsElement(string value, string direction, string expected)
+    {
+        string actual = Describe(Layout($"<text id=\"t\" x=\"0\" y=\"0\" font-size=\"10\">a <tspan unicode-bidi=\"{value}\" direction=\"{direction}\">bcd</tspan> e</text>"));
+        Assert.AreEqual(expected, actual);
+    }
+
+    [TestMethod]
+    [Requirement("FR-IMG-516")]
+    public void UnicodeBidi_LeftToRightOverride_KeepsHebrewInLogicalOrder()
+    {
+        string actual = Describe(Layout("<text id=\"t\" x=\"0\" y=\"0\" font-size=\"10\" unicode-bidi=\"bidi-override\">\u05D0\u05D1\u05D2</text>"));
+        Assert.AreEqual("\u05D0:0,0 \u05D1:5,0 \u05D2:10,0", actual);
+    }
+
+    /// <summary>SVG 2 has no alternate glyphs any more, and the characters of the element stay part of the text.</summary>
+    [TestMethod]
+    public void AltGlyph_IsDrawnWithItsCharacters()
+    {
+        Assert.AreEqual("a:0,0 b:5,0 c:10,0", Describe(Layout("<text id=\"t\" x=\"0\" y=\"0\" font-size=\"10\">a<altGlyph href=\"#g\">b</altGlyph>c</text>")));
+    }
+
     // ---- limits and unsupported content ----
 
     [TestMethod]
@@ -559,13 +586,32 @@ public sealed class SvgTextTests
         Assert.AreSame(liberation, Shape("Arial"), "a stand-in of the family");
         Assert.AreSame(liberation, Shape("No Such Family", "arial"), "the next family of the list has one");
         Assert.AreSame(other, Shape("Arial", "Another Family", first: "Another Family"), "the order of the list");
-        Assert.AreSame(other, Shape("No Such Family"), "the last resort");
+        Assert.AreSame(liberation, Shape("No Such Family"), "the last resort is a sans-serif face, not the first family of the provider");
 
         IFontFaceRef Shape(string family, string? second = null, string? first = null)
         {
             string[] families = [.. new[] { first, family, second }.OfType<string>()];
             var items = new List<SvgShapedItem>();
             Assert.IsTrue(shaper.TryShape("A", new SvgTextFont(families, 16f, false, false), false, items));
+            return items[0].Face;
+        }
+    }
+
+    /// <summary>The first family of the provider is no stand-in for text when it is one of pictures.</summary>
+    [TestMethod]
+    public void LastResort_IsAFamilyWithLettersAndDigits()
+    {
+        FontFace pictures = FontFace.Load(ColorTestFont.Create())[0];
+        FontFace? letters = TestFonts.Provider.Resolve(new FontRequest("Noto Sans", false, false)).Face;
+        Assert.IsNotNull(letters);
+        Assert.IsFalse(pictures.TryGetGlyph('0', out _));
+        Assert.AreSame(letters, First(("A Pictures", pictures), ("Letters", letters)));
+        Assert.AreSame(pictures, First(("A Pictures", pictures)), "nothing better");
+
+        static IFontFaceRef First(params (string Name, FontFace Face)[] families)
+        {
+            var items = new List<SvgShapedItem>();
+            Assert.IsTrue(new SvgFontTextShaper(new TwoFamilies(families)).TryShape("A", new SvgTextFont(["No Such Family"], 16f, false, false), false, items));
             return items[0].Face;
         }
     }
@@ -597,6 +643,40 @@ public sealed class SvgTextTests
         Assert.AreEqual(0.025f, imitated[0].Synthetic.BoldWidth);
         Assert.AreEqual(0.34, Math.Tan(imitated[0].Synthetic.ObliqueAngle), 0.001);
         Assert.AreEqual(regular[0].Advances.Sum() + (5 * 0.025f * 16f), imitated[0].Advances.Sum(), 0.001f);
+    }
+
+    /// <summary>An upright glyph goes down by the advance of the font, one em here, and not by the height of a line; its origin is that of the VORG table.</summary>
+    [TestMethod]
+    [Requirement("FR-LYT-016")]
+    public void RealFonts_UprightGlyphs_HaveTheVerticalMetricsOfTheFont()
+    {
+        var shaper = new SvgFontTextShaper(TestFonts.Provider);
+        var items = new List<SvgShapedItem>();
+        Assert.IsTrue(shaper.TryShape("\u6C34", new SvgTextFont(["Noto Sans CJK SC"], 20f, false, false), false, items));
+        (double advance, double top) = SvgBaselines.GetVertical(items[0], 0);
+        Assert.AreEqual(20.0, advance, 1e-4);
+        Assert.AreEqual(17.6, top, 1e-4);
+        Assert.IsGreaterThan(25f, items[0].Metrics.Ascent + items[0].Metrics.Descent);
+
+        // A face without them has the height of a line.
+        items.Clear();
+        Assert.IsTrue(shaper.TryShape("A", new SvgTextFont(["Noto Sans"], 20f, false, false), false, items));
+        (advance, top) = SvgBaselines.GetVertical(items[0], 0);
+        Assert.AreEqual(items[0].Metrics.Ascent + items[0].Metrics.Descent, advance, 1e-4);
+        Assert.AreEqual(items[0].Metrics.Ascent, top, 1e-4);
+    }
+
+    /// <summary>The baselines of the BASE table of a font go before the parts of its ascent.</summary>
+    [TestMethod]
+    public void RealFonts_Baselines_ComeFromTheFont()
+    {
+        var shaper = new SvgFontTextShaper(TestFonts.Provider);
+        var items = new List<SvgShapedItem>();
+        Assert.IsTrue(shaper.TryShape("\u6C34", new SvgTextFont(["Noto Sans CJK SC"], 20f, false, false), false, items));
+        Assert.AreEqual(-2.4, SvgBaselines.GetHeight("ideographic", items[0]), 1e-4);
+        var face = (FontFace)items[0].Face;
+        Assert.AreEqual(face.Metrics.XHeight * 0.01, SvgBaselines.GetHeight("middle", items[0]), 1e-4);
+        Assert.AreEqual(0.0, SvgBaselines.GetHeight("alphabetic", items[0]));
     }
 
     [TestMethod]

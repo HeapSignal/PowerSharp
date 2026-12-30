@@ -1,0 +1,13 @@
+psdl-text 1
+page Slide 0 ""
+size 298.3748 148.592
+background none
+PushTransform [0.75 0 0 0.75 0 0]
+  path1 = M 10 10 L 10 70 L 90 70 L 90 10 L 10 10 Z
+  paint1 = Solid rgba(1 0 0 1)
+  FillPath path1 paint1 EvenOdd
+  path2 = M 0 0 L 199 99
+  stroke1 = width 0 miterLimit 1
+  paint2 = Solid rgba(0 0 1 1)
+  StrokePath path2 stroke1 paint2
+PopTransform

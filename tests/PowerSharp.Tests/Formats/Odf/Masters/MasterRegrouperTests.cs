@@ -172,7 +172,7 @@ public sealed class MasterRegrouperTests
                     placeholders.Add(new MasterPagePlaceholder(type, new Rect2D(new Length(360_000 + (x++ * 3_600_000)), new Length(5_400_000), new Length(2_880_000), new Length(360_000)), PlaceholderOrientation.Horizontal, null));
                 }
 
-                _ = run.Writer.Add(new MasterPageSource(master, s_layouts[l].Name, masterId, id++, new MasterTextStyles(), placeholders, Background: ColorSpec.FromSrgb(color)));
+                _ = run.Writer.Add(new MasterPageSource(master, s_layouts[l].Name, masterId, id++, new MasterTextStyles(), placeholders, background: ColorSpec.FromSrgb(color)));
             }
         }
 

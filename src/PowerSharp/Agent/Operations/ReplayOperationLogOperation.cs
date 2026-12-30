@@ -11,6 +11,7 @@ using System.Threading;
 using PowerSharp.AgentInterface.History;
 using PowerSharp.AgentInterface.Operations.Fonts;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -55,9 +56,9 @@ internal sealed class OperationLogOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(ReplayOperationLogOperation))]
-internal sealed partial class OperationLogOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(ReplayOperationLogOperation))]
+internal sealed partial class OperationLogOperationJsonContext : JsonContractContext;
 
 /// <summary>What the schema of <c>replayOperationLog</c> says beyond its types.</summary>
 internal static class OperationLogSchemaConstraints

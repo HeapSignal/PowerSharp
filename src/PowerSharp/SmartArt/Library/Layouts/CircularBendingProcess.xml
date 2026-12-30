@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout CircularBendingProcess. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/process/CircularBendingProcess.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/bProcess2">
+  <dgm:title val="Circular Bending Process"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="process" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="path">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="road">
+      <dgm:if name="roadNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="snake">
+          <dgm:param type="grDir" val="tL"/>
+          <dgm:param type="flowDir" val="col"/>
+          <dgm:param type="contDir" val="revDir"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="roadOther">
+        <dgm:alg type="snake">
+          <dgm:param type="grDir" val="tR"/>
+          <dgm:param type="flowDir" val="col"/>
+          <dgm:param type="contDir" val="revDir"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="end" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="end" refType="w"/>
+      <dgm:constr type="w" for="ch" forName="stop" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="stop" refType="w"/>
+      <dgm:constr type="sp" refType="w" refFor="ch" refForName="end" fact="0.5"/>
+      <dgm:constr type="w" for="ch" forName="link" refType="w" refFor="ch" refForName="end" fact="0.35"/>
+      <dgm:constr type="h" for="ch" forName="link" refType="w" refFor="ch" refForName="end" fact="0.35"/>
+      <dgm:constr type="connDist" for="des" forName="link" op="equ"/>
+      <dgm:constr type="primFontSz" for="des" forName="end" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="bead" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="bead" refType="primFontSz" refFor="des" refForName="end" op="lte"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachStop" axis="ch" ptType="node">
+      <dgm:choose name="place">
+        <dgm:if name="placeFirst" axis="self" ptType="node" func="pos" op="equ" val="1">
+          <dgm:forEach name="endStop" axis="self">
+            <dgm:layoutNode name="end" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="txAnchorVertCh" val="mid"/>
+              </dgm:alg>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="desOrSelf" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:if>
+        <dgm:if name="placeLast" axis="self" ptType="node" func="revPos" op="equ" val="1">
+          <dgm:forEach name="endStopAgain" ref="endStop"/>
+        </dgm:if>
+        <dgm:else name="placeOther">
+          <dgm:layoutNode name="stop">
+            <dgm:alg type="composite"/>
+            <dgm:shape>
+              <dgm:adjLst/>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst>
+              <dgm:constr type="w" for="ch" forName="bead" refType="w" fact="0.66705"/>
+              <dgm:constr type="h" for="ch" forName="bead" refType="w" fact="0.66705"/>
+              <dgm:constr type="ctrX" for="ch" forName="bead" refType="w" fact="0.5"/>
+              <dgm:constr type="ctrY" for="ch" forName="bead" refType="h" fact="0.5"/>
+            </dgm:constrLst>
+            <dgm:ruleLst/>
+            <dgm:layoutNode name="air">
+              <dgm:alg type="sp"/>
+              <dgm:shape>
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="bead" styleLbl="node1">
+              <dgm:varLst>
+                <dgm:bulletEnabled val="1"/>
+              </dgm:varLst>
+              <dgm:alg type="tx">
+                <dgm:param type="txAnchorVertCh" val="mid"/>
+              </dgm:alg>
+              <dgm:shape type="ellipse">
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf axis="desOrSelf" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.1"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:layoutNode>
+        </dgm:else>
+      </dgm:choose>
+      <dgm:forEach name="eachLink" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="link" styleLbl="sibTrans2D1">
+          <dgm:choose name="linkFirst">
+            <dgm:if name="linkFirstYes" axis="precedSib" ptType="node" func="cnt" op="equ" val="1">
+              <dgm:choose name="linkLone">
+                <dgm:if name="linkLoneYes" axis="followSib" ptType="node" func="cnt" op="equ" val="1">
+                  <dgm:alg type="conn">
+                    <dgm:param type="dim" val="2D"/>
+                    <dgm:param type="begPts" val="auto"/>
+                    <dgm:param type="endPts" val="auto"/>
+                    <dgm:param type="srcNode" val="end"/>
+                    <dgm:param type="dstNode" val="end"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="linkLoneOther">
+                  <dgm:alg type="conn">
+                    <dgm:param type="dim" val="2D"/>
+                    <dgm:param type="begPts" val="auto"/>
+                    <dgm:param type="endPts" val="auto"/>
+                    <dgm:param type="srcNode" val="end"/>
+                    <dgm:param type="dstNode" val="bead"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:if>
+            <dgm:else name="linkFirstOther">
+              <dgm:choose name="linkLast">
+                <dgm:if name="linkLastYes" axis="followSib" ptType="node" func="cnt" op="equ" val="1">
+                  <dgm:alg type="conn">
+                    <dgm:param type="dim" val="2D"/>
+                    <dgm:param type="begPts" val="auto"/>
+                    <dgm:param type="endPts" val="auto"/>
+                    <dgm:param type="srcNode" val="bead"/>
+                    <dgm:param type="dstNode" val="end"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="linkLastOther">
+                  <dgm:alg type="conn">
+                    <dgm:param type="dim" val="2D"/>
+                    <dgm:param type="begPts" val="auto"/>
+                    <dgm:param type="endPts" val="auto"/>
+                    <dgm:param type="srcNode" val="bead"/>
+                    <dgm:param type="dstNode" val="bead"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:shape type="triangle" rot="90">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf axis="self"/>
+          <dgm:constrLst>
+            <dgm:constr type="connDist"/>
+            <dgm:constr type="wArH" refType="w" fact="0.5"/>
+            <dgm:constr type="hArH" refType="w"/>
+            <dgm:constr type="stemThick" refType="w" fact="0.6"/>
+            <dgm:constr type="begPad" refType="connDist" fact="0.25"/>
+            <dgm:constr type="endPad" refType="connDist" fact="0.22"/>
+          </dgm:constrLst>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

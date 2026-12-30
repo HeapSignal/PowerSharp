@@ -46,15 +46,20 @@ internal static class ChartDecks
         ("http://schemas.openxmlformats.org/officeDocument/2006/", "http://purl.oclc.org/ooxml/officeDocument/"),
     ];
 
+    private static readonly string[] s_colorSlots = ["dk1", "lt1", "dk2", "lt2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink"];
+
     /// <summary>Gets the decks by their name.</summary>
     public static IReadOnlyDictionary<string, Func<byte[]>> All { get; } = new SortedDictionary<string, Func<byte[]>>(StringComparer.Ordinal)
     {
+        ["extended"] = Extended,
         ["extensions"] = Extensions,
         ["external-links"] = ExternalLinks,
         ["libreoffice"] = LibreOffice,
         ["maps"] = Maps,
+        ["related"] = Related,
         ["shared-parts"] = SharedParts,
         ["strict"] = Strict,
+        ["styles"] = Styles,
         ["user-shapes"] = UserShapes,
         ["workbooks"] = Workbooks,
     };
@@ -144,6 +149,41 @@ internal static class ChartDecks
 
     private static string RareFolder => Path.Combine(Corpus.Default.RepositoryRoot, "tests", "PowerSharp.Conformance", "Charts", "Rare");
 
+    /// <summary>Gives a deck with one of the charts in the folder Extended, each of which has all that an extended chart of its kind can declare.</summary>
+    /// <param name="name">The name of the file.</param>
+    public static byte[] Extended(string name)
+    {
+        return Extended([name]);
+    }
+
+    /// <summary>Gives a deck with one chart of the folder LibreOffice, without the style and the colors.</summary>
+    /// <param name="name">The name of the file.</param>
+    public static byte[] FromLibreOffice(string name)
+    {
+        var deck = new FixtureDeck();
+        _ = AddChart(deck, 1, Encoding.UTF8.GetString(LibreOfficePart(name)), hasWorkbook: false);
+        return deck.Build();
+    }
+
+    /// <summary>Gives a deck with a column chart whose style and colors have every element of tables 5.10.1 to 5.10.3 of spec 16.</summary>
+    public static byte[] Styles()
+    {
+        const string Kept = "<cs:extLst><a:ext uri=\"{0A0B0C0D-0000-4000-8000-000000000001}\"><x:kept xmlns:x=\"urn:powersharp:kept\"/></a:ext></cs:extLst>";
+        string style = Encoding.UTF8.GetString(LibreOfficePart("style"))
+            .Replace("<cs:dataPointLine><cs:lnRef idx=\"0\"/>", "<cs:dataPointLine><cs:lnRef idx=\"0\"><cs:styleClr val=\"auto\"/></cs:lnRef>", StringComparison.Ordinal)
+            .Replace("<cs:floor><cs:lnRef idx=\"0\"/><cs:fillRef idx=\"0\"/><cs:effectRef idx=\"0\"/><cs:fontRef idx=\"minor\"/></cs:floor>", "<cs:floor><cs:lnRef idx=\"0\"/><cs:fillRef idx=\"0\" mods=\"ignoreCSTransforms\"><cs:styleClr val=\"2\"/></cs:fillRef>"
+                + "<cs:effectRef idx=\"0\"><cs:styleClr val=\"auto\"/></cs:effectRef><cs:fontRef idx=\"minor\"><cs:styleClr val=\"auto\"/></cs:fontRef><cs:bodyPr lIns=\"38100\" anchor=\"ctr\"/>" + Kept + "</cs:floor>", StringComparison.Ordinal)
+            .Replace("</cs:dataLabel>", "</cs:dataLabel><cs:dataLabelCallout><cs:lnRef idx=\"0\"/><cs:fillRef idx=\"0\"/><cs:effectRef idx=\"0\"/><cs:fontRef idx=\"minor\"/></cs:dataLabelCallout>", StringComparison.Ordinal)
+            .Replace("</cs:chartStyle>", Kept + "</cs:chartStyle>", StringComparison.Ordinal);
+        string colors = Encoding.UTF8.GetString(LibreOfficePart("colors")).Replace("</cs:colorStyle>", "<cs:variation/><cs:variation><a:lumMod val=\"60000\"/></cs:variation>" + Kept + "</cs:colorStyle>", StringComparison.Ordinal);
+        var deck = new FixtureDeck();
+        OpcPart chart = AddChart(deck, 1, Space(BarPlot(Series()), External));
+        _ = chart.AddRelationship("http://schemas.microsoft.com/office/2011/relationships/chartStyle", "style1.xml", id: "rIdStyle");
+        _ = chart.AddRelationship("http://schemas.microsoft.com/office/2011/relationships/chartColorStyle", "colors1.xml", id: "rIdColors");
+        _ = deck.Add("/ppt/charts/style1.xml", "application/vnd.ms-office.chartstyle+xml", Encoding.UTF8.GetBytes(style)).Add("/ppt/charts/colors1.xml", "application/vnd.ms-office.chartcolorstyle+xml", Encoding.UTF8.GetBytes(colors));
+        return deck.Build();
+    }
+
     /// <summary>Gives a deck whose charts declare what a chart can leave out, for the elements that no other chart of the tests has.</summary>
     public static byte[] Declared()
     {
@@ -218,6 +258,55 @@ internal static class ChartDecks
         return deck.Build();
     }
 
+    // A chart with the relationships of table 5.1 that no other deck has: colors of its own, a picture, a drawing for headers and footers, and a web link in the title.
+    private static byte[] Related()
+    {
+        string slots = string.Concat(s_colorSlots.Select(static (slot, index) => string.Create(CultureInfo.InvariantCulture, $"<a:{slot}><a:srgbClr val=\"{index:X2}2233\"/></a:{slot}>")));
+        const string Picture = "<c:spPr><a:blipFill><a:blip r:embed=\"rIdPicture\"/><a:stretch><a:fillRect/></a:stretch></a:blipFill></c:spPr>";
+        const string Print = "<c:printSettings><c:headerFooter/><c:pageMargins b=\"0.75\" l=\"0.7\" r=\"0.7\" t=\"0.75\" header=\"0.3\" footer=\"0.3\"/><c:pageSetup/><c:legacyDrawingHF r:id=\"rIdHeader\"/></c:printSettings>";
+        var deck = new FixtureDeck();
+        string xml = Space(BarPlot(Series()), Picture + External + Print, title: "Source").Replace("<a:rPr lang=\"en-US\"/><a:t>Source", "<a:rPr lang=\"en-US\"><a:hlinkClick r:id=\"rIdLink\"/></a:rPr><a:t>Source", StringComparison.Ordinal);
+        OpcPart chart = AddChart(deck, 1, xml);
+        _ = chart.AddRelationship(R + "themeOverride", "../theme/themeOverride1.xml", id: "rIdTheme");
+        _ = chart.AddRelationship(R + "image", "../media/picture1.png", id: "rIdPicture");
+        _ = chart.AddRelationship(R + "vmlDrawing", "../drawings/vmlDrawing1.vml", id: "rIdHeader");
+        _ = chart.AddRelationship(R + "hyperlink", "https://example.com/source", OpcTargetMode.External, "rIdLink");
+        _ = deck.Add("/ppt/theme/themeOverride1.xml", "application/vnd.openxmlformats-officedocument.themeOverride+xml", Encoding.UTF8.GetBytes("<a:themeOverride xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><a:clrScheme name=\"Own\">" + slots + "</a:clrScheme></a:themeOverride>"))
+            .Add("/ppt/media/picture1.png", "image/png", FixtureDeck.Png)
+            .Add("/ppt/drawings/vmlDrawing1.vml", "application/vnd.openxmlformats-officedocument.vmlDrawing", Encoding.UTF8.GetBytes("<xml xmlns:v=\"urn:schemas-microsoft-com:vml\"><v:shape id=\"LH\" style=\"width:10pt;height:10pt\"/></xml>"));
+        return deck.Build();
+    }
+
+    private static byte[] Extended()
+    {
+        return Extended([.. Directory.EnumerateFiles(ExtendedFolder, "*.xml").Select(static file => Path.GetFileNameWithoutExtension(file)).Order(StringComparer.Ordinal)]);
+    }
+
+    private static byte[] Extended(string[] names)
+    {
+        var deck = new FixtureDeck();
+        for (int number = 1; number <= names.Length; number++)
+        {
+            // The namespaces of table 5.2.2.
+            string required = names[number - 1] switch
+            {
+                "funnel" => "cx2=\"http://schemas.microsoft.com/office/drawing/2015/10/21/chartex\"",
+                "map" => "cx4=\"http://schemas.microsoft.com/office/drawing/2016/5/10/chartex\"",
+                _ => "cx1=\"http://schemas.microsoft.com/office/drawing/2015/9/8/chartex\"",
+            };
+            OpcPart chart = AddExtendedChart(deck, number, required, File.ReadAllBytes(Path.Combine(ExtendedFolder, names[number - 1] + ".xml")));
+            if (names[number - 1] == "waterfall")
+            {
+                _ = chart.AddRelationship(R + "package", "../embeddings/Microsoft_Excel_Worksheet1.xlsx", id: "rIdWorkbook");
+                _ = deck.Add("/ppt/embeddings/Microsoft_Excel_Worksheet1.xlsx", WorkbookContentType, Workbook());
+            }
+        }
+
+        return deck.Build();
+    }
+
+    private static string ExtendedFolder => Path.Combine(Corpus.Default.RepositoryRoot, "tests", "PowerSharp.Conformance", "Charts", "Extended");
+
     // A map with the outlines of two made-up regions in the readable form, each 30 degrees wide and high; the numbers are 1 and 2. White space and quotes are such that a writer of its own would change them.
     private static byte[] Maps()
     {
@@ -234,11 +323,20 @@ internal static class ChartDecks
             + "<cx:chart><cx:plotArea><cx:plotAreaRegion><cx:series layoutId=\"regionMap\"><cx:dataId val=\"0\"/><cx:layoutPr><cx:regionLabelLayout val=\"none\"/>" + geography + "</cx:layoutPr></cx:series></cx:plotAreaRegion></cx:plotArea></cx:chart></cx:chartSpace>";
 
         var deck = new FixtureDeck();
-        string frame = Frame(0).Replace("\"" + C + "\"", "\"" + ExtendedNamespace + "\"", StringComparison.Ordinal).Replace("c:chart", "cx:chart", StringComparison.Ordinal).Replace("xmlns:c=", "xmlns:cx=", StringComparison.Ordinal);
-        OpcPart slide = deck.Slide("<mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:cx4=\"http://schemas.microsoft.com/office/drawing/2016/5/10/chartex\"><mc:Choice Requires=\"cx4\">" + frame + "</mc:Choice><mc:Fallback>" + FixtureDeck.Shape(4) + "</mc:Fallback></mc:AlternateContent>");
-        _ = slide.AddRelationship("http://schemas.microsoft.com/office/2014/relationships/chartEx", "../charts/chartEx1.xml", id: "rIdChart");
-        _ = deck.Add("/ppt/charts/chartEx1.xml", "application/vnd.ms-office.chartex+xml", Encoding.UTF8.GetBytes(space));
+        _ = AddExtendedChart(deck, 1, "cx4=\"http://schemas.microsoft.com/office/drawing/2016/5/10/chartex\"", Encoding.UTF8.GetBytes(space));
         return deck.Build();
+    }
+
+    // The prefix and the namespace that the frame requires.
+    private static OpcPart AddExtendedChart(FixtureDeck deck, int number, string required, byte[] xml)
+    {
+        string name = "chartEx" + number.ToString(CultureInfo.InvariantCulture) + ".xml";
+        string frame = Frame(0).Replace("\"" + C + "\"", "\"" + ExtendedNamespace + "\"", StringComparison.Ordinal).Replace("c:chart", "cx:chart", StringComparison.Ordinal).Replace("xmlns:c=", "xmlns:cx=", StringComparison.Ordinal);
+        OpcPart slide = deck.Slide("<mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:" + required + "><mc:Choice Requires=\"" + required[..3] + "\">" + frame + "</mc:Choice><mc:Fallback>" + FixtureDeck.Shape(4) + "</mc:Fallback></mc:AlternateContent>");
+        _ = slide.AddRelationship("http://schemas.microsoft.com/office/2014/relationships/chartEx", "../charts/" + name, id: "rIdChart");
+        var chart = new OpcPart("/ppt/charts/" + name, "application/vnd.ms-office.chartex+xml", xml);
+        _ = deck.Add(chart);
+        return chart;
     }
 
     // The Strict form of columns with a drawing and a link, and of a pie with a workbook. Percentages are texts with a sign in this form.
@@ -262,6 +360,7 @@ internal static class ChartDecks
             ("Microsoft_Excel_Worksheet2.xlsm", "application/vnd.ms-excel.sheet.macroEnabled.12", "package", Workbook("application/vnd.ms-excel.sheet.macroEnabled.main+xml")),
             ("Microsoft_Excel_Worksheet3.xltx", "application/vnd.openxmlformats-officedocument.spreadsheetml.template", "package", Workbook("application/vnd.openxmlformats-officedocument.spreadsheetml.template.main+xml")),
             ("Microsoft_Excel_Worksheet4.xlsb", "application/vnd.ms-excel.sheet.binary.macroEnabled.12", "package", Workbook("application/vnd.ms-excel.sheet.binary.macroEnabled.main")),
+            ("Microsoft_Excel_Worksheet6.xltm", "application/vnd.ms-excel.template.macroEnabled.12", "package", Workbook("application/vnd.ms-excel.template.macroEnabled.main+xml")),
             ("oleObject5.bin", "application/vnd.openxmlformats-officedocument.oleObject", "oleObject", Encoding.ASCII.GetBytes("a workbook of another format")),
         ];
         for (int number = 1; number <= workbooks.Length; number++)

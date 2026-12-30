@@ -25,16 +25,30 @@ internal enum ZipEntryKind
 }
 
 /// <summary>One entry of the archive in the order in which it is written (spec 21 section 6.7).</summary>
-/// <param name="ItemName">The name of the ZIP item, without a leading slash.</param>
-/// <param name="Kind">What the entry holds.</param>
-/// <param name="Part">The part that the entry is or whose relationships it is; <c>default</c> for the content types and the package relationships.</param>
-internal readonly record struct ZipEntryPlan(string ItemName, ZipEntryKind Kind, PartName Part);
+/// <param name="itemName">The name of the ZIP item, without a leading slash.</param>
+/// <param name="kind">What the entry holds.</param>
+/// <param name="part">The part that the entry is or whose relationships it is; <c>default</c> for the content types and the package relationships.</param>
+internal readonly struct ZipEntryPlan(string itemName, ZipEntryKind kind, PartName part)
+{
+    public string ItemName { get; } = itemName;
+
+    public ZipEntryKind Kind { get; } = kind;
+
+    public PartName Part { get; } = part;
+}
 
 /// <summary>A part that the writer is about to emit, as the orderer needs to know it.</summary>
-/// <param name="Name">The name of the part, which is never a relationships part.</param>
-/// <param name="Targets">The parts that the part relates to, in the order of its relationships part as it is written (ascending identifiers, SR-PPTX-003); targets that are not parts of the package and external targets are left out or ignored.</param>
-/// <param name="HasRelationships"><see langword="true"/> when the part has a relationships part to write.</param>
-internal readonly record struct ZipOrderPart(PartName Name, ImmutableArray<PartName> Targets, bool HasRelationships);
+/// <param name="name">The name of the part, which is never a relationships part.</param>
+/// <param name="targets">The parts that the part relates to, in the order of its relationships part as it is written (ascending identifiers, SR-PPTX-003); targets that are not parts of the package and external targets are left out or ignored.</param>
+/// <param name="hasRelationships"><see langword="true"/> when the part has a relationships part to write.</param>
+internal readonly struct ZipOrderPart(PartName name, ImmutableArray<PartName> targets, bool hasRelationships)
+{
+    public PartName Name { get; } = name;
+
+    public ImmutableArray<PartName> Targets { get; } = targets;
+
+    public bool HasRelationships { get; } = hasRelationships;
+}
 
 /// <summary>
 /// Decides the order of the entries of the archive that a PPTX-family save writes and the timestamp that they carry (spec 21 section 6.7,

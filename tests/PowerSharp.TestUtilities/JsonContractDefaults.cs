@@ -25,7 +25,7 @@ public static class JsonContractDefaults
         ArgumentNullException.ThrowIfNull(library);
         compared = 0;
         var lost = new List<string>();
-        foreach (Type contextType in library.GetTypes().Where(type => type.IsSubclassOf(typeof(JsonSerializerContext)) && !writeOnly.Contains(type.Name, StringComparer.Ordinal)))
+        foreach (Type contextType in library.GetTypes().Where(type => type is { IsAbstract: false } && type.IsSubclassOf(typeof(JsonSerializerContext)) && !writeOnly.Contains(type.Name, StringComparer.Ordinal)))
         {
             var context = (JsonSerializerContext)contextType.GetProperty("Default", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
             var options = new JsonSerializerOptions(context.Options)
@@ -70,7 +70,7 @@ public static class JsonContractDefaults
     private static HashSet<Type> TypesOf(Type context, Assembly library)
     {
         var found = new HashSet<Type>();
-        var open = new Stack<Type>(context.GetCustomAttributesData().Where(static data => data.AttributeType == typeof(JsonSerializableAttribute)).Select(static data => (Type)data.ConstructorArguments[0].Value!));
+        var open = new Stack<Type>(context.GetCustomAttributesData().Where(static data => data.AttributeType == typeof(JsonSerializableAttribute) || data.AttributeType.Name == "JsonContractAttribute").Select(static data => (Type)data.ConstructorArguments[0].Value!));
         while (open.TryPop(out Type? type))
         {
             foreach (Type part in type.IsGenericType ? type.GetGenericArguments() : type.IsArray ? [type.GetElementType()!] : [])

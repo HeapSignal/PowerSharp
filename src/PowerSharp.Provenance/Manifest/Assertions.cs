@@ -172,12 +172,15 @@ public sealed class IngredientAssertion : ManifestAssertion
 
     /// <summary>
     /// Gets the manifest store that the ingredient already has, as it was read from its file, or empty. Its manifests go into the new store unchanged, with their own signatures, and the
-    /// assertion refers to the active one of them. It is not checked here: use <see cref="Verification.ProvenanceVerifier"/>. It cannot be combined with <see cref="Manifest"/>.
+    /// assertion refers to the active one of them. The assertion records what a check of its signature and its assertions found, and a store that fails is kept too: to refuse it, use <see cref="Verification.ProvenanceVerifier"/>. It cannot be combined with <see cref="Manifest"/>.
     /// </summary>
     public ReadOnlyMemory<byte> ManifestStore { get; init; }
 
     /// <summary>Gets the limits for reading <see cref="ManifestStore"/>, or <see langword="null"/> for the default ones.</summary>
     internal JumbfReaderOptions? ReaderOptions { get; init; }
+
+    /// <summary>Gets what a check of the ingredient's file found, or <see langword="null"/> to let the writer check the store without its file.</summary>
+    internal CborValue? CheckedResults { get; init; }
 
     internal override JumbfBox Build(string finalLabel, ManifestBuildContext context)
     {
@@ -206,6 +209,7 @@ public sealed class IngredientAssertion : ManifestAssertion
         {
             entries.Add(new("activeManifest", nested.Manifest.ToCbor()));
             entries.Add(new("claimSignature", nested.ClaimSignature.ToCbor()));
+            entries.Add(new("validationResults", nested.Results));
         }
 
         return BuildCborBox(finalLabel, CborValue.CreateTextMap(entries));

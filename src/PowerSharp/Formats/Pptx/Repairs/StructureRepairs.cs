@@ -8,9 +8,14 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Formats.Pptx.Repairs;
 
 /// <summary>What <see cref="StructureRepairs.FindParts"/> found through the relationships of the presentation part.</summary>
-/// <param name="Settings">The presentation-properties, view-properties and table-styles parts; a missing one reads as defaults (PS2114).</param>
-/// <param name="UnlistedSlides">The slide parts that the presentation part relates to but <c>p:sldIdLst</c> does not list (PS2119), in relationship order: not read, not written.</param>
-internal sealed record StructureFindings(SettingsPartsFound Settings, IReadOnlyList<PartGraphNode> UnlistedSlides);
+/// <param name="settings">The presentation-properties, view-properties and table-styles parts; a missing one reads as defaults (PS2114).</param>
+/// <param name="unlistedSlides">The slide parts that the presentation part relates to but <c>p:sldIdLst</c> does not list (PS2119), in relationship order: not read, not written.</param>
+internal sealed class StructureFindings(SettingsPartsFound settings, IReadOnlyList<PartGraphNode> unlistedSlides)
+{
+    public SettingsPartsFound Settings { get; } = settings;
+
+    public IReadOnlyList<PartGraphNode> UnlistedSlides { get; } = unlistedSlides;
+}
 
 /// <summary>
 /// The structure repairs of the repair catalog of spec 21 section 6.10 (FR-PPTX-139, FR-PPTX-140, FR-PPTX-240): PS2114 (a settings part is missing: defaults), PS2119

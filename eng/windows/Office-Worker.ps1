@@ -1,0 +1,184 @@
+# Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+# Starts one PowerPoint or Excel and does the jobs of <Folder>/jobs.json in it. Invoke-OfficeJobs of Common.ps1 starts this script, watches its time and ends it; do not run it by hand.
+#
+# A job: id, op, and what the op needs. seconds is the limit of the job, when it differs from that of the call.
+#   open      file, slides (optional): opens the file read-only with OpenAndRepair off, so that a file that needs a repair is refused. refuse = true: it has to be refused.
+#   pictures  file, out, width, kind (slides or notes), only (numbers of slides, optional): slide<n>.png for each page
+#   save      file, out, format: saves a copy in a format of PpSaveAsFileType, without personal information
+#   pdf       file, out, handout (a PpPrintOutputType, optional), order (1: down, 2: across)
+#   print     file, out, color (a PpPrintColorType: 2 gray scale, 3 black and white): prints the slides into a PDF with the printer "Microsoft Print to PDF" of Windows
+#   book      file: opens a workbook without a repair, and counts its sheets
+#   script    script, arguments: calls the script with the program as its first argument. macros = true lets the macros of a file run, for files that this folder made.
+#
+# state.json names the job at hand and the program that was started; results.jsonl gets a line for each job: id, outcome (ok, refused, slides, opened, failed) and what was measured.
+# The program "None" stands for no Office: the self tests use it with the ops echo, sleep, fail and exit.
+param([Parameter(Mandatory)] [ValidateSet('PowerPoint', 'Excel', 'None')] [string] $Program, [Parameter(Mandatory)] [string] $Folder)
+Set-StrictMode -Version 2
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'Common.ps1')
+
+$log = Join-Path $Folder 'results.jsonl'
+$state = Join-Path $Folder 'state.json'
+$names = @{ PowerPoint = 'POWERPNT'; Excel = 'EXCEL' }
+$app = $null
+$programId = 0
+$programStart = ''
+
+function Get-Member2($Object, [string] $Name, $Default) {
+    if ($Object.PSObject.Properties.Name -contains $Name) { return $Object.$Name }
+    $Default
+}
+
+function Set-State([string] $Id, [int] $Seconds) {
+    Write-JsonFile "$state.new" ([ordered]@{ id = $Id; seconds = $Seconds; programId = $programId; programStart = $programStart })
+    Move-Item -LiteralPath "$state.new" -Destination $state -Force
+}
+
+function Open-Deck([string] $Path, [int] $ReadOnly) { $app.Presentations.Open2007($Path, $ReadOnly, 0, 0, 0) }
+
+function Close-Deck($Deck) {
+    $Deck.Saved = -1
+    $Deck.Close()
+}
+
+function Invoke-Job($Job) {
+    $result = [ordered]@{ id = $Job.id; outcome = 'ok' }
+    switch ($Job.op) {
+        'open' {
+            $mustRefuse = Get-Member2 $Job 'refuse' $false
+            try { $deck = Open-Deck $Job.file -1 }
+            catch {
+                $result.outcome = if ($mustRefuse) { 'ok' } else { 'refused' }
+                $result.error = $_.Exception.Message
+                return $result
+            }
+            try {
+                $result.slides = [int] $deck.Slides.Count
+                $wanted = Get-Member2 $Job 'slides' -1
+                if ($mustRefuse) { $result.outcome = 'opened' }
+                elseif ($wanted -ge 0 -and $wanted -ne $result.slides) { $result.outcome = 'slides' }
+            }
+            finally { Close-Deck $deck }
+        }
+        'pictures' {
+            $null = New-Item -ItemType Directory -Force -Path $Job.out
+            $deck = Open-Deck $Job.file -1
+            try {
+                $notes = (Get-Member2 $Job 'kind' 'slides') -eq 'notes'
+                $width = [int] $Job.width
+                $height = if ($notes) { $width * $deck.NotesMaster.Height / $deck.NotesMaster.Width } else { $width * $deck.PageSetup.SlideHeight / $deck.PageSetup.SlideWidth }
+                $height = [int] [Math]::Round($height, [MidpointRounding]::AwayFromZero)
+                $only = @(Get-Member2 $Job 'only' @())
+                foreach ($slide in $deck.Slides) {
+                    if ($only.Count -and $only -notcontains $slide.SlideIndex) { continue }
+                    $page = if ($notes) { $slide.NotesPage } else { $slide }
+                    $page.Export((Join-Path $Job.out "slide$($slide.SlideIndex).png"), 'PNG', $width, $height)
+                }
+                $result.pages = [int] $deck.Slides.Count
+            }
+            finally { Close-Deck $deck }
+        }
+        'save' {
+            $deck = Open-Deck $Job.file 0
+            try {
+                $deck.RemovePersonalInformation = -1
+                $deck.SaveAs($Job.out, [int] $Job.format)
+                $result.slides = [int] $deck.Slides.Count
+            }
+            finally { Close-Deck $deck }
+        }
+        'pdf' {
+            $deck = Open-Deck $Job.file -1
+            try {
+                $handout = [int] (Get-Member2 $Job 'handout' 1)
+                $order = [int] (Get-Member2 $Job 'order' 2)
+                # Path, PDF, for print, no frame, the order of a handout (1: down, 2: across), what is printed, no hidden slides, no range, all, no name of a show, no document properties: they name the account.
+                $deck.ExportAsFixedFormat($Job.out, 2, 2, 0, $order, $handout, 0, $null, 1, '', $false, $true, $true, $true, $false)
+                $result.bytes = (Get-Item -LiteralPath $Job.out).Length
+            }
+            finally { Close-Deck $deck }
+        }
+        'print' {
+            $deck = Open-Deck $Job.file -1
+            try {
+                $options = $deck.PrintOptions
+                $options.ActivePrinter = 'Microsoft Print to PDF'   # of this deck only: the printer of the account stays
+                $options.PrintInBackground = 0
+                $options.OutputType = 1
+                $options.PrintColorType = [int] $Job.color
+                $options.FitToPage = -1
+                $options.FrameSlides = -1
+                if (Test-Path -LiteralPath $Job.out) { Remove-Item -LiteralPath $Job.out }
+                $deck.PrintOut(1, $deck.Slides.Count, $Job.out, 1, 0)
+                # The printer writes after PrintOut came back. The file is ready when nobody holds it.
+                while ($true) {
+                    Start-Sleep -Milliseconds 500
+                    if (-not (Test-Path -LiteralPath $Job.out)) { continue }
+                    try { $stream = [IO.File]::Open($Job.out, 'Open', 'Read', 'None') } catch { continue }
+                    $result.bytes = $stream.Length
+                    $stream.Dispose()
+                    if ($result.bytes -gt 0) { break }
+                }
+            }
+            finally { Close-Deck $deck }
+        }
+        'book' {
+            try { $book = $app.Workbooks.Open($Job.file, 0, $true, [Type]::Missing, [Type]::Missing, [Type]::Missing, $true, [Type]::Missing, [Type]::Missing, $false, $false, [Type]::Missing, $false, $false, 0) }
+            catch { $result.outcome = 'refused'; $result.error = $_.Exception.Message; return $result }
+            try { $result.sheets = [int] $book.Worksheets.Count } finally { $book.Close($false) }
+        }
+        'script' {
+            $arguments = @(Get-Member2 $Job 'arguments' @())
+            $macros = Get-Member2 $Job 'macros' $false
+            if ($macros) { $app.AutomationSecurity = 1 }
+            try { $result.output = @(& { Set-StrictMode -Off; & $Job.script $app @arguments } | ForEach-Object { [string] $_ }) }
+            finally { if ($macros) { $app.AutomationSecurity = 3 } }
+        }
+        'echo' { $result.output = @([string] $Job.text) }
+        'sleep' { Start-Sleep -Seconds ([int] $Job.time) }
+        'fail' { throw 'This job fails on purpose.' }
+        'exit' { [Environment]::Exit(9) }
+        default { throw "Unknown op '$($Job.op)'." }
+    }
+    $result
+}
+
+$done = @{}
+foreach ($entry in Read-JsonLines $log) { $done[[string] $entry.id] = $true }
+
+if ($Program -ne 'None') {
+    $running = @(Get-Process -Name $names[$Program] -ErrorAction SilentlyContinue)
+    # A second PowerPoint does not start: the automation would take the one that a person has open.
+    if ($Program -eq 'PowerPoint' -and $running.Count -gt 0) { 'PowerPoint runs already. Close it and start again.'; exit 3 }
+    $known = @($running | ForEach-Object { $_.Id })
+    $app = New-Object -ComObject "$Program.Application"
+    $own = @(Get-Process -Name $names[$Program] | Where-Object { $known -notcontains $_.Id })
+    if ($own.Count -ne 1) { "The $Program that was started cannot be told from others."; exit 3 }
+    $programId = $own[0].Id
+    $programStart = Get-StartText $own[0]
+    $app.AutomationSecurity = 3   # no macro of a file runs
+    if ($Program -eq 'PowerPoint') { $app.DisplayAlerts = 1 } else { $app.DisplayAlerts = $false; $app.AskToUpdateLinks = $false }
+}
+
+try {
+    foreach ($job in @(Read-JsonFile (Join-Path $Folder 'jobs.json') | ForEach-Object { $_ })) {
+        if ($done.ContainsKey([string] $job.id)) { continue }
+        Set-State ([string] $job.id) ([int] (Get-Member2 $job 'seconds' 0))
+        try { $result = Invoke-Job $job }
+        catch { $result = [ordered]@{ id = $job.id; outcome = 'failed'; error = ($_.Exception.Message -replace '\s+', ' ') } }
+        if ($app) { $result.version = [string] $app.Version; $result.build = [string] $app.Build }
+        Add-JsonLine $log $result
+        # A script that failed can leave its deck open.
+        if ($Program -eq 'PowerPoint') { while ($app.Presentations.Count -gt 0) { Close-Deck $app.Presentations.Item(1) } }
+        if ($Program -eq 'Excel') { while ($app.Workbooks.Count -gt 0) { $app.Workbooks.Item(1).Close($false) } }
+    }
+    Set-State '' 0
+}
+finally {
+    if ($app) {
+        try { $app.Quit() } catch { 'The program did not end by itself.' }
+        $null = [Runtime.InteropServices.Marshal]::ReleaseComObject($app)
+        $app = $null
+        [GC]::Collect(); [GC]::WaitForPendingFinalizers()
+    }
+}

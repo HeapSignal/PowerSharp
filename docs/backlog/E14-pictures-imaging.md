@@ -1771,7 +1771,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.25.01 — Picture corpus
 
-- Status: todo
+- Status: in-progress (all 70 cases have a file, 27 only a generated one; the step `resave` of the Windows PC makes those of PowerPoint; missing: the run, docs/dev/windows-tasks.md)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-014
@@ -1834,7 +1834,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.26.01 — Codec golden suites
 
-- Status: in-progress (125 files made by code; 27 open; the public suites are missing)
+- Status: in-progress (127 files made by code; 25 open, all of them the rounding of the colour of JPEG, D-185; the public suites are missing)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-001..008
@@ -1844,7 +1844,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.26.02 — Metafile visual suite
 
-- Status: todo
+- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-010..011
@@ -1854,7 +1854,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.26.03 — SVG visual and security suites
 
-- Status: in-progress (a pattern tile of 17.2 pixels is drawn 17 wide)
+- Status: review (patterns 0.997; image elements become pictures in the conversion into shapes; the W3C suite runs with 74 known failures of 374; missing: the other public suites)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-012..013

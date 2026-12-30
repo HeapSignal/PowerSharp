@@ -102,8 +102,16 @@ internal static class DeckMerger
         });
     }
 
-    private sealed record Attempt(Presentation Merged, ChangeSet Ours, ConflictResolver Conflicts, MergeApplier Applier) : IDisposable
+    private sealed class Attempt(Presentation merged, ChangeSet ours, ConflictResolver conflicts, MergeApplier applier) : IDisposable
     {
+        public Presentation Merged { get; } = merged;
+
+        public ChangeSet Ours { get; } = ours;
+
+        public ConflictResolver Conflicts { get; } = conflicts;
+
+        public MergeApplier Applier { get; } = applier;
+
         public void Dispose()
         {
             Merged.Dispose();

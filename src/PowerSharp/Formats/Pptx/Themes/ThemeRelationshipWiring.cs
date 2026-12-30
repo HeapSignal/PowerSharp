@@ -18,18 +18,30 @@ namespace PowerSharp.Formats.Pptx.Themes;
 /// What the read of a theme part or theme override part needs to record where the relationships of the part lead: the reader of the image parts of the load and the
 /// presentation that is loaded, whose image collection it fills.
 /// </summary>
-/// <param name="Reader">The reader of the image parts of the load.</param>
-/// <param name="Presentation">The presentation that is loaded.</param>
-internal sealed record ThemeImages(ImagePartReader Reader, Presentation Presentation);
+/// <param name="reader">The reader of the image parts of the load.</param>
+/// <param name="presentation">The presentation that is loaded.</param>
+internal sealed class ThemeImages(ImagePartReader reader, Presentation presentation)
+{
+    public ImagePartReader Reader { get; } = reader;
+
+    public Presentation Presentation { get; } = presentation;
+}
 
 /// <summary>The relationships of a planned theme or theme override part, and the map that gives the identifiers of its payloads.</summary>
-/// <param name="Relationships">The relationships the part is written with.</param>
-/// <param name="RelationshipIds">The map from an identifier as read to the identifier of the saved part, or <see langword="null"/> to keep every identifier.</param>
-/// <param name="KeepsSource">
+/// <param name="relationships">The relationships the part is written with.</param>
+/// <param name="relationshipIds">The map from an identifier as read to the identifier of the saved part, or <see langword="null"/> to keep every identifier.</param>
+/// <param name="keepsSource">
 /// <see langword="true"/> when the part was read from the part it is saved to and still refers to the same relationships, so that the planner may copy it verbatim
 /// when nothing else changed.
 /// </param>
-internal sealed record ThemeRelationshipPlan(ImmutableArray<Relationship> Relationships, Func<string, string?>? RelationshipIds, bool KeepsSource);
+internal sealed class ThemeRelationshipPlan(ImmutableArray<Relationship> relationships, Func<string, string?>? relationshipIds, bool keepsSource)
+{
+    public ImmutableArray<Relationship> Relationships { get; } = relationships;
+
+    public Func<string, string?>? RelationshipIds { get; } = relationshipIds;
+
+    public bool KeepsSource { get; } = keepsSource;
+}
 
 /// <summary>
 /// Records the targets of the relationships of a theme part or theme override part on the nodes that the read made (<see cref="Capture"/>), and plans the relationships of
@@ -142,7 +154,7 @@ internal static class ThemeRelationshipWiring
             }
         }
 
-        return new ThemeRelationshipPlan([.. relationships], id => map.TryGetValue(id, out string? written) ? written : null, KeepsSource: false);
+        return new ThemeRelationshipPlan([.. relationships], id => map.TryGetValue(id, out string? written) ? written : null, keepsSource: false);
     }
 
     // Whether some node carries targets that were read from another part than the one the owner is saved with: another load, another presentation, or another part of this one.

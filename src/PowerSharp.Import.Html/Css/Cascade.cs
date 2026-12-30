@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using PowerSharp.Formats;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -110,6 +111,8 @@ internal sealed class Cascade
     private static readonly DiagnosticCode s_ps3131 = DiagnosticCode.Parse("PS3131", CultureInfo.InvariantCulture);
     private static readonly ImportLimit s_workLimit = new(new LimitId("HtmlImportLimits.CssSelectorWork"), MaxSelectorWork, LimitAction.Clamp, s_ps3131);
 
+    private static RuleIndex? s_userAgentRules;
+
     private readonly LimitGuard _guard;
     private readonly DeclarationParser _declarations;
     private readonly DeclarationExpander _expander;
@@ -167,18 +170,7 @@ internal sealed class Cascade
         var valueDiagnostics = new CssValueDiagnostics(diagnostics);
         var expander = new DeclarationExpander(valueDiagnostics, options.BaseFontSizePoints, options.ViewportWidthPoints, options.ViewportHeightPoints);
 
-        // The UA style sheet has its own parser, so that nothing in it can be reported or can use up the once-per-name budget of the document's. The limits of the caller are for the document.
-        var uaParser = new DeclarationParser(HtmlImportLimits.Default, guard, null, DeclarationExpander.SupportedProperties);
-        var uaReader = new StyleSheetReader(HtmlImportLimits.Default, guard, uaParser, expander, new CssValueDiagnostics(null));
-        List<StyleRule> uaRules = [];
-        uaReader.Read(UserAgentStyles.StructuralSheet, StyleOrigin.UserAgent, truncated: false, uaRules);
-        uaReader.Read(UserAgentStyles.SemanticSheet, StyleOrigin.UserAgentSemantic, truncated: false, uaRules);
-        var uaIndex = new RuleIndex();
-        foreach (StyleRule rule in uaRules)
-        {
-            uaIndex.Add(rule);
-        }
-
+        RuleIndex uaIndex = Volatile.Read(ref s_userAgentRules) ?? ReadUserAgentRules(guard);
         var parser = new DeclarationParser(limits, guard, diagnostics, DeclarationExpander.SupportedProperties);
         RuleIndex? authorIndex = null;
         int authorRules = 0;
@@ -199,6 +191,27 @@ internal sealed class Cascade
 
         var paths = new ElementPaths(authorIndex?.UsesIds == true, authorIndex?.UsesClasses == true);
         return new Cascade(guard, parser, expander, uaIndex, authorIndex, paths, options) { AuthorRuleCount = authorRules };
+    }
+
+    // The style sheets of the user agent are the same for every document, so they are read once. They have their own parser: nothing in them can be reported or can use up the once-per-name
+    // budget of the document's, and the limits of the caller are for the document. A size is only what a font-relative length is checked against, which is valid with each.
+    private static RuleIndex ReadUserAgentRules(LimitGuard guard)
+    {
+        var diagnostics = new CssValueDiagnostics(null);
+        var expander = new DeclarationExpander(diagnostics, new CascadeOptions().BaseFontSizePoints, null, null);
+        var reader = new StyleSheetReader(HtmlImportLimits.Default, guard, new DeclarationParser(HtmlImportLimits.Default, guard, null, DeclarationExpander.SupportedProperties), expander, diagnostics);
+        List<StyleRule> rules = [];
+        reader.Read(UserAgentStyles.StructuralSheet, StyleOrigin.UserAgent, truncated: false, rules);
+        reader.Read(UserAgentStyles.SemanticSheet, StyleOrigin.UserAgentSemantic, truncated: false, rules);
+        var index = new RuleIndex();
+        foreach (StyleRule rule in rules)
+        {
+            index.Add(rule);
+        }
+
+        // Two threads may both read them; the index does not change any more.
+        Volatile.Write(ref s_userAgentRules, index);
+        return index;
     }
 
     /// <summary>Gets a cascade with the same style sheets and diagnostics for text with another base font size. Nothing is read again.</summary>

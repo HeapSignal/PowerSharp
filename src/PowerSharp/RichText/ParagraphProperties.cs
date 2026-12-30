@@ -76,7 +76,7 @@ public sealed class ParagraphProperties : ModelNode
 
             if ((value ?? 0) != (_level ?? 0) && Parent is Paragraph { Body: { } body } paragraph)
             {
-                body.ChangeLevel(paragraph, () => ModelProperty.Set(this, ref _level, value));
+                ChangeLevel(body, paragraph, value);
                 return;
             }
 
@@ -478,5 +478,11 @@ public sealed class ParagraphProperties : ModelNode
         }
 
         ModelProperty.Set(this, ref _tabStops, next);
+    }
+
+    // The closure of its own, so that a paragraph without a body makes none.
+    private void ChangeLevel(TextBody body, Paragraph paragraph, int? value)
+    {
+        body.ChangeLevel(paragraph, () => ModelProperty.Set(this, ref _level, value));
     }
 }

@@ -23,6 +23,7 @@ internal sealed class LegendLayouter
     private readonly double _widest;
     private readonly double _sum;
     private readonly double _rowPitch;
+    private readonly double _highest;
 
     internal LegendLayouter(ChartLegendInput legend, ChartTextMeasurer text, ChartRect chart, ChartRect content, ChartLayoutParameters parameters)
     {
@@ -47,8 +48,10 @@ internal sealed class LegendLayouter
             _entries.Add(new Entry(item, block, hasLine && item.Key != ChartLegendKeyKind.Circle ? parameters.LegendLineKeyLength : key, key, slot));
             _widest = Math.Max(_widest, block.TextWidth + slot);
             _sum += block.TextWidth + slot;
-            _rowPitch = Math.Max(_rowPitch, block.TextHeight + parameters.LegendRowGap);
+            _highest = Math.Max(_highest, block.TextHeight);
         }
+
+        _rowPitch = (_highest * parameters.LegendRowLineHeights) + parameters.LegendRowGap;
 
         Measure(chart, content);
     }
@@ -111,7 +114,7 @@ internal sealed class LegendLayouter
             return Create(bounds, placed);
         }
 
-        double line = _rowPitch - _parameters.LegendRowGap;
+        double line = _highest;
         if (_entries.Count * _widest <= bounds.Width)
         {
             PlaceRow(bounds, bounds.CenterY - (line / 2), placed);

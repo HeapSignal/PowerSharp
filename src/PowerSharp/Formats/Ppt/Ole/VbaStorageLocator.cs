@@ -14,10 +14,17 @@ using PowerSharp.Vba;
 namespace PowerSharp.Formats.Ppt.Ole;
 
 /// <summary>The VBA project of a file.</summary>
-/// <param name="Storage">The <c>VbaProjectStg</c>.</param>
-/// <param name="HasMacros"><c>fHasMacros</c>: whether the project has macros.</param>
-/// <param name="Version">The version of the VBA runtime that wrote it.</param>
-internal sealed record PptVbaProject(ExOleObjStg Storage, bool HasMacros, uint Version);
+/// <param name="storage">The <c>VbaProjectStg</c>.</param>
+/// <param name="hasMacros"><c>fHasMacros</c>: whether the project has macros.</param>
+/// <param name="version">The version of the VBA runtime that wrote it.</param>
+internal sealed class PptVbaProject(ExOleObjStg storage, bool hasMacros, uint version)
+{
+    public ExOleObjStg Storage { get; } = storage;
+
+    public bool HasMacros { get; } = hasMacros;
+
+    public uint Version { get; } = version;
+}
 
 /// <summary>
 /// Finds the <c>VbaProjectStg</c> that the <c>VBAInfoAtom</c> names and hands it to the presentation as the source of its VBA project (FR-PPT-239). It

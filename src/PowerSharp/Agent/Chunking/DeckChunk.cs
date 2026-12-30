@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Chunking;
 
@@ -64,5 +65,5 @@ public sealed record ChunkMetadata
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow)]
-[JsonSerializable(typeof(DeckChunk))]
-internal sealed partial class ChunkJsonContext : JsonSerializerContext;
+[JsonContract(typeof(DeckChunk))]
+internal sealed partial class ChunkJsonContext : JsonContractContext;

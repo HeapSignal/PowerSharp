@@ -1,17 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System.Numerics;
 using PowerSharp.Bench;
 using PowerSharp.Benchmarks.Harness;
-using PowerSharp.Graphics;
-using PowerSharp.Graphics.Building;
-using PowerSharp.Graphics.Paints;
-using PowerSharp.Graphics.Paths;
-using PowerSharp.Graphics.Resources;
-using PowerSharp.Primitives.Colors;
-using PowerSharp.Primitives.Diagnostics;
-using PowerSharp.Primitives.Geometry;
-using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Native;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Raster.Backends;
@@ -37,45 +27,7 @@ public static class NativeCopyBenchmarks
     {
         IRasterBackendFactory factory = NativeRenderCore.CreateFactory(new NativeBackendOptions(NativeMode.Prefer, MaxThreads: 1));
         return factory.IsAvailable
-            ? [Micro.Of("native.page.copy", "raster", () => new PageState(factory), static state => state.Draw(), "NFR-NAT-006")]
+            ? [Micro.Of("native.page.copy", "raster", () => new NativePage(factory.CreateEngine(RasterBackendOptions.Default), NativePage.Filled(Width, Height), Width, Height), static state => state.Draw(), "NFR-NAT-006")]
             : [];
-    }
-
-    private sealed class PageState : IDisposable
-    {
-        private readonly ResourceBudget _budget = new(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null), CancellationToken.None);
-        private readonly IRasterEngine _engine;
-        private readonly IRasterSurface _surface;
-        private readonly RasterDrawParameters _parameters;
-        private readonly DisplayList _page = Page();
-
-        public PageState(IRasterBackendFactory factory)
-        {
-            _engine = factory.CreateEngine(RasterBackendOptions.Default);
-            _surface = _engine.RentSurface(Width, Height, _budget);
-            _parameters = new RasterDrawParameters { Budget = _budget };
-        }
-
-        public void Draw()
-        {
-            _engine.Draw(_page, _surface, _parameters, CancellationToken.None);
-        }
-
-        public void Dispose()
-        {
-            _surface.Dispose();
-            _engine.Dispose();
-            _budget.Dispose();
-        }
-
-        private static DisplayList Page()
-        {
-            var builder = new DisplayListBuilder(new SizeF(Width, Height));
-            builder.FillPath(
-                builder.AddPath(new PathBuilder().MoveTo(new Vector2(0f, 0f)).LineTo(new Vector2(Width, 0f)).LineTo(new Vector2(Width, Height)).LineTo(new Vector2(0f, Height)).Close().ToPath()),
-                builder.AddPaint(new SolidPaint(new ColorF(0f, 0.2f, 0.6f, 1f))),
-                FillRule.NonZero);
-            return builder.Build();
-        }
     }
 }

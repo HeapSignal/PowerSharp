@@ -53,16 +53,29 @@ internal enum ExternalObjectKind : byte
 internal readonly record struct ExternalOleObjectInfo(uint DrawAspect, uint ObjectType, uint SubType, uint PersistIdRef);
 
 /// <summary>One external object of the <c>ExObjListContainer</c>, found by its identifier (FR-PPT-047).</summary>
-/// <param name="ExObjId">The identifier a shape names through its <c>ExObjRefAtom</c>.</param>
-/// <param name="Kind">The kind of the object.</param>
-/// <param name="Record">
+/// <param name="exObjId">The identifier a shape names through its <c>ExObjRefAtom</c>.</param>
+/// <param name="kind">The kind of the object.</param>
+/// <param name="record">
 /// The container of the object, as the reader of the list walked it: walk its children for the strings, the preview and the other atoms that
 /// a later mapper reads.
 /// </param>
-/// <param name="Ordinal">The position of the object in the list, from 0.</param>
-/// <param name="Ole">The <c>ExOleObjAtom</c> of an OLE object or control, or <see langword="null"/> for the other kinds.</param>
-/// <param name="SoundIdRef">The <c>soundIdRef</c> of an embedded sound (<c>ExWAVAudioEmbeddedAtom</c>), or <see langword="null"/> for the other kinds.</param>
-internal sealed record ExternalObjectEntry(uint ExObjId, ExternalObjectKind Kind, RecordEntry Record, int Ordinal, ExternalOleObjectInfo? Ole, uint? SoundIdRef);
+/// <param name="ordinal">The position of the object in the list, from 0.</param>
+/// <param name="ole">The <c>ExOleObjAtom</c> of an OLE object or control, or <see langword="null"/> for the other kinds.</param>
+/// <param name="soundIdRef">The <c>soundIdRef</c> of an embedded sound (<c>ExWAVAudioEmbeddedAtom</c>), or <see langword="null"/> for the other kinds.</param>
+internal sealed class ExternalObjectEntry(uint exObjId, ExternalObjectKind kind, RecordEntry record, int ordinal, ExternalOleObjectInfo? ole, uint? soundIdRef)
+{
+    public uint ExObjId { get; } = exObjId;
+
+    public ExternalObjectKind Kind { get; } = kind;
+
+    public RecordEntry Record { get; } = record;
+
+    public int Ordinal { get; } = ordinal;
+
+    public ExternalOleObjectInfo? Ole { get; } = ole;
+
+    public uint? SoundIdRef { get; } = soundIdRef;
+}
 
 /// <summary>
 /// The index of the external objects of a presentation by <c>exObjId</c> (FR-PPT-047): hyperlinks, embedded and linked OLE objects, controls,

@@ -267,7 +267,7 @@ internal static class FormulaReferenceShifter
         }
 
         end = i;
-        part = new Part(column - 1, columnAbsolute, (int)row - 1, rowAbsolute, HasColumn: true, HasRow: true);
+        part = new Part(column - 1, columnAbsolute, (int)row - 1, rowAbsolute, hasColumn: true, hasRow: true);
         return true;
     }
 
@@ -299,14 +299,26 @@ internal static class FormulaReferenceShifter
 
         end = i;
         part = letters
-            ? new Part((int)value - 1, absolute, 0, false, HasColumn: true, HasRow: false)
-            : new Part(0, false, (int)value - 1, absolute, HasColumn: false, HasRow: true);
+            ? new Part((int)value - 1, absolute, 0, false, hasColumn: true, hasRow: false)
+            : new Part(0, false, (int)value - 1, absolute, hasColumn: false, hasRow: true);
         return true;
     }
 
     /// <summary>One end of a reference: a column, a row or both, each with its <c>$</c> marker.</summary>
-    private readonly record struct Part(int Column, bool ColumnAbsolute, int Row, bool RowAbsolute, bool HasColumn, bool HasRow)
+    private readonly struct Part(int column, bool columnAbsolute, int row, bool rowAbsolute, bool hasColumn, bool hasRow)
     {
+        public int Column { get; init; } = column;
+
+        public bool ColumnAbsolute { get; } = columnAbsolute;
+
+        public int Row { get; init; } = row;
+
+        public bool RowAbsolute { get; } = rowAbsolute;
+
+        public bool HasColumn { get; } = hasColumn;
+
+        public bool HasRow { get; } = hasRow;
+
         internal bool IsValid => (!HasColumn || (Column >= 0 && Column < SpreadsheetGrid.MaxColumns)) && (!HasRow || (Row >= 0 && Row < SpreadsheetGrid.MaxRows));
 
         internal Part Move(int rows, int columns)

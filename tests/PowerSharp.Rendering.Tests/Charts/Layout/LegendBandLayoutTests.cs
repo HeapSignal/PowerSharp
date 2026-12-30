@@ -55,7 +55,7 @@ public sealed class LegendBandLayoutTests
         Assert.AreEqual(145, legend.Y, 1e-9);
     }
 
-    // Entries of a character of 5 pt and a line of 12 pt: the key is 5.4 pt wide in a slot of 10.8 pt, and the rows are 18 pt apart.
+    // Entries of a character of 5 pt and a line of 12 pt: the key is 5.4 pt wide in a slot of 10.8 pt, and the rows are 17.88 pt apart: 0.99 of the line and 6 pt.
     [TestMethod]
     public void Layout_VerticalLegend_IsAsWideAsItsWidestEntry()
     {
@@ -65,9 +65,9 @@ public sealed class LegendBandLayoutTests
 
         ChartPlacedLegend legend = deck.LayOut(chart).Legend!;
 
-        ChartTestDeck.AssertRect(legend.Bounds, 467.2, 123, 26.8, 54);
-        ChartTestDeck.AssertRect(legend.Entries[1].Text.Bounds, 479.5, 144, 10, 12);
-        ChartTestDeck.AssertRect(legend.Entries[1].Key, 471.4, 146.7, 5.4, 5.4);
+        ChartTestDeck.AssertRect(legend.Bounds, 467.2, 123.18, 26.8, 53.64);
+        ChartTestDeck.AssertRect(legend.Entries[1].Text.Bounds, 479.5, 144.06, 10, 12);
+        ChartTestDeck.AssertRect(legend.Entries[1].Key, 471.4, 146.76, 5.4, 5.4);
     }
 
     [TestMethod]
@@ -84,8 +84,8 @@ public sealed class LegendBandLayoutTests
 
         // A third of the width less 3 pt and the key are 86.2 pt: 17 characters of 5 pt fit, so every row has two lines.
         Assert.AreEqual(2, legend.Entries[0].Text.Text.LineCount);
-        Assert.AreEqual(2 * 30, legend.Bounds.Height, 0.02);
-        Assert.AreEqual(30, legend.Entries[1].Bounds.Y - legend.Entries[0].Bounds.Y, 0.02);
+        Assert.AreEqual(2 * 29.76, legend.Bounds.Height, 0.02);
+        Assert.AreEqual(29.76, legend.Entries[1].Bounds.Y - legend.Entries[0].Bounds.Y, 0.02);
         Assert.AreEqual(RichText.ParagraphAlignment.Left, legend.Entries[0].Text.Text.Body.Paragraphs[0].Properties.Alignment);
     }
 
@@ -119,7 +119,7 @@ public sealed class LegendBandLayoutTests
         // Three entries of 20.8 pt, and four gaps of 0.15 times that.
         Assert.AreEqual(1.2 * 3 * 20.8, legend.Bounds.Width, 0.05);
         Assert.AreEqual(250, legend.Bounds.CenterX, 0.02);
-        Assert.AreEqual(276, legend.Bounds.Y, 0.02);
+        Assert.AreEqual(276.12, legend.Bounds.Y, 0.02);
         Assert.AreEqual(294, legend.Bounds.Bottom, 0.02);
     }
 
@@ -145,7 +145,7 @@ public sealed class LegendBandLayoutTests
         Chart chart = deck.AddColumns(series: 9, height: 100);
         _ = chart.ShowLegend(LegendPosition.Right);
 
-        // 88 pt hold four rows of 18 pt.
+        // 88 pt hold four rows of 17.88 pt.
         Assert.HasCount(4, deck.LayOut(chart).Legend!.Entries);
     }
 
@@ -159,6 +159,6 @@ public sealed class LegendBandLayoutTests
         ChartPlacedLegend legend = deck.LayOut(chart).Legend!;
 
         ChartTestDeck.AssertItems("S1|S3", legend.Entries.Select(static entry => entry.Text.Text.Input.Text));
-        Assert.AreEqual(36, legend.Bounds.Height, 0.02);
+        Assert.AreEqual(2 * 17.88, legend.Bounds.Height, 0.02);
     }
 }

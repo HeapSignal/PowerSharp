@@ -576,14 +576,29 @@ internal static class LegacyCommentsMapper
     // ---- state ------------------------------------------------------------------------------------------------------------------------
 
     // What one p:cm is written with.
-    private sealed record WriteItem(
-        Comment Comment,
-        uint AuthorId,
-        uint Idx,
-        uint? ParentAuthorId,
-        uint? ParentIdx,
-        string? DtText,
-        int? Bias);
+    private sealed class WriteItem(
+        Comment comment,
+        uint authorId,
+        uint idx,
+        uint? parentAuthorId,
+        uint? parentIdx,
+        string? dtText,
+        int? bias)
+    {
+        public Comment Comment { get; } = comment;
+
+        public uint AuthorId { get; } = authorId;
+
+        public uint Idx { get; } = idx;
+
+        public uint? ParentAuthorId { get; } = parentAuthorId;
+
+        public uint? ParentIdx { get; } = parentIdx;
+
+        public string? DtText { get; } = dtText;
+
+        public int? Bias { get; } = bias;
+    }
 
     // The time of a comment as the file wrote it: the instant it resolved to, the lexical form of dt (null when there was none) and the bias of its threading information.
     private sealed record TimeOrigin(DateTimeOffset? Created, string? DtText, int? Bias);

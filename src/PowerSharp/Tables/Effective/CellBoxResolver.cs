@@ -7,15 +7,32 @@ using PowerSharp.RichText;
 namespace PowerSharp.Tables.Effective;
 
 /// <summary>The effective text box of a cell: the values that <c>a:tcPr</c> declares or the schema defaults (FR-TBL-084).</summary>
-internal readonly record struct EffectiveCellBox(
-    EffectiveValue<Length> MarginLeft,
-    EffectiveValue<Length> MarginRight,
-    EffectiveValue<Length> MarginTop,
-    EffectiveValue<Length> MarginBottom,
-    EffectiveValue<TextAnchor> Anchor,
-    EffectiveValue<bool> AnchorCenter,
-    EffectiveValue<VerticalTextKind> Vertical,
-    EffectiveValue<TextHorizontalOverflow> HorizontalOverflow);
+internal readonly struct EffectiveCellBox(
+    EffectiveValue<Length> marginLeft,
+    EffectiveValue<Length> marginRight,
+    EffectiveValue<Length> marginTop,
+    EffectiveValue<Length> marginBottom,
+    EffectiveValue<TextAnchor> anchor,
+    EffectiveValue<bool> anchorCenter,
+    EffectiveValue<VerticalTextKind> vertical,
+    EffectiveValue<TextHorizontalOverflow> horizontalOverflow)
+{
+    public EffectiveValue<Length> MarginLeft { get; } = marginLeft;
+
+    public EffectiveValue<Length> MarginRight { get; } = marginRight;
+
+    public EffectiveValue<Length> MarginTop { get; } = marginTop;
+
+    public EffectiveValue<Length> MarginBottom { get; } = marginBottom;
+
+    public EffectiveValue<TextAnchor> Anchor { get; } = anchor;
+
+    public EffectiveValue<bool> AnchorCenter { get; } = anchorCenter;
+
+    public EffectiveValue<VerticalTextKind> Vertical { get; } = vertical;
+
+    public EffectiveValue<TextHorizontalOverflow> HorizontalOverflow { get; } = horizontalOverflow;
+}
 
 /// <summary>
 /// Resolves margins, anchor, anchor centring, text direction and horizontal overflow of a cell from the cell, else the built-in defaults: a table style defines none

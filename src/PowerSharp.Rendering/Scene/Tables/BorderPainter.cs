@@ -37,6 +37,9 @@ internal readonly record struct BorderRun(LineProperties Border, int First, int 
 /// </summary>
 internal static class BorderPainter
 {
+    // The default of a:ln@w, 0.75 pt.
+    private static readonly Length s_defaultWidth = new(9525);
+
     /// <summary>
     /// Gets the lines in the drawing order: inner vertical, inner horizontal, left and right, top and bottom borders, then the diagonals. In a
     /// right-to-left table the left border of a cell is on its right side and the diagonals are mirrored.
@@ -212,13 +215,12 @@ internal static class BorderPainter
 
     private static float GetWidth(LineProperties? line)
     {
-        return line is null ? 0 : GetStyle(line).Width;
+        return line is null ? 0 : StrokeStyleMapper.GetWidth(line.Width ?? s_defaultWidth);
     }
 
-    // The width of a line that declares none is the default of a:ln@w, 0.75 pt.
     private static StrokeStyle GetStyle(LineProperties line)
     {
-        return StrokeStyleMapper.Map(line.Width is null ? line with { Width = new Length(9525) } : line);
+        return StrokeStyleMapper.Map(line.Width is null ? line with { Width = s_defaultWidth } : line);
     }
 
     private static RectangleF GetBounds(BorderLine border)

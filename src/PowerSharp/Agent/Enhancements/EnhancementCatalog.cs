@@ -9,16 +9,26 @@ using PowerSharp.AgentInterface.Operations;
 namespace PowerSharp.AgentInterface.Enhancements;
 
 /// <summary>An operation or a read-only tool of spec 40 section 12.</summary>
-/// <param name="Name">The name that agents use, for example <c>resizeSlides</c>.</param>
-/// <param name="Annotations">
+/// <param name="name">The name that agents use, for example <c>resizeSlides</c>.</param>
+/// <param name="annotations">
 /// What hosts tell a model about it (FR-ENH-905). A read-only tool is read-only and idempotent. For an operation this is what the specification asks for; its descriptor in the
 /// <see cref="OperationRegistry"/> can add <see cref="OperationFlags.Idempotent"/>.
 /// </param>
-/// <param name="ErrorCodes">The codes that section 12 names for it, beside those that every operation has.</param>
-/// <param name="InputSchema">The document of <see cref="AgentSchemas"/> that describes its input, or <see langword="null"/> while there is none.</param>
-/// <param name="OutputSchema">The document of <see cref="AgentSchemas"/> that describes its result, or <see langword="null"/> while there is none.</param>
-internal sealed record EnhancementEntry(string Name, OperationFlags Annotations, IReadOnlyList<string> ErrorCodes, string? InputSchema, string? OutputSchema)
+/// <param name="errorCodes">The codes that section 12 names for it, beside those that every operation has.</param>
+/// <param name="inputSchema">The document of <see cref="AgentSchemas"/> that describes its input, or <see langword="null"/> while there is none.</param>
+/// <param name="outputSchema">The document of <see cref="AgentSchemas"/> that describes its result, or <see langword="null"/> while there is none.</param>
+internal sealed class EnhancementEntry(string name, OperationFlags annotations, IReadOnlyList<string> errorCodes, string? inputSchema, string? outputSchema)
 {
+    public string Name { get; } = name;
+
+    public OperationFlags Annotations { get; } = annotations;
+
+    public IReadOnlyList<string> ErrorCodes { get; } = errorCodes;
+
+    public string? InputSchema { get; } = inputSchema;
+
+    public string? OutputSchema { get; } = outputSchema;
+
     /// <summary>Gets a value indicating whether it is a tool that never changes a deck, and not an operation.</summary>
     public bool IsReadOnlyTool => (Annotations & OperationFlags.ReadOnly) != 0;
 

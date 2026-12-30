@@ -292,5 +292,10 @@ internal sealed class ReferenceReader
         _items.Add(reference);
     }
 
-    private sealed record PendingName(string Text, List<DirRecord> Records);
+    private sealed class PendingName(string text, List<DirRecord> records)
+    {
+        public string Text { get; } = text;
+
+        public List<DirRecord> Records { get; } = records;
+    }
 }

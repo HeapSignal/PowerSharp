@@ -24,6 +24,25 @@ namespace PowerSharp.Rendering.Scene;
 /// <param name="ToPage">The matrix from the space of the table, whose origin is its corner, to the page.</param>
 internal sealed record TableScene(ElementContext Element, Table Table, TableContentLayout Content, Matrix3x2 ToPage)
 {
+    private ElementRef?[]? _cellRefs;
+
+    /// <summary>Gets the borders and diagonals in the drawing order.</summary>
+    internal List<BorderLine> Borders => field ??= BorderPainter.GetLines(this);
+
+    /// <summary>Gets the ref of a cell of the layout, or <see langword="null"/> when it has none.</summary>
+    /// <param name="index">The index in the cells of the layout.</param>
+    internal ElementRef? GetCellRef(int index)
+    {
+        _cellRefs ??= new ElementRef?[Content.Layout.Cells.Count];
+        if (_cellRefs[index] is null)
+        {
+            CellLayout cell = Content.Layout.Cells[index];
+            _ = ElementRef.TryOf(Table[cell.Row, cell.Column], out _cellRefs[index]);
+        }
+
+        return _cellRefs[index];
+    }
+
     /// <summary>Gets the matrix from the space of a cell to the page.</summary>
     internal Matrix3x2 GetCellTransform(CellLayout cell)
     {
@@ -67,7 +86,7 @@ internal sealed class TableSceneBuilder : IElementPart
         }
 
         TableScene scene = element.Table;
-        List<BorderLine> borders = BorderPainter.GetLines(scene);
+        List<BorderLine> borders = scene.Borders;
         using (EmissionScope.Open(element.Builder))
         {
             if (element.Structure != ElementStructure.None)
@@ -81,10 +100,11 @@ internal sealed class TableSceneBuilder : IElementPart
         }
 
         CellTextPlacer.Paint(scene);
-        foreach (CellLayout cell in scene.Content.Layout.Cells)
+        for (int i = 0; i < scene.Content.Layout.Cells.Count; i++)
         {
-            if (ElementRef.TryOf(table[cell.Row, cell.Column], out ElementRef? reference))
+            if (scene.GetCellRef(i) is { } reference)
             {
+                CellLayout cell = scene.Content.Layout.Cells[i];
                 var corner = Vector2.Transform(default, scene.GetCellTransform(cell));
                 SizeF size = TableScene.ToSize(cell.Bounds.Width, cell.Bounds.Height);
                 page.SubElements.Add(new SubElementMetrics(reference, new RectangleF(corner.X, corner.Y, size.Width, size.Height)));

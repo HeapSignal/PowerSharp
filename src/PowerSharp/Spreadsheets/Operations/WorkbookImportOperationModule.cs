@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Workbooks;
 
@@ -37,10 +38,10 @@ internal sealed class WorkbookImportOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(ImportWorkbookTableOperation))]
-[JsonSerializable(typeof(ImportWorkbookChartOperation))]
-internal sealed partial class WorkbookImportOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(ImportWorkbookTableOperation))]
+[JsonContract(typeof(ImportWorkbookChartOperation))]
+internal sealed partial class WorkbookImportOperationJsonContext : JsonContractContext;
 
 /// <summary>What the schemas of the operations say beyond the types of their members.</summary>
 internal static class WorkbookImportSchemaConstraints

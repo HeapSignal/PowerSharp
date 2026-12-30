@@ -47,7 +47,7 @@ public static class ScriptItemizer
     /// <returns>The runs in text order; empty for empty text.</returns>
     public static IReadOnlyList<ScriptRun> Itemize(ReadOnlySpan<char> text)
     {
-        List<ScriptRun> runs = [];
+        var runs = new List<ScriptRun>(1);
         Itemize(text, runs);
         return runs;
     }
@@ -78,7 +78,7 @@ public static class ScriptItemizer
     /// <summary>Finds the runs of the characters of specific scripts: from the first to the last of their characters, including the neutral characters between.</summary>
     private static List<CoreRun> FindCoreRuns(ReadOnlySpan<char> text)
     {
-        List<CoreRun> cores = [];
+        var cores = new List<CoreRun>(1);
         ScriptSet candidates = default;
         UcdScript primary = default;
         bool open = false;

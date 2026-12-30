@@ -108,6 +108,8 @@
     <EnableAotAnalyzer>true</EnableAotAnalyzer>
     <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Nullable annotations of private members reach nobody, and they are 0.6 MB of PowerSharp.dll (T35.08.05). -->
+    <Features>$(Features);nullablePublicOnly</Features>
   </PropertyGroup>
 
   <!--

@@ -89,9 +89,9 @@ public sealed partial class TextLayout
     private readonly string? _text;
     private TextLayout? _full;
 
-    internal TextLayout(LayoutLine[] lines, LineContent[] content, PositionedGlyphRun[] runs, PositionedBullet[] bullets, PositionedInlineObject[] objects, LayoutColumn[] columns, RectangleF bounds, Matrix3x2 frameTransform, OverflowInfo overflow, AutofitResult? autofit, LayoutTrace trace)
+    internal TextLayout(LayoutLine[] lines, LineContent[] content, PositionedGlyphRun[] runs, PositionedBullet[] bullets, PositionedInlineObject[] objects, LayoutColumn[] columns, RectangleF bounds, Matrix3x2 frameTransform, OverflowInfo overflow, AutofitResult? autofit, LayoutTrace trace, (float Start, float End) frameEdges)
     {
-        _common = new CommonParts(content, Array.AsReadOnly(bullets), Array.AsReadOnly(objects), Array.AsReadOnly(columns), frameTransform, overflow, autofit, trace);
+        _common = new CommonParts(content, Array.AsReadOnly(bullets), Array.AsReadOnly(objects), Array.AsReadOnly(columns), frameTransform, overflow, autofit, trace, frameEdges);
         Lines = Array.AsReadOnly(lines);
         GlyphRuns = Array.AsReadOnly(runs);
         ContentBounds = bounds;
@@ -111,6 +111,30 @@ public sealed partial class TextLayout
         Lines = new SingleList<LayoutLine>(line);
         GlyphRuns = new SingleList<PositionedGlyphRun>(run);
         ContentBounds = new RectangleF(line.Bounds.Left, pattern.ContentBounds.Y, line.Bounds.Right - line.Bounds.Left, pattern.ContentBounds.Height);
+    }
+
+    /// <summary>Initializes the light layout of a text on several lines.</summary>
+    /// <param name="source">What makes the full layout.</param>
+    /// <param name="text">The text.</param>
+    /// <param name="pattern">The layout of another text in the same place with as many lines, which are as high.</param>
+    /// <param name="lines">The lines.</param>
+    /// <param name="runs">The glyphs of each line.</param>
+    internal TextLayout(LineLayouter source, string text, TextLayout pattern, LayoutLine[] lines, PositionedGlyphRun[] runs)
+    {
+        _common = pattern._common;
+        _source = source;
+        _text = text;
+        Lines = Array.AsReadOnly(lines);
+        GlyphRuns = Array.AsReadOnly(runs);
+        float left = float.PositiveInfinity;
+        float right = float.NegativeInfinity;
+        foreach (LayoutLine line in lines)
+        {
+            left = Math.Min(left, line.Bounds.Left);
+            right = Math.Max(right, line.Bounds.Right);
+        }
+
+        ContentBounds = new RectangleF(left, pattern.ContentBounds.Y, right - left, pattern.ContentBounds.Height);
     }
 
     /// <summary>Gets the columns with lines, in reading order.</summary>
@@ -222,11 +246,7 @@ public sealed partial class TextLayout
     }
 
     /// <summary>Gets where the text rectangle starts and ends along the lines, in the frame of the layout, whose origin is the text area.</summary>
-    internal (float Start, float End) FrameEdges
-    {
-        get => _common.FrameEdges;
-        init => _common = _common with { FrameEdges = value };
-    }
+    internal (float Start, float End) FrameEdges => _common.FrameEdges;
 
     /// <summary>Gets the boxes that a range of text covers, for selections and highlights.</summary>
     /// <param name="paragraph">The index of the paragraph.</param>
@@ -321,13 +341,29 @@ public sealed partial class TextLayout
         return IsLight ? [] : DecorationBuilder.Build(Lines, Content, FrameEdges, compatibility ?? LayoutCompatibility.PowerPoint);
     }
 
-    /// <summary>Gets the item that is the whole text, with its line, when nothing about it is special: plain text from left to right in the face that its formatting names.</summary>
-    internal (LayoutItem Item, LayoutParagraphStyle Style, LineArea Area)? GetPlainItem()
+    /// <summary>
+    /// Gets the item that is the whole text, with the areas of its first line and of the others, when nothing about it is special: plain text from left to right in the face that its
+    /// formatting names, whose lines end between words.
+    /// </summary>
+    internal (LayoutItem Item, LayoutParagraphStyle Style, LineArea Area, LineArea? Following)? GetPlainItem()
     {
-        return Content is [{ Paragraph: { FontScale: 1, Paragraph: { Items: [var item], Source.Style: var style } }, Line: { Reason: LineEndReason.ParagraphEnd, OverhangPt: 0, Hyphen: null, Tabs.Count: 0 } line }]
-            && item is { Kind: LayoutItemKind.Text, Level: 0, Face: not null, Origin: FallbackOrigin.Primary, Orientation: LayoutItemOrientation.Horizontal, SyntheticBold: false, SyntheticItalic: false, UsesSmallCapsFeature: false, SizeScale: 1, Mapped: null }
-            ? (item, style, line.Area)
-            : null;
+        LineContent[] content = Content;
+        if (content is not [{ Paragraph: { FontScale: 1, Paragraph: { Items: [{ Kind: LayoutItemKind.Text, Level: 0, Face: not null, Origin: FallbackOrigin.Primary, Orientation: LayoutItemOrientation.Horizontal, SyntheticBold: false, SyntheticItalic: false, UsesSmallCapsFeature: false, SizeScale: 1, Mapped: null } item], Source.Style: var style } paragraph } }, ..])
+        {
+            return null;
+        }
+
+        for (int i = 0; i < content.Length; i++)
+        {
+            if (!ReferenceEquals(content[i].Paragraph.Paragraph, paragraph)
+                || content[i].Line is not { OverhangPt: 0, Hyphen: null, Tabs.Count: 0 } line
+                || line.Reason != (i == content.Length - 1 ? LineEndReason.ParagraphEnd : LineEndReason.Opportunity))
+            {
+                return null;
+            }
+        }
+
+        return (item, style, content[0].Line.Area, content.Length > 1 ? content[1].Line.Area : null);
     }
 
     /// <summary>All but the lines and their glyphs.</summary>
@@ -339,10 +375,8 @@ public sealed partial class TextLayout
         Matrix3x2 FrameTransform,
         OverflowInfo Overflow,
         AutofitResult? Autofit,
-        LayoutTrace Trace)
-    {
-        internal (float Start, float End) FrameEdges { get; init; } = (float.NegativeInfinity, float.PositiveInfinity);
-    }
+        LayoutTrace Trace,
+        (float Start, float End) FrameEdges);
 
     /// <summary>What a line was made of.</summary>
     internal sealed record LineContent(BrokenParagraph Paragraph, BrokenLine Line, AlignedLine Aligned)

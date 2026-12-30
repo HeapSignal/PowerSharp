@@ -14,6 +14,8 @@
   <ItemGroup>
     <!-- The raster backend draws the missing-image placeholder with the icon of the materializer (RR-IMG-040). -->
     <InternalsVisibleTo Include="PowerSharp.Rendering" />
+    <!-- Both raster backends decode the pictures of a page ahead with ImageReadAhead. -->
+    <InternalsVisibleTo Include="PowerSharp.Rendering.Native" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The smoke app of the package PowerSharp.Rendering.Native (T26.17.05, T02.07.06, TR-NAT-008): it draws a slide with the native core and compares it with the picture of the managed rasterizer.
+    Kind "smoke" (tests/Directory.Build.props), never packed. This project has the binding as a project, so that the solution builds and checks the code. There is no native library for it, so it
+    runs with the argument for that (Program.cs). The app with the native core takes the package, as an app of somebody else does, and has a project outside of the repository's rules for packages:
+
+      bash eng/ci/pack-native-smoke.sh FOLDER      packs the packages, with the libraries in the folder of "cargo xtask pack", and builds the app for every platform
+      dotnet artifacts/native-smoke/app/PowerSharp.Rendering.Native.Smoke.dll
+  -->
+  <Import Project="Sources.props" />
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.Rendering.Native.Smoke</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering.Native\PowerSharp.Rendering.Native.csproj" />
+  </ItemGroup>
+
+</Project>

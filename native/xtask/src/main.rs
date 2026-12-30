@@ -43,9 +43,11 @@ mod simd_scan;
 mod size;
 mod source;
 mod stats;
+mod symbols;
 mod test;
 mod tool;
 mod unsafe_report;
+mod wasm;
 
 use cli::Command;
 use tool::{EXIT_USAGE, Outcome};
@@ -58,7 +60,12 @@ fn run(command: Command) -> Outcome {
         Command::Miri(part) => miri::run(part),
         Command::Fuzz(options) => fuzz::run(&options),
         Command::RunOnAndroid { program, arguments } => android::run_program(&program, &arguments),
-        Command::Pack { artifacts, out } => pack::run(&artifacts, &out),
+        Command::Pack {
+            artifacts,
+            out,
+            symbols,
+            partial,
+        } => pack::run(&artifacts, &out, symbols.as_deref(), partial),
         Command::Gate { rid, parity } => gate::run(rid, parity),
         Command::ReproCheck { rid } => repro::run(rid),
         Command::Help => {

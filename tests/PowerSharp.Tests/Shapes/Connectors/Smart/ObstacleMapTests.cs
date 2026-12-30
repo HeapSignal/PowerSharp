@@ -15,7 +15,7 @@ public sealed class ObstacleMapTests
 {
     private static ResolvedEnd End(double x, double y, int side)
     {
-        return new ResolvedEnd(x, y, side * Math.PI / 2, new RouteBox(x, y, x, y), IsAttached: true);
+        return new ResolvedEnd(x, y, side * Math.PI / 2, new RouteBox(x, y, x, y), isAttached: true);
     }
 
     [TestMethod]

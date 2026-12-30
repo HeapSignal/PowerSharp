@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.Text;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Formats.Ppt.Document;
@@ -73,8 +74,23 @@ internal static class ProgTagMapper
             if (child.Header.Type == (ushort)RecordType.ProgTags && child.Header.IsContainer)
             {
                 Apply(reader, child, page, () => page.AppData.Tags, reporter);
+                foreach (RecordEntry record in TextExtensionMapper.ReadTags(reader, child))
+                {
+                    if (IsPageExtension((RecordType)record.Header.Type))
+                    {
+                        PreservedRecords.Add(page, reader, record);
+                    }
+                }
             }
         }
+    }
+
+    /// <summary>Gets whether a record of the extensions of a page has no place in the model and is kept with the page: when the page was made, and what it does with the changes of its master.</summary>
+    /// <param name="type">The type of the record.</param>
+    /// <returns><see langword="true"/> for a record that the writer puts back into the tag.</returns>
+    internal static bool IsPageExtension(RecordType type)
+    {
+        return type is RecordType.SlideFlags10Atom or RecordType.SlideTime10Atom;
     }
 
     /// <summary>Maps the tags of a shape or a page.</summary>

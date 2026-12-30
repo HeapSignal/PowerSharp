@@ -114,8 +114,9 @@ jobs:
     permissions:
       contents: read
       actions: read
-      # Of the job `parity-issues`, which opens an issue for a page that differs.
+      # Of the jobs `parity-issues` and `report-failures`, which run for the schedule only. A called workflow has to get what its jobs ask for all the same.
       issues: write
+      checks: read
 
   native-sources:
     needs: version
@@ -152,6 +153,13 @@ jobs:
     with:
       version: ${{ needs.version.outputs.version }}
       enforce: ${{ needs.plan.outputs.publish == 'true' && needs.version.outputs.prerelease == 'false' }}
+
+  # T35.13.05: the accessibility tests of this commit and the conformance report, which is a file of the release.
+  accessibility:
+    needs: version
+    uses: ./.github/workflows/_accessibility-report.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
 
   # ---------- files ----------
 
@@ -211,10 +219,10 @@ jobs:
       - name: Install cargo-about
         run: |
           cargo install cargo-about --version "$(sed -n 's/^  CARGO_ABOUT_VERSION: "\(.*\)"/\1/p' .github/workflows/native.yml)" --locked
-      - name: Download the libraries for Linux and Android
+      - name: Download the libraries for Linux, Android and the browser
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: "native-assets-{linux-*,android}"
+          pattern: "native-assets-{linux-*,android,browser-wasm}"
           merge-multiple: true
           path: artifacts/native-assets
       - name: Download the libraries for Windows and Apple systems
@@ -225,7 +233,21 @@ jobs:
           path: artifacts/native-assets
       - name: Stage the files of the native package
         working-directory: native
-        run: bash ../eng/ci/annotate.sh cargo xtask pack --artifacts ../artifacts/native-assets --out ../artifacts/native-package
+        run: bash ../eng/ci/annotate.sh cargo xtask pack --artifacts ../artifacts/native-assets --out ../artifacts/native-package --symbols ../artifacts/native-symbols
+      # T26.16.04, FR-NAT-215, FR-PLT-035: an archive for each library, whose name has the RID and the build ID that ties the symbols to it.
+      - name: Pack the symbol files of the native libraries
+        run: |
+          mkdir -p artifacts/release-symbols
+          cd artifacts/native-symbols
+          for folder in *; do zip -q -X -r "../release-symbols/powersharp-native-symbols-$folder.zip" "$folder"; done
+          ls -l ../release-symbols
+      - name: Upload the symbol files of the native libraries
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-native-symbols
+          path: artifacts/release-symbols
+          if-no-files-found: error
+          retention-days: 14
       # Packs twice and compares, verifies the packages against eng/package-layouts.json, validates the SBOMs and the packages, and installs the tools.
       - name: Pack, compare, verify and install the tools
         run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- package --ci
@@ -360,7 +382,7 @@ jobs:
 
   assemble:
     name: assemble and validate
-    needs: [plan, version, sign-native-windows, sign-native-macos, sign-packages, binaries, agent-server, performance]
+    needs: [plan, version, sign-native-windows, sign-native-macos, sign-packages, binaries, agent-server, performance, accessibility]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -385,7 +407,7 @@ jobs:
       - name: Download the files
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: "release-{packages,binaries-*,agent-server}"
+          pattern: "release-{packages,native-symbols,binaries-*,agent-server,accessibility}"
           merge-multiple: true
           path: artifacts/release
       - name: Download the result of the performance gate

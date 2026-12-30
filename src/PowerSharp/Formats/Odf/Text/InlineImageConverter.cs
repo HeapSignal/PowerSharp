@@ -185,5 +185,14 @@ internal sealed class InlineImageConverter
         return new Length((long)Int128.Clamp(emu, Length.MinCoordinate.Emu, Length.MaxCoordinate.Emu));
     }
 
-    private sealed record Entry(OdfDrawingItem Item, Paragraph Paragraph, int TextLength, bool HasOffset);
+    private sealed class Entry(OdfDrawingItem item, Paragraph paragraph, int textLength, bool hasOffset)
+    {
+        public OdfDrawingItem Item { get; } = item;
+
+        public Paragraph Paragraph { get; } = paragraph;
+
+        public int TextLength { get; } = textLength;
+
+        public bool HasOffset { get; } = hasOffset;
+    }
 }

@@ -454,7 +454,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.10.04 — PowerPoint recompile check
 
-- Status: todo
+- Status: in-progress (`eng/interop/run-macro-in-powerpoint.ps1` and the decks are written, `OfficeCheckDeckTests`; `VbaRecompileTests` and a run in PowerPoint are missing)
 - Estimate: S
 - Depends on: T33.04.04
 - Spec: TR-VBA-003

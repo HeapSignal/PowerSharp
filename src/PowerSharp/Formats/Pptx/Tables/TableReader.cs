@@ -574,6 +574,14 @@ internal sealed class TableReader
         private readonly TablePreservation _kept;
         private readonly string _key;
 
+        // The cells are read one after another, so one tracker serves them all, and the row they are in has its own.
+        private readonly TextReadSupport.ChildTracker _cellTracker = new();
+        private readonly TextReadSupport.ChildTracker _rowTracker = new();
+
+        // The first cell without a body, and its key: PS1307 is reported once for a table, and the others are only counted.
+        private DiagnosticLocation? _cellWithoutBody;
+        private string? _cellWithoutBodyKey;
+
         public Walk(TableReader owner, ShapeReadServices services, PptxPartReader reader, Table table)
         {
             _owner = owner;
@@ -597,7 +605,7 @@ internal sealed class TableReader
             int depth = _reader.Depth;
             var parent = new TextReadSupport.ParentElement(A, GraphicDataName);
             var tracker = new TextReadSupport.ChildTracker();
-            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(_kept.GraphicData, tracker.Map);
+            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(_kept.GraphicData, tracker.Mapping);
             _ = _recorder.RecordUnknownAttributes(s_isKnownGraphicDataAttribute);
             for (int index = 0; FillReader.NextChild(_reader, depth); index++)
             {
@@ -627,7 +635,7 @@ internal sealed class TableReader
             bool isEmpty = _reader.IsEmptyElement;
             var parent = new TextReadSupport.ParentElement(A, TableName);
             var tracker = new TextReadSupport.ChildTracker();
-            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(_kept.TableElement, tracker.Map);
+            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(_kept.TableElement, tracker.Mapping);
             _ = _recorder.RecordUnknownAttributes(s_noKnownAttributes);
             for (int index = 0; !isEmpty && FillReader.NextChild(_reader, depth); index++)
             {
@@ -676,7 +684,7 @@ internal sealed class TableReader
             TableElementNode node = _kept.Properties;
             var parent = new TextReadSupport.ParentElement(A, PropertiesName);
             var tracker = new TextReadSupport.ChildTracker();
-            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(node, tracker.Map);
+            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(node, tracker.Mapping);
             _ = _recorder.RecordUnknownAttributes(s_isKnownPropertiesAttribute);
             for (int index = 0; !isEmpty && FillReader.NextChild(_reader, depth); index++)
             {
@@ -759,7 +767,7 @@ internal sealed class TableReader
             bool isEmpty = _reader.IsEmptyElement;
             var parent = new TextReadSupport.ParentElement(A, GridName);
             var tracker = new TextReadSupport.ChildTracker();
-            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(_kept.Grid, tracker.Map);
+            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(_kept.Grid, tracker.Mapping);
             _ = _recorder.RecordUnknownAttributes(s_noKnownAttributes);
             for (int index = 0; !isEmpty && FillReader.NextChild(_reader, depth); index++)
             {
@@ -785,7 +793,7 @@ internal sealed class TableReader
             bool isEmpty = _reader.IsEmptyElement;
             var parent = new TextReadSupport.ParentElement(A, ColumnName);
             var tracker = new TextReadSupport.ChildTracker();
-            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(column, tracker.Map);
+            using PreservedXmlRecorder.FrameScope frame = _recorder.Enter(column, tracker.Mapping);
             _ = _recorder.RecordUnknownAttributes(s_isKnownColumnAttribute);
             for (int index = 0; !isEmpty && FillReader.NextChild(_reader, depth); index++)
             {
@@ -800,14 +808,15 @@ internal sealed class TableReader
         {
             int columns = _table.Columns.Count;
             CheckCells(columns, _table.Rows.Count + 1L);
-            DiagnosticLocation location = _reader.CurrentLocation();
+            (int Line, int Column) start = _reader.MarkElement();
             int depth = _reader.Depth;
             bool isEmpty = _reader.IsEmptyElement;
             var row = new TableRow(ReadSize("h"));
             var parent = new TextReadSupport.ParentElement(A, RowName);
-            var tracker = new TextReadSupport.ChildTracker();
+            TextReadSupport.ChildTracker tracker = _rowTracker;
+            tracker.Clear();
             bool hasExtraCells = false;
-            using (_recorder.Enter(row, tracker.Map))
+            using (_recorder.Enter(row, tracker.Mapping))
             {
                 _ = _recorder.RecordUnknownAttributes(s_isKnownRowAttribute);
                 for (int index = 0; !isEmpty && FillReader.NextChild(_reader, depth); index++)
@@ -837,7 +846,7 @@ internal sealed class TableReader
 
             if (hasExtraCells || row.CellList.Count < columns)
             {
-                _context.Scope.Diagnostics.Report(DiagnosticDescriptors.GridInconsistencyRepaired, location, default, "PS1301:" + _key);
+                _context.Scope.Diagnostics.Report(DiagnosticDescriptors.GridInconsistencyRepaired, _reader.LocationOf(start), default, "PS1301:" + _key);
             }
 
             while (row.CellList.Count < columns)
@@ -851,7 +860,7 @@ internal sealed class TableReader
         // a:tc: rowSpan, gridSpan, hMerge, vMerge, id; a:txBody, a:tcPr, a:extLst (SR-TBL-008).
         private TableCell ReadCell()
         {
-            DiagnosticLocation location = _reader.CurrentLocation();
+            (int Line, int Column) start = _cellWithoutBody is null ? _reader.MarkElement() : default;
             int depth = _reader.Depth;
             bool isEmpty = _reader.IsEmptyElement;
             var cell = new TableCell { CellId = _reader.GetAttribute("id") };
@@ -864,10 +873,11 @@ internal sealed class TableReader
             _kept.SetExplicitMergeDefaults(cell, defaults);
 
             var parent = new TextReadSupport.ParentElement(A, CellName);
-            var tracker = new TextReadSupport.ChildTracker();
+            TextReadSupport.ChildTracker tracker = _cellTracker;
+            tracker.Clear();
             bool hasTextBody = false;
             bool hasFormat = false;
-            using (_recorder.Enter(cell, tracker.Map))
+            using (_recorder.Enter(cell, tracker.Mapping))
             {
                 _ = _recorder.RecordUnknownAttributes(s_isKnownCellAttribute);
                 for (int index = 0; !isEmpty && FillReader.NextChild(_reader, depth); index++)
@@ -898,7 +908,8 @@ internal sealed class TableReader
             if (!hasTextBody)
             {
                 GiveEmptyTextBody(cell);
-                _context.Scope.Diagnostics.Report(DiagnosticDescriptors.CellWithoutTextBody, location, default, "PS1307:" + _key);
+                _context.Scope.Diagnostics.Report(
+                    DiagnosticDescriptors.CellWithoutTextBody, _cellWithoutBody ??= _reader.LocationOf(start), default, _cellWithoutBodyKey ??= "PS1307:" + _key);
             }
 
             return cell;
@@ -983,9 +994,17 @@ internal sealed class TableReader
         // Called before a column or row is made: the cells of the table with it, where no columns or no rows count as one.
         private void CheckCells(long columns, long rows)
         {
-            _ = _context.Scope.Budget.Check(LimitIds.MaxTableRows, rows, _reader.CurrentLocation());
-            _ = _context.Scope.Budget.Check(LimitIds.MaxTableColumns, columns, _reader.CurrentLocation());
-            _ = _context.Scope.Budget.Check(LimitIds.MaxTableCells, Math.Max(columns, 1) * Math.Max(rows, 1), _reader.CurrentLocation());
+            CheckLimit(LimitIds.MaxTableRows, rows);
+            CheckLimit(LimitIds.MaxTableColumns, columns);
+            CheckLimit(LimitIds.MaxTableCells, Math.Max(columns, 1) * Math.Max(rows, 1));
+        }
+
+        private void CheckLimit(LimitId id, long value)
+        {
+            if (value > _context.Scope.Budget.Limits.Get(id))
+            {
+                _ = _context.Scope.Budget.Check(id, value, _reader.CurrentLocation());
+            }
         }
     }
 }

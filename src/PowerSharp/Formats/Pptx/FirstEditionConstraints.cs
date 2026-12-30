@@ -6,10 +6,17 @@ using System.Collections.Generic;
 namespace PowerSharp.Formats.Pptx;
 
 /// <summary>An open element of a part, as <see cref="FirstEditionConstraints"/> looks at it.</summary>
-/// <param name="NamespaceUri">The Transitional namespace.</param>
-/// <param name="LocalName">The local name.</param>
-/// <param name="HasEvent">Whether the element has an attribute <c>evt</c> with a value other than <c>none</c>.</param>
-internal readonly record struct FirstEditionElement(string NamespaceUri, string LocalName, bool HasEvent);
+/// <param name="namespaceUri">The Transitional namespace.</param>
+/// <param name="localName">The local name.</param>
+/// <param name="hasEvent">Whether the element has an attribute <c>evt</c> with a value other than <c>none</c>.</param>
+internal readonly struct FirstEditionElement(string namespaceUri, string localName, bool hasEvent)
+{
+    public string NamespaceUri { get; } = namespaceUri;
+
+    public string LocalName { get; } = localName;
+
+    public bool HasEvent { get; } = hasEvent;
+}
 
 /// <summary>
 /// What <see cref="OoxmlConformance.Ecma376First"/> output writes differently from Transitional output, besides leaving out <c>conformance</c> and writing
@@ -189,7 +196,7 @@ internal static class FirstEditionConstraints
             }
         }
 
-        return new FirstEditionElement(string.Empty, string.Empty, HasEvent: false);
+        return new FirstEditionElement(string.Empty, string.Empty, hasEvent: false);
     }
 
     private static void RewriteVerifier(List<(string Prefix, string LocalName, string NamespaceUri, string Value)> attributes)

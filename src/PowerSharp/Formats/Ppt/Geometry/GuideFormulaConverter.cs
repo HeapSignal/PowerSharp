@@ -145,12 +145,20 @@ internal readonly record struct BinaryGuide(BinaryFormula Formula, BinaryOperand
 }
 
 /// <summary>What the formulas of a shape can refer to besides each other.</summary>
-/// <param name="Left"><c>geoLeft</c>.</param>
-/// <param name="Top"><c>geoTop</c>.</param>
-/// <param name="Right"><c>geoRight</c>.</param>
-/// <param name="Bottom"><c>geoBottom</c>.</param>
-internal sealed record GuideContext(int Left = 0, int Top = 0, int Right = 21600, int Bottom = 21600)
+/// <param name="left"><c>geoLeft</c>.</param>
+/// <param name="top"><c>geoTop</c>.</param>
+/// <param name="right"><c>geoRight</c>.</param>
+/// <param name="bottom"><c>geoBottom</c>.</param>
+internal sealed class GuideContext(int left = 0, int top = 0, int right = 21600, int bottom = 21600)
 {
+    public int Left { get; } = left;
+
+    public int Top { get; } = top;
+
+    public int Right { get; } = right;
+
+    public int Bottom { get; } = bottom;
+
     /// <summary>The adjust values of the shape, adjust value 1 first; a missing one is 0.</summary>
     internal IReadOnlyList<int> Adjusts { get; init; } = [];
 

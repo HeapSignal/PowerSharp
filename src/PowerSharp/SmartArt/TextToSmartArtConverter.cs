@@ -148,8 +148,12 @@ public static class TextToSmartArtConverter
         SmartArtConverter.RemoveRelationships(body);
     }
 
-    private sealed record Branch(int Level, string Text)
+    private sealed class Branch(int level, string text)
     {
+        public int Level { get; } = level;
+
+        public string Text { get; } = text;
+
         internal List<Branch> Children { get; } = [];
     }
 }

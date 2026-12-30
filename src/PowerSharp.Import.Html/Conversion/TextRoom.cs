@@ -136,6 +136,20 @@ internal sealed class TextRoom
 
     private static double SizeOf(Paragraph paragraph, EffectiveParagraphProperties effective)
     {
-        return (paragraph.Runs.FirstOrDefault()?.Properties.Size ?? paragraph.EndProperties.Size ?? effective.DefaultRun.Size).ToPoints();
+        return (FirstRun(paragraph)?.Properties.Size ?? paragraph.EndProperties.Size ?? effective.DefaultRun.Size).ToPoints();
+    }
+
+    private static Run? FirstRun(Paragraph paragraph)
+    {
+        IReadOnlyList<InlineItem> items = paragraph.Items;
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (items[i] is Run run)
+            {
+                return run;
+            }
+        }
+
+        return null;
     }
 }

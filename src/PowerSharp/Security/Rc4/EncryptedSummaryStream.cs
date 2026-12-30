@@ -95,11 +95,20 @@ internal sealed class Rc4VerifierKeys : IRc4BlockKeys
 }
 
 /// <summary>One stream or storage of an <c>EncryptedSummary</c> stream, decrypted (<c>EncryptedStreamDescriptor</c>, [MS-OFFCRYPTO] 2.3.5.3).</summary>
-/// <param name="Name">The name of the stream or storage, for the property sets <c>\u0005SummaryInformation</c> and <c>\u0005DocumentSummaryInformation</c>.</param>
-/// <param name="IsStream"><see langword="true"/> for a stream, <see langword="false"/> for a storage (the bytes of a compound file).</param>
-/// <param name="Block">The block number whose key encrypted the entry.</param>
-/// <param name="Data">The plaintext.</param>
-internal sealed record EncryptedSummaryEntry(string Name, bool IsStream, uint Block, byte[] Data);
+/// <param name="name">The name of the stream or storage, for the property sets <c>\u0005SummaryInformation</c> and <c>\u0005DocumentSummaryInformation</c>.</param>
+/// <param name="isStream"><see langword="true"/> for a stream, <see langword="false"/> for a storage (the bytes of a compound file).</param>
+/// <param name="block">The block number whose key encrypted the entry.</param>
+/// <param name="data">The plaintext.</param>
+internal sealed class EncryptedSummaryEntry(string name, bool isStream, uint block, byte[] data)
+{
+    public string Name { get; } = name;
+
+    public bool IsStream { get; } = isStream;
+
+    public uint Block { get; } = block;
+
+    public byte[] Data { get; } = data;
+}
 
 /// <summary>The decrypted content of an <c>EncryptedSummary</c> stream.</summary>
 internal sealed class EncryptedSummaryContent
@@ -145,9 +154,14 @@ internal sealed class EncryptedSummaryContent
 internal readonly record struct PptSummaryOutput(byte[]? SummaryInformation, byte[] DocumentSummaryInformation, byte[]? EncryptedSummary, bool PropertiesEncrypted);
 
 /// <summary>What <see cref="EncryptedSummaryStream.ReadPlaintextProperties"/> found.</summary>
-/// <param name="Readable"><see langword="true"/> when the property sets are plaintext and were read; <see langword="false"/> when they are in the <c>EncryptedSummary</c> stream.</param>
-/// <param name="Result">The counts of the mapping; default when <paramref name="Readable"/> is <see langword="false"/>.</param>
-internal readonly record struct PptPlaintextProperties(bool Readable, PropertySetMapResult Result);
+/// <param name="readable"><see langword="true"/> when the property sets are plaintext and were read; <see langword="false"/> when they are in the <c>EncryptedSummary</c> stream.</param>
+/// <param name="result">The counts of the mapping; default when <paramref name="readable"/> is <see langword="false"/>.</param>
+internal readonly struct PptPlaintextProperties(bool readable, PropertySetMapResult result)
+{
+    public bool Readable { get; } = readable;
+
+    public PropertySetMapResult Result { get; } = result;
+}
 
 /// <summary>
 /// The <c>EncryptedSummary</c> stream of an RC4 CryptoAPI encrypted PPT: the document properties that PowerPoint moves out of the plaintext property sets
@@ -375,11 +389,11 @@ internal static class EncryptedSummaryStream
         ArgumentNullException.ThrowIfNull(reporter);
         if (file.Root.GetStream(StreamName) is not null)
         {
-            return new PptPlaintextProperties(Readable: false, default);
+            return new PptPlaintextProperties(readable: false, default);
         }
 
         var streams = PptStreamSet.Open(file, DocumentFormat.Ppt, reporter);
-        return new PptPlaintextProperties(Readable: true, PropertySetMapper.MapStreams(streams, target, reporter, limits));
+        return new PptPlaintextProperties(readable: true, PropertySetMapper.MapStreams(streams, target, reporter, limits));
     }
 
     /// <summary>Maps the property sets of a decrypted <c>EncryptedSummary</c> stream into the document properties (FR-SEC-076).</summary>

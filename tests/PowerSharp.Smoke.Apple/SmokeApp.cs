@@ -36,7 +36,12 @@ public sealed class SmokeApp : UIApplicationDelegate
         bool passed;
         using (OutputSmokeHost host = new(temporaryDirectory))
         {
-            passed = SmokeScenario.CreateDefault().Run(host);
+#if SMOKE_NATIVE
+            const bool withNativeCore = true;
+#else
+            const bool withNativeCore = false;
+#endif
+            passed = SmokeScenario.CreateDefault(withNativeCore).Run(host);
         }
 
         Environment.Exit(passed ? 0 : 1);

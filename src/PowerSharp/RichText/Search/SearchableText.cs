@@ -88,7 +88,7 @@ internal readonly struct SearchableText
         for (int i = 0; i < entries.Length; i++)
         {
             int count = ((Run)items[i]).Text.Length;
-            entries[i] = new Entry(items[i], start, count, start, Opaque: false);
+            entries[i] = new Entry(items[i], start, count, start, opaque: false);
             start += count;
         }
 
@@ -142,7 +142,7 @@ internal readonly struct SearchableText
 
     private Entry[] Entries()
     {
-        return _entries ?? (_single is null ? [] : [new Entry(_single, 0, Text.Length, 0, Opaque: false)]);
+        return _entries ?? (_single is null ? [] : [new Entry(_single, 0, Text.Length, 0, opaque: false)]);
     }
 
     private void CheckRange(int start, int length)
@@ -152,5 +152,16 @@ internal readonly struct SearchableText
         ArgumentOutOfRangeException.ThrowIfGreaterThan(length, Text.Length - start);
     }
 
-    private readonly record struct Entry(InlineItem Item, int Start, int Length, int AgentStart, bool Opaque);
+    private readonly struct Entry(InlineItem item, int start, int length, int agentStart, bool opaque)
+    {
+        public InlineItem Item { get; } = item;
+
+        public int Start { get; } = start;
+
+        public int Length { get; } = length;
+
+        public int AgentStart { get; } = agentStart;
+
+        public bool Opaque { get; } = opaque;
+    }
 }

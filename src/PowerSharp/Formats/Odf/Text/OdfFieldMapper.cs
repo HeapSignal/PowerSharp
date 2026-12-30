@@ -17,28 +17,52 @@ using PowerSharp.RichText;
 namespace PowerSharp.Formats.Odf.Text;
 
 /// <summary>The date and time of a slide's footer area as the declaration chosen by <c>presentation:use-date-time-name</c> gives it (FR-ODP-201).</summary>
-/// <param name="IsFixed">Whether the text is a fixed date (<c>presentation:source</c> is <c>fixed</c>) or the current date and time (<c>current-date</c>).</param>
-/// <param name="Text">The fixed text; <see langword="null"/> for the current date.</param>
-/// <param name="Format">The date and time field type that the data style's nearest model format gives; <see cref="TextFieldKind.DateTime"/> when the declaration names no readable data style. Meaningless for a fixed date.</param>
-/// <param name="DataStyleName">The <c>style:data-style-name</c> of the declaration, kept as preserved data, or <see langword="null"/>.</param>
-internal sealed record OdfPageDateTime(bool IsFixed, string? Text, TextFieldKind Format, string? DataStyleName);
+/// <param name="isFixed">Whether the text is a fixed date (<c>presentation:source</c> is <c>fixed</c>) or the current date and time (<c>current-date</c>).</param>
+/// <param name="text">The fixed text; <see langword="null"/> for the current date.</param>
+/// <param name="format">The date and time field type that the data style's nearest model format gives; <see cref="TextFieldKind.DateTime"/> when the declaration names no readable data style. Meaningless for a fixed date.</param>
+/// <param name="dataStyleName">The <c>style:data-style-name</c> of the declaration, kept as preserved data, or <see langword="null"/>.</param>
+internal sealed class OdfPageDateTime(bool isFixed, string? text, TextFieldKind format, string? dataStyleName)
+{
+    public bool IsFixed { get; } = isFixed;
+
+    public string? Text { get; } = text;
+
+    public TextFieldKind Format { get; } = format;
+
+    public string? DataStyleName { get; } = dataStyleName;
+}
 
 /// <summary>The header, footer, date-time and slide-number areas of one page as the declarations and the display flags of its style give them (FR-ODP-201).</summary>
-/// <param name="SlideNumberVisible">Whether <c>presentation:display-page-number</c> is true.</param>
-/// <param name="FooterVisible">Whether <c>presentation:display-footer</c> is true.</param>
-/// <param name="DateTimeVisible">Whether <c>presentation:display-date-time</c> is true.</param>
-/// <param name="HeaderVisible">Whether <c>presentation:display-header</c> is true.</param>
-/// <param name="FooterText">The text of the footer declaration the page uses, or <see langword="null"/>.</param>
-/// <param name="HeaderText">The text of the header declaration the page uses, or <see langword="null"/>.</param>
-/// <param name="DateTime">The date and time declaration the page uses, or <see langword="null"/>.</param>
-internal sealed record OdfPageHeaderFooter(
-    bool SlideNumberVisible,
-    bool FooterVisible,
-    bool DateTimeVisible,
-    bool HeaderVisible,
-    string? FooterText,
-    string? HeaderText,
-    OdfPageDateTime? DateTime);
+/// <param name="slideNumberVisible">Whether <c>presentation:display-page-number</c> is true.</param>
+/// <param name="footerVisible">Whether <c>presentation:display-footer</c> is true.</param>
+/// <param name="dateTimeVisible">Whether <c>presentation:display-date-time</c> is true.</param>
+/// <param name="headerVisible">Whether <c>presentation:display-header</c> is true.</param>
+/// <param name="footerText">The text of the footer declaration the page uses, or <see langword="null"/>.</param>
+/// <param name="headerText">The text of the header declaration the page uses, or <see langword="null"/>.</param>
+/// <param name="dateTime">The date and time declaration the page uses, or <see langword="null"/>.</param>
+internal sealed class OdfPageHeaderFooter(
+    bool slideNumberVisible,
+    bool footerVisible,
+    bool dateTimeVisible,
+    bool headerVisible,
+    string? footerText,
+    string? headerText,
+    OdfPageDateTime? dateTime)
+{
+    public bool SlideNumberVisible { get; } = slideNumberVisible;
+
+    public bool FooterVisible { get; } = footerVisible;
+
+    public bool DateTimeVisible { get; } = dateTimeVisible;
+
+    public bool HeaderVisible { get; } = headerVisible;
+
+    public string? FooterText { get; } = footerText;
+
+    public string? HeaderText { get; } = headerText;
+
+    public OdfPageDateTime? DateTime { get; } = dateTime;
+}
 
 /// <summary>
 /// Maps the hyperlinks and the fields of ODF text to the text model, and the header, footer and date-time declarations of a presentation to the
@@ -497,6 +521,7 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
 
         var field = new TextField(TextFieldKind.SlideNumber);
         _ = _capture.CaptureAttributes(reader, field, static r => IsTextAttribute(r, "select-page") || IsTextAttribute(r, "page-adjust"));
+        _ = _names.Record(field, OdfNamespace.Text, "select-page", select);
         AddField(reader, sink, field, location);
     }
 
@@ -597,6 +622,10 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
         if (spans.Count > 0)
         {
             _ = _names.RecordSpan(item, spans[^1]);
+            if (spans.Count > 1)
+            {
+                _names.OtherStyles?.Invoke(item);
+            }
         }
 
         _formatting?.FormatRun(properties, in paragraph, spans);
@@ -893,23 +922,63 @@ internal sealed class OdfFieldMapper : IOdfTextExtension
         }
     }
 
-    private sealed record PendingLink(RunProperties Properties, string Name, string? Tooltip, string? Frame, DiagnosticLocation? Location);
+    private sealed class PendingLink(RunProperties properties, string name, string? tooltip, string? frame, DiagnosticLocation? location)
+    {
+        public RunProperties Properties { get; } = properties;
 
-    private sealed record DateTimeDeclaration(bool IsFixed, string Text, string? DataStyleName, DiagnosticLocation? Location);
+        public string Name { get; } = name;
+
+        public string? Tooltip { get; } = tooltip;
+
+        public string? Frame { get; } = frame;
+
+        public DiagnosticLocation? Location { get; } = location;
+    }
+
+    private sealed class DateTimeDeclaration(bool isFixed, string text, string? dataStyleName, DiagnosticLocation? location)
+    {
+        public bool IsFixed { get; } = isFixed;
+
+        public string Text { get; } = text;
+
+        public string? DataStyleName { get; } = dataStyleName;
+
+        public DiagnosticLocation? Location { get; } = location;
+    }
 
     /// <summary>What one model date and time format shows.</summary>
-    private readonly record struct FormatTarget(
-        int Number,
-        bool HasDate,
-        bool Weekday,
-        bool Day,
-        int MonthClass,
-        int YearDigits,
-        bool DayFirst,
-        bool HasTime,
-        bool TwelveHour,
-        bool Seconds)
+    private readonly struct FormatTarget(
+        int number,
+        bool hasDate,
+        bool weekday,
+        bool day,
+        int monthClass,
+        int yearDigits,
+        bool dayFirst,
+        bool hasTime,
+        bool twelveHour,
+        bool seconds)
     {
+        public int Number { get; } = number;
+
+        public bool HasDate { get; } = hasDate;
+
+        public bool Weekday { get; } = weekday;
+
+        public bool Day { get; } = day;
+
+        public int MonthClass { get; } = monthClass;
+
+        public int YearDigits { get; } = yearDigits;
+
+        public bool DayFirst { get; } = dayFirst;
+
+        public bool HasTime { get; } = hasTime;
+
+        public bool TwelveHour { get; } = twelveHour;
+
+        public bool Seconds { get; } = seconds;
+
         public int DistanceTo(OdfDataStyleDescription style)
         {
             int score = 0;

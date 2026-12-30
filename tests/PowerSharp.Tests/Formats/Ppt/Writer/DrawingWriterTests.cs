@@ -21,26 +21,35 @@ public sealed class DrawingWriterTests
 {
     private const int Cluster = 1024;
 
+    // PowerPoint writes the shape of the background only for a page that has a background of its own (measured in the files of the corpus).
     [TestMethod]
-    public void Write_Drawing_HasTheGroupTheBackgroundAndTheShapes()
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Write_Drawing_HasTheGroupTheShapesAndTheOwnBackground(bool hasBackground)
     {
         using Presentation presentation = CreateSlide(out Slide slide, 2);
+        if (hasBackground)
+        {
+            slide.Background.Properties = new BackgroundProperties(new SolidFill(ColorSpec.FromSrgb(0x12, 0x34, 0x56)));
+        }
 
         WrittenRecord drawing = Drawing(WrittenPpt.Write(presentation).Slides[^1]);
 
-        WrittenRecord.AreEqual(drawing.ChildTypes, RecordType.OfficeArtFDG, RecordType.OfficeArtSpgrContainer, RecordType.OfficeArtSpContainer);
+        WrittenRecord.AreEqual(drawing.ChildTypes, [RecordType.OfficeArtFDG, RecordType.OfficeArtSpgrContainer, .. hasBackground ? [RecordType.OfficeArtSpContainer] : Array.Empty<RecordType>()]);
         WrittenRecord[] group = drawing[RecordType.OfficeArtSpgrContainer].Children;
         Assert.HasCount(3, group);
         uint first = Id(group[0]);
         Assert.AreEqual(0u, first % Cluster);
         Assert.AreEqual(0x005u, Header(group[0]).Number(4));
-        Assert.AreEqual(first + 1, Id(drawing[RecordType.OfficeArtSpContainer]));
-        Assert.AreEqual(0xC00u, Header(drawing[RecordType.OfficeArtSpContainer]).Number(4));
+        if (hasBackground)
+        {
+            Assert.AreEqual(first + 1, Id(drawing[RecordType.OfficeArtSpContainer]));
+            Assert.AreEqual(0xC00u, Header(drawing[RecordType.OfficeArtSpContainer]).Number(4));
+        }
 
         // The two shapes and the group around them; the background does not count (measured).
         Assert.AreEqual(3u, drawing[RecordType.OfficeArtFDG].Number(0));
         Assert.AreEqual(group.Max(Id), drawing[RecordType.OfficeArtFDG].Number(4));
-        _ = slide;
     }
 
     [TestMethod]

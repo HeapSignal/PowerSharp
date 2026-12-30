@@ -15,10 +15,17 @@ using PowerSharp.Primitives.Values;
 namespace PowerSharp.Formats.Pptx.Mapping;
 
 /// <summary>What a load remembers about the tags part that one <see cref="TagMap"/> was read from, so that the save can keep the part's name and copy it verbatim while the tags are as they were read.</summary>
-/// <param name="Part">The name of the tags part in the source package.</param>
-/// <param name="Tags">The tags as the reader put them in the collection, in order: after the repairs of <c>PS0720</c>.</param>
-/// <param name="Shared"><see langword="true"/> when an earlier owner was read from the same part; a shared part belongs to its first owner, and this owner is saved with a part of its own.</param>
-internal sealed record LoadedTags(PartName Part, ImmutableArray<Tag> Tags, bool Shared);
+/// <param name="part">The name of the tags part in the source package.</param>
+/// <param name="tags">The tags as the reader put them in the collection, in order: after the repairs of <c>PS0720</c>.</param>
+/// <param name="shared"><see langword="true"/> when an earlier owner was read from the same part; a shared part belongs to its first owner, and this owner is saved with a part of its own.</param>
+internal sealed class LoadedTags(PartName part, ImmutableArray<Tag> tags, bool shared)
+{
+    public PartName Part { get; } = part;
+
+    public ImmutableArray<Tag> Tags { get; } = tags;
+
+    public bool Shared { get; } = shared;
+}
 
 /// <summary>
 /// The tags parts that a load read, by the collection that holds their tags (spec 07 section 4.11, SR-DOM-071): the memory of the load that

@@ -99,44 +99,87 @@ internal sealed record MasterPagePlaceholder(
     string? PromptText = null);
 
 /// <summary>The notes page that is written into a master page (<c>presentation:notes</c>, FR-ODP-387).</summary>
-/// <param name="Placeholders">The placeholders of the notes page: the slide image, the notes body, header, footer, date and slide number.</param>
-/// <param name="Shapes">Writes the other shapes of the notes master, or <see langword="null"/> for none.</param>
-internal sealed record NotesPageSource(IReadOnlyList<MasterPagePlaceholder> Placeholders, MasterPageShapeWriter? Shapes = null);
+/// <param name="placeholders">The placeholders of the notes page: the slide image, the notes body, header, footer, date and slide number.</param>
+/// <param name="shapes">Writes the other shapes of the notes master, or <see langword="null"/> for none.</param>
+internal sealed class NotesPageSource(IReadOnlyList<MasterPagePlaceholder> placeholders, MasterPageShapeWriter? shapes = null)
+{
+    public IReadOnlyList<MasterPagePlaceholder> Placeholders { get; } = placeholders;
+
+    public MasterPageShapeWriter? Shapes { get; } = shapes;
+}
 
 /// <summary>One (master, layout) pair that slides use, with everything a master page is written from (FR-ODP-374).</summary>
-/// <param name="MasterName">The name of the master as the user sees it; it may be empty.</param>
-/// <param name="LayoutName">The name of the layout; it may be empty.</param>
-/// <param name="MasterId">The ID of the master (<c>p:sldMasterId@id</c>), written as <c>ps:master-id</c> with round-trip markers.</param>
-/// <param name="LayoutId">The ID of the layout (<c>p:sldLayoutId@id</c>), written as <c>ps:layout-id</c> with round-trip markers.</param>
-/// <param name="Styles">The text styles of the master (<c>p:txStyles</c>).</param>
-/// <param name="Placeholders">The placeholders of the layout in z-order: the title first, as layouts have it.</param>
-/// <param name="SubtitleStyle">The list style of the subtitle placeholder of the layout, or <see langword="null"/>; see <see cref="MasterTextStyleSource"/>.</param>
-/// <param name="NotesStyle">The notes text style of the notes master, or <see langword="null"/>.</param>
-/// <param name="Background">The solid background color of the master (or of the layout when it has its own), or <see langword="null"/> for none.</param>
-/// <param name="DrawsMasterShapes">Whether the layout shows the shapes of the master (<c>showMasterSp</c>); the master shapes are not written into the page when it does not.</param>
-/// <param name="MasterShapes">Writes the shapes of the master, or <see langword="null"/> for none.</param>
-/// <param name="LayoutShapes">Writes the non-placeholder shapes of the layout, or <see langword="null"/> for none.</param>
-/// <param name="Notes">The notes page to write into the master page, or <see langword="null"/> for none.</param>
-internal sealed record MasterPageSource(
-    string MasterName,
-    string LayoutName,
-    uint MasterId,
-    uint LayoutId,
-    MasterTextStyles Styles,
-    IReadOnlyList<MasterPagePlaceholder> Placeholders,
-    ListStyle? SubtitleStyle = null,
-    ListStyle? NotesStyle = null,
-    ColorSpec? Background = null,
-    bool DrawsMasterShapes = true,
-    MasterPageShapeWriter? MasterShapes = null,
-    MasterPageShapeWriter? LayoutShapes = null,
-    NotesPageSource? Notes = null)
+/// <param name="masterName">The name of the master as the user sees it; it may be empty.</param>
+/// <param name="layoutName">The name of the layout, or <see langword="null"/> when it has none.</param>
+/// <param name="masterId">The ID of the master (<c>p:sldMasterId@id</c>), written as <c>ps:master-id</c> with round-trip markers.</param>
+/// <param name="layoutId">The ID of the layout (<c>p:sldLayoutId@id</c>), written as <c>ps:layout-id</c> with round-trip markers.</param>
+/// <param name="styles">The text styles of the master (<c>p:txStyles</c>).</param>
+/// <param name="placeholders">The placeholders of the layout in z-order: the title first, as layouts have it.</param>
+/// <param name="subtitleStyle">The list style of the subtitle placeholder of the layout, or <see langword="null"/>; see <see cref="MasterTextStyleSource"/>.</param>
+/// <param name="notesStyle">The notes text style of the notes master, or <see langword="null"/>.</param>
+/// <param name="background">The solid background color of the master (or of the layout when it has its own), or <see langword="null"/> for none.</param>
+/// <param name="showMasterShapes">Whether the layout shows the shapes of the master (<c>showMasterSp</c>); the master shapes are not written into the page when it does not.</param>
+/// <param name="masterShapes">Writes the shapes of the master, or <see langword="null"/> for none.</param>
+/// <param name="layoutShapes">Writes the non-placeholder shapes of the layout, or <see langword="null"/> for none.</param>
+/// <param name="notes">The notes page to write into the master page, or <see langword="null"/> for none.</param>
+internal sealed class MasterPageSource(
+    string masterName,
+    string? layoutName,
+    uint masterId,
+    uint layoutId,
+    MasterTextStyles styles,
+    IReadOnlyList<MasterPagePlaceholder> placeholders,
+    ListStyle? subtitleStyle = null,
+    ListStyle? notesStyle = null,
+    ColorSpec? background = null,
+    bool showMasterShapes = true,
+    MasterPageShapeWriter? masterShapes = null,
+    MasterPageShapeWriter? layoutShapes = null,
+    NotesPageSource? notes = null)
 {
+    public string MasterName { get; } = masterName;
+
+    public string? LayoutName { get; } = layoutName;
+
+    public uint MasterId { get; } = masterId;
+
+    public uint LayoutId { get; } = layoutId;
+
+    public MasterTextStyles Styles { get; } = styles;
+
+    public IReadOnlyList<MasterPagePlaceholder> Placeholders { get; } = placeholders;
+
+    public ListStyle? SubtitleStyle { get; } = subtitleStyle;
+
+    public ListStyle? NotesStyle { get; } = notesStyle;
+
+    public ColorSpec? Background { get; } = background;
+
+    public bool DrawsMasterShapes { get; } = showMasterShapes;
+
+    public MasterPageShapeWriter? MasterShapes { get; } = masterShapes;
+
+    public MasterPageShapeWriter? LayoutShapes { get; } = layoutShapes;
+
+    public NotesPageSource? Notes { get; } = notes;
+
     /// <summary>Gets a value indicating whether the frames of the placeholders are written; <see langword="false"/> when <see cref="LayoutShapes"/> writes them.</summary>
     public bool WritesPlaceholders { get; init; } = true;
 
     /// <summary>Gets the type of the layout, written as <c>ps:layout-type</c> with round-trip markers, or <see langword="null"/>.</summary>
     public string? LayoutTypeToken { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the page is one of the file that was read, which became a master: it gets no markers of a layout, and its presentation page layouts are those of the slides
+    /// (<see cref="MasterPageWriter.AddPresentationLayout"/>).
+    /// </summary>
+    public bool IsWhole { get; init; }
+
+    /// <summary>Gets the style of the page, or <see langword="null"/> to make one.</summary>
+    public string? DrawingPageStyle { get; init; }
+
+    /// <summary>Gets the name of the master page in the file that was read, or <see langword="null"/> to make one of the names of the master and the layout.</summary>
+    public string? PageName { get; init; }
 
     /// <summary>Gets what writes the placeholders of the master into <c>ps:master-shapes</c> with round-trip markers, or <see langword="null"/> when another page has them.</summary>
     public MasterPageShapeWriter? MasterPlaceholders { get; init; }
@@ -165,10 +208,17 @@ internal sealed record MasterPageEntry(
     uint LayoutId);
 
 /// <summary>One row of the AutoLayout table: a number, the layout type of the specification it stands for, and what it holds.</summary>
-/// <param name="Id">The number <c>k</c> of <c>AL&lt;n&gt;T&lt;k&gt;</c>.</param>
-/// <param name="Token">The layout type token of spec 23 section 5.2 that the layout reads back as (<c>cust</c> when the table has none for it).</param>
-/// <param name="Description">The placeholder kinds in the order they are given: T title, S subtitle, O outline, then the objects.</param>
-internal sealed record AutoLayoutEntry(int Id, string Token, string Description);
+/// <param name="id">The number <c>k</c> of <c>AL&lt;n&gt;T&lt;k&gt;</c>.</param>
+/// <param name="token">The layout type token of spec 23 section 5.2 that the layout reads back as (<c>cust</c> when the table has none for it).</param>
+/// <param name="description">The placeholder kinds in the order they are given: T title, S subtitle, O outline, then the objects.</param>
+internal sealed class AutoLayoutEntry(int id, string token, string description)
+{
+    public int Id { get; } = id;
+
+    public string Token { get; } = token;
+
+    public string Description { get; } = description;
+}
 
 /// <summary>A placeholder as the AutoLayout table sees it.</summary>
 /// <param name="Class">The <c>presentation:class</c>.</param>
@@ -669,13 +719,12 @@ internal sealed class MasterPageWriter
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(source.MasterName, nameof(source));
-        ArgumentNullException.ThrowIfNull(source.LayoutName, nameof(source));
         ArgumentNullException.ThrowIfNull(source.Styles, nameof(source));
         ArgumentNullException.ThrowIfNull(source.Placeholders, nameof(source));
         _scope.Cancellation.ThrowIfCancellationRequested();
 
         OutlineStyleSet set = _outline.Add(new MasterTextStyleSource(
-            Compose(source.MasterName, source.LayoutName),
+            source.PageName ?? Compose(source.MasterName, source.LayoutName ?? string.Empty),
             source.Styles,
             source.SubtitleStyle,
             source.NotesStyle,
@@ -683,15 +732,15 @@ internal sealed class MasterPageWriter
         string? displayName = set[OutlineStyleRole.Title].DisplayName is { } shown ? shown[..^TitleSuffix.Length] : null;
 
         PlaceholderFrame[] frames = Frames(source.Placeholders, onNotesPage: false);
-        string presentationLayout = PresentationLayoutFor(frames);
+        string presentationLayout = source.IsWhole ? string.Empty : PresentationLayoutFor(frames);
         string pageLayout = PageLayoutFor(_slideWidth, _slideHeight);
         string? notesLayout = source.Notes is null ? null : PageLayoutFor(_notesWidth, _notesHeight);
         PlaceholderFrame[] noteFrames = source.Notes is null ? [] : Frames(source.Notes.Placeholders, onNotesPage: true);
-        string? drawingPage = source.DrawingPageProperties is { } background
+        string? drawingPage = source.DrawingPageStyle ?? (source.DrawingPageProperties is { } background
             ? _automaticStyles.GetName(AutomaticStyleFamily.DrawingPage, new AutomaticStyleSpec(properties: background))
-            : DrawingPageStyleName(set);
+            : DrawingPageStyleName(set));
 
-        bool markers = _profile.WritesRoundTripMarkers;
+        bool markers = _profile.WritesRoundTripMarkers && !source.IsWhole;
         var entry = new MasterPageEntry(set.BaseName, displayName, pageLayout, notesLayout, presentationLayout, set, source.MasterId, source.LayoutId);
         using var buffer = new MemoryStream();
         OdfXmlPartWriter.Write(
@@ -712,6 +761,15 @@ internal sealed class MasterPageWriter
         _entries.Add(entry);
         Losses.Report(DiagnosticDescriptors.LayoutsWrittenAsMasterPages, "odf.masterpages");
         return entry;
+    }
+
+    /// <summary>Adds the presentation page layout of a layout whose master page is shared with other layouts.</summary>
+    /// <param name="placeholders">The placeholders of the layout.</param>
+    /// <returns>The name of the presentation page layout.</returns>
+    internal string AddPresentationLayout(IReadOnlyList<MasterPagePlaceholder> placeholders)
+    {
+        ArgumentNullException.ThrowIfNull(placeholders);
+        return PresentationLayoutFor(Frames(placeholders, onNotesPage: false));
     }
 
     /// <summary>Writes the <c>style:page-layout</c> elements of the slide and notes sizes as children of <c>office:automatic-styles</c> of <c>styles.xml</c>.</summary>
@@ -854,6 +912,9 @@ internal sealed class MasterPageWriter
         return frames;
     }
 
+    /// <summary>Gets what tells whether a presentation page layout of the file that was read has a name.</summary>
+    internal Func<string, bool>? IsPresentationLayoutTaken { get; init; }
+
     private string PresentationLayoutFor(PlaceholderFrame[] frames)
     {
         var listed = new List<PlaceholderFrame>(frames.Length);
@@ -876,7 +937,14 @@ internal sealed class MasterPageWriter
             }
         }
 
-        string name = "AL" + (_presentationLayouts.Count + 1).ToString(CultureInfo.InvariantCulture) + "T" + row.Id.ToString(CultureInfo.InvariantCulture);
+        string name;
+        int number = _presentationLayouts.Count;
+        do
+        {
+            name = "AL" + (++number).ToString(CultureInfo.InvariantCulture) + "T" + row.Id.ToString(CultureInfo.InvariantCulture);
+        }
+        while (IsPresentationLayoutTaken?.Invoke(name) == true);
+
         _presentationLayouts.Add(new PresentationLayout(name, row.Id, listed));
         return name;
     }
@@ -959,7 +1027,11 @@ internal sealed class MasterPageWriter
             Attribute(xml, OdfNamespace.PowerSharp, "master-id", entry.MasterId.ToString(CultureInfo.InvariantCulture));
             Attribute(xml, OdfNamespace.PowerSharp, "layout-id", entry.LayoutId.ToString(CultureInfo.InvariantCulture));
             Attribute(xml, OdfNamespace.PowerSharp, "master-name", source.MasterName);
-            Attribute(xml, OdfNamespace.PowerSharp, "layout-name", source.LayoutName);
+            if (source.LayoutName is { } layoutName)
+            {
+                Attribute(xml, OdfNamespace.PowerSharp, "layout-name", layoutName);
+            }
+
             if (source.LayoutTypeToken is { Length: > 0 } type)
             {
                 Attribute(xml, OdfNamespace.PowerSharp, "layout-type", OdfMetaWriter.XmlSafe(type));
@@ -1187,9 +1259,25 @@ internal sealed class MasterPageWriter
         writer.WriteAttributeString(OdfNamespaces.PrefixOf(ns)!, localName, OdfNamespaces.UriOf(ns)!, value);
     }
 
-    private sealed record PlaceholderFrame(string Class, Rect2D Bounds, bool Vertical, string? PromptText);
+    private sealed class PlaceholderFrame(string @class, Rect2D bounds, bool vertical, string? promptText)
+    {
+        public string Class { get; } = @class;
 
-    private sealed record PageLayout(string Name, Length Width, Length Height);
+        public Rect2D Bounds { get; } = bounds;
+
+        public bool Vertical { get; } = vertical;
+
+        public string? PromptText { get; } = promptText;
+    }
+
+    private sealed class PageLayout(string name, Length width, Length height)
+    {
+        public string Name { get; } = name;
+
+        public Length Width { get; } = width;
+
+        public Length Height { get; } = height;
+    }
 
     private sealed class PresentationLayout
     {

@@ -20,13 +20,26 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formats.Odf.Timing;
 
 /// <summary>The transition of a page that its timing tree has (FR-ODP-300). The page style has the same transition without the exact duration.</summary>
-/// <param name="Type">The <c>smil:type</c>.</param>
-/// <param name="Subtype">The <c>smil:subtype</c>, or <see langword="null"/>.</param>
-/// <param name="IsReverse">Whether the direction is reversed.</param>
-/// <param name="FadeColor">The <c>smil:fadeColor</c>, or <see langword="null"/>.</param>
-/// <param name="Duration">The duration, or <see langword="null"/>.</param>
-/// <param name="StopsSound">Whether it stops the sound that plays.</param>
-internal sealed record SmilPageTransition(string? Type, string? Subtype, bool IsReverse, string? FadeColor, TimeSpan? Duration, bool StopsSound);
+/// <param name="type">The <c>smil:type</c>.</param>
+/// <param name="subtype">The <c>smil:subtype</c>, or <see langword="null"/>.</param>
+/// <param name="isReverse">Whether the direction is reversed.</param>
+/// <param name="fadeColor">The <c>smil:fadeColor</c>, or <see langword="null"/>.</param>
+/// <param name="duration">The duration, or <see langword="null"/>.</param>
+/// <param name="stopsSound">Whether it stops the sound that plays.</param>
+internal sealed class SmilPageTransition(string? type, string? subtype, bool isReverse, string? fadeColor, TimeSpan? duration, bool stopsSound)
+{
+    public string? Type { get; } = type;
+
+    public string? Subtype { get; } = subtype;
+
+    public bool IsReverse { get; } = isReverse;
+
+    public string? FadeColor { get; } = fadeColor;
+
+    public TimeSpan? Duration { get; } = duration;
+
+    public bool StopsSound { get; } = stopsSound;
+}
 
 /// <summary>
 /// Reads the SMIL timing tree of a page into the timing of its slide (FR-ODP-290 to FR-ODP-298). What it cannot use is dropped and reported as PS2321, and a container that is left empty goes with it.
@@ -81,7 +94,14 @@ internal sealed class SmilTimingReader
     }
 
     // What a node passes on to what it holds.
-    private readonly record struct Inherited(TimeNodeFill? Fill, TimeNodeRestart? Restart, AnimationTarget? Target);
+    private readonly struct Inherited(TimeNodeFill? fill, TimeNodeRestart? restart, AnimationTarget? target)
+    {
+        public TimeNodeFill? Fill { get; init; } = fill;
+
+        public TimeNodeRestart? Restart { get; init; } = restart;
+
+        public AnimationTarget? Target { get; init; } = target;
+    }
 
     // What an effect has besides its behaviors.
     private sealed class Effect(ParallelTimeNode node, string? id)

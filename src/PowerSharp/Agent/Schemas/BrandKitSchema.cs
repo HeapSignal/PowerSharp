@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -206,5 +207,5 @@ internal static class BrandKitSchema
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(BrandKitContract))]
-internal sealed partial class BrandKitJsonContext : JsonSerializerContext;
+[JsonContract(typeof(BrandKitContract))]
+internal sealed partial class BrandKitJsonContext : JsonContractContext;

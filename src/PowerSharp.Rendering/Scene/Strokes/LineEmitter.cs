@@ -20,7 +20,7 @@ internal sealed class LineEmitter : IElementPart
     {
         // The line of a picture has no alignment.
         LineProperties line = element.Shape is PictureShape ? element.Line with { Alignment = PenAlignment.Center } : element.Line;
-        if (!element.Format.Line.IsVisible || !element.Outline.Paths.Any(static path => path.IsStroked && !path.Path.IsEmpty))
+        if (!element.Format.Line.IsVisible || !element.Outline.HasLine)
         {
             return;
         }
@@ -30,13 +30,7 @@ internal sealed class LineEmitter : IElementPart
             line = line with { Join = new MiterJoin() };
         }
 
-        if (SketchProfiles.Get(line.Sketch) is not null)
-        {
-            // An inset line is cut off at the outline, which a sketched one crosses all the time.
-            line = line with { Alignment = PenAlignment.Center };
-        }
-
-        StrokeStyle style = StrokeStyleMapper.Map(line);
+        StrokeStyle style = ReferenceEquals(line, element.Line) ? element.Stroke : StrokeStyleMapper.Map(line);
         DisplayListBuilder builder = element.Builder;
         using BuilderScope transform = builder.Transform(element.Transform);
         if (LinePaintMapper.Map(line, style, element) is not { } source)
@@ -44,13 +38,17 @@ internal sealed class LineEmitter : IElementPart
             return;
         }
 
-        Draw(
-            builder,
-            line,
-            style,
-            source,
-            [.. element.Outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty).Select(path => SketchStrokeBuilder.Build(GetCenter(element, path.Path, style), line.Sketch, style.Width, element.Shape.Id))],
-            !element.Page.Options.DisableLineEndCropping);
+        IReadOnlyList<ShapePath> outline = element.Outline.Paths;
+        var paths = new List<Path>(outline.Count);
+        for (int i = 0; i < outline.Count; i++)
+        {
+            if (outline[i].HasLine)
+            {
+                paths.Add(GetCenter(element, outline[i].Path, style));
+            }
+        }
+
+        Draw(builder, line, style, source, paths, !element.Page.Options.DisableLineEndCropping);
     }
 
     private static Path GetCenter(ElementContext element, Path path, StrokeStyle style)
@@ -78,7 +76,12 @@ internal sealed class LineEmitter : IElementPart
         if (first < 0 && last < 0)
         {
             PaintId only = builder.AddPaint(source);
-            paths.ForEach(path => StrokeEmitter.Draw(builder, path, style, line, only, ShapeOutline.FillRule));
+            foreach (Path path in paths)
+            {
+                (Path drawn, StrokeStyle stroke) = FlatOutline.Simplify(path, style);
+                StrokeEmitter.Draw(builder, drawn, stroke, line, only, ShapeOutline.FillRule);
+            }
+
             return;
         }
 
@@ -97,6 +100,12 @@ internal sealed class LineEmitter : IElementPart
             var heads = new List<ArrowheadPlacement>();
             var tails = new List<ArrowheadPlacement>();
             Path path = i == first || i == last ? LineEndShortening.Shorten(paths[i], i == first ? head : null, i == last ? tail : null, heads, tails, cropsEnds) : paths[i];
+            if (ArrowheadEmitter.TryJoin(path, style, line, head, tail, heads, tails) is { } joined)
+            {
+                builder.StrokePath(builder.AddPath(joined), builder.AddStroke(ArrowheadEmitter.GetStroke(style.Width)), paint);
+                continue;
+            }
+
             if (!path.IsEmpty)
             {
                 StrokeEmitter.Draw(builder, path, style, line, paint, ShapeOutline.FillRule);

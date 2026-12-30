@@ -2,8 +2,8 @@
 //!
 //! Builds the release library, lets the render suite of the benchmarks (spec 35) time both backends on this computer,
 //! and decides from the medians of each page and from the report of the parity job whether the core is on by default on
-//! the RID. A decision against the core is a result, not a failure of the command. Writing `native/gate/<rid>.json` is
-//! task T26.15.02.
+//! the RID. A decision against the core is a result, not a failure of the command. The table
+//! that ships is written by `powersharp-bench native-gate` (spec 35 section 6.4, D-198).
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};

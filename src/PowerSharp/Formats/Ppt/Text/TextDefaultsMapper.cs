@@ -139,9 +139,14 @@ internal sealed class MasterTextStyleSet
 }
 
 /// <summary>The text defaults of the document.</summary>
-/// <param name="Styles">The styles that masters inherit.</param>
-/// <param name="Pictures">Gives the picture bullet of an index.</param>
-internal sealed record DocumentTextDefaults(MasterTextStyleSet Styles, Func<int, ImageReference?>? Pictures);
+/// <param name="styles">The styles that masters inherit.</param>
+/// <param name="pictures">Gives the picture bullet of an index.</param>
+internal sealed class DocumentTextDefaults(MasterTextStyleSet styles, Func<int, ImageReference?>? pictures)
+{
+    public MasterTextStyleSet Styles { get; } = styles;
+
+    public Func<int, ImageReference?>? Pictures { get; } = pictures;
+}
 
 /// <summary>
 /// Maps the text defaults of the <c>DocumentTextInfoContainer</c> to the default text style of the presentation (T22.07.01, FR-PPT-041): the style of

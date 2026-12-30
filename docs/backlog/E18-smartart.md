@@ -1090,7 +1090,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.15.03 — Remaining process layouts, part 1
 
-- Status: in-progress (4 of 8 are done; AlternatingFlow, CircularBendingProcess, ContinuousArrowProcess and DescendingProcess are missing)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1161,7 +1161,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.01 — Remaining relationship layouts, part 1
 
-- Status: in-progress (7 of 8 are done; DivergingRadial is missing)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1171,7 +1171,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.02 — Remaining relationship layouts, part 2
 
-- Status: in-progress (4 of 6 are done; HexagonCluster and NestedTarget are missing)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1181,7 +1181,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.03 — Remaining radial, Venn, matrix and pyramid layouts
 
-- Status: in-progress (6 of 8 are done; RadialCluster and RadialList are missing)
+- Status: in-progress (7 of 8 are done, RadialCluster with its third level as shapes; RadialList is missing: the size rule of its circles is known, but no definition of ours makes PowerPoint apply it)
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1191,7 +1191,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.04 — Remaining hierarchy layouts
 
-- Status: in-progress (4 of 8 are done; TableHierarchy, LabeledHierarchy, HorizontalLabeledHierarchy and PictureOrganizationChart are missing, the last needs PowerPoint for Windows)
+- Status: in-progress (6 of 8 are done; HorizontalLabeledHierarchy is measured, 23 cases, but has no definition; PictureOrganizationChart needs PowerPoint for Windows)
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -1201,37 +1201,37 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.05 — Remaining picture layouts, part 1
 
-- Status: in-progress (6 of 8 are done; AccentedPicture and AscendingPictureAccentProcess are missing)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
 - Files: src/PowerSharp/SmartArt/Library/Layouts/AccentedPicture.xml, AlternatingPictureBlocks.xml, AlternatingPictureCircles.xml, AscendingPictureAccentProcess.xml, BendingPictureAccentList.xml, BendingPictureBlocks.xml, BendingPictureCaption.xml, BendingPictureCaptionList.xml (same folder), src/PowerSharp/SmartArt/Library/layouts.json
 - Done when: The eight definitions are authored, validated and verified against oracle files with and without pictures.
-- Tests: tests/PowerSharp.Rendering.Tests/SmartArt/Library/CatalogLayoutTests.cs cases for these layouts.
+- Tests: tests/PowerSharp.Rendering.Tests/SmartArt/Library/PictureCatalogTests.cs cases for these layouts.
 
 #### T18.16.06 — Remaining picture layouts, part 2
 
-- Status: in-progress (5 of 8 are done; BubblePictureList, CircularPictureCallout and PictureAccentBlocks are missing)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
 - Files: src/PowerSharp/SmartArt/Library/Layouts/BendingPictureSemiTransparentText.xml, BubblePictureList.xml, CircularPictureCallout.xml, ContinuousPictureList.xml, FramedTextPicture.xml, HorizontalPictureList.xml, PictureAccentBlocks.xml, PictureAccentList.xml (same folder), src/PowerSharp/SmartArt/Library/layouts.json
 - Done when: The eight definitions are authored, validated and verified against their oracle files.
-- Tests: tests/PowerSharp.Rendering.Tests/SmartArt/Library/CatalogLayoutTests.cs cases for these layouts.
+- Tests: tests/PowerSharp.Rendering.Tests/SmartArt/Library/PictureCatalogTests.cs cases for these layouts.
 
 #### T18.16.07 — Remaining picture layouts, part 3
 
-- Status: in-progress (3 of 6 are done; PictureStrips, SnapshotPictureList and SpiralPicture are missing)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
 - Files: src/PowerSharp/SmartArt/Library/Layouts/PictureAccentProcess.xml, PictureGrid.xml, PictureLineup.xml, PictureStrips.xml, SnapshotPictureList.xml, SpiralPicture.xml (same folder), src/PowerSharp/SmartArt/Library/layouts.json
 - Done when: The six definitions are authored, validated and verified against their oracle files.
-- Tests: tests/PowerSharp.Rendering.Tests/SmartArt/Library/CatalogLayoutTests.cs cases for these layouts.
+- Tests: tests/PowerSharp.Rendering.Tests/SmartArt/Library/PictureCatalogTests.cs cases for these layouts.
 
 #### T18.16.08 — Remaining picture layouts, part 4, and catalog completion
 
-- Status: todo
+- Status: in-progress (its five definitions are verified and 132 of the 135 entries; the task ends when all are, see T18.16.03 and T18.16.04)
 - Estimate: M
 - Depends on: T18.16.01, T18.16.02, T18.16.03, T18.16.04, T18.16.05, T18.16.06, T18.16.07, T18.15.01, T18.15.02, T18.15.03, T18.15.04, T18.15.05, T18.15.06, T18.14.04
 - Spec: FR-SMA-090, FR-SMA-096
@@ -1979,7 +1979,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.27.01 — SmartArt corpus assembly
 
-- Status: todo
+- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-SMA-002
@@ -1999,7 +1999,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.27.03 — Edit scenarios compared with PowerPoint
 
-- Status: todo
+- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
 - Estimate: M
 - Depends on: T18.27.01
 - Spec: TR-SMA-007
@@ -2051,7 +2051,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.28.01 — SmartArt visual set and reference renders
 
-- Status: todo
+- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
 - Estimate: M
 - Depends on: T18.14.04
 - Spec: TR-SMA-006
@@ -2061,7 +2061,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.28.02 — Nightly oracle runs
 
-- Status: todo
+- Status: review (SubsetOracleTests.cs and the step of nightly.yml are there; missing is a nightly run on a computer that has Calibri and the corpus)
 - Estimate: S
 - Depends on: none
 - Spec: TR-SMA-005, FR-SMA-186
@@ -2071,7 +2071,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.28.03 — Convert-to-shapes visual equivalence
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T18.14.04
 - Spec: TR-SMA-018
@@ -2103,7 +2103,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.29.01 — Load, build and layout benchmarks
 
-- Status: in-progress (over budget: the layout of BasicProcess with 50 nodes takes 38 ms, the budget is 25)
+- Status: review (BasicProcess with 50 nodes makes 14.1 MB of new objects instead of 48.1; missing is a quiet run of smartart.layout.*, the budget is 25 ms)
 - Estimate: M
 - Depends on: none
 - Spec: NFR-SMA-001, NFR-SMA-002, NFR-SMA-003, TR-SMA-019
@@ -2123,7 +2123,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.29.03 — Library memory and resource size
 
-- Status: in-progress (over budget: the first use of the definition of OrganizationChart takes 1.02 to 1.58 ms, the budget is 1)
+- Status: in-progress (on a busy Mac the first use of OrganizationChart takes 0.6 ms of 1, but TargetList, the slowest definition, 1.3 ms; missing are one pass over the attributes of a constraint and a quiet run of smartart.definition.read)
 - Estimate: S
 - Depends on: none
 - Spec: NFR-SMA-005
@@ -2133,7 +2133,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.29.04 — Parallel safety and allocation profile
 
-- Status: todo
+- Status: in-progress (the test with eight threads passes; the relayout loop still allocates, and the layout benchmark has no allocation assertion)
 - Estimate: M
 - Depends on: T18.29.01
 - Spec: NFR-SMA-006, NFR-SMA-007

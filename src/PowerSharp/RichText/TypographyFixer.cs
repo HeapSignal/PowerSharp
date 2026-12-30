@@ -357,7 +357,16 @@ namespace PowerSharp.RichText
             }
         }
 
-        private readonly record struct Edit(int Start, int Length, string After, TypographyCategory Category);
+        private readonly struct Edit(int start, int length, string after, TypographyCategory category)
+        {
+            public int Start { get; } = start;
+
+            public int Length { get; } = length;
+
+            public string After { get; } = after;
+
+            public TypographyCategory Category { get; } = category;
+        }
 
         // A run in the text of its paragraph; its language is looked up when a sign needs it.
         private sealed class Segment(Run run, int start, int length)

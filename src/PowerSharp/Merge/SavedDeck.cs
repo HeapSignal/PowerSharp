@@ -375,10 +375,14 @@ internal sealed class SavedDeck : IDisposable
 }
 
 /// <summary>What a page has in a <see cref="SavedDeck"/>.</summary>
-/// <param name="Properties">What the page itself has, by the names of the elements, attributes (with an "@") and parts.</param>
-/// <param name="Shapes">The shapes by their IDs, each without its ID and, for a group, without the shapes in it.</param>
-internal sealed record SavedPage(IReadOnlyDictionary<string, string> Properties, IReadOnlyDictionary<uint, string> Shapes)
+/// <param name="properties">What the page itself has, by the names of the elements, attributes (with an "@") and parts.</param>
+/// <param name="shapes">The shapes by their IDs, each without its ID and, for a group, without the shapes in it.</param>
+internal sealed class SavedPage(IReadOnlyDictionary<string, string> properties, IReadOnlyDictionary<uint, string> shapes)
 {
+    public IReadOnlyDictionary<string, string> Properties { get; } = properties;
+
+    public IReadOnlyDictionary<uint, string> Shapes { get; } = shapes;
+
     /// <summary>Whether two pages have the same.</summary>
     public static bool AreEqual(SavedPage? first, SavedPage? second)
     {

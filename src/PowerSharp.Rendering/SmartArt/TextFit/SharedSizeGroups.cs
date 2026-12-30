@@ -21,20 +21,31 @@ internal static class SharedSizeGroups
     private const double RoundedPt = 0.5 + LayoutPass.Tolerance;
 
     /// <summary>Lays children out and gives those that share a size (<c>op="equ"</c>) the least font size and the greatest grown height or width of their group.</summary>
-    internal static LayoutBlock Arrange(ConstraintSolver solver, LayoutItem item, Func<LayoutBlock> place)
+    /// <param name="solver">The values.</param>
+    /// <param name="item">The container.</param>
+    /// <param name="place">Places its children at a scale; the second argument says whether only the sizes matter.</param>
+    /// <param name="scale">The scale.</param>
+    /// <param name="probe">Whether only the sizes matter.</param>
+    internal static LayoutBlock Arrange(ConstraintSolver solver, LayoutItem item, Func<double, bool, LayoutBlock> place, double scale, bool probe)
     {
-        List<ConstraintBinding> groups = [.. solver.Groups.Where(group => group.Declarer == item)];
-        foreach (ConstraintBinding group in groups)
+        IReadOnlyList<ConstraintBinding> groups = solver.GetGroups(item);
+        IReadOnlyList<ConstraintBinding> followers = solver.GetFollowers(item);
+        for (int i = 0; i < groups.Count; i++)
         {
-            SetShared(solver, group, null);
+            SetShared(solver, groups[i], null);
         }
 
-        LayoutBlock block = place();
+        foreach (ConstraintBinding follower in followers)
+        {
+            SetFollowed(solver, follower, null);
+        }
+
+        LayoutBlock block = place(scale, probe);
         for (int round = 0; round < Rounds; round++)
         {
             // A size that may not be greater than the one of a text that comes later in the tree is known only now.
-            bool changed = block.SelfAndDescendants().Any(inner => IsAboveBound(solver, inner));
-            if (groups.Count == 0 && !changed)
+            bool changed = HasTextAboveBound(solver, block);
+            if (groups.Count == 0 && followers.Count == 0 && !changed)
             {
                 break;
             }
@@ -64,15 +75,105 @@ internal static class SharedSizeGroups
                 }
             }
 
+            foreach (ConstraintBinding follower in followers)
+            {
+                changed |= Follow(solver, follower, blocks);
+            }
+
             if (!changed)
             {
                 break;
             }
 
-            block = place();
+            block = place(scale, probe);
         }
 
         return block;
+    }
+
+    private static bool HasTextAboveBound(ConstraintSolver solver, LayoutBlock block)
+    {
+        if (IsAboveBound(solver, block))
+        {
+            return true;
+        }
+
+        for (int i = 0; i < block.Children.Count; i++)
+        {
+            if (HasTextAboveBound(solver, block.Children[i].Block))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // A height or width with op="equ" that refers to a height or width follows the size that was drawn, when the item it refers to comes first in the tree and its
+    // own container made it smaller (macOS 16.118.1, the bands of Labeled Hierarchy).
+    private static bool Follow(ConstraintSolver solver, ConstraintBinding group, Dictionary<LayoutItem, LayoutBlock> blocks)
+    {
+        if (solver.FindReference(group) is not { } reference || group.Targets.Any(target => !IsBefore(reference, target)) || !blocks.TryGetValue(reference, out LayoutBlock? drawn))
+        {
+            return false;
+        }
+
+        ConstraintType type = group.Constraint.ReferenceType;
+        double size = type == ConstraintType.Height ? drawn.Height : drawn.Width;
+        bool isFollowing = solver.Store.TryGetFitted(group.Targets[0], group.Constraint.Type, out double known);
+        if (size >= solver.Get(reference, type) - LayoutPass.Tolerance)
+        {
+            // A smaller text can give the item its whole size back.
+            if (isFollowing)
+            {
+                SetFollowed(solver, group, null);
+            }
+
+            return isFollowing;
+        }
+
+        double value = size * group.Constraint.Factor;
+        if (isFollowing && Math.Abs(known - value) < LayoutPass.Tolerance)
+        {
+            return false;
+        }
+
+        SetFollowed(solver, group, value);
+        return true;
+    }
+
+    // Whether an item comes earlier in the presentation tree than another one.
+    private static bool IsBefore(LayoutItem one, LayoutItem other)
+    {
+        List<LayoutItem> first = PathTo(one);
+        List<LayoutItem> second = PathTo(other);
+        int i = 0;
+        while (i < first.Count && i < second.Count && first[i] == second[i])
+        {
+            i++;
+        }
+
+        return i == first.Count ? i < second.Count
+            : i < second.Count && first[i].Parent!.Children.TakeWhile(child => child != first[i]).All(child => child != second[i]);
+    }
+
+    private static List<LayoutItem> PathTo(LayoutItem item)
+    {
+        var path = new List<LayoutItem>();
+        for (LayoutItem? step = item; step is not null; step = step.Parent)
+        {
+            path.Insert(0, step);
+        }
+
+        return path;
+    }
+
+    private static void SetFollowed(ConstraintSolver solver, ConstraintBinding group, double? value)
+    {
+        foreach (LayoutItem target in group.Targets)
+        {
+            solver.Store.Fit(target, group.Constraint.Type, value);
+        }
     }
 
     private static bool IsAboveBound(ConstraintSolver solver, LayoutBlock block)
@@ -111,8 +212,9 @@ internal static class SharedSizeGroups
 
     private static void SetShared(ConstraintSolver solver, ConstraintBinding group, double? value)
     {
-        foreach (LayoutItem target in group.Targets)
+        for (int i = 0; i < group.Targets.Count; i++)
         {
+            LayoutItem target = group.Targets[i];
             if (value is null || !ConstraintSolver.IsFontSize(group.Constraint.Type) || target.Custom?.CustomText != true)
             {
                 solver.Store.Share(target, group.Constraint.Type, value * group.GetPart(target));

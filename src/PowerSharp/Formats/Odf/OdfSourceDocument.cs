@@ -6,8 +6,16 @@ using System.Collections.Immutable;
 using PowerSharp.Formats.Odf.Scripts;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Formats.Odf;
+
+/// <summary>What a master page of an ODF file said.</summary>
+/// <param name="PageName">The name that the user sees.</param>
+/// <param name="Name">The name that the layout or the master of the page had after the load.</param>
+/// <param name="StyleName">The name of the style of the page, or <see langword="null"/>.</param>
+/// <param name="Notes">Its notes page, when that is not what the notes master of the presentation was made from, or <see langword="null"/>.</param>
+internal sealed record OdfSourceMasterPage(string PageName, string? Name, string? StyleName, PreservedPayload? Notes = null);
 
 /// <summary>A file of an ODF package that the model does not use and that is kept for the next save (spec 23 FR-ODP-393).</summary>
 /// <param name="Path">The path in the package.</param>
@@ -44,6 +52,18 @@ internal sealed record OdfSourceDocument
 
     /// <summary>Gets the features that the load approximated, by the element they belong to.</summary>
     public IReadOnlyDictionary<ModelNode, ImmutableArray<string>> Approximated { get; init; } = ImmutableDictionary<ModelNode, ImmutableArray<string>>.Empty;
+
+    /// <summary>Gets what the drawing elements said that the model holds in another form.</summary>
+    public OdfSourceShapes Shapes { get; init; } = new();
+
+    /// <summary>Gets the named styles of shapes, which the model has no place for.</summary>
+    public OdfKeptStyles Styles { get; init; } = OdfKeptStyles.None;
+
+    /// <summary>Gets the master pages, by the layout or the master that each became.</summary>
+    public IReadOnlyDictionary<SlideBase, OdfSourceMasterPage> MasterPages { get; init; } = ImmutableDictionary<SlideBase, OdfSourceMasterPage>.Empty;
+
+    /// <summary>Gets the names of the table templates, by the table style that each became.</summary>
+    public IReadOnlyDictionary<TableStyle, string> TableTemplates { get; init; } = ImmutableDictionary<TableStyle, string>.Empty;
 
     /// <summary>Gets the files that are kept, in the order of the package.</summary>
     public ImmutableArray<OdfKeptFile> Files { get; init; } = [];

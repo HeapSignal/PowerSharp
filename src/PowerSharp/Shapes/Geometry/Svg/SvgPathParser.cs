@@ -87,8 +87,8 @@ internal static class SvgPathParser
                 MaxLength,
                 string.Empty,
                 string.Empty,
-                IsLimitExceeded: true,
-                Reason: string.Create(CultureInfo.InvariantCulture, $"the data has {data.Length} characters, more than the limit of {MaxLength} (1 MiB)"));
+                isLimitExceeded: true,
+                reason: string.Create(CultureInfo.InvariantCulture, $"the data has {data.Length} characters, more than the limit of {MaxLength} (1 MiB)"));
             return false;
         }
 
@@ -246,8 +246,8 @@ internal static class SvgPathParser
                     offset,
                     string.Empty,
                     string.Empty,
-                    IsLimitExceeded: true,
-                    Reason: string.Create(CultureInfo.InvariantCulture, $"the data has more than {MaxCommands} commands"));
+                    isLimitExceeded: true,
+                    reason: string.Create(CultureInfo.InvariantCulture, $"the data has more than {MaxCommands} commands"));
                 return false;
             }
 

@@ -219,6 +219,10 @@
         },
         "nativeCoreAvailable": {
           "type": "boolean"
+        },
+        "nativeCpuFeatures": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     }

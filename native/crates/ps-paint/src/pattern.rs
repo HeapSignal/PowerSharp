@@ -2,6 +2,7 @@
 //!
 //! A tile is drawn once onto a surface of whole pixels. Under a transform without rotation the surface repeats pixel by
 //! pixel, so nothing is sampled and no seam shows; under every other transform it is sampled bilinearly, wrapping at its ends.
+//! So is a tile without rotation that is no hatch and whose copies would leave their places, see [`Layout::at_exact_places`].
 //!
 //! A [`Part`] says which pixels of a tile a surface shows, so that a large tile need not be drawn whole.
 
@@ -33,6 +34,8 @@ pub struct Layout {
     pub flip_y: bool,
     /// The column and the row of the first pixel of a tile, when the surface repeats pixel by pixel.
     phase: Option<[i32; 2]>,
+    /// Whether whole pixels move the copies by more than half a pixel over a thousand pixels.
+    drifts: bool,
     rect: Rect,
     space: PaintSpace,
 }
@@ -124,8 +127,15 @@ impl Layout {
         } else {
             [length(m11, m12), length(m21, m22)]
         };
-        let width = whole(f64::from(rect.width) * scale_x);
-        let height = whole(f64::from(rect.height) * scale_y);
+        let extents = [
+            f64::from(rect.width) * scale_x,
+            f64::from(rect.height) * scale_y,
+        ];
+        let [width, height] = extents.map(whole);
+        let drifts = is_aligned
+            && [(extents[0], width), (extents[1], height)]
+                .into_iter()
+                .any(|(extent, size)| (extent - f64::from(size)).abs() * 2000.0 > f64::from(size));
         let (flip_x, flip_y) = (is_aligned && m11 < 0.0, is_aligned && m22 < 0.0);
         let phase = is_aligned.then(|| {
             let [m11, m12, m21, m22, dx, dy] = [m11, m12, m21, m22, dx, dy].map(f64::from);
@@ -150,8 +160,27 @@ impl Layout {
             flip_x,
             flip_y,
             phase,
+            drifts,
             rect: *rect,
             space,
+        }
+    }
+
+    /// Whether copies at whole pixels leave their places: 17 pixels for a tile of 17.2 are a tile less after 86 repeats.
+    #[must_use]
+    pub const fn drifts(&self) -> bool {
+        self.drifts
+    }
+
+    /// The layout that samples the tile as under a rotation, which keeps the copies at their exact places.
+    #[must_use]
+    pub const fn at_exact_places(self) -> Self {
+        Self {
+            flip_x: false,
+            flip_y: false,
+            phase: None,
+            drifts: false,
+            ..self
         }
     }
 

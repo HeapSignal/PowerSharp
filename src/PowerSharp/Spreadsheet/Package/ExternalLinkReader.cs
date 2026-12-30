@@ -10,7 +10,16 @@ using PowerSharp.Packaging.Opc;
 namespace PowerSharp.Spreadsheet.Package;
 
 /// <summary>A cell of another workbook as the external-link part caches it.</summary>
-internal readonly record struct ExternalCell(int SheetIndex, string Reference, string? Type, string? Value);
+internal readonly struct ExternalCell(int sheetIndex, string reference, string? type, string? value)
+{
+    public int SheetIndex { get; } = sheetIndex;
+
+    public string Reference { get; } = reference;
+
+    public string? Type { get; } = type;
+
+    public string? Value { get; } = value;
+}
 
 /// <summary>What an external-link part says about another workbook (ECMA-376 Part 1 section 18.14). The workbook itself is never opened.</summary>
 internal sealed class ExternalLink

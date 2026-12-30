@@ -136,5 +136,14 @@ public sealed class ChartText : ChartElement
         _ = ModelProperty.Set(this, ref _plain, plain);
     }
 
-    private readonly record struct Plain(ChartTextKind Kind, string? Formula, string? Text, ChartValueContent? Content = null);
+    private readonly struct Plain(ChartTextKind kind, string? formula, string? text, ChartValueContent? content = null)
+    {
+        public ChartTextKind Kind { get; } = kind;
+
+        public string? Formula { get; } = formula;
+
+        public string? Text { get; } = text;
+
+        public ChartValueContent? Content { get; } = content;
+    }
 }

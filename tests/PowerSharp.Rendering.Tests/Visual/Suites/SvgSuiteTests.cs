@@ -27,7 +27,13 @@ namespace PowerSharp.Rendering.Tests.Visual.Suites;
 [Requirement("FR-TST-372")]
 public sealed class SvgSuiteTests
 {
+    /// <summary>The environment variable that names a folder for the drawn pictures, to look at them beside those of the suite.</summary>
+    public const string PicturesVariable = "POWERSHARP_SVG_SUITE_PICTURES";
+
     private const string Suite = "w3c-svg-1.1-tests";
+
+    /// <summary>Gets or sets the context, which receives the counts of a run.</summary>
+    public TestContext TestContext { get; set; } = null!;
 
     [TestMethod]
     [TestCategory(TestCategories.Visual)]
@@ -44,8 +50,9 @@ public sealed class SvgSuiteTests
 
         var expectations = SvgExpectations.Read(File.ReadAllBytes(Path.Combine(root, "tests", "PowerSharp.Rendering.Tests", "Visual", "Suites", "svg-expectations.json")));
 
-        var report = SvgSuiteReport.Run(suites.Read(Suite)[0], expectations);
+        var report = SvgSuiteReport.Run(suites.Read(Suite)[0], expectations, Environment.GetEnvironmentVariable(PicturesVariable));
 
+        TestContext.WriteLine($"{report.Cases} cases, {expectations.KnownFailures.Count} known failures, {report.Excluded} excluded.");
         Assert.IsGreaterThan(200, report.Cases, "The archive has too few tests with a reference picture.");
         Assert.IsEmpty(report.Problems, string.Join('\n', report.Problems));
     }
@@ -63,6 +70,7 @@ public sealed class SvgSuiteTests
             ("suite/png/broken-01.png", Picture(10, 10, 40, 20)),
             ("suite/svg/animate-01.svg", Svg(string.Empty)),
             ("suite/png/animate-01.png", Picture(10, 10, 40, 20)),
+            ("suite/harness/svg/shapes-rect-01.svg", Svg(string.Empty)),
             ("suite/svg/no-picture-01.svg", Svg(string.Empty)));
 
         var plain = SvgSuiteReport.Run(archive, Expectations(string.Empty));
@@ -160,9 +168,10 @@ internal sealed record SvgExpectations(double MinSsim, IReadOnlyDictionary<strin
 /// <param name="Problems">The unexpected failures, and the listed failures that pass or do not exist, by name.</param>
 internal sealed record SvgSuiteReport(int Cases, int Excluded, IReadOnlyList<string> Problems)
 {
-    /// <summary>Runs the tests of an archive (tar, gzip): every <c>svg/NAME.svg</c> that has a <c>png/NAME.png</c>.</summary>
-    public static SvgSuiteReport Run(byte[] archive, SvgExpectations expectations)
+    /// <summary>Runs the tests of an archive (tar, gzip): every <c>svg/NAME.svg</c> that has a <c>png/NAME.png</c>. The folder <c>harness</c> has a page for each test with the same name, not the test.</summary>
+    public static SvgSuiteReport Run(byte[] archive, SvgExpectations expectations, string? pictureFolder = null)
     {
+        Dictionary<string, byte[]> others = new(StringComparer.Ordinal);
         Dictionary<string, byte[]> drawings = new(StringComparer.Ordinal);
         Dictionary<string, byte[]> pictures = new(StringComparer.Ordinal);
         using (var tar = new TarReader(new GZipStream(new MemoryStream(archive), CompressionMode.Decompress)))
@@ -170,21 +179,26 @@ internal sealed record SvgSuiteReport(int Cases, int Excluded, IReadOnlyList<str
             while (tar.GetNextEntry() is { } entry)
             {
                 string[] parts = entry.Name.Split('/');
-                Dictionary<string, byte[]>? files = parts.Length < 2 || entry.DataStream is null ? null : (parts[^2], Path.GetExtension(entry.Name)) switch
+                if (parts.Length < 2 || parts.Contains("harness") || entry.DataStream is null)
+                {
+                    continue;
+                }
+
+                using var content = new MemoryStream();
+                entry.DataStream.CopyTo(content);
+                int folder = Math.Max(0, Array.FindIndex(parts, static part => part is "svg" or "png" or "images" or "resources"));
+                others[string.Join('/', parts[folder..])] = content.ToArray();
+                Dictionary<string, byte[]>? files = (parts[^2], Path.GetExtension(entry.Name)) switch
                 {
                     ("svg", ".svg") => drawings,
                     ("png", ".png") => pictures,
                     _ => null,
                 };
-                if (files is not null)
-                {
-                    using var content = new MemoryStream();
-                    entry.DataStream!.CopyTo(content);
-                    files[Path.GetFileNameWithoutExtension(entry.Name)] = content.ToArray();
-                }
+                files?[Path.GetFileNameWithoutExtension(entry.Name)] = content.ToArray();
             }
         }
 
+        var beside = new SvgSuiteFiles(others);
         int cases = 0;
         int excluded = 0;
         SortedDictionary<string, string> problems = new(StringComparer.Ordinal);
@@ -198,7 +212,7 @@ internal sealed record SvgSuiteReport(int Cases, int Excluded, IReadOnlyList<str
             }
 
             cases++;
-            string? failure = Compare(drawings[name], pictures[name], expectations.MinSsim);
+            string? failure = Compare(beside, name, drawings[name], pictures[name], expectations.MinSsim, string.IsNullOrEmpty(pictureFolder) ? null : Path.Combine(pictureFolder, name + ".png"));
             bool listed = known.Remove(name);
             if (listed && failure is null)
             {
@@ -218,20 +232,49 @@ internal sealed record SvgSuiteReport(int Cases, int Excluded, IReadOnlyList<str
         return new SvgSuiteReport(cases, excluded, [.. problems.Values]);
     }
 
-    private static string? Compare(byte[] drawing, byte[] picture, double minSsim)
+    private static string? Compare(SvgSuiteFiles beside, string name, byte[] drawing, byte[] picture, double minSsim, string? output)
     {
         using var reference = RasterImage.Decode(picture);
-        RgbaImage expected = OnWhite(reference);
+        RgbaImage expected = OnPage(OnWhite(reference));
         try
         {
-            using RasterImage drawn = SvgFallbackRenderer.Draw(drawing, expected.Width, expected.Height, TestFonts.Provider, default);
-            double ssim = ImageComparer.Compare(expected, OnWhite(drawn)).Ssim;
+            using RasterImage drawn = SvgFallbackRenderer.Draw(beside.Prepare(name, expected.Width, expected.Height), expected.Width, expected.Height, beside.FontsOf(drawing), default);
+            RgbaImage actual = OnWhite(drawn);
+            if (output is not null)
+            {
+                _ = Directory.CreateDirectory(Path.GetDirectoryName(output)!);
+                File.WriteAllBytes(output, TestPng.Write(actual));
+            }
+
+            double ssim = ImageComparer.Compare(expected, actual).Ssim;
             return ssim >= minSsim ? null : string.Create(CultureInfo.InvariantCulture, $"SSIM {ssim:F3} is below {minSsim:F3}");
         }
         catch (PowerSharpException exception)
         {
             return exception.Message;
         }
+    }
+
+    /// <summary>
+    /// Leaves out what a reference picture has beyond the page of the suite, 480 by 360 pixels: three of the pictures were taken with one or two columns or rows too many, and a drawing at
+    /// their size would be a stretched one.
+    /// </summary>
+    private static RgbaImage OnPage(RgbaImage image)
+    {
+        const int Width = 480;
+        const int Height = 360;
+        if ((image.Width == Width && image.Height == Height) || image.Width is < Width or > Width + 2 || image.Height is < Height or > Height + 2)
+        {
+            return image;
+        }
+
+        byte[] pixels = new byte[Width * Height * 4];
+        for (int y = 0; y < Height; y++)
+        {
+            image.Pixels.AsSpan(y * image.Width * 4, Width * 4).CopyTo(pixels.AsSpan(y * Width * 4));
+        }
+
+        return new RgbaImage(Width, Height, pixels);
     }
 
     /// <summary>Puts a picture on white, as the pages of the suite show it.</summary>

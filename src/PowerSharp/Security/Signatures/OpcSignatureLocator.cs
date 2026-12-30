@@ -40,29 +40,46 @@ internal enum SignatureLocationProblemKind
 }
 
 /// <summary>A part of the signature structure that the locator did not use, with the reason.</summary>
-/// <param name="Kind">The reason.</param>
-/// <param name="Part">The part concerned, or <see langword="null"/> when the relationship has no target in the package.</param>
-internal sealed record SignatureLocationProblem(SignatureLocationProblemKind Kind, PartName? Part);
+/// <param name="kind">The reason.</param>
+/// <param name="part">The part concerned, or <see langword="null"/> when the relationship has no target in the package.</param>
+internal sealed class SignatureLocationProblem(SignatureLocationProblemKind kind, PartName? part)
+{
+    public SignatureLocationProblemKind Kind { get; } = kind;
+
+    public PartName? Part { get; } = part;
+}
 
 /// <summary>
 /// One signature part that was found and loaded: the part, the hardened document that holds it and the certificate parts that its relationships
 /// name (FR-SEC-110, FR-SEC-111).
 /// </summary>
-/// <param name="Part">The name of the signature part.</param>
-/// <param name="Document">The signature XML. Whitespace is preserved, because the digests of the signature are computed over the canonical form of the text as written.</param>
-/// <param name="CertificateParts">The existing certificate parts that the signature part's relationships name, in the order of the relationships.</param>
-internal sealed record LocatedSignature(PartName Part, XmlDocument Document, IReadOnlyList<PartName> CertificateParts)
+/// <param name="part">The name of the signature part.</param>
+/// <param name="document">The signature XML. Whitespace is preserved, because the digests of the signature are computed over the canonical form of the text as written.</param>
+/// <param name="certificateParts">The existing certificate parts that the signature part's relationships name, in the order of the relationships.</param>
+internal sealed class LocatedSignature(PartName part, XmlDocument document, IReadOnlyList<PartName> certificateParts)
 {
+    public PartName Part { get; } = part;
+
+    public XmlDocument Document { get; } = document;
+
+    public IReadOnlyList<PartName> CertificateParts { get; } = certificateParts;
+
     /// <summary>Gets the <c>Signature</c> element, the root of the document.</summary>
     internal XmlElement Element => Document.DocumentElement!;
 }
 
 /// <summary>What <see cref="OpcSignatureLocator"/> found in a package.</summary>
-/// <param name="OriginPart">The origin part that the signatures were located through, or <see langword="null"/> when the package has none that can be used.</param>
-/// <param name="Signatures">The signature parts that were loaded, in the order of the origin part's relationships.</param>
-/// <param name="Problems">What was not used and why, in the order it was found; empty for a package without signatures and for a well-formed signed package.</param>
-internal sealed record LocatedSignatures(PartName? OriginPart, IReadOnlyList<LocatedSignature> Signatures, IReadOnlyList<SignatureLocationProblem> Problems)
+/// <param name="originPart">The origin part that the signatures were located through, or <see langword="null"/> when the package has none that can be used.</param>
+/// <param name="signatures">The signature parts that were loaded, in the order of the origin part's relationships.</param>
+/// <param name="problems">What was not used and why, in the order it was found; empty for a package without signatures and for a well-formed signed package.</param>
+internal sealed class LocatedSignatures(PartName? originPart, IReadOnlyList<LocatedSignature> signatures, IReadOnlyList<SignatureLocationProblem> problems)
 {
+    public PartName? OriginPart { get; } = originPart;
+
+    public IReadOnlyList<LocatedSignature> Signatures { get; } = signatures;
+
+    public IReadOnlyList<SignatureLocationProblem> Problems { get; } = problems;
+
     /// <summary>Gets the result for a package without any signature structure.</summary>
     internal static LocatedSignatures None { get; } = new(null, [], []);
 
@@ -74,7 +91,7 @@ internal sealed record LocatedSignatures(PartName? OriginPart, IReadOnlyList<Loc
 /// The limits that bound what the locator reads of the signature parts of a package (FR-SEC-230). The defaults are the ones of
 /// <see cref="SecurityLimits"/>.
 /// </summary>
-internal sealed record SignatureReadLimits
+internal sealed class SignatureReadLimits
 {
     /// <summary>The identifier of <see cref="MaxSignatures"/> in a <see cref="ResourceLimitExceededException"/>.</summary>
     internal const string MaxSignaturesName = "MaxSignaturesPerPackage";

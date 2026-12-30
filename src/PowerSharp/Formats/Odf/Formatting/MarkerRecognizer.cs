@@ -13,10 +13,17 @@ using PowerSharp.Shapes.Geometry;
 namespace PowerSharp.Formats.Odf.Formatting;
 
 /// <summary>What a <c>draw:marker</c> looks like.</summary>
-/// <param name="Type">The nearest arrowhead of the model.</param>
-/// <param name="IsExact">Whether the outline is that arrowhead; otherwise it is an approximation (PS2316).</param>
-/// <param name="Aspect">The height of the marker divided by its width.</param>
-internal readonly record struct OdfMarkerShape(LineEndType Type, bool IsExact, double Aspect);
+/// <param name="type">The nearest arrowhead of the model.</param>
+/// <param name="isExact">Whether the outline is that arrowhead; otherwise it is an approximation (PS2316).</param>
+/// <param name="aspect">The height of the marker divided by its width.</param>
+internal readonly struct OdfMarkerShape(LineEndType type, bool isExact, double aspect)
+{
+    public LineEndType Type { get; } = type;
+
+    public bool IsExact { get; } = isExact;
+
+    public double Aspect { get; } = aspect;
+}
 
 /// <summary>Finds the arrowhead that the outline of a line marker is (FR-ODP-170, table 5.5 of spec 23).</summary>
 /// <remarks>

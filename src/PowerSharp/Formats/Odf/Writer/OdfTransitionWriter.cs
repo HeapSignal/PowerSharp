@@ -15,10 +15,14 @@ using PowerSharp.Transitions;
 namespace PowerSharp.Formats.Odf.Writer;
 
 /// <summary>The transition of a slide as ODF has it.</summary>
-/// <param name="Properties">The properties of the drawing-page style, for <see cref="PageSource.DrawingPageProperties"/>.</param>
-/// <param name="Page">What the timing tree has as well, for <see cref="SmilTimingWriter.ForSlide"/>: an exact duration and the end of the sound; or <see langword="null"/>.</param>
-internal sealed record OdfSlideTransition(IReadOnlyList<AutomaticStyleProperty> Properties, SmilPageTransition? Page)
+/// <param name="properties">The properties of the drawing-page style, for <see cref="PageSource.DrawingPageProperties"/>.</param>
+/// <param name="page">What the timing tree has as well, for <see cref="SmilTimingWriter.ForSlide"/>: an exact duration and the end of the sound; or <see langword="null"/>.</param>
+internal sealed class OdfSlideTransition(IReadOnlyList<AutomaticStyleProperty> properties, SmilPageTransition? page)
 {
+    public IReadOnlyList<AutomaticStyleProperty> Properties { get; } = properties;
+
+    public SmilPageTransition? Page { get; } = page;
+
     /// <summary>Gets the transition of a slide that has none.</summary>
     public static OdfSlideTransition None { get; } = new([], null);
 }

@@ -30,7 +30,8 @@ public static class SvgConversion
     /// </summary>
     /// <remarks>
     /// A line of text is one text box with a run for each style. Shapes in a translucent group take its opacity one by one when they do not cover each
-    /// other; else the group becomes a picture. The <c>image</c> elements of the SVG are not drawn, as in <see cref="PowerSharp.Imaging.Svg.SvgDocument.Interpret"/>.
+    /// other; else the group becomes a picture. An <c>image</c> element with a <c>data:</c> URI becomes a picture with its place, rotation, mirroring, crop and
+    /// opacity; one that a turned or curved clip cuts, or that is skewed, becomes a picture of what shows. Files and web addresses are not read, and nothing is drawn for them.
     /// </remarks>
     /// <param name="svg">The image. Its external references are not loaded.</param>
     /// <param name="shapes">The shapes of a page or a group of a presentation; the group is added to them.</param>

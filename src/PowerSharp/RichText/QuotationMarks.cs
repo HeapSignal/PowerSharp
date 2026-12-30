@@ -6,12 +6,20 @@ using System.Collections.Generic;
 namespace PowerSharp.RichText;
 
 /// <summary>The quotation marks of a language.</summary>
-/// <param name="Start">The mark that opens a quotation.</param>
-/// <param name="End">The mark that closes a quotation.</param>
-/// <param name="InnerStart">The mark that opens a quotation inside another one.</param>
-/// <param name="InnerEnd">The mark that closes a quotation inside another one.</param>
-internal sealed record QuotationMarks(char Start, char End, char InnerStart, char InnerEnd)
+/// <param name="start">The mark that opens a quotation.</param>
+/// <param name="end">The mark that closes a quotation.</param>
+/// <param name="innerStart">The mark that opens a quotation inside another one.</param>
+/// <param name="innerEnd">The mark that closes a quotation inside another one.</param>
+internal sealed class QuotationMarks(char start, char end, char innerStart, char innerEnd)
 {
+    public char Start { get; } = start;
+
+    public char End { get; } = end;
+
+    public char InnerStart { get; } = innerStart;
+
+    public char InnerEnd { get; } = innerEnd;
+
     // The delimiters of Unicode CLDR 49.0.0 (cldr-misc-full, delimiters.json; Unicode-3.0), for the languages whose marks are not the English ones.
     private static readonly QuotationMarks s_english = Of("\u201C\u201D\u2018\u2019");
     private static readonly QuotationMarks s_german = Of("\u201E\u201C\u201A\u2018");

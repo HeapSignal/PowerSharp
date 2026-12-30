@@ -31,9 +31,14 @@ internal enum MacroPatternKind
 }
 
 /// <summary>One word of a <see cref="MacroPatternKind.Sequence"/> pattern: alternatives, and whether anything may stand in front of it.</summary>
-/// <param name="Alternatives">The words that can match here.</param>
-/// <param name="GapBefore"><see langword="true"/> when other text may stand between the previous word and this one.</param>
-internal readonly record struct MacroSequenceElement(string[] Alternatives, bool GapBefore);
+/// <param name="alternatives">The words that can match here.</param>
+/// <param name="gapBefore"><see langword="true"/> when other text may stand between the previous word and this one.</param>
+internal readonly struct MacroSequenceElement(string[] alternatives, bool gapBefore)
+{
+    public string[] Alternatives { get; } = alternatives;
+
+    public bool GapBefore { get; } = gapBefore;
+}
 
 /// <summary>
 /// One pattern of a rule (FR-VBA-169): data that the scanner interprets. Patterns are created through the factory methods, which validate

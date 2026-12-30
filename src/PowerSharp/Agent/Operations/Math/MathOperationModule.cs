@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 // The folder is Agent/Operations/Math, as the backlog names it; the namespace is Equations, because a namespace Math would hide System.Math from the other operations.
 namespace PowerSharp.AgentInterface.Operations.Equations;
@@ -50,14 +51,14 @@ internal sealed class MathOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(InsertMathOperation))]
-[JsonSerializable(typeof(SetMathOperation))]
-[JsonSerializable(typeof(DeleteMathOperation))]
-[JsonSerializable(typeof(SetMathFormatOperation))]
-[JsonSerializable(typeof(ConvertLatexTextOperation))]
-[JsonSerializable(typeof(ConvertMathToTextOperation))]
-internal sealed partial class MathOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(InsertMathOperation))]
+[JsonContract(typeof(SetMathOperation))]
+[JsonContract(typeof(DeleteMathOperation))]
+[JsonContract(typeof(SetMathFormatOperation))]
+[JsonContract(typeof(ConvertLatexTextOperation))]
+[JsonContract(typeof(ConvertMathToTextOperation))]
+internal sealed partial class MathOperationJsonContext : JsonContractContext;
 
 /// <summary>What the schemas of the operations say beyond their types.</summary>
 internal static class MathSchemaConstraints

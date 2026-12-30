@@ -95,6 +95,12 @@ internal sealed class OdfTableWriter
     /// <summary>Gets what receives the losses of the save: the diagnostics, unless the save is planned.</summary>
     internal OdfSaveLosses Losses { get; init; }
 
+    /// <summary>Gets what finds the template of the file that a table style was made from, while it still says the same.</summary>
+    public Func<TableStyle, string?> FindTemplate { get; init; } = static _ => null;
+
+    /// <summary>Gets what gives the cells of the file that was read the styles that they had, or <see langword="null"/>.</summary>
+    public OdfStyleKeeper? Keeper { get; init; }
+
     private bool WritesLibreOffice => (_options.Extensions & OdfExtensions.LibreOffice) != 0;
 
     /// <summary>Writes a table as the content of the frame that is open.</summary>
@@ -110,6 +116,13 @@ internal sealed class OdfTableWriter
         if (table.Name is { Length: > 0 } name)
         {
             MasterPageWriter.Attribute(writer, OdfNamespace.Table, "name", name);
+        }
+
+        if (_options.TableStyles != TableStyleOutput.DirectOnly && Keeper?.FindTable(table) is { } source)
+        {
+            WriteSource(writer, table, source, context);
+            writer.WriteEndElement();
+            return;
         }
 
         if (TableStyleName(table) is { } styleName)
@@ -139,6 +152,17 @@ internal sealed class OdfTableWriter
         }
 
         writer.WriteEndElement();
+    }
+
+    /// <summary>Sets the names of cell styles aside that the document has already, so that no style of a template takes one.</summary>
+    /// <param name="names">The names.</param>
+    public void Reserve(IEnumerable<string> names)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+        foreach (string name in names)
+        {
+            _templateStyles.Reserve(AutomaticStyleFamily.TableCell, name);
+        }
     }
 
     /// <summary>Writes the templates of the tables written so far and the cell styles that they refer to, as children of <c>office:styles</c>.</summary>
@@ -172,6 +196,57 @@ internal sealed class OdfTableWriter
         }
     }
 
+    // A table that nothing has changed: the elements as they were, with the sizes that they stated and the cells that leave their look to the row, the column or the template.
+    private void WriteSource(XmlWriter writer, Table table, OdfSourceTable source, OdfTextContext? context)
+    {
+        Optional("style-name", source.StyleName);
+        Optional("template-name", source.TemplateName);
+        WriteFlags(writer, table.Options);
+        foreach (OdfSourceColumn column in source.Columns)
+        {
+            MasterPageWriter.Start(writer, OdfNamespace.Table, "table-column");
+            Optional("style-name", column.StyleName);
+            Optional("default-cell-style-name", column.CellStyleName);
+            Repeat("number-columns-repeated", column.Count);
+            writer.WriteEndElement();
+        }
+
+        int r = 0;
+        foreach (OdfSourceRow row in source.Rows)
+        {
+            _scope.Cancellation.ThrowIfCancellationRequested();
+            MasterPageWriter.Start(writer, OdfNamespace.Table, "table-row");
+            Optional("style-name", row.StyleName);
+            Optional("default-cell-style-name", row.CellStyleName);
+            Repeat("number-rows-repeated", row.Count);
+            int c = 0;
+            foreach (OdfSourceCell cell in row.Cells)
+            {
+                WriteCell(writer, table, r, c, context, cell);
+                c += cell.Count;
+            }
+
+            writer.WriteEndElement();
+            r += row.Count;
+        }
+
+        void Optional(string localName, string? value)
+        {
+            if (!string.IsNullOrEmpty(value))
+            {
+                MasterPageWriter.Attribute(writer, OdfNamespace.Table, localName, value);
+            }
+        }
+
+        void Repeat(string localName, int count)
+        {
+            if (count > 1)
+            {
+                MasterPageWriter.Attribute(writer, OdfNamespace.Table, localName, count.ToString(CultureInfo.InvariantCulture));
+            }
+        }
+    }
+
     private string? TableStyleName(Table table)
     {
         var properties = new List<AutomaticStyleProperty>();
@@ -197,7 +272,11 @@ internal sealed class OdfTableWriter
             return;
         }
 
-        if (style is not null)
+        if (style is not null && FindTemplate(style) is { } known)
+        {
+            MasterPageWriter.Attribute(writer, OdfNamespace.Table, "template-name", known);
+        }
+        else if (style is not null)
         {
             if (!_templates.TryGetValue(style, out Template? template))
             {
@@ -208,7 +287,11 @@ internal sealed class OdfTableWriter
             MasterPageWriter.Attribute(writer, OdfNamespace.Table, "template-name", template.Name);
         }
 
-        TableOptions options = table.Options;
+        WriteFlags(writer, table.Options);
+    }
+
+    private static void WriteFlags(XmlWriter writer, TableOptions options)
+    {
         Flag("use-first-row-styles", options.FirstRow);
         Flag("use-last-row-styles", options.LastRow);
         Flag("use-first-column-styles", options.FirstColumn);
@@ -275,13 +358,23 @@ internal sealed class OdfTableWriter
         MasterPageWriter.Attribute(writer, OdfNamespace.Table, "style-name", name);
     }
 
-    private void WriteCell(XmlWriter writer, Table table, int row, int column, OdfTextContext? context)
+    private void WriteCell(XmlWriter writer, Table table, int row, int column, OdfTextContext? context, OdfSourceCell? source = null)
     {
         TableCell cell = table[row, column];
         bool covered = cell.IsHorizontalContinuation || cell.IsVerticalContinuation;
         MasterPageWriter.Start(writer, OdfNamespace.Table, covered ? "covered-table-cell" : "table-cell");
+        if (source is { Count: > 1 })
+        {
+            MasterPageWriter.Attribute(writer, OdfNamespace.Table, "number-columns-repeated", source.Count.ToString(CultureInfo.InvariantCulture));
+        }
+
         if (covered)
         {
+            if (source?.StyleName is { } coveredStyle)
+            {
+                MasterPageWriter.Attribute(writer, OdfNamespace.Table, "style-name", coveredStyle);
+            }
+
             // The look of the area is that of its first cell. A text that the area hides is kept, so that it is there again when the cells are split.
             if (cell.TextBody is { } hidden && OdfShapeWriter.HasText(hidden))
             {
@@ -292,7 +385,12 @@ internal sealed class OdfTableWriter
             return;
         }
 
-        MasterPageWriter.Attribute(writer, OdfNamespace.Table, "style-name", CellStyleName(table, row, column));
+        OdfKeptLook? look = source is null ? Keeper?.Find(table, cell) : Keeper?.FindCell(cell, source.StyleName);
+        if ((look is null || source is null ? look?.StyleName ?? CellStyleName(table, row, column) : look.StyleName) is { } styleName)
+        {
+            MasterPageWriter.Attribute(writer, OdfNamespace.Table, "style-name", styleName);
+        }
+
         if (cell.ColumnSpan > 1)
         {
             MasterPageWriter.Attribute(writer, OdfNamespace.Table, "number-columns-spanned", cell.ColumnSpan.ToString(CultureInfo.InvariantCulture));
@@ -305,7 +403,7 @@ internal sealed class OdfTableWriter
 
         if (cell.TextBody is { } body)
         {
-            OdfTextContext text = context ?? OdfTextContext.Empty;
+            OdfTextContext text = (context ?? OdfTextContext.Empty) with { Kept = look?.Names };
             _text.Write(writer, body, text.Inherited.Count > 0 ? text : text with { Inherited = OdfInheritedText.Of(body) });
         }
 
@@ -529,5 +627,10 @@ internal sealed class OdfTableWriter
         return (line as DirectStyledLine)?.Line;
     }
 
-    private sealed record Template(string Name, IReadOnlyList<(string LocalName, string CellStyle)> Parts);
+    private sealed class Template(string name, IReadOnlyList<(string LocalName, string CellStyle)> parts)
+    {
+        public string Name { get; } = name;
+
+        public IReadOnlyList<(string LocalName, string CellStyle)> Parts { get; } = parts;
+    }
 }

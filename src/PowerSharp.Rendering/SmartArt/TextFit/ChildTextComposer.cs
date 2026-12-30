@@ -69,8 +69,10 @@ internal static class ChildTextComposer
 
     private static int DepthOf(SmartArtPoint point)
     {
+        // A transition stands at the level of the node that it leads to (Bubble Picture List).
+        SmartArtPoint? shown = point.IsTransition ? point.OwningConnection?.Destination : point;
         int depth = 0;
-        for (SmartArtItem? node = point.IsNode ? point.Node.ParentNode : null; node is not null; node = node.ParentNode)
+        for (SmartArtItem? node = shown is { IsNode: true } ? shown.Node.ParentNode : null; node is not null; node = node.ParentNode)
         {
             depth++;
         }

@@ -962,7 +962,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.15.06 — Ink effect textures
 
-- Status: todo
+- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
 - Priority: P2
 - Estimate: M
 - Depends on: T15.15.05
@@ -1356,7 +1356,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.22.01 — Visual reference decks
 
-- Status: in-progress (two of the decks are there; the others, the manifest test and the README are missing)
+- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-MED-009

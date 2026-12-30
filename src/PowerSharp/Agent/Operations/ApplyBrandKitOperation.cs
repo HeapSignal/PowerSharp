@@ -14,6 +14,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Unicode;
 using PowerSharp.RichText;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 using PowerSharp.Themes;
 
@@ -59,9 +60,9 @@ internal sealed class BrandOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(ApplyBrandKitOperation))]
-internal sealed partial class BrandOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(ApplyBrandKitOperation))]
+internal sealed partial class BrandOperationJsonContext : JsonContractContext;
 
 /// <summary>What the schema of <c>applyBrandKit</c> says beyond its types.</summary>
 internal static class BrandSchemaConstraints

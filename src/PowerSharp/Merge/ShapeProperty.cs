@@ -16,12 +16,20 @@ namespace PowerSharp.Diffing;
 /// A property of a shape that a merge decides on its own (spec 40 FR-ENH-006), by the path that the diff uses. What no entry covers is found by <see cref="SavedDeck"/>, so a missing entry makes a
 /// conflict and never a loss.
 /// </summary>
-/// <param name="Path">The path.</param>
-/// <param name="Get">Gets the value to compare, or <see langword="null"/> when the shape has none.</param>
-/// <param name="Copy">Copies the value from the second shape, which is one of the same deck.</param>
-/// <param name="Describe">Describes the value, or <see langword="null"/> to use its text.</param>
-internal sealed record ShapeProperty(string Path, Func<Shape, object?> Get, Action<Shape, Shape> Copy, Func<Shape, string?>? Describe = null)
+/// <param name="path">The path.</param>
+/// <param name="get">Gets the value to compare, or <see langword="null"/> when the shape has none.</param>
+/// <param name="copy">Copies the value from the second shape, which is one of the same deck.</param>
+/// <param name="describe">Describes the value, or <see langword="null"/> to use its text.</param>
+internal sealed class ShapeProperty(string path, Func<Shape, object?> get, Action<Shape, Shape> copy, Func<Shape, string?>? describe = null)
 {
+    public string Path { get; } = path;
+
+    public Func<Shape, object?> Get { get; } = get;
+
+    public Action<Shape, Shape> Copy { get; } = copy;
+
+    public Func<Shape, string?>? Describe { get; } = describe;
+
     /// <summary>Gets the properties in the order in which they are applied.</summary>
     public static IReadOnlyList<ShapeProperty> All { get; } =
     [
@@ -193,11 +201,17 @@ internal sealed record ShapeProperty(string Path, Func<Shape, object?> Get, Acti
 }
 
 /// <summary>A property of a text body that a merge decides on its own.</summary>
-/// <param name="Path">The path that the diff uses.</param>
-/// <param name="Get">Gets the value.</param>
-/// <param name="Copy">Copies the value from the second one.</param>
-internal sealed record BodyProperty(string Path, Func<TextBodyProperties, object?> Get, Action<TextBodyProperties, TextBodyProperties> Copy)
+/// <param name="path">The path that the diff uses.</param>
+/// <param name="get">Gets the value.</param>
+/// <param name="copy">Copies the value from the second one.</param>
+internal sealed class BodyProperty(string path, Func<TextBodyProperties, object?> get, Action<TextBodyProperties, TextBodyProperties> copy)
 {
+    public string Path { get; } = path;
+
+    public Func<TextBodyProperties, object?> Get { get; } = get;
+
+    public Action<TextBodyProperties, TextBodyProperties> Copy { get; } = copy;
+
     /// <summary>Gets the properties.</summary>
     public static IReadOnlyList<BodyProperty> All { get; } =
     [

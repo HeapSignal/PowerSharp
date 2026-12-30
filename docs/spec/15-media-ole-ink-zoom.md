@@ -647,7 +647,7 @@ All placeholders are team-authored vector drawings scaled to the frame: video (d
 | RR-MED-004 | OLE frames MUST render their preview stretched to the frame, else the OLE placeholder. | P0 | M4 | V |
 | RR-MED-005 | ActiveX controls MUST render their fallback picture, else the control placeholder. | P0 | M4 | V |
 | RR-MED-006 | Legacy diagrams MUST render their converted group (section 6.9). | P2 | M4 | V |
-| RR-MED-007 | Slide and section zooms MUST render their image stretched to the frame, clipped to the zoom geometry, with the frame's outline and effects ([10](10-fill-line-effects-3d.md)). | P1 | M4 | V |
+| RR-MED-007 | Slide and section zooms MUST render their image with its declared fill mode (tiled when none is declared, SR-FMT-037; measured in PowerPoint 16 for macOS), clipped to the zoom geometry, with the frame's outline and effects ([10](10-fill-line-effects-3d.md)). | P1 | M4 | V |
 | RR-MED-008 | Summary zooms MUST render each item's image at its bounds. | P1 | M4 | V |
 | RR-MED-009 | Enhancement: with live previews enabled, zooms MUST render their target's current content instead of the stored image. | P2 | M4 | V |
 | RR-MED-010 | Ink traces MUST render by section 6.11 in document order. | P0 | M4 | V |

@@ -1,0 +1,1137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout CircularPictureCallout. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/picture/CircularPictureCallout.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2008/layout/CircularPictureCallout">
+  <dgm:title val="Circular Picture Callout"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="picture" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="frame">
+    <dgm:varLst>
+      <dgm:chMax val="7"/>
+      <dgm:dir/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:alg type="composite"/>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="framePlaces">
+      <dgm:if name="framePlacesNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:choose name="placesNormal">
+          <dgm:if name="placesNormal7" axis="ch" ptType="node" func="cnt" op="gte" val="7">
+            <dgm:constrLst>
+              <dgm:constr type="h" for="ch" forName="unit" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="unit" refType="h" op="lte"/>
+              <dgm:constr type="w" for="ch" forName="unit" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="w" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="h" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="ctrX" for="ch" forName="mainText" refType="ctrX" refFor="ch" refForName="mainPhoto"/>
+              <dgm:constr type="t" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.531"/>
+              <dgm:constr type="w" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.64"/>
+              <dgm:constr type="h" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1.4363"/>
+              <dgm:constr type="h" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="l" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="1.5863"/>
+              <dgm:constr type="r" for="ch" forName="row1" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="1.0113"/>
+              <dgm:constr type="ctrY" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="line1"/>
+              <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.152"/>
+              <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1.2898"/>
+              <dgm:constr type="h" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.152"/>
+              <dgm:constr type="l" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="1.4398"/>
+              <dgm:constr type="r" for="ch" forName="row2" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.8648"/>
+              <dgm:constr type="ctrY" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.227"/>
+              <dgm:constr type="h" for="ch" forName="line2"/>
+              <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1.21"/>
+              <dgm:constr type="h" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="l" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="1.36"/>
+              <dgm:constr type="r" for="ch" forName="row3" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.785"/>
+              <dgm:constr type="ctrY" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.405"/>
+              <dgm:constr type="h" for="ch" forName="line3"/>
+              <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.52"/>
+              <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1.21"/>
+              <dgm:constr type="h" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="0.52"/>
+              <dgm:constr type="l" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="1.36"/>
+              <dgm:constr type="r" for="ch" forName="row4" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="0.785"/>
+              <dgm:constr type="ctrY" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="0.595"/>
+              <dgm:constr type="h" for="ch" forName="line4"/>
+              <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="0.698"/>
+              <dgm:constr type="l" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1.2898"/>
+              <dgm:constr type="h" for="ch" forName="row5" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="row5" refType="h" refFor="ch" refForName="unit" fact="0.698"/>
+              <dgm:constr type="l" for="ch" forName="row5" refType="h" refFor="ch" refForName="unit" fact="1.4398"/>
+              <dgm:constr type="r" for="ch" forName="row5" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line5" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line5" refType="h" refFor="ch" refForName="unit" fact="0.8648"/>
+              <dgm:constr type="ctrY" for="ch" forName="line5" refType="h" refFor="ch" refForName="unit" fact="0.773"/>
+              <dgm:constr type="h" for="ch" forName="line5"/>
+              <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="0.85"/>
+              <dgm:constr type="l" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1.4363"/>
+              <dgm:constr type="h" for="ch" forName="row6" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="row6" refType="h" refFor="ch" refForName="unit" fact="0.85"/>
+              <dgm:constr type="l" for="ch" forName="row6" refType="h" refFor="ch" refForName="unit" fact="1.5863"/>
+              <dgm:constr type="r" for="ch" forName="row6" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line6" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line6" refType="h" refFor="ch" refForName="unit" fact="1.0113"/>
+              <dgm:constr type="ctrY" for="ch" forName="line6" refType="h" refFor="ch" refForName="unit" fact="0.925"/>
+              <dgm:constr type="h" for="ch" forName="line6"/>
+              <dgm:constr type="primFontSz" for="des" forName="mainText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="rowText" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:if name="placesNormal6" axis="ch" ptType="node" func="cnt" op="equ" val="6">
+            <dgm:constrLst>
+              <dgm:constr type="h" for="ch" forName="unit" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="unit" refType="h" op="lte"/>
+              <dgm:constr type="w" for="ch" forName="unit" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="w" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="h" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="ctrX" for="ch" forName="mainText" refType="ctrX" refFor="ch" refForName="mainPhoto"/>
+              <dgm:constr type="t" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.531"/>
+              <dgm:constr type="w" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.64"/>
+              <dgm:constr type="h" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1.4238"/>
+              <dgm:constr type="h" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="l" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="1.6038"/>
+              <dgm:constr type="r" for="ch" forName="row1" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="1.0138"/>
+              <dgm:constr type="ctrY" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.09"/>
+              <dgm:constr type="h" for="ch" forName="line1"/>
+              <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.171"/>
+              <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1.2667"/>
+              <dgm:constr type="h" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.171"/>
+              <dgm:constr type="l" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="1.4467"/>
+              <dgm:constr type="r" for="ch" forName="row2" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.8567"/>
+              <dgm:constr type="ctrY" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.261"/>
+              <dgm:constr type="h" for="ch" forName="line2"/>
+              <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.41"/>
+              <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1.21"/>
+              <dgm:constr type="h" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="0.41"/>
+              <dgm:constr type="l" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="1.39"/>
+              <dgm:constr type="r" for="ch" forName="row3" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.8"/>
+              <dgm:constr type="ctrY" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="line3"/>
+              <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.649"/>
+              <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1.2667"/>
+              <dgm:constr type="h" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="0.649"/>
+              <dgm:constr type="l" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="1.4467"/>
+              <dgm:constr type="r" for="ch" forName="row4" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="0.8567"/>
+              <dgm:constr type="ctrY" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="0.739"/>
+              <dgm:constr type="h" for="ch" forName="line4"/>
+              <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="0.82"/>
+              <dgm:constr type="l" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1.4238"/>
+              <dgm:constr type="h" for="ch" forName="row5" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="row5" refType="h" refFor="ch" refForName="unit" fact="0.82"/>
+              <dgm:constr type="l" for="ch" forName="row5" refType="h" refFor="ch" refForName="unit" fact="1.6038"/>
+              <dgm:constr type="r" for="ch" forName="row5" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line5" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line5" refType="h" refFor="ch" refForName="unit" fact="1.0138"/>
+              <dgm:constr type="ctrY" for="ch" forName="line5" refType="h" refFor="ch" refForName="unit" fact="0.91"/>
+              <dgm:constr type="h" for="ch" forName="line5"/>
+              <dgm:constr type="primFontSz" for="des" forName="mainText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="rowText" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:if name="placesNormal5" axis="ch" ptType="node" func="cnt" op="equ" val="5">
+            <dgm:constrLst>
+              <dgm:constr type="h" for="ch" forName="unit" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="unit" refType="h" op="lte"/>
+              <dgm:constr type="w" for="ch" forName="unit" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="w" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="h" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="ctrX" for="ch" forName="mainText" refType="ctrX" refFor="ch" refForName="mainPhoto"/>
+              <dgm:constr type="t" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.531"/>
+              <dgm:constr type="w" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.64"/>
+              <dgm:constr type="h" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1.375"/>
+              <dgm:constr type="h" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="t" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="l" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="1.595"/>
+              <dgm:constr type="r" for="ch" forName="row1" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.985"/>
+              <dgm:constr type="ctrY" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.11"/>
+              <dgm:constr type="h" for="ch" forName="line1"/>
+              <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.243"/>
+              <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1.21"/>
+              <dgm:constr type="h" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="t" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.243"/>
+              <dgm:constr type="l" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="1.43"/>
+              <dgm:constr type="r" for="ch" forName="row2" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.82"/>
+              <dgm:constr type="ctrY" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.353"/>
+              <dgm:constr type="h" for="ch" forName="line2"/>
+              <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.537"/>
+              <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1.21"/>
+              <dgm:constr type="h" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="t" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="0.537"/>
+              <dgm:constr type="l" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="1.43"/>
+              <dgm:constr type="r" for="ch" forName="row3" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.82"/>
+              <dgm:constr type="ctrY" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.647"/>
+              <dgm:constr type="h" for="ch" forName="line3"/>
+              <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.78"/>
+              <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1.375"/>
+              <dgm:constr type="h" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="t" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="0.78"/>
+              <dgm:constr type="l" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="1.595"/>
+              <dgm:constr type="r" for="ch" forName="row4" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="0.985"/>
+              <dgm:constr type="ctrY" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="0.89"/>
+              <dgm:constr type="h" for="ch" forName="line4"/>
+              <dgm:constr type="primFontSz" for="des" forName="mainText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="rowText" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:if name="placesNormal4" axis="ch" ptType="node" func="cnt" op="equ" val="4">
+            <dgm:constrLst>
+              <dgm:constr type="h" for="ch" forName="unit" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="unit" refType="h" op="lte"/>
+              <dgm:constr type="w" for="ch" forName="unit" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="w" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="h" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="ctrX" for="ch" forName="mainText" refType="ctrX" refFor="ch" refForName="mainPhoto"/>
+              <dgm:constr type="t" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.531"/>
+              <dgm:constr type="w" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.64"/>
+              <dgm:constr type="h" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1.354"/>
+              <dgm:constr type="h" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="l" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="1.654"/>
+              <dgm:constr type="r" for="ch" forName="row1" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="1.004"/>
+              <dgm:constr type="ctrY" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="line1"/>
+              <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.35"/>
+              <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1.21"/>
+              <dgm:constr type="h" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.35"/>
+              <dgm:constr type="l" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="1.51"/>
+              <dgm:constr type="r" for="ch" forName="row2" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.86"/>
+              <dgm:constr type="ctrY" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="line2"/>
+              <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.7"/>
+              <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1.354"/>
+              <dgm:constr type="h" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="0.7"/>
+              <dgm:constr type="l" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="1.654"/>
+              <dgm:constr type="r" for="ch" forName="row3" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="1.004"/>
+              <dgm:constr type="ctrY" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.85"/>
+              <dgm:constr type="h" for="ch" forName="line3"/>
+              <dgm:constr type="primFontSz" for="des" forName="mainText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="rowText" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:if name="placesNormal3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+            <dgm:constrLst>
+              <dgm:constr type="h" for="ch" forName="unit" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="unit" refType="h" op="lte"/>
+              <dgm:constr type="w" for="ch" forName="unit" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="w" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="h" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="ctrX" for="ch" forName="mainText" refType="ctrX" refFor="ch" refForName="mainPhoto"/>
+              <dgm:constr type="t" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.531"/>
+              <dgm:constr type="w" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.64"/>
+              <dgm:constr type="h" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.375"/>
+              <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.375"/>
+              <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1.21"/>
+              <dgm:constr type="h" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0.375"/>
+              <dgm:constr type="t" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="l" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="1.585"/>
+              <dgm:constr type="r" for="ch" forName="row1" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.8975"/>
+              <dgm:constr type="ctrY" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.1875"/>
+              <dgm:constr type="h" for="ch" forName="line1"/>
+              <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.375"/>
+              <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.375"/>
+              <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.625"/>
+              <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1.21"/>
+              <dgm:constr type="h" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.375"/>
+              <dgm:constr type="t" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.625"/>
+              <dgm:constr type="l" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="1.585"/>
+              <dgm:constr type="r" for="ch" forName="row2" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.8975"/>
+              <dgm:constr type="ctrY" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.8125"/>
+              <dgm:constr type="h" for="ch" forName="line2"/>
+              <dgm:constr type="primFontSz" for="des" forName="mainText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="rowText" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:if name="placesNormal2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+            <dgm:constrLst>
+              <dgm:constr type="h" for="ch" forName="unit" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="unit" refType="h" op="lte"/>
+              <dgm:constr type="w" for="ch" forName="unit" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="w" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="h" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="ctrX" for="ch" forName="mainText" refType="ctrX" refFor="ch" refForName="mainPhoto"/>
+              <dgm:constr type="t" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.531"/>
+              <dgm:constr type="w" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.64"/>
+              <dgm:constr type="h" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.25"/>
+              <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1.21"/>
+              <dgm:constr type="h" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="t" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0.25"/>
+              <dgm:constr type="l" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="1.71"/>
+              <dgm:constr type="r" for="ch" forName="row1" refType="w"/>
+              <dgm:constr type="l" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="w" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.96"/>
+              <dgm:constr type="ctrY" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="line1"/>
+              <dgm:constr type="primFontSz" for="des" forName="mainText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="rowText" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="placesNormal1">
+            <dgm:constrLst>
+              <dgm:constr type="h" for="ch" forName="unit" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="unit" refType="h" op="lte"/>
+              <dgm:constr type="w" for="ch" forName="unit" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="w" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="h" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="ctrX" for="ch" forName="mainText" refType="ctrX" refFor="ch" refForName="mainPhoto"/>
+              <dgm:constr type="t" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.531"/>
+              <dgm:constr type="w" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.64"/>
+              <dgm:constr type="h" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="primFontSz" for="des" forName="mainText" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:else name="framePlacesReversed">
+        <dgm:choose name="placesReversed">
+          <dgm:if name="placesReversed7" axis="ch" ptType="node" func="cnt" op="gte" val="7">
+            <dgm:constrLst>
+              <dgm:constr type="h" for="ch" forName="unit" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="unit" refType="h" op="lte"/>
+              <dgm:constr type="w" for="ch" forName="unit" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="w" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="h" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="r" for="ch" forName="unit" refType="w"/>
+              <dgm:constr type="r" for="ch" forName="mainPhoto" refType="w"/>
+              <dgm:constr type="ctrX" for="ch" forName="mainText" refType="ctrX" refFor="ch" refForName="mainPhoto"/>
+              <dgm:constr type="t" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.531"/>
+              <dgm:constr type="w" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.64"/>
+              <dgm:constr type="h" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="r" for="ch" forName="photo1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="-1.4363"/>
+              <dgm:constr type="h" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="l" for="ch" forName="row1"/>
+              <dgm:constr type="r" for="ch" forName="row1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="-1.5863"/>
+              <dgm:constr type="r" for="ch" forName="line1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="1.0113"/>
+              <dgm:constr type="ctrY" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.075"/>
+              <dgm:constr type="h" for="ch" forName="line1"/>
+              <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.152"/>
+              <dgm:constr type="r" for="ch" forName="photo2" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="-1.2898"/>
+              <dgm:constr type="h" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.152"/>
+              <dgm:constr type="l" for="ch" forName="row2"/>
+              <dgm:constr type="r" for="ch" forName="row2" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="-1.4398"/>
+              <dgm:constr type="r" for="ch" forName="line2" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.8648"/>
+              <dgm:constr type="ctrY" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.227"/>
+              <dgm:constr type="h" for="ch" forName="line2"/>
+              <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="r" for="ch" forName="photo3" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="-1.21"/>
+              <dgm:constr type="h" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="l" for="ch" forName="row3"/>
+              <dgm:constr type="r" for="ch" forName="row3" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="-1.36"/>
+              <dgm:constr type="r" for="ch" forName="line3" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.785"/>
+              <dgm:constr type="ctrY" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.405"/>
+              <dgm:constr type="h" for="ch" forName="line3"/>
+              <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.52"/>
+              <dgm:constr type="r" for="ch" forName="photo4" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="-1.21"/>
+              <dgm:constr type="h" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="0.52"/>
+              <dgm:constr type="l" for="ch" forName="row4"/>
+              <dgm:constr type="r" for="ch" forName="row4" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="-1.36"/>
+              <dgm:constr type="r" for="ch" forName="line4" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="0.785"/>
+              <dgm:constr type="ctrY" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="0.595"/>
+              <dgm:constr type="h" for="ch" forName="line4"/>
+              <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="0.698"/>
+              <dgm:constr type="r" for="ch" forName="photo5" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="-1.2898"/>
+              <dgm:constr type="h" for="ch" forName="row5" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="row5" refType="h" refFor="ch" refForName="unit" fact="0.698"/>
+              <dgm:constr type="l" for="ch" forName="row5"/>
+              <dgm:constr type="r" for="ch" forName="row5" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row5" refType="h" refFor="ch" refForName="unit" fact="-1.4398"/>
+              <dgm:constr type="r" for="ch" forName="line5" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line5" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line5" refType="h" refFor="ch" refForName="unit" fact="0.8648"/>
+              <dgm:constr type="ctrY" for="ch" forName="line5" refType="h" refFor="ch" refForName="unit" fact="0.773"/>
+              <dgm:constr type="h" for="ch" forName="line5"/>
+              <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="0.85"/>
+              <dgm:constr type="r" for="ch" forName="photo6" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="-1.4363"/>
+              <dgm:constr type="h" for="ch" forName="row6" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="t" for="ch" forName="row6" refType="h" refFor="ch" refForName="unit" fact="0.85"/>
+              <dgm:constr type="l" for="ch" forName="row6"/>
+              <dgm:constr type="r" for="ch" forName="row6" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row6" refType="h" refFor="ch" refForName="unit" fact="-1.5863"/>
+              <dgm:constr type="r" for="ch" forName="line6" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line6" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line6" refType="h" refFor="ch" refForName="unit" fact="1.0113"/>
+              <dgm:constr type="ctrY" for="ch" forName="line6" refType="h" refFor="ch" refForName="unit" fact="0.925"/>
+              <dgm:constr type="h" for="ch" forName="line6"/>
+              <dgm:constr type="primFontSz" for="des" forName="mainText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="rowText" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:if name="placesReversed6" axis="ch" ptType="node" func="cnt" op="equ" val="6">
+            <dgm:constrLst>
+              <dgm:constr type="h" for="ch" forName="unit" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="unit" refType="h" op="lte"/>
+              <dgm:constr type="w" for="ch" forName="unit" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="w" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="h" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="r" for="ch" forName="unit" refType="w"/>
+              <dgm:constr type="r" for="ch" forName="mainPhoto" refType="w"/>
+              <dgm:constr type="ctrX" for="ch" forName="mainText" refType="ctrX" refFor="ch" refForName="mainPhoto"/>
+              <dgm:constr type="t" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.531"/>
+              <dgm:constr type="w" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.64"/>
+              <dgm:constr type="h" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="r" for="ch" forName="photo1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="-1.4238"/>
+              <dgm:constr type="h" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="l" for="ch" forName="row1"/>
+              <dgm:constr type="r" for="ch" forName="row1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="-1.6038"/>
+              <dgm:constr type="r" for="ch" forName="line1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="1.0138"/>
+              <dgm:constr type="ctrY" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.09"/>
+              <dgm:constr type="h" for="ch" forName="line1"/>
+              <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.171"/>
+              <dgm:constr type="r" for="ch" forName="photo2" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="-1.2667"/>
+              <dgm:constr type="h" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.171"/>
+              <dgm:constr type="l" for="ch" forName="row2"/>
+              <dgm:constr type="r" for="ch" forName="row2" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="-1.4467"/>
+              <dgm:constr type="r" for="ch" forName="line2" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.8567"/>
+              <dgm:constr type="ctrY" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.261"/>
+              <dgm:constr type="h" for="ch" forName="line2"/>
+              <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.41"/>
+              <dgm:constr type="r" for="ch" forName="photo3" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="-1.21"/>
+              <dgm:constr type="h" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="0.41"/>
+              <dgm:constr type="l" for="ch" forName="row3"/>
+              <dgm:constr type="r" for="ch" forName="row3" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="-1.39"/>
+              <dgm:constr type="r" for="ch" forName="line3" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.8"/>
+              <dgm:constr type="ctrY" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="line3"/>
+              <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.649"/>
+              <dgm:constr type="r" for="ch" forName="photo4" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="-1.2667"/>
+              <dgm:constr type="h" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="0.649"/>
+              <dgm:constr type="l" for="ch" forName="row4"/>
+              <dgm:constr type="r" for="ch" forName="row4" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="-1.4467"/>
+              <dgm:constr type="r" for="ch" forName="line4" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="0.8567"/>
+              <dgm:constr type="ctrY" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="0.739"/>
+              <dgm:constr type="h" for="ch" forName="line4"/>
+              <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="0.82"/>
+              <dgm:constr type="r" for="ch" forName="photo5" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="-1.4238"/>
+              <dgm:constr type="h" for="ch" forName="row5" refType="h" refFor="ch" refForName="unit" fact="0.18"/>
+              <dgm:constr type="t" for="ch" forName="row5" refType="h" refFor="ch" refForName="unit" fact="0.82"/>
+              <dgm:constr type="l" for="ch" forName="row5"/>
+              <dgm:constr type="r" for="ch" forName="row5" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row5" refType="h" refFor="ch" refForName="unit" fact="-1.6038"/>
+              <dgm:constr type="r" for="ch" forName="line5" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line5" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line5" refType="h" refFor="ch" refForName="unit" fact="1.0138"/>
+              <dgm:constr type="ctrY" for="ch" forName="line5" refType="h" refFor="ch" refForName="unit" fact="0.91"/>
+              <dgm:constr type="h" for="ch" forName="line5"/>
+              <dgm:constr type="primFontSz" for="des" forName="mainText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="rowText" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:if name="placesReversed5" axis="ch" ptType="node" func="cnt" op="equ" val="5">
+            <dgm:constrLst>
+              <dgm:constr type="h" for="ch" forName="unit" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="unit" refType="h" op="lte"/>
+              <dgm:constr type="w" for="ch" forName="unit" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="w" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="h" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="r" for="ch" forName="unit" refType="w"/>
+              <dgm:constr type="r" for="ch" forName="mainPhoto" refType="w"/>
+              <dgm:constr type="ctrX" for="ch" forName="mainText" refType="ctrX" refFor="ch" refForName="mainPhoto"/>
+              <dgm:constr type="t" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.531"/>
+              <dgm:constr type="w" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.64"/>
+              <dgm:constr type="h" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="r" for="ch" forName="photo1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="-1.375"/>
+              <dgm:constr type="h" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="t" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="l" for="ch" forName="row1"/>
+              <dgm:constr type="r" for="ch" forName="row1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="-1.595"/>
+              <dgm:constr type="r" for="ch" forName="line1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.985"/>
+              <dgm:constr type="ctrY" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.11"/>
+              <dgm:constr type="h" for="ch" forName="line1"/>
+              <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.243"/>
+              <dgm:constr type="r" for="ch" forName="photo2" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="-1.21"/>
+              <dgm:constr type="h" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="t" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.243"/>
+              <dgm:constr type="l" for="ch" forName="row2"/>
+              <dgm:constr type="r" for="ch" forName="row2" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="-1.43"/>
+              <dgm:constr type="r" for="ch" forName="line2" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.82"/>
+              <dgm:constr type="ctrY" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.353"/>
+              <dgm:constr type="h" for="ch" forName="line2"/>
+              <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.537"/>
+              <dgm:constr type="r" for="ch" forName="photo3" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="-1.21"/>
+              <dgm:constr type="h" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="t" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="0.537"/>
+              <dgm:constr type="l" for="ch" forName="row3"/>
+              <dgm:constr type="r" for="ch" forName="row3" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="-1.43"/>
+              <dgm:constr type="r" for="ch" forName="line3" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.82"/>
+              <dgm:constr type="ctrY" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.647"/>
+              <dgm:constr type="h" for="ch" forName="line3"/>
+              <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.78"/>
+              <dgm:constr type="r" for="ch" forName="photo4" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="-1.375"/>
+              <dgm:constr type="h" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="0.22"/>
+              <dgm:constr type="t" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="0.78"/>
+              <dgm:constr type="l" for="ch" forName="row4"/>
+              <dgm:constr type="r" for="ch" forName="row4" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row4" refType="h" refFor="ch" refForName="unit" fact="-1.595"/>
+              <dgm:constr type="r" for="ch" forName="line4" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="0.985"/>
+              <dgm:constr type="ctrY" for="ch" forName="line4" refType="h" refFor="ch" refForName="unit" fact="0.89"/>
+              <dgm:constr type="h" for="ch" forName="line4"/>
+              <dgm:constr type="primFontSz" for="des" forName="mainText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="rowText" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:if name="placesReversed4" axis="ch" ptType="node" func="cnt" op="equ" val="4">
+            <dgm:constrLst>
+              <dgm:constr type="h" for="ch" forName="unit" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="unit" refType="h" op="lte"/>
+              <dgm:constr type="w" for="ch" forName="unit" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="w" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="h" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="r" for="ch" forName="unit" refType="w"/>
+              <dgm:constr type="r" for="ch" forName="mainPhoto" refType="w"/>
+              <dgm:constr type="ctrX" for="ch" forName="mainText" refType="ctrX" refFor="ch" refForName="mainPhoto"/>
+              <dgm:constr type="t" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.531"/>
+              <dgm:constr type="w" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.64"/>
+              <dgm:constr type="h" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="r" for="ch" forName="photo1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="-1.354"/>
+              <dgm:constr type="h" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="l" for="ch" forName="row1"/>
+              <dgm:constr type="r" for="ch" forName="row1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="-1.654"/>
+              <dgm:constr type="r" for="ch" forName="line1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="1.004"/>
+              <dgm:constr type="ctrY" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.15"/>
+              <dgm:constr type="h" for="ch" forName="line1"/>
+              <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.35"/>
+              <dgm:constr type="r" for="ch" forName="photo2" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="-1.21"/>
+              <dgm:constr type="h" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.35"/>
+              <dgm:constr type="l" for="ch" forName="row2"/>
+              <dgm:constr type="r" for="ch" forName="row2" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="-1.51"/>
+              <dgm:constr type="r" for="ch" forName="line2" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.86"/>
+              <dgm:constr type="ctrY" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="line2"/>
+              <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.7"/>
+              <dgm:constr type="r" for="ch" forName="photo3" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="-1.354"/>
+              <dgm:constr type="h" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="0.3"/>
+              <dgm:constr type="t" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="0.7"/>
+              <dgm:constr type="l" for="ch" forName="row3"/>
+              <dgm:constr type="r" for="ch" forName="row3" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row3" refType="h" refFor="ch" refForName="unit" fact="-1.654"/>
+              <dgm:constr type="r" for="ch" forName="line3" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="1.004"/>
+              <dgm:constr type="ctrY" for="ch" forName="line3" refType="h" refFor="ch" refForName="unit" fact="0.85"/>
+              <dgm:constr type="h" for="ch" forName="line3"/>
+              <dgm:constr type="primFontSz" for="des" forName="mainText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="rowText" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:if name="placesReversed3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+            <dgm:constrLst>
+              <dgm:constr type="h" for="ch" forName="unit" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="unit" refType="h" op="lte"/>
+              <dgm:constr type="w" for="ch" forName="unit" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="w" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="h" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="r" for="ch" forName="unit" refType="w"/>
+              <dgm:constr type="r" for="ch" forName="mainPhoto" refType="w"/>
+              <dgm:constr type="ctrX" for="ch" forName="mainText" refType="ctrX" refFor="ch" refForName="mainPhoto"/>
+              <dgm:constr type="t" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.531"/>
+              <dgm:constr type="w" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.64"/>
+              <dgm:constr type="h" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.375"/>
+              <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.375"/>
+              <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="r" for="ch" forName="photo1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="-1.21"/>
+              <dgm:constr type="h" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0.375"/>
+              <dgm:constr type="t" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0"/>
+              <dgm:constr type="l" for="ch" forName="row1"/>
+              <dgm:constr type="r" for="ch" forName="row1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="-1.585"/>
+              <dgm:constr type="r" for="ch" forName="line1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.8975"/>
+              <dgm:constr type="ctrY" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.1875"/>
+              <dgm:constr type="h" for="ch" forName="line1"/>
+              <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.375"/>
+              <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.375"/>
+              <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.625"/>
+              <dgm:constr type="r" for="ch" forName="photo2" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="-1.21"/>
+              <dgm:constr type="h" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.375"/>
+              <dgm:constr type="t" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="0.625"/>
+              <dgm:constr type="l" for="ch" forName="row2"/>
+              <dgm:constr type="r" for="ch" forName="row2" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row2" refType="h" refFor="ch" refForName="unit" fact="-1.585"/>
+              <dgm:constr type="r" for="ch" forName="line2" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.8975"/>
+              <dgm:constr type="ctrY" for="ch" forName="line2" refType="h" refFor="ch" refForName="unit" fact="0.8125"/>
+              <dgm:constr type="h" for="ch" forName="line2"/>
+              <dgm:constr type="primFontSz" for="des" forName="mainText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="rowText" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:if name="placesReversed2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+            <dgm:constrLst>
+              <dgm:constr type="h" for="ch" forName="unit" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="unit" refType="h" op="lte"/>
+              <dgm:constr type="w" for="ch" forName="unit" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="w" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="h" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="r" for="ch" forName="unit" refType="w"/>
+              <dgm:constr type="r" for="ch" forName="mainPhoto" refType="w"/>
+              <dgm:constr type="ctrX" for="ch" forName="mainText" refType="ctrX" refFor="ch" refForName="mainPhoto"/>
+              <dgm:constr type="t" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.531"/>
+              <dgm:constr type="w" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.64"/>
+              <dgm:constr type="h" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0.25"/>
+              <dgm:constr type="r" for="ch" forName="photo1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="-1.21"/>
+              <dgm:constr type="h" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="t" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="0.25"/>
+              <dgm:constr type="l" for="ch" forName="row1"/>
+              <dgm:constr type="r" for="ch" forName="row1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="row1" refType="h" refFor="ch" refForName="unit" fact="-1.71"/>
+              <dgm:constr type="r" for="ch" forName="line1" refType="w"/>
+              <dgm:constr type="rOff" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="-0.5"/>
+              <dgm:constr type="w" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.96"/>
+              <dgm:constr type="ctrY" for="ch" forName="line1" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="line1"/>
+              <dgm:constr type="primFontSz" for="des" forName="mainText" op="equ" val="65"/>
+              <dgm:constr type="primFontSz" for="des" forName="rowText" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:if>
+          <dgm:else name="placesReversed1">
+            <dgm:constrLst>
+              <dgm:constr type="h" for="ch" forName="unit" refType="w" fact="0.5"/>
+              <dgm:constr type="h" for="ch" forName="unit" refType="h" op="lte"/>
+              <dgm:constr type="w" for="ch" forName="unit" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="w" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="h" for="ch" forName="mainPhoto" refType="h" refFor="ch" refForName="unit"/>
+              <dgm:constr type="r" for="ch" forName="unit" refType="w"/>
+              <dgm:constr type="r" for="ch" forName="mainPhoto" refType="w"/>
+              <dgm:constr type="ctrX" for="ch" forName="mainText" refType="ctrX" refFor="ch" refForName="mainPhoto"/>
+              <dgm:constr type="t" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.531"/>
+              <dgm:constr type="w" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.64"/>
+              <dgm:constr type="h" for="ch" forName="mainText" refType="h" refFor="ch" refForName="unit" fact="0.33"/>
+              <dgm:constr type="primFontSz" for="des" forName="mainText" op="equ" val="65"/>
+            </dgm:constrLst>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:layoutNode name="unit">
+      <dgm:alg type="sp"/>
+      <dgm:shape><dgm:adjLst/></dgm:shape>
+      <dgm:presOf/>
+      <dgm:constrLst/>
+      <dgm:ruleLst/>
+    </dgm:layoutNode>
+    <dgm:forEach name="eachLine6" axis="ch" ptType="node" st="7" cnt="1">
+      <dgm:layoutNode name="line6" styleLbl="parChTrans1D1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="eachLine5" axis="ch" ptType="node" st="6" cnt="1">
+      <dgm:layoutNode name="line5" styleLbl="parChTrans1D1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="eachLine4" axis="ch" ptType="node" st="5" cnt="1">
+      <dgm:layoutNode name="line4" styleLbl="parChTrans1D1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="eachLine3" axis="ch" ptType="node" st="4" cnt="1">
+      <dgm:layoutNode name="line3" styleLbl="parChTrans1D1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="eachLine2" axis="ch" ptType="node" st="3" cnt="1">
+      <dgm:layoutNode name="line2" styleLbl="parChTrans1D1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="eachLine1" axis="ch" ptType="node" st="2" cnt="1">
+      <dgm:layoutNode name="line1" styleLbl="parChTrans1D1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="line"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="eachMain" axis="ch" ptType="node" cnt="1">
+      <dgm:layoutNode name="mainPhoto" styleLbl="alignImgPlace1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="ellipse" r:blip="" blipPhldr="1"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="mainText" styleLbl="node1">
+        <dgm:varLst>
+          <dgm:bulletEnabled val="1"/>
+        </dgm:varLst>
+        <dgm:alg type="tx">
+          <dgm:param type="txAnchorVert" val="b"/>
+          <dgm:param type="txAnchorVertCh" val="b"/>
+        </dgm:alg>
+        <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg" val="0"/>
+          <dgm:constr type="tMarg" val="0"/>
+          <dgm:constr type="rMarg" val="0"/>
+          <dgm:constr type="bMarg" val="0"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="eachPhoto1" axis="ch" ptType="node" st="2" cnt="1">
+      <dgm:layoutNode name="photo1" styleLbl="alignImgPlace1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="ellipse" r:blip="" blipPhldr="1"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="row1">
+        <dgm:choose name="row1Direction">
+          <dgm:if name="row1DirectionNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromL"/>
+              <dgm:param type="horzAlign" val="l"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="row1DirectionReversed">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromR"/>
+              <dgm:param type="horzAlign" val="r"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst>
+          <dgm:constr type="h" for="ch" forName="rowText" refType="h"/>
+        </dgm:constrLst>
+        <dgm:ruleLst/>
+        <dgm:forEach name="textOfRow" axis="self" ptType="node">
+          <dgm:layoutNode name="rowText" styleLbl="revTx">
+            <dgm:varLst>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:choose name="rowTextSide">
+              <dgm:if name="rowTextSideNormal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:alg type="tx">
+                  <dgm:param type="parTxLTRAlign" val="l"/>
+                </dgm:alg>
+              </dgm:if>
+              <dgm:else name="rowTextSideReversed">
+                <dgm:alg type="tx">
+                  <dgm:param type="parTxLTRAlign" val="r"/>
+                </dgm:alg>
+              </dgm:else>
+            </dgm:choose>
+            <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf axis="desOrSelf" ptType="node"/>
+            <dgm:constrLst>
+              <dgm:constr type="w" refType="primFontSz" fact="0.3"/>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+              <dgm:constr type="tMarg" val="0"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+              <dgm:constr type="bMarg" val="0"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="w" val="INF" fact="NaN" max="NaN"/>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:forEach>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="eachPhoto2" axis="ch" ptType="node" st="3" cnt="1">
+      <dgm:layoutNode name="photo2" styleLbl="alignImgPlace1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="ellipse" r:blip="" blipPhldr="1"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="row2">
+        <dgm:choose name="row2Direction">
+          <dgm:if name="row2DirectionNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromL"/>
+              <dgm:param type="horzAlign" val="l"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="row2DirectionReversed">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromR"/>
+              <dgm:param type="horzAlign" val="r"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst>
+          <dgm:constr type="h" for="ch" forName="rowText" refType="h"/>
+        </dgm:constrLst>
+        <dgm:ruleLst/>
+        <dgm:forEach ref="textOfRow" name="textOfRow2"/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="eachPhoto3" axis="ch" ptType="node" st="4" cnt="1">
+      <dgm:layoutNode name="photo3" styleLbl="alignImgPlace1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="ellipse" r:blip="" blipPhldr="1"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="row3">
+        <dgm:choose name="row3Direction">
+          <dgm:if name="row3DirectionNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromL"/>
+              <dgm:param type="horzAlign" val="l"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="row3DirectionReversed">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromR"/>
+              <dgm:param type="horzAlign" val="r"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst>
+          <dgm:constr type="h" for="ch" forName="rowText" refType="h"/>
+        </dgm:constrLst>
+        <dgm:ruleLst/>
+        <dgm:forEach ref="textOfRow" name="textOfRow3"/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="eachPhoto4" axis="ch" ptType="node" st="5" cnt="1">
+      <dgm:layoutNode name="photo4" styleLbl="alignImgPlace1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="ellipse" r:blip="" blipPhldr="1"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="row4">
+        <dgm:choose name="row4Direction">
+          <dgm:if name="row4DirectionNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromL"/>
+              <dgm:param type="horzAlign" val="l"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="row4DirectionReversed">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromR"/>
+              <dgm:param type="horzAlign" val="r"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst>
+          <dgm:constr type="h" for="ch" forName="rowText" refType="h"/>
+        </dgm:constrLst>
+        <dgm:ruleLst/>
+        <dgm:forEach ref="textOfRow" name="textOfRow4"/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="eachPhoto5" axis="ch" ptType="node" st="6" cnt="1">
+      <dgm:layoutNode name="photo5" styleLbl="alignImgPlace1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="ellipse" r:blip="" blipPhldr="1"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="row5">
+        <dgm:choose name="row5Direction">
+          <dgm:if name="row5DirectionNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromL"/>
+              <dgm:param type="horzAlign" val="l"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="row5DirectionReversed">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromR"/>
+              <dgm:param type="horzAlign" val="r"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst>
+          <dgm:constr type="h" for="ch" forName="rowText" refType="h"/>
+        </dgm:constrLst>
+        <dgm:ruleLst/>
+        <dgm:forEach ref="textOfRow" name="textOfRow5"/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+    <dgm:forEach name="eachPhoto6" axis="ch" ptType="node" st="7" cnt="1">
+      <dgm:layoutNode name="photo6" styleLbl="alignImgPlace1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="ellipse" r:blip="" blipPhldr="1"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="row6">
+        <dgm:choose name="row6Direction">
+          <dgm:if name="row6DirectionNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromL"/>
+              <dgm:param type="horzAlign" val="l"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="row6DirectionReversed">
+            <dgm:alg type="lin">
+              <dgm:param type="linDir" val="fromR"/>
+              <dgm:param type="horzAlign" val="r"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:shape><dgm:adjLst/></dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst>
+          <dgm:constr type="h" for="ch" forName="rowText" refType="h"/>
+        </dgm:constrLst>
+        <dgm:ruleLst/>
+        <dgm:forEach ref="textOfRow" name="textOfRow6"/>
+      </dgm:layoutNode>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

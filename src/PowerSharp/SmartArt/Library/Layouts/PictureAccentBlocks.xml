@@ -1,0 +1,930 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout PictureAccentBlocks. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-29.
+  Observations: corpus/smartart/oracle/picture/PictureAccentBlocks.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2008/layout/PictureAccentBlocks">
+  <dgm:title val="Picture Accent Blocks"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="picture" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="frame">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="frameSide">
+      <dgm:if name="frameSideNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromL"/>
+          <dgm:param type="horzAlign" val="r"/>
+          <dgm:param type="vertAlign" val="b"/>
+        </dgm:alg>
+      </dgm:if>
+      <dgm:else name="frameSideReversed">
+        <dgm:alg type="lin">
+          <dgm:param type="linDir" val="fromR"/>
+          <dgm:param type="horzAlign" val="l"/>
+          <dgm:param type="vertAlign" val="b"/>
+        </dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="grid" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="grid" refType="h"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:layoutNode name="grid">
+      <dgm:choose name="gridDirection">
+        <dgm:if name="gridDirectionNormal" func="var" arg="dir" op="equ" val="norm">
+          <dgm:choose name="columnsNormal">
+            <dgm:if name="columnsNormal24" axis="ch" ptType="node" func="cnt" op="gte" val="24">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bL"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="10"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="columnsNormal21" axis="ch" ptType="node" func="cnt" op="gte" val="21">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bL"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="9"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="columnsNormal18" axis="ch" ptType="node" func="cnt" op="gte" val="18">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bL"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="8"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="columnsNormal15" axis="ch" ptType="node" func="cnt" op="gte" val="15">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bL"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="7"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="columnsNormal12" axis="ch" ptType="node" func="cnt" op="gte" val="12">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bL"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="6"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="columnsNormal9" axis="ch" ptType="node" func="cnt" op="gte" val="9">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bL"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="5"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="columnsNormal6" axis="ch" ptType="node" func="cnt" op="gte" val="6">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bL"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="4"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="columnsNormal4" axis="ch" ptType="node" func="cnt" op="gte" val="4">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bL"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="3"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="columnsNormal2" axis="ch" ptType="node" func="cnt" op="gte" val="2">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bL"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="2"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:else name="columnsNormal1">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bL"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="1"/>
+              </dgm:alg>
+            </dgm:else>
+          </dgm:choose>
+        </dgm:if>
+        <dgm:else name="gridDirectionReversed">
+          <dgm:choose name="columnsReversed">
+            <dgm:if name="columnsReversed24" axis="ch" ptType="node" func="cnt" op="gte" val="24">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bR"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="10"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="columnsReversed21" axis="ch" ptType="node" func="cnt" op="gte" val="21">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bR"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="9"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="columnsReversed18" axis="ch" ptType="node" func="cnt" op="gte" val="18">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bR"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="8"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="columnsReversed15" axis="ch" ptType="node" func="cnt" op="gte" val="15">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bR"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="7"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="columnsReversed12" axis="ch" ptType="node" func="cnt" op="gte" val="12">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bR"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="6"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="columnsReversed9" axis="ch" ptType="node" func="cnt" op="gte" val="9">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bR"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="5"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="columnsReversed6" axis="ch" ptType="node" func="cnt" op="gte" val="6">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bR"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="4"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="columnsReversed4" axis="ch" ptType="node" func="cnt" op="gte" val="4">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bR"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="3"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:if name="columnsReversed2" axis="ch" ptType="node" func="cnt" op="gte" val="2">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bR"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="2"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:else name="columnsReversed1">
+              <dgm:alg type="snake">
+                <dgm:param type="grDir" val="bR"/>
+                <dgm:param type="flowDir" val="row"/>
+                <dgm:param type="contDir" val="sameDir"/>
+                <dgm:param type="off" val="off"/>
+                <dgm:param type="bkpt" val="fixed"/>
+                <dgm:param type="bkPtFixedVal" val="1"/>
+              </dgm:alg>
+            </dgm:else>
+          </dgm:choose>
+        </dgm:else>
+      </dgm:choose>
+      <dgm:shape><dgm:adjLst/></dgm:shape>
+      <dgm:presOf/>
+      <dgm:choose name="sizes">
+        <dgm:if name="sizesMany" axis="ch" ptType="node" func="cnt" op="gte" val="6">
+          <dgm:constrLst>
+            <dgm:constr type="w" for="ch" forName="cellFew" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="cellFew" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="cellMany" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="cellMany" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="cellNext" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="cellNext" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankFew1" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankFew1" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankFew2" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankFew2" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankMany1" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankMany1" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankMany2" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankMany2" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankMany3" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankMany3" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankMany4" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankMany4" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankMany5" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankMany5" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankMany6" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankMany6" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankMany7" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankMany7" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankMany8" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankMany8" refType="h"/>
+            <dgm:constr type="primFontSz" for="des" forName="titleFew" op="equ" val="65"/>
+            <dgm:constr type="primFontSz" for="des" forName="titleFewReversed" op="equ" val="65"/>
+            <dgm:constr type="primFontSz" for="des" forName="titleMany" op="equ" val="65"/>
+            <dgm:constr type="primFontSz" for="des" forName="titleManyReversed" op="equ" val="65"/>
+            <dgm:constr type="primFontSz" for="des" forName="titleNext" op="equ" val="65"/>
+            <dgm:constr type="primFontSz" for="des" forName="titleNextReversed" op="equ" val="65"/>
+            <dgm:constr type="sp" refType="w" refFor="ch" refForName="cellMany" op="equ" fact="0.113"/>
+          </dgm:constrLst>
+        </dgm:if>
+        <dgm:else name="sizesFew">
+          <dgm:constrLst>
+            <dgm:constr type="w" for="ch" forName="cellFew" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="cellFew" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="cellMany" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="cellMany" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="cellNext" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="cellNext" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankFew1" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankFew1" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankFew2" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankFew2" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankMany1" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankMany1" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankMany2" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankMany2" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankMany3" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankMany3" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankMany4" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankMany4" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankMany5" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankMany5" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankMany6" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankMany6" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankMany7" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankMany7" refType="h"/>
+            <dgm:constr type="w" for="ch" forName="blankMany8" refType="w"/>
+            <dgm:constr type="h" for="ch" forName="blankMany8" refType="h"/>
+            <dgm:constr type="primFontSz" for="des" forName="titleFew" op="equ" val="65"/>
+            <dgm:constr type="primFontSz" for="des" forName="titleFewReversed" op="equ" val="65"/>
+            <dgm:constr type="primFontSz" for="des" forName="titleMany" op="equ" val="65"/>
+            <dgm:constr type="primFontSz" for="des" forName="titleManyReversed" op="equ" val="65"/>
+            <dgm:constr type="primFontSz" for="des" forName="titleNext" op="equ" val="65"/>
+            <dgm:constr type="primFontSz" for="des" forName="titleNextReversed" op="equ" val="65"/>
+            <dgm:constr type="sp" refType="w" refFor="ch" refForName="cellFew" op="equ" fact="0.113"/>
+          </dgm:constrLst>
+        </dgm:else>
+      </dgm:choose>
+      <dgm:ruleLst/>
+      <dgm:choose name="cells">
+        <dgm:if name="cellsMany" axis="ch" ptType="node" func="cnt" op="gte" val="6">
+          <dgm:forEach name="eachRowMany" axis="ch" ptType="node" step="3">
+            <dgm:choose name="rowStartMany">
+              <dgm:if name="rowNextMany" axis="self" ptType="node" func="pos" op="gt" val="1">
+                <dgm:choose name="blankMany1Shown">
+                  <dgm:if name="blankMany1Needed" axis="par ch" ptType="all node" func="cnt" op="gte" val="6">
+                    <dgm:layoutNode name="blankMany1">
+                      <dgm:alg type="composite"/>
+                      <dgm:shape><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst>
+                        <dgm:constr type="h" for="ch" forName="photoMany1Blank" refType="w" fact="0.83333333"/>
+                        <dgm:constr type="h" for="ch" forName="photoMany1Blank" refType="h" op="lte"/>
+                        <dgm:constr type="w" for="ch" forName="photoMany1Blank" refType="h" refFor="ch" refForName="photoMany1Blank"/>
+                        <dgm:constr type="w" for="ch" forName="titleMany1Blank" refType="h" refFor="ch" refForName="photoMany1Blank" fact="0.2"/>
+                        <dgm:constr type="h" for="ch" forName="titleMany1Blank" refType="h" refFor="ch" refForName="photoMany1Blank"/>
+                        <dgm:constr type="l" for="ch" forName="photoMany1Blank" refType="h" refFor="ch" refForName="photoMany1Blank" fact="0.2"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst/>
+                      <dgm:layoutNode name="photoMany1Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                      <dgm:layoutNode name="titleMany1Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                </dgm:choose>
+                <dgm:choose name="blankMany2Shown">
+                  <dgm:if name="blankMany2Needed" axis="par ch" ptType="all node" func="cnt" op="gte" val="6">
+                    <dgm:layoutNode name="blankMany2">
+                      <dgm:alg type="composite"/>
+                      <dgm:shape><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst>
+                        <dgm:constr type="h" for="ch" forName="photoMany2Blank" refType="w" fact="0.83333333"/>
+                        <dgm:constr type="h" for="ch" forName="photoMany2Blank" refType="h" op="lte"/>
+                        <dgm:constr type="w" for="ch" forName="photoMany2Blank" refType="h" refFor="ch" refForName="photoMany2Blank"/>
+                        <dgm:constr type="w" for="ch" forName="titleMany2Blank" refType="h" refFor="ch" refForName="photoMany2Blank" fact="0.2"/>
+                        <dgm:constr type="h" for="ch" forName="titleMany2Blank" refType="h" refFor="ch" refForName="photoMany2Blank"/>
+                        <dgm:constr type="l" for="ch" forName="photoMany2Blank" refType="h" refFor="ch" refForName="photoMany2Blank" fact="0.2"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst/>
+                      <dgm:layoutNode name="photoMany2Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                      <dgm:layoutNode name="titleMany2Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                </dgm:choose>
+                <dgm:choose name="blankMany3Shown">
+                  <dgm:if name="blankMany3Needed" axis="par ch" ptType="all node" func="cnt" op="gte" val="9">
+                    <dgm:layoutNode name="blankMany3">
+                      <dgm:alg type="composite"/>
+                      <dgm:shape><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst>
+                        <dgm:constr type="h" for="ch" forName="photoMany3Blank" refType="w" fact="0.83333333"/>
+                        <dgm:constr type="h" for="ch" forName="photoMany3Blank" refType="h" op="lte"/>
+                        <dgm:constr type="w" for="ch" forName="photoMany3Blank" refType="h" refFor="ch" refForName="photoMany3Blank"/>
+                        <dgm:constr type="w" for="ch" forName="titleMany3Blank" refType="h" refFor="ch" refForName="photoMany3Blank" fact="0.2"/>
+                        <dgm:constr type="h" for="ch" forName="titleMany3Blank" refType="h" refFor="ch" refForName="photoMany3Blank"/>
+                        <dgm:constr type="l" for="ch" forName="photoMany3Blank" refType="h" refFor="ch" refForName="photoMany3Blank" fact="0.2"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst/>
+                      <dgm:layoutNode name="photoMany3Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                      <dgm:layoutNode name="titleMany3Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                </dgm:choose>
+                <dgm:choose name="blankMany4Shown">
+                  <dgm:if name="blankMany4Needed" axis="par ch" ptType="all node" func="cnt" op="gte" val="12">
+                    <dgm:layoutNode name="blankMany4">
+                      <dgm:alg type="composite"/>
+                      <dgm:shape><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst>
+                        <dgm:constr type="h" for="ch" forName="photoMany4Blank" refType="w" fact="0.83333333"/>
+                        <dgm:constr type="h" for="ch" forName="photoMany4Blank" refType="h" op="lte"/>
+                        <dgm:constr type="w" for="ch" forName="photoMany4Blank" refType="h" refFor="ch" refForName="photoMany4Blank"/>
+                        <dgm:constr type="w" for="ch" forName="titleMany4Blank" refType="h" refFor="ch" refForName="photoMany4Blank" fact="0.2"/>
+                        <dgm:constr type="h" for="ch" forName="titleMany4Blank" refType="h" refFor="ch" refForName="photoMany4Blank"/>
+                        <dgm:constr type="l" for="ch" forName="photoMany4Blank" refType="h" refFor="ch" refForName="photoMany4Blank" fact="0.2"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst/>
+                      <dgm:layoutNode name="photoMany4Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                      <dgm:layoutNode name="titleMany4Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                </dgm:choose>
+                <dgm:choose name="blankMany5Shown">
+                  <dgm:if name="blankMany5Needed" axis="par ch" ptType="all node" func="cnt" op="gte" val="15">
+                    <dgm:layoutNode name="blankMany5">
+                      <dgm:alg type="composite"/>
+                      <dgm:shape><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst>
+                        <dgm:constr type="h" for="ch" forName="photoMany5Blank" refType="w" fact="0.83333333"/>
+                        <dgm:constr type="h" for="ch" forName="photoMany5Blank" refType="h" op="lte"/>
+                        <dgm:constr type="w" for="ch" forName="photoMany5Blank" refType="h" refFor="ch" refForName="photoMany5Blank"/>
+                        <dgm:constr type="w" for="ch" forName="titleMany5Blank" refType="h" refFor="ch" refForName="photoMany5Blank" fact="0.2"/>
+                        <dgm:constr type="h" for="ch" forName="titleMany5Blank" refType="h" refFor="ch" refForName="photoMany5Blank"/>
+                        <dgm:constr type="l" for="ch" forName="photoMany5Blank" refType="h" refFor="ch" refForName="photoMany5Blank" fact="0.2"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst/>
+                      <dgm:layoutNode name="photoMany5Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                      <dgm:layoutNode name="titleMany5Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                </dgm:choose>
+                <dgm:choose name="blankMany6Shown">
+                  <dgm:if name="blankMany6Needed" axis="par ch" ptType="all node" func="cnt" op="gte" val="18">
+                    <dgm:layoutNode name="blankMany6">
+                      <dgm:alg type="composite"/>
+                      <dgm:shape><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst>
+                        <dgm:constr type="h" for="ch" forName="photoMany6Blank" refType="w" fact="0.83333333"/>
+                        <dgm:constr type="h" for="ch" forName="photoMany6Blank" refType="h" op="lte"/>
+                        <dgm:constr type="w" for="ch" forName="photoMany6Blank" refType="h" refFor="ch" refForName="photoMany6Blank"/>
+                        <dgm:constr type="w" for="ch" forName="titleMany6Blank" refType="h" refFor="ch" refForName="photoMany6Blank" fact="0.2"/>
+                        <dgm:constr type="h" for="ch" forName="titleMany6Blank" refType="h" refFor="ch" refForName="photoMany6Blank"/>
+                        <dgm:constr type="l" for="ch" forName="photoMany6Blank" refType="h" refFor="ch" refForName="photoMany6Blank" fact="0.2"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst/>
+                      <dgm:layoutNode name="photoMany6Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                      <dgm:layoutNode name="titleMany6Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                </dgm:choose>
+                <dgm:choose name="blankMany7Shown">
+                  <dgm:if name="blankMany7Needed" axis="par ch" ptType="all node" func="cnt" op="gte" val="21">
+                    <dgm:layoutNode name="blankMany7">
+                      <dgm:alg type="composite"/>
+                      <dgm:shape><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst>
+                        <dgm:constr type="h" for="ch" forName="photoMany7Blank" refType="w" fact="0.83333333"/>
+                        <dgm:constr type="h" for="ch" forName="photoMany7Blank" refType="h" op="lte"/>
+                        <dgm:constr type="w" for="ch" forName="photoMany7Blank" refType="h" refFor="ch" refForName="photoMany7Blank"/>
+                        <dgm:constr type="w" for="ch" forName="titleMany7Blank" refType="h" refFor="ch" refForName="photoMany7Blank" fact="0.2"/>
+                        <dgm:constr type="h" for="ch" forName="titleMany7Blank" refType="h" refFor="ch" refForName="photoMany7Blank"/>
+                        <dgm:constr type="l" for="ch" forName="photoMany7Blank" refType="h" refFor="ch" refForName="photoMany7Blank" fact="0.2"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst/>
+                      <dgm:layoutNode name="photoMany7Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                      <dgm:layoutNode name="titleMany7Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                </dgm:choose>
+                <dgm:choose name="blankMany8Shown">
+                  <dgm:if name="blankMany8Needed" axis="par ch" ptType="all node" func="cnt" op="gte" val="24">
+                    <dgm:layoutNode name="blankMany8">
+                      <dgm:alg type="composite"/>
+                      <dgm:shape><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst>
+                        <dgm:constr type="h" for="ch" forName="photoMany8Blank" refType="w" fact="0.83333333"/>
+                        <dgm:constr type="h" for="ch" forName="photoMany8Blank" refType="h" op="lte"/>
+                        <dgm:constr type="w" for="ch" forName="photoMany8Blank" refType="h" refFor="ch" refForName="photoMany8Blank"/>
+                        <dgm:constr type="w" for="ch" forName="titleMany8Blank" refType="h" refFor="ch" refForName="photoMany8Blank" fact="0.2"/>
+                        <dgm:constr type="h" for="ch" forName="titleMany8Blank" refType="h" refFor="ch" refForName="photoMany8Blank"/>
+                        <dgm:constr type="l" for="ch" forName="photoMany8Blank" refType="h" refFor="ch" refForName="photoMany8Blank" fact="0.2"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst/>
+                      <dgm:layoutNode name="photoMany8Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                      <dgm:layoutNode name="titleMany8Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                </dgm:choose>
+              </dgm:if>
+            </dgm:choose>
+            <dgm:layoutNode name="cellMany">
+              <dgm:alg type="composite"/>
+              <dgm:shape><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:choose name="cellManyPlaces">
+                <dgm:if name="cellManyPlacesNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="h" for="ch" forName="photoMany" refType="w" fact="0.83333333"/>
+                    <dgm:constr type="h" for="ch" forName="photoMany" refType="h" op="lte"/>
+                    <dgm:constr type="w" for="ch" forName="photoMany" refType="h" refFor="ch" refForName="photoMany"/>
+                    <dgm:constr type="w" for="ch" forName="titleMany" refType="h" refFor="ch" refForName="photoMany" fact="0.2"/>
+                    <dgm:constr type="h" for="ch" forName="titleMany" refType="h" refFor="ch" refForName="photoMany"/>
+                    <dgm:constr type="l" for="ch" forName="photoMany" refType="h" refFor="ch" refForName="photoMany" fact="0.2"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="cellManyPlacesReversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="h" for="ch" forName="photoMany" refType="w" fact="0.83333333"/>
+                    <dgm:constr type="h" for="ch" forName="photoMany" refType="h" op="lte"/>
+                    <dgm:constr type="w" for="ch" forName="photoMany" refType="h" refFor="ch" refForName="photoMany"/>
+                    <dgm:constr type="w" for="ch" forName="titleManyReversed" refType="h" refFor="ch" refForName="photoMany" fact="0.2"/>
+                    <dgm:constr type="h" for="ch" forName="titleManyReversed" refType="h" refFor="ch" refForName="photoMany"/>
+                    <dgm:constr type="l" for="ch" forName="titleManyReversed" refType="h" refFor="ch" refForName="photoMany"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:ruleLst/>
+              <dgm:layoutNode name="photoMany" styleLbl="alignNode1">
+                <dgm:alg type="sp"/>
+                <dgm:shape type="rect" r:blip="" blipPhldr="1"><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+              <dgm:choose name="cellManySide">
+                <dgm:if name="cellManySideNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:layoutNode name="titleMany" styleLbl="revTx">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="parTxLTRAlign" val="l"/>
+                      <dgm:param type="txAnchorVert" val="b"/>
+                      <dgm:param type="txAnchorVertCh" val="b"/>
+                      <dgm:param type="autoTxRot" val="grav"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect" rot="270"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:else name="cellManySideReversed">
+                  <dgm:layoutNode name="titleManyReversed" styleLbl="revTx">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="parTxLTRAlign" val="l"/>
+                      <dgm:param type="txAnchorVert" val="b"/>
+                      <dgm:param type="txAnchorVertCh" val="b"/>
+                      <dgm:param type="autoTxRot" val="grav"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect" rot="90"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:layoutNode>
+            <dgm:forEach name="rowRestMany" axis="followSib" ptType="node" cnt="2">
+              <dgm:layoutNode name="cellNext">
+                <dgm:alg type="composite"/>
+                <dgm:shape><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:choose name="cellNextPlaces">
+                  <dgm:if name="cellNextPlacesNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" for="ch" forName="photoNext" refType="w" fact="0.83333333"/>
+                      <dgm:constr type="h" for="ch" forName="photoNext" refType="h" op="lte"/>
+                      <dgm:constr type="w" for="ch" forName="photoNext" refType="h" refFor="ch" refForName="photoNext"/>
+                      <dgm:constr type="w" for="ch" forName="titleNext" refType="h" refFor="ch" refForName="photoNext" fact="0.2"/>
+                      <dgm:constr type="h" for="ch" forName="titleNext" refType="h" refFor="ch" refForName="photoNext"/>
+                      <dgm:constr type="l" for="ch" forName="photoNext" refType="h" refFor="ch" refForName="photoNext" fact="0.2"/>
+                    </dgm:constrLst>
+                  </dgm:if>
+                  <dgm:else name="cellNextPlacesReversed">
+                    <dgm:constrLst>
+                      <dgm:constr type="h" for="ch" forName="photoNext" refType="w" fact="0.83333333"/>
+                      <dgm:constr type="h" for="ch" forName="photoNext" refType="h" op="lte"/>
+                      <dgm:constr type="w" for="ch" forName="photoNext" refType="h" refFor="ch" refForName="photoNext"/>
+                      <dgm:constr type="w" for="ch" forName="titleNextReversed" refType="h" refFor="ch" refForName="photoNext" fact="0.2"/>
+                      <dgm:constr type="h" for="ch" forName="titleNextReversed" refType="h" refFor="ch" refForName="photoNext"/>
+                      <dgm:constr type="l" for="ch" forName="titleNextReversed" refType="h" refFor="ch" refForName="photoNext"/>
+                    </dgm:constrLst>
+                  </dgm:else>
+                </dgm:choose>
+                <dgm:ruleLst/>
+                <dgm:layoutNode name="photoNext" styleLbl="alignNode1">
+                  <dgm:alg type="sp"/>
+                  <dgm:shape type="rect" r:blip="" blipPhldr="1"><dgm:adjLst/></dgm:shape>
+                  <dgm:presOf/>
+                  <dgm:constrLst/>
+                  <dgm:ruleLst/>
+                </dgm:layoutNode>
+                <dgm:choose name="cellNextSide">
+                  <dgm:if name="cellNextSideNormal" func="var" arg="dir" op="equ" val="norm">
+                    <dgm:layoutNode name="titleNext" styleLbl="revTx">
+                      <dgm:varLst>
+                        <dgm:bulletEnabled val="1"/>
+                      </dgm:varLst>
+                      <dgm:alg type="tx">
+                        <dgm:param type="parTxLTRAlign" val="l"/>
+                        <dgm:param type="txAnchorVert" val="b"/>
+                        <dgm:param type="txAnchorVertCh" val="b"/>
+                        <dgm:param type="autoTxRot" val="grav"/>
+                      </dgm:alg>
+                      <dgm:shape type="rect" rot="270"><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf axis="desOrSelf" ptType="node"/>
+                      <dgm:constrLst>
+                        <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                        <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                        <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                        <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst>
+                        <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                      </dgm:ruleLst>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                  <dgm:else name="cellNextSideReversed">
+                    <dgm:layoutNode name="titleNextReversed" styleLbl="revTx">
+                      <dgm:varLst>
+                        <dgm:bulletEnabled val="1"/>
+                      </dgm:varLst>
+                      <dgm:alg type="tx">
+                        <dgm:param type="parTxLTRAlign" val="l"/>
+                        <dgm:param type="txAnchorVert" val="b"/>
+                        <dgm:param type="txAnchorVertCh" val="b"/>
+                        <dgm:param type="autoTxRot" val="grav"/>
+                      </dgm:alg>
+                      <dgm:shape type="rect" rot="90"><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf axis="desOrSelf" ptType="node"/>
+                      <dgm:constrLst>
+                        <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                        <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                        <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                        <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst>
+                        <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                      </dgm:ruleLst>
+                    </dgm:layoutNode>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:layoutNode>
+            </dgm:forEach>
+          </dgm:forEach>
+        </dgm:if>
+        <dgm:else name="cellsFew">
+          <dgm:forEach name="eachCellFew" axis="ch" ptType="node">
+            <dgm:choose name="rowStartFew">
+              <dgm:if name="rowFirstFew" axis="self" ptType="node" func="pos" op="equ" val="1"/>
+              <dgm:if name="rowNextFew" axis="self" ptType="node" func="posOdd" op="equ" val="1">
+                <dgm:choose name="blankFew1Shown">
+                  <dgm:if name="blankFew1Needed" axis="par ch" ptType="all node" func="cnt" op="gte" val="3">
+                    <dgm:layoutNode name="blankFew1">
+                      <dgm:alg type="composite"/>
+                      <dgm:shape><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst>
+                        <dgm:constr type="h" for="ch" forName="photoFew1Blank" refType="w" fact="0.83333333"/>
+                        <dgm:constr type="h" for="ch" forName="photoFew1Blank" refType="h" op="lte"/>
+                        <dgm:constr type="w" for="ch" forName="photoFew1Blank" refType="h" refFor="ch" refForName="photoFew1Blank"/>
+                        <dgm:constr type="w" for="ch" forName="titleFew1Blank" refType="h" refFor="ch" refForName="photoFew1Blank" fact="0.2"/>
+                        <dgm:constr type="h" for="ch" forName="titleFew1Blank" refType="h" refFor="ch" refForName="photoFew1Blank"/>
+                        <dgm:constr type="l" for="ch" forName="photoFew1Blank" refType="h" refFor="ch" refForName="photoFew1Blank" fact="0.2"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst/>
+                      <dgm:layoutNode name="photoFew1Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                      <dgm:layoutNode name="titleFew1Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                </dgm:choose>
+                <dgm:choose name="blankFew2Shown">
+                  <dgm:if name="blankFew2Needed" axis="par ch" ptType="all node" func="cnt" op="gte" val="4">
+                    <dgm:layoutNode name="blankFew2">
+                      <dgm:alg type="composite"/>
+                      <dgm:shape><dgm:adjLst/></dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst>
+                        <dgm:constr type="h" for="ch" forName="photoFew2Blank" refType="w" fact="0.83333333"/>
+                        <dgm:constr type="h" for="ch" forName="photoFew2Blank" refType="h" op="lte"/>
+                        <dgm:constr type="w" for="ch" forName="photoFew2Blank" refType="h" refFor="ch" refForName="photoFew2Blank"/>
+                        <dgm:constr type="w" for="ch" forName="titleFew2Blank" refType="h" refFor="ch" refForName="photoFew2Blank" fact="0.2"/>
+                        <dgm:constr type="h" for="ch" forName="titleFew2Blank" refType="h" refFor="ch" refForName="photoFew2Blank"/>
+                        <dgm:constr type="l" for="ch" forName="photoFew2Blank" refType="h" refFor="ch" refForName="photoFew2Blank" fact="0.2"/>
+                      </dgm:constrLst>
+                      <dgm:ruleLst/>
+                      <dgm:layoutNode name="photoFew2Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                      <dgm:layoutNode name="titleFew2Blank">
+                        <dgm:alg type="sp"/>
+                        <dgm:shape><dgm:adjLst/></dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                      </dgm:layoutNode>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                </dgm:choose>
+              </dgm:if>
+            </dgm:choose>
+            <dgm:layoutNode name="cellFew">
+              <dgm:alg type="composite"/>
+              <dgm:shape><dgm:adjLst/></dgm:shape>
+              <dgm:presOf/>
+              <dgm:choose name="cellFewPlaces">
+                <dgm:if name="cellFewPlacesNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="h" for="ch" forName="photoFew" refType="w" fact="0.83333333"/>
+                    <dgm:constr type="h" for="ch" forName="photoFew" refType="h" op="lte"/>
+                    <dgm:constr type="w" for="ch" forName="photoFew" refType="h" refFor="ch" refForName="photoFew"/>
+                    <dgm:constr type="w" for="ch" forName="titleFew" refType="h" refFor="ch" refForName="photoFew" fact="0.2"/>
+                    <dgm:constr type="h" for="ch" forName="titleFew" refType="h" refFor="ch" refForName="photoFew"/>
+                    <dgm:constr type="l" for="ch" forName="photoFew" refType="h" refFor="ch" refForName="photoFew" fact="0.2"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="cellFewPlacesReversed">
+                  <dgm:constrLst>
+                    <dgm:constr type="h" for="ch" forName="photoFew" refType="w" fact="0.83333333"/>
+                    <dgm:constr type="h" for="ch" forName="photoFew" refType="h" op="lte"/>
+                    <dgm:constr type="w" for="ch" forName="photoFew" refType="h" refFor="ch" refForName="photoFew"/>
+                    <dgm:constr type="w" for="ch" forName="titleFewReversed" refType="h" refFor="ch" refForName="photoFew" fact="0.2"/>
+                    <dgm:constr type="h" for="ch" forName="titleFewReversed" refType="h" refFor="ch" refForName="photoFew"/>
+                    <dgm:constr type="l" for="ch" forName="titleFewReversed" refType="h" refFor="ch" refForName="photoFew"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:ruleLst/>
+              <dgm:layoutNode name="photoFew" styleLbl="alignNode1">
+                <dgm:alg type="sp"/>
+                <dgm:shape type="rect" r:blip="" blipPhldr="1"><dgm:adjLst/></dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+              <dgm:choose name="cellFewSide">
+                <dgm:if name="cellFewSideNormal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:layoutNode name="titleFew" styleLbl="revTx">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="parTxLTRAlign" val="l"/>
+                      <dgm:param type="txAnchorVert" val="b"/>
+                      <dgm:param type="txAnchorVertCh" val="b"/>
+                      <dgm:param type="autoTxRot" val="grav"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect" rot="270"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:if>
+                <dgm:else name="cellFewSideReversed">
+                  <dgm:layoutNode name="titleFewReversed" styleLbl="revTx">
+                    <dgm:varLst>
+                      <dgm:bulletEnabled val="1"/>
+                    </dgm:varLst>
+                    <dgm:alg type="tx">
+                      <dgm:param type="parTxLTRAlign" val="l"/>
+                      <dgm:param type="txAnchorVert" val="b"/>
+                      <dgm:param type="txAnchorVertCh" val="b"/>
+                      <dgm:param type="autoTxRot" val="grav"/>
+                    </dgm:alg>
+                    <dgm:shape type="rect" rot="90"><dgm:adjLst/></dgm:shape>
+                    <dgm:presOf axis="desOrSelf" ptType="node"/>
+                    <dgm:constrLst>
+                      <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                      <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                    </dgm:constrLst>
+                    <dgm:ruleLst>
+                      <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                    </dgm:ruleLst>
+                  </dgm:layoutNode>
+                </dgm:else>
+              </dgm:choose>
+            </dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:else>
+      </dgm:choose>
+    </dgm:layoutNode>
+  </dgm:layoutNode>
+</dgm:layoutDef>

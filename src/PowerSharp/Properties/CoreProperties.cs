@@ -260,5 +260,10 @@ public sealed class CoreProperties : ModelNode
             : null;
     }
 
-    private readonly record struct ElementLanguage(string Language, string Text);
+    private readonly struct ElementLanguage(string language, string text)
+    {
+        public string Language { get; } = language;
+
+        public string Text { get; } = text;
+    }
 }

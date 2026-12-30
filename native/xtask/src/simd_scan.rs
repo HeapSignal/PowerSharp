@@ -6,10 +6,10 @@ use std::path::Path;
 use crate::source;
 
 /// Parts of the names of intrinsics that round once where the scalar path rounds twice, or that only approximate. The NEON
-/// ones are families: `vfma` covers `vfmaq_f32`, `vfmaq_laneq_f32` and the like.
-const BANNED: [&str; 11] = [
+/// ones are families: `vfma` covers `vfmaq_f32`, `vfmaq_laneq_f32` and the like. The relaxed instructions of WebAssembly may do either.
+const BANNED: [&str; 12] = [
     "vfma", "vfms", "vrecpe", "vrsqrte", "fmadd", "fmsub", "fnmadd", "fnmsub", "_rcp", "_rsqrt",
-    "mul_add",
+    "mul_add", "relaxed",
 ];
 
 /// The banned names in a source with their 1-based lines. Comments and strings do not count.

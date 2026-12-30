@@ -35,10 +35,17 @@ namespace PowerSharp.RichText
     }
 
     /// <summary>What differs where the copy of materialized text goes.</summary>
-    /// <param name="SourceTheme">The theme of the source page.</param>
-    /// <param name="TargetTheme">The theme of the target page.</param>
-    /// <param name="Image">The translation of picture bullet images, or <see langword="null"/> to keep them.</param>
-    internal readonly record struct TextMove(EffectiveTheme? SourceTheme, EffectiveTheme? TargetTheme, Func<PowerSharp.Pictures.ImageReference, PowerSharp.Pictures.ImageReference?>? Image);
+    /// <param name="sourceTheme">The theme of the source page.</param>
+    /// <param name="targetTheme">The theme of the target page.</param>
+    /// <param name="image">The translation of picture bullet images, or <see langword="null"/> to keep them.</param>
+    internal readonly struct TextMove(EffectiveTheme? sourceTheme, EffectiveTheme? targetTheme, Func<PowerSharp.Pictures.ImageReference, PowerSharp.Pictures.ImageReference?>? image)
+    {
+        public EffectiveTheme? SourceTheme { get; } = sourceTheme;
+
+        public EffectiveTheme? TargetTheme { get; } = targetTheme;
+
+        public Func<PowerSharp.Pictures.ImageReference, PowerSharp.Pictures.ImageReference?>? Image { get; } = image;
+    }
 
     /// <summary>
     /// Writes effective values as declared values (spec 11 FR-TXT-246). The values are read from a source paragraph and written into a target with

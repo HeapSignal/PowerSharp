@@ -254,8 +254,18 @@ internal sealed class DrawingPartReader
     }
 
     // Where a group puts its shapes. Orientation follows ShapePose: a mirrored group turns its shapes the other way.
-    private sealed record GroupPlacement(ShapeTransform Matrix, Rect2D ChildSpace, Angle Rotation, bool FlipHorizontal, bool FlipVertical)
+    private sealed class GroupPlacement(ShapeTransform matrix, Rect2D childSpace, Angle rotation, bool flipHorizontal, bool flipVertical)
     {
+        public ShapeTransform Matrix { get; } = matrix;
+
+        public Rect2D ChildSpace { get; } = childSpace;
+
+        public Angle Rotation { get; } = rotation;
+
+        public bool FlipHorizontal { get; } = flipHorizontal;
+
+        public bool FlipVertical { get; } = flipVertical;
+
         public static GroupPlacement? Create(DeclaredGroupTransform transform, GroupPlacement? parent)
         {
             var own = new DeclaredTransform(transform.Offset, transform.Extent, transform.Rotation, transform.FlipHorizontal, transform.FlipVertical);

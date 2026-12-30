@@ -394,7 +394,7 @@ public sealed class DirtyPartPlannerTests
     public void Plan_ForceRewrite_RewritesEveryEntry()
     {
         using Run run = new(Deck());
-        DirtyPartPlan plan = run.Plan(run.UnchangedParts(), new DirtyPartPlanOptions(ForceRewrite: true));
+        DirtyPartPlan plan = run.Plan(run.UnchangedParts(), new DirtyPartPlanOptions(forceRewrite: true));
 
         Assert.AreEqual(RewriteReason.ForceRewrite, plan.ContentTypes.Reason);
         Assert.AreEqual(RewriteReason.ForceRewrite, plan.PackageRelationships.Reason);
@@ -519,7 +519,7 @@ public sealed class DirtyPartPlannerTests
     public void TryCopy_RewrittenEntry_ReturnsFalseWithoutOpeningTheSource()
     {
         using Run run = new(Deck());
-        DirtyPartPlan plan = run.Plan(run.UnchangedParts(), new DirtyPartPlanOptions(ForceRewrite: true));
+        DirtyPartPlan plan = run.Plan(run.UnchangedParts(), new DirtyPartPlanOptions(forceRewrite: true));
         var source = new RecordingSource();
         using var output = new MemoryStream();
         using var zip = new DeterministicZipWriter(output, ZipWriteOptions.Default, run.Scope);

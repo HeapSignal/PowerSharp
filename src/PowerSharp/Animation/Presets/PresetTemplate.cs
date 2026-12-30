@@ -161,7 +161,14 @@ internal sealed class TemplateBehavior(TemplateBehaviorKind kind)
 }
 
 // A keyframe of a template: the time in thousandths of a percent, the value and the formula.
-internal readonly record struct TemplateFrame(int Time, TemplateValue Value, string? Formula = null);
+internal readonly struct TemplateFrame(int time, TemplateValue value, string? formula = null)
+{
+    public int Time { get; } = time;
+
+    public TemplateValue Value { get; } = value;
+
+    public string? Formula { get; } = formula;
+}
 
 internal enum TemplateValueKind
 {
@@ -180,8 +187,16 @@ internal enum TemplateValueKind
 }
 
 // A value of a template: a literal, or a placeholder with what its source has around it.
-internal readonly record struct TemplateValue(TemplateValueKind Kind, string? Text, double Number, int Offset)
+internal readonly struct TemplateValue(TemplateValueKind kind, string? text, double number, int offset)
 {
+    public TemplateValueKind Kind { get; } = kind;
+
+    public string? Text { get; } = text;
+
+    public double Number { get; } = number;
+
+    public int Offset { get; } = offset;
+
     public static TemplateValue OfText(string text)
     {
         return new TemplateValue(TemplateValueKind.Text, text, 0, 0);

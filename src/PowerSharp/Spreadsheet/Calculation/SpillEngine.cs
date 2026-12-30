@@ -7,11 +7,20 @@ using PowerSharp.Spreadsheet.Formulas;
 namespace PowerSharp.Spreadsheet.Calculation;
 
 /// <summary>What the spill algorithm decided for one dynamic-array anchor in one recalculation.</summary>
-/// <param name="Anchor">The anchor.</param>
-/// <param name="Previous">The spill range before the recalculation: the anchor alone when it had none.</param>
-/// <param name="Current">The spill range now: the anchor alone when its result is one value or its spill is blocked.</param>
-/// <param name="Wanted">The range a blocked spill would take, inside the grid, or <see langword="null"/> when the spill is not blocked.</param>
-internal readonly record struct SpillOutcome(CellKey Anchor, GridRange Previous, GridRange Current, GridRange? Wanted);
+/// <param name="anchor">The anchor.</param>
+/// <param name="previous">The spill range before the recalculation: the anchor alone when it had none.</param>
+/// <param name="current">The spill range now: the anchor alone when its result is one value or its spill is blocked.</param>
+/// <param name="wanted">The range a blocked spill would take, inside the grid, or <see langword="null"/> when the spill is not blocked.</param>
+internal readonly struct SpillOutcome(CellKey anchor, GridRange previous, GridRange current, GridRange? wanted)
+{
+    public CellKey Anchor { get; } = anchor;
+
+    public GridRange Previous { get; } = previous;
+
+    public GridRange Current { get; } = current;
+
+    public GridRange? Wanted { get; } = wanted;
+}
 
 /// <summary>
 /// The spill algorithm of dynamic-array anchors (spec 16 section 6.12.8, FR-CHM-312), and what it remembers between recalculations: the spilled cells

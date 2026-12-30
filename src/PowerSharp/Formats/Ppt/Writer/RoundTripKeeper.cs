@@ -4,6 +4,7 @@ using System;
 using System.Buffers;
 using System.Buffers.Binary;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Formats.Ppt.Persist;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.RoundTrip;
@@ -107,6 +108,17 @@ internal sealed class RoundTripKeeper : IDisposable
     }
 
     /// <inheritdoc />
+    /// <summary>Tells whether a page or a document has a record of a later version from its file.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns><see langword="true"/> when it has one that <see cref="IsKept"/> names.</returns>
+    internal static bool HasKept(ModelNode node)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        return node.PreservedOrNull is { } preserved && preserved.Any(static payload =>
+            payload is { Format: PreservedFormat.Ppt, IsBinary: true } && PreservedRecords.IsWholeRecord(payload.Data.Span) && IsKept(PreservedRecords.GetType(payload.Data.Span)));
+    }
+
+    /// <inheritdoc/>
     public void Dispose()
     {
         _payloads?.Dispose();

@@ -346,7 +346,6 @@ internal static class PptxSaveRequestJson
 /// <summary>The source-generated metadata of <see cref="PptxSaveRequest"/>.</summary>
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
-    GenerationMode = JsonSourceGenerationMode.Metadata,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     Converters =
     [
@@ -354,5 +353,5 @@ internal static class PptxSaveRequestJson
         typeof(PptxSaveRequestJson.Names<MacroPolicy>), typeof(PptxSaveRequestJson.Names<StrictContentPolicy>), typeof(PptxSaveRequestJson.Names<ImageDeduplication>),
         typeof(PptxSaveRequestJson.Names<MathFallbackPolicy>), typeof(PptxSaveRequestJson.Names<SmartArtSavePolicy>), typeof(PptxSaveRequestJson.Names<Zip64Policy>), typeof(PptxSaveRequestJson.Names<CompressionLevel>),
     ])]
-[JsonSerializable(typeof(PptxSaveRequest))]
-internal sealed partial class PptxSaveRequestJsonContext : JsonSerializerContext;
+[JsonContract(typeof(PptxSaveRequest))]
+internal sealed partial class PptxSaveRequestJsonContext : JsonContractContext;

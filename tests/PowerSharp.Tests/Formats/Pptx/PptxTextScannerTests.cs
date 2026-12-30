@@ -402,7 +402,7 @@ public sealed class PptxTextScannerTests
 
         using Run run = new(builder);
 
-        AssertItems(run.Scan(new PptxTextScanOptions(IncludeNotes: false)), "Run|slide|Slide|0|id=2|body=0|para=0|ph=-");
+        AssertItems(run.Scan(new PptxTextScanOptions(includeNotes: false)), "Run|slide|Slide|0|id=2|body=0|para=0|ph=-");
         Assert.AreEqual(2, run.Scan(PptxTextScanOptions.Default).Length);
     }
 
@@ -413,7 +413,7 @@ public sealed class PptxTextScannerTests
     {
         using Run run = new(MasterDeck());
 
-        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeLayouts: true, IncludeMasters: true));
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(includeLayouts: true, includeMasters: true));
 
         // The master list names master2 before master1, and master2 lists layout3 before layout1; every shape is text, whatever its placeholder.
         AssertFull(
@@ -435,7 +435,7 @@ public sealed class PptxTextScannerTests
         using Run run = new(MasterDeck());
 
         AssertFull(run.Scan(), "Run|slide|Slide|/ppt/slides/slide1.xml|slide=0|master=-1|layout=-1|id=2|para=0|ph=-");
-        Assert.AreEqual(1, run.Scan(new PptxTextScanOptions(IncludeNotes: false)).Length);
+        Assert.AreEqual(1, run.Scan(new PptxTextScanOptions(includeNotes: false)).Length);
         run.Sink.AssertNone();
     }
 
@@ -445,7 +445,7 @@ public sealed class PptxTextScannerTests
         using Run run = new(MasterDeck());
 
         AssertFull(
-            run.Scan(new PptxTextScanOptions(IncludeLayouts: true)),
+            run.Scan(new PptxTextScanOptions(includeLayouts: true)),
             "Run|slide|Slide|/ppt/slides/slide1.xml|slide=0|master=-1|layout=-1|id=2|para=0|ph=-",
             "Run|L3 text|SlideLayout|/ppt/slideLayouts/slideLayout3.xml|slide=-1|master=0|layout=0|id=2|para=0|ph=Body",
             "Run|L1 text|SlideLayout|/ppt/slideLayouts/slideLayout1.xml|slide=-1|master=0|layout=1|id=2|para=0|ph=-",
@@ -460,7 +460,7 @@ public sealed class PptxTextScannerTests
         using Run run = new(builder);
 
         AssertFull(
-            run.Scan(new PptxTextScanOptions(IncludeNotes: false, IncludeMasters: true)),
+            run.Scan(new PptxTextScanOptions(includeNotes: false, includeMasters: true)),
             "Run|slide|Slide|/ppt/slides/slide1.xml|slide=0|master=-1|layout=-1|id=2|para=0|ph=-",
             "Run|M2 title|SlideMaster|/ppt/slideMasters/slideMaster2.xml|slide=-1|master=0|layout=-1|id=2|para=0|ph=Title",
             "Run|M2 footer|SlideMaster|/ppt/slideMasters/slideMaster2.xml|slide=-1|master=0|layout=-1|id=3|para=0|ph=Footer",
@@ -473,7 +473,7 @@ public sealed class PptxTextScannerTests
     {
         using Run run = new(MasterDeck(layout3: "<p:sldLayout xmlns:p=\"" + P + "\"><oops></p:sldLayout>"));
 
-        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeLayouts: true));
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(includeLayouts: true));
 
         AssertSequence(items.Select(static i => i.Text), "slide", "L1 text", "L2 text");
         run.Sink.AssertCount("PS2103", 1);
@@ -487,7 +487,7 @@ public sealed class PptxTextScannerTests
     {
         using Run run = new(MasterDeck(layout3: Part("sldMaster", Text(2, null, "wrong root"), null)));
 
-        AssertSequence(run.Scan(new PptxTextScanOptions(IncludeLayouts: true)).Select(static i => i.Text), "slide", "L1 text", "L2 text");
+        AssertSequence(run.Scan(new PptxTextScanOptions(includeLayouts: true)).Select(static i => i.Text), "slide", "L1 text", "L2 text");
         run.Sink.AssertCount("PS2108", 1);
         run.Sink.AssertPart("PS2108", "/ppt/slideLayouts/slideLayout3.xml");
     }
@@ -499,7 +499,7 @@ public sealed class PptxTextScannerTests
         OpcBuilder builder = MasterDeck(extraLayoutEntries: "<p:sldLayoutId id=\"2147483700\" r:id=\"rId1\"/><p:sldLayoutId id=\"2147483701\" r:id=\"rIdGhost\"/><p:sldLayoutId id=\"2147483702\" r:id=\"rIdNone\"/>");
         using Run run = new(builder);
 
-        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeNotes: false, IncludeLayouts: true));
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(includeNotes: false, includeLayouts: true));
 
         AssertSequence(items.Select(static i => i.Text), "slide", "L3 text", "L1 text", "L2 text");
         run.Sink.AssertCount("PS2109", 1);
@@ -512,7 +512,7 @@ public sealed class PptxTextScannerTests
         OpcBuilder builder = MasterDeck(unlistedMaster: true);
         using Run run = new(builder);
 
-        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeLayouts: true, IncludeMasters: true));
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(includeLayouts: true, includeMasters: true));
 
         Assert.IsFalse(items.Any(static i => i.Text == "unlisted master" || i.Text == "unlisted layout"));
         Assert.AreEqual(7, items.Length);
@@ -523,7 +523,7 @@ public sealed class PptxTextScannerTests
     {
         using Run run = new(MasterDeck(master2: "<p:sldMaster xmlns:p=\"" + P + "\"><p:cSld></p:sldMaster>"));
 
-        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeLayouts: true, IncludeMasters: true));
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(includeLayouts: true, includeMasters: true));
 
         AssertSequence(items.Select(static i => i.Text), "slide", "M1 text", "L2 text");
         run.Sink.AssertCount("PS2103", 1);
@@ -536,7 +536,7 @@ public sealed class PptxTextScannerTests
         OpcBuilder builder = MasterDeck(withoutSlide: true);
         using Run run = new(builder);
 
-        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeLayouts: true, IncludeMasters: true));
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(includeLayouts: true, includeMasters: true));
 
         AssertSequence(items.Select(static i => i.Text), "M2 title", "M2 footer", "L3 text", "L1 text", "M1 text", "L2 text");
     }
@@ -554,7 +554,7 @@ public sealed class PptxTextScannerTests
         using Run run = new(CommentDeck(legacy: comments, modern: null));
 
         AssertComments(
-            run.Scan(new PptxTextScanOptions(IncludeNotes: false, IncludeComments: true)),
+            run.Scan(new PptxTextScanOptions(includeNotes: false, includeComments: true)),
             "Run|slide|Slide|-|-|-",
             "Run|first line|LegacyComments|comment=0|reply=-1|author=0|para=0",
             "Run|second line|LegacyComments|comment=0|reply=-1|author=0|para=1",
@@ -581,7 +581,7 @@ public sealed class PptxTextScannerTests
         using Run run = new(CommentDeck(legacy: null, modern: modern));
 
         AssertComments(
-            run.Scan(new PptxTextScanOptions(IncludeNotes: false, IncludeComments: true)),
+            run.Scan(new PptxTextScanOptions(includeNotes: false, includeComments: true)),
             "Run|slide|Slide|-|-|-",
             "Run|reply one|ModernComments|comment=0|reply=0|author={BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB}|para=0",
             "Run|reply two|ModernComments|comment=0|reply=1|author={AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA}|para=0",
@@ -602,7 +602,7 @@ public sealed class PptxTextScannerTests
         OpcBuilder builder = CommentDeck(legacy, modern, withNotes: true, secondSlide: true);
         using Run run = new(builder);
 
-        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeComments: true));
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(includeComments: true));
 
         AssertSequence(
             items.Select(static i => i.PartKind + ":" + i.Text + "@" + i.SlideIndex.ToString(CultureInfo.InvariantCulture)),
@@ -624,7 +624,7 @@ public sealed class PptxTextScannerTests
         string modern = ModernComments("<p188:cm id=\"{11111111-1111-1111-1111-111111111111}\">" + ModernBody("<a:p><a:r><a:t>kept</a:t></a:r></a:p>") + "</p188:cm>");
         using Run run = new(CommentDeck(legacy, modern));
 
-        AssertSequence(run.Scan(new PptxTextScanOptions(IncludeNotes: false, IncludeComments: true)).Select(static i => i.Text), "slide", "kept");
+        AssertSequence(run.Scan(new PptxTextScanOptions(includeNotes: false, includeComments: true)).Select(static i => i.Text), "slide", "kept");
         run.Sink.AssertCount("PS2103", 1);
         run.Sink.AssertPart("PS2103", "/ppt/comments/comment1.xml");
     }
@@ -637,7 +637,7 @@ public sealed class PptxTextScannerTests
         string modern = LegacyComments("<p:cm authorId=\"0\" idx=\"1\"><p:text>wrong</p:text></p:cm>");
         using Run run = new(CommentDeck(legacy, modern));
 
-        AssertSequence(run.Scan(new PptxTextScanOptions(IncludeNotes: false, IncludeComments: true)).Select(static i => i.Text), "slide");
+        AssertSequence(run.Scan(new PptxTextScanOptions(includeNotes: false, includeComments: true)).Select(static i => i.Text), "slide");
         run.Sink.AssertCount("PS2108", 2);
     }
 
@@ -647,7 +647,7 @@ public sealed class PptxTextScannerTests
         OpcBuilder builder = CommentDeck(LegacyComments("<p:cm authorId=\"0\" idx=\"1\"><p:text>x</p:text></p:cm>"), null, dropComments: true);
         using Run run = new(builder);
 
-        AssertSequence(run.Scan(new PptxTextScanOptions(IncludeNotes: false, IncludeComments: true)).Select(static i => i.Text), "slide");
+        AssertSequence(run.Scan(new PptxTextScanOptions(includeNotes: false, includeComments: true)).Select(static i => i.Text), "slide");
         run.Sink.AssertCount("PS2104", 1);
     }
 
@@ -661,7 +661,7 @@ public sealed class PptxTextScannerTests
             withMaster: true);
         using Run run = new(builder);
 
-        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeLayouts: true, IncludeMasters: true, IncludeComments: true));
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(includeLayouts: true, includeMasters: true, includeComments: true));
 
         AssertSequence(items.Select(static i => i.PartKind.ToString()), "Slide", "NotesPage", "LegacyComments", "SlideMaster", "SlideLayout");
         AssertSequence(items.Select(static i => i.Text), "slide", "note", "legacy", "master", "layout");
@@ -1049,7 +1049,7 @@ public sealed class PptxTextScannerTests
         string modern = ModernComments("<p188:cm id=\"{11111111-1111-1111-1111-111111111111}\" authorId=\"{AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA}\">" + ModernBody("<a:p><a:r><a:t>m</a:t></a:r></a:p><a:p/>") + "</p188:cm>");
         using Run run = new(CommentDeck(legacy, modern));
 
-        ScannedText[] items = run.Scan(new PptxTextScanOptions(IncludeNotes: false, IncludeComments: true));
+        ScannedText[] items = run.Scan(new PptxTextScanOptions(includeNotes: false, includeComments: true));
 
         AssertSequence(
             items.Select(static i => i.Text + "|of=" + i.ParagraphCount.ToString(CultureInfo.InvariantCulture)),

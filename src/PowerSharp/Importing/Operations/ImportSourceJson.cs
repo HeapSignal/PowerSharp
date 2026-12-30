@@ -39,12 +39,20 @@ public sealed record ImportSourceJson
 internal sealed record ResolvedImportSource(BlobId Blob, string? ContentType, string? Name);
 
 /// <summary>Why a source has no bytes.</summary>
-/// <param name="Code">The code.</param>
-/// <param name="Pointer">The pointer below the source.</param>
-/// <param name="Message">The message.</param>
-/// <param name="Hint">What to do.</param>
-internal sealed record ImportSourceFailure(string Code, string Pointer, string Message, string? Hint)
+/// <param name="code">The code.</param>
+/// <param name="pointer">The pointer below the source.</param>
+/// <param name="message">The message.</param>
+/// <param name="hint">What to do.</param>
+internal sealed class ImportSourceFailure(string code, string pointer, string message, string? hint)
 {
+    public string Code { get; } = code;
+
+    public string Pointer { get; } = pointer;
+
+    public string Message { get; } = message;
+
+    public string? Hint { get; } = hint;
+
     /// <summary>Gets what would be right.</summary>
     internal IReadOnlyList<string>? Expected { get; init; }
 

@@ -9,6 +9,7 @@ using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf.Crypto;
+using PowerSharp.Formats.Odf.Formatting;
 using PowerSharp.Formats.Odf.Scripts;
 using PowerSharp.Formats.Odf.Settings;
 using PowerSharp.Formats.Odf.Slides;
@@ -25,6 +26,7 @@ using PowerSharp.RichText;
 using PowerSharp.Security;
 using PowerSharp.Security.Signatures;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 using PowerSharp.Themes;
 
 namespace PowerSharp.Formats.Odf.Writer;
@@ -63,6 +65,9 @@ internal sealed class OdfDocumentComposer
     private readonly Dictionary<EffectiveTheme, OdfThemeResolver> _byTheme = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Slide, string> _pageNames = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<SlideBase, (MasterPageEntry Entry, SlideMaster Master)> _masterPages = new(ReferenceEqualityComparer.Instance);
+    private readonly OdfKeptStyles _kept;
+    private readonly OdfStyleKeeper? _masterKeeper;
+    private readonly OdfStyleKeeper? _slideKeeper;
     private readonly HashSet<SlideMaster> _mastersWithPlaceholders = new(ReferenceEqualityComparer.Instance);
     private readonly AutomaticStyleTable _masterStyles = new(MasterStylePrefix);
     private readonly AutomaticStyleTable _contentStyles = new();
@@ -103,6 +108,14 @@ internal sealed class OdfDocumentComposer
         var media = new OdfMediaWriter(options, AddFile, null, scope) { Losses = losses, AddDirectory = _profile.IsFlat ? null : AddDirectory, AddObjectDirectory = AddDirectory };
         _graphics = new OdfGraphicStyleWriter(_profile, reference => presentation.Images.Find(reference.Id), media.AddPicture) { Losses = losses };
         _outline = new OutlineStyleWriter(_defaultTheme, scope) { Losses = losses };
+        _kept = presentation.OdfSource?.Styles ?? OdfKeptStyles.None;
+        _templateNames.UnionWith(_kept.Templates.Select(static template => template.GetAttribute(OdfNamespace.Table, "name")!));
+        _graphics.Offer(_kept.Resources);
+        foreach ((string kind, string name) in _kept.UsedResources)
+        {
+            _ = _graphics.Use(kind, name);
+        }
+
         var services = new OdfShapeServices(presentation, options, _profile, _graphics, media, losses, scope)
         {
             SlideName = slide => _pageNames.GetValueOrDefault(slide),
@@ -110,12 +123,12 @@ internal sealed class OdfDocumentComposer
             SmartArt = save.Layout.SmartArt,
             Ink = save.Layout.InkSnapshot,
         };
-        _masterShapes = CreateShapeWriter(services, _masterStyles, "table-master");
-        _shapes = CreateShapeWriter(services, _contentStyles, "table-");
+        _masterShapes = CreateShapeWriter(services with { Keeper = _masterKeeper = CreateKeeper(OdfStyleSource.Styles, _masterStyles) }, _masterStyles, "table-master");
+        _shapes = CreateShapeWriter(services with { Keeper = _slideKeeper = CreateKeeper(OdfStyleSource.Content, _contentStyles) }, _contentStyles, "table-");
         _timing = new SmilTimingWriter(_profile, scope, AddSound) { Losses = losses };
         _transitions = new OdfTransitionWriter(_profile, scope, AddSound) { Losses = losses };
         _ids = new OdfShapeIds(_timing.FindId);
-        _masters = new MasterPageWriter(_outline, _masterStyles, _profile, presentation.DeckSize, presentation.NotesSize, scope) { Losses = losses };
+        _masters = new MasterPageWriter(_outline, _masterStyles, _profile, presentation.DeckSize, presentation.NotesSize, scope) { Losses = losses, IsPresentationLayoutTaken = name => IsCurrent && _kept.HasPageLayout(name) };
         _pages = new PageWriter(_contentStyles, _defaultTheme, _profile, scope) { Losses = losses };
         _notes = new OdfNotesWriter(_masters, _masterStyles, _defaultTheme, _profile, scope);
         _fonts = new FontFaceWriter(options, AddFile, scope) { Losses = losses };
@@ -155,7 +168,8 @@ internal sealed class OdfDocumentComposer
         composer.AddHandout();
         composer.AddRoundTripFiles();
         composer.AddKeptFiles();
-        composer._fonts.AddRange(composer._outline.Typefaces);
+        composer._fonts.AddRange(composer._outline.FindTypefaces());
+        composer._fonts.Keep(composer._kept.Faces);
         foreach (OdfThemeResolver theme in composer._themes)
         {
             if (theme.ThemeValueCount > 0)
@@ -323,15 +337,27 @@ internal sealed class OdfDocumentComposer
         return shape.Placeholder is null;
     }
 
+    private OdfStyleKeeper? CreateKeeper(OdfStyleSource part, AutomaticStyleTable styles)
+    {
+        return _presentation.OdfSource is { } source ? new OdfStyleKeeper(source.Shapes, _kept, part, styles, _graphics, _outline.Has) : null;
+    }
+
     private OdfShapeWriter CreateShapeWriter(OdfShapeServices services, AutomaticStyleTable styles, string templatePrefix)
     {
         var text = new OdfTextWriter(_outline, styles, _scope) { Losses = _losses };
         return new OdfShapeWriter(services, styles, text, _outline, theme =>
         {
-            var table = new OdfTableWriter(styles, text, theme, _options, _scope, templatePrefix + (_tables.Count + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + "-", _templateNames) { Losses = _losses };
+            var table = new OdfTableWriter(styles, text, theme, _options, _scope, templatePrefix + (_tables.Count + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) + "-", _templateNames) { Losses = _losses, Keeper = services.Keeper, FindTemplate = FindTemplate };
+            table.Reserve(_kept.CellStyles.Select(static style => style.GetAttribute(OdfNamespace.Style, "name")!));
             _tables.Add(table);
             return table;
         });
+    }
+
+    // The template that a table style was made from, while the styles of the file are written.
+    private string? FindTemplate(TableStyle style)
+    {
+        return IsCurrent && _presentation.OdfSource!.TableTemplates.TryGetValue(style, out string? name) && _kept.HasTemplate(name) ? name : null;
     }
 
     private void AddFile(string path, string mediaType, IBlobSource source)
@@ -460,13 +486,31 @@ internal sealed class OdfDocumentComposer
         }
 
         bool keepsAll = _profile.IsTemplate || used.Count == 0;
+
+        // A master page of an ODF file is one that its users can choose, whether a page has it or not.
+        bool IsNamed(SlideBase page)
+        {
+            return _presentation.OdfSource?.MasterPages.ContainsKey(page) == true;
+        }
+
+        bool IsWritten(SlideLayout layout)
+        {
+            return keepsAll || used.Contains(layout) || IsNamed(layout);
+        }
+
         foreach (SlideMaster master in _presentation.Masters)
         {
+            if (IsCurrent && IsNamed(master))
+            {
+                AddSourceMasterPage(master);
+                continue;
+            }
+
             bool isWritten = false;
             foreach (SlideLayout layout in master.Layouts)
             {
                 _scope.Cancellation.ThrowIfCancellationRequested();
-                if (keepsAll || used.Contains(layout))
+                if (IsWritten(layout))
                 {
                     AddMasterPage(master, layout);
                     isWritten = true;
@@ -479,7 +523,7 @@ internal sealed class OdfDocumentComposer
                 }
             }
 
-            if (!isWritten && master.Layouts.Count == 0 && keepsAll)
+            if (!isWritten && keepsAll && master.Layouts.Count == 0)
             {
                 AddMasterPage(master, null);
             }
@@ -497,14 +541,8 @@ internal sealed class OdfDocumentComposer
         }
     }
 
-    private void AddMasterPage(SlideMaster master, SlideLayout? layout)
+    private static List<MasterPagePlaceholder> PlaceholdersOf(SlideBase page)
     {
-        SlideBase page = (SlideBase?)layout ?? master;
-        ModelNode? before = _losses.Enter(page);
-        OdfThemeResolver theme = ThemeOf(page);
-        _outline.Theme = theme;
-        Fill background = page.GetEffectiveBackground().Fill.Value;
-        ListStyle? notesStyle = _presentation.NotesMaster?.NotesStyle;
         var placeholders = new List<MasterPagePlaceholder>();
         foreach (Shape shape in page.Shapes.Shapes)
         {
@@ -515,6 +553,50 @@ internal sealed class OdfDocumentComposer
             }
         }
 
+        return placeholders;
+    }
+
+    // A master page of an ODF file is a master here. Its layouts were made by the load, for the presentation page layouts that the slides name, and are made again from the same slides.
+    private void AddSourceMasterPage(SlideMaster master)
+    {
+        AddMasterPage(master, null, isWhole: true);
+        MasterPageEntry entry = _masterPages[master].Entry;
+        var named = new HashSet<SlideLayout>(ReferenceEqualityComparer.Instance);
+        foreach (Slide slide in _slides)
+        {
+            if (slide.Layout is { } layout && _presentation.OdfSource!.Shapes.FindPage(slide) is null or { HasLayoutName: true } && FindPageLayout(slide) is null)
+            {
+                _ = named.Add(layout);
+            }
+        }
+
+        foreach (SlideLayout layout in master.Layouts)
+        {
+            _masterPages.Add(layout, (named.Contains(layout) ? entry with { PresentationLayoutName = _masters.AddPresentationLayout(PlaceholdersOf(layout)) } : entry, master));
+        }
+    }
+
+    // The presentation page layout that a slide of the file named, while the layouts of the file are written.
+    private string? FindPageLayout(Slide slide)
+    {
+        return IsCurrent && _presentation.OdfSource!.Shapes.FindPage(slide)?.LayoutName is { } name && _kept.HasPageLayout(name) ? name : null;
+    }
+
+    // A master page keeps its name while its master or layout does.
+    private string? FindPageName(SlideBase page)
+    {
+        return _presentation.OdfSource?.MasterPages.GetValueOrDefault(page) is { } own && own.Name == page.Name ? own.PageName : null;
+    }
+
+    private void AddMasterPage(SlideMaster master, SlideLayout? layout, bool isWhole = false)
+    {
+        SlideBase page = (SlideBase?)layout ?? master;
+        ModelNode? before = _losses.Enter(page);
+        OdfThemeResolver theme = ThemeOf(page);
+        _outline.Theme = theme;
+        Fill background = page.GetEffectiveBackground().Fill.Value;
+        ListStyle? notesStyle = _presentation.NotesMaster?.NotesStyle;
+        List<MasterPagePlaceholder> placeholders = PlaceholdersOf(page);
         _ids.AddTargets(master.Shapes.Descendants());
         if (layout is not null)
         {
@@ -522,31 +604,49 @@ internal sealed class OdfDocumentComposer
             ReportTags(layout);
         }
 
+        PreservedPayload? ownNotes = IsCurrent ? _presentation.OdfSource!.MasterPages.GetValueOrDefault(page)?.Notes : null;
         var source = new MasterPageSource(
             master.Name ?? string.Empty,
-            layout?.Name ?? string.Empty,
+            layout is null ? string.Empty : layout.Name,
             master.Id,
             layout?.Id ?? 0,
             master.TextStyles,
             placeholders,
-            NotesStyle: notesStyle,
-            Background: background is SolidFill solid ? solid.Color : null,
-            DrawsMasterShapes: layout?.DrawsMasterShapes ?? true,
-            MasterShapes: (xml, context) => WriteTemplateShapes(xml, master, context, theme, master, isPlaceholder: false),
-            LayoutShapes: (xml, context) =>
+            notesStyle: notesStyle,
+            background: background is SolidFill solid ? solid.Color : null,
+            showMasterShapes: layout?.DrawsMasterShapes ?? true,
+            masterShapes: (xml, context) =>
             {
+                if (isWhole)
+                {
+                    // The theme and the forms come before the shapes.
+                    OdfPreservedWriter.WriteElements(xml, page, _profile, _scope, written: ownNotes);
+                }
+
+                WriteTemplateShapes(xml, master, context, theme, master, isPlaceholder: isWhole ? null : false);
+            },
+            layoutShapes: (xml, context) =>
+            {
+                if (isWhole)
+                {
+                    return;
+                }
+
                 if (layout is not null)
                 {
                     WriteTemplateShapes(xml, layout, context, theme, master, isPlaceholder: false);
                 }
 
                 WriteTemplateShapes(xml, page, context, theme, master, isPlaceholder: true);
-                OdfPreservedWriter.WriteElements(xml, page, _profile, _scope);
+                OdfPreservedWriter.WriteElements(xml, page, _profile, _scope, written: ownNotes);
             },
-            Notes: _presentation.NotesMaster is { } notes ? new NotesPageSource([], (xml, context) => WriteNotesMaster(xml, notes, context, master)) : null)
+            notes: _presentation.NotesMaster is { } notes ? new NotesPageSource([], (xml, context) => WriteNotesMaster(xml, notes, context, master, ownNotes)) : null)
         {
             WritesPlaceholders = false,
             LayoutTypeToken = layout?.LayoutTypeToken,
+            IsWhole = isWhole,
+            PageName = FindPageName(page),
+            DrawingPageStyle = isWhole ? _masterKeeper?.FindMasterPageStyle(_presentation.OdfSource?.MasterPages.GetValueOrDefault(master)?.StyleName) : null,
             MasterPlaceholders = layout is null || !_mastersWithPlaceholders.Add(master) ? null : (xml, context) =>
             {
                 ModelNode? outer = _losses.Enter(master);
@@ -555,7 +655,14 @@ internal sealed class OdfDocumentComposer
             },
             DrawingPageProperties = BackgroundOf(background, theme),
         };
-        _masterPages.Add(page, (_masters.Add(source), master));
+        MasterPageEntry entry = _masters.Add(source);
+        _masterPages.Add(page, (entry, master));
+        List<string> styles = [.. Enum.GetValues<OutlineStyleRole>().Select(entry.TextStyles.NameOf)];
+        if (source.PageName is not null && IsCurrent && _kept.FindPresentationStyles(styles, _graphics.Use) is { Count: > 0 } kept)
+        {
+            _outline.Keep(entry.TextStyles, kept);
+        }
+
         _losses.Leave(before);
     }
 
@@ -566,7 +673,7 @@ internal sealed class OdfDocumentComposer
         return properties;
     }
 
-    private void WriteTemplateShapes(XmlWriter xml, SlideBase page, MasterPageShapeContext context, OdfThemeResolver theme, SlideMaster master, bool isPlaceholder)
+    private void WriteTemplateShapes(XmlWriter xml, SlideBase page, MasterPageShapeContext context, OdfThemeResolver theme, SlideMaster master, bool? isPlaceholder)
     {
         var target = new OdfShapeTarget
         {
@@ -575,12 +682,13 @@ internal sealed class OdfDocumentComposer
             Provided = role => ProvidedBy(role, master),
             IsTemplate = true,
             Ids = _ids,
-            WriteAttributes = isPlaceholder ? WriteBackgroundLayer : context.WriteShapeAttributes,
+            WriteAttributes = isPlaceholder == false ? context.WriteShapeAttributes : WriteBackgroundLayer,
         };
         int order = 0;
         foreach (Shape shape in page.Shapes.Shapes)
         {
-            target.Order = order++;
+            // The place on the page is noted when the shapes are written in two groups.
+            target.Order = isPlaceholder is null ? null : order++;
             if (IsPlain(shape) != isPlaceholder)
             {
                 _masterShapes.Write(xml, shape, target);
@@ -588,8 +696,13 @@ internal sealed class OdfDocumentComposer
         }
     }
 
-    private void WriteNotesMaster(XmlWriter xml, NotesMaster notes, MasterPageShapeContext context, SlideMaster master)
+    private void WriteNotesMaster(XmlWriter xml, NotesMaster notes, MasterPageShapeContext context, SlideMaster master, PreservedPayload? own)
     {
+        if (own is not null && _masterKeeper is { } keeper && OdfPreservedWriter.TryWriteChildren(xml, own, _scope, keeper.FindStyle))
+        {
+            return;
+        }
+
         var target = new OdfShapeTarget
         {
             Theme = ThemeOf(notes),
@@ -643,20 +756,30 @@ internal sealed class OdfDocumentComposer
 
         OdfThemeResolver theme = ThemeOf(handout);
         OutlineStyleSet? styles = _outline.Sets.Count > 0 ? _outline.Sets[0] : null;
+
+        // The handout of an ODF file is written as it was; the thumbnails, which the model has no place for, are kept with it.
+        bool isWhole = IsCurrent && styles is not null && _kept.Index is not null;
         _notes.AddHandoutMaster(new HandoutMasterSource(
             _presentation.NotesSize,
-            placeholders,
+            isWhole ? [] : placeholders,
             handout.BackgroundOrNull is not null && handout.GetEffectiveBackground().Fill.Value is SolidFill solid ? solid.Color : null,
             (xml, _) =>
             {
+                if (isWhole)
+                {
+                    OdfPreservedWriter.WriteElements(xml, handout, _profile, _scope);
+                }
+
                 foreach (Shape shape in handout.Shapes.Shapes)
                 {
-                    if (IsPlain(shape) && styles is not null)
+                    if ((isWhole || IsPlain(shape)) && styles is not null)
                     {
-                        _masterShapes.Write(xml, shape, new OdfShapeTarget { Theme = theme, TextStyles = styles, Ids = _ids, WriteAttributes = WriteBackgroundLayer });
+                        _masterShapes.Write(xml, shape, new OdfShapeTarget { Theme = theme, TextStyles = styles, IsTemplate = isWhole, IsNotes = isWhole, Ids = _ids, WriteAttributes = WriteBackgroundLayer });
                     }
                 }
-            }));
+            },
+            StyleNameMemory.TryGet(handout, OdfNamespace.Draw, "style-name", out string style) ? _masterKeeper?.FindMasterPageStyle(style) : null,
+            isWhole && StyleNameMemory.TryGet(handout, OdfNamespace.Presentation, "presentation-page-layout-name", out string pageLayout) && _kept.HasPageLayout(pageLayout) ? pageLayout : null));
         _losses.Leave(before);
     }
 
@@ -692,7 +815,7 @@ internal sealed class OdfDocumentComposer
         (MasterPageEntry entry, SlideMaster master) = MasterPageOf(slide);
         OdfThemeResolver theme = ThemeOf(slide);
         OdfSlideTransition transition = _transitions.Map(slide.Transition);
-        PageShapeWriter? animations = _timing.ForSlide(slide, theme, transition.Page);
+        PageShapeWriter? animations = _presentation.OdfSource?.Shapes.FindAnimations(slide) is { } kept ? _timing.Keep(kept) : _timing.ForSlide(slide, theme, transition.Page);
         _ids.AddTargets(slide.Shapes.Descendants());
         var properties = new List<AutomaticStyleProperty>(transition.Properties);
         if (slide.BackgroundOrNull is { HasContent: true })
@@ -729,14 +852,9 @@ internal sealed class OdfDocumentComposer
                 _sections?.Write(xml, slide);
             }),
         };
-        if (slide.CommentsOrNull is { Count: > 0 } comments)
-        {
-            elements.Add(new OdfCommentWriter(_profile, _scope) { Losses = _losses }.ForSlide([.. comments]));
-        }
-
         _ = _pages.Add(new PageSource(
             name,
-            entry,
+            FindPageLayout(slide) is { } pageLayout ? entry with { PresentationLayoutName = pageLayout } : entry,
             elements,
             HeaderFooterOf(slide),
             DrawsMasterShapes: slide.DrawsMasterShapes,
@@ -745,7 +863,10 @@ internal sealed class OdfDocumentComposer
             Animations: animations,
             Notes: slide.Notes is { } notes ? NotesOf(notes, entry, master) : null,
             Theme: theme,
-            Id: _timing.FindId(slide)));
+            Id: _timing.FindId(slide),
+            File: _presentation.OdfSource?.Shapes.FindPage(slide),
+            StyleName: _slideKeeper?.FindPageStyle(slide),
+            Comments: slide.CommentsOrNull is { Count: > 0 } comments ? new OdfCommentWriter(_profile, _scope) { Losses = _losses, Source = _presentation.OdfSource?.Shapes }.ForSlide([.. comments]).Write : null));
     }
 
     // The date, the footer and the number are declarations of the page. With round-trip markers the shapes that they were are in ps:slide-shapes too, with their name, place and look.
@@ -812,6 +933,7 @@ internal sealed class OdfDocumentComposer
             Provided = role => ProvidedBy(role, master),
             IsNotes = true,
             Ids = _ids,
+            PageNumber = _pages.Pages.Count + 1,
         };
         return _notes.ForSlide(new NotesSlideSource(
             [new PageShapes((xml, _) =>
@@ -830,7 +952,9 @@ internal sealed class OdfDocumentComposer
             })],
             notes.DrawsMasterShapes,
             notes.BackgroundOrNull is { HasContent: true } && notes.GetEffectiveBackground().Fill.Value is SolidFill solid ? solid.Color : null,
-            Theme: theme));
+            theme: theme,
+            file: _presentation.OdfSource?.Shapes.FindPage(notes),
+            styleName: _slideKeeper?.FindPageStyle(notes)));
     }
 
     // The date, the footer and the number of a slide are declarations: their place and their look are those of the master page.
@@ -852,7 +976,7 @@ internal sealed class OdfDocumentComposer
     {
         SlideHeaderFooter items = slide.HeaderFooter;
         PageDateTime? date = null;
-        if (items.IsDateTimeVisible && items.DateTime is { } shown)
+        if (items.IsDateTimeVisible && items.DateTime is { } shown && (shown.Field is not null || shown.Text is { Length: > 0 }))
         {
             date = new PageDateTime(shown.Field is null, shown.Text);
             if (shown.Field is { } field && field != TextFieldKind.DateTime)
@@ -968,7 +1092,10 @@ internal sealed class OdfDocumentComposer
             "styles",
             _graphics.WriteResources,
             WriteDefaults,
+            WriteKeptStyles,
+            WriteKeptTables,
             _outline.Write,
+            WriteKeptPageLayouts,
             _masters.WritePresentationLayouts,
             writer =>
             {
@@ -982,9 +1109,48 @@ internal sealed class OdfDocumentComposer
         Section(xml, "master-styles", writer => _masters.WriteMasterPages(writer, _notes.WriteHandoutMaster));
     }
 
-    // The text defaults of the model, where a program would use its own.
-    private static void WriteDefaults(XmlWriter xml)
+    private void WriteKeptStyles(XmlWriter xml)
     {
+        foreach (OdfStyleElement element in _kept.Styles)
+        {
+            OdfResourcePreservation.Write(xml, IsCurrent || element.GetAttribute(OdfNamespace.Style, "parent-style-name") is { Length: > 0 } ? element : _kept.AddDefaults(element));
+        }
+    }
+
+    private void WriteKeptPageLayouts(XmlWriter xml)
+    {
+        if (IsCurrent)
+        {
+            foreach (OdfStyleElement element in _kept.PageLayouts)
+            {
+                OdfResourcePreservation.Write(xml, element);
+            }
+        }
+    }
+
+    private void WriteKeptTables(XmlWriter xml)
+    {
+        if (IsCurrent)
+        {
+            foreach (OdfStyleElement element in _kept.TableDefaults.Concat(_kept.CellStyles).Concat(_kept.Templates))
+            {
+                OdfResourcePreservation.Write(xml, element);
+            }
+        }
+    }
+
+    // Whether the styles of the file still say what the model does.
+    private bool IsCurrent => _presentation.OdfSource?.Shapes.IsCurrent == true;
+
+    // The text defaults of the model, where a program would use its own. Those of the file went into the text styles of the masters, so its own default style is as good while these are the same.
+    private void WriteDefaults(XmlWriter xml)
+    {
+        if (IsCurrent && _kept.Default is { } known)
+        {
+            OdfResourcePreservation.Write(xml, known);
+            return;
+        }
+
         Start(xml, OdfNamespace.Style, "default-style");
         MasterPageWriter.Attribute(xml, OdfNamespace.Style, "family", "graphic");
         Start(xml, OdfNamespace.Style, "graphic-properties");
@@ -1019,7 +1185,18 @@ internal sealed class OdfDocumentComposer
             }
         }
 
-        _ = writer.WritePresentationSettings(xml, _presentation.ExistingSlideShow, names, shows);
+        ShowSettings? settings = _presentation.ExistingSlideShow;
+        var kept = new List<KeyValuePair<string, string>>();
+        foreach (PreservedPayload payload in settings is { HasPreserved: true } ? settings.Preserved : Enumerable.Empty<PreservedPayload>())
+        {
+            // The mouse, the pen and the like have no place in the model.
+            if (payload is { Format: PreservedFormat.Odf, Kind: PreservedKind.Attribute, Text: { } value } && OdfNamespaces.Identify(payload.NamespaceUri) == OdfNamespace.Presentation)
+            {
+                kept.Add(new KeyValuePair<string, string>(payload.LocalName, value));
+            }
+        }
+
+        _ = writer.WritePresentationSettings(xml, settings, names, shows, kept);
     }
 
     private void WriteSettings(XmlWriter xml)
@@ -1035,10 +1212,10 @@ internal sealed class OdfDocumentComposer
         }
 
         var settings = new OdfViewSettings(
-            SnapToGrid: view.Slide?.SnapToGrid,
-            SnapToObjectFrame: view.Slide?.SnapToObjects,
-            GridSpacing: view.GridSpacing,
-            Guides: guides.Count > 0 ? guides : null);
+            snapToGrid: view.Slide?.SnapToGrid,
+            snapToObjectFrame: view.Slide?.SnapToObjects,
+            gridSpacing: view.GridSpacing,
+            guides: guides.Count > 0 ? guides : null);
         _ = new OdfSettingsWriter(_profile, _scope) { Losses = _losses }.WriteSettings(
             xml, settings, _presentation.PrintForReading, null, OdfSettingsReader.Preserved(_presentation, _scope));
     }
@@ -1060,5 +1237,12 @@ internal sealed class OdfDocumentComposer
         }
     }
 
-    private sealed record OutputFile(string Path, string MediaType, IBlobSource? Source);
+    private sealed class OutputFile(string path, string mediaType, IBlobSource? source)
+    {
+        public string Path { get; } = path;
+
+        public string MediaType { get; } = mediaType;
+
+        public IBlobSource? Source { get; } = source;
+    }
 }

@@ -113,12 +113,20 @@ internal enum OdfGeometryConstant : byte
 }
 
 /// <summary>A formula as a tree.</summary>
-/// <param name="Kind">What the node is.</param>
-/// <param name="A">The first operand.</param>
-/// <param name="B">The second operand.</param>
-/// <param name="C">The third operand.</param>
-internal sealed record OdfExpression(OdfExpressionKind Kind, OdfExpression? A = null, OdfExpression? B = null, OdfExpression? C = null)
+/// <param name="kind">What the node is.</param>
+/// <param name="a">The first operand.</param>
+/// <param name="b">The second operand.</param>
+/// <param name="c">The third operand.</param>
+internal sealed class OdfExpression(OdfExpressionKind kind, OdfExpression? a = null, OdfExpression? b = null, OdfExpression? c = null)
 {
+    public OdfExpressionKind Kind { get; } = kind;
+
+    public OdfExpression? A { get; } = a;
+
+    public OdfExpression? B { get; } = b;
+
+    public OdfExpression? C { get; } = c;
+
     /// <summary>Gets the number of a <see cref="OdfExpressionKind.Number"/>.</summary>
     public double Number { get; init; }
 

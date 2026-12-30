@@ -22,5 +22,6 @@ public sealed class EnvironmentProbeTests
         Assert.AreNotEqual(string.Empty, environment.GcMode);
         Assert.IsFalse(environment.NativeAot);
         Assert.AreNotEqual(string.Empty, commit);
+        Assert.AreEqual(environment.NativeCoreAvailable, environment.NativeCpuFeatures is not null);
     }
 }

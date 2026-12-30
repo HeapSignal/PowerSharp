@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Runtime.InteropServices;
 using PowerSharp.Imaging.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
@@ -437,11 +438,11 @@ internal static class JpegScanDecoder
             {
                 for (int bx = 0; bx < horizontal; bx++)
                 {
-                    BlockOutcome outcome = DecodeBlock(ref reader, component, ref predictors[c], coefficients, out bool hasAc);
+                    BlockOutcome outcome = DecodeBlock(ref reader, component, ref predictors[c], coefficients, out int last);
                     if (outcome != BlockOutcome.Nothing)
                     {
                         RasterImage plane = planes[component.Component.Index];
-                        WriteBlock(plane, (mcuColumn * horizontal) + bx, (mcuRow * vertical) + by, coefficients, samples, hasAc, shift);
+                        WriteBlock(plane, (mcuColumn * horizontal) + bx, (mcuRow * vertical) + by, coefficients, samples, last > 0, shift);
                         written++;
                     }
 
@@ -456,30 +457,41 @@ internal static class JpegScanDecoder
         return true;
     }
 
-    // T.81 F.2.2.1 and F.2.2.2: the DC difference and the AC coefficients of one block, dequantized into natural order.
-    private static BlockOutcome DecodeBlock(ref JpegBitReader reader, in JpegScanComponent component, ref int predictor, scoped Span<int> block, out bool hasAc)
+    // T.81 F.2.2.1 and F.2.2.2: the DC difference and the AC coefficients of one block, dequantized into natural order; last is the index in
+    // zigzag order of the last coefficient that is not zero.
+    private static BlockOutcome DecodeBlock(ref JpegBitReader reader, in JpegScanComponent component, ref int predictor, scoped Span<int> block, out int last)
     {
-        hasAc = false;
+        last = 0;
         block.Clear();
         ReadOnlySpan<ushort> quantization = component.Quantization!.Zigzag;
         ReadOnlySpan<byte> natural = JpegZigzag.ToNatural;
-        if (!reader.TryDecode(component.DcTable!, out int category))
+        if (!reader.TryDecodeValue(component.DcTable!, out int difference))
         {
-            return BlockOutcome.Nothing;
-        }
+            if (!reader.TryDecode(component.DcTable!, out int category))
+            {
+                return BlockOutcome.Nothing;
+            }
 
-        int difference = Extend(reader.Receive(category), category);
-        if (reader.Overrun)
-        {
-            return BlockOutcome.Nothing;
+            difference = Extend(reader.Receive(category), category);
+            if (reader.Overrun)
+            {
+                return BlockOutcome.Nothing;
+            }
         }
 
         predictor = Math.Clamp(predictor + difference, -PredictorLimit, PredictorLimit);
         block[0] = Math.Clamp(predictor, -CoefficientLimit, CoefficientLimit) * quantization[0];
         HuffmanTable ac = component.AcTable!;
         int k = 1;
-        while (k <= LastCoefficient)
+        while (true)
         {
+            // Most coefficients; the steps below are for long codes, damaged data and the end of the data.
+            k = reader.DecodeCoefficients(ac, quantization, block, k, ref last);
+            if (k > LastCoefficient)
+            {
+                break;
+            }
+
             if (!reader.TryDecode(ac, out int symbol) || reader.Overrun)
             {
                 return BlockOutcome.Partial;
@@ -496,6 +508,11 @@ internal static class JpegScanDecoder
 
                 // ZRL: sixteen zero coefficients. One that reaches past the block ends it, as decoders accept.
                 k += 16;
+                if (k > LastCoefficient)
+                {
+                    break;
+                }
+
                 continue;
             }
 
@@ -514,10 +531,14 @@ internal static class JpegScanDecoder
             if (value != 0)
             {
                 block[natural[k]] = value * quantization[k];
-                hasAc = true;
+                last = k;
             }
 
             k++;
+            if (k > LastCoefficient)
+            {
+                break;
+            }
         }
 
         return BlockOutcome.Complete;
@@ -540,23 +561,40 @@ internal static class JpegScanDecoder
         }
 
         int side = ScaledIdct.BlockSide(shift);
-        int x = blockColumn * side;
-        int y = blockRow * side;
+        int stride = plane.Stride;
+        Span<byte> target = plane.GetBufferSpan().Slice((blockRow * side * stride) + (blockColumn * side), ((side - 1) * stride) + side);
         if (!hasAc || shift == ScaledIdct.MaxShift)
         {
             byte value = IntegerIdct.TransformDcOnly(coefficients[0]);
+            if (side == 1)
+            {
+                target[0] = value;
+                return;
+            }
+
             for (int row = 0; row < side; row++)
             {
-                plane.GetRowSpan(y + row).Slice(x, side).Fill(value);
+                target.Slice(row * stride, side).Fill(value);
             }
 
             return;
         }
 
         ScaledIdct.Transform(coefficients, samples, shift);
+        if (side == sizeof(ulong))
+        {
+            ReadOnlySpan<ulong> rows = MemoryMarshal.Cast<byte, ulong>(samples);
+            for (int row = 0; row < sizeof(ulong); row++)
+            {
+                MemoryMarshal.Write(target.Slice(row * stride, sizeof(ulong)), rows[row]);
+            }
+
+            return;
+        }
+
         for (int row = 0; row < side; row++)
         {
-            samples.Slice(row * side, side).CopyTo(plane.GetRowSpan(y + row).Slice(x, side));
+            samples.Slice(row * side, side).CopyTo(target.Slice(row * stride, side));
         }
     }
 

@@ -9,10 +9,17 @@ namespace PowerSharp.Vba;
 /// <summary>
 /// A relationship of the main part of an OOXML package, as the VBA locator needs to see it (spec 33 FR-VBA-001).
 /// </summary>
-/// <param name="Type">The relationship type URI, compared ordinally.</param>
-/// <param name="TargetPartName">The absolute part name that the relationship targets, already resolved against the main part.</param>
-/// <param name="IsExternal">Whether the relationship has <c>TargetMode="External"</c>, in which case it names no part of the package.</param>
-internal readonly record struct VbaPackageRelationship(string Type, string TargetPartName, bool IsExternal);
+/// <param name="type">The relationship type URI, compared ordinally.</param>
+/// <param name="targetPartName">The absolute part name that the relationship targets, already resolved against the main part.</param>
+/// <param name="isExternal">Whether the relationship has <c>TargetMode="External"</c>, in which case it names no part of the package.</param>
+internal readonly struct VbaPackageRelationship(string type, string targetPartName, bool isExternal)
+{
+    public string Type { get; } = type;
+
+    public string TargetPartName { get; } = targetPartName;
+
+    public bool IsExternal { get; } = isExternal;
+}
 
 /// <summary>
 /// The narrow view of an OOXML package that finds the VBA project part: the relationships of the main part, the content type of

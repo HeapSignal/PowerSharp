@@ -92,5 +92,14 @@ internal sealed class SectionMarkerReader
         return sections.Count;
     }
 
-    private sealed record Marker(Slide Slide, string Name, Guid Id, bool IsAfter);
+    private sealed class Marker(Slide slide, string name, Guid id, bool isAfter)
+    {
+        public Slide Slide { get; } = slide;
+
+        public string Name { get; } = name;
+
+        public Guid Id { get; } = id;
+
+        public bool IsAfter { get; } = isAfter;
+    }
 }

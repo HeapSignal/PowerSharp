@@ -43,6 +43,8 @@ public sealed class DataApiEquivalenceTests
         },
     };
 
+    public TestContext TestContext { get; set; } = null!;
+
     public static IEnumerable<object[]> Scenarios => s_manifest.GetProperty("scenarios").EnumerateArray().Select(static scenario => new object[] { scenario.GetProperty("name").GetString()! });
 
     [TestMethod]
@@ -56,13 +58,10 @@ public sealed class DataApiEquivalenceTests
     public void AnEdit_GivesTheReferencesTheCachesAndTheCells(string name)
     {
         JsonElement scenario = s_manifest.GetProperty("scenarios").EnumerateArray().Single(scenario => scenario.GetProperty("name").GetString() == name);
-        using Presentation original = New(ChartVariant.ClusteredColumn, new NewChartData(["a", "b"], [new("North", [1, 2]), new("South", [3, 4])]));
-        byte[] before = Save(original);
-        using var presentation = Presentation.Load(new MemoryStream(name == LiteralOnly ? MakeLiteral(before) : before));
+        byte[] before = Before(name);
+        PowerPointEdits.WriteBefore("chart-data-api", name, before);
 
-        s_edits[name](ChartOf(presentation));
-
-        byte[] saved = Save(presentation);
+        byte[] saved = Edit(name, before);
         using var loaded = Presentation.Load(new MemoryStream(saved));
         Assert.AreEqual(Lines(scenario, "caches"), string.Join('\n', Caches(ReadChart(saved))));
         Assert.AreEqual(name != LiteralOnly, ChartOf(loaded).Data.HasWorkbook);
@@ -71,6 +70,27 @@ public sealed class DataApiEquivalenceTests
         // The caches are those of the cells.
         _ = ChartOf(loaded).Data.Refresh();
         Assert.AreEqual(Lines(scenario, "caches"), string.Join('\n', Caches(ReadChart(Save(loaded)))));
+    }
+
+    /// <summary>The same edits, made by a person in PowerPoint, as far as their files are recorded.</summary>
+    [TestMethod]
+    public void TheEditsOfPowerPoint_GiveTheSameCharts()
+    {
+        PowerPointEdits.AssertRecorded(s_manifest, isWholeChart: true, Edit, TestContext);
+    }
+
+    private static byte[] Before(string name)
+    {
+        using Presentation original = New(ChartVariant.ClusteredColumn, new NewChartData(["a", "b"], [new("North", [1, 2]), new("South", [3, 4])]));
+        byte[] saved = Save(original);
+        return name == LiteralOnly ? MakeLiteral(saved) : saved;
+    }
+
+    private static byte[] Edit(string name, byte[] before)
+    {
+        using var presentation = Presentation.Load(new MemoryStream(before));
+        s_edits[name](ChartOf(presentation));
+        return Save(presentation);
     }
 
     private static string Lines(JsonElement scenario, string property)

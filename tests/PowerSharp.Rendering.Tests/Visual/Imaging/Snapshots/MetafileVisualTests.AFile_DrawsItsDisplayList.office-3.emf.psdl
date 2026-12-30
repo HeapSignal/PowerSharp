@@ -1,0 +1,427 @@
+psdl-text 1
+page Slide 0 ""
+size 210.9543 103.9465
+background none
+PushTransform [0.6592 0 0 0.6497 0 0]
+  path1 = M 4 4 L 316 4 L 316 156 L 4 156 Z
+  PushClip path1 EvenOdd antialias
+    path2 = M 59 120 L 62 117 L 237 117 L 234 120 L 59 120 Z
+    paint1 = Solid rgba(0.502 0.502 0.502 1)
+    FillPath path2 paint1 EvenOdd
+  PopClip
+  path3 = M 4 4 L 316 4 L 316 51 L 4 51 Z M 4 51 L 266 51 L 266 108 L 4 108 Z M 311 51 L 316 51 L 316 108 L 311 108 Z M 4 108 L 316 108 L 316 156 L 4 156 Z
+  PushClip path3 EvenOdd antialias
+    path4 = M 59 120 L 62 117
+    stroke1 = width 0
+    paint2 = Solid rgba(0 0 0 1)
+    StrokePath path4 stroke1 paint2
+    path5 = M 62 117 L 237 117
+    StrokePath path5 stroke1 paint2
+    path6 = M 59 101 L 62 98
+    StrokePath path6 stroke1 paint2
+    path7 = M 62 98 L 237 98
+    StrokePath path7 stroke1 paint2
+    path8 = M 59 82 L 62 79
+    StrokePath path8 stroke1 paint2
+    path9 = M 62 79 L 237 79
+    StrokePath path9 stroke1 paint2
+    path10 = M 59 63 L 62 60
+    StrokePath path10 stroke1 paint2
+    path11 = M 62 60 L 237 60
+    StrokePath path11 stroke1 paint2
+    path12 = M 59 44 L 62 41
+    StrokePath path12 stroke1 paint2
+    path13 = M 62 41 L 237 41
+    StrokePath path13 stroke1 paint2
+    path14 = M 59 25 L 62 23
+    StrokePath path14 stroke1 paint2
+    path15 = M 62 23 L 237 23
+    StrokePath path15 stroke1 paint2
+  PopClip
+  PushClip path1 EvenOdd antialias
+    path16 = M 237 117 L 234 120 L 59 120 L 62 117 L 237 117 Z
+    StrokePath path16 stroke1 paint2
+  PopClip
+  PushClip path3 EvenOdd antialias
+    path17 = M 59 120 L 59 25 L 62 23 L 62 117 L 59 120 Z
+    StrokePath path17 stroke1 paint2
+    path18 = M 62 117 L 62 23 L 237 23 L 237 117 L 62 117 Z
+    StrokePath path18 stroke1 paint2
+  PopClip
+  PushClip path1 EvenOdd antialias
+    path19 = M 76 120 L 76 100 L 79 98 L 79 117 L 76 120 Z
+    paint3 = Solid rgba(0.1333 0.2236 0.3843 1)
+    FillPath path19 paint3 EvenOdd
+    StrokePath path19 stroke1 paint2
+    path20 = M 66 120 L 66 100 L 76 100 L 76 120 L 66 120 Z
+    paint4 = Solid rgba(0.2666 0.447 0.7686 1)
+    FillPath path20 paint4 EvenOdd
+    StrokePath path20 stroke1 paint2
+    path21 = M 76 100 L 79 98 L 69 98 L 66 100 L 76 100 Z
+    paint5 = Solid rgba(0.2 0.3372 0.5764 1)
+    FillPath path21 paint5 EvenOdd
+    StrokePath path21 stroke1 paint2
+    path22 = M 86 120 L 86 91 L 89 88 L 89 117 L 86 120 Z
+    paint6 = Solid rgba(0.4666 0.247 0.0981 1)
+    FillPath path22 paint6 EvenOdd
+    StrokePath path22 stroke1 paint2
+    path23 = M 76 120 L 76 91 L 86 91 L 86 120 L 76 120 Z
+    paint7 = Solid rgba(0.9294 0.4902 0.1921 1)
+    FillPath path23 paint7 EvenOdd
+    StrokePath path23 stroke1 paint2
+    path24 = M 86 91 L 89 88 L 79 88 L 76 91 L 86 91 Z
+    paint8 = Solid rgba(0.698 0.3687 0.145 1)
+    FillPath path24 paint8 EvenOdd
+    StrokePath path24 stroke1 paint2
+    path25 = M 95 120 L 95 76 L 99 74 L 99 117 L 95 120 Z
+    paint9 = Solid rgba(0.0117 0.196 0.3804 1)
+    FillPath path25 paint9 EvenOdd
+    StrokePath path25 stroke1 paint2
+    path26 = M 86 120 L 86 76 L 95 76 L 95 120 L 86 120 Z
+    paint10 = Solid rgba(0.0195 0.3882 0.7568 1)
+    FillPath path26 paint10 EvenOdd
+    StrokePath path26 stroke1 paint2
+    path27 = M 95 76 L 99 74 L 89 74 L 86 76 L 95 76 Z
+    paint11 = Solid rgba(0.0156 0.2903 0.5686 1)
+    FillPath path27 paint11 EvenOdd
+    StrokePath path27 stroke1 paint2
+    path28 = M 120 120 L 120 94 L 123 91 L 123 117 L 120 120 Z
+    FillPath path28 paint3 EvenOdd
+    StrokePath path28 stroke1 paint2
+    path29 = M 110 120 L 110 94 L 120 94 L 120 120 L 110 120 Z
+    FillPath path29 paint4 EvenOdd
+    StrokePath path29 stroke1 paint2
+    path30 = M 120 94 L 123 91 L 113 91 L 110 94 L 120 94 Z
+    FillPath path30 paint5 EvenOdd
+    StrokePath path30 stroke1 paint2
+    path31 = M 129 120 L 129 83 L 133 81 L 133 117 L 129 120 Z
+    FillPath path31 paint6 EvenOdd
+    StrokePath path31 stroke1 paint2
+    path32 = M 120 120 L 120 83 L 129 83 L 129 120 L 120 120 Z
+    FillPath path32 paint7 EvenOdd
+    StrokePath path32 stroke1 paint2
+    path33 = M 129 83 L 133 81 L 123 81 L 120 83 L 129 83 Z
+    FillPath path33 paint8 EvenOdd
+    StrokePath path33 stroke1 paint2
+    path34 = M 139 120 L 139 75 L 142 73 L 142 117 L 139 120 Z
+    FillPath path34 paint9 EvenOdd
+    StrokePath path34 stroke1 paint2
+    path35 = M 129 120 L 129 75 L 139 75 L 139 120 L 129 120 Z
+    FillPath path35 paint10 EvenOdd
+    StrokePath path35 stroke1 paint2
+    path36 = M 139 75 L 142 73 L 133 73 L 129 75 L 139 75 Z
+    FillPath path36 paint11 EvenOdd
+    StrokePath path36 stroke1 paint2
+    path37 = M 163 120 L 163 34 L 167 32 L 167 117 L 163 120 Z
+    FillPath path37 paint3 EvenOdd
+    StrokePath path37 stroke1 paint2
+    path38 = M 154 120 L 154 34 L 163 34 L 163 120 L 154 120 Z
+    FillPath path38 paint4 EvenOdd
+    StrokePath path38 stroke1 paint2
+    path39 = M 163 34 L 167 32 L 157 32 L 154 34 L 163 34 Z
+    FillPath path39 paint5 EvenOdd
+    StrokePath path39 stroke1 paint2
+    path40 = M 173 120 L 173 87 L 176 84 L 176 117 L 173 120 Z
+    FillPath path40 paint6 EvenOdd
+    StrokePath path40 stroke1 paint2
+    path41 = M 163 120 L 163 87 L 173 87 L 173 120 L 163 120 Z
+    FillPath path41 paint7 EvenOdd
+    StrokePath path41 stroke1 paint2
+    path42 = M 173 87 L 176 84 L 167 84 L 163 87 L 173 87 Z
+    FillPath path42 paint8 EvenOdd
+    StrokePath path42 stroke1 paint2
+    path43 = M 183 120 L 183 77 L 186 74 L 186 117 L 183 120 Z
+    FillPath path43 paint9 EvenOdd
+    StrokePath path43 stroke1 paint2
+    path44 = M 173 120 L 173 77 L 183 77 L 183 120 L 173 120 Z
+    FillPath path44 paint10 EvenOdd
+    StrokePath path44 stroke1 paint2
+    path45 = M 183 77 L 186 74 L 176 74 L 173 77 L 183 77 Z
+    FillPath path45 paint11 EvenOdd
+    StrokePath path45 stroke1 paint2
+    path46 = M 207 120 L 207 100 L 210 98 L 210 117 L 207 120 Z
+    FillPath path46 paint3 EvenOdd
+    StrokePath path46 stroke1 paint2
+    path47 = M 197 120 L 197 100 L 207 100 L 207 120 L 197 120 Z
+    FillPath path47 paint4 EvenOdd
+    StrokePath path47 stroke1 paint2
+    path48 = M 207 100 L 210 98 L 201 98 L 197 100 L 207 100 Z
+    FillPath path48 paint5 EvenOdd
+    StrokePath path48 stroke1 paint2
+    path49 = M 217 120 L 217 90 L 220 87 L 220 117 L 217 120 Z
+    FillPath path49 paint6 EvenOdd
+    StrokePath path49 stroke1 paint2
+    path50 = M 207 120 L 207 90 L 217 90 L 217 120 L 207 120 Z
+    FillPath path50 paint7 EvenOdd
+    StrokePath path50 stroke1 paint2
+    path51 = M 217 90 L 220 87 L 210 87 L 207 90 L 217 90 Z
+    FillPath path51 paint8 EvenOdd
+    StrokePath path51 stroke1 paint2
+    path52 = M 227 120 L 227 78 L 230 76 L 230 117 L 227 120 Z
+    FillPath path52 paint9 EvenOdd
+    StrokePath path52 stroke1 paint2
+    path53 = M 217 120 L 217 78 L 227 78 L 227 120 L 217 120 Z
+    FillPath path53 paint10 EvenOdd
+    StrokePath path53 stroke1 paint2
+    path54 = M 227 78 L 230 76 L 220 76 L 217 78 L 227 78 Z
+    FillPath path54 paint11 EvenOdd
+    StrokePath path54 stroke1 paint2
+    path55 = M 59 120 L 59 25
+    StrokePath path55 stroke1 paint2
+    path56 = M 59 120 L 56 120
+    StrokePath path56 stroke1 paint2
+    path57 = M 59 101 L 56 101
+    StrokePath path57 stroke1 paint2
+    path58 = M 59 82 L 56 82
+    StrokePath path58 stroke1 paint2
+    path59 = M 59 63 L 56 63
+    StrokePath path59 stroke1 paint2
+    path60 = M 59 44 L 56 44
+    StrokePath path60 stroke1 paint2
+    path61 = M 59 25 L 56 25
+    StrokePath path61 stroke1 paint2
+    PushTransform [1 0 0 1 48 114]
+      PushTransform [1 0 0 1 0 0]
+        face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+        run1 = GlyphRun {
+          face face1
+          em 11
+          origin (0 12.364)
+          bold 0.025
+          text "0"
+          glyph 19 6 (0 0) 0 1
+        }
+        DrawGlyphRun run1 fill paint2
+      PopTransform
+    PopTransform
+    PushTransform [1 0 0 1 42 95]
+      PushTransform [1 0 0 1 0 0]
+        run2 = GlyphRun {
+          face face1
+          em 11
+          origin (0 12.364)
+          bold 0.025
+          text "20"
+          glyph 21 6 (0 0) 0 1
+          glyph 19 6 (0 0) 1 1
+        }
+        DrawGlyphRun run2 fill paint2
+      PopTransform
+    PopTransform
+    PushTransform [1 0 0 1 42 76]
+      PushTransform [1 0 0 1 0 0]
+        run3 = GlyphRun {
+          face face1
+          em 11
+          origin (0 12.364)
+          bold 0.025
+          text "40"
+          glyph 23 6 (0 0) 0 1
+          glyph 19 6 (0 0) 1 1
+        }
+        DrawGlyphRun run3 fill paint2
+      PopTransform
+    PopTransform
+    PushTransform [1 0 0 1 42 57]
+      PushTransform [1 0 0 1 0 0]
+        run4 = GlyphRun {
+          face face1
+          em 11
+          origin (0 12.364)
+          bold 0.025
+          text "60"
+          glyph 25 6 (0 0) 0 1
+          glyph 19 6 (0 0) 1 1
+        }
+        DrawGlyphRun run4 fill paint2
+      PopTransform
+    PopTransform
+    PushTransform [1 0 0 1 42 38]
+      PushTransform [1 0 0 1 0 0]
+        run5 = GlyphRun {
+          face face1
+          em 11
+          origin (0 12.364)
+          bold 0.025
+          text "80"
+          glyph 27 6 (0 0) 0 1
+          glyph 19 6 (0 0) 1 1
+        }
+        DrawGlyphRun run5 fill paint2
+      PopTransform
+    PopTransform
+    PushTransform [1 0 0 1 36 19]
+      PushTransform [1 0 0 1 0 0]
+        run6 = GlyphRun {
+          face face1
+          em 11
+          origin (0 12.364)
+          bold 0.025
+          text "100"
+          glyph 20 6 (0 0) 0 1
+          glyph 19 6 (0 0) 1 1
+          glyph 19 6 (0 0) 2 1
+        }
+        DrawGlyphRun run6 fill paint2
+      PopTransform
+    PopTransform
+    path62 = M 59 120 L 234 120
+    StrokePath path62 stroke1 paint2
+    path63 = M 59 120 L 59 123
+    StrokePath path63 stroke1 paint2
+    path64 = M 103 120 L 103 123
+    StrokePath path64 stroke1 paint2
+    path65 = M 146 120 L 146 123
+    StrokePath path65 stroke1 paint2
+    path66 = M 190 120 L 190 123
+    StrokePath path66 stroke1 paint2
+    path67 = M 234 120 L 234 123
+    StrokePath path67 stroke1 paint2
+    PushTransform [1 0 0 1 65 127]
+      PushTransform [1 0 0 1 0 0]
+        run7 = GlyphRun {
+          face face1
+          em 11
+          origin (0 12.364)
+          bold 0.025
+          text "1st Qtr"
+          glyph 20 6 (0 0) 0 1
+          glyph 86 4 (0 0) 1 1
+          glyph 87 4 (0 0) 2 1
+          glyph 3 2 (0 0) 3 1
+          glyph 52 8 (0 0) 4 1
+          glyph 87 4 (0 0) 5 1
+          glyph 85 4 (0 0) 6 1
+        }
+        DrawGlyphRun run7 fill paint2
+      PopTransform
+    PopTransform
+    PushTransform [1 0 0 1 106 127]
+      PushTransform [1 0 0 1 0 0]
+        run8 = GlyphRun {
+          face face1
+          em 11
+          origin (0 12.364)
+          bold 0.025
+          text "2nd Qtr"
+          glyph 21 6 (0 0) 0 1
+          glyph 81 6 (0 0) 1 1
+          glyph 71 6 (0 0) 2 1
+          glyph 3 2 (0 0) 3 1
+          glyph 52 8 (0 0) 4 1
+          glyph 87 4 (0 0) 5 1
+          glyph 85 4 (0 0) 6 1
+        }
+        DrawGlyphRun run8 fill paint2
+      PopTransform
+    PopTransform
+    PushTransform [1 0 0 1 151 127]
+      PushTransform [1 0 0 1 0 0]
+        run9 = GlyphRun {
+          face face1
+          em 11
+          origin (0 12.364)
+          bold 0.025
+          text "3rd Qtr"
+          glyph 22 6 (0 0) 0 1
+          glyph 85 4 (0 0) 1 1
+          glyph 71 6 (0 0) 2 1
+          glyph 3 2 (0 0) 3 1
+          glyph 52 8 (0 0) 4 1
+          glyph 87 4 (0 0) 5 1
+          glyph 85 4 (0 0) 6 1
+        }
+        DrawGlyphRun run9 fill paint2
+      PopTransform
+    PopTransform
+    PushTransform [1 0 0 1 195 127]
+      PushTransform [1 0 0 1 0 0]
+        run10 = GlyphRun {
+          face face1
+          em 11
+          origin (0 12.364)
+          bold 0.025
+          text "4th Qtr"
+          glyph 23 6 (0 0) 0 1
+          glyph 87 4 (0 0) 1 1
+          glyph 75 6 (0 0) 2 1
+          glyph 3 2 (0 0) 3 1
+          glyph 52 8 (0 0) 4 1
+          glyph 87 4 (0 0) 5 1
+          glyph 85 4 (0 0) 6 1
+        }
+        DrawGlyphRun run10 fill paint2
+      PopTransform
+    PopTransform
+  PopClip
+  path68 = M 0 0 L 320 0 L 320 160 L 0 160 Z
+  PushClip path68 EvenOdd antialias
+    path69 = M 266 51 L 310 51 L 310 108 L 266 108 Z
+    StrokePath path69 stroke1 paint2
+  PopClip
+  path70 = M 266 51 L 311 51 L 311 108 L 266 108 Z
+  PushClip path70 EvenOdd antialias
+    path71 = M 270 58 L 276 58 L 276 64 L 270 64 Z
+    FillPath path71 paint4 EvenOdd
+    StrokePath path71 stroke1 paint2
+    PushTransform [1 0 0 1 280 65]
+      PushTransform [1 0 0 1 0 0]
+        run11 = GlyphRun {
+          face face1
+          em 11
+          origin (0 0)
+          bold 0.025
+          text "East"
+          glyph 40 5 (0 0) 0 1
+          glyph 68 5 (0 0) 1 1
+          glyph 86 4 (0 0) 2 1
+          glyph 87 4 (0 0) 3 1
+        }
+        DrawGlyphRun run11 fill paint2
+      PopTransform
+    PopTransform
+  PopClip
+  PushClip path70 EvenOdd antialias
+    path72 = M 270 77 L 276 77 L 276 83 L 270 83 Z
+    FillPath path72 paint7 EvenOdd
+    StrokePath path72 stroke1 paint2
+    PushTransform [1 0 0 1 280 84]
+      PushTransform [1 0 0 1 0 0]
+        run12 = GlyphRun {
+          face face1
+          em 11
+          origin (0 0)
+          bold 0.025
+          text "West"
+          glyph 58 10 (0 0) 0 1
+          glyph 72 6 (0 0) 1 1
+          glyph 86 4 (0 0) 2 1
+          glyph 87 4 (0 0) 3 1
+        }
+        DrawGlyphRun run12 fill paint2
+      PopTransform
+    PopTransform
+  PopClip
+  PushClip path70 EvenOdd antialias
+    path73 = M 270 96 L 276 96 L 276 102 L 270 102 Z
+    FillPath path73 paint10 EvenOdd
+    StrokePath path73 stroke1 paint2
+    PushTransform [1 0 0 1 280 103]
+      PushTransform [1 0 0 1 0 0]
+        run13 = GlyphRun {
+          face face1
+          em 11
+          origin (0 0)
+          bold 0.025
+          text "North"
+          glyph 49 7 (0 0) 0 1
+          glyph 82 6 (0 0) 1 1
+          glyph 85 4 (0 0) 2 1
+          glyph 87 4 (0 0) 3 1
+          glyph 75 6 (0 0) 4 1
+        }
+        DrawGlyphRun run13 fill paint2
+      PopTransform
+    PopTransform
+  PopClip
+PopTransform

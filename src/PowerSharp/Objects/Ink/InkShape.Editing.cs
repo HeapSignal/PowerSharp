@@ -25,6 +25,7 @@ public sealed partial class InkShape
     // Parallel to _traces: the element a trace was read from, or null for a trace that was added. Null stands for "all were added".
     private ReadOnlyCollection<InkTraceElement?>? _origins;
     private InkPartSource? _source;
+    private Shape? _binaryForm;
     private ReadOnlyCollection<InkStroke> _tracesAsRead = s_noTraces;
 
     // What the transform of the shape was before the first edit and is after the last one, or null before any.
@@ -42,6 +43,25 @@ public sealed partial class InkShape
     /// save replaces with ones that are free in the package.
     /// </summary>
     internal bool IsNewPart { get; private set; }
+
+    /// <summary>
+    /// Gets the shape that shows the ink in the binary file it was read from: a picture or a path, which is on no page. It is <see langword="null"/> for other ink, and when the strokes
+    /// were edited since, because it then shows what they were (spec 22 FR-PPT-157).
+    /// </summary>
+    internal Shape? BinaryForm => ReferenceEquals(_traces, _tracesAsRead) ? _binaryForm : null;
+
+    /// <summary>Gets the shape that showed the ink when it was read from a binary file, whether or not the strokes were edited since.</summary>
+    internal Shape? BinaryFormAsRead => _binaryForm;
+
+    /// <summary>Records what shows the ink in the binary file that it was read from. The reader calls it once, right after it made the shape.</summary>
+    /// <param name="form">The picture or the path.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="form"/> is <see langword="null"/>.</exception>
+    internal void SetBinaryForm(Shape form)
+    {
+        ArgumentNullException.ThrowIfNull(form);
+        _binaryForm = form;
+        _tracesAsRead = _traces;
+    }
 
     /// <summary>Leaves the part that the shape was read from, because its package does not become a part of the presentation. The save writes the ink, with what that part held beside the traces, to a new one.</summary>
     internal void LeavePart()
@@ -76,6 +96,16 @@ public sealed partial class InkShape
         _source = source;
         _origins = new ReadOnlyCollection<InkTraceElement?>([.. source.Elements]);
         _tracesAsRead = _traces;
+    }
+
+    /// <summary>Creates ink that a file of another kind has: it has no frame yet, and a save writes it to a new part.</summary>
+    /// <param name="traces">The traces, whose pressures are from 0 to 1.</param>
+    /// <returns>The new, detached shape.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="traces"/> or an element of it is <see langword="null"/>.</exception>
+    internal static InkShape CreateUnframed(IReadOnlyList<InkStroke> traces)
+    {
+        var target = new PartReference(NewRelationshipId, InkMLWriter.RelationshipType, NewPartName, InkContentPartMapping.InkMlContentType);
+        return new InkShape(target, traces, []) { IsNewPart = true };
     }
 
     /// <summary>

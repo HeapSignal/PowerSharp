@@ -17,11 +17,20 @@ using PowerSharp.Primitives.Operations;
 namespace PowerSharp.Privacy;
 
 /// <summary>A place whose content was not searched.</summary>
-/// <param name="Place">The kind of place.</param>
-/// <param name="Reason">Why.</param>
-/// <param name="Ref">The object, or <see langword="null"/>.</param>
-/// <param name="PartName">The part, or <see langword="null"/>.</param>
-internal readonly record struct UncoveredPlace(PiiPlace Place, PiiNotCoveredReason Reason, ElementRef? Ref, string? PartName);
+/// <param name="place">The kind of place.</param>
+/// <param name="reason">Why.</param>
+/// <param name="ref">The object, or <see langword="null"/>.</param>
+/// <param name="partName">The part, or <see langword="null"/>.</param>
+internal readonly struct UncoveredPlace(PiiPlace place, PiiNotCoveredReason reason, ElementRef? @ref, string? partName)
+{
+    public PiiPlace Place { get; } = place;
+
+    public PiiNotCoveredReason Reason { get; } = reason;
+
+    public ElementRef? Ref { get; } = @ref;
+
+    public string? PartName { get; } = partName;
+}
 
 /// <summary>
 /// The texts of a zip package inside the presentation, for example the workbook of a chart or an embedded document: of every XML entry, and of the packages inside it. After the masking the package is written again with the other entries as they were.

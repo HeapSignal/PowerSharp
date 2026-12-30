@@ -185,7 +185,7 @@ public sealed class FormattingLossRulesTests
     {
         (Presentation deck, _, TextShape shape) = NewShape();
         var source = new ScriptedSource();
-        source.Lines[shape] = new PptLineFacts(Gradient: Linear(Opaque, Opaque));
+        source.Lines[shape] = new PptLineFacts(gradient: Linear(Opaque, Opaque));
 
         IReadOnlyList<PptElementLoss> losses = Plan(source, deck).GetLosses(shape);
 
@@ -203,7 +203,7 @@ public sealed class FormattingLossRulesTests
     {
         (Presentation deck, _, TextShape shape) = NewShape();
         var source = new ScriptedSource();
-        source.Lines[shape] = new PptLineFacts(CustomDash: [new PptDashStopFacts(5, 1)]);
+        source.Lines[shape] = new PptLineFacts(customDash: [new PptDashStopFacts(5, 1)]);
 
         IReadOnlyList<PptElementLoss> losses = Plan(source, deck).GetLosses(shape);
 
@@ -219,10 +219,10 @@ public sealed class FormattingLossRulesTests
     {
         (Presentation deck, _, TextShape shape) = NewShape();
         var source = new ScriptedSource();
-        source.Lines[shape] = new PptLineFacts(CustomDash: [new PptDashStopFacts(8, 3), new PptDashStopFacts(1, 3), new PptDashStopFacts(1, 3)]);
+        source.Lines[shape] = new PptLineFacts(customDash: [new PptDashStopFacts(8, 3), new PptDashStopFacts(1, 3), new PptDashStopFacts(1, 3)]);
         Assert.IsEmpty(Plan(source, deck).GetLosses(shape), "8,3,1,3,1,3 is lgDashDotDot.");
 
-        source.Lines[shape] = new PptLineFacts(CustomDash: []);
+        source.Lines[shape] = new PptLineFacts(customDash: []);
         Assert.IsEmpty(Plan(source, deck).GetLosses(shape), "An empty custom dash is a solid line.");
     }
 
@@ -310,7 +310,7 @@ public sealed class FormattingLossRulesTests
         (Presentation deck, _, TextShape shape) = NewShape();
         var source = new ScriptedSource();
         source.Fills[shape] = Linear(Opaque, 50000);
-        source.Lines[shape] = new PptLineFacts(Gradient: Linear(Opaque, Opaque));
+        source.Lines[shape] = new PptLineFacts(gradient: Linear(Opaque, Opaque));
         source.Geometries[shape] = PresetGeometry.Create(PresetShape.Pie);
 
         PptConversionPlan plan = Plan(source, deck, ConversionLossPolicy.DropAndReport);

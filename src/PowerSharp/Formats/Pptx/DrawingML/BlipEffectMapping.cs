@@ -16,10 +16,14 @@ using PowerSharp.Primitives.Values;
 namespace PowerSharp.Formats.Pptx.DrawingML;
 
 /// <summary>An effect child of <c>a:blip</c> or another child that no member maps, kept as the raw XML of the file where it stood among the image effects (SR-FMT-032, SR-FMT-111).</summary>
-/// <param name="EffectsBefore">How many image effects of the chain preceded the element in the file; the writer puts it in front of the effect at that index of the model chain, or after the last one.</param>
-/// <param name="Xml">The element as raw XML.</param>
-internal readonly record struct BlipPreservedChild(int EffectsBefore, string Xml)
+/// <param name="effectsBefore">How many image effects of the chain preceded the element in the file; the writer puts it in front of the effect at that index of the model chain, or after the last one.</param>
+/// <param name="xml">The element as raw XML.</param>
+internal readonly struct BlipPreservedChild(int effectsBefore, string xml)
 {
+    public int EffectsBefore { get; } = effectsBefore;
+
+    public string Xml { get; } = xml;
+
     /// <summary>Gets what the relationship identifiers inside <see cref="Xml"/> led to, so that the writer can replace them (spec 14 SR-IMG-017).</summary>
     public ImmutableArray<RawRelationship> Relationships { get; init; } = [];
 }

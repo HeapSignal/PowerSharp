@@ -144,7 +144,9 @@ fn build(rid: &Rid, folder: &Path) -> Result<PathBuf, Failure> {
         .args(["build", "--rid", rid.rid, "--out"])
         .arg(&out)
         .env("CARGO_HOME", &home)
-        .env("CARGO_TARGET_DIR", folder.join("target"));
+        // Below the sources, as in a normal build: the linker of Apple computes LC_UUID from the paths of the object files, and only
+        // those below the workspace become relative (`rust_flags`).
+        .env("CARGO_TARGET_DIR", sources.join("target"));
     // The copy is no Git repository, so it cannot ask for the time of the commit.
     if let Some(time) = tool::source_time() {
         cargo.env("SOURCE_DATE_EPOCH", time.to_string());

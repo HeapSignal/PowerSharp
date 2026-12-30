@@ -39,7 +39,6 @@ public sealed partial class ImageMaterializer
         var size = new PixelSize(Math.Max(1, (int)(width * shrink)), Math.Max(1, (int)(height * shrink)));
         cancellationToken.ThrowIfCancellationRequested();
         using RasterImage drawn = rasterizer.Rasterize(content, size, cancellationToken);
-        using RasterImage? converted = drawn.PixelFormat == PixelFormat.Rgba32Premultiplied ? null : PixelConverter.Convert(drawn, PixelFormat.Rgba32Premultiplied);
-        return Copy(converted ?? drawn);
+        return Premultiplied(drawn);
     }
 }

@@ -104,7 +104,7 @@ internal static class ConnectorPictures
 
     public static ResolvedEnd End(double x, double y, RouteSide side, double left, double top, double right, double bottom)
     {
-        return new ResolvedEnd(x, y, (int)side * Math.PI / 2, new RouteBox(left, top, right, bottom), IsAttached: true);
+        return new ResolvedEnd(x, y, (int)side * Math.PI / 2, new RouteBox(left, top, right, bottom), isAttached: true);
     }
 
     /// <summary>The cases of <c>corpus/shapes/connectors/measured.json</c>.</summary>

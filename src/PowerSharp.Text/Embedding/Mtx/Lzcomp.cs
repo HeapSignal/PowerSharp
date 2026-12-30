@@ -5,6 +5,8 @@ using System.Buffers.Binary;
 using System.Globalization;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 
 namespace PowerSharp.Text.Embedding;
 
@@ -63,8 +65,8 @@ internal static class Lzcomp
 
         var bits = new BitInput(block);
         bool runLength = hasRunLengthFlag && bits.ReadBit();
-        var distances = new AdaptiveHuffmanTree(1 << ChunkBits);
-        var lengths = new AdaptiveHuffmanTree(1 << ChunkBits);
+        var distances = new AdaptiveHuffmanTree<ChunkTable>(1 << ChunkBits);
+        var lengths = new AdaptiveHuffmanTree<ChunkTable>(1 << ChunkBits);
         int length = (int)bits.ReadBits(24);
         if (bits.IsFaulted)
         {
@@ -84,9 +86,12 @@ internal static class Lzcomp
         context.Produce(length);
         byte[] window = new byte[PreloadLength + length + CopyBlock];
         Preload(window);
-        var symbols = new AdaptiveHuffmanTree(dup6 + 1);
+        var symbols = new AdaptiveHuffmanTree<SymbolTable>(dup6 + 1);
         int position = PreloadLength;
         int end = PreloadLength + length;
+
+        // Written without checks where the position is known to be below the end, which has room for one block behind it.
+        ref byte history = ref MemoryMarshal.GetArrayDataReference(window);
         while (position < end)
         {
             int symbol = symbols.Read(ref bits);
@@ -97,7 +102,7 @@ internal static class Lzcomp
 
             if (symbol < LiteralCount)
             {
-                window[position++] = (byte)symbol;
+                Unsafe.Add(ref history, position++) = (byte)symbol;
             }
             else if (symbol == dup2 || symbol == dup4 || symbol == dup6)
             {
@@ -132,7 +137,7 @@ internal static class Lzcomp
                 int count = (int)copyLength;
                 if (count <= CopyBlock)
                 {
-                    window.AsSpan(from, CopyBlock).CopyTo(window.AsSpan(position, CopyBlock));
+                    Vector128.LoadUnsafe(ref history, (nuint)from).StoreUnsafe(ref history, (nuint)position);
                 }
                 else
                 {
@@ -173,7 +178,7 @@ internal static class Lzcomp
     // DecodeLength: the copy symbol gives the number of distance chunks and the first 3-bit length chunk; further chunks come from the
     // length tree while the continue bit is set. Two bits of each chunk are length bits; the minimum length 2 is added at the end.
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static long DecodeLength(int symbol, ref BitInput bits, AdaptiveHuffmanTree lengths, int remaining, out int distanceRanges)
+    private static long DecodeLength(int symbol, ref BitInput bits, AdaptiveHuffmanTree<ChunkTable> lengths, int remaining, out int distanceRanges)
     {
         int first = symbol - LiteralCount;
         distanceRanges = (first >> ChunkBits) + 1;
@@ -200,7 +205,7 @@ internal static class Lzcomp
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static long DecodeDistance(ref BitInput bits, AdaptiveHuffmanTree distances, int ranges)
+    private static long DecodeDistance(ref BitInput bits, AdaptiveHuffmanTree<ChunkTable> distances, int ranges)
     {
         long value = 0;
         for (int i = 0; i < ranges; i++)
@@ -385,6 +390,27 @@ internal static class Lzcomp
         }
     }
 
+    /// <summary>The number of bits that a tree looks up at once.</summary>
+    internal interface ITableSize
+    {
+        /// <summary>Gets the number of bits, at most 7.</summary>
+        static abstract int Bits { get; }
+    }
+
+    /// <summary>The table of a tree of at most <see cref="AdaptiveHuffmanTree{TSize}.MaxChunkRange"/> symbols, which has all their codes.</summary>
+    internal readonly struct ChunkTable : ITableSize
+    {
+        /// <inheritdoc/>
+        public static int Bits => 7;
+    }
+
+    /// <summary>The table of the tree of the symbols.</summary>
+    internal readonly struct SymbolTable : ITableSize
+    {
+        /// <inheritdoc/>
+        public static int Bits => 6;
+    }
+
     /// <summary>
     /// The adaptive Huffman tree of the sample code (<c>AHUFF</c>): nodes in an array with the root at 1, every node at most as heavy
     /// as the one before it, and after each symbol the weights on its path are raised, swapping a node with the first node of equal
@@ -397,7 +423,7 @@ internal static class Lzcomp
     /// </para>
     /// <para>
     /// The sample code reads bit by bit and then raises the weights from the leaf up. That makes each step wait for the one before, up and down. But the nodes near
-    /// the root are heavy and seldom change places, so the first bits of a code (<see cref="TableBits"/>) are looked up: a table has the node or symbol that they lead to
+    /// the root are heavy and seldom change places, so the first bits of a code (<c>TSize.Bits</c>) are looked up: a table has the node or symbol that they lead to
     /// and the nodes on the way there, whose weights are raised independently of each other. A tree of 8 symbols, whose codes have 7 bits at most, is all in its table.
     /// </para>
     /// <para>
@@ -405,10 +431,19 @@ internal static class Lzcomp
     /// that the same symbol raised. When a node weighs as much as the one before it, the path from the lowest such node up is raised step by step as in the sample code.
     /// </para>
     /// <para>
+    /// The table of the symbols is a little smaller than that of the chunks: its nodes change places more often the deeper they are, and each time a part of the table is filled again.
+    /// </para>
+    /// <para>
+    /// The arrays are read and written by reference, without the check of each index. The indices do not come from the data: they are the first bits of the code, which the table has an
+    /// entry for, and what the tree itself keeps in its nodes, parents and ways, each of which is made for the size of the arrays. A path has at most <c>MaxCodeBits</c> nodes.
+    /// </para>
+    /// <para>
     /// What runs for each symbol is optimized at the first call: a process that decodes one font would be done with it before the runtime replaces the first, slow code.
     /// </para>
     /// </remarks>
-    internal sealed class AdaptiveHuffmanTree
+    /// <typeparam name="TSize">The size of the table, a constant for the compiler.</typeparam>
+    internal sealed class AdaptiveHuffmanTree<TSize>
+        where TSize : struct, ITableSize
     {
         /// <summary>The most symbols of a tree whose codes are all in its table.</summary>
         internal const int MaxChunkRange = 8;
@@ -416,7 +451,6 @@ internal static class Lzcomp
         // A path of n nodes needs a weight of the n-th Fibonacci number, and the 47th is above 2^31: no code has more bits.
         private const int MaxCodeBits = 47;
 
-        private const int TableBits = 7;
         private const int LengthBits = 3;
         private const int LengthMask = (1 << LengthBits) - 1;
 
@@ -432,8 +466,8 @@ internal static class Lzcomp
 
         // The table. A way is the first of the entries that it leads to and, in the lowest three bits, its length; its nodes are in the list from the way without these bits on.
         // An entry has the lower half of the node at the end of its way in the upper 16 bits and the way in the lower ones.
-        private readonly int[] _entries = new int[1 << TableBits];
-        private readonly ushort[] _wayNodes = new ushort[1 << (TableBits + LengthBits)];
+        private readonly int[] _entries = new int[1 << TSize.Bits];
+        private readonly ushort[] _wayNodes = new ushort[1 << (TSize.Bits + LengthBits)];
 
         // For each node in the table the way to it, for the others 0.
         private readonly ushort[] _wayOf;
@@ -500,9 +534,9 @@ internal static class Lzcomp
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int ReadChunk(ref BitInput bits)
         {
-            int entry = _entries[(int)(bits.Peek(TableBits) >> (64 - TableBits))];
+            int entry = Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_entries), (int)(bits.Peek(TSize.Bits) >> (64 - TSize.Bits)));
             bits.Skip(entry & LengthMask);
-            RaiseWay(_nodes, entry & ushort.MaxValue);
+            RaiseWay(ref MemoryMarshal.GetArrayDataReference(_nodes), entry & ushort.MaxValue);
             return ~(entry >> 16);
         }
 
@@ -510,14 +544,14 @@ internal static class Lzcomp
         [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
         private long Read(ulong buffer)
         {
-            ulong[] nodes = _nodes;
-            int entry = _entries[(int)(buffer >> (64 - TableBits))];
+            ref ulong nodes = ref MemoryMarshal.GetArrayDataReference(_nodes);
+            int entry = Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_entries), (int)(buffer >> (64 - TSize.Bits)));
             int way = entry & ushort.MaxValue;
             int length = way & LengthMask;
             int next = entry >> 16;
             if (next >= 0)
             {
-                ushort[] path = _path;
+                ref ushort path = ref MemoryMarshal.GetArrayDataReference(_path);
                 int first = length;
                 buffer <<= length;
 
@@ -527,9 +561,9 @@ internal static class Lzcomp
                 {
                     int a = next + (int)(buffer >> 63);
                     buffer <<= 1;
-                    path[length++] = (ushort)a;
-                    ulong node = nodes[a];
-                    swaps = (swaps << 1) | IsSameWeight(node, nodes[a - 1]);
+                    Unsafe.Add(ref path, length++) = (ushort)a;
+                    ulong node = Unsafe.Add(ref nodes, a);
+                    swaps = (swaps << 1) | IsSameWeight(node, Unsafe.Add(ref nodes, a - 1));
                     next = (int)node;
                 }
                 while (next >= 0);
@@ -537,33 +571,33 @@ internal static class Lzcomp
                 if (swaps != 0)
                 {
                     first = length - BitOperations.TrailingZeroCount(swaps);
-                    way = Raise(path[first - 1]);
+                    way = Raise(Unsafe.Add(ref path, first - 1));
                 }
 
                 for (int i = first; i < length; i++)
                 {
-                    nodes[path[i]] += One;
+                    Unsafe.Add(ref nodes, Unsafe.Add(ref path, i)) += One;
                 }
             }
 
-            RaiseWay(nodes, way);
+            RaiseWay(ref nodes, way);
             return ((long)~next << 32) | (uint)length;
         }
 
         // Raises the weights on a way of the table.
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void RaiseWay(ulong[] nodes, int way)
+        private void RaiseWay(ref ulong nodes, int way)
         {
-            ushort[] wayNodes = _wayNodes;
+            ref ushort wayNodes = ref MemoryMarshal.GetArrayDataReference(_wayNodes);
             ulong swaps = 0;
             int end = way & LengthMask;
             int first = way - end;
             for (int i = 0; i < end; i++)
             {
-                int a = wayNodes[first + i];
-                ulong node = nodes[a];
-                swaps |= IsSameWeight(node, nodes[a - 1]);
-                nodes[a] = node + One;
+                int a = Unsafe.Add(ref wayNodes, first + i);
+                ulong node = Unsafe.Add(ref nodes, a);
+                swaps |= IsSameWeight(node, Unsafe.Add(ref nodes, a - 1));
+                Unsafe.Add(ref nodes, a) = node + One;
             }
 
             if (swaps != 0)
@@ -589,38 +623,38 @@ internal static class Lzcomp
         [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
         private int Raise(int a)
         {
-            ulong[] nodes = _nodes;
-            int[] parents = _parent;
-            ushort[] wayOf = _wayOf;
-            ulong node = nodes[a];
+            ref ulong nodes = ref MemoryMarshal.GetArrayDataReference(_nodes);
+            ref int parents = ref MemoryMarshal.GetArrayDataReference(_parent);
+            ref ushort wayOf = ref MemoryMarshal.GetArrayDataReference(_wayOf);
+            ulong node = Unsafe.Add(ref nodes, a);
             while (true)
             {
-                int first = FindFirst(nodes, a, node);
-                if (wayOf[first] != 0)
+                int first = FindFirst(ref nodes, a, node);
+                if (Unsafe.Add(ref wayOf, first) != 0)
                 {
                     RaiseTable(a);
                     return 0;
                 }
 
                 Swap(a, first);
-                nodes[first] = node + One;
-                a = parents[first >> 1];
+                Unsafe.Add(ref nodes, first) = node + One;
+                a = Unsafe.Add(ref parents, first >> 1);
                 while (true)
                 {
-                    int way = wayOf[a];
+                    int way = Unsafe.Add(ref wayOf, a);
                     if (way != 0)
                     {
                         return way;
                     }
 
-                    node = nodes[a];
-                    if (IsSameWeight(node, nodes[a - 1]) != 0)
+                    node = Unsafe.Add(ref nodes, a);
+                    if (IsSameWeight(node, Unsafe.Add(ref nodes, a - 1)) != 0)
                     {
                         break;
                     }
 
-                    nodes[a] = node + One;
-                    a = parents[a >> 1];
+                    Unsafe.Add(ref nodes, a) = node + One;
+                    a = Unsafe.Add(ref parents, a >> 1);
                 }
             }
         }
@@ -632,7 +666,7 @@ internal static class Lzcomp
             while (a != Root)
             {
                 ulong node = _nodes[a];
-                int first = FindFirst(_nodes, a, node);
+                int first = FindFirst(ref MemoryMarshal.GetArrayDataReference(_nodes), a, node);
                 if (first != a)
                 {
                     int way = _wayOf[a];
@@ -673,11 +707,11 @@ internal static class Lzcomp
         // Finds the first node of the weight of a node. The nodes of one weight follow each other, so those among the four before are counted without a branch.
         // The root is heavier than all others, which ends the search.
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static int FindFirst(ulong[] nodes, int a, ulong node)
+        private static int FindFirst(ref ulong nodes, int a, ulong node)
         {
             while (a > 4)
             {
-                int same = (int)(IsSameWeight(node, nodes[a - 1]) + IsSameWeight(node, nodes[a - 2]) + IsSameWeight(node, nodes[a - 3]) + IsSameWeight(node, nodes[a - 4]));
+                int same = (int)(IsSameWeight(node, Unsafe.Add(ref nodes, a - 1)) + IsSameWeight(node, Unsafe.Add(ref nodes, a - 2)) + IsSameWeight(node, Unsafe.Add(ref nodes, a - 3)) + IsSameWeight(node, Unsafe.Add(ref nodes, a - 4)));
                 a -= same;
                 if (same < 4)
                 {
@@ -685,7 +719,7 @@ internal static class Lzcomp
                 }
             }
 
-            while (IsSameWeight(node, nodes[a - 1]) != 0)
+            while (IsSameWeight(node, Unsafe.Add(ref nodes, a - 1)) != 0)
             {
                 a--;
             }
@@ -713,7 +747,7 @@ internal static class Lzcomp
         {
             int length = way & LengthMask;
             int next = (int)_nodes[a];
-            if (next >= 0 && length is > 0 and < TableBits)
+            if (next >= 0 && length > 0 && length < TSize.Bits)
             {
                 ClearTable(next, way + 1);
                 ClearTable(next + 1, way + 1);
@@ -729,14 +763,14 @@ internal static class Lzcomp
             int length = way & LengthMask;
             if (length > 0)
             {
-                FillTable(a, length, way >> (LengthBits + TableBits - length));
+                FillTable(a, length, way >> (LengthBits + TSize.Bits - length));
             }
         }
 
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         private void FillTable(int a, int length, int code)
         {
-            int free = TableBits - length;
+            int free = TSize.Bits - length;
             int entry = code << free;
             int first = entry << LengthBits;
             int way = first | length;

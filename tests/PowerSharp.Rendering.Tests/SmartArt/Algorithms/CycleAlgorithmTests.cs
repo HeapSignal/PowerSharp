@@ -84,6 +84,15 @@ public sealed class CycleAlgorithmTests
         }
     }
 
+    /// <summary>With a shape in the center a circle may be larger than the narrower side of its box (macOS 16.118.1, Diverging Radial).</summary>
+    [TestMethod]
+    public void CircleAroundAShape_MayBeLargerThanTheNarrowerSide()
+    {
+        List<((double X, double Y) Center, double Rotation)> shapes = Run("""<param type="ctrShpMap" val="fNode"/><param type="stAng" val="90"/><param type="spanAng" val="360"/>""", 3);
+        Assert.AreEqual(75, shapes[1].Center.X - shapes[0].Center.X, 0.1);
+        Assert.AreEqual(-75, shapes[2].Center.X - shapes[0].Center.X, 0.1);
+    }
+
     private static void AssertAngles(List<((double X, double Y) Center, double Rotation)> shapes, int nodes, double start, double step)
     {
         Assert.HasCount(nodes, shapes);

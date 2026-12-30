@@ -61,6 +61,9 @@ public sealed record ChartLayoutParameters
     /// <summary>Gets the distance between two rows of a legend.</summary>
     public double LegendRowGap { get; init; } = 6;
 
+    /// <summary>Gets the part of the height of its text that a row of a legend is high, without the gap.</summary>
+    public double LegendRowLineHeights { get; init; } = 0.99;
+
     /// <summary>Gets the distances beside and between the entries of a legend with one row, together, as a share of the width of all entries.</summary>
     public double LegendRowSpaceFraction { get; init; } = 0.2;
 

@@ -87,6 +87,21 @@ public sealed class SvgInterpretTests
         Assert.AreEqual(2, content.Commands.ToArray().Count(static command => command.Opcode == Opcode.DrawList));
     }
 
+    /// <summary>A nested document without a size and without a viewBox fills the box of its element; two boxes of one size share the drawing.</summary>
+    [TestMethod]
+    [Requirement("RR-IMG-012")]
+    public void Interpret_ANestedDocumentWithoutASize_HasTheSizeOfItsBox()
+    {
+        const string Inner = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='50%25'/%3E%3C/svg%3E";
+        SvgDocument document = Load("width=\"80\" height=\"40\"", $"<image id=\"i\" width=\"20\" height=\"30\" href=\"{Inner}\"/><use href=\"#i\" x=\"30\"/>");
+        using var blobs = new BlobStore();
+
+        DisplayList content = document.Interpret(new SvgInterpretOptions { Blobs = blobs }).Content;
+
+        Assert.AreEqual(1, content.Resources.SubLists.Count);
+        Assert.Contains("M 0 0 L 20 0 L 20 15 L 0 15 Z", DisplayListTextWriter.ToText(content));
+    }
+
     [TestMethod]
     [Requirement("FR-IMG-518")]
     public void Interpret_AnExternalImage_IsBlocked()

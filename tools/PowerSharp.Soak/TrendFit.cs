@@ -10,7 +10,12 @@ namespace PowerSharp.Soak;
 /// <param name="Threads">The threads.</param>
 /// <param name="Rounds">The decks that were finished.</param>
 /// <param name="AtWork">The working set in bytes while the workers worked, before that collection: what the process really took at the time.</param>
-internal sealed record SoakSample(TimeSpan Elapsed, long WorkingSet, long ManagedHeap, int Handles, int Threads, long Rounds, long AtWork = 0);
+/// <param name="PoolThreads">Those of the threads that are workers of the thread pool.</param>
+internal sealed record SoakSample(TimeSpan Elapsed, long WorkingSet, long ManagedHeap, int Handles, int Threads, long Rounds, long AtWork = 0, int PoolThreads = 0)
+{
+    /// <summary>Gets the threads that somebody started, and those of the runtime. The pool has as many workers as the work of the moment needs, so their number says nothing about a leak.</summary>
+    public int OwnThreads => Threads - PoolThreads;
+}
 
 /// <summary>A line through samples by least squares, over the time after the warm-up.</summary>
 /// <param name="Start">The value of the line at the first sample.</param>
@@ -56,16 +61,18 @@ internal readonly record struct Trend(double Start, double End)
 /// <param name="WorkingSet">The trend of the working set.</param>
 /// <param name="ManagedHeap">The trend of the managed heap; it is shown and not judged.</param>
 /// <param name="Handles">The trend of the handles.</param>
-/// <param name="Threads">The trend of the threads.</param>
+/// <param name="Threads">The trend of the threads; it is shown and not judged.</param>
+/// <param name="OwnThreads">The trend of the threads that are no workers of the pool.</param>
 /// <param name="Problems">What fails the run; empty when it passes.</param>
-internal sealed record SoakVerdict(Trend WorkingSet, Trend ManagedHeap, Trend Handles, Trend Threads, IReadOnlyList<string> Problems)
+internal sealed record SoakVerdict(Trend WorkingSet, Trend ManagedHeap, Trend Handles, Trend Threads, Trend OwnThreads, IReadOnlyList<string> Problems)
 {
     /// <summary>The growth of the working set that is allowed after the warm-up.</summary>
     public const double MaxGrowth = 0.05;
 
     /// <summary>
-    /// The rise of the line of handles and threads that still is flat. The pool of the runtime adds and drops a thread now and then, and one that stays at the edge of the time that is looked at
-    /// tilts the line by less than two; a leak of one handle in each round is far above that after minutes.
+    /// The rise of the line of handles and threads that still is flat. The runtime adds and drops a thread now and then, and one that stays at the edge of the time that is looked at
+    /// tilts the line by less than two; a leak of one handle in each round is far above that after minutes. The workers of the pool are not in that line: their number follows the work of the
+    /// moment (72 to 104 threads in an hour without a leak). A worker that is lost waits for ever, so it is still there when the work has ended and the pool has let the idle ones go: the workers that are left then are compared with those before the work, and this rise holds for them too.
     /// </summary>
     public const double MaxCountRise = 2;
 
@@ -75,19 +82,23 @@ internal sealed record SoakVerdict(Trend WorkingSet, Trend ManagedHeap, Trend Ha
     public bool Passed => Problems.Count == 0;
 
     /// <summary>Judges the samples after the warm-up.</summary>
-    public static SoakVerdict Of(IReadOnlyList<SoakSample> samples, TimeSpan warmUp)
+    /// <param name="samples">The samples.</param>
+    /// <param name="warmUp">The time that is not judged.</param>
+    /// <param name="idlePool">The workers that the pool keeps without work (<see cref="Soak.FewestPoolThreads"/>), before the work and after it.</param>
+    public static SoakVerdict Of(IReadOnlyList<SoakSample> samples, TimeSpan warmUp, (int Before, int After) idlePool = default)
     {
         ArgumentNullException.ThrowIfNull(samples);
         SoakSample[] judged = [.. samples.Where(sample => sample.Elapsed >= warmUp)];
         if (judged.Length < MinSamples)
         {
-            return new SoakVerdict(default, default, default, default, [FormattableString.Invariant($"Only {judged.Length} samples after the warm-up; {MinSamples} are needed.")]);
+            return new SoakVerdict(default, default, default, default, default, [FormattableString.Invariant($"Only {judged.Length} samples after the warm-up; {MinSamples} are needed.")]);
         }
 
         Trend workingSet = Fit(judged, static sample => sample.WorkingSet);
         Trend heap = Fit(judged, static sample => sample.ManagedHeap);
         Trend handles = Fit(judged, static sample => sample.Handles);
         Trend threads = Fit(judged, static sample => sample.Threads);
+        Trend ownThreads = Fit(judged, static sample => sample.OwnThreads);
         List<string> problems = [];
         if (workingSet.Growth > MaxGrowth)
         {
@@ -99,9 +110,14 @@ internal sealed record SoakVerdict(Trend WorkingSet, Trend ManagedHeap, Trend Ha
             problems.Add(FormattableString.Invariant($"The open handles rose from {handles.Start:F1} to {handles.End:F1}."));
         }
 
-        if (threads.Rise > MaxCountRise)
+        if (ownThreads.Rise > MaxCountRise)
         {
-            problems.Add(FormattableString.Invariant($"The threads rose from {threads.Start:F1} to {threads.End:F1}."));
+            problems.Add(FormattableString.Invariant($"The threads that are not of the pool rose from {ownThreads.Start:F1} to {ownThreads.End:F1}."));
+        }
+
+        if (idlePool.After - idlePool.Before > MaxCountRise)
+        {
+            problems.Add(FormattableString.Invariant($"The pool kept {idlePool.Before} threads before the work and {idlePool.After} after it: some did not come back."));
         }
 
         if (judged[^1].Rounds <= judged[0].Rounds)
@@ -109,7 +125,7 @@ internal sealed record SoakVerdict(Trend WorkingSet, Trend ManagedHeap, Trend Ha
             problems.Add("No deck was finished after the warm-up.");
         }
 
-        return new SoakVerdict(workingSet, heap, handles, threads, problems);
+        return new SoakVerdict(workingSet, heap, handles, threads, ownThreads, problems);
     }
 
     private static Trend Fit(SoakSample[] samples, Func<SoakSample, double> value)

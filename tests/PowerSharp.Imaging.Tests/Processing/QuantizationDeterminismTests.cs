@@ -93,4 +93,23 @@ public sealed class QuantizationDeterminismTests
             Assert.AreEqual(expected, Hash(result), $"{level} on {RuntimeInformation.RuntimeIdentifier}");
         }
     }
+
+    [TestMethod]
+    public void ErrorDiffusion_OfAnImageWhoseColorsAllFit_ChangesNothing()
+    {
+        using var source = RasterImage.Create(40, 30, PixelFormat.Rgba32);
+        for (int y = 0; y < source.Height; y++)
+        {
+            Span<byte> row = source.GetRowSpan(y);
+            for (int x = 0; x < source.Width; x++)
+            {
+                (row[x * 4], row[(x * 4) + 1], row[(x * 4) + 2], row[(x * 4) + 3]) = ((byte)(x / 4 * 25), (byte)(y / 3 * 25), 200, 255);
+            }
+        }
+
+        using IndexedImage plain = ImageProcessor.Quantize(source, new QuantizeOptions { MaxColors = 256, Dither = DitherKind.None });
+        using IndexedImage diffused = ImageProcessor.Quantize(source, new QuantizeOptions { MaxColors = 256, Dither = DitherKind.FloydSteinberg });
+        Assert.AreEqual(100, plain.PaletteCount);
+        Assert.AreEqual(Hash(plain.Indices, plain.Palette), Hash(diffused.Indices, diffused.Palette));
+    }
 }

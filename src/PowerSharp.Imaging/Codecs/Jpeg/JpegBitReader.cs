@@ -1,6 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers.Binary;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace PowerSharp.Imaging.Codecs.Jpeg;
 
@@ -19,6 +22,11 @@ internal ref struct JpegBitReader
     private const int BufferBits = 64;
     private const int ByteBits = 8;
     private const int RefillThreshold = BufferBits - ByteBits;
+
+    // A byte is 0xFF when its high bit is set and adding one to its other bits carries into it.
+    private const ulong HighBits = 0x8080808080808080;
+    private const ulong LowBits = 0x7F7F7F7F7F7F7F7F;
+    private const ulong LowestBits = 0x0101010101010101;
 
     private readonly ReadOnlySpan<byte> _data;
     private int _position;
@@ -137,6 +145,122 @@ internal ref struct JpegBitReader
     }
 
     /// <summary>
+    /// Decodes a Huffman code and the value bits after it with one lookup (<see cref="HuffmanTable.CoefficientLookup"/>), when the table holds them
+    /// and the bits are not beyond the data. The reader then is as after <see cref="TryDecode"/> and <see cref="Receive"/>.
+    /// </summary>
+    /// <param name="table">The table of a DC code.</param>
+    /// <param name="value">The value, extended to its sign.</param>
+    /// <returns><see langword="false"/> when nothing was consumed: the caller decodes the code step by step.</returns>
+    internal bool TryDecodeValue(HuffmanTable table, out int value)
+    {
+        _ = Peek16();
+        int entry = table.CoefficientLookup[(int)(_buffer >> (BufferBits - HuffmanTable.CoefficientBits))];
+        value = entry >> 16;
+        if (entry == 0 || _padding != 0)
+        {
+            return false;
+        }
+
+        int bits = entry & 0xFF;
+        _buffer <<= bits;
+        _count -= bits;
+        return true;
+    }
+
+    /// <summary>
+    /// Decodes AC coefficients of a block (T.81 F.2.2.2) as long as <see cref="HuffmanTable.CoefficientLookup"/> holds the code with its value,
+    /// the data goes on and the coefficient lies in the block, and writes them dequantized in natural order.
+    /// </summary>
+    /// <remarks>
+    /// The bits are loaded at the same places as <see cref="Peek16"/> loads them, so <see cref="Position"/> does not tell which of the two ways a
+    /// coefficient was decoded.
+    /// </remarks>
+    /// <param name="table">The AC table.</param>
+    /// <param name="quantization">The quantization table in zigzag order.</param>
+    /// <param name="block">The 64 coefficients.</param>
+    /// <param name="k">The index in zigzag order of the next coefficient, 1 to 63.</param>
+    /// <param name="last">Raised to the index in zigzag order of the last coefficient that was written.</param>
+    /// <returns>The index of the coefficient that the caller has to decode step by step, or a value above 63 at the end of the block.</returns>
+    internal int DecodeCoefficients(HuffmanTable table, ReadOnlySpan<ushort> quantization, scoped Span<int> block, int k, scoped ref int last)
+    {
+        const int BlockLength = IntegerIdct.BlockLength;
+        ref int lookup = ref MemoryMarshal.GetReference(table.CoefficientLookup);
+        ref ushort codes = ref MemoryMarshal.GetReference(table.FastLookup);
+        ref ushort factors = ref MemoryMarshal.GetReference(quantization[..BlockLength]);
+        ref int output = ref MemoryMarshal.GetReference(block[..BlockLength]);
+        ref byte natural = ref MemoryMarshal.GetReference(JpegZigzag.ToNatural[..BlockLength]);
+        ulong buffer = _buffer;
+        int count = _count;
+        int position = _position;
+        bool isEnding = _padding != 0;
+        while (k < BlockLength)
+        {
+            if (count < 16)
+            {
+                if (!TryLoadBytes(ref buffer, ref count, ref position))
+                {
+                    _buffer = buffer;
+                    _count = count;
+                    _position = position;
+                    Fill();
+                    buffer = _buffer;
+                    count = _count;
+                    position = _position;
+                    isEnding = _padding != 0;
+                }
+            }
+
+            if (isEnding)
+            {
+                break;
+            }
+
+            // The indices have as many bits as the tables have entries for.
+            int entry = Unsafe.Add(ref lookup, (nint)(buffer >> (BufferBits - HuffmanTable.CoefficientBits)));
+            int bits = entry & 0xFF;
+            int next = k + ((entry >> 8) & 0xFF);
+            int value = entry >> 16;
+            if (entry == 0)
+            {
+                // A short code with a long value.
+                int code = Unsafe.Add(ref codes, (nint)(buffer >> (BufferBits - HuffmanTable.LookupBits)));
+                int size = code & 15;
+                int length = code >> 8;
+                bits = length + size;
+                if (size == 0 || bits > count)
+                {
+                    break;
+                }
+
+                next = k + ((code >> 4) & 15) + 1;
+                value = JpegScanDecoder.Extend((int)((buffer << length) >> (BufferBits - size)), size);
+            }
+
+            if (value != 0)
+            {
+                int at = next - 1;
+                if (at >= BlockLength)
+                {
+                    break;
+                }
+
+                // The indices are below 64, which the spans were cut to; ToNatural is a permutation of 0 to 63.
+                Unsafe.Add(ref output, Unsafe.Add(ref natural, at)) = value * Unsafe.Add(ref factors, at);
+                last = at;
+            }
+
+            buffer <<= bits;
+            count -= bits;
+            k = next;
+        }
+
+        _buffer = buffer;
+        _count = count;
+        _position = position;
+        return k;
+    }
+
+    /// <summary>
     /// Drops the bits that are left of the byte the decoder is in, so that the next bit is the first of a byte: the bits that pad an
     /// interval before a restart marker (T.81 F.1.2.3).
     /// </summary>
@@ -193,9 +317,37 @@ internal ref struct JpegBitReader
         return TryFindRestartMarker(_data, position, out number, out next);
     }
 
+    // Does what Fill does in one read when none of the next bytes is 0xFF and eight are left; false, and nothing is changed, when not. A reader that has
+    // stopped is at the end or at a byte 0xFF.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private readonly bool TryLoadBytes(ref ulong buffer, ref int count, ref int position)
+    {
+        if (position > _data.Length - sizeof(ulong))
+        {
+            return false;
+        }
+
+        int bytes = (BufferBits - count) / ByteBits;
+        ulong next = BinaryPrimitives.ReadUInt64BigEndian(_data[position..]) & (ulong.MaxValue << (BufferBits - (bytes * ByteBits)));
+        if ((((next & LowBits) + LowestBits) & next & HighBits) != 0)
+        {
+            return false;
+        }
+
+        buffer |= next >> count;
+        count += bytes * ByteBits;
+        position += bytes;
+        return true;
+    }
+
     // Loads whole bytes until more than 56 bits are held; after a marker or the end the bytes are zeros and count as padding.
     private void Fill()
     {
+        if (_count <= RefillThreshold && TryLoadBytes(ref _buffer, ref _count, ref _position))
+        {
+            return;
+        }
+
         while (_count <= RefillThreshold)
         {
             int value = 0;

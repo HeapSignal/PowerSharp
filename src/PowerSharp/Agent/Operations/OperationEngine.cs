@@ -1010,7 +1010,7 @@ public sealed class OperationEngine
             OperationDescriptor descriptor = _engine.Registry.GetDescriptor(operation);
             int changesBefore = transaction.Changes.Count;
             string stage = "validated";
-            var batch = new BatchInfo(_engine.Registry, VersionBefore, IsUntouched: changesBefore == 0);
+            var batch = new BatchInfo(_engine.Registry, VersionBefore, isUntouched: changesBefore == 0);
             try
             {
                 var validation = new ValidationContext(_presentation, k, aliases, _engine.Resolver, diagnostics) { Resources = _options.Resources, Layout = _options.Layout, IsAtomic = _options.Atomic, Sources = _sources, Host = _options.Host, Batch = batch };

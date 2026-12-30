@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using System.Linq;
 using PowerSharp.Benchmarks.Charts;
 using PowerSharp.Benchmarks.DocumentModel;
@@ -53,6 +54,35 @@ public sealed class ChartBudgetTests
     public void Load_ReadsNothingOfTheWorkbook()
     {
         Assert.AreEqual(0, ChartLoadBenchmarks.CountWorkbookBytes(ChartLoadBenchmarks.CreatePackage(10, 1000)));
+    }
+
+    // Bytes hardly depend on the load of the machine, so the limits of the gate for them hold here too.
+    [TestMethod]
+    [Requirement("NFR-CHM-001")]
+    [Timeout(60_000)]
+    public void Load_AllocatesLessThan4MegabytesForTenThousandPoints()
+    {
+        byte[] deck = ChartLoadBenchmarks.CreatePackage(10, 1000);
+        byte[] without = ChartLoadBenchmarks.CreatePackage(0);
+        ChartLoadBenchmarks.Load(deck);
+
+        long bytes = ChartLoadBenchmarks.CountAllocatedBytes(deck) - ChartLoadBenchmarks.CountAllocatedBytes(without);
+
+        TestContext.WriteLine(bytes.ToString(CultureInfo.InvariantCulture));
+        Assert.IsLessThan(4_000_000, bytes);
+    }
+
+    [TestMethod]
+    [Requirement("NFR-CHM-008")]
+    [DoNotParallelize]
+    [Timeout(120_000)]
+    public void Load_KeepsAMillionNumbersInLessThan12Megabytes()
+    {
+        long bytes = ChartLoadBenchmarks.CountRetainedBytes(10_000);
+
+        TestContext.WriteLine(bytes.ToString(CultureInfo.InvariantCulture));
+        Assert.IsGreaterThan(7_500_000, bytes, "One double for each number, less what the collector counts otherwise.");
+        Assert.IsLessThan(12_000_000, bytes);
     }
 
     [TestMethod]

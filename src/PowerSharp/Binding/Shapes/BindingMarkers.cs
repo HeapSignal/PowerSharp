@@ -26,14 +26,29 @@ internal enum BindingMarkerKind
 }
 
 /// <summary>One marker in the name or the alternative text of a shape.</summary>
-/// <param name="Kind">What it does.</param>
-/// <param name="Path">The path.</param>
-/// <param name="IsNegated">Whether the condition is <c>!path</c>.</param>
-/// <param name="Fit">The fit of a picture, or <see langword="null"/>.</param>
-/// <param name="IsInAltText">Whether it is in the alternative text, and not in the name.</param>
-/// <param name="Start">Where it starts.</param>
-/// <param name="End">The offset after it.</param>
-internal sealed record BindingMarker(BindingMarkerKind Kind, BindingPath Path, bool IsNegated, BindingPictureFit? Fit, bool IsInAltText, int Start, int End);
+/// <param name="kind">What it does.</param>
+/// <param name="path">The path.</param>
+/// <param name="isNegated">Whether the condition is <c>!path</c>.</param>
+/// <param name="fit">The fit of a picture, or <see langword="null"/>.</param>
+/// <param name="isInAltText">Whether it is in the alternative text, and not in the name.</param>
+/// <param name="start">Where it starts.</param>
+/// <param name="end">The offset after it.</param>
+internal sealed class BindingMarker(BindingMarkerKind kind, BindingPath path, bool isNegated, BindingPictureFit? fit, bool isInAltText, int start, int end)
+{
+    public BindingMarkerKind Kind { get; } = kind;
+
+    public BindingPath Path { get; } = path;
+
+    public bool IsNegated { get; } = isNegated;
+
+    public BindingPictureFit? Fit { get; } = fit;
+
+    public bool IsInAltText { get; } = isInAltText;
+
+    public int Start { get; } = start;
+
+    public int End { get; } = end;
+}
 
 /// <summary>
 /// The markers of a shape (FR-ENH-041, SR-ENH-003): <c>bind:path</c>, <c>bind:if=path</c>, <c>bind:if=!path</c> and <c>bind:each=path</c>, with <c>;fit=contain</c>,

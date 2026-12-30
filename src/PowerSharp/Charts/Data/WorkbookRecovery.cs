@@ -11,9 +11,14 @@ using PowerSharp.Spreadsheet.Package;
 namespace PowerSharp.Charts;
 
 /// <summary>A workbook that was built from the caches of a chart, with the references that have to change when it is used.</summary>
-/// <param name="Workbook">The workbook.</param>
-/// <param name="Rewrites">The holders whose reference or literal does not lead to the cells that hold its values, with the reference that does.</param>
-internal sealed record RecoveredWorkbook(ChartWorkbook Workbook, IReadOnlyList<(ChartElement Holder, string Formula)> Rewrites);
+/// <param name="workbook">The workbook.</param>
+/// <param name="rewrites">The holders whose reference or literal does not lead to the cells that hold its values, with the reference that does.</param>
+internal sealed class RecoveredWorkbook(ChartWorkbook workbook, IReadOnlyList<(ChartElement Holder, string Formula)> rewrites)
+{
+    public ChartWorkbook Workbook { get; } = workbook;
+
+    public IReadOnlyList<(ChartElement Holder, string Formula)> Rewrites { get; } = rewrites;
+}
 
 /// <summary>Builds a workbook from the caches and literals of a chart (FR-CHM-343, spec 16 section 6.9).</summary>
 internal static class WorkbookRecovery

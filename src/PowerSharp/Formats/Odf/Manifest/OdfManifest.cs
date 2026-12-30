@@ -24,18 +24,28 @@ internal enum OdfManifestStatus
 /// <summary>
 /// The result of reading <c>META-INF/manifest.xml</c> as it stands, before it is compared with the ZIP archive (<see cref="ManifestReader.Parse"/>).
 /// </summary>
-/// <param name="Status">What was found.</param>
-/// <param name="Version">The value of <c>manifest:version</c> of the root element, or <see langword="null"/>.</param>
-/// <param name="Entries">The entries in document order; a second entry for a path is dropped with PS2306.</param>
-/// <param name="ErrorLine">For <see cref="OdfManifestStatus.Malformed"/> the one-based line of the damage, when known.</param>
-/// <param name="ErrorColumn">For <see cref="OdfManifestStatus.Malformed"/> the one-based column of the damage, when known.</param>
-internal sealed record OdfManifestParse(
-    OdfManifestStatus Status,
-    string? Version,
-    ImmutableArray<ManifestEntry> Entries,
-    int? ErrorLine = null,
-    int? ErrorColumn = null)
+/// <param name="status">What was found.</param>
+/// <param name="version">The value of <c>manifest:version</c> of the root element, or <see langword="null"/>.</param>
+/// <param name="entries">The entries in document order; a second entry for a path is dropped with PS2306.</param>
+/// <param name="errorLine">For <see cref="OdfManifestStatus.Malformed"/> the one-based line of the damage, when known.</param>
+/// <param name="errorColumn">For <see cref="OdfManifestStatus.Malformed"/> the one-based column of the damage, when known.</param>
+internal sealed class OdfManifestParse(
+    OdfManifestStatus status,
+    string? version,
+    ImmutableArray<ManifestEntry> entries,
+    int? errorLine = null,
+    int? errorColumn = null)
 {
+    public OdfManifestStatus Status { get; } = status;
+
+    public string? Version { get; } = version;
+
+    public ImmutableArray<ManifestEntry> Entries { get; } = entries;
+
+    public int? ErrorLine { get; } = errorLine;
+
+    public int? ErrorColumn { get; } = errorColumn;
+
     /// <summary>Gets the session keys that the manifest holds for OpenPGP recipients (FR-ODP-349).</summary>
     public ImmutableArray<OdfPgpKeyInfo> EncryptedKeys { get; init; } = [];
 

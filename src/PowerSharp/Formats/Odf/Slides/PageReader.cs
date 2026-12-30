@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Formatting;
@@ -158,6 +159,7 @@ internal sealed class PageReader
         OdfMasterPage master = _masters.Find(OdfNamespaces.GetAttribute(reader, OdfNamespace.Draw, "master-page-name"), location);
         _ = Part.Names.Record(slide, OdfNamespace.Draw, "style-name", styleName);
         _ = Part.Names.Record(slide, OdfNamespace.Presentation, "presentation-page-layout-name", layoutName);
+        _pageStyles.Note(slide, styleName, layoutName);
         OdfStyleLayers layers = _pageStyles.Resolve(styleName, location);
         OdfPageHeaderFooter items = ReadProperties(reader, slide, layers, location);
         IReadOnlyCollection<string> pageIds = ReadIds(reader);
@@ -226,6 +228,11 @@ internal sealed class PageReader
 
         _comments.Attach(slide, comments);
         _transitions.Read(slide, layers, _timing.Read(slide, pageIds, animations, location), location);
+        if (OdfSourceAnimations.From(animations, id => pageIds.Contains(id) ? slide : Part.ShapeIds.TryResolve(id, out Shape shape) ? shape : Part.ParagraphIds.TryResolve(id, out Paragraph paragraph) ? paragraph : null) is { } source)
+        {
+            _document.SourceShapes.AddAnimations(slide, source);
+        }
+
         _document.Losses.Leave(frame);
         return slide;
     }

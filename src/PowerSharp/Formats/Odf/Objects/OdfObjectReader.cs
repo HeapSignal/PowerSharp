@@ -11,6 +11,7 @@ using PowerSharp.Formats.Odf.Charts;
 using PowerSharp.Formats.Odf.Manifest;
 using PowerSharp.Formats.Odf.Media;
 using PowerSharp.Formats.Odf.Shapes;
+using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Tables;
 using PowerSharp.Formats.Odf.Text;
 using PowerSharp.Formats.Odf.Xml;
@@ -82,13 +83,15 @@ internal static class OdfObjectReader
 
         if (document.Kind == OdfSubdocumentKind.Chart)
         {
-            ChartShape? chart = OdfChartReader.Read(document, part.Document, location);
-            if (chart is not null)
+            if (OdfChartReader.Read(document, part.Document, location) is { } chart)
             {
-                Finish(reader);
+                Finish(reader, page);
+                return chart;
             }
 
-            return chart;
+            // The frame shows the picture of a chart that the model cannot say. Without one the chart stays an object, so that it is not lost.
+            page.UnreadObject = () => CreateEmbedded(document, part, location);
+            return null;
         }
 
         if (document.Kind == OdfSubdocumentKind.Formula)
@@ -96,7 +99,9 @@ internal static class OdfObjectReader
             using XmlReader? math = document.OpenPart("content.xml");
             if (math is not null && TryReadMath(math) is { } item)
             {
-                Finish(reader);
+                // The formula is an object of its own in the model and is written from there once it changes.
+                Finish(reader, page);
+                page.ContentDocument = document.Pack() is { } original ? (original, document.MediaType) : null;
                 return CreateMathShape(item);
             }
         }
@@ -106,14 +111,24 @@ internal static class OdfObjectReader
             return null;
         }
 
+        EmbeddedObjectShape? embedded = CreateEmbedded(document, part, location);
+        if (embedded is not null)
+        {
+            Finish(reader, page);
+        }
+
+        return embedded;
+    }
+
+    private static EmbeddedObjectShape? CreateEmbedded(OdfSubdocumentContent document, OdfPartContext part, DiagnosticLocation? location)
+    {
         if (document.Pack() is not { } package)
         {
-            part.Scope.Diagnostics.Report(DiagnosticDescriptors.UnresolvedOrDuplicateReference, location, deduplicationKey: "odf.object:" + href);
+            part.Scope.Diagnostics.Report(DiagnosticDescriptors.UnresolvedOrDuplicateReference, location, deduplicationKey: "odf.object:" + document.Path);
             return null;
         }
 
         part.Document.Losses.Report(DiagnosticDescriptors.EmbeddedDocumentKeptAsEmbeddedObject, location, deduplicationKey: "odf.object:" + document.Path);
-        Finish(reader);
         return new EmbeddedObjectShape(new EmbeddedOle(new OleEmbeddedData(package, OleDataKind.Unknown)
         {
             ContentType = document.MediaType,
@@ -160,7 +175,7 @@ internal static class OdfObjectReader
             return null;
         }
 
-        Finish(reader);
+        Finish(reader, page);
         return new EmbeddedObjectShape(source) { ProgId = (source as EmbeddedOle)?.Data.ProgId };
     }
 
@@ -251,9 +266,9 @@ internal static class OdfObjectReader
         return shape;
     }
 
-    // LibreOffice writes an empty paragraph into the element, which says nothing.
-    private static void Finish(XmlReader reader)
+    // LibreOffice writes an empty paragraph into the element, which says nothing; only a save of the same object needs it.
+    private static void Finish(XmlReader reader, OdfPageContext page)
     {
-        reader.Skip();
+        page.ContentElement = OdfStyleElement.Read(reader, page.Part.Scope);
     }
 }

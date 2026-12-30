@@ -53,11 +53,11 @@ internal sealed class MediaWriter(ExternalObjectWriter objects, IMediaLinkHandle
         switch (frame.Source)
         {
             case EmbeddedWave wave when Read(wave.Asset, isWave: true) is { } data:
-                return AddWave(wave.Asset, string.IsNullOrEmpty(wave.Name) ? NameOf(frame) : wave.Name, data, flags);
+                return AddWave(frame, wave.Asset, string.IsNullOrEmpty(wave.Name) ? NameOf(frame) : wave.Name, data, flags);
             case EmbeddedMedia media when frame is AudioShape && Read(media.Asset, isWave: false) is { } data:
-                return AddWave(media.Asset, NameOf(frame), data, flags);
+                return AddWave(frame, media.Asset, NameOf(frame), data, flags);
             case CdAudio disc:
-                return AddDisc(disc.Range, flags);
+                return AddDisc(frame, disc.Range, flags);
             case LinkedMedia link:
                 return AddLink(frame, ActionWriter.ToPath(link.Target.OriginalString), flags);
             case MissingMedia { Target: { Length: > 0 } target }:
@@ -65,6 +65,7 @@ internal sealed class MediaWriter(ExternalObjectWriter objects, IMediaLinkHandle
             case { EmbeddedAsset: { } asset } when links?.GetLinkTarget(asset) is { Length: > 0 } target:
                 return Report(frame, ConversionLossKind.Linked, "written as a link to a file") ? AddLink(frame, target, flags) : 0;
             default:
+                // Also a sound that the file lists without data: PowerPoint for macOS 16.118.1 asks to repair a file with one (measured).
                 _ = Report(frame, ConversionLossKind.Dropped, "written as its poster picture");
                 return 0;
         }
@@ -133,11 +134,11 @@ internal sealed class MediaWriter(ExternalObjectWriter objects, IMediaLinkHandle
         return result;
     }
 
-    private uint AddWave(MediaAsset asset, string name, ReadOnlyMemory<byte> data, PptMediaFlags flags)
+    private uint AddWave(MediaShape frame, MediaAsset asset, string name, ReadOnlyMemory<byte> data, PptMediaFlags flags)
     {
         uint sound = objects.AddSound(name, data);
         double length = asset.Probe?.Duration?.TotalMilliseconds ?? UnknownLength;
-        int milliseconds = length is > 0 and < UnknownLength ? (int)length : UnknownLength;
+        int milliseconds = objects.FindLength(frame, sound) is { } known ? known : length is > 0 and < UnknownLength ? (int)length : UnknownLength;
         return objects.Add((writer, id) =>
         {
             writer.BeginContainer((ushort)RecordType.ExternalWavAudioEmbedded);
@@ -147,11 +148,11 @@ internal sealed class MediaWriter(ExternalObjectWriter objects, IMediaLinkHandle
             writer.WriteInt32(milliseconds);
             writer.EndAtom();
             writer.EndContainer();
-        });
+        }, frame);
     }
 
     // Two times of track, minute, second and frame.
-    private uint AddDisc(AudioCdRange range, PptMediaFlags flags)
+    private uint AddDisc(MediaShape frame, AudioCdRange range, PptMediaFlags flags)
     {
         return objects.Add((writer, id) =>
         {
@@ -162,7 +163,7 @@ internal sealed class MediaWriter(ExternalObjectWriter objects, IMediaLinkHandle
             WriteTime(writer, range.EndTrack, range.EndTime);
             writer.EndAtom();
             writer.EndContainer();
-        });
+        }, frame);
     }
 
     private static void WriteTime(RecordWriter writer, int track, TimeSpan time)
@@ -199,7 +200,7 @@ internal sealed class MediaWriter(ExternalObjectWriter objects, IMediaLinkHandle
             }
 
             writer.EndContainer();
-        });
+        }, frame);
     }
 
     // Path.GetExtension depends on the system for the separators.

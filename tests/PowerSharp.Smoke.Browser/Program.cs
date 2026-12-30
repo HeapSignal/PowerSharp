@@ -17,7 +17,12 @@ internal static class Program
         string temporaryDirectory = Path.Combine(Path.GetTempPath(), "powersharp-smoke-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(temporaryDirectory);
         BrowserSmokeHost host = new(temporaryDirectory);
-        var shared = SmokeScenario.CreateDefault();
+#if SMOKE_NATIVE
+        const bool withNativeCore = true;
+#else
+        const bool withNativeCore = false;
+#endif
+        var shared = SmokeScenario.CreateDefault(withNativeCore);
         List<SmokeStep> steps = [.. shared.Steps, NoThreadsStep.Create()];
         if (Array.IndexOf(args, StartThreadFixtureArgument) >= 0)
         {

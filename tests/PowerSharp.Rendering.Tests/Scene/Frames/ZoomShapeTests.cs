@@ -22,7 +22,7 @@ public sealed class ZoomShapeTests
     {
         Presentation presentation = scene.Presentation;
         SlideZoomShape zoom = presentation.Slides[from].Shapes.Shapes.AddSlideZoom(presentation.Slides[to], s_box);
-        zoom.Image = ObjectTestScene.Picture(scene);
+        zoom.Image = ObjectTestScene.ZoomPicture(scene);
         return zoom;
     }
 

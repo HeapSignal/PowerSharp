@@ -230,11 +230,20 @@ internal enum AlternateContentAction
 }
 
 /// <summary>One thing that the selected branch of a block produced at the level of the block: a model node, a preserved payload or a nested block.</summary>
-/// <param name="Container">The model node that the item belongs to: the parent of the node, or the node whose preserved content holds the payload.</param>
-/// <param name="Node">The model node, or <see langword="null"/>.</param>
-/// <param name="Payload">The preserved payload (an unknown child or ignored content of the branch), or <see langword="null"/>.</param>
-/// <param name="Block">The nested block, or <see langword="null"/>.</param>
-internal readonly record struct AlternateContentItem(ModelNode Container, ModelNode? Node, PreservedPayload? Payload, AlternateContentBlock? Block);
+/// <param name="container">The model node that the item belongs to: the parent of the node, or the node whose preserved content holds the payload.</param>
+/// <param name="node">The model node, or <see langword="null"/>.</param>
+/// <param name="payload">The preserved payload (an unknown child or ignored content of the branch), or <see langword="null"/>.</param>
+/// <param name="block">The nested block, or <see langword="null"/>.</param>
+internal readonly struct AlternateContentItem(ModelNode container, ModelNode? node, PreservedPayload? payload, AlternateContentBlock? block)
+{
+    public ModelNode Container { get; } = container;
+
+    public ModelNode? Node { get; } = node;
+
+    public PreservedPayload? Payload { get; } = payload;
+
+    public AlternateContentBlock? Block { get; } = block;
+}
 
 /// <summary>
 /// An <c>mc:AlternateContent</c> block of one part as the reader recorded it (spec 21 section 6.3 step 3): the payload that holds its raw XML at its
@@ -952,8 +961,12 @@ internal sealed class AlternateContentPreserver : IMcePreservationSink
     }
 
     // A place in the input, in line and column order.
-    private readonly record struct Position(int Line, int Column)
+    private readonly struct Position(int line, int column)
     {
+        public int Line { get; } = line;
+
+        public int Column { get; } = column;
+
         public bool IsBefore(Position other)
         {
             return Line != other.Line ? Line < other.Line : Column < other.Column;
@@ -961,7 +974,12 @@ internal sealed class AlternateContentPreserver : IMcePreservationSink
     }
 
     // A block whose selected branch the reader may still be in, with the position at or before which every element of the branch starts.
-    private readonly record struct OpenBlock(AlternateContentBlock Block, Position End);
+    private readonly struct OpenBlock(AlternateContentBlock block, Position end)
+    {
+        public AlternateContentBlock Block { get; } = block;
+
+        public Position End { get; } = end;
+    }
 }
 
 /// <summary>

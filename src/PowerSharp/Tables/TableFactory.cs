@@ -42,7 +42,7 @@ internal static class TableFactory
     }
 
     /// <summary>Makes a detached table whose cells have an empty text in the default language and whose columns and rows have identifiers. The frame has the size of the grid.</summary>
-    internal static Table Create(IReadOnlyList<Length> columnWidths, IReadOnlyList<Length> rowHeights, Point2D location, Presentation? presentation)
+    internal static Table Create(IReadOnlyList<Length> columnWidths, IReadOnlyList<Length> rowHeights, Point2D location, Presentation? presentation, Func<int, int, List<Paragraph>?>? textOf = null)
     {
         var table = new Table(columnWidths, rowHeights);
         string language = (presentation?.TextOptions ?? TextOptions.Default).DefaultLanguage;
@@ -57,12 +57,22 @@ internal static class TableFactory
             width += column.Width.Emu;
         }
 
-        foreach (TableRow row in table.Rows)
+        for (int r = 0; r < table.Rows.Count; r++)
         {
+            TableRow row = table.Rows[r];
             row.RowId = rowIds.Next();
             height += row.Height.Emu;
-            foreach (TableCell cell in row.Cells)
+            for (int c = 0; c < row.CellList.Count; c++)
             {
+                TableCell cell = row.CellList[c];
+                if (textOf?.Invoke(r, c) is { } paragraphs)
+                {
+                    var body = TextBody.CreateWith(paragraphs);
+                    TextImport.Adopt(body, presentation);
+                    ((ITextBodyOwner)cell).SetTextBody(body);
+                    continue;
+                }
+
                 cell.EnsureTextBody().Paragraphs[0].EndProperties.Language = language;
             }
         }

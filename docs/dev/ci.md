@@ -19,6 +19,7 @@ Every job calls `tools/Build/Build.cs` ([building.md](building.md)), so each job
 | `release` | Tags `v*`, by hand as a dry run | Everything of a release ([release.md](release.md)) | `eng/release/*`, `powersharp-eng` |
 | `native-gate` | Called by `release`, by hand | Where the native core is on by default ([native-gate.md](../perf/native-gate.md)) | `powersharp-bench native-gate` |
 | `culture-matrix`, `weekly` | Schedule | Cultures; [Tier 3 platforms](#platform-hosts-of-the-smoke-scenario), time zone and determinism runs | The commands in the files |
+| `retry-lost-jobs` | After `ci` and `native` on `main` | Starts the failed jobs again when GitHub [had no runner](#jobs-without-a-runner) for one of them | `bash eng/ci/retry-lost-jobs.sh` |
 | `unicode-check` | Mondays | Opens an issue when Unicode has a newer release than the pinned one ([steps](../../eng/unicode/README.md#adopting-a-new-unicode-version)) | `bash eng/ci/check-unicode.sh <folder>` |
 | `scorecard` | Mondays | OpenSSF Scorecard: at least 7.0 in all, and an issue for each check below 5 ([scorecard.md](../security/scorecard.md)) | `dotnet run tools/supply-chain/Scorecard.cs -- --results <file> --out <folder>` |
 
@@ -129,6 +130,12 @@ dotnet build tests/PowerSharp.Smoke.Apple -c Release -p:SmokeRid=iossimulator-ar
 | It is on the list for more than 14 days, or no system ran it | The job `quarantine` fails, which opens its failure issue |
 
 GitHub starts no checks for a pull request of a workflow: close and reopen it to run them. The repository setting "Allow GitHub Actions to create and approve pull requests" has to be on. By hand: `dotnet run --project tools/flaky -- help`.
+
+## Jobs without a runner
+
+A job that GitHub cancelled before it had a runner has no steps and the annotation "The job was not acquired by Runner of type hosted even after multiple attempts". This happens to jobs on macOS when GitHub has too few Macs. It says nothing about the code. GitHub knows of it since November 2026 ([runner-images 15291](https://github.com/actions/runner-images/issues/15291)): it affects the arm64 labels `macos-15` and `macos-26`, and `macos-latest` is `macos-26`, so another label does not help.
+
+Two things keep it rare: `ci` starts three jobs on a Mac for each push, and `native` at most two at a time, one after the other where that is possible. When it happens on `main`, the workflow `retry-lost-jobs` starts the failed jobs of the run again after the run has ended, up to the fifth attempt. It starts every failed job, because GitHub cannot start some of them. A run that a person cancelled is left alone. On a pull request, use the button "Re-run failed jobs".
 
 ## Re-running and dispatching
 

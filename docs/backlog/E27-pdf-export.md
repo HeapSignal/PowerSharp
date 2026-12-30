@@ -1735,7 +1735,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.25.02 — File-size comparison
 
-- Status: todo
+- Status: in-progress (`FileSizeTests` compares and gates both medians; with PowerPoint for macOS on 29 December: 97 % of its size by default, limit 120 %, and 18 % with the smallest pictures, limit 80 %; missing: the run of the step `pdf-sizes` on the Windows PC, D-195)
 - Estimate: S
 - Depends on: T27.25.01
 - Spec: NFR-PDF-003

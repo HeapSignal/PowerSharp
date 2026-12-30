@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Xml;
+using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Pictures;
 using PowerSharp.Shapes;
@@ -102,7 +103,13 @@ internal static class GeometryMapping
         ArgumentNullException.ThrowIfNull(seams);
         foreach (ShapeElementKind owner in (ReadOnlySpan<ShapeElementKind>)[ShapeElementKind.Sp, ShapeElementKind.CxnSp, ShapeElementKind.Pic])
         {
-            _ = seams.RegisterChild(owner, "spPr", CreatePropertiesReader(owner, transforms, geometries, content, reportMissingTransform));
+            ShapeChildReader properties = CreatePropertiesReader(owner, transforms, geometries, content, reportMissingTransform);
+            _ = seams.RegisterChild(owner, "spPr", (services, reader, shape) =>
+            {
+                bool wasRead = properties(services, reader, shape);
+                LineSketchMapping.RestoreGeometry(services.Context, shape, reader.PartName ?? string.Empty);
+                return wasRead;
+            });
         }
     }
 
@@ -197,6 +204,13 @@ internal static class GeometryMapping
         if (!Allows(shape))
         {
             return false;
+        }
+
+        // The outline of a sketched line is stored as it is bent; the one without bends stands beside the line (SR-FMT-055).
+        if (SketchedGeometry.GetWritten(shape) is { } sketched)
+        {
+            CustomGeometryWriter.Write(services, shape, sketched);
+            return true;
         }
 
         if (PresetGeometryWriter.Write(services, shape) || CustomGeometryWriter.Write(services, shape))

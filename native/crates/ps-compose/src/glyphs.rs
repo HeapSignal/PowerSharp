@@ -12,8 +12,10 @@ use ps_geom::path::{Point, Segment};
 use ps_geom::stroke::{StrokeError, stroke_tolerance};
 use ps_raster::glyph_mask_cache::{GlyphKey, GlyphMask};
 use ps_raster::hairline::reach;
-use ps_raster::span::draw_span;
-use ps_raster::{FillOptions, FillRule, PathCoverage, PixelBox, RasterError, Source, Span};
+use ps_raster::span::{draw_coverage, draw_span};
+use ps_raster::{
+    BYTES_PER_PIXEL, FillOptions, FillRule, PathCoverage, PixelBox, RasterError, Source, Span,
+};
 
 use crate::draw::{Canvas, Parts, parts};
 use crate::executor::{ExecuteError, Execution, Executor, entry};
@@ -158,6 +160,14 @@ fn local(region: &PixelBox, [x, y]: [i32; 2]) -> PixelBox {
     }
 }
 
+const fn glyph_options(clip: PixelBox, antialias: bool) -> FillOptions {
+    FillOptions {
+        clip,
+        rule: FillRule::NonZero,
+        antialias,
+    }
+}
+
 /// Draws runs of coverage in the frame of a glyph.
 struct GlyphRow<'c, 'a, 'b> {
     canvas: &'c mut Canvas<'a, 'b>,
@@ -183,9 +193,38 @@ impl GlyphRow<'_, '_, '_> {
         }
     }
 
+    /// Draws a mask in one color without a clip mask, a row at a time; whether it did.
+    fn draw_whole(&mut self, mask: &GlyphMask, left: i32) -> Result<bool, RasterError> {
+        let [pixel_x, pixel_y] = self.pixel;
+        let canvas = &mut *self.canvas;
+        let Source::Solid(color) = self.source else {
+            return Ok(false);
+        };
+        let Ok(first) = usize::try_from(left.saturating_add(pixel_x)) else {
+            return Ok(false);
+        };
+        if canvas.clip.mask().is_some() {
+            return Ok(false);
+        }
+        let kernels = canvas.crew.kernels();
+        for (count, (y, coverage)) in (0_u32..).zip(mask.rows()) {
+            canvas.cancel.check_row(count)?;
+            let row = u32::try_from(y.saturating_add(pixel_y)).ok();
+            let row = row.and_then(|y| canvas.target.row_mut(y));
+            let row = row.and_then(|row| row.get_mut(first.saturating_mul(BYTES_PER_PIXEL)..));
+            if let Some(row) = row {
+                draw_coverage(row, coverage, color, kernels);
+            }
+        }
+        Ok(true)
+    }
+
     /// Draws a mask; its runs of equal coverage are the spans that rasterizing gives.
     fn draw_mask(&mut self, mask: &GlyphMask) -> Result<(), RasterError> {
         let left = mask.pixels().map_or(0, |pixels| pixels.left);
+        if self.draw_whole(mask, left)? {
+            return Ok(());
+        }
         for (count, (y, row)) in (0_u32..).zip(mask.rows()) {
             self.canvas.cancel.check_row(count)?;
             let mut x = left;
@@ -203,25 +242,15 @@ impl GlyphRow<'_, '_, '_> {
         Ok(())
     }
 
-    /// Rasterizes a glyph and draws it; the coverage goes into `mask` too when there is one.
+    /// Rasterizes a glyph and draws it.
     fn draw_coverage(
         &mut self,
         coverage: &mut PathCoverage,
         clip: PixelBox,
-        mut mask: Option<&mut GlyphMask>,
     ) -> Result<(), RasterError> {
         let (budget, cancel) = (self.canvas.budget, self.canvas.cancel);
-        let options = FillOptions {
-            clip,
-            rule: FillRule::NonZero,
-            antialias: self.canvas.antialias,
-        };
+        let options = glyph_options(clip, self.canvas.antialias);
         coverage.spans(&options, budget, cancel, |y, spans| {
-            if let Some(mask) = &mut mask {
-                for span in spans {
-                    mask.write(span.x, y, span.length, span.coverage);
-                }
-            }
             self.draw(y, spans.iter().copied());
             Ok(())
         })
@@ -268,7 +297,7 @@ impl<'a> Executor<'a, '_, '_> {
         let (budget, region) = (execution.budget, self.clip.pixels());
         let Parts {
             fill,
-            masks,
+            glyphs: store,
             mut canvas,
             ..
         } = parts!(self);
@@ -278,8 +307,9 @@ impl<'a> Executor<'a, '_, '_> {
                 continue;
             };
             let region = local(&region, placement.pixel);
-            let key = GlyphKey::new(glyph.outline, &placement, execution.antialias);
-            if let Some(mask) = masks.get(&key) {
+            let name = store.name(glyph.outline, &outline_of(&execution, glyph));
+            let key = name.map(|name| GlyphKey::new(name, &placement, execution.antialias));
+            if let Some(mask) = key.and_then(|key| store.masks.get(&key)) {
                 let Some(pixels) = mask.pixels() else {
                     continue;
                 };
@@ -309,7 +339,9 @@ impl<'a> Executor<'a, '_, '_> {
                 continue;
             }
             let Some(pixels) = edges.pixels() else {
-                masks.add(&key, GlyphMask::EMPTY, budget);
+                if let Some(key) = key {
+                    store.keep(&key, GlyphMask::EMPTY, budget);
+                }
                 continue;
             };
             let clip = pixels.intersect(&region);
@@ -324,16 +356,23 @@ impl<'a> Executor<'a, '_, '_> {
                 pixel: placement.pixel,
                 source: paint.source(),
             };
-            if clip != pixels || !masks.accepts(&pixels, budget) {
-                row.draw_coverage(fill, clip, None)?;
+            let Some(key) = key.filter(|_| clip == pixels && store.accepts(&pixels, budget)) else {
+                row.draw_coverage(fill, clip)?;
                 continue;
-            }
-            let mut mask = GlyphMask::new(pixels, budget)?;
-            if let Err(error) = row.draw_coverage(fill, clip, Some(&mut mask)) {
-                mask.release(budget);
+            };
+            let mut mask = GlyphMask::new(pixels, store.budget(budget))?;
+            let options = glyph_options(clip, execution.antialias);
+            let written = fill.spans(&options, budget, execution.cancel, |y, spans| {
+                for span in spans {
+                    mask.write(span.x, y, span.length, span.coverage);
+                }
+                Ok(())
+            });
+            if let Err(error) = written.and_then(|()| row.draw_mask(&mask)) {
+                mask.release(store.budget(budget));
                 return Err(error.into());
             }
-            masks.add(&key, mask, budget);
+            store.keep(&key, mask, budget);
         }
         Ok(())
     }

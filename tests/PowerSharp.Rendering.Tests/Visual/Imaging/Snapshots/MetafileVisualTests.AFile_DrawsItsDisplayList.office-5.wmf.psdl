@@ -1,0 +1,40 @@
+psdl-text 1
+page Slide 0 ""
+size 26.65 5.35
+background none
+PushTransform [0.75 0 0 0.75 0 0]
+  path1 = M 0 0 L 35.5334 0 L 35.5334 7.1333 L 0 7.1333 Z
+  paint1 = Solid rgba(1 1 1 1)
+  FillPath path1 paint1 NonZero
+  path2 = M 2 0 L 35.5334 0 L 35.5334 7.1333 L 2 7.1333 Z
+  FillPath path2 paint1 NonZero
+  path3 = M 2.4 2.1333 L 35.1333 2.1333 L 35.1333 4.9333 L 2.4 4.9333 Z
+  PushClip path3 EvenOdd antialias
+    PushTransform [0.0667 0 0 0.0667 2.4 2.1333]
+      path4 = M 0 0 L 190 0 L 190 56.2031 L 0 56.2031 Z
+      FillPath path4 paint1 NonZero
+      PushTransform [1 0 0 1 0 0]
+        face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+        run1 = GlyphRun {
+          face face1
+          em 37
+          origin (0 41.588)
+          text "CheckBox1"
+          glyph 38 27 (0 0) 0 1
+          glyph 75 21 (0 0) 1 1
+          glyph 72 20 (0 0) 2 1
+          glyph 70 19 (0 0) 3 1
+          glyph 78 19 (0 0) 4 1
+          glyph 37 25 (0 0) 5 1
+          glyph 82 21 (0 0) 6 1
+          glyph 91 17 (0 0) 7 1
+          glyph 20 21 (0 0) 8 1
+        }
+        paint2 = Solid rgba(0 0 0 1)
+        DrawGlyphRun run1 fill paint2
+      PopTransform
+    PopTransform
+  PopClip
+  img1 = Raster blob sha256:82528df5048fecce9ec5923631fe2a8573577fb07c8e8c96d0451b6ae8a24530 format Png size 26 26
+  DrawImage img1 [1.7334 0 0 1.7334 0.1333 2.6667] interpolation Nearest
+PopTransform

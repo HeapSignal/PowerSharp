@@ -10,11 +10,20 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Formats.Ppt.Text;
 
 /// <summary>A range of a text that an interactive record covers.</summary>
-/// <param name="Info">The <c>InteractiveInfo</c> container.</param>
-/// <param name="IsMouseOver">Whether the action runs when the pointer is over the text rather than on a click.</param>
-/// <param name="Begin">The first character.</param>
-/// <param name="End">The position behind the last character.</param>
-internal readonly record struct InteractiveRange(RecordEntry Info, bool IsMouseOver, int Begin, int End);
+/// <param name="info">The <c>InteractiveInfo</c> container.</param>
+/// <param name="isMouseOver">Whether the action runs when the pointer is over the text rather than on a click.</param>
+/// <param name="begin">The first character.</param>
+/// <param name="end">The position behind the last character.</param>
+internal readonly struct InteractiveRange(RecordEntry info, bool isMouseOver, int begin, int end)
+{
+    public RecordEntry Info { get; } = info;
+
+    public bool IsMouseOver { get; } = isMouseOver;
+
+    public int Begin { get; } = begin;
+
+    public int End { get; } = end;
+}
 
 /// <summary>The records that make up one text: a <c>TextHeaderAtom</c> and the records behind it.</summary>
 internal sealed class TextSource

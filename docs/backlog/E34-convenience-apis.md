@@ -808,7 +808,7 @@
 
 #### T34.13.01 — Benchmarks
 
-- Status: review (in the harness since after the night of 29 December; no job compares NFR-LOW-001, 003 and 004 with their limits)
+- Status: review (`eng/format-perf-budgets.json` has the limits; `perf-nightly.yml` fails on a reference computer when one is missed and `nightly.yml` shows the table; missing: a run of these jobs, and NFR-PPT-002, NFR-ODP-002 and NFR-ODP-004, which the first run on a Mac missed)
 - Estimate: S
 - Depends on: T34.02.02, T34.07.06, T34.03.05
 - Spec: NFR-LOW-001, NFR-LOW-003, NFR-LOW-004, TR-LOW-009

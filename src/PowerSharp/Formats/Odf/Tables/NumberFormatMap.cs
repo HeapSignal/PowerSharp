@@ -7,18 +7,30 @@ using PowerSharp.RichText;
 namespace PowerSharp.Formats.Odf.Tables;
 
 /// <summary>The three attributes of an ODF list level that make up the label of a numbered paragraph: <c>style:num-format</c>, <c>style:num-prefix</c> and <c>style:num-suffix</c>.</summary>
-/// <param name="Format"><c>style:num-format</c>.</param>
-/// <param name="Prefix"><c>style:num-prefix</c>, empty when there is none.</param>
-/// <param name="Suffix"><c>style:num-suffix</c>, empty when there is none.</param>
-internal readonly record struct OdfNumberFormat(string Format, string Prefix, string Suffix);
+/// <param name="format"><c>style:num-format</c>.</param>
+/// <param name="prefix"><c>style:num-prefix</c>, empty when there is none.</param>
+/// <param name="suffix"><c>style:num-suffix</c>, empty when there is none.</param>
+internal readonly struct OdfNumberFormat(string format, string prefix, string suffix)
+{
+    public string Format { get; } = format;
+
+    public string Prefix { get; } = prefix;
+
+    public string Suffix { get; } = suffix;
+}
 
 /// <summary>The auto-number scheme an ODF number format maps to.</summary>
-/// <param name="Scheme">The scheme of the model.</param>
-/// <param name="Approximated">
+/// <param name="scheme">The scheme of the model.</param>
+/// <param name="approximated">
 /// Whether the scheme is not exactly the ODF label: the format has no scheme (it numbers with <see cref="AutoNumberScheme.ArabicPeriod"/>), the scheme has no form for the
 /// prefix and suffix (a nearer form was taken), or the prefix and suffix are text that no form of the model has. The reader reports PS2326.
 /// </param>
-internal readonly record struct NumberFormatMapping(AutoNumberScheme Scheme, bool Approximated);
+internal readonly struct NumberFormatMapping(AutoNumberScheme scheme, bool approximated)
+{
+    public AutoNumberScheme Scheme { get; } = scheme;
+
+    public bool Approximated { get; } = approximated;
+}
 
 /// <summary>
 /// The table of spec 23 section 5.8 (FR-ODP-198, SR-ODP-030): ODF number formats (<c>style:num-format</c> with <c>style:num-prefix</c> and
@@ -108,11 +120,11 @@ internal static class NumberFormatMap
         new(AutoNumberScheme.ArabicDbPeriod, Counting.ArabicDb, Form.WidePeriod),
         new(AutoNumberScheme.Ea1ChsPlain, Counting.Chinese, Form.Plain),
         new(AutoNumberScheme.Ea1ChsPeriod, Counting.Chinese, Form.Period),
-        new(AutoNumberScheme.Ea1ChtPlain, Counting.Chinese, Form.Plain, Exact: false),
-        new(AutoNumberScheme.Ea1ChtPeriod, Counting.Chinese, Form.Period, Exact: false),
+        new(AutoNumberScheme.Ea1ChtPlain, Counting.Chinese, Form.Plain, exact: false),
+        new(AutoNumberScheme.Ea1ChtPeriod, Counting.Chinese, Form.Period, exact: false),
         new(AutoNumberScheme.Ea1JpnChsDbPeriod, Counting.Japanese, Form.WidePeriod),
-        new(AutoNumberScheme.Ea1JpnKorPlain, Counting.Japanese, Form.Plain, Exact: false),
-        new(AutoNumberScheme.Ea1JpnKorPeriod, Counting.Japanese, Form.Period, Exact: false),
+        new(AutoNumberScheme.Ea1JpnKorPlain, Counting.Japanese, Form.Plain, exact: false),
+        new(AutoNumberScheme.Ea1JpnKorPeriod, Counting.Japanese, Form.Period, exact: false),
         new(AutoNumberScheme.Arabic1Minus, Counting.ArabicHijai, Form.Minus),
         new(AutoNumberScheme.Arabic2Minus, Counting.ArabicAbjad, Form.Minus),
         new(AutoNumberScheme.Hebrew2Minus, Counting.Hebrew, Form.Minus),
@@ -159,7 +171,7 @@ internal static class NumberFormatMap
     {
         if (!TryDetect(format, out Counting counting))
         {
-            return new NumberFormatMapping(AutoNumberScheme.ArabicPeriod, Approximated: true);
+            return new NumberFormatMapping(AutoNumberScheme.ArabicPeriod, approximated: true);
         }
 
         bool recognized = TryClassify(prefix, suffix, out Form form);
@@ -183,7 +195,7 @@ internal static class NumberFormatMap
             }
         }
 
-        return new NumberFormatMapping(AutoNumberScheme.ArabicPeriod, Approximated: true);
+        return new NumberFormatMapping(AutoNumberScheme.ArabicPeriod, approximated: true);
     }
 
     /// <summary>Maps a scheme of the model to the ODF number format that names it (the reverse of <see cref="FromOdf"/>).</summary>
@@ -400,5 +412,14 @@ internal static class NumberFormatMap
         }
     }
 
-    private readonly record struct Row(AutoNumberScheme Scheme, Counting Counting, Form Form, bool Exact = true);
+    private readonly struct Row(AutoNumberScheme scheme, Counting counting, Form form, bool exact = true)
+    {
+        public AutoNumberScheme Scheme { get; } = scheme;
+
+        public Counting Counting { get; } = counting;
+
+        public Form Form { get; } = form;
+
+        public bool Exact { get; } = exact;
+    }
 }

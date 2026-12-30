@@ -246,9 +246,14 @@ internal static class OdfPropertyGroups
 }
 
 /// <summary>A property element of a style and the group it belongs to.</summary>
-/// <param name="Group">The group.</param>
-/// <param name="Element">The element with the properties as attributes and the structured properties (<c>style:tab-stops</c>, <c>style:background-image</c>) as children.</param>
-internal readonly record struct OdfStylePropertySet(OdfPropertyGroup Group, OdfStyleElement Element);
+/// <param name="group">The group.</param>
+/// <param name="element">The element with the properties as attributes and the structured properties (<c>style:tab-stops</c>, <c>style:background-image</c>) as children.</param>
+internal readonly struct OdfStylePropertySet(OdfPropertyGroup group, OdfStyleElement element)
+{
+    public OdfPropertyGroup Group { get; } = group;
+
+    public OdfStyleElement Element { get; } = element;
+}
 
 /// <summary>
 /// A <c>style:style</c> or <c>style:default-style</c> of the index (FR-ODP-050): its name, family, the style names it refers to, and its property

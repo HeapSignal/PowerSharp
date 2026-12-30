@@ -9,10 +9,17 @@ using PowerSharp.RichText;
 namespace PowerSharp.Formats.Ppt.Text;
 
 /// <summary>One level of a <c>TextMasterStyleAtom</c>.</summary>
-/// <param name="Level">The level, 0 to 4.</param>
-/// <param name="Paragraph">The paragraph formatting.</param>
-/// <param name="Characters">The character formatting.</param>
-internal readonly record struct TextMasterStyleLevel(int Level, TextPFException Paragraph, TextCFException Characters);
+/// <param name="level">The level, 0 to 4.</param>
+/// <param name="paragraph">The paragraph formatting.</param>
+/// <param name="characters">The character formatting.</param>
+internal readonly struct TextMasterStyleLevel(int level, TextPFException paragraph, TextCFException characters)
+{
+    public int Level { get; } = level;
+
+    public TextPFException Paragraph { get; } = paragraph;
+
+    public TextCFException Characters { get; } = characters;
+}
 
 /// <summary>The margins and bullets that the levels of the text types of a master have, which the text of its slides builds on.</summary>
 internal sealed class TextStyleTable

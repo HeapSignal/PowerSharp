@@ -189,13 +189,41 @@ internal sealed class ConnectorUpdater
         return before is { Site: var old } && after is { Site: var now } && (!Corners.IsNear((old.X, old.Y), (now.X, now.Y)) || old.Side != now.Side);
     }
 
-    private readonly record struct Tracked(Connector Connector, ShapeTree Tree, Corners Place, TrackedEnd? Start, TrackedEnd? End);
+    private readonly struct Tracked(Connector connector, ShapeTree tree, Corners place, TrackedEnd? start, TrackedEnd? end)
+    {
+        public Connector Connector { get; } = connector;
 
-    private readonly record struct TrackedEnd(ConnectionEnd Glue, Shape Target, Corners OnSlide, Corners InParent, ResolvedEnd Site);
+        public ShapeTree Tree { get; } = tree;
+
+        public Corners Place { get; } = place;
+
+        public TrackedEnd? Start { get; } = start;
+
+        public TrackedEnd? End { get; } = end;
+    }
+
+    private readonly struct TrackedEnd(ConnectionEnd glue, Shape target, Corners onSlide, Corners inParent, ResolvedEnd site)
+    {
+        public ConnectionEnd Glue { get; } = glue;
+
+        public Shape Target { get; } = target;
+
+        public Corners OnSlide { get; } = onSlide;
+
+        public Corners InParent { get; } = inParent;
+
+        public ResolvedEnd Site { get; } = site;
+    }
 
     /// <summary>The place of a shape: three corners of its own box, which tell its position, size, rotation and flips.</summary>
-    private readonly record struct Corners((double X, double Y) TopLeft, (double X, double Y) TopRight, (double X, double Y) BottomLeft)
+    private readonly struct Corners((double X, double Y) topLeft, (double X, double Y) topRight, (double X, double Y) bottomLeft)
     {
+        public (double X, double Y) TopLeft { get; } = topLeft;
+
+        public (double X, double Y) TopRight { get; } = topRight;
+
+        public (double X, double Y) BottomLeft { get; } = bottomLeft;
+
         public static Corners Of(Shape shape)
         {
             ShapeTransform transform = ConnectionResolver.GetTransform(shape);

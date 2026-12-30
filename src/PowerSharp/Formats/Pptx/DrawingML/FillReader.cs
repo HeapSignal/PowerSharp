@@ -24,9 +24,14 @@ namespace PowerSharp.Formats.Pptx.DrawingML;
 internal readonly record struct FillReadResult(Fill? Fill, FillReadDetails Details);
 
 /// <summary>A token of an enumeration attribute that is not a value of its simple type, kept so that the writer gives it back (IR-FMT-004).</summary>
-/// <param name="Key">The element and attribute, as <c>element@attribute</c> with local names, for example <c>tile@algn</c>.</param>
-/// <param name="Token">The token as written.</param>
-internal readonly record struct FillAttributeToken(string Key, string Token);
+/// <param name="key">The element and attribute, as <c>element@attribute</c> with local names, for example <c>tile@algn</c>.</param>
+/// <param name="token">The token as written.</param>
+internal readonly struct FillAttributeToken(string key, string token)
+{
+    public string Key { get; } = key;
+
+    public string Token { get; } = token;
+}
 
 /// <summary>An element inside a fill that no record holds, kept as the raw XML of the file (SR-FMT-111).</summary>
 /// <param name="Parent">

@@ -223,11 +223,26 @@ internal sealed class WorkbookChangeTracker : IWorkbookChangeListener
 }
 
 /// <summary>What <see cref="WorkbookChangeTracker"/> knew at one moment.</summary>
-internal sealed record WorkbookChanges(
-    Dictionary<Worksheet, HashSet<long>> Cells,
-    Worksheet[] Cleared,
-    Worksheet[] Added,
-    Worksheet[] Renamed,
-    Worksheet[] Tables,
-    Dictionary<Worksheet, List<WorksheetStructureEdit>> Structure,
-    bool NamesChanged);
+internal sealed class WorkbookChanges(
+    Dictionary<Worksheet, HashSet<long>> cells,
+    Worksheet[] cleared,
+    Worksheet[] added,
+    Worksheet[] renamed,
+    Worksheet[] tables,
+    Dictionary<Worksheet, List<WorksheetStructureEdit>> structure,
+    bool namesChanged)
+{
+    public Dictionary<Worksheet, HashSet<long>> Cells { get; } = cells;
+
+    public Worksheet[] Cleared { get; } = cleared;
+
+    public Worksheet[] Added { get; } = added;
+
+    public Worksheet[] Renamed { get; } = renamed;
+
+    public Worksheet[] Tables { get; } = tables;
+
+    public Dictionary<Worksheet, List<WorksheetStructureEdit>> Structure { get; } = structure;
+
+    public bool NamesChanged { get; } = namesChanged;
+}

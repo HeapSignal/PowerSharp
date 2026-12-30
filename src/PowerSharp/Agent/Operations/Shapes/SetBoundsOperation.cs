@@ -317,5 +317,16 @@ internal static class SetBoundsOperations
         return value.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    private readonly record struct Plan(long X, long Y, long Width, long Height, bool AspectAdjusted);
+    private readonly struct Plan(long x, long y, long width, long height, bool aspectAdjusted)
+    {
+        public long X { get; init; } = x;
+
+        public long Y { get; init; } = y;
+
+        public long Width { get; init; } = width;
+
+        public long Height { get; init; } = height;
+
+        public bool AspectAdjusted { get; } = aspectAdjusted;
+    }
 }

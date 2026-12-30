@@ -299,8 +299,16 @@ internal static class InkMLWriter
     }
 
     /// <summary>A context that new traces can be written in: its mapper, its trace format and the channels to write, in order.</summary>
-    private sealed record ContextPlan(string Id, InkCoordinateMapper Mapper, InkTraceFormat Format, IReadOnlyList<string> Channels)
+    private sealed class ContextPlan(string id, InkCoordinateMapper mapper, InkTraceFormat format, IReadOnlyList<string> channels)
     {
+        public string Id { get; } = id;
+
+        public InkCoordinateMapper Mapper { get; } = mapper;
+
+        public InkTraceFormat Format { get; } = format;
+
+        public IReadOnlyList<string> Channels { get; } = channels;
+
         public bool HasPressure => Has("F");
 
         public bool HasTime => Has("T");
@@ -319,7 +327,14 @@ internal static class InkMLWriter
         }
     }
 
-    private readonly record struct Edit(int Start, int End, string Text);
+    private readonly struct Edit(int start, int end, string text)
+    {
+        public int Start { get; } = start;
+
+        public int End { get; } = end;
+
+        public string Text { get; } = text;
+    }
 
     private sealed class ThemelessColors : IColorContext
     {

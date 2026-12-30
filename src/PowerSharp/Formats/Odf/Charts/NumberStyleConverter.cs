@@ -17,9 +17,14 @@ using PowerSharp.Spreadsheet;
 namespace PowerSharp.Formats.Odf.Charts;
 
 /// <summary>A number format that came from a data style, or goes into one.</summary>
-/// <param name="Code">The format code.</param>
-/// <param name="IsApproximated">Whether something of the other form is not in it.</param>
-internal readonly record struct ConvertedNumberFormat(string Code, bool IsApproximated);
+/// <param name="code">The format code.</param>
+/// <param name="isApproximated">Whether something of the other form is not in it.</param>
+internal readonly struct ConvertedNumberFormat(string code, bool isApproximated)
+{
+    public string Code { get; } = code;
+
+    public bool IsApproximated { get; } = isApproximated;
+}
 
 /// <summary>Converts the data styles of ODF to number format codes and back (FR-ODP-278, spec 23 section 6.9).</summary>
 /// <remarks>

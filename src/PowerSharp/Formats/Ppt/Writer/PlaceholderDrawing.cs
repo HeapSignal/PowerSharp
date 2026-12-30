@@ -15,13 +15,23 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formats.Ppt.Writer;
 
 /// <summary>A shape of a drawing with what the page decided about it.</summary>
-/// <param name="Shape">The shape, or <see langword="null"/> for the slide image that a notes page gets when it has none.</param>
-/// <param name="Frame">Where it is.</param>
-/// <param name="PlacementId">The placeholder type, or 0.</param>
-/// <param name="Position">The position of the placeholder.</param>
-/// <param name="HeaderFooterId">The type of a header, footer, date or number that is written as a text box, or 0.</param>
-internal readonly record struct DrawnShape(Shape? Shape, ShapePlacement Frame, byte PlacementId, int Position, byte HeaderFooterId)
+/// <param name="shape">The shape, or <see langword="null"/> for the slide image that a notes page gets when it has none.</param>
+/// <param name="frame">Where it is.</param>
+/// <param name="placementId">The placeholder type, or 0.</param>
+/// <param name="position">The position of the placeholder.</param>
+/// <param name="headerFooterId">The type of a header, footer, date or number that is written as a text box, or 0.</param>
+internal readonly struct DrawnShape(Shape? shape, ShapePlacement frame, byte placementId, int position, byte headerFooterId)
 {
+    public Shape? Shape { get; } = shape;
+
+    public ShapePlacement Frame { get; init; } = frame;
+
+    public byte PlacementId { get; init; } = placementId;
+
+    public int Position { get; init; } = position;
+
+    public byte HeaderFooterId { get; init; } = headerFooterId;
+
     /// <summary>Gets the control that is drawn; <see cref="Shape"/> is <see langword="null"/> then.</summary>
     internal ActiveXControl? Control { get; init; }
 }
@@ -174,15 +184,15 @@ internal static class PlaceholderDrawing
         }
 
         int position = page.Role != PptPageRole.Slide ? target.FindAll(static drawn => drawn.PlacementId != 0).Count
+            : context.Plan.HasOldMasters ? TakePosition(target, context.Presentation.PptRecords!.FindSlideAtom((Slide)page.Page)!.PlaceholderTypes, placement)
             : context.Plan.WritesRoundTripRecords ? -1
-            : TakePosition(target, SlideWriter.GetLayoutRow((Slide)page.Page), placement);
+            : TakePosition(target, SlideWriter.GetLayoutRow((Slide)page.Page).Placeholders.AsSpan(), placement);
         target.Add(new DrawnShape(shape, frame, placement, position, 0));
     }
 
     // The position of a placeholder is the slot of its layout; a placeholder that has none was added to the slide.
-    private static int TakePosition(List<DrawnShape> used, SlideLayoutRow row, byte placement)
+    private static int TakePosition(List<DrawnShape> used, ReadOnlySpan<byte> types, byte placement)
     {
-        ReadOnlySpan<byte> types = row.Placeholders.AsSpan();
         for (int i = 0; i < types.Length; i++)
         {
             if (types[i] == placement && !used.Exists(drawn => drawn.PlacementId != 0 && drawn.Position == i))

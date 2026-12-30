@@ -1,6 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Linq;
 using PowerSharp.Benchmarks.Scene;
+using PowerSharp.CorpusGen;
 using PowerSharp.Primitives.Fonts;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
@@ -14,6 +17,31 @@ namespace PowerSharp.Rendering.Tests.Scene.Performance;
 [TestCategory(TestCategories.Unit)]
 public sealed class SceneAllocationTests
 {
+    // As the benchmark scene.build.typical, but with the fonts of the tests, whose letters are wide: more texts break their lines, which costs more.
+    [TestMethod]
+    [Requirement("NFR-SCN-001")]
+    [DoNotParallelize]
+    public void ThirdBuildOfTheTypicalSlide_AllocatesLessThan512KB()
+    {
+        using Presentation created = SceneBenchmarkDecks.Typical.Create();
+        using var presentation = Presentation.Load(CorpusGenerator.Save(created, DocumentFormat.Pptx), new LoadOptions { Fonts = TestFonts.Options });
+
+        Build();
+        Build();
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        Build();
+        long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.IsLessThan(512 * 1024, bytes);
+
+        // Each build has a session of its own, as a render of one slide.
+        void Build()
+        {
+            using var session = RenderSession.Create(presentation);
+            _ = session.BuildPage(session.GetPages(PageSelection.AllSlides)[0]);
+        }
+    }
+
     [TestMethod]
     [Requirement("NFR-SCN-004")]
     public void DeckOf50SlidesWithOneLayout_BuildsTheSharedContentOnce()

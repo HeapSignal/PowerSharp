@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "format": [
+    "The performance budgets of charts, NFR-CHM-001 to 010 of spec 16 section 9 (T16.29.06), in the format of perf-budgets.json. perf-nightly.yml compares them with the results of the reference computer.",
+    "The time and the memory of a chart part are what it adds to the deck without a chart. NFR-CHM-006 is the time of 1,000 values."
+  ],
+  "budgets": [
+    { "id": "NFR-CHM-001", "checks": [
+      {"benchmark": "chart.load.10x1000", "over": "chart.load.without", "maxMs": 15},
+      {"benchmark": "chart.load.10x1000", "measurement": "chartBytes", "max": 4000000}
+    ] },
+    { "id": "NFR-CHM-002", "checks": [{"benchmark": "chart.load.10x1000", "measurement": "workbookReadBytes", "max": 0}] },
+    { "id": "NFR-CHM-003", "checks": [{"benchmark": "workbook.load.10000", "maxMs": 30}] },
+    { "id": "NFR-CHM-004", "checks": [
+      {"benchmark": "workbook.recalculate.full.10000", "maxMs": 50},
+      {"benchmark": "workbook.recalculate.edit.100", "maxMs": 1}
+    ] },
+    { "id": "NFR-CHM-005", "checks": [{"benchmark": "workbook.refresh.100000", "maxMs": 40}] },
+    { "id": "NFR-CHM-006", "checks": [
+      {"benchmark": "numberformat.number.x1000", "maxMs": 0.5},
+      {"benchmark": "numberformat.date.x1000", "maxMs": 2}
+    ] },
+    { "id": "NFR-CHM-007", "checks": [{"benchmark": "chart.save.10x1000", "over": "chart.save.without", "maxMs": 10}] },
+    { "id": "NFR-CHM-008", "checks": [{"benchmark": "chart.memory.1000000", "measurement": "pointsBytes", "max": 12000000}] },
+    { "id": "NFR-CHM-009", "checks": [{"benchmark": "chart.effective.20", "maxMs": 1}] },
+    { "id": "NFR-CHM-010", "checks": [{"benchmark": "chart.deckview.50", "maxMs": 10}] }
+  ]
+}

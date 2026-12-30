@@ -9,9 +9,14 @@ using PowerSharp.Security;
 namespace PowerSharp.Vba.Signatures;
 
 /// <summary>The hash of the project that a signature holds ([MS-OSHARED] 2.3.2.4.3).</summary>
-/// <param name="AlgorithmOid">The identifier of the hash algorithm.</param>
-/// <param name="Digest">The hash.</param>
-internal sealed record VbaSignedDigest(string AlgorithmOid, byte[] Digest);
+/// <param name="algorithmOid">The identifier of the hash algorithm.</param>
+/// <param name="digest">The hash.</param>
+internal sealed class VbaSignedDigest(string algorithmOid, byte[] digest)
+{
+    public string AlgorithmOid { get; } = algorithmOid;
+
+    public byte[] Digest { get; } = digest;
+}
 
 /// <summary>
 /// The stored form of a VBA project signature: a <c>DigSigBlob</c> or the <c>DigSigInfoSerialized</c> inside it ([MS-OSHARED] 2.3.2.1 and 2.3.2.2), which holds the

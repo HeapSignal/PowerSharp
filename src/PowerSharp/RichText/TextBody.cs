@@ -36,6 +36,7 @@ namespace PowerSharp.RichText;
 public sealed partial class TextBody : ModelNode
 {
     private readonly ParagraphList _paragraphs;
+    private TextBodyProperties? _properties;
     private bool _isLayoutDirty;
 
     // The mark that the ranges made since the last change hold, or null when there are none (IR-TXT-005). Any change drops it, undoing one included, so a stale range never matches
@@ -55,14 +56,30 @@ public sealed partial class TextBody : ModelNode
     /// <param name="isRead">Whether a reader gives the body its paragraphs with <see cref="SetReadParagraphs"/>, so that it gets no empty one, which would go at once.</param>
     internal TextBody(bool isRead)
     {
-        Properties = Adopt(new TextBodyProperties());
         ListStyle = Adopt(new ListStyle());
         _paragraphs = new ParagraphList(this);
         if (!isRead)
         {
-            // The body is detached, so building it records nothing.
+            // The body is detached, so building it records nothing. Most bodies that are made keep one paragraph.
+            _paragraphs.Reserve(1);
             _paragraphs.AttachLast(new Paragraph());
         }
+    }
+
+    /// <summary>Makes the body of a new cell from its paragraphs.</summary>
+    /// <param name="paragraphs">Detached paragraphs, at least one.</param>
+    /// <returns>The detached body.</returns>
+    internal static TextBody CreateWith(List<Paragraph> paragraphs)
+    {
+        var body = new TextBody(isRead: true);
+        foreach (Paragraph paragraph in paragraphs)
+        {
+            TextLimits.RequireParagraphRoom(body);
+            body._paragraphs.AttachLast(paragraph);
+        }
+
+        body.MarkEdited();
+        return body;
     }
 
     /// <summary>Gives a body that a reader made the paragraphs that it read, or an empty one when there are none, because a body always has one (FR-TXT-001).</summary>
@@ -86,7 +103,10 @@ public sealed partial class TextBody : ModelNode
     /// Gets the declared body properties (<c>a:bodyPr</c>): insets, anchor, wrapping, columns and autofit (FR-TXT-020 to
     /// FR-TXT-030). The set exists from the creation of the body and declares nothing until a value is set.
     /// </summary>
-    public TextBodyProperties Properties { get; }
+    public TextBodyProperties Properties => Volatile.Read(ref _properties) ?? MakeProperties();
+
+    /// <summary>Gets the properties when something asked for them or a file has them, else <see langword="null"/>: then nothing is declared. Many bodies, such as those of table cells, never need them.</summary>
+    internal TextBodyProperties? PropertiesOrNull => Volatile.Read(ref _properties);
 
     /// <summary>
     /// Gets the list style of the body (<c>a:lstStyle</c>): the default level and the nine levels that the paragraphs of this
@@ -97,6 +117,9 @@ public sealed partial class TextBody : ModelNode
 
     /// <summary>Gets the paragraphs in document order. There is always at least one.</summary>
     public IReadOnlyList<Paragraph> Paragraphs => _paragraphs;
+
+    /// <summary>Gets the paragraphs as <see cref="Paragraphs"/> does, for loops inside the library: enumerating this allocates nothing.</summary>
+    internal ModelList<Paragraph> ParagraphNodes => _paragraphs;
 
     /// <summary>
     /// Gets the node that holds the body: a shape, a table cell or another text container (FR-TXT-009), or
@@ -375,6 +398,13 @@ public sealed partial class TextBody : ModelNode
         _isLayoutDirty = true;
         _rangeMark = null;
         (Parent as SmartArtPoint)?.OnTextChanged();
+    }
+
+    // Two threads may both make one; the first is kept.
+    private TextBodyProperties MakeProperties()
+    {
+        TextBodyProperties created = Adopt(new TextBodyProperties());
+        return Interlocked.CompareExchange(ref _properties, created, null) ?? created;
     }
 
     // The paragraphs are the only collection of the body. When the readers of S11.02 keep unknown children of txBody, the

@@ -192,7 +192,12 @@ internal sealed class CategoryLabelFitter
         CategoryLabelFit FitLines(int skip)
         {
             double width = skip * slot;
-            double height = labels.Select(label => GetBlock(label, request.Style, 0, width, lines).TextHeight).DefaultIfEmpty(line).Max();
+            double height = labels.Length == 0 ? line : 0;
+            foreach (string label in labels)
+            {
+                height = Math.Max(height, GetHeight(label, request.Style, width, lines));
+            }
+
             return new CategoryLabelFit(0, skip, height, width, lines) { Strategy = CategoryLabelStrategy.Lying, Slot = slot, Widest = word, LineHeight = line };
         }
     }
@@ -305,6 +310,30 @@ internal sealed class CategoryLabelFitter
 
             return string.Concat(label.AsSpan(0, length).TrimEnd(), Ellipsis);
         }
+    }
+
+    // The space along the axis changes with each pass of the layout, but labels of as many lines are equally high: only the first of them is laid out.
+    private double GetHeight(string label, ChartTextStyle style, double maxWidth, int maxLines)
+    {
+        ChartTextBlock single = _text.MeasureLabel(label, style);
+        int? count = maxLines > 1 && single.TextWidth > maxWidth ? ChartTextMeasurer.CountLines(single, maxWidth) : null;
+        if (count is not { } lines || lines > maxLines)
+        {
+            return GetBlock(label, style, 0, maxWidth, maxLines).TextHeight;
+        }
+
+        if (_text.FindHeight(single, lines) is { } known)
+        {
+            return known;
+        }
+
+        ChartTextBlock block = GetBlock(label, style, 0, maxWidth, maxLines);
+        if (block.LineCount == lines)
+        {
+            _text.RememberHeight(single, lines, block.TextHeight);
+        }
+
+        return block.TextHeight;
     }
 
     private CategoryLabelFit FitTurned(CategoryLabelRequest request, string[] labels, double line, double slot, double rotation, int? skip)

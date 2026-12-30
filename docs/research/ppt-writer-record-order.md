@@ -84,3 +84,20 @@ Measured on 2026-12-28 with PowerPoint 16 for macOS, which opened PPT files of t
 - **Long alternative text.** The DrawingML in a `metroBlob` of PowerPoint has only the first 1,500 characters of an alternative text; PowerPoint takes the text of the binary shape.
 - **Transitions.** For a transition that PowerPoint 2010 or later added, PowerPoint for macOS writes a fade in the binary atom. This library writes the nearest older transition (spec 22, section 5.7).
 - **Row heights.** PowerPoint does not make the rows of a PPT table higher. When the group is lower than the text needs, it makes the text smaller until it fits: rows of 10 points turned text of 14 points into text of 2. A table of a PPTX file gets higher rows instead, so the writer states the heights that the layout service measured, in the cells, the group and the `metroBlob`.
+- **Groups.** PowerPoint for macOS wants to repair a file in which an `OfficeArtSpContainer` has the flag `fGroup` without being the first of an `OfficeArtSpgrContainer` (2026-12-29). The round-trip tests check each file for it. It also wants to repair `team-authored/ppt-media` itself, which PowerPoint for Windows wrote.
+- **Print settings.** `PrintOptionsAtom` has five bytes. The order was measured on 2026-12-29 from files that PowerPoint for macOS 16.118.1 wrote, because the repository has no copy of [MS-PPT]: one deck was saved as PPT with these attributes of `p:prnPr`.
+
+  | `p:prnPr` | Bytes |
+  |---|---|
+  | no element | no record |
+  | `prnWhat="handouts1"` | `09 02 00 00 00` |
+  | `prnWhat="handouts2" clrMode="gray"` | `02 01 00 00 00` |
+  | `prnWhat="handouts3" clrMode="bw"` | `03 00 00 00 00` |
+  | `prnWhat="handouts4" hiddenSlides="1"` | `07 02 01 00 00` |
+  | `prnWhat="handouts6" scaleToFitPaper="1"` | `04 02 00 01 00` |
+  | `prnWhat="handouts9" frameSlides="1"` | `08 02 00 00 01` |
+  | `prnWhat="notes" clrMode="clr"` | `05 02 00 00 00` |
+  | `prnWhat="outline" hiddenSlides="0"` | `06 02 00 00 00` |
+  | `prnWhat="slides" clrMode="gray" hiddenSlides="1" scaleToFitPaper="1" frameSlides="1"` | `00 01 01 01 01` |
+
+  No setting gave 1 in the first byte. With these bytes PowerPoint for macOS opens a file of this library, saves it as PPTX and as PPT, and keeps the settings (two decks).

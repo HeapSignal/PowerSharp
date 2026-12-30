@@ -125,8 +125,8 @@ pub fn execute(
     scratch: &mut Scratch,
     target: &mut SurfaceMut<'_>,
 ) -> Result<(), ExecuteError> {
-    // The masks are kept by the indices of one list, and what a call before this one kept may be of another.
-    scratch.glyphs.clear(execution.budget);
+    let outlines = execution.list.outlines.len();
+    let _kept = scratch.glyphs.begin(outlines, execution.budget);
     let mut caches = Caches::new(execution.budget, execution.max_commands);
     let clip = ClipStack::new(execution.budget, target.width(), target.height());
     let state = State::new(execution.budget, Matrix::IDENTITY);

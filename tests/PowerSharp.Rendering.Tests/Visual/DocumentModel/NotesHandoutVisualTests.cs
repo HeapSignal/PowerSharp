@@ -59,7 +59,7 @@ public sealed class NotesHandoutVisualTests
         Handouts.Single(handout => handout.Name == name).AssertLooksAsInPowerPoint(TestContext);
     }
 
-    private static Presentation CreateDeck()
+    internal static Presentation CreateDeck()
     {
         var deck = Presentation.Create();
         for (int i = 0; i < 10; i++)

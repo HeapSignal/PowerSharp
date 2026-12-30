@@ -15,6 +15,7 @@ internal sealed class NumericValueStore
     private ulong[] _present;
     private Dictionary<int, string>? _errors;
     private Dictionary<int, string>? _formatCodes;
+    private int _expected;
 
     /// <summary>Initializes an empty store.</summary>
     /// <param name="capacity">The number of points that are expected.</param>
@@ -29,6 +30,16 @@ internal sealed class NumericValueStore
 
     /// <summary>Gets the numbers, with 0 for a point without one.</summary>
     public ReadOnlySpan<double> Values => _values.AsSpan(0, Length);
+
+    /// <summary>
+    /// Tells how many values are to come, such as the point count that a file states. The store grows as before, because a file can state any count, but not past it, so that a store
+    /// of all values has no room left over (NFR-CHM-008).
+    /// </summary>
+    /// <param name="count">The count.</param>
+    public void Expect(int count)
+    {
+        _expected = count;
+    }
 
     /// <summary>Gets a value indicating whether a point has a number or an error.</summary>
     /// <param name="index">The index, which can be beyond <see cref="Length"/>.</param>
@@ -100,6 +111,11 @@ internal sealed class NumericValueStore
         if (index >= _values.Length)
         {
             int size = (int)Math.Min(Array.MaxLength, Math.Max(index + 1L, Math.Max(16L, _values.Length * 2L)));
+            if (index < _expected && size > _expected)
+            {
+                size = _expected;
+            }
+
             Array.Resize(ref _values, size);
             Array.Resize(ref _present, (int)((size + 63L) >> 6));
         }

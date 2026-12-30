@@ -17,7 +17,7 @@
     {"name": "VBA", "namespaces": ["PowerSharp.Vba"], "guides": ["vba.md"]},
     {"name": "Security and privacy", "namespaces": ["PowerSharp.Security", "PowerSharp.SecurityScanning", "PowerSharp.Sanitization", "PowerSharp.Privacy"], "guides": ["security-scanning.md", "inspect-and-sanitize.md"]},
     {"name": "Accessibility", "namespaces": ["PowerSharp.Accessibility"], "guides": ["accessibility.md"]},
-    {"name": "Rendering and images of slides", "projects": ["PowerSharp.Rendering", "PowerSharp.Graphics", "PowerSharp.Rendering.Native"], "guides": ["render-cache.md", "rendering.md", "raster-output.md", "browser-rendering.md"]},
+    {"name": "Rendering and images of slides", "projects": ["PowerSharp.Rendering", "PowerSharp.Graphics", "PowerSharp.Rendering.Native"], "guides": ["render-cache.md", "rendering.md", "raster-output.md", "native-core.md", "browser-rendering.md"]},
     {"name": "PDF export", "projects": ["PowerSharp.Export.Pdf"], "guides": ["pdf-export.md"]},
     {"name": "XPS export", "projects": ["PowerSharp.Export.Xps"], "guides": ["xps-export.md"]},
     {"name": "SVG and web export", "projects": ["PowerSharp.Export.Svg", "PowerSharp.Export.Web"], "guides": ["svg-emf-export.md", "html-export.md", "html5-export.md", "web-templates.md", "markdown-export.md", "gif-and-frames.md", "xaml-in-apps.md"]},

@@ -15,12 +15,14 @@ namespace PowerSharp.Rendering.SmartArt.Algorithms;
 /// <c>diam</c> only makes it smaller. Children shrink until no two of their boxes overlap, turned or not. The rectangle around the children is aligned, not the circle.
 /// Measured in PowerPoint for macOS 16.118: neighbors on the circle keep <c>sibSp</c>, which shrinks with them, between their outlines on the line between their
 /// centers, and an <c>sp</c> item has a place on the circle like any other child. <c>sp</c> is the same between the child in the center and those on the circle.
+/// With a child in the center the circle may be larger than the narrower side of the box. A child that a rule made wider keeps that width at every scale.
 /// </remarks>
 internal static class CycleAlgorithm
 {
     internal static LayoutBlock Arrange(LayoutPass pass, LayoutItem item, LayoutSlot slot)
     {
-        return pass.Flow(item, slot, (scale, probe) => Place(pass, item, slot, scale, probe));
+        var widths = new Dictionary<LayoutItem, (double Width, double Asked)>();
+        return pass.Flow(item, slot, (scale, probe) => Place(pass, item, slot, scale, probe, widths));
     }
 
     /// <summary>Gets the angle of a child in degrees, clockwise from the top.</summary>
@@ -34,7 +36,7 @@ internal static class CycleAlgorithm
         return start + (index * span / steps);
     }
 
-    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, double scale, bool probe)
+    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, double scale, bool probe, Dictionary<LayoutItem, (double Width, double Asked)> widths)
     {
         bool hasCenter = item.Parameters.GetEnum(ParameterId.CenterShapeMapping, DiagramCenterShapeMapping.None) == DiagramCenterShapeMapping.FirstNode;
         bool turns = item.Parameters.GetEnum(ParameterId.RotationPath, DiagramRotationPath.None) == DiagramRotationPath.AlongPath;
@@ -54,7 +56,7 @@ internal static class CycleAlgorithm
 
             (double width, double height) = pass.SizeOf(child, slot, scale, scale, cuts: false);
             child.PathTurn = turns && (!hasCenter || center is not null) ? GetAngle(ring.Count, around, start, span) : 0;
-            LayoutBlock block = pass.ArrangeChild(child, width, height, slot, probe);
+            LayoutBlock block = ArrangeChild(pass, child, width, height, slot, scale, probe, widths);
             if (hasCenter && center is null)
             {
                 center = block;
@@ -95,8 +97,10 @@ internal static class CycleAlgorithm
             });
         }
 
-        double spacing = pass.Solver.IsSet(item, ConstraintType.SiblingSpacing) ? pass.Solver.Get(item, ConstraintType.SiblingSpacing) * scale : 0;
-        double centerSpacing = center is not null && pass.Solver.IsSet(item, ConstraintType.Spacing) ? pass.Solver.Get(item, ConstraintType.Spacing) * scale : 0;
+        // Text that asked for more width than its shape got shrinks the space between the shapes, not the shapes (macOS 16.118.1, Diverging Radial).
+        double given = widths.Count == 0 ? 1 : widths.Values.Min(static width => width.Width / width.Asked);
+        double spacing = given * (pass.Solver.IsSet(item, ConstraintType.SiblingSpacing) ? pass.Solver.Get(item, ConstraintType.SiblingSpacing) * scale : 0);
+        double centerSpacing = given * (center is not null && pass.Solver.IsSet(item, ConstraintType.Spacing) ? pass.Solver.Get(item, ConstraintType.Spacing) * scale : 0);
 
         // Shapes with a negative distance overlap by at most that much.
         fits = fits && !HasOverlap(pass, placed, center is null ? 0 : 1, spacing < 0, centerSpacing < 0) && (centerSpacing == 0 || HasCenterSpacing(placed, centerSpacing)) && (spacing == 0 || HasSpacing(placed, center is null ? 0 : 1, Math.Abs(span) >= 360, spacing));
@@ -114,10 +118,36 @@ internal static class CycleAlgorithm
         return new LayoutBlock(item, bounds.Left + moveX, bounds.Top + moveY, bounds.Width, bounds.Height, placed) { Fits = fits };
     }
 
+    // The width that a text got from its rules is that of its shape at every scale, and text does not ask for more when the circle shrinks.
+    private static LayoutBlock ArrangeChild(LayoutPass pass, LayoutItem child, double width, double height, LayoutSlot slot, double scale, bool probe, Dictionary<LayoutItem, (double Width, double Asked)> widths)
+    {
+        if (!child.GrowsWider)
+        {
+            return pass.ArrangeChild(child, width, height, slot, probe);
+        }
+
+        bool isKnown = widths.TryGetValue(child, out (double Width, double Asked) known);
+        if (isKnown && known.Width * scale > width)
+        {
+            width = known.Width * scale;
+            height = pass.HeightAt(child, width, height);
+        }
+
+        LayoutBlock block = pass.Arrange(child, new LayoutSlot(width, height, scale == 1 ? Math.Max(width, slot.Width) : width, Math.Max(height, slot.Height), Unscaled: slot.Unscaled, WidthsAreFree: scale == 1));
+        bool hasShared = pass.Solver.Store.TryGetShared(child, ConstraintType.Width, out _);
+        if (scale == 1 && (block.GrewWider || isKnown || hasShared))
+        {
+            widths[child] = (Math.Max(known.Width, block.Width), Math.Max(known.Asked, Math.Max(block.AskedWidth, block.Width)));
+            block.GrewWider = true;
+        }
+
+        return block;
+    }
+
     // The largest radius at which the children fit the box, or a negative number when they do not fit at all.
     private static double FindRadius(LayoutPass pass, LayoutSlot slot, List<LayoutBlock> ring, (double X, double Y)[] points, LayoutBlock? center, bool isWhole)
     {
-        double radius = isWhole && ring.Count > 1 ? Math.Min(slot.Width, slot.Height) / 2 : double.PositiveInfinity;
+        double radius = isWhole && ring.Count > 1 && center is null ? Math.Min(slot.Width, slot.Height) / 2 : double.PositiveInfinity;
         if (center is not null)
         {
             Limit(0, slot.Width - center.Width);

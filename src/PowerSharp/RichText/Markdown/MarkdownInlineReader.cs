@@ -688,7 +688,16 @@ internal sealed class MarkdownInlineReader
         public MarkdownLink? Link { get; set; }
     }
 
-    private readonly record struct Bracket(int Token, int Start, bool IsImage, Delimiter? Top);
+    private readonly struct Bracket(int token, int start, bool isImage, Delimiter? top)
+    {
+        public int Token { get; } = token;
+
+        public int Start { get; } = start;
+
+        public bool IsImage { get; } = isImage;
+
+        public Delimiter? Top { get; } = top;
+    }
 
     private sealed class Delimiter(char character, int count, bool canOpen, bool canClose, int token, Token text)
     {

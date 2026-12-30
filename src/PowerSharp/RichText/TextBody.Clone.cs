@@ -34,7 +34,11 @@ public sealed partial class TextBody
     internal TextBody Clone(TextCloneMap? map)
     {
         var copy = new TextBody();
-        TextBodyPropertiesCloning.Copy(Properties, copy.Properties, map);
+        if (PropertiesOrNull is { } declared)
+        {
+            TextBodyPropertiesCloning.Copy(declared, copy.Properties, map);
+        }
+
         copy.ListStyle.CopyFrom(ListStyle, map);
 
         // The new body holds one empty paragraph that the first copy replaces.

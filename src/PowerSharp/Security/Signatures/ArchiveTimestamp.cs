@@ -145,8 +145,15 @@ internal static class ArchiveTimestamp
     }
 
     /// <summary>What a reference of <c>SignedInfo</c> refers to, with the transform that makes octets of it.</summary>
-    /// <param name="Target">The element.</param>
-    /// <param name="Transform">The canonicalization of the reference, or <see langword="null"/> when it has none.</param>
-    /// <param name="PrefixList">The prefix list of exclusive canonicalization, or <see langword="null"/>.</param>
-    internal readonly record struct SignedElement(XmlElement Target, CanonicalizationAlgorithm? Transform, string? PrefixList);
+    /// <param name="target">The element.</param>
+    /// <param name="transform">The canonicalization of the reference, or <see langword="null"/> when it has none.</param>
+    /// <param name="prefixList">The prefix list of exclusive canonicalization, or <see langword="null"/>.</param>
+    internal readonly struct SignedElement(XmlElement target, CanonicalizationAlgorithm? transform, string? prefixList)
+    {
+        public XmlElement Target { get; } = target;
+
+        public CanonicalizationAlgorithm? Transform { get; } = transform;
+
+        public string? PrefixList { get; } = prefixList;
+    }
 }

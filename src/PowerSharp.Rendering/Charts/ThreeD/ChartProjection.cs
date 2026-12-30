@@ -101,14 +101,19 @@ internal sealed record ChartView(double RotationX, double RotationY, double Pers
 
 /// <summary>
 /// Projects a 3D chart onto its plot area (T17.14.01, RR-CHR-150). The formulas were fitted to the pictures of PowerPoint: the view fits what is drawn into the
-/// field of view of the camera for the width and the height apart, and the farther of the two cameras is taken.
+/// field of view of the camera for the width and the height apart, and the farther of the two cameras is taken. Then the camera moves back a little.
 /// </summary>
 internal sealed class ChartProjection
 {
-    // The part of the plot area that a rotated scene fills, and the points that one with right angles leaves free.
-    private const double Margin = 35.0 / 36;
-    private const double RightAngleMarginX = 6;
-    private const double RightAngleMarginY = 4;
+    // The distance of the camera from the middle of a rotated scene, as a multiple of the one from which the scene fills the plot area.
+    private const double StepBack = 36.0 / 35;
+
+    // The points around a scene with right angles, at the size at which the box of the chart without its walls is as wide as the plot area. Behind the scene it is twice that, and nothing
+    // before it.
+    private const double RightAnglePadding = 1.875;
+
+    // Without perspective, and with right angles, the camera is only very far away. Degrees.
+    private const double LeastFieldOfView = 0.1;
     private readonly ScenePoint _right;
     private readonly ScenePoint _up;
     private readonly ScenePoint _away;
@@ -118,10 +123,13 @@ internal sealed class ChartProjection
     private readonly double _shiftY;
     private readonly double _centerX;
     private readonly double _centerY;
+    private readonly ScenePoint _sight;
 
     private ChartProjection(ChartView view, ScenePoint right, ScenePoint up, ScenePoint away, double scale, double distance, double shiftX, double shiftY, ChartRect area)
     {
         View = view;
+        // With right angles the depth is drawn as a shift, and that is the direction in which one looks.
+        _sight = view.IsRightAngle ? new ScenePoint(-right.Z, -up.Z, 1).Normalize() : away;
         (_right, _up, _away) = (right, up, away);
         (_scale, _distance, _shiftX, _shiftY) = (scale, distance, shiftX, shiftY);
         (_centerX, _centerY) = (area.CenterX, area.CenterY);
@@ -130,70 +138,63 @@ internal sealed class ChartProjection
     internal ChartView View { get; }
 
     /// <summary>Gets the points that a unit of the space is long, where there is no perspective, and at the middle of the scene otherwise.</summary>
-    internal double Scale => _distance > 0 ? _scale / _distance : _scale;
+    internal double Scale => _scale / _distance;
 
     /// <summary>Finds the projection that fits points into an area.</summary>
-    internal static ChartProjection Fit(ChartView view, ReadOnlySpan<ScenePoint> points, ChartRect area)
+    /// <param name="view">The view.</param>
+    /// <param name="points">What has to be inside of the area.</param>
+    /// <param name="area">The area.</param>
+    /// <param name="width">The width of the box of the chart without its walls. It is the measure of the room around a scene with right angles.</param>
+    internal static ChartProjection Fit(ChartView view, ReadOnlySpan<ScenePoint> points, ChartRect area, double width = 1)
     {
         ArgumentNullException.ThrowIfNull(view);
         (double sinX, double cosX) = view.GetElevation();
         (double sinY, double cosY) = view.GetTurn();
+        (ScenePoint low, ScenePoint high) = GetBox(points);
+        double field = view.IsRightAngle ? LeastFieldOfView : Math.Max(LeastFieldOfView, view.Perspective / 2);
+        (double sin, double cos) = DeterministicMath.SinCos(field / 2 * Math.PI / 180);
+        double focus = area.Height / 2 * cos / sin;
         if (view.IsRightAngle)
         {
-            var across = new ScenePoint(1, 0, sinY);
-            var upwards = new ScenePoint(0, 1, sinX);
-            (double left, double right, double bottom, double top) = GetBounds(points, across, upwards);
-            double size = Math.Min(Share(Math.Max(0, area.Width - RightAngleMarginX), right - left), Share(Math.Max(0, area.Height - RightAngleMarginY), top - bottom));
-            return new ChartProjection(view, across, upwards, new ScenePoint(-sinY, -sinX, 1).Normalize(), size, 0, -(left + right) / 2, -(bottom + top) / 2, area);
+            double padding = area.Width > 0 ? RightAnglePadding * width / area.Width : 0;
+            ScenePoint[] room = new SceneCell(low.X - padding, high.X + padding, low.Y - padding, high.Y + padding, low.Z, high.Z + (2 * padding)).GetCorners();
+            return Fit(room, new ScenePoint(1, 0, sinY), new ScenePoint(0, 1, sinX), new ScenePoint(0, 0, 1), 1);
         }
 
-        var x = new ScenePoint(cosY, 0, sinY);
-        var y = new ScenePoint(-sinX * sinY, cosX, sinX * cosY);
-        var z = new ScenePoint(-cosX * sinY, -sinX, cosX * cosY);
-        if (view.Perspective <= 0)
-        {
-            (double left, double right, double bottom, double top) = GetBounds(points, x, y);
-            double size = Math.Min(Share(Margin * area.Width, right - left), Share(Margin * area.Height, top - bottom));
-            return new ChartProjection(view, x, y, z, size, 0, -(left + right) / 2, -(bottom + top) / 2, area);
-        }
+        return Fit(points, new ScenePoint(cosY, 0, sinY), new ScenePoint(-sinX * sinY, cosX, sinX * cosY), new ScenePoint(-cosX * sinY, -sinX, cosX * cosY), StepBack);
 
-        (double sin, double cos) = DeterministicMath.SinCos(view.Perspective / 4 * Math.PI / 180);
-        double focus = area.Height / 2 * cos / sin;
-        (double shiftX, double distanceX) = FitSide(points, x, z, Margin * area.Width / 2 / focus);
-        (double shiftY, double distanceY) = FitSide(points, y, z, Margin * area.Height / 2 / focus);
-        return new ChartProjection(view, x, y, z, focus, Math.Max(distanceX, distanceY), shiftX, shiftY, area);
-
-        static double Share(double length, double size)
+        ChartProjection Fit(ReadOnlySpan<ScenePoint> room, ScenePoint x, ScenePoint y, ScenePoint z, double step)
         {
-            return size > 0 ? length / size : 0;
+            (double shiftX, double distanceX) = FitSide(room, x, z, area.Width / 2 / focus);
+            (double shiftY, double distanceY) = FitSide(room, y, z, area.Height / 2 / focus);
+            double middle = z.Dot((low + high) * 0.5);
+            return new ChartProjection(view, x, y, z, focus, ((Math.Max(distanceX, distanceY) + middle) * step) - middle, shiftX, shiftY, area);
         }
     }
 
     /// <summary>Gets where a point is in the chart.</summary>
     internal ChartPlace Project(ScenePoint point)
     {
-        double scale = _scale;
-        if (_distance > 0)
-        {
-            // What is beside the camera is far out of the picture. Nothing of the scene is, and this keeps the numbers finite.
-            scale /= Math.Max(_distance + _away.Dot(point), 1e-9 * _distance);
-        }
-
+        // What is beside the camera is far out of the picture. Nothing of the scene is, and this keeps the numbers finite.
+        double scale = _scale / Math.Max(_distance + _away.Dot(point), 1e-9 * _distance);
         return new ChartPlace(_centerX + ((_right.Dot(point) + _shiftX) * scale), _centerY - ((_up.Dot(point) + _shiftY) * scale));
     }
 
     /// <summary>Gets how far a point is from the camera; only differences count.</summary>
     internal double GetDepth(ScenePoint point)
     {
-        return _away.Dot(point);
+        return _sight.Dot(point);
     }
 
     /// <summary>Gets the direction from a point to the camera, with any length.</summary>
     internal ScenePoint ToCamera(ScenePoint from)
     {
-        return _distance > 0
-            ? (_right * (-_shiftX - _right.Dot(from))) + (_up * (-_shiftY - _up.Dot(from))) + (_away * (-_distance - _away.Dot(from)))
-            : _away * -1;
+        if (View.IsRightAngle)
+        {
+            return _sight * -1;
+        }
+
+        return (_right * (-_shiftX - _right.Dot(from))) + (_up * (-_shiftY - _up.Dot(from))) + (_away * (-_distance - _away.Dot(from)));
     }
 
     /// <summary>Tells whether the camera sees the outer side of a face.</summary>
@@ -208,17 +209,21 @@ internal sealed class ChartProjection
         return View.IsRightAngle ? direction : new ScenePoint(_right.Dot(direction), _up.Dot(direction), _away.Dot(direction));
     }
 
-    private static (double Left, double Right, double Bottom, double Top) GetBounds(ReadOnlySpan<ScenePoint> points, ScenePoint right, ScenePoint up)
+    private static (ScenePoint Low, ScenePoint High) GetBox(ReadOnlySpan<ScenePoint> points)
     {
-        (double minX, double maxX, double minY, double maxY) = (double.PositiveInfinity, double.NegativeInfinity, double.PositiveInfinity, double.NegativeInfinity);
-        foreach (ScenePoint point in points)
+        if (points.IsEmpty)
         {
-            (double x, double y) = (right.Dot(point), up.Dot(point));
-            (minX, maxX) = (Math.Min(minX, x), Math.Max(maxX, x));
-            (minY, maxY) = (Math.Min(minY, y), Math.Max(maxY, y));
+            return default;
         }
 
-        return points.IsEmpty ? default : (minX, maxX, minY, maxY);
+        (ScenePoint low, ScenePoint high) = (points[0], points[0]);
+        foreach (ScenePoint point in points)
+        {
+            low = new ScenePoint(Math.Min(low.X, point.X), Math.Min(low.Y, point.Y), Math.Min(low.Z, point.Z));
+            high = new ScenePoint(Math.Max(high.X, point.X), Math.Max(high.Y, point.Y), Math.Max(high.Z, point.Z));
+        }
+
+        return (low, high);
     }
 
     // The nearest camera that has all points inside of its field of view, whose half is an angle with the given tangent.

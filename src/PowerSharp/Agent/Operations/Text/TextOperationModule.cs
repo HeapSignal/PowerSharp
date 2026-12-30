@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.Text;
 
@@ -100,28 +101,28 @@ internal sealed class TextOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(SetTextOperation))]
-[JsonSerializable(typeof(InsertTextOperation))]
-[JsonSerializable(typeof(DeleteTextOperation))]
-[JsonSerializable(typeof(InsertParagraphOperation))]
-[JsonSerializable(typeof(DeleteParagraphOperation))]
-[JsonSerializable(typeof(MoveParagraphOperation))]
-[JsonSerializable(typeof(SplitParagraphOperation))]
-[JsonSerializable(typeof(MergeParagraphsOperation))]
-[JsonSerializable(typeof(InsertFieldOperation))]
-[JsonSerializable(typeof(SetParagraphFormatOperation))]
-[JsonSerializable(typeof(SetBulletsOperation))]
-[JsonSerializable(typeof(SetTextBodyFormatOperation))]
-[JsonSerializable(typeof(SetAutofitOperation))]
-[JsonSerializable(typeof(SetLanguageOperation))]
-[JsonSerializable(typeof(SetTextStyleOperation))]
-[JsonSerializable(typeof(FormatTextOperation))]
-[JsonSerializable(typeof(ReplaceTextOperation))]
-[JsonSerializable(typeof(MarkTextOperation))]
-[JsonSerializable(typeof(NormalizeRunsOperation))]
-[JsonSerializable(typeof(MaterializeFormattingOperation))]
-[JsonSerializable(typeof(RemoveRedundantFormattingOperation))]
-[JsonSerializable(typeof(TagLanguagesOperation))]
-[JsonSerializable(typeof(ApplyTypographyOperation))]
-internal sealed partial class TextOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(SetTextOperation))]
+[JsonContract(typeof(InsertTextOperation))]
+[JsonContract(typeof(DeleteTextOperation))]
+[JsonContract(typeof(InsertParagraphOperation))]
+[JsonContract(typeof(DeleteParagraphOperation))]
+[JsonContract(typeof(MoveParagraphOperation))]
+[JsonContract(typeof(SplitParagraphOperation))]
+[JsonContract(typeof(MergeParagraphsOperation))]
+[JsonContract(typeof(InsertFieldOperation))]
+[JsonContract(typeof(SetParagraphFormatOperation))]
+[JsonContract(typeof(SetBulletsOperation))]
+[JsonContract(typeof(SetTextBodyFormatOperation))]
+[JsonContract(typeof(SetAutofitOperation))]
+[JsonContract(typeof(SetLanguageOperation))]
+[JsonContract(typeof(SetTextStyleOperation))]
+[JsonContract(typeof(FormatTextOperation))]
+[JsonContract(typeof(ReplaceTextOperation))]
+[JsonContract(typeof(MarkTextOperation))]
+[JsonContract(typeof(NormalizeRunsOperation))]
+[JsonContract(typeof(MaterializeFormattingOperation))]
+[JsonContract(typeof(RemoveRedundantFormattingOperation))]
+[JsonContract(typeof(TagLanguagesOperation))]
+[JsonContract(typeof(ApplyTypographyOperation))]
+internal sealed partial class TextOperationJsonContext : JsonContractContext;

@@ -8,6 +8,8 @@ using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Flat;
+using PowerSharp.Formats.Odf.Formatting;
+using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Operations;
@@ -15,19 +17,32 @@ using PowerSharp.Primitives.Operations;
 namespace PowerSharp.Formats.Odf.Writer;
 
 /// <summary>A typeface that the presentation uses, with what the model knows about it (spec 23 FR-ODP-390, FR-ODP-416).</summary>
-/// <param name="Name">The family name as the styles write it in <c>style:font-name</c>.</param>
-/// <param name="PitchFamily">The pitch and family byte of the model's font reference (the <c>lfPitchAndFamily</c> of the Windows <c>LOGFONT</c>: pitch in the low two bits, family in the high nibble), or <see langword="null"/> when the model has none.</param>
-/// <param name="Panose">The PANOSE classification as 20 hexadecimal digits, or <see langword="null"/>.</param>
-/// <param name="Charset">The Windows character set number of the model's font reference, or <see langword="null"/>.</param>
-/// <param name="EmbeddedData">The font file that the presentation embeds for the typeface (OpenType, TrueType or WOFF), or <see langword="null"/> when it embeds none.</param>
-/// <param name="EmbeddingPermitted">Whether the license of the font (its <c>fsType</c>) permits embedding it in the file that is written.</param>
-internal sealed record OdfFontSource(
-    string Name,
-    byte? PitchFamily = null,
-    string? Panose = null,
-    byte? Charset = null,
-    IBlobSource? EmbeddedData = null,
-    bool EmbeddingPermitted = false);
+/// <param name="name">The family name as the styles write it in <c>style:font-name</c>.</param>
+/// <param name="pitchFamily">The pitch and family byte of the model's font reference (the <c>lfPitchAndFamily</c> of the Windows <c>LOGFONT</c>: pitch in the low two bits, family in the high nibble), or <see langword="null"/> when the model has none.</param>
+/// <param name="panose">The PANOSE classification as 20 hexadecimal digits, or <see langword="null"/>.</param>
+/// <param name="charset">The Windows character set number of the model's font reference, or <see langword="null"/>.</param>
+/// <param name="embeddedData">The font file that the presentation embeds for the typeface (OpenType, TrueType or WOFF), or <see langword="null"/> when it embeds none.</param>
+/// <param name="embeddingPermitted">Whether the license of the font (its <c>fsType</c>) permits embedding it in the file that is written.</param>
+internal sealed class OdfFontSource(
+    string name,
+    byte? pitchFamily = null,
+    string? panose = null,
+    byte? charset = null,
+    IBlobSource? embeddedData = null,
+    bool embeddingPermitted = false)
+{
+    public string Name { get; } = name;
+
+    public byte? PitchFamily { get; } = pitchFamily;
+
+    public string? Panose { get; } = panose;
+
+    public byte? Charset { get; } = charset;
+
+    public IBlobSource? EmbeddedData { get; } = embeddedData;
+
+    public bool EmbeddingPermitted { get; } = embeddingPermitted;
+}
 
 /// <summary>
 /// Writes the font face declarations of a part (spec 23 FR-ODP-390, FR-ODP-416): one <c>style:font-face</c> for every typeface that the styles of the
@@ -112,6 +127,26 @@ internal sealed class FontFaceWriter
         }
     }
 
+    /// <summary>Declares faces of the file that was read as they were. A typeface whose font is embedded has a declaration of its own.</summary>
+    /// <param name="faces">The faces, each with a name of its own.</param>
+    internal void Keep(IEnumerable<OdfFontFace> faces)
+    {
+        ArgumentNullException.ThrowIfNull(faces);
+        foreach (OdfFontFace source in faces)
+        {
+            if (Sanitize(source.Name) == source.Name)
+            {
+                if (!_faces.TryGetValue(source.Name, out Face? face))
+                {
+                    face = new Face(source.Name);
+                    _faces.Add(source.Name, face);
+                }
+
+                face.Source = source.Element;
+            }
+        }
+    }
+
     /// <summary>Declares a face with what the model knows about it, and embeds its font file when that is asked for and permitted.</summary>
     /// <param name="source">The typeface.</param>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
@@ -151,6 +186,12 @@ internal sealed class FontFaceWriter
         ArgumentNullException.ThrowIfNull(writer);
         foreach (Face face in _faces.Values)
         {
+            if (face is { Source: { } source, FontPath: null })
+            {
+                OdfResourcePreservation.Write(writer, source);
+                continue;
+            }
+
             MasterPageWriter.Start(writer, OdfNamespace.Style, "font-face");
             MasterPageWriter.Attribute(writer, OdfNamespace.Style, "name", face.Name);
             MasterPageWriter.Attribute(writer, OdfNamespace.Svg, "font-family", Family(face.Name));
@@ -367,6 +408,8 @@ internal sealed class FontFaceWriter
         public byte? Charset { get; set; }
 
         public string? FontPath { get; set; }
+
+        public OdfStyleElement? Source { get; set; }
 
         public string? FontFormat { get; set; }
     }

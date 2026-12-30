@@ -232,6 +232,22 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
             XmlPath: path.Length == 0 ? null : path);
     }
 
+    /// <summary>Notes where the element starts that the reader is on, for <see cref="LocationOf"/>. This costs far less than <see cref="CurrentLocation"/>, which makes the path.</summary>
+    /// <returns>The line and the column, both 0 when they are not known.</returns>
+    internal (int Line, int Column) MarkElement()
+    {
+        return _origin is null && _inner.HasLineInfo() && _inner.LineNumber > 0 ? (_inner.LineNumber, _inner.LinePosition) : default;
+    }
+
+    /// <summary>Gets the location that <see cref="CurrentLocation"/> gave on the start tag of an element, on its end tag.</summary>
+    /// <param name="mark">What <see cref="MarkElement"/> returned on the start tag.</param>
+    /// <returns>The location.</returns>
+    internal DiagnosticLocation LocationOf((int Line, int Column) mark)
+    {
+        DiagnosticLocation location = CurrentLocation();
+        return _origin is not null ? location : location with { Line = mark.Line > 0 ? mark.Line : null, Column = mark.Line > 0 ? mark.Column : null };
+    }
+
     /// <summary>
     /// Tells where the content of this reader stands in the part, for a reader over the raw XML of an element that another reader of the part gave
     /// (<see cref="ReadRawElement(out PowerSharp.Packaging.Mce.MceScope)"/>): <see cref="CurrentLocation"/> then gives the line and column of that element and its path, followed by the path inside it.

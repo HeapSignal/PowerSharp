@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.Rendering.Charts;
+using PowerSharp.Rendering.Raster;
 
 namespace PowerSharp.Rendering;
 
@@ -23,6 +24,9 @@ public sealed partial record RenderOptions
         get;
         init => field = value ?? throw new ArgumentNullException(nameof(Charts));
     } = ChartRenderOptions.Default;
+
+    /// <summary>Gets the options of the image that the pages are drawn for, on whose whole pixels charts have their lines; <see langword="null"/> for everything else.</summary>
+    internal RasterOptions? ChartImage { get; init; }
 
     /// <summary>Gets the options for a format without structure tags, which has no place for a table that is only read out (FR-CHR-197).</summary>
     internal RenderOptions WithoutChartDataTables()

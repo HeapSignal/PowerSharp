@@ -97,11 +97,20 @@ internal sealed record MarkdownLink(string Destination, string? Title);
 /// A stretch of text with one formatting, or a hard line break. Nested emphasis is flat, because text can only be bold or not: each stretch has the
 /// union of the styles around it, and neighbours differ in formatting or link.
 /// </summary>
-/// <param name="Kind">The kind.</param>
-/// <param name="Text">The text with escapes and references resolved and soft line breaks as spaces; empty for a break.</param>
-/// <param name="Styles">The formatting.</param>
-/// <param name="Link">The link the text belongs to, or <see langword="null"/>. Stretches of one link share the instance.</param>
-internal readonly record struct MarkdownInline(MarkdownInlineKind Kind, string Text, MarkdownStyles Styles, MarkdownLink? Link);
+/// <param name="kind">The kind.</param>
+/// <param name="text">The text with escapes and references resolved and soft line breaks as spaces; empty for a break.</param>
+/// <param name="styles">The formatting.</param>
+/// <param name="link">The link the text belongs to, or <see langword="null"/>. Stretches of one link share the instance.</param>
+internal readonly struct MarkdownInline(MarkdownInlineKind kind, string text, MarkdownStyles styles, MarkdownLink? link)
+{
+    public MarkdownInlineKind Kind { get; } = kind;
+
+    public string Text { get; init; } = text;
+
+    public MarkdownStyles Styles { get; } = styles;
+
+    public MarkdownLink? Link { get; } = link;
+}
 
 /// <summary>A paragraph or list item.</summary>
 internal sealed class MarkdownBlock
@@ -136,11 +145,21 @@ internal sealed class MarkdownBlock
 }
 
 /// <summary>A construct that was kept as text.</summary>
-/// <param name="Construct">The construct.</param>
-/// <param name="Line">The line it starts in, from 1.</param>
-internal readonly record struct MarkdownWarning(MarkdownConstruct Construct, int Line);
+/// <param name="construct">The construct.</param>
+/// <param name="line">The line it starts in, from 1.</param>
+internal readonly struct MarkdownWarning(MarkdownConstruct construct, int line)
+{
+    public MarkdownConstruct Construct { get; } = construct;
+
+    public int Line { get; } = line;
+}
 
 /// <summary>The result of <see cref="MarkdownSubsetParser"/>.</summary>
-/// <param name="Blocks">The blocks in document order; a list item is followed by the blocks nested in it.</param>
-/// <param name="Warnings">The constructs outside the subset; those of inline content follow the block they are in.</param>
-internal sealed record MarkdownSubset(IReadOnlyList<MarkdownBlock> Blocks, IReadOnlyList<MarkdownWarning> Warnings);
+/// <param name="blocks">The blocks in document order; a list item is followed by the blocks nested in it.</param>
+/// <param name="warnings">The constructs outside the subset; those of inline content follow the block they are in.</param>
+internal sealed class MarkdownSubset(IReadOnlyList<MarkdownBlock> blocks, IReadOnlyList<MarkdownWarning> warnings)
+{
+    public IReadOnlyList<MarkdownBlock> Blocks { get; } = blocks;
+
+    public IReadOnlyList<MarkdownWarning> Warnings { get; } = warnings;
+}

@@ -1348,6 +1348,8 @@ PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendMaxWidthFraction.get -> 
 PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendMaxWidthFraction.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendRowGap.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendRowGap.init -> void
+PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendRowLineHeights.get -> double
+PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendRowLineHeights.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.MaxCategoryBandFraction.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.MaxCategoryBandFraction.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.MaxLayoutIterations.get -> int

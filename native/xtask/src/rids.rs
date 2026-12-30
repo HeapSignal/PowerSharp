@@ -71,6 +71,12 @@ impl Rid {
         self.system() == System::AppleMobile
     }
 
+    /// `true` for the systems that a release may lack, because their builds may fail (P3, FR-NAT-124, FR-NAT-125).
+    #[must_use]
+    pub fn is_best_effort(&self) -> bool {
+        matches!(self.system(), System::Browser | System::NewGlibc)
+    }
+
     /// `true` for the targets that ship a static library (Apple mobile and WebAssembly) and no dynamic library.
     #[must_use]
     pub fn is_static(&self) -> bool {

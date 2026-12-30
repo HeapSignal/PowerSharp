@@ -1,0 +1,72 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System.Globalization;
+using System.Text.Json;
+using PowerSharp.Rendering.Raster;
+using PowerSharp.Rendering.Tests.Visual.Scene;
+using PowerSharp.Testing;
+using PowerSharp.Testing.Imaging;
+
+namespace PowerSharp.Rendering.Tests.Visual;
+
+/// <summary>Compares slides with PowerPoint's pictures of them, writes a report with a picture of the differences of each, and holds the median and the fifth percentile against their limits.</summary>
+internal sealed class ReferenceRun : IDisposable
+{
+    private readonly TestTempDirectory? _temporary;
+
+    /// <summary>Starts a run whose report goes to the results of the test, or to a folder that ends with the run.</summary>
+    public ReferenceRun(TestContext context, string name)
+    {
+        Folder = Path.Combine(context.TestRunResultsDirectory ?? (_temporary = new TestTempDirectory()).Path, name);
+    }
+
+    /// <summary>Starts a run whose report goes to a folder.</summary>
+    public ReferenceRun(string folder)
+    {
+        Folder = folder;
+    }
+
+    public string Folder { get; }
+
+    public List<SceneScore> Scores { get; } = [];
+
+    /// <summary>Compares a slide, at the size of the other picture.</summary>
+    /// <param name="id">The name of the deck.</param>
+    /// <param name="number">The number of the slide in the report.</param>
+    /// <param name="tags">The features that the report names.</param>
+    /// <param name="slide">The slide.</param>
+    /// <param name="expected">The picture of PowerPoint.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the fonts of this computer, with which PowerPoint drew.</param>
+    /// <returns>Our picture.</returns>
+    public RgbaImage Compare(string id, int number, IReadOnlyList<string> tags, Slide slide, RgbaImage expected, RenderOptions? options = null)
+    {
+        RgbaImage actual = Render(slide, options ?? new RenderOptions(), expected.Width, expected.Height);
+        string picture = string.Create(CultureInfo.InvariantCulture, $"{id.Replace('/', '-').Replace('#', '-')}-{number}.png");
+        _ = Directory.CreateDirectory(Folder);
+        File.WriteAllBytes(Path.Combine(Folder, picture), TestPng.Write(Heatmap.Draw(expected, actual)));
+        Scores.Add(new SceneScore(string.Create(CultureInfo.InvariantCulture, $"{id}#{number}"), Ssim.Compute(expected, actual), tags, picture));
+        return actual;
+    }
+
+    /// <summary>Writes the report and fails when a limit is missed.</summary>
+    public void Finish(SceneThresholds thresholds, TestContext? context = null)
+    {
+        _ = Directory.CreateDirectory(Folder);
+        string report = thresholds.Report(Scores);
+        File.WriteAllText(Path.Combine(Folder, "ssim.md"), report);
+        File.WriteAllText(Path.Combine(Folder, "ssim.json"), JsonSerializer.Serialize(Scores, JsonSerializerOptions.Web));
+        context?.WriteLine(report);
+        Assert.IsEmpty(thresholds.Judge(Scores), report);
+    }
+
+    public static RgbaImage Render(Slide slide, RenderOptions options, int width = PowerPointRenders.Width, int height = PowerPointRenders.Height)
+    {
+        using RenderedImage image = slide.RenderToImage(new RasterOptions { Width = width, Height = height, Backend = RasterBackendKind.Managed }, options);
+        return ManagedRasterVisualRenderer.Copy(image.Pixels);
+    }
+
+    public void Dispose()
+    {
+        _temporary?.Dispose();
+    }
+}

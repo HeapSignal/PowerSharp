@@ -13,16 +13,27 @@ namespace PowerSharp.Formats.Pptx;
 /// One part that <see cref="PartNameAllocator.Normalize"/> names: its kind, the name it has now and the position that fixes its place in its
 /// family (spec 21 section 6.4).
 /// </summary>
-/// <param name="Kind">The kind of the part.</param>
-/// <param name="Current">The name the part has now. A part of a family with a fixed name, a preserved name or a name chosen by its owner chapter keeps it.</param>
-/// <param name="Position">
+/// <param name="kind">The kind of the part.</param>
+/// <param name="current">The name the part has now. A part of a family with a fixed name, a preserved name or a name chosen by its owner chapter keeps it.</param>
+/// <param name="position">
 /// The primary sort key inside the family of the part, ascending. It is the position of the slide for slides, notes slides and legacy comments, the
 /// position of the master for layouts and masters, and the zero-based ordinal of the first reference in document order for every other family (themes
 /// as section 6.4 orders them, media, charts and so on).
 /// </param>
-/// <param name="SubPosition">The secondary sort key: the position of a layout in its master; zero for every other kind.</param>
-/// <param name="SlideId">The slide identifier (<c>p:sldId/@id</c>) of the slide that owns a modern comment part; required for <see cref="PartKind.ModernComments"/>, zero for every other kind.</param>
-internal readonly record struct PartNamingEntry(PartKind Kind, PartName Current, int Position = 0, int SubPosition = 0, uint SlideId = 0);
+/// <param name="subPosition">The secondary sort key: the position of a layout in its master; zero for every other kind.</param>
+/// <param name="slideId">The slide identifier (<c>p:sldId/@id</c>) of the slide that owns a modern comment part; required for <see cref="PartKind.ModernComments"/>, zero for every other kind.</param>
+internal readonly struct PartNamingEntry(PartKind kind, PartName current, int position = 0, int subPosition = 0, uint slideId = 0)
+{
+    public PartKind Kind { get; } = kind;
+
+    public PartName Current { get; } = current;
+
+    public int Position { get; } = position;
+
+    public int SubPosition { get; } = subPosition;
+
+    public uint SlideId { get; } = slideId;
+}
 
 /// <summary>
 /// Allocates and renumbers the names of the parts of a PPTX-family package (spec 21 section 6.4, FR-PPTX-063): the two behaviours of the save
@@ -518,7 +529,16 @@ internal sealed class PartNameAllocator
         return new Family(index, prefix, suffix, string.Equals(suffix, ExtensionToken, StringComparison.Ordinal));
     }
 
-    private sealed record Family(int Index, string Prefix, string Suffix, bool HasExtension);
+    private sealed class Family(int index, string prefix, string suffix, bool hasExtension)
+    {
+        public int Index { get; } = index;
+
+        public string Prefix { get; } = prefix;
+
+        public string Suffix { get; } = suffix;
+
+        public bool HasExtension { get; } = hasExtension;
+    }
 
     private sealed class FamilyState
     {

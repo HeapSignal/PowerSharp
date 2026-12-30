@@ -164,6 +164,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The scripts for the tasks that need Office: their syntax and the logic that needs none, in both shells that a PC can have (docs/dev/windows-tasks.md).
+      - name: Test the scripts of eng/windows (Windows PowerShell)
+        if: runner.os == 'Windows' && contains(matrix.part, 'conformance')
+        shell: powershell
+        run: ./eng/windows/Test-WindowsTasks.ps1
+      - name: Test the scripts of eng/windows (PowerShell 7)
+        if: runner.os == 'Windows' && contains(matrix.part, 'conformance')
+        shell: pwsh
+        run: ./eng/windows/Test-WindowsTasks.ps1
       - name: Install the .NET SDK
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -858,6 +867,9 @@ jobs:
     name: pack
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # This workflow has no native libraries. MSBuild takes the property from the environment; without it the pack of PowerSharp.Rendering.Native would fail, as it does in a release (T02.07.06).
+      AllowManagedOnlyNativePackage: "true"
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

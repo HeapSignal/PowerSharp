@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
+using PowerSharp.Formats.Ppt.Pictures;
 using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -122,6 +123,9 @@ internal sealed class PptStreamSet
 
     /// <summary>Gets or sets the plaintext of the <c>Pictures</c> stream of an encrypted file, which <see cref="OpenPictures"/> then reads (FR-SEC-075); <see langword="null"/> for a file that is not encrypted.</summary>
     internal byte[]? DecryptedPictures { get; set; }
+
+    /// <summary>Gets or sets what reads the pictures after the load; <see langword="null"/> to copy them, as for an encrypted file.</summary>
+    internal PptPictureSource? KeptPictures { get; set; }
 
     /// <summary>Gets the <c>\u0005SummaryInformation</c> property set, or <see langword="null"/> when the file has none (FR-PPT-003).</summary>
     internal CfbStreamEntry? SummaryInformation { get; }

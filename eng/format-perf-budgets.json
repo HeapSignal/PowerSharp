@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "format": [
+    "The budgets of the formats PPT and ODP and of the short calls (spec 22, 23 and 34) as numbers, read by powersharp-bench budgets (T22.27.03, T23.26.02, T34.13.01).",
+    "The specification stays authoritative; ReleaseGateTests compares the IDs. The fields are those of perf-budgets.json. A release is judged by that file, not by this one.",
+    "Memory of a load is the most that it takes (peakHeapBytes), which is never below what the deck keeps."
+  ],
+  "budgets": [
+    { "id": "NFR-PPT-001", "checks": [{"benchmark": "ppt.load.20MB", "maxMs": 250}] },
+    { "id": "NFR-PPT-002", "checks": [{"benchmark": "ppt.load.20MB", "measurement": "peakHeapBytes", "max": 16777216, "maxPlus": {"documentStreamBytes": 3}}] },
+    { "id": "NFR-PPT-003", "checks": [
+      {"benchmark": "ppt.save.20MB", "maxMs": 400},
+      {"benchmark": "ppt.save.20MB", "measurement": "allocatedBytesPerOp", "max": 0, "maxPlus": {"fileBytes": 4}}
+    ] },
+    { "id": "NFR-PPT-004", "checks": [{"benchmark": "ppt.inspect.20MB", "maxMs": 10}], "heldBy": "PptInspectorTests of tests/PowerSharp.Tests, for the streams that are read" },
+    { "id": "NFR-ODP-001", "checks": [{"benchmark": "odp.load.20MB", "maxMs": 300}] },
+    { "id": "NFR-ODP-002", "checks": [{"benchmark": "odp.load.20MB", "measurement": "peakHeapBytes", "max": 16777216, "maxPlus": {"contentAndStylesBytes": 4}}] },
+    { "id": "NFR-ODP-003", "checks": [{"benchmark": "odp.save.20MB", "maxMs": 400}] },
+    { "id": "NFR-ODP-004", "checks": [{"benchmark": "odp.load.encrypted.20entries", "measurement": "addedPercent", "max": 30}] },
+    { "id": "NFR-LOW-001", "checks": [{"benchmark": "conversion.pdf.M", "measurement": "overheadPercent", "max": 5}] },
+    { "id": "NFR-LOW-003", "checks": [{"benchmark": "text.scan.500", "maxMs": 200}] },
+    { "id": "NFR-LOW-004", "checks": [{"benchmark": "conversion.merge.10x50", "maxMs": 1500}] }
+  ]
+}

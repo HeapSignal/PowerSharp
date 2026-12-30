@@ -43,7 +43,7 @@ internal sealed record TextFrame(TextBody Body, SizeF TextRectangle, float Shape
     }
 
     /// <summary>Gets the geometry of the shape.</summary>
-    internal ShapeGeometry? Geometry => Shape is null ? null : EffectiveGeometryResolver.Default.Get(Shape).Value;
+    internal ShapeGeometry? Geometry => Shape is null ? null : SketchedGeometry.GetDrawn(Shape);
 
     /// <summary>Lays the body out.</summary>
     /// <param name="fonts">The fonts.</param>
@@ -72,7 +72,7 @@ internal sealed record TextFrame(TextBody Body, SizeF TextRectangle, float Shape
             return null;
         }
 
-        ShapeGeometry geometry = EffectiveGeometryResolver.Default.Get(shape).Value;
+        ShapeGeometry geometry = SketchedGeometry.GetDrawn(shape);
         RectangleF rectangle = TextRectangleProvider.Get(geometry, size.Width, size.Height, cancellationToken: cancellationToken);
 
         // Text is not mirrored: it runs down along the y axis of the shape, as in the scene.

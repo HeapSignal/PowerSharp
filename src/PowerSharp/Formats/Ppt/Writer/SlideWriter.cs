@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.Slides;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -65,11 +67,12 @@ internal static class SlideWriter
         var slide = (Slide)page.Page;
         bool isBlank = context.Plan.WritesRoundTripRecords;
         SlideLayoutRow? row = isBlank ? null : GetLayoutRow(slide);
+        SlideAtom? source = context.Plan.HasOldMasters ? context.Presentation.PptRecords!.FindSlideAtom(slide) : null;
         writer.BeginContainer((ushort)RecordType.Slide);
         WriteSlideAtom(
             writer,
-            row?.Geometry ?? PptSlideGeometry.Blank,
-            row?.Placeholders ?? [],
+            source is null ? row?.Geometry ?? PptSlideGeometry.Blank : (PptSlideGeometry)source.Geometry,
+            source is null ? row?.Placeholders ?? [] : source.PlaceholderTypes,
             context.GetMaster(page)?.RecordId ?? 0,
             context.Plan.Find(slide.Notes)?.RecordId ?? 0,
             GetFlags(page, slide.DrawsMasterShapes));
@@ -85,7 +88,16 @@ internal static class SlideWriter
             RoundTripWriter.WriteOverrides(writer, slide, context);
         }
 
-        if (isBlank && page.Master is { } master)
+        if (isBlank && context.Plan.FindLayoutRecord(slide.Layout) is { } layout)
+        {
+            // The slide names the main master, and this record the layout in it.
+            writer.BeginAtom((ushort)RecordType.RoundTripContentMasterId12Atom);
+            writer.WriteUInt32((uint)layout.Master.MasterNumber);
+            writer.WriteUInt16((ushort)layout.Number);
+            writer.WriteUInt16(0);
+            writer.EndAtom();
+        }
+        else if (isBlank && !context.Plan.HasOldMasters && page.Master is { } master)
         {
             WriteNumber(writer, RecordType.RoundTripCompositeMasterId12Atom, (uint)master.MasterNumber);
         }
@@ -115,7 +127,7 @@ internal static class SlideWriter
         }
 
         WriteContent(writer, page, context);
-        if (context.Plan.WritesRoundTripRecords)
+        if (context.Plan.WritesRoundTripRecords && (page.Page is NotesPage || !context.Plan.HasOldMasters))
         {
             if (page.Page is NotesMaster master)
             {
@@ -174,6 +186,13 @@ internal static class SlideWriter
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(page);
+        if (context.FindRecord(page, RecordType.SlideShowSlideInfoAtom, 0) is { Length: > 0 } kept)
+        {
+            writer.WriteRecord(kept);
+            return;
+        }
+
         Span<byte> body = stackalloc byte[ShowInfoLength];
         body.Clear();
         body[ShowInfoFlags] = (byte)(ManualAdvance | (isHidden ? HiddenFlag : 0));
@@ -192,12 +211,20 @@ internal static class SlideWriter
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(context);
-        WritePreserved(writer, page.Page);
+        WritePreserved(writer, page.Page, isExtension: false);
         context.Stage.WriteDrawing(writer, page, context);
-        PptColorScheme.Create(page.Page.GetEffectiveTheme()).Write(writer, SchemeInstance);
+        if (context.FindRecord(page, RecordType.ColorSchemeAtom, SchemeInstance) is { Length: > 0 } scheme)
+        {
+            writer.WriteRecord(scheme);
+        }
+        else
+        {
+            PptColorScheme.Create(page.Page.GetEffectiveTheme()).Write(writer, SchemeInstance);
+        }
 
         // The name behind the round-trip records of a main master is the one of its theme, so this one stands for a master with a name of its own, even if it is the same.
-        if (page.Page.Name is { Length: > 0 } name)
+        // The name of a layout is in the XML of its content master, and PowerPoint writes no other one there (measured).
+        if (page.Role != PptPageRole.ContentMaster && page.Page.Name is { Length: > 0 } name)
         {
             ProgTagWriter.WriteString(writer, NameInstance, name);
         }
@@ -224,6 +251,7 @@ internal static class SlideWriter
         byte[] tag9 = styles is null ? [] : ProgTagWriter.Capture(context.Scope.Diagnostics, writer => TextMasterStyleWriter.WriteExtensions9(writer, styles));
         byte[] tag10 = ProgTagWriter.Capture(context.Scope.Diagnostics, writer =>
         {
+            WritePreserved(writer, page.Page, isExtension: true);
             if (styles is not null)
             {
                 TextMasterStyleWriter.WriteExtensions10(writer, styles);
@@ -231,7 +259,7 @@ internal static class SlideWriter
 
             if (page.Page is Slide slide)
             {
-                DocumentSettingsWriter.WriteComments(writer, slide, context.Losses.IsOmitted(slide, "comment.threaded"));
+                DocumentSettingsWriter.WriteComments(writer, slide, context.Losses.IsOmitted(slide, "comment.threaded"), context);
             }
 
             if (context.Stage.HasPageExtensions(page))
@@ -256,7 +284,7 @@ internal static class SlideWriter
     }
 
     // Records that no reader of the library knows stay with their page. The reader also keeps some that the writer builds from the model.
-    private static void WritePreserved(RecordWriter writer, SlideBase page)
+    private static void WritePreserved(RecordWriter writer, SlideBase page, bool isExtension)
     {
         if (page.PreservedOrNull is not { } preserved)
         {
@@ -267,6 +295,7 @@ internal static class SlideWriter
         {
             if (payload is { Format: PreservedFormat.Ppt, IsBinary: true } && PreservedRecords.IsWholeRecord(payload.Data.Span)
                 && PreservedRecords.GetType(payload.Data.Span) is var type
+                && ProgTagMapper.IsPageExtension(type) == isExtension
                 && type is not (RecordType.SlideAtom or RecordType.NotesAtom or RecordType.SlideShowSlideInfoAtom) && !RoundTripKeeper.IsKept(type))
             {
                 writer.WriteRecord(payload.Data.Span);

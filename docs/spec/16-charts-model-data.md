@@ -2429,7 +2429,7 @@ User shapes are drawn over the chart and stored in a chart drawing part (ECMA-37
 | `@r:id` naming an internal `odr:package` relationship | `SourceKind = EmbeddedWorkbook`, `WorkbookFormat` from the target content type (table 5.1) | Sniffing when the content type is generic: section 5.13 |
 | `@r:id` naming an internal `odr:oleObject` relationship | `SourceKind = EmbeddedWorkbook`, `WorkbookFormat = LegacyBiff` (or `Unknown`) | An OLE compound file; read-only (section 1) |
 | `@r:id` naming a relationship with `TargetMode="External"` (`odr:oleObject`, or `odr:package` from other producers) | `SourceKind = ExternalWorkbook`, `ChartData.ExternalWorkbook` = target | Target text kept verbatim; `ExternalWorkbook` is null when the text is not a valid URI (PS1602). `WorkbookFormat` from the target's extension, otherwise `Unknown` |
-| `@r:id` naming no relationship, or a missing target | `HasWorkbook` false | Section 5.13 (missing workbook) |
+| `@r:id` naming no relationship, or a missing target | `HasWorkbook` false | Section 5.13 (missing workbook). For a missing target `SourceKind` stays `EmbeddedWorkbook`; the relationship is dropped (PS2104), and a chart that is written again has no `c:externalData` until an edit gives it a recovered workbook |
 | `c:autoUpdate@val` | `ChartData.AutoUpdate` | Absent: false. Meaningful for external workbooks |
 
 | ID | Requirement | Pri | MS | Verify |

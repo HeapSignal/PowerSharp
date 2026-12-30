@@ -26,13 +26,18 @@ internal enum ReferenceAreaKind
 }
 
 /// <summary>One area of a reference: a cell, a range, whole columns or whole rows.</summary>
-/// <param name="Kind">The shape that the text had.</param>
-/// <param name="Range">
+/// <param name="kind">The shape that the text had.</param>
+/// <param name="range">
 /// The cells of the area. The start is the top left cell and the end the bottom right one, whatever order the text had; both carry the worksheet of
 /// the text, or <see langword="null"/>. A cell has the same start and end. Whole columns run from row 0 to row 1,048,575 and whole rows from
 /// column 0 to column 16,383, with no <c>$</c> marker on the side that the text did not write.
 /// </param>
-internal readonly record struct ReferenceArea(ReferenceAreaKind Kind, CellRange Range);
+internal readonly struct ReferenceArea(ReferenceAreaKind kind, CellRange range)
+{
+    public ReferenceAreaKind Kind { get; } = kind;
+
+    public CellRange Range { get; } = range;
+}
 
 /// <summary>What a piece of reference text is.</summary>
 internal enum ReferenceKind
@@ -417,9 +422,33 @@ internal static class CellReferenceReader
         return number;
     }
 
-    private readonly record struct CellToken(int Row, int Column, bool RowAbsolute, bool ColumnAbsolute, bool InGrid, bool HasDollar, int End);
+    private readonly struct CellToken(int row, int column, bool rowAbsolute, bool columnAbsolute, bool inGrid, bool hasDollar, int end)
+    {
+        public int Row { get; } = row;
 
-    private readonly record struct EdgeToken(int Index, bool Absolute, bool InGrid, int End);
+        public int Column { get; } = column;
+
+        public bool RowAbsolute { get; } = rowAbsolute;
+
+        public bool ColumnAbsolute { get; } = columnAbsolute;
+
+        public bool InGrid { get; } = inGrid;
+
+        public bool HasDollar { get; } = hasDollar;
+
+        public int End { get; } = end;
+    }
+
+    private readonly struct EdgeToken(int index, bool absolute, bool inGrid, int end)
+    {
+        public int Index { get; } = index;
+
+        public bool Absolute { get; } = absolute;
+
+        public bool InGrid { get; } = inGrid;
+
+        public int End { get; } = end;
+    }
 
     private enum ItemKind
     {
@@ -428,7 +457,18 @@ internal static class CellReferenceReader
         Deleted,
     }
 
-    private readonly record struct Item(ItemKind Kind, string? Sheet, ReferenceArea Area, string? Name, bool WorkbookQualified);
+    private readonly struct Item(ItemKind kind, string? sheet, ReferenceArea area, string? name, bool workbookQualified)
+    {
+        public ItemKind Kind { get; } = kind;
+
+        public string? Sheet { get; } = sheet;
+
+        public ReferenceArea Area { get; } = area;
+
+        public string? Name { get; } = name;
+
+        public bool WorkbookQualified { get; } = workbookQualified;
+    }
 
     /// <summary>One pass over the text. It records the first problem as the reason and never throws.</summary>
     private sealed class Scanner

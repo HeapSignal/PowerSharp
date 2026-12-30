@@ -1,0 +1,29 @@
+psdl-text 1
+page Slide 0 ""
+size 144 144
+background none
+PushTransform [0.72 0 0 0.72 0 0]
+  path1 = M 10 60 L 35 10 L 60 60 Z
+  paint1 = Solid rgba(0.2354 0.4707 0.7217 1)
+  FillPath path1 paint1 EvenOdd
+  path2 = M 75 60 L 100 10 L 125 60 Z
+  FillPath path2 paint1 EvenOdd
+  stroke1 = width 3 cap Round
+  paint2 = Solid rgba(0.1882 0.1882 0.2197 1)
+  StrokePath path2 stroke1 paint2
+  path3 = M 140 60 L 165 10 L 190 60 Z
+  StrokePath path3 stroke1 paint2
+  path4 = M 170 140 C 170 167.6143 138.66 190 100 190 C 61.34 190 30 167.6143 30 140 C 30 112.3857 61.34 90 100 90 C 138.66 90 170 112.3857 170 140 Z
+  PushClip path4 EvenOdd antialias
+    path5 = M 0 80 L 100 80 L 100 200 L 0 200 Z
+    paint3 = Solid rgba(0.8157 0.4707 0.157 1)
+    FillPath path5 paint3 EvenOdd
+    stroke2 = width 3
+    StrokePath path5 stroke2 paint2
+    path6 = M 100 80 L 200 80 L 200 200 L 100 200 Z
+    paint4 = Solid rgba(0.251 0.5647 0.3765 1)
+    FillPath path6 paint4 EvenOdd
+    StrokePath path6 stroke2 paint2
+  PopClip
+  StrokePath path4 stroke1 paint2
+PopTransform

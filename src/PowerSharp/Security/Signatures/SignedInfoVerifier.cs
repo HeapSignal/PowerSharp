@@ -80,11 +80,17 @@ internal sealed record SignedInfoReferenceResult(int Index, string? Uri, string?
 }
 
 /// <summary>The outcome of the <c>SignedInfo</c> and the signature value of one signature (spec 32 section 6.3 steps 3 and 4).</summary>
-/// <param name="Status">Whether <c>SignedInfo</c> was found.</param>
-/// <param name="References">The references, in document order; empty unless <paramref name="Status"/> is <see cref="SignedInfoStatus.Found"/>.</param>
-/// <param name="SignatureValue">The outcome of the signature value.</param>
-internal sealed record SignedInfoVerification(SignedInfoStatus Status, IReadOnlyList<SignedInfoReferenceResult> References, SignatureValueStatus SignatureValue)
+/// <param name="status">Whether <c>SignedInfo</c> was found.</param>
+/// <param name="references">The references, in document order; empty unless <paramref name="status"/> is <see cref="SignedInfoStatus.Found"/>.</param>
+/// <param name="signatureValue">The outcome of the signature value.</param>
+internal sealed class SignedInfoVerification(SignedInfoStatus status, IReadOnlyList<SignedInfoReferenceResult> references, SignatureValueStatus signatureValue)
 {
+    public SignedInfoStatus Status { get; } = status;
+
+    public IReadOnlyList<SignedInfoReferenceResult> References { get; } = references;
+
+    public SignatureValueStatus SignatureValue { get; } = signatureValue;
+
     /// <summary>Gets the <c>Algorithm</c> of the <c>CanonicalizationMethod</c>, or <see langword="null"/>.</summary>
     internal string? CanonicalizationMethod { get; init; }
 
@@ -230,7 +236,7 @@ internal static class SignedInfoVerifier
             && ManifestReferenceVerifier.TryReadCanonicalizationParameters(canonicalizationMethod, canonicalization, out signedInfoPrefixList);
         if (canonicalization is null && canonicalizationUri is not null)
         {
-            algorithms.Add(new AlgorithmUse(canonicalizationUri, IsSupported: false, IsSha1: false));
+            algorithms.Add(new AlgorithmUse(canonicalizationUri, isSupported: false, isSha1: false));
         }
 
         string? methodUri = signatureMethod!.GetAttributeNode(AlgorithmAttribute)?.Value;

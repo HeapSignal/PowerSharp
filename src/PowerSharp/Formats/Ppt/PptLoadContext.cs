@@ -22,10 +22,14 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Formats.Ppt;
 
 /// <summary>A main master as the slides see it.</summary>
-/// <param name="Master">The slide master.</param>
-/// <param name="Styles">Its text styles.</param>
-internal sealed record PptMaster(SlideMaster Master, MasterTextStyleSet Styles)
+/// <param name="master">The slide master.</param>
+/// <param name="styles">Its text styles.</param>
+internal sealed class PptMaster(SlideMaster master, MasterTextStyleSet styles)
 {
+    public SlideMaster Master { get; } = master;
+
+    public MasterTextStyleSet Styles { get; } = styles;
+
     /// <summary>Gets or sets the color scheme, or <see langword="null"/> when the master has none.</summary>
     internal PptColorScheme? Scheme { get; set; }
 
@@ -34,10 +38,17 @@ internal sealed record PptMaster(SlideMaster Master, MasterTextStyleSet Styles)
 }
 
 /// <summary>What a <c>masterIdRef</c> names: a main master, or a title master with the layout it became.</summary>
-/// <param name="Owner">The main master.</param>
-/// <param name="TitleLayout">The layout of the title master, or <see langword="null"/>.</param>
-/// <param name="Scheme">The color scheme that a slide following it has, or <see langword="null"/>.</param>
-internal readonly record struct PptMasterTarget(PptMaster Owner, SlideLayout? TitleLayout, PptColorScheme? Scheme);
+/// <param name="owner">The main master.</param>
+/// <param name="titleLayout">The layout of the title master, or <see langword="null"/>.</param>
+/// <param name="scheme">The color scheme that a slide following it has, or <see langword="null"/>.</param>
+internal readonly struct PptMasterTarget(PptMaster owner, SlideLayout? titleLayout, PptColorScheme? scheme)
+{
+    public PptMaster Owner { get; } = owner;
+
+    public SlideLayout? TitleLayout { get; init; } = titleLayout;
+
+    public PptColorScheme? Scheme { get; } = scheme;
+}
 
 /// <summary>What the page readers of one load share.</summary>
 internal sealed class PptLoadContext

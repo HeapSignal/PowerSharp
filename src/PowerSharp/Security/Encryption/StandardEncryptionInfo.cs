@@ -9,30 +9,52 @@ namespace PowerSharp.Security.Encryption;
 /// 2.3.4.5 to 2.3.4.9): the <c>EncryptionHeader</c> and the <c>EncryptionVerifier</c>. The reader has checked that they agree with each other
 /// (PS3208); it holds nothing that a password makes known.
 /// </summary>
-/// <param name="Version">The version and the flags of the stream: <c>fCryptoAPI</c> and <c>fAES</c> are set, and the flags equal <paramref name="HeaderFlags"/>.</param>
-/// <param name="HeaderFlags">The <c>Flags</c> of the <c>EncryptionHeader</c>.</param>
-/// <param name="AlgorithmId">The <c>AlgID</c> as the file has it: 0x660E, 0x660F, 0x6610, 0, or another value that a decryptor rejects.</param>
-/// <param name="HashAlgorithmId">The <c>AlgIDHash</c> as the file has it: 0x8004 (SHA-1), 0, or another value that a decryptor rejects.</param>
-/// <param name="KeySize">The <c>KeySize</c> in bits: 128, 192 or 256 for AES, which the <c>AlgID</c> fixes (128 when it is 0).</param>
-/// <param name="ProviderType">The <c>ProviderType</c> as the file has it.</param>
-/// <param name="CspName">The <c>CSPName</c> without its terminator; it is informational and is never used in a message or a description.</param>
-/// <param name="Salt">The <c>Salt</c> of the verifier: 16 bytes.</param>
-/// <param name="EncryptedVerifier">The <c>EncryptedVerifier</c>: 16 bytes.</param>
-/// <param name="VerifierHashSize">The <c>VerifierHashSize</c>: 20, the size of a SHA-1 hash.</param>
-/// <param name="EncryptedVerifierHash">The <c>EncryptedVerifierHash</c>: 32 bytes (the AES case).</param>
-internal sealed record StandardEncryptionInfo(
-    EncryptionVersion Version,
-    uint HeaderFlags,
-    uint AlgorithmId,
-    uint HashAlgorithmId,
-    int KeySize,
-    uint ProviderType,
-    string CspName,
-    ImmutableArray<byte> Salt,
-    ImmutableArray<byte> EncryptedVerifier,
-    int VerifierHashSize,
-    ImmutableArray<byte> EncryptedVerifierHash)
+/// <param name="version">The version and the flags of the stream: <c>fCryptoAPI</c> and <c>fAES</c> are set, and the flags equal <paramref name="headerFlags"/>.</param>
+/// <param name="headerFlags">The <c>Flags</c> of the <c>EncryptionHeader</c>.</param>
+/// <param name="algorithmId">The <c>AlgID</c> as the file has it: 0x660E, 0x660F, 0x6610, 0, or another value that a decryptor rejects.</param>
+/// <param name="hashAlgorithmId">The <c>AlgIDHash</c> as the file has it: 0x8004 (SHA-1), 0, or another value that a decryptor rejects.</param>
+/// <param name="keySize">The <c>KeySize</c> in bits: 128, 192 or 256 for AES, which the <c>AlgID</c> fixes (128 when it is 0).</param>
+/// <param name="providerType">The <c>ProviderType</c> as the file has it.</param>
+/// <param name="cspName">The <c>CSPName</c> without its terminator; it is informational and is never used in a message or a description.</param>
+/// <param name="salt">The <c>Salt</c> of the verifier: 16 bytes.</param>
+/// <param name="encryptedVerifier">The <c>EncryptedVerifier</c>: 16 bytes.</param>
+/// <param name="verifierHashSize">The <c>VerifierHashSize</c>: 20, the size of a SHA-1 hash.</param>
+/// <param name="encryptedVerifierHash">The <c>EncryptedVerifierHash</c>: 32 bytes (the AES case).</param>
+internal sealed class StandardEncryptionInfo(
+    EncryptionVersion version,
+    uint headerFlags,
+    uint algorithmId,
+    uint hashAlgorithmId,
+    int keySize,
+    uint providerType,
+    string cspName,
+    ImmutableArray<byte> salt,
+    ImmutableArray<byte> encryptedVerifier,
+    int verifierHashSize,
+    ImmutableArray<byte> encryptedVerifierHash)
 {
+    public EncryptionVersion Version { get; } = version;
+
+    public uint HeaderFlags { get; } = headerFlags;
+
+    public uint AlgorithmId { get; } = algorithmId;
+
+    public uint HashAlgorithmId { get; } = hashAlgorithmId;
+
+    public int KeySize { get; } = keySize;
+
+    public uint ProviderType { get; } = providerType;
+
+    public string CspName { get; } = cspName;
+
+    public ImmutableArray<byte> Salt { get; } = salt;
+
+    public ImmutableArray<byte> EncryptedVerifier { get; } = encryptedVerifier;
+
+    public int VerifierHashSize { get; } = verifierHashSize;
+
+    public ImmutableArray<byte> EncryptedVerifierHash { get; } = encryptedVerifierHash;
+
     /// <summary>Gets the cipher: <see cref="EncryptionCipherAlgorithm.Aes"/> for the AES identifiers and 0, else <see cref="EncryptionCipherAlgorithm.Unknown"/>.</summary>
     internal EncryptionCipherAlgorithm Cipher => AlgorithmId is 0 or EncryptionInfoReader.AlgIdAes128 or EncryptionInfoReader.AlgIdAes192 or EncryptionInfoReader.AlgIdAes256
         ? EncryptionCipherAlgorithm.Aes

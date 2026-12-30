@@ -10,6 +10,7 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Resources;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Diagnostics;
 
@@ -161,7 +162,14 @@ public static class CodeCatalog
         return new CodeInfo(code, entry.Name, kind, entry.Chapter.Value, severity, category, entry.Message, entry.Remediation, retired, entry.HelpUrl);
     }
 
-    private sealed record Loaded(string Version, ReadOnlyCollection<CodeInfo> Codes, Dictionary<DiagnosticCode, CodeInfo> ByCode);
+    private sealed class Loaded(string version, ReadOnlyCollection<CodeInfo> codes, Dictionary<DiagnosticCode, CodeInfo> byCode)
+    {
+        public string Version { get; } = version;
+
+        public ReadOnlyCollection<CodeInfo> Codes { get; } = codes;
+
+        public Dictionary<DiagnosticCode, CodeInfo> ByCode { get; } = byCode;
+    }
 
     /// <summary>The members of <c>codes.json</c> (SR-DIA-004); members that a later schema version adds are ignored.</summary>
     internal sealed class CatalogFile
@@ -199,8 +207,8 @@ public static class CodeCatalog
 }
 
 /// <summary>The source-generated JSON contract of <c>codes.json</c>: reading needs no reflection, so it is safe for NativeAOT and trimming.</summary>
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Skip)]
-[JsonSerializable(typeof(CodeCatalog.CatalogFile))]
-internal sealed partial class CodeCatalogJsonContext : JsonSerializerContext
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Skip)]
+[JsonContract(typeof(CodeCatalog.CatalogFile))]
+internal sealed partial class CodeCatalogJsonContext : JsonContractContext
 {
 }

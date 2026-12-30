@@ -326,6 +326,7 @@ internal sealed class TableWriter
         private readonly PreservedXmlEmitter _emitter;
         private readonly Table _table;
         private readonly TablePreservation? _kept;
+        private readonly PptxPreservedPayloadWriter _writePreserved;
 
         public Walk(TableWriter owner, ShapeWriteServices services, Table table)
         {
@@ -334,6 +335,7 @@ internal sealed class TableWriter
             _writer = services.Writer;
             _emitter = services.Emitter;
             _table = table;
+            _writePreserved = _emitter.WritePreserved;
             _ = TablePreservation.TryGet(table, out _kept);
         }
 
@@ -597,8 +599,8 @@ internal sealed class TableWriter
             }
 
             WriteAttributes(cell);
-            PreservedPayload? misplaced = null;
-            TextWriteSupport.ChildGaps? gaps = CreateGaps(cell, TableReader.CellName, payload => misplaced is not null && payload.IsSameEntryAs(misplaced));
+            MisplacedBody? misplaced = cell.HasPreserved ? new MisplacedBody() : null;
+            TextWriteSupport.ChildGaps? gaps = CreateGaps(cell, TableReader.CellName, misplaced is null ? null : misplaced.Is);
             if (_owner.TextBodies is { } textBodies && textBodies.HasTextBody(cell))
             {
                 gaps?.BeforeChild();
@@ -613,7 +615,7 @@ internal sealed class TableWriter
             {
                 // The file had the a:tcPr in front of it; the schema has it behind.
                 _ = _emitter.WritePayload(_writer.Writer, body);
-                misplaced = body;
+                misplaced?.Payload = body;
             }
 
             if (cell.FormatOrNull is { } format)
@@ -656,13 +658,17 @@ internal sealed class TableWriter
         // The walk over the gaps between the children of an element, or null when its node keeps nothing. A payload that isLeftOut selects is not written.
         private TextWriteSupport.ChildGaps? CreateGaps(ModelNode? node, string element, Func<PreservedPayload, bool>? isLeftOut = null)
         {
-            return node?.PreservedOrNull is { Count: > 0 }
-                ? new TextWriteSupport.ChildGaps(
-                    _writer,
-                    _emitter,
-                    node,
-                    payload => CellPropertiesMapping.IsReadAlternateContent(_writer, payload, element) || (isLeftOut is not null && isLeftOut(payload)))
-                : null;
+            return node is { HasPreserved: true } ? CreateGapsOf(node, element, isLeftOut) : null;
+        }
+
+        // Apart, because what its function holds would be made for every element.
+        private TextWriteSupport.ChildGaps CreateGapsOf(ModelNode node, string element, Func<PreservedPayload, bool>? isLeftOut)
+        {
+            return new TextWriteSupport.ChildGaps(
+                _writer,
+                _emitter,
+                node,
+                payload => CellPropertiesMapping.IsReadAlternateContent(_writer, payload, element) || (isLeftOut is not null && isLeftOut(payload)));
         }
 
         private void WriteExtensions(ModelNode? node, string parent, ExtensionListHandler handler)
@@ -675,7 +681,7 @@ internal sealed class TableWriter
             ExtensionListLayout? layout = null;
             _ = _kept?.ExtensionLists.TryGetValue(node, out layout);
             IEnumerable<PreservedPayload> preserved = node.PreservedOrNull is { } content ? content : [];
-            _ = handler.Write(_writer, Prefix, A, parent, node, preserved, layout, _emitter.WritePreserved);
+            _ = handler.Write(_writer, Prefix, A, parent, node, preserved, layout, _writePreserved);
         }
 
         private static bool Holds(ModelNode? node, string localName)
@@ -703,6 +709,17 @@ internal sealed class TableWriter
         {
             return payload is { Kind: PreservedKind.Element, NamespaceUri: { } namespaceUri }
                 && string.Equals(OoxmlNamespaces.ToTransitional(namespaceUri), A, StringComparison.Ordinal);
+        }
+
+        // A preserved body that stood behind the a:tcPr and has been written in front of it.
+        private sealed class MisplacedBody
+        {
+            public PreservedPayload? Payload { get; set; }
+
+            public bool Is(PreservedPayload payload)
+            {
+                return Payload is not null && payload.IsSameEntryAs(Payload);
+            }
         }
     }
 }

@@ -193,6 +193,14 @@ internal sealed class SpaceAxisLayout
         (ChartPlace start, ChartPlace end) = (Project(On(0, labelLine, labelZ) + labelSlab), Project(On(size, labelLine, labelZ) + labelSlab));
         bool isAbove = axis.IsHorizontal && (plan.LabelsAt >= 1 || IsReversed(AxisRole.PrimaryValue, axis));
         _sides[axis.Role] = GetSide(axis.IsHorizontal ? isAbove ? AxisPosition.Top : AxisPosition.Bottom : start.X + end.X <= 2 * _middleX ? AxisPosition.Left : AxisPosition.Right, start, end);
+        if (axis.IsHorizontal && !isAbove && plan.LabelsAt > 0)
+        {
+            // The title is beyond the floor, also when the values cross the axis above it.
+            ScenePoint floor = GetSlab(isLying: true, 0);
+            double floorZ = GetEdge(_space, isLying: true, 0);
+            _sides[axis.Role] = GetSide(AxisPosition.Bottom, Project(On(0, 0, floorZ) + floor), Project(On(size, 0, floorZ) + floor));
+        }
+
         if (!ChartTagging.IsDrawn(axis) || (axis.IsHorizontal && !_space.HasFloor))
         {
             return;
@@ -219,13 +227,14 @@ internal sealed class SpaceAxisLayout
                 {
                     AddLine(front, On(nearEnd, line, 0) + lineSlab, On(nearEnd, line, box.Depth) + lineSlab);
                     AddLine(back, On(farEnd, line, 0), On(farEnd, line, box.Depth));
-                    if (plan.Crossing is > 0 and < 1 && !axis.Options.IsReversed)
-                    {
-                        // The least value has a line too.
-                        double least = IsReversed(AxisRole.PrimaryValue, axis) ? crossed : 0;
-                        double leastZ = GetEdge(_space, isLying: true, least);
-                        AddLine(leastZ == nearZ ? front : back, On(0, least, leastZ), On(size, least, leastZ));
-                    }
+                }
+
+                if (plan.Crossing is > 0 and < 1 && !axis.Options.IsReversed)
+                {
+                    // The least value has a line too.
+                    double least = IsReversed(AxisRole.PrimaryValue, axis) ? crossed : 0;
+                    double leastZ = GetEdge(_space, axis.IsHorizontal, least);
+                    AddLine(leastZ == nearZ ? front : back, On(0, least, leastZ), On(size, least, leastZ));
                 }
             }
 
@@ -319,7 +328,9 @@ internal sealed class SpaceAxisLayout
             var path = new PathBuilder();
             _lines[axis.Role] = (start, end);
             AddLine(path, new(x, y, 0), new(x, y, box.Depth));
-            AddMarks(path, axis.MajorMark, _text.GetFont(axis.Text).Ascent * _parameters.MajorTickLengthAscents, marks, IsFlat(start, end) ? new Vector2(0, isOpposite ? -1 : 1) : new Vector2(middle.X < _middleX ? -1 : 1, 0), z => new ScenePoint(x, y, z));
+            Vector2 outwards = IsFlat(start, end) ? new Vector2(0, isOpposite ? -1 : 1) : new Vector2(middle.X < _middleX ? -1 : 1, 0);
+            AddMarks(path, axis.MajorMark, _text.GetFont(axis.Text).Ascent * _parameters.MajorTickLengthAscents, marks, outwards, z => new ScenePoint(x, y, z));
+            AddMarks(path, axis.MinorMark, _text.GetFont(axis.Text).Ascent * _parameters.MinorTickLengthAscents, [.. marks.Zip(marks.Skip(1), static (a, b) => (a + b) / 2)], outwards, z => new ScenePoint(x, y, z));
             (x == farX ? _back : _front).Add((path.ToPath(), axis.Style with { Fill = null }));
         }
 

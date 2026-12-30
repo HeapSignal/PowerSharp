@@ -211,7 +211,16 @@ internal sealed class OdfSaveLosses
 
     private readonly record struct Key(ModelNode? Element, string Code, string Feature);
 
-    private sealed record Rule(string Feature, ConversionLossKind Kind, LossSeverity Severity, string Action);
+    private sealed class Rule(string feature, ConversionLossKind kind, LossSeverity severity, string action)
+    {
+        public string Feature { get; } = feature;
+
+        public ConversionLossKind Kind { get; } = kind;
+
+        public LossSeverity Severity { get; } = severity;
+
+        public string Action { get; } = action;
+    }
 
     private sealed class Entry(Key key, ConversionLossKind kind, LossSeverity severity, string action)
     {

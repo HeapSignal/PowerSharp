@@ -23,7 +23,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 6. The package smoke test renders a slide with the core on Windows, Linux glibc and musl, macOS, an Android emulator, the iOS simulator and Mac Catalyst (TR-NAT-008).
 7. Fallback tests for a missing library, a wrong ABI version, a context failure, an unsupported command and a cancelled render produce PS2601, PS2602, PS2603, PS2604 and `OperationCanceledException` respectively, with managed output wherever a page is rendered (TR-NAT-009).
 8. Forced SIMD paths and 1, 2, 3 and 8 threads produce byte-identical surfaces (TR-NAT-010, TR-NAT-011).
-9. `native/gate/<rid>.json` records the gate decision for every RID the release enables, and `NativeMode.Auto` follows the generated gate table (TR-NAT-012, FR-NAT-191..194).
+9. `docs/perf/native-gate.md` records the gate decision for every RID, and `NativeMode.Auto` follows `NativeDefaults.g.cs` (TR-NAT-012, FR-NAT-191..194).
 10. With `NativeMode.Disabled`, and with the native library absent, every managed test suite passes unchanged.
 
 ## Stories
@@ -880,7 +880,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.11.07 — WebAssembly simd128 kernels
 
-- Status: todo
+- Status: review (11 comparisons with the scalar kernels pass in Node.js with simd128, and the scalar build passes too, on a Mac; missing: the job build-wasm on GitHub)
 - Milestone: M7
 - Priority: P3
 - Estimate: S
@@ -888,7 +888,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Spec: FR-NAT-153
 - Files: native/crates/ps-simd/src/wasm/simd128.rs, native/crates/ps-simd/src/dispatch.rs, native/crates/ps-simd/tests/wasm.rs
 - Done when: Builds with `-C target-feature=+simd128` select `simd128` versions of the compositing and gradient kernels at compile time, because WebAssembly has no runtime feature detection, and builds without it use the scalar table; `cpu_features()` reports `PS_CPU_SIMD128` exactly when the `simd128` table is compiled in.
-- Tests: native/crates/ps-simd/tests/wasm.rs under Node.js for `wasm32-unknown-emscripten` in the weekly workflow (random rows give bytes identical to the scalar kernels).
+- Tests: native/crates/ps-simd/tests/wasm.rs under Node.js for `wasm32-unknown-emscripten` in the job `build-wasm` of `native.yml` (random rows give bytes identical to the scalar kernels).
 
 ### S26.12 — Platform builds
 
@@ -946,7 +946,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.12.05 — WebAssembly static library
 
-- Status: todo
+- Status: review (the library builds, 3.1 of 10 MB; the smoke app of the browser with the core linked in passes native-render in headless Chromium on a Mac, without threads; missing: the jobs build-wasm and browser-wasm on GitHub)
 - Priority: P3
 - Estimate: S
 - Depends on: T26.12.01, T26.10.02, T02.07.05
@@ -957,7 +957,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.12.06 — RISC-V 64 and LoongArch 64
 
-- Status: todo
+- Status: review (written: cross compilers, QEMU and the weekly job; nothing of it ran; missing: the weekly run for both RIDs)
 - Priority: P3
 - Estimate: S
 - Depends on: T26.12.01
@@ -992,7 +992,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.13.02 — Parity job on every native RID
 
-- Status: todo
+- Status: review (written: job parity-more every night for win-x86, win-arm64, osx-x64, linux-arm, linux-musl-x64 and linux-musl-arm64; nothing of it ran; missing: a dispatched run, and the branch with parity-perturb)
 - Estimate: S
 - Depends on: T26.13.01, T02.07.04
 - Spec: TR-NAT-004
@@ -1075,7 +1075,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.14.05 — Miri job
 
-- Status: todo
+- Status: review (cargo xtask test --miri covers powersharp-render, ps-compose, ps-raster and ps-simd with the scalar kernels, in eight parts; the only skip, ps-abi-tests, has its reason in miri.rs. Missing: a green run of the eight parts of native.yml on GitHub, and a branch with a planted read past a row that Miri refuses)
 - Estimate: S
 - Depends on: T26.14.01
 - Spec: TR-NAT-006, FR-NAT-004
@@ -1085,7 +1085,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.14.06 — Unsafe inventory and no-panic release guard
 
-- Status: todo
+- Status: review (UNSAFE.md is written and compared by cargo xtask test, and release.yml calls _native-gate.yml, which needs the fuzz, ASan and Miri jobs for the same tree of native/. Missing: a dry-run release that fails without a clean fuzz record, with its link; T26.14.03 and T26.14.05)
 - Estimate: S
 - Depends on: T26.14.03, T26.14.05
 - Spec: FR-NAT-032, FR-NAT-004
@@ -1095,7 +1095,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.14.07 — ABI tests under the sanitizers of NFR-NFR-178
 
-- Status: todo
+- Status: review (jobs, sanitizers.md and the gate of the release were there already, nothing was changed; missing: a green dispatched run, the branch with a planted out-of-bounds read, a dry-run release without the record)
 - Estimate: S
 - Depends on: T26.14.04, T26.14.05
 - Spec: NFR-NFR-178, TR-NAT-006
@@ -1112,7 +1112,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Spec: FR-NAT-190..194, NFR-NAT-001..005, TR-NAT-012
 - Story: As the project owner, I want the core enabled by default only on RIDs where it is measured at least 1.5× faster and passes parity, so that `Auto` users get speed without risk and every decision is traceable to evidence.
 - Acceptance criteria:
-  1. `cargo xtask gate --rid <rid>` produces `native/gate/<rid>.json` with commit, toolchain, runner CPU, per-page times, speedup, parity result and decision.
+  1. `powersharp-bench native-gate` writes `docs/perf/native-gate.md` with commit, runner CPU, per-page times, speedup, missing evidence and decision for each RID.
   2. The binding's gate table is generated from those files at pack time, and `Auto` enables the core only for enabled RIDs at or above the benchmarked CPU level.
   3. A release never enables a RID whose gate result predates its native source commit.
   4. The native performance budgets NFR-NAT-001..005 are measured in the nightly performance suite.
@@ -1129,17 +1129,17 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.15.02 — Gate results and the generated gate table
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T26.15.01, T26.04.06
 - Spec: FR-NAT-192, TR-NAT-012
-- Files: native/gate/gate.schema.json, native/gate/README.md, native/xtask/src/pack.rs, src/PowerSharp.Rendering.Native/Gate/GateTable.g.cs, src/PowerSharp.Rendering.Native/Gate/GateTable.cs, tests/PowerSharp.Rendering.Native.Tests/Gate/GateTableTests.cs
-- Done when: `native/gate/<rid>.json` records schema version, commit, native source commit, toolchain, runner CPU model and feature level, per-page medians, speedup, parity result with its run link, and decision, and validates against `gate.schema.json`; `cargo xtask pack` compiles every gate file into `GateTable.g.cs` (RID, decision, CPU level, speedup, commit) read by `GateTable`; this is the binding's only generated gate table (E35 also plans one, `NativeDefaults.g.cs` with a 1.3 threshold; overlap reported).
-- Tests: tests/PowerSharp.Rendering.Native.Tests/Gate/GateTableTests.cs (the table generated from fixture gate files; an invalid file fails pack; a RID without a file is disabled).
+- Files: tools/PowerSharp.Bench/NativeGate.cs, tools/PowerSharp.Bench/ReleaseCommands.cs, tools/PowerSharp.Bench.Tests/NativeGateTests.cs, src/PowerSharp.Rendering.Native/NativeDefaults.g.cs, src/PowerSharp.Rendering.Native/Gate/GateTable.cs, docs/perf/native-gate.md
+- Done when: `powersharp-bench native-gate` writes `docs/perf/native-gate.md` (the commit, and for each RID the runner CPU, the per-page medians, the speedup, the evidence that is missing or failed with its run, and the decision) and `NativeDefaults.g.cs` with the RIDs that are on by default, which `GateTable` reads; that is the binding's only gate table (D-198, spec 35 section 6.4); results of another commit or RID than the one asked for are refused.
+- Tests: tools/PowerSharp.Bench.Tests/NativeGateTests.cs (the report and the table made from fixture results; results that do not belong together are refused; a RID without results or evidence is disabled; the committed table is what the generator writes).
 
 #### T26.15.03 — CPU feature level check
 
-- Status: in-progress (PS2605 names the RID and the needed and found features; the entries need T26.15.02)
+- Status: review (the results carry the CPU features, the gate writes the level into NativeDefaults, and a processor below it stays managed with PS2605; missing: the first entry, which T26.15.02 writes from a reference computer)
 - Estimate: S
 - Depends on: T26.15.02, T26.11.01
 - Spec: FR-NAT-193
@@ -1149,17 +1149,17 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.15.04 — Release guard for stale gate results
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T26.15.02
 - Spec: FR-NAT-194
-- Files: native/xtask/src/pack.rs, .github/workflows/release.yml
-- Done when: `cargo xtask pack --release` determines the release's native source commit (the last commit touching `native/`) and marks every gate entry whose commit is neither that commit nor a descendant of it (`git merge-base --is-ancestor`) as disabled in the generated table, listing each in the release summary; the release workflow runs pack in this mode.
-- Tests: Unit tests in native/xtask/src/pack.rs with a fixture repository (gate commit before, equal to and after the native source commit); a dry-run release with a stale gate file ships that RID disabled (link recorded).
+- Files: tools/PowerSharp.Bench/NativeSourceAge.cs, tools/PowerSharp.Bench/ReleaseCommands.cs, tools/PowerSharp.Bench.Tests/NativeGateTests.cs, .github/workflows/native-gate.yml, .github/workflows/release.yml, tests/PowerSharp.Eng.Tests/Workflows/NativeGateWorkflowTests.cs
+- Done when: `powersharp-bench native-gate` determines the release's native source commit (the last commit touching `native/`) and counts a result whose commit is neither that commit nor a descendant of it (`git merge-base --is-ancestor`) as missing, also in a checkout without the history: the RID is disabled in the generated table and the report, which the workflow adds to its summary, says why; the command fails when the committed table has the RID on, and the release workflow publishes nothing without it.
+- Tests: Unit tests in tools/PowerSharp.Bench.Tests/NativeGateTests.cs with a fixture repository (gate commit before, equal to and after the native source commit; a shallow clone; an unknown commit); NativeGateWorkflowTests.cs (the job that decides has the history, and publishing needs it).
 
 #### T26.15.05 — Native performance budgets
 
-- Status: todo
+- Status: in-progress (seven benchmarks of the native core, eng/native-perf-budgets.json and eng/native-perf-targets.json are compared by perf-nightly.yml. Missing: a run on the reference computer; on a busy Mac only NFR-NAT-004 held)
 - Estimate: M
 - Depends on: T26.10.05, T35.01.03, T35.05.01
 - Spec: NFR-NAT-001, NFR-NAT-002, NFR-NAT-003, NFR-NAT-004, NFR-NAT-005
@@ -1173,8 +1173,8 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Estimate: S
 - Depends on: T26.15.04, T26.15.05, T26.13.02
 - Spec: TR-NAT-012, FR-NAT-191
-- Files: .github/workflows/native.yml, native/gate/README.md
-- Done when: A `gate` job, dispatched on release candidates, runs `cargo xtask gate` on the reference runner of each RID that has one and opens a pull request updating `native/gate/<rid>.json`; RIDs without a reference runner have no gate file and stay opt-in (spec 26 open question 8); the README lists each RID's runner and its latest decision.
+- Files: .github/workflows/native-gate.yml, docs/perf/native-gate.md
+- Done when: A `gate` job, dispatched on release candidates, runs `powersharp-bench native-gate` on the reference runner of each RID that has one and opens a pull request updating `docs/perf/native-gate.md`; RIDs without a reference runner stay opt-in (spec 26 open question 8); the row of a RID names its runner and its latest decision.
 - Tests: A dispatched run produces gate files for win-x64, linux-x64, linux-arm64 and osx-arm64 (link recorded).
 
 ### S26.16 — Supply chain, reproducible builds and packaging
@@ -1213,7 +1213,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.16.03 — Reproducibility double build for every RID
 
-- Status: in-progress (`cargo xtask repro-check` is written and its comparison is tested; the double build itself was not run and no workflow calls it)
+- Status: review (native.yml, which a release calls, builds each of its libraries twice more and compares them; two builds were the same on a Mac for browser-wasm, osx-arm64 and osx-x64; missing: the other RIDs on GitHub and the branch with an unremapped path)
 - Estimate: M
 - Depends on: T26.12.02, T26.12.03, T26.12.04
 - Spec: FR-NAT-213, TR-NAT-007, FR-PLT-033
@@ -1223,12 +1223,12 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.16.04 — Package layout and symbol publication
 
-- Status: in-progress (`pack` refuses unknown RIDs, missing libraries and symbols; the gate table, the release assets and the list of RIDs are missing)
+- Status: review (pack refuses missing RIDs, unknown files and symbols of another build, and names symbol folders by RID and build ID; the release publishes them; missing: a run of the whole command with cargo-about, and the package of a dry-run release)
 - Estimate: M
 - Depends on: T26.16.02, T26.15.02
 - Spec: FR-NAT-214, FR-NAT-215, FR-PLT-047
 - Files: native/xtask/src/pack.rs, src/PowerSharp.Rendering.Native/PowerSharp.Rendering.Native.csproj, src/PowerSharp.Rendering.Native/buildTransitive/PowerSharp.Rendering.Native.targets, eng/package-layouts.json, .github/workflows/release.yml
-- Done when: `cargo xtask pack --artifacts <dir> --out <dir>` lays out `runtimes/<rid>/native/` for every downloaded asset, the Apple static libraries for the `buildTransitive` targets, the generated gate table, the notices and the SBOM, and refuses an asset whose RID is unknown or whose symbol file is missing; symbol files (PDB, packed DWARF, dSYM) are published as release assets named with RID and build ID and never placed in the package; `eng/package-layouts.json` lists every RID the release builds, so the S02.06 verifier rejects a missing or unexpected asset.
+- Done when: `cargo xtask pack --artifacts <dir> --out <dir>` lays out `runtimes/<rid>/native/` for every downloaded asset, the Apple static libraries for the `buildTransitive` targets, the notices and the SBOM (the gate table is compiled into the binding, D-198), and refuses an asset whose RID is unknown or whose symbol file is missing; symbol files (PDB, packed DWARF, dSYM) are published as release assets named with RID and build ID and never placed in the package; `eng/package-layouts.json` lists every RID the release builds, so the S02.06 verifier rejects a missing or unexpected asset.
 - Tests: Unit tests in native/xtask/src/pack.rs with fixture artifact folders (complete, a missing RID, an unexpected file, a missing symbol file); the package of a dry-run release matches the expected layout (link recorded).
 
 #### T26.16.05 — Signing native binaries
@@ -1308,12 +1308,12 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.17.05 — Platform smoke tests
 
-- Status: todo
+- Status: review (the app with the packed package passes native-render on osx-arm64, also with NativeAOT, and the browser host does; missing: win-x64, linux-x64, linux-musl-x64, Android, the simulator of iOS and Mac Catalyst, whose hosts were not even compiled with the library)
 - Estimate: M
 - Depends on: T26.17.04, T02.04.03, T02.05.04, T02.05.05, T02.07.06, T26.12.02, T26.12.03, T26.12.04
 - Spec: TR-NAT-008, FR-PLT-015, TR-PLT-006
 - Files: tests/PowerSharp.Rendering.Native.Smoke/PowerSharp.Rendering.Native.Smoke.csproj, tests/PowerSharp.Rendering.Native.Smoke/Program.cs, .github/workflows/native.yml
-- Done when: A smoke app restores `PowerSharp.Rendering.Native` from the locally packed package (S02.07 layout), calls `NativeRenderCore.Enable(new NativeBackendOptions(NativeMode.Prefer))`, renders a slide of the smoke deck, checks that the core rendered it (no PS2601–PS2605) and that the PNG matches the managed render within the 03 §7 tolerance, and prints `SMOKE native-render PASS <ms>` lines; it runs on win-x64, linux-x64 (glibc), linux-musl-x64 (Alpine), osx-arm64, the android-x64 emulator, the iOS simulator and Mac Catalyst, the mobile ones inside the platform hosts of the shared smoke scenario (FR-PLT-015).
+- Done when: A smoke app restores `PowerSharp.Rendering.Native` from the locally packed package (S02.07 layout), uses `NativeRenderCore.CreateFactory(new NativeBackendOptions(NativeMode.Prefer))` (FR-NAT-098), renders a slide of the smoke deck, checks that the core rendered it (no PS2601–PS2604) and that its pixels match the managed render within the 03 §7 tolerance, and prints `SMOKE native-render PASS <ms>` lines; it runs on win-x64, linux-x64 (glibc), linux-musl-x64 (Alpine), osx-arm64, the android-x64 emulator, the iOS simulator and Mac Catalyst, the mobile ones inside the platform hosts of the shared smoke scenario (FR-PLT-015).
 - Tests: The smoke jobs in the `native` and `weekly` workflows (links recorded).
 
 #### T26.17.06 — SIMD and thread-count equivalence through the binding
@@ -1372,17 +1372,17 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.18.04 — Native core user guide and sample
 
-- Status: todo
+- Status: review (guide and sample are done and tested on osx-arm64 with and without the library; the table of the gate is empty until T26.15.06; missing is the run of the samples job on linux-x64)
 - Estimate: S
 - Depends on: T26.15.06, T26.04.06
 - Spec: FR-NAT-098, FR-NAT-099, FR-NAT-260
 - Files: docs/guides/native-core.md, samples/NativeRendering/NativeRendering.csproj, samples/NativeRendering/Program.cs
-- Done when: The guide explains when the core helps, installing `PowerSharp.Rendering.Native`, `NativeRenderCore.Enable`, `NativeMode` and its precedence with `RasterOptions.Backend`, `MaxThreads` and `MemoryBudgetBytes`, the RIDs and the gate table generated from `native/gate/*.json`, every diagnostic PS2601–PS2605 with its remedy, NativeAOT and mobile notes (static linking, `__Internal`), and how to compare backends; the sample renders a deck with both backends and prints `NativeRenderCore.Status`.
+- Done when: The guide explains when the core helps, installing `PowerSharp.Rendering.Native`, `NativeRenderCore.CreateFactory`, `NativeMode` and its precedence with `RasterOptions.Backend`, `MaxThreads` and `MemoryBudgetBytes`, the RIDs and a link to the gate table `docs/perf/native-gate.md`, which `powersharp-bench native-gate` writes, every diagnostic PS2601–PS2605 with its remedy, NativeAOT and mobile notes (static linking, `__Internal`), and how to compare backends; the sample renders a deck with both backends and prints `NativeRenderCore.Status`.
 - Tests: The sample builds and runs in CI on linux-x64; the documentation link check passes; manual review recorded in the PR.
 
 #### T26.18.05 — Native contributor guide
 
-- Status: todo
+- Status: review (the guide is complete. Missing: the review of a second maintainer, and its commands on linux-x64 with the log)
 - Estimate: S
 - Depends on: T26.14.06, T26.17.01
 - Spec: FR-NAT-004, FR-NAT-006, FR-NAT-022

@@ -11,10 +11,17 @@ using PowerSharp.Primitives.Limits;
 namespace PowerSharp.RichText;
 
 /// <summary>One limit of chapter 11 section 8.2: its identifier, its default and the unit of the value.</summary>
-/// <param name="Id">The identifier, the dotted name of the chapter such as <c>Text.MaxRunLength</c>.</param>
-/// <param name="Default">The default value, in the unit of the limit (milliseconds for <c>Text.RegexTimeoutCap</c>).</param>
-/// <param name="Unit">The unit of the value.</param>
-internal readonly record struct TextLimitRegistration(LimitId Id, long Default, string Unit);
+/// <param name="id">The identifier, the dotted name of the chapter such as <c>Text.MaxRunLength</c>.</param>
+/// <param name="default">The default value, in the unit of the limit (milliseconds for <c>Text.RegexTimeoutCap</c>).</param>
+/// <param name="unit">The unit of the value.</param>
+internal readonly struct TextLimitRegistration(LimitId id, long @default, string unit)
+{
+    public LimitId Id { get; } = id;
+
+    public long Default { get; } = @default;
+
+    public string Unit { get; } = unit;
+}
 
 /// <summary>
 /// The limits of the text model, with the defaults of spec 11 section 8.2, and the checks that every enforcement site shares (FR-TXT-340,

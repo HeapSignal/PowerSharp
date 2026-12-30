@@ -2,6 +2,7 @@
 
 using System;
 using System.Buffers.Binary;
+using System.Runtime.InteropServices;
 using System.Threading;
 using PowerSharp.Imaging.Processing.Dithering;
 
@@ -76,9 +77,20 @@ internal sealed class PaletteLookup
                 BayerDither.Apply(rgba, y, levels);
             }
 
+            // Neighbors often have the same colour.
+            uint previous = 0;
+            byte index = 0;
+            ReadOnlySpan<uint> pixels = MemoryMarshal.Cast<byte, uint>(rgba);
             for (int x = 0; x < output.Length; x++)
             {
-                output[x] = (byte)Find(BinaryPrimitives.ReadUInt32BigEndian(rgba[(x * 4)..]));
+                uint pixel = pixels[x];
+                if (pixel != previous || x == 0)
+                {
+                    index = (byte)Find(BitConverter.IsLittleEndian ? BinaryPrimitives.ReverseEndianness(pixel) : pixel);
+                    previous = pixel;
+                }
+
+                output[x] = index;
             }
         }
     }

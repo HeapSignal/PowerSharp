@@ -109,6 +109,10 @@ impl Limits {
     }
 }
 
+/// The most memory that a context keeps for its next call. One that has more frees all of it, so what is left does not depend on the
+/// calls before.
+const MOST_IDLE_BYTES: u64 = 32 << 20;
+
 /// Opaque, single-threaded rendering context (FR-NAT-024, FR-NAT-031).
 ///
 /// It starts with the handle tag (see [`crate::handles`]) and holds the limits, the memory account, the error slot that
@@ -235,6 +239,10 @@ impl<'a> InUse<'a> {
 
 impl Drop for InUse<'_> {
     fn drop(&mut self) {
+        // An idle context can wait for long.
+        if self.context.budget().used() > MOST_IDLE_BYTES {
+            self.free_memory();
+        }
         self.context.in_use.store(false, Ordering::Release);
     }
 }

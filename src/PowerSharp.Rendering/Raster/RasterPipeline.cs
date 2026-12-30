@@ -71,6 +71,7 @@ internal static class RasterPipeline
                         Antialias = options.Antialias,
                         InterpolationOverride = options.InterpolationOverride,
                         SkipBackgroundArtifacts = policy.SkipBackgroundArtifacts,
+                        PictureThreads = backend.PictureThreads,
                         Report = report,
                     },
                     ct);

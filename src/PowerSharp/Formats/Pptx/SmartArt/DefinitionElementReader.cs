@@ -21,15 +21,19 @@ internal sealed class DefinitionElementReader
     internal const string DiagramNamespace = "http://schemas.openxmlformats.org/drawingml/2006/diagram";
     private const string RelationshipsNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
+    private static readonly Holder s_nothing = new();
+    private static readonly Func<ReadOnlySpan<string>, string, string, bool> s_isKnown = static (names, namespaceUri, localName) =>
+        (namespaceUri.Length == 0 && names.Contains(localName)) || (namespaceUri == RelationshipsNamespace && localName == "blip");
+
     private readonly Holder _holder;
-    private readonly LimitState _limit;
+    private readonly PartState _part;
     private readonly PreservedXmlRecorder.FrameScope? _frame;
     private Dictionary<string, string>? _raw;
     private List<string>? _wrapped;
 
-    private DefinitionElementReader(PptxReadContext context, PptxPartReader reader, PreservedXmlRecorder recorder, Holder holder, LimitState limit, bool enter)
+    private DefinitionElementReader(PptxReadContext context, PptxPartReader reader, PreservedXmlRecorder recorder, Holder holder, PartState part, bool enter)
     {
-        _limit = limit;
+        _part = part;
         Context = context;
         Reader = reader;
         Recorder = recorder;
@@ -47,7 +51,7 @@ internal sealed class DefinitionElementReader
     public IDictionary<string, string> Raw => _raw ??= new Dictionary<string, string>(StringComparer.Ordinal);
 
     /// <summary>Gets the limit that the part breaks, or <see langword="null"/>. What was read of the part is incomplete then.</summary>
-    public DiagramLimit? Limit => _limit.Broken;
+    public DiagramLimit? Limit => _part.Broken;
 
     /// <summary>Checks the nesting of the layout elements (spec 18 section 8.3); the root layout node is the first level.</summary>
     /// <returns><see langword="false"/> when the element the reader is on is too deep, so that its children must not be read.</returns>
@@ -56,17 +60,17 @@ internal sealed class DefinitionElementReader
         int most = Context.Scope.Limits.SmartArtMaxDefinitionDepth;
         if (Reader.Depth > most)
         {
-            _limit.Broken = new DiagramLimit(nameof(ResourceLimits.SmartArtMaxDefinitionDepth), most);
+            _part.Broken = new DiagramLimit(nameof(ResourceLimits.SmartArtMaxDefinitionDepth), most);
         }
 
-        return _limit.Broken is null;
+        return _part.Broken is null;
     }
 
     /// <summary>Starts the root element; the recorder attaches to the reader, so call it before the first node is read.</summary>
     public static DefinitionElementReader Root(PptxReadContext context, PptxPartReader reader)
     {
         var holder = new Holder();
-        return new DefinitionElementReader(context, reader, new PreservedXmlRecorder(reader, holder, context.Scope), holder, new LimitState(), enter: false);
+        return new DefinitionElementReader(context, reader, new PreservedXmlRecorder(reader, holder, context.Scope), holder, new PartState(), enter: false);
     }
 
     /// <summary>Moves to the root element of a definition.</summary>
@@ -97,7 +101,13 @@ internal sealed class DefinitionElementReader
     /// <summary>Starts the element that the reader is on and keeps the attributes that are not <paramref name="known"/>.</summary>
     public DefinitionElementReader Child(params ReadOnlySpan<string> known)
     {
-        var element = new DefinitionElementReader(Context, Reader, Recorder, new Holder(), _limit, enter: true);
+        if (Reader.IsEmptyElement && Recorder.HasNothingToKeep(known, s_isKnown))
+        {
+            // Nothing of it can be preserved, like of nearly every constraint.
+            return new DefinitionElementReader(Context, Reader, Recorder, s_nothing, _part, enter: false);
+        }
+
+        var element = new DefinitionElementReader(Context, Reader, Recorder, new Holder(), _part, enter: true);
         element.Attributes(known);
         return element;
     }
@@ -105,19 +115,22 @@ internal sealed class DefinitionElementReader
     /// <summary>Keeps the attributes of the element the reader is on that are not <paramref name="known"/>; <c>r:blip</c> is always known.</summary>
     public void Attributes(params ReadOnlySpan<string> known)
     {
-        string[] names = known.ToArray();
-        _ = Recorder.RecordUnknownAttributes((ns, local) =>
-            (ns.Length == 0 && Array.IndexOf(names, local) >= 0) || (ns == RelationshipsNamespace && local == "blip"));
+        _ = Recorder.RecordUnknown(known, s_isKnown);
     }
 
     /// <summary>Visits the children of the element the reader is on. A child that <paramref name="visit"/> does not read is preserved.</summary>
     public void Children(Func<string, bool> visit)
     {
-        ChildrenOfAny((namespaceUri, name) => namespaceUri == DiagramNamespace && visit(name));
+        Visit(visit, static (visit, namespaceUri, name) => namespaceUri == DiagramNamespace && visit(name));
     }
 
     /// <summary>Visits the children of the element the reader is on, whatever their namespace. A child that <paramref name="visit"/> does not read is preserved.</summary>
     public void ChildrenOfAny(Func<string, string, bool> visit)
+    {
+        Visit(visit, static (visit, namespaceUri, name) => visit(namespaceUri, name));
+    }
+
+    private void Visit<TState>(TState state, Func<TState, string, string, bool> visit)
     {
         if (Reader.IsEmptyElement)
         {
@@ -129,7 +142,7 @@ internal sealed class DefinitionElementReader
         int depth = Reader.Depth;
         for (int index = 0; FillReader.NextChild(Reader, depth); index++)
         {
-            if (!visit(Reader.NamespaceURI, Reader.LocalName))
+            if (!visit(state, Reader.NamespaceURI, Reader.LocalName))
             {
                 Recorder.OnUnhandledChild(
                     new PptxUnhandledChild(PartKind.DiagramLayout, namespaceUri, localName, Reader.NamespaceURI, Reader.LocalName, index, 0), Reader);
@@ -191,7 +204,8 @@ internal sealed class DefinitionElementReader
 
     public string? Text(string name)
     {
-        return Reader.GetAttribute(name);
+        // The definitions of the library repeat the same few values thousands of times (NFR-SMA-005).
+        return Reader.GetAttribute(name) is { } value ? _part.Share(value) : null;
     }
 
     /// <summary>Returns a string attribute whose schema default is the empty string.</summary>
@@ -203,7 +217,7 @@ internal sealed class DefinitionElementReader
             Raw[name] = value;
         }
 
-        return string.IsNullOrEmpty(value) ? null : value;
+        return string.IsNullOrEmpty(value) ? null : _part.Share(value);
     }
 
     public TEnum Token<TEnum>(string name, TEnum absent, string? key = null)
@@ -292,6 +306,18 @@ internal sealed class DefinitionElementReader
         return absent;
     }
 
+    /// <summary>
+    /// Returns the first constraint of the part that is equal. The lists for other numbers of nodes and for the reversed direction repeat many, and a constraint does
+    /// not change, so the definitions of the library take less memory (NFR-SMA-005).
+    /// </summary>
+    public Constraint Share(Constraint constraint)
+    {
+        return _part.Share(constraint);
+    }
+
+    /// <summary>Gets the iteration attributes that the part had so far, by their text: axis, ptType, hideLastTrans, st, cnt and step. Equal ones share their lists (NFR-SMA-005).</summary>
+    public Dictionary<(string? Axis, string? PointType, string? HideLastTransition, string? Start, string? Count, string? Step), Iteration> Iterations => _part.Iterations;
+
     /// <summary>Ends the element, after its children, and returns what it keeps.</summary>
     public DefinitionPreservation Close()
     {
@@ -309,9 +335,35 @@ internal sealed class DefinitionElementReader
     }
 
     // One for all elements of a part.
-    private sealed class LimitState
+    private sealed class PartState
     {
+        private readonly HashSet<string> _texts = new(StringComparer.Ordinal);
+        private readonly HashSet<Constraint> _constraints = [];
+
         public DiagramLimit? Broken { get; set; }
+
+        public Dictionary<(string? Axis, string? PointType, string? HideLastTransition, string? Start, string? Count, string? Step), Iteration> Iterations { get; } = [];
+
+        public string Share(string text)
+        {
+            return Share(_texts, text);
+        }
+
+        public Constraint Share(Constraint constraint)
+        {
+            return Share(_constraints, constraint);
+        }
+
+        private static T Share<T>(HashSet<T> known, T value)
+        {
+            if (known.TryGetValue(value, out T? first))
+            {
+                return first;
+            }
+
+            _ = known.Add(value);
+            return value;
+        }
     }
 
     // Takes the payloads of one element from the recorder; the model keeps them as plain data.

@@ -177,5 +177,10 @@ public sealed class EmbeddedFont
         };
     }
 
-    private sealed record Header(EmbeddedFontFormat Format, bool IsSubset);
+    private sealed class Header(EmbeddedFontFormat format, bool isSubset)
+    {
+        public EmbeddedFontFormat Format { get; } = format;
+
+        public bool IsSubset { get; } = isSubset;
+    }
 }

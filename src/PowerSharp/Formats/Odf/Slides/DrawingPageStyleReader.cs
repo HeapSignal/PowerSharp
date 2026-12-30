@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using PowerSharp.Formats.Odf.Formatting;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Values;
@@ -43,6 +44,29 @@ internal sealed class DrawingPageStyleReader
         }
 
         return layers.WithDefault(DrawingPageFamily);
+    }
+
+    /// <summary>Notes what the element of a page says, for the next save as ODF.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="styleName">The <c>draw:style-name</c>, or <see langword="null"/>.</param>
+    /// <param name="layoutName">The name of its layout, or <see langword="null"/>.</param>
+    public void Note(SlideBase page, string? styleName, string? layoutName)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        var flags = new Dictionary<string, bool>(StringComparer.Ordinal);
+        if (styleName is not null && _part.Document.Index.TryFindAutomatic(DrawingPageFamily, styleName, _part.Source, out OdfStyle style)
+            && style.Element.FindChild(OdfNamespace.Style, "drawing-page-properties") is { } properties)
+        {
+            foreach (OdfStyleAttribute attribute in properties.Attributes)
+            {
+                if (OdfNamespaces.Identify(attribute.NamespaceUri) == OdfNamespace.Presentation && OdfBoolean.TryParse(attribute.Value, out bool flag))
+                {
+                    flags[attribute.LocalName] = flag;
+                }
+            }
+        }
+
+        _part.Document.SourceShapes.AddPage(page, new OdfSourcePage(layoutName, flags));
     }
 
     /// <summary>Gives a page the background of its style.</summary>

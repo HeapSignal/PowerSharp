@@ -63,11 +63,17 @@ internal enum AttributeChannel
 }
 
 /// <summary>What the engine does with an attribute.</summary>
-/// <param name="Name">The attribute as the state names it.</param>
-/// <param name="Channel">What it changes.</param>
-/// <param name="Base">The value without animation of a <see cref="AttributeChannel.Number"/>, or NaN when it is not known.</param>
-internal sealed record AttributeInfo(AnimatedAttribute Name, AttributeChannel Channel, double Base = double.NaN)
+/// <param name="name">The attribute as the state names it.</param>
+/// <param name="channel">What it changes.</param>
+/// <param name="base">The value without animation of a <see cref="AttributeChannel.Number"/>, or NaN when it is not known.</param>
+internal sealed class AttributeInfo(AnimatedAttribute name, AttributeChannel channel, double @base = double.NaN)
 {
+    public AnimatedAttribute Name { get; } = name;
+
+    public AttributeChannel Channel { get; } = channel;
+
+    public double Base { get; } = @base;
+
     /// <summary>Gets whether the values are colors.</summary>
     public bool IsColor => Channel is AttributeChannel.FillColor or AttributeChannel.LineColor or AttributeChannel.TextColor or AttributeChannel.DimColor or AttributeChannel.Color;
 

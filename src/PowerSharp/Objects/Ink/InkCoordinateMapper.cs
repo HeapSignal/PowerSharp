@@ -62,19 +62,30 @@ internal enum InkScaleSource
 }
 
 /// <summary>The scale of one position axis: EMU per number of the channel, negative when the channel's values grow against the direction of the axis.</summary>
-/// <param name="EmuPerValue">EMU per unit of the number; the sign carries the <c>orientation</c>.</param>
-/// <param name="Source">Where the scale came from.</param>
-internal readonly record struct InkAxisScale(double EmuPerValue, InkScaleSource Source);
+/// <param name="emuPerValue">EMU per unit of the number; the sign carries the <c>orientation</c>.</param>
+/// <param name="source">Where the scale came from.</param>
+internal readonly struct InkAxisScale(double emuPerValue, InkScaleSource source)
+{
+    public double EmuPerValue { get; } = emuPerValue;
+
+    public InkScaleSource Source { get; } = source;
+}
 
 /// <summary>
 /// How the pressure channel F normalizes: the raw value is kept as the device reported it (<see cref="InkPoint.Pressure"/>), and the renderer's
 /// width rule of spec 15 section 6.11 step 4 needs it as a ratio of 0 to 1.
 /// </summary>
-/// <param name="Minimum">The lowest raw value (<c>min</c> of the channel, 0 when it states none).</param>
-/// <param name="Maximum">The highest raw value (<c>max</c> of the channel); not greater than <paramref name="Minimum"/> when the channel states none.</param>
-/// <param name="IsInverted"><see langword="true"/> when the channel's <c>orientation</c> is <c>-ve</c>, so that lower values are harder pressure.</param>
-internal readonly record struct InkPressureScale(double Minimum, double Maximum, bool IsInverted)
+/// <param name="minimum">The lowest raw value (<c>min</c> of the channel, 0 when it states none).</param>
+/// <param name="maximum">The highest raw value (<c>max</c> of the channel); not greater than <paramref name="minimum"/> when the channel states none.</param>
+/// <param name="isInverted"><see langword="true"/> when the channel's <c>orientation</c> is <c>-ve</c>, so that lower values are harder pressure.</param>
+internal readonly struct InkPressureScale(double minimum, double maximum, bool isInverted)
 {
+    public double Minimum { get; } = minimum;
+
+    public double Maximum { get; } = maximum;
+
+    public bool IsInverted { get; } = isInverted;
+
     /// <summary>Gets a value telling whether the range is known: a finite <see cref="Maximum"/> above <see cref="Minimum"/>.</summary>
     public bool IsKnown => double.IsFinite(Minimum) && double.IsFinite(Maximum) && Maximum > Minimum;
 
@@ -1135,12 +1146,31 @@ internal sealed class InkCoordinateMapper
             return new Affine2(x.Cx, x.Cy, x.Offset, y.Cx, y.Cy, y.Offset);
         }
 
-        private readonly record struct Row(double Cx, double Cy, double Offset);
+        private readonly struct Row(double cx, double cy, double offset)
+        {
+            public double Cx { get; } = cx;
+
+            public double Cy { get; } = cy;
+
+            public double Offset { get; } = offset;
+        }
     }
 
     // x' = a x + b y + e, y' = c x + d y + f.
-    private readonly record struct Affine2(double A, double B, double E, double C, double D, double F)
+    private readonly struct Affine2(double a, double b, double e, double c, double d, double f)
     {
+        public double A { get; } = a;
+
+        public double B { get; } = b;
+
+        public double E { get; } = e;
+
+        public double C { get; } = c;
+
+        public double D { get; } = d;
+
+        public double F { get; } = f;
+
         public (double X, double Y) Apply(double x, double y)
         {
             return ((A * x) + (B * y) + E, (C * x) + (D * y) + F);

@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <Description>Bindings to the optional Rust rendering core of PowerSharp.</Description>
+    <Description Condition="'$(PowerSharpNativeAssets)' == '' and '$(AllowManagedOnlyNativePackage)' == 'true'">$(Description) This build is managed-only: it has no native library, and every app draws with the managed backend.</Description>
     <PackageTags>powersharp;rendering;native;rust;performance</PackageTags>
     <!-- The C ABI is called through unmanaged function pointers (FR-NAT-090); every unsafe block carries a SAFETY comment (FR-PLT-027). -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -12,10 +13,16 @@
     <ProjectReference Include="..\PowerSharp.Graphics\PowerSharp.Graphics.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- T26.15.05: the time of the first context, which no public member creates on its own. -->
+    <InternalsVisibleTo Include="PowerSharp.Benchmarks" />
+  </ItemGroup>
+
   <!--
     T26.16.02 (FR-NAT-214, FR-PLT-047): the notices of the crates, the targets for iOS, tvOS and Mac Catalyst and, with PowerSharpNativeAssets, the
-    libraries and their SBOM. The property names the folder that "cargo xtask pack" wrote. Without it the package has the binding only,
-    whose apps draw with the managed backend.
+    libraries and their SBOM. The property names the folder that "cargo xtask pack" wrote. Without it the package has the binding only, whose
+    apps draw with the managed backend: a pack has to ask for that with -p:AllowManagedOnlyNativePackage=true, and the description says it
+    (T02.07.06). Both properties can be environment variables. eng/package-layouts.json has the list of the libraries of a release.
   -->
   <ItemGroup>
     <None Include="$(PowerSharpRepoRoot)native/THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" Visible="false" />
@@ -28,8 +35,11 @@
     <None Include="$(PowerSharpNativeAssets)/runtimes/**" Pack="true" PackagePath="runtimes" Visible="false" />
     <None Include="$(PowerSharpNativeAssets)/native.spdx.json" Pack="true" PackagePath="/" Visible="false" />
   </ItemGroup>
-  <Target Name="PowerSharpCheckNativeAssets" BeforeTargets="GenerateNuspec" Condition="'$(PowerSharpNativeAssets)' != ''">
-    <Error Condition="!Exists('$(PowerSharpNativeAssets)/runtimes') or !Exists('$(PowerSharpNativeAssets)/native.spdx.json')"
+  <Target Name="PowerSharpCheckNativeAssets" BeforeTargets="GenerateNuspec">
+    <Error Condition="'$(PowerSharpNativeAssets)' == '' and '$(AllowManagedOnlyNativePackage)' != 'true'"
+           Code="PSPACK006"
+           Text="The package would have no native library. Name the folder of `cargo xtask pack` with -p:PowerSharpNativeAssets=FOLDER, or pack without the libraries with -p:AllowManagedOnlyNativePackage=true (FR-PLT-047)." />
+    <Error Condition="'$(PowerSharpNativeAssets)' != '' and (!Exists('$(PowerSharpNativeAssets)/runtimes') or !Exists('$(PowerSharpNativeAssets)/native.spdx.json'))"
            Code="PSPACK005"
            Text="$(PowerSharpNativeAssets) is not a folder of `cargo xtask pack` (FR-NAT-214)." />
   </Target>

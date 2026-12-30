@@ -271,9 +271,14 @@ internal static class TextReadSupport
     }
 
     /// <summary>The element whose children are walked, for the anchors of what is preserved.</summary>
-    /// <param name="Namespace">The namespace URI of the element.</param>
-    /// <param name="LocalName">The local name of the element.</param>
-    internal readonly record struct ParentElement(string Namespace, string LocalName);
+    /// <param name="namespace">The namespace URI of the element.</param>
+    /// <param name="localName">The local name of the element.</param>
+    internal readonly struct ParentElement(string @namespace, string localName)
+    {
+        public string Namespace { get; } = @namespace;
+
+        public string LocalName { get; } = localName;
+    }
 
     /// <summary>
     /// The positions of the children of one element that a reader mapped into the model: <see cref="Map"/> turns the position of a child among the element children into

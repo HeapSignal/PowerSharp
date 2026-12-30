@@ -46,7 +46,7 @@ internal static class SvgGradients
     /// <param name="request">The request.</param>
     /// <param name="host">The host of the interpretation.</param>
     /// <param name="paint">The paint, or <see langword="null"/> when the gradient paints nothing.</param>
-    /// <returns><see langword="true"/>: the gradient is handled, also when it paints nothing.</returns>
+    /// <returns><see langword="true"/> when the gradient is handled, also when it paints nothing; <see langword="false"/> when it does not apply to the shape, so that the fallback counts.</returns>
     internal static bool TryCreate(in SvgPaintServerRequest request, ISvgPaintServerHost host, out Paint? paint)
     {
         paint = null;
@@ -56,7 +56,8 @@ internal static class SvgGradients
         RectangleF box = request.Geometry.Bounds;
         if (boundingBoxUnits && !IsUsableBox(box))
         {
-            return true;
+            // SVG 1.1 section 7.11: the gradient is ignored on a shape without width or height, as if it were not there.
+            return false;
         }
 
         if (!TryGetTransform(chain, boundingBoxUnits, box, request.SpaceTransform, host, out Matrix3x2 transform))

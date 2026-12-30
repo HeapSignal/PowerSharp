@@ -1128,7 +1128,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.15.01 — Managed backend in the visual regression harness
 
-- Status: todo
+- Status: in-progress (531 of 534 slides compared: median SSIM 0.9823, fifth percentile 0.947, 31 slides below 0.95; missing: the scene corpus of T24.26.01 and a run of the nightly job)
 - Estimate: M
 - Depends on: S24.01, T25.02.02, T25.02.03, T25.02.04, S25.03, S25.04, T25.09.08, T25.10.02, T25.10.03, T25.10.04
 - Spec: TR-RAS-010

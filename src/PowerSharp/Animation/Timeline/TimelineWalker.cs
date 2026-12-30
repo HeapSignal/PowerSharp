@@ -24,7 +24,7 @@ internal readonly struct TimelineWalker(TimeGraph graph, List<Contribution> cont
             return;
         }
 
-        Visit(new Scope(schedule, step, 0, -1, time, IsDropped: false), 0, -1, time, isDropped: false);
+        Visit(new Scope(schedule, step, 0, -1, time, isDropped: false), 0, -1, time, isDropped: false);
         AttributeSandwich.Sort(contributions, 0);
     }
 
@@ -128,11 +128,24 @@ internal readonly struct TimelineWalker(TimeGraph graph, List<Contribution> cont
     }
 
     /// <summary>What the nodes of one schedule share.</summary>
-    /// <param name="Schedule">The schedule.</param>
-    /// <param name="Step">The number of clicks.</param>
-    /// <param name="Pass">The number of the pass of the containers around.</param>
-    /// <param name="Part">The part of the iterated text, or -1.</param>
-    /// <param name="Time">The time of the sequence around, which sub nodes live in.</param>
-    /// <param name="IsDropped">Whether that sequence is dropped.</param>
-    private readonly record struct Scope(TimelineSchedule Schedule, int Step, int Pass, int Part, double Time, bool IsDropped);
+    /// <param name="schedule">The schedule.</param>
+    /// <param name="step">The number of clicks.</param>
+    /// <param name="pass">The number of the pass of the containers around.</param>
+    /// <param name="part">The part of the iterated text, or -1.</param>
+    /// <param name="time">The time of the sequence around, which sub nodes live in.</param>
+    /// <param name="isDropped">Whether that sequence is dropped.</param>
+    private readonly struct Scope(TimelineSchedule schedule, int step, int pass, int part, double time, bool isDropped)
+    {
+        public TimelineSchedule Schedule { get; } = schedule;
+
+        public int Step { get; } = step;
+
+        public int Pass { get; } = pass;
+
+        public int Part { get; } = part;
+
+        public double Time { get; init; } = time;
+
+        public bool IsDropped { get; init; } = isDropped;
+    }
 }

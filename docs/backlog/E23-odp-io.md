@@ -1450,7 +1450,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.25.02 — Canonical round-trip comparison
 
-- Status: in-progress (the suite is there; every file still differs, open-differences.json has the counts and more of them fail)
+- Status: in-progress (35 differences in three files, from 1,354; written twice none, from 29: two handmade files without the styles that we add, and a chart without series)
 - Estimate: M
 - Depends on: T23.25.01
 - Spec: TR-ODP-002
@@ -1522,7 +1522,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.26.02 — Benchmarks
 
-- Status: review (in the harness since after the night of 29 December; no job compares NFR-ODP-001 to 004 with their limits)
+- Status: review (`eng/format-perf-budgets.json` has the limits; `perf-nightly.yml` fails on a reference computer when one is missed and `nightly.yml` shows the table; NFR-ODP-002 is met; missing: a run of these jobs, and NFR-ODP-004, which cannot be met, D-201)
 - Estimate: S
 - Depends on: T23.25.01
 - Spec: NFR-ODP-001, NFR-ODP-002, NFR-ODP-003, NFR-ODP-004

@@ -19,18 +19,33 @@ internal interface ITableTextLevelProvider
 }
 
 /// <summary>What a table style declares for the text of one cell, merged over the regions of the cell; <see langword="null"/> members are not declared and inherit.</summary>
-/// <param name="Bold"><c>a:tcTxStyle@b</c>: <see langword="null"/> for <c>def</c>.</param>
-/// <param name="Italic"><c>a:tcTxStyle@i</c>: <see langword="null"/> for <c>def</c>.</param>
-/// <param name="Latin">The Latin typeface, for <c>a:fontRef</c> the theme reference (<see cref="TextFont.FromTheme"/>).</param>
-/// <param name="EastAsian">The East Asian typeface.</param>
-/// <param name="ComplexScript">The complex-script typeface.</param>
-/// <param name="Color">The text color, unresolved.</param>
-/// <param name="Source">The node that explanations name, for example the table style; <see langword="null"/> when there is none.</param>
-internal sealed record TableTextLevel(
-    bool? Bold,
-    bool? Italic,
-    TextFont? Latin,
-    TextFont? EastAsian,
-    TextFont? ComplexScript,
-    ColorSpec? Color,
-    ModelNode? Source);
+/// <param name="bold"><c>a:tcTxStyle@b</c>: <see langword="null"/> for <c>def</c>.</param>
+/// <param name="italic"><c>a:tcTxStyle@i</c>: <see langword="null"/> for <c>def</c>.</param>
+/// <param name="latin">The Latin typeface, for <c>a:fontRef</c> the theme reference (<see cref="TextFont.FromTheme"/>).</param>
+/// <param name="eastAsian">The East Asian typeface.</param>
+/// <param name="complexScript">The complex-script typeface.</param>
+/// <param name="color">The text color, unresolved.</param>
+/// <param name="source">The node that explanations name, for example the table style; <see langword="null"/> when there is none.</param>
+internal sealed class TableTextLevel(
+    bool? bold,
+    bool? italic,
+    TextFont? latin,
+    TextFont? eastAsian,
+    TextFont? complexScript,
+    ColorSpec? color,
+    ModelNode? source)
+{
+    public bool? Bold { get; } = bold;
+
+    public bool? Italic { get; } = italic;
+
+    public TextFont? Latin { get; } = latin;
+
+    public TextFont? EastAsian { get; } = eastAsian;
+
+    public TextFont? ComplexScript { get; } = complexScript;
+
+    public ColorSpec? Color { get; } = color;
+
+    public ModelNode? Source { get; } = source;
+}

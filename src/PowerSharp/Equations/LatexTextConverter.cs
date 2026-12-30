@@ -313,7 +313,18 @@ namespace PowerSharp.Equations
             return -1;
         }
 
-        private readonly record struct Span(int Start, int End, bool IsDisplay, string Text, string Latex);
+        private readonly struct Span(int start, int end, bool isDisplay, string text, string latex)
+        {
+            public int Start { get; } = start;
+
+            public int End { get; } = end;
+
+            public bool IsDisplay { get; } = isDisplay;
+
+            public string Text { get; } = text;
+
+            public string Latex { get; } = latex;
+        }
 
         private sealed class Failure(Paragraph paragraph, int offset, string text, string message)
         {

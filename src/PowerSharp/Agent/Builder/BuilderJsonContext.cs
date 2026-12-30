@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text.Json.Serialization;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Builder;
 
@@ -10,5 +11,5 @@ namespace PowerSharp.AgentInterface.Builder;
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     MaxDepth = 64)]
-[JsonSerializable(typeof(DeckOutline))]
-internal sealed partial class BuilderJsonContext : JsonSerializerContext;
+[JsonContract(typeof(DeckOutline))]
+internal sealed partial class BuilderJsonContext : JsonContractContext;

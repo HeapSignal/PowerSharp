@@ -19,7 +19,8 @@ namespace PowerSharp.Rendering.Raster.Output;
 /// degree comes from <see cref="ParallelismPolicy.EffectiveDegree(int?)"/> and the pages of a batch run through
 /// <see cref="ParallelismPolicy.ForEach{T}(IReadOnlyList{T}, int?, Action{T, int}, CancellationToken)"/>, so the pages run one after the
 /// other on the calling thread on browser-wasm and wasi-wasm, with a requested degree of 1 and when the
-/// <see cref="ParallelismPolicy.ForceSequentialSwitchName"/> switch is set. A page itself never uses a second thread (spec 01 section 8).
+/// <see cref="ParallelismPolicy.ForceSequentialSwitchName"/> switch is set. A page is drawn by one thread; only its
+/// pictures are decoded by others as well (<see cref="PowerSharp.Imaging.ImageReadAhead"/>), which share the degree with the pages.
 /// </para>
 /// <para>
 /// Pages are rendered in batches of <c>degree</c> pages: the pages of a batch render concurrently, the writer then receives them in page

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using PowerSharp.Text.Fonts;
 using PowerSharp.Text.Fonts.OpenType;
 
@@ -32,6 +33,11 @@ namespace PowerSharp.Text.Shaping;
 /// </remarks>
 public readonly struct LanguageSystemTag : IEquatable<LanguageSystemTag>
 {
+    // Longer tags are private or malformed, and are not kept.
+    private const int MaxKnownLength = 35;
+
+    private static readonly Known?[] s_known = new Known?[64];
+
     private readonly uint[]? _tags;
     private readonly string? _language;
 
@@ -81,9 +87,22 @@ public readonly struct LanguageSystemTag : IEquatable<LanguageSystemTag>
             return Default;
         }
 
+        // Every text asks for its language, and a presentation has few of them. Threads that write a place at the same time write equal values.
+        int length = language.Length;
+        ref Known? place = ref s_known[((language[0] * 31) + (language[length - 1] * 7) + length) % s_known.Length];
+        if (Volatile.Read(ref place) is { } known && known.Language == language)
+        {
+            return known.Tag;
+        }
+
         string trimmed = language.Trim();
-        uint[]? tags = LanguageSystemTags.Map(trimmed);
-        return new LanguageSystemTag(tags, trimmed);
+        var tag = new LanguageSystemTag(LanguageSystemTags.Map(trimmed), trimmed);
+        if (length <= MaxKnownLength)
+        {
+            Volatile.Write(ref place, new Known(language, tag));
+        }
+
+        return tag;
     }
 
     /// <summary>Names a language system by its OpenType tag, such as <c>TRK </c>, registered or not.</summary>
@@ -145,6 +164,8 @@ public readonly struct LanguageSystemTag : IEquatable<LanguageSystemTag>
 
         return IsDefault ? "dflt" : string.Join(",", Array.ConvertAll(_tags!, SfntTag.ToText));
     }
+
+    private sealed record Known(string Language, LanguageSystemTag Tag);
 }
 
 /// <summary>Maps BCP 47 language tags to OpenType language system tags (FR-LYT-144); the table is in <c>LanguageSystemTags.g.cs</c>.</summary>

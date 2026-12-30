@@ -340,6 +340,23 @@ public sealed class OdfChartWriterTests
         Assert.IsTrue(report.Losses.Any(static loss => loss.Feature == "chart.categoryPosition"));
     }
 
+    // An extended document may add attributes to those of the standard, but no values to an attribute of the standard.
+    [TestMethod]
+    [Requirement("FR-ODP-383")]
+    [DataRow(TrendlineKind.MovingAverage)]
+    [DataRow(TrendlineKind.Polynomial)]
+    public void Save_TrendlineThatOdf12DoesNotHave_IsReported(TrendlineKind type)
+    {
+        using var presentation = Presentation.Create();
+        _ = Add(presentation, ChartVariant.Line).Chart.Series[0].AddTrendline(type);
+
+        (Presentation loaded, ConversionReport report, byte[] file) = Save(presentation, options: new OdpSaveOptions { Version = OdfVersion.Odf12, Extensions = OdfExtensions.LibreOffice | OdfExtensions.PowerSharpRoundTrip });
+        loaded.Dispose();
+
+        Assert.DoesNotContain("regression-type", Text(file, "/content.xml"));
+        Assert.IsTrue(report.Losses.Any(static loss => loss.Feature == "chart.regression"));
+    }
+
     // Other programs read these forms; without them they draw boxes for cones, an empty ring or lines without candles.
     [TestMethod]
     [DataRow(ChartVariant.ClusteredCone, "chart:solid-type=\"cone\"", 2)]

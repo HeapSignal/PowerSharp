@@ -252,8 +252,14 @@ internal static class CacheWriter
         }
     }
 
-    private readonly record struct CachedPoint(double? Number, string? Text, string? FormatCode)
+    private readonly struct CachedPoint(double? number, string? text, string? formatCode)
     {
+        public double? Number { get; } = number;
+
+        public string? Text { get; } = text;
+
+        public string? FormatCode { get; } = formatCode;
+
         public string? GetText()
         {
             return Number is { } number ? ChartValueFormatter.Format(number) : Text;

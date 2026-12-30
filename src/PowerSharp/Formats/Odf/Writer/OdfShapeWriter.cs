@@ -10,6 +10,7 @@ using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Conversion;
+using PowerSharp.Formats.Odf.Formatting;
 using PowerSharp.Formats.Odf.Media;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Tables;
@@ -52,6 +53,9 @@ internal sealed class OdfShapeTarget
 
     /// <summary>Gets what writes the attributes that every shape of the page has, or <see langword="null"/>.</summary>
     public Action<XmlWriter>? WriteAttributes { get; init; }
+
+    /// <summary>Gets the number of the page that a slide image shows, from 1, or <see langword="null"/>.</summary>
+    public int? PageNumber { get; init; }
 
     /// <summary>
     /// Gets or sets the place of the next shape on its page, or <see langword="null"/> when the shapes are written in their order. It becomes <c>ps:order</c> with round-trip
@@ -127,6 +131,9 @@ internal sealed record OdfShapeServices(
     /// <summary>Gets the name of the page of a slide, for the links to it.</summary>
     public Func<Slide, string?>? SlideName { get; init; }
 
+    /// <summary>Gets what gives the shapes of the file that was read the styles that they had, or <see langword="null"/>.</summary>
+    public OdfStyleKeeper? Keeper { get; init; }
+
     /// <summary>Gets what writes the charts, or <see langword="null"/> when they are written as their pictures.</summary>
     public OdfChartWriter? Charts { get; init; }
 
@@ -166,6 +173,7 @@ internal sealed class OdfShapeWriter
     private readonly OdfShapeServices _services;
     private readonly AutomaticStyleTable _styles;
     private readonly OdfTextWriter _text;
+    private (Shape? Shape, OutlineStyleSet? Page, OdfKeptLook? Look) _lastKept;
     private readonly OutlineStyleWriter _outline;
     private readonly Dictionary<OdfThemeResolver, OdfTableWriter> _tables = new(ReferenceEqualityComparer.Instance);
     private readonly Func<OdfThemeResolver, OdfTableWriter> _createTable;
@@ -363,9 +371,21 @@ internal sealed class OdfShapeWriter
 
     private void WriteCommon(XmlWriter xml, Shape shape, OdfShapeTarget target, string? style, bool isPresentation = false, Shape? origin = null)
     {
+        OdfKeptLook? kept = origin is null ? KeptOf(shape, target) : null;
+        if (kept is not null)
+        {
+            style = kept.StyleName;
+            isPresentation = kept.IsPresentation;
+        }
+
         if (style is not null)
         {
             Attribute(xml, isPresentation ? OdfNamespace.Presentation : OdfNamespace.Draw, "style-name", style);
+        }
+
+        if (kept?.TextStyleName is { } textStyle)
+        {
+            Attribute(xml, OdfNamespace.Draw, "text-style-name", textStyle);
         }
 
         if (target.Ids.Find(origin ?? shape) is { } id)
@@ -374,7 +394,8 @@ internal sealed class OdfShapeWriter
             Attribute(xml, OdfNamespace.Draw, "id", id);
         }
 
-        if (shape.Name is { Length: > 0 } name)
+        OdfSourceShapes? source = _services.Presentation.OdfSource?.Shapes;
+        if (shape.Name is { Length: > 0 } name && source?.HasMadeUpName(shape) != true)
         {
             Attribute(xml, OdfNamespace.Draw, "name", XmlSafe(name));
         }
@@ -384,9 +405,13 @@ internal sealed class OdfShapeWriter
             HasHidden = true;
             Attribute(xml, OdfNamespace.Draw, "layer", MasterPageWriter.HiddenLayer);
         }
-        else
+        else if (target.WriteAttributes is not null)
         {
-            target.WriteAttributes?.Invoke(xml);
+            target.WriteAttributes(xml);
+        }
+        else if (source?.FindLayer(shape) is { } layer && layer != MasterPageWriter.HiddenLayer)
+        {
+            Attribute(xml, OdfNamespace.Draw, "layer", XmlSafe(layer));
         }
 
         if (_services.Profile.WritesRoundTripMarkers && shape.HasId && shape.Id != 0)
@@ -470,20 +495,49 @@ internal sealed class OdfShapeWriter
         _ = _text.WriteClickAction(xml, shape.ClickAction, new OdfTextContext { SlideName = _services.SlideName, SoundPath = _services.Media.AddSound });
     }
 
-    private void WriteKept(XmlWriter xml, Shape shape)
+    private void WriteKept(XmlWriter xml, Shape shape, bool hasContent = false)
     {
         if (shape.HasPreserved)
         {
-            OdfPreservedWriter.WriteElements(xml, shape, _services.Profile, _services.Scope);
+            OdfPreservedWriter.WriteElements(xml, shape, _services.Profile, _services.Scope, hasContent);
         }
     }
 
-    private void WriteFrameEnd(XmlWriter xml, Shape shape)
+    private void WriteFrameEnd(XmlWriter xml, Shape shape, bool hasContent = false)
     {
         WriteListeners(xml, shape);
         WriteDescription(xml, shape);
-        WriteKept(xml, shape);
+        WriteKept(xml, shape, hasContent);
         xml.WriteEndElement();
+    }
+
+    // Writes the pictures, the medium or the object of a frame of the file that has not changed.
+    private bool TryWriteContent(XmlWriter xml, Shape shape, string mediaType = "", IReadOnlyList<OdfObjectFile>? files = null)
+    {
+        if (_services.Presentation.OdfSource?.Shapes.FindContent(shape) is not { } content)
+        {
+            return false;
+        }
+
+        // How a medium plays is part of the timing of the slide, not of the shape.
+        if (shape is MediaShape { Playback: var plays } && content.Playback is { } played && (plays.Loop != played.Loop || plays.Volume != played.Volume))
+        {
+            return false;
+        }
+
+        if (content.Document is { } original)
+        {
+            if (!OdfEmbeddedDocument.TryRead(_services.Presentation.Blobs.Get(original.Package), original.MediaType, _services.Scope, out OdfEmbeddedDocument? document))
+            {
+                return false;
+            }
+
+            mediaType = document.MediaType;
+            files = document.Files;
+        }
+
+        _services.Media.WriteContent(xml, content, _services.Presentation.Blobs.Get, _services.Profile.IsFlat, mediaType, files);
+        return true;
     }
 
     private void DropFlip(ShapePlacement frame)
@@ -496,9 +550,27 @@ internal sealed class OdfShapeWriter
 
     // ---- Styles ----
 
+    // The styles and the lists of the file for a shape that has not changed.
+    private OdfKeptLook? KeptOf(Shape shape, OdfShapeTarget target)
+    {
+        OutlineStyleSet? page = target is { IsNotes: true, IsTemplate: true } ? target.TextStyles : null;
+        if (!ReferenceEquals(_lastKept.Shape, shape) || !ReferenceEquals(_lastKept.Page, page))
+        {
+            TextBody? text = (shape as VectorShape)?.TextBody;
+            _lastKept = (shape, page, _services.Keeper is { } keeper && !(text is not null && HasText(text) && shape.Placeholder?.Type is PlaceholderRole.Footer or PlaceholderRole.Header && !IsField(text)) ? keeper.Find(shape, page) : null);
+        }
+
+        return _lastKept.Look;
+    }
+
     private List<AutomaticStyleProperty> CreateStyle(Shape shape, ShapePlacement frame, OdfShapeTarget target, bool hasFill = true)
     {
         var properties = new List<AutomaticStyleProperty>();
+        if (KeptOf(shape, target) is not null)
+        {
+            return properties;
+        }
+
         EffectiveShapeFormat format = shape.GetEffectiveFormat();
         OdfGraphicStyleWriter graphics = _services.Graphics;
         if (hasFill)
@@ -607,10 +679,15 @@ internal sealed class OdfShapeWriter
         return paragraph.Items.Count > 0 && paragraph.Items.All(static item => item is Run) ? XmlSafe(string.Concat(paragraph.Items.Cast<Run>().Select(static run => run.Text))) : null;
     }
 
+    private static bool IsField(TextBody body)
+    {
+        return body is { Paragraphs: [{ Items: [TextField { Type.Kind: FieldKind.Footer or FieldKind.Header }] }] };
+    }
+
     // The footer and the header of a master page stand for the text that a slide declares.
     private static TextBody AsField(TextBody body, PlaceholderRole type)
     {
-        if (type is not (PlaceholderRole.Footer or PlaceholderRole.Header))
+        if (type is not (PlaceholderRole.Footer or PlaceholderRole.Header) || IsField(body))
         {
             return body;
         }
@@ -627,7 +704,7 @@ internal sealed class OdfShapeWriter
         return made;
     }
 
-    private void WriteText(XmlWriter xml, TextBody body, OdfShapeTarget target, string? presentationClass = null, TextBody? attached = null)
+    private void WriteText(XmlWriter xml, TextBody body, OdfShapeTarget target, string? presentationClass = null, TextBody? attached = null, OdfKeptNames? look = null)
     {
         IReadOnlyList<ListStyle> provided = [];
         IReadOnlyList<OutlineListLevel?>? levels = null;
@@ -652,6 +729,7 @@ internal sealed class OdfShapeWriter
             body,
             new OdfTextContext
             {
+                Kept = look,
                 Inherited = OdfInheritedText.Of(attached ?? body),
                 Provided = provided,
                 ProvidedListLevels = levels,
@@ -669,8 +747,21 @@ internal sealed class OdfShapeWriter
 
     private void WriteAutoShape(XmlWriter xml, VectorShape shape, ShapePlacement frame, OdfShapeTarget target)
     {
+        if (_services.Presentation.OdfSource?.Shapes.FindContent(shape) is not null && KeptOf(shape, target) is not null)
+        {
+            // A formula of the file, which was an object there.
+            StartFrame(xml, shape, frame, target, []);
+            if (!TryWriteContent(xml, shape))
+            {
+                _ = _services.Media.WriteFormula(xml, FormulaOf(shape.TextBody)!);
+            }
+
+            WriteFrameEnd(xml, shape);
+            return;
+        }
+
         EffectiveTextBodyProperties? body = shape.TextBody?.GetEffective();
-        ShapeGeometry geometry = shape.GetEffectiveGeometry().Value;
+        ShapeGeometry geometry = SketchedGeometry.GetDrawn(shape);
         bool isBox = geometry is PresetGeometry { Preset: PresetShape.Rectangle };
         List<AutomaticStyleProperty> properties = CreateStyle(shape, frame, target);
         if (body is not null)
@@ -679,7 +770,10 @@ internal sealed class OdfShapeWriter
             ReportText(body, shape.Placeholder is null && !shape.IsTextBox);
         }
 
-        if (shape.Placeholder is { } placeholder)
+        string? presentationClass = shape.Placeholder is { } placeholder ? ClassOf(placeholder.Type, target)
+            : target.IsTemplate ? _services.Presentation.OdfSource?.Shapes.FindClass(shape)
+            : null;
+        if (presentationClass is not null)
         {
             if (!isBox)
             {
@@ -687,7 +781,6 @@ internal sealed class OdfShapeWriter
             }
 
             DropFlip(frame);
-            string presentationClass = ClassOf(placeholder.Type, target);
             if (presentationClass == "page")
             {
                 WriteThumbnail(xml, shape, frame, target, properties);
@@ -696,10 +789,17 @@ internal sealed class OdfShapeWriter
 
             bool isEmpty = !HasText(shape.TextBody);
             StartPlaceholder(xml, shape, frame, target, properties, presentationClass, isEmpty);
+            if (shape.TextBody is null && KeptOf(shape, target) is not null)
+            {
+                // The frame of the file has nothing in it, as that of a picture has.
+                WriteFrameEnd(xml, shape);
+                return;
+            }
+
             Start(xml, "text-box");
             if (!isEmpty)
             {
-                WriteText(xml, target.IsTemplate ? AsField(shape.TextBody!, placeholder.Type) : shape.TextBody!, target, presentationClass, shape.TextBody);
+                WriteText(xml, target.IsTemplate && shape.Placeholder is { } field ? AsField(shape.TextBody!, field.Type) : shape.TextBody!, target, presentationClass, shape.TextBody, KeptOf(shape, target)?.Names);
             }
 
             xml.WriteEndElement();
@@ -729,7 +829,7 @@ internal sealed class OdfShapeWriter
             Start(xml, "text-box");
             if (shape.TextBody is { } text)
             {
-                WriteText(xml, text, target);
+                WriteText(xml, text, target, look: KeptOf(shape, target)?.Names);
             }
 
             xml.WriteEndElement();
@@ -752,9 +852,19 @@ internal sealed class OdfShapeWriter
         WritePlace(xml, frame);
         WriteDescription(xml, shape);
         WriteListeners(xml, shape);
-        if (HasText(shape.TextBody))
+        OdfKeptNames? look = KeptOf(shape, target)?.Names;
+        if (HasText(shape.TextBody) || (look is not null && shape.TextBody is { Paragraphs.Count: 1 }))
         {
-            WriteText(xml, shape.TextBody!, target);
+            WriteText(xml, shape.TextBody!, target, look: look);
+        }
+
+        if (_services.Presentation.OdfSource?.Shapes.FindGeometry(shape) is { } kept)
+        {
+            // The same shape as in the file that was read: the formulas of that file, and not those of the guides that the model made of them.
+            OdfResourcePreservation.Write(xml, kept);
+            WriteKept(xml, shape);
+            xml.WriteEndElement();
+            return;
         }
 
         EnhancedGeometryLoss loss = body is { Warp: { } warp, FromWordArt: true } && warp.Preset != TextWarpPreset.NoShape && HasText(shape.TextBody)
@@ -841,7 +951,7 @@ internal sealed class OdfShapeWriter
         WriteClass(xml, shape, presentationClass, isEmpty);
     }
 
-    private static void WriteClass(XmlWriter xml, Shape shape, string presentationClass, bool isEmpty)
+    private void WriteClass(XmlWriter xml, Shape shape, string presentationClass, bool isEmpty)
     {
         Attribute(xml, OdfNamespace.Presentation, "class", presentationClass);
         if (isEmpty)
@@ -849,7 +959,7 @@ internal sealed class OdfShapeWriter
             Attribute(xml, OdfNamespace.Presentation, "placeholder", OdfBoolean.Format(true));
         }
 
-        if (shape.DeclaredTransform is not null)
+        if (shape.DeclaredTransform is not null && _services.Presentation.OdfSource?.Shapes.IsOnPlaceOfLayout(shape) != true)
         {
             Attribute(xml, OdfNamespace.Presentation, "user-transformed", OdfBoolean.Format(true));
         }
@@ -860,6 +970,11 @@ internal sealed class OdfShapeWriter
         Start(xml, "page-thumbnail");
         WriteCommon(xml, shape, target, NameOf(properties, target.TextStyles.NameOf(OutlineStyleRole.Title)), isPresentation: true);
         WritePlace(xml, frame);
+        if (_services.Presentation.OdfSource?.Shapes.HasPageNumber(shape) == true && target.PageNumber is { } number)
+        {
+            Attribute(xml, OdfNamespace.Draw, "page-number", number.ToString(CultureInfo.InvariantCulture));
+        }
+
         WriteClass(xml, shape, "page", isEmpty: false);
         WriteDescription(xml, shape);
         xml.WriteEndElement();
@@ -1074,7 +1189,7 @@ internal sealed class OdfShapeWriter
     // The four edges have the numbers 0 to 3 on every shape; the sites of a custom shape follow them.
     private static int GluePointOf(Shape shape, int site)
     {
-        ShapeGeometry geometry = shape.CurrentGeometry;
+        ShapeGeometry geometry = SketchedGeometry.FindBent(shape) ?? shape.CurrentGeometry;
         ShapePlacement frame = shape.GetEffectiveFrame().Value;
         for (int number = 0; number < GluePointMap.DefaultCount; number++)
         {
@@ -1117,6 +1232,12 @@ internal sealed class OdfShapeWriter
         _services.Graphics.AddPicture(properties, fill, frame.FlipHorizontal, frame.FlipVertical);
         ReportPicture(shape, fill);
         StartFrame(xml, shape, frame, target, properties);
+        if (shape is PictureShape && TryWriteContent(xml, shape))
+        {
+            WriteFrameEnd(xml, shape, hasContent: true);
+            return;
+        }
+
         if (source is not null)
         {
             IBlobSource? raster = fill.Blip.SvgPicture is not null && fill.Blip.Image is { } reference && _services.Presentation.Images.Find(reference.Id) is { } image
@@ -1143,7 +1264,7 @@ internal sealed class OdfShapeWriter
 
     private void ReportPicture(Shape shape, PictureFill fill)
     {
-        if (shape is PictureShape && shape.CurrentGeometry is not PresetGeometry { Preset: PresetShape.Rectangle })
+        if (shape is PictureShape && (SketchedGeometry.FindBent(shape) ?? shape.CurrentGeometry) is not PresetGeometry { Preset: PresetShape.Rectangle })
         {
             _services.Profile.Omit(OdfTargetProfile.OmissionCode, "picture.geometry");
         }
@@ -1162,6 +1283,12 @@ internal sealed class OdfShapeWriter
         if (media.Source is LinkedMedia linked)
         {
             StartFrame(xml, media, frame, target, CreateStyle(media, frame, target));
+            if (TryWriteContent(xml, media))
+            {
+                WriteFrameEnd(xml, media, hasContent: true);
+                return true;
+            }
+
             Start(xml, "plugin");
             Attribute(xml, OdfNamespace.Xlink, "href", XmlSafe(OdfDocumentContent.GetReference(linked.Target, _services.Profile.IsFlat)));
             Attribute(xml, OdfNamespace.Xlink, "type", "simple");
@@ -1189,6 +1316,12 @@ internal sealed class OdfShapeWriter
         double level = playback.Volume.Level.ToFraction();
         bool isPlaceholder = media.RendersPlaceholder;
         StartFrame(xml, media, frame, target, CreateStyle(media, frame, target));
+        if (TryWriteContent(xml, media))
+        {
+            WriteFrameEnd(xml, media, hasContent: true);
+            return true;
+        }
+
         _services.Media.WriteMedia(
             xml,
             new OdfMediaSource(
@@ -1225,7 +1358,11 @@ internal sealed class OdfShapeWriter
         {
             DropFlip(frame);
             StartFrame(xml, ole, frame, target, CreateStyle(ole, frame, target));
-            _services.Media.WriteEmbedded(xml, document, ole.Preview is { } picture ? FindSource(picture) : null);
+            if (!TryWriteContent(xml, ole, document.MediaType, document.Files))
+            {
+                _services.Media.WriteEmbedded(xml, document, ole.Preview is { } picture ? FindSource(picture) : null);
+            }
+
             WriteFrameEnd(xml, ole);
             return;
         }
@@ -1238,6 +1375,12 @@ internal sealed class OdfShapeWriter
 
         DropFlip(frame);
         StartFrame(xml, ole, frame, target, CreateStyle(ole, frame, target));
+        if (TryWriteContent(xml, ole))
+        {
+            WriteFrameEnd(xml, ole);
+            return;
+        }
+
         _services.Media.WriteOle(
             xml,
             new OdfOleSource(
@@ -1260,7 +1403,11 @@ internal sealed class OdfShapeWriter
 
         DropFlip(frame);
         StartFrame(xml, chart, frame, target, CreateStyle(chart, frame, target));
-        _services.Media.WriteChart(xml, document.Files, _services.Options.WriteObjectReplacements ? FindPicture() : null);
+        if (!document.IsOriginal || !TryWriteContent(xml, chart, OdfMediaWriter.ChartMediaType, document.Files))
+        {
+            _services.Media.WriteChart(xml, document.Files, _services.Options.WriteObjectReplacements ? FindPicture() : null);
+        }
+
         WriteFrameEnd(xml, chart);
 
         // The picture that came with the document shows what the document shows; a new document needs a new one.
@@ -1294,6 +1441,9 @@ internal sealed class OdfShapeWriter
         // A table is as large as its columns and rows. The frame of a file may be out of date, and other programs take the size from there.
         Length width = SumOf(table.Columns.Select(static column => column.Width), frame.Width);
         Length height = SumOf(table.Rows.Select(static row => row.Height), frame.Height);
+        OdfSourceTable? source = _services.Presentation.OdfSource?.Shapes.FindTable(table);
+        width = source?.Width ?? width;
+        height = source?.Height ?? height;
         frame = new ShapePlacement(frame.X, frame.Y, width, height, Angle.Zero, flipHorizontal: false, flipVertical: false);
         if (!_tables.TryGetValue(target.Theme, out OdfTableWriter? writer))
         {
@@ -1306,6 +1456,7 @@ internal sealed class OdfShapeWriter
         AddDecorative(properties, table);
         StartFrame(xml, table, frame, target, properties);
         writer.Write(xml, table, new OdfTextContext { SlideName = _services.SlideName, SoundPath = _services.Media.AddSound, ParagraphId = target.ParagraphId });
+        _ = TryWriteContent(xml, table);
         WriteFrameEnd(xml, table);
     }
 }

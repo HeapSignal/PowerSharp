@@ -6,6 +6,7 @@ using System.Linq;
 using PowerSharp.Animation;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.RoundTrip;
+using PowerSharp.Formats.Ppt.Timing;
 using PowerSharp.Formats.Pptx.Animation;
 using PowerSharp.Media;
 using PowerSharp.Primitives.Blobs;
@@ -40,6 +41,15 @@ internal sealed class PageAnimationWriter(Presentation presentation, PptSaveOpti
     {
         ArgumentNullException.ThrowIfNull(page);
         return PageAnimationMapper.TimingOf(page.Page) is { IsReadOnly: false, HasRoot: true };
+    }
+
+    /// <summary>Tells whether a page gets the records of an animation: when it has a timing, or when nobody has changed a page that had them in the file.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns><see langword="true"/> when it does.</returns>
+    internal bool HasRecords(PptPageEntry page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return HasTiming(page) || FindRecords(page) is { Records.Length: > 0 };
     }
 
     /// <summary>Gets the transition that a page declares.</summary>
@@ -94,8 +104,15 @@ internal sealed class PageAnimationWriter(Presentation presentation, PptSaveOpti
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(page);
-        if (!HasTiming(page))
+        PptTimingRecords? kept = FindRecords(page);
+        if (kept is null && !HasTiming(page))
         {
+            return;
+        }
+
+        if (kept is not null)
+        {
+            writer.WriteRecords(kept.Records);
             return;
         }
 
@@ -125,7 +142,7 @@ internal sealed class PageAnimationWriter(Presentation presentation, PptSaveOpti
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(page);
-        if (Context is { Plan.WritesRoundTripRecords: true } context
+        if (Context is { Plan.WritesRoundTripRecords: true } context && FindRecords(page) is null or { HasXml: true }
             && PageAnimationMapper.TimingOf(page.Page) is { } timing && (timing.IsReadOnly || timing.HasRoot) && RoundTripWriter.WriteTiming(writer, timing, page.Page, context))
         {
             SlideWriter.WriteNumber(writer, RecordType.RoundTripAnimationHashAtom12Atom, ComputeHash(page));
@@ -160,10 +177,42 @@ internal sealed class PageAnimationWriter(Presentation presentation, PptSaveOpti
                     PageAnimationMapper.TimingOf(page.Page)!, page.Page.Shapes.FindById, AddSound, color => TextValueConverter.ToColor(color, page.Page.GetEffectiveTheme()),
                     frame => Context!.Stage.AddObject(frame) != 0)
                 : [];
+            if (FindRecords(page) is { } kept)
+            {
+                // Making the atoms has added their sounds, which have the identifiers of the file.
+                atoms = [];
+                foreach (AnimatedShape animated in kept.Shapes)
+                {
+                    if (animated.Atom is { } atom)
+                    {
+                        atoms[animated.Shape] = atom;
+                    }
+                }
+            }
+
             _atoms.Add(page, atoms);
         }
 
         return atoms;
+    }
+
+    // The records name the shapes and the sounds of the file by their identifiers.
+    private PptTimingRecords? FindRecords(PptPageEntry page)
+    {
+        if (!options.WriteLegacyAnimation || Context is not { Plan.WritesRoundTripRecords: true } context || presentation.PptRecords is not { } records || records.FindTiming(page.Page) is not { } kept)
+        {
+            return null;
+        }
+
+        foreach (Shape shape in page.Page.Shapes.Descendants())
+        {
+            if (records.FindShapeId(shape) is var id && id != 0 && context.FileShapeIds.TryGetValue(shape, out uint own) && own != id)
+            {
+                return null;
+            }
+        }
+
+        return kept;
     }
 
     private uint AddSound(string? name, BlobId? sound)

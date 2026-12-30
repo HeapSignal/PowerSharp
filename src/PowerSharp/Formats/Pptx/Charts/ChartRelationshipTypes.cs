@@ -11,13 +11,18 @@ namespace PowerSharp.Formats.Pptx.Charts;
 /// One relationship that a chart or chartEx part is about to receive, or already has: its type and the position of the markup that refers to it
 /// (spec 16 section 5.1, SR-CHM-006).
 /// </summary>
-/// <param name="Type">The relationship type, Transitional or Strict.</param>
-/// <param name="MarkupOrder">
+/// <param name="type">The relationship type, Transitional or Strict.</param>
+/// <param name="markupOrder">
 /// The ordinal of the first reference to the relationship in the document order of the part (images in formatting, <c>c:externalData</c> or
 /// <c>cx:externalData</c>, <c>c:legacyDrawingHF</c>, <c>c:userShapes</c>); it decides among the relationships that markup refers to. A relationship
 /// that no element refers to uses <see cref="int.MaxValue"/> and comes last.
 /// </param>
-internal readonly record struct ChartRelationshipRequest(string Type, int MarkupOrder);
+internal readonly struct ChartRelationshipRequest(string type, int markupOrder)
+{
+    public string Type { get; } = type;
+
+    public int MarkupOrder { get; } = markupOrder;
+}
 
 /// <summary>
 /// The relationship types of the chart parts (spec 16 section 5.1, SR-CHM-008) and the order in which a chart or chartEx part allocates its

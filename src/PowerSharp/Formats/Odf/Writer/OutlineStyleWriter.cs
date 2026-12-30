@@ -3,9 +3,11 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Odf.Formatting;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
@@ -64,24 +66,44 @@ internal enum OutlineStyleRole
 }
 
 /// <summary>What one master gives the writer: its name, its text styles and what the writer cannot find in the text styles themselves.</summary>
-/// <param name="MasterName">The name of the master as the user sees it; it may be empty (the writer then names it <c>Master</c>).</param>
-/// <param name="Styles">The title, body and other list styles of the master (<c>p:txStyles</c>).</param>
-/// <param name="SubtitleStyle">The list style of the subtitle placeholder of the master's title layout, or <see langword="null"/> when there is none (the subtitle then takes the first level of the body style, which is what a subtitle placeholder inherits).</param>
-/// <param name="NotesStyle">The notes text style of the notes master (<c>p:notesStyle</c>), or <see langword="null"/> for none (the notes style then declares nothing).</param>
-/// <param name="Background">The solid color of the master's background, or <see langword="null"/> for a background that declares no color.</param>
-internal sealed record MasterTextStyleSource(
-    string MasterName,
-    MasterTextStyles Styles,
-    ListStyle? SubtitleStyle = null,
-    ListStyle? NotesStyle = null,
-    ColorSpec? Background = null);
+/// <param name="masterName">The name of the master as the user sees it; it may be empty (the writer then names it <c>Master</c>).</param>
+/// <param name="styles">The title, body and other list styles of the master (<c>p:txStyles</c>).</param>
+/// <param name="subtitleStyle">The list style of the subtitle placeholder of the master's title layout, or <see langword="null"/> when there is none (the subtitle then takes the first level of the body style, which is what a subtitle placeholder inherits).</param>
+/// <param name="notesStyle">The notes text style of the notes master (<c>p:notesStyle</c>), or <see langword="null"/> for none (the notes style then declares nothing).</param>
+/// <param name="background">The solid color of the master's background, or <see langword="null"/> for a background that declares no color.</param>
+internal sealed class MasterTextStyleSource(
+    string masterName,
+    MasterTextStyles styles,
+    ListStyle? subtitleStyle = null,
+    ListStyle? notesStyle = null,
+    ColorSpec? background = null)
+{
+    public string MasterName { get; } = masterName;
+
+    public MasterTextStyles Styles { get; } = styles;
+
+    public ListStyle? SubtitleStyle { get; } = subtitleStyle;
+
+    public ListStyle? NotesStyle { get; } = notesStyle;
+
+    public ColorSpec? Background { get; } = background;
+}
 
 /// <summary>One property of an outline style: an attribute of one of its property elements, with the value as it is written.</summary>
-/// <param name="Group">The property element that holds it: <see cref="OdfPropertyGroup.Graphic"/>, <see cref="OdfPropertyGroup.Paragraph"/> or <see cref="OdfPropertyGroup.Text"/>.</param>
-/// <param name="Namespace">The namespace of the attribute.</param>
-/// <param name="LocalName">The local name of the attribute.</param>
-/// <param name="Value">The value as it is written.</param>
-internal readonly record struct OutlineStyleProperty(OdfPropertyGroup Group, OdfNamespace Namespace, string LocalName, string Value);
+/// <param name="group">The property element that holds it: <see cref="OdfPropertyGroup.Graphic"/>, <see cref="OdfPropertyGroup.Paragraph"/> or <see cref="OdfPropertyGroup.Text"/>.</param>
+/// <param name="namespace">The namespace of the attribute.</param>
+/// <param name="localName">The local name of the attribute.</param>
+/// <param name="value">The value as it is written.</param>
+internal readonly struct OutlineStyleProperty(OdfPropertyGroup group, OdfNamespace @namespace, string localName, string value)
+{
+    public OdfPropertyGroup Group { get; } = group;
+
+    public OdfNamespace Namespace { get; } = @namespace;
+
+    public string LocalName { get; } = localName;
+
+    public string Value { get; } = value;
+}
 
 /// <summary>The kind of a list level that an outline style holds.</summary>
 internal enum OutlineListKind
@@ -282,7 +304,9 @@ internal sealed class OutlineStyleWriter
     private readonly OperationScope _scope;
     private readonly HashSet<string> _used = new(StringComparer.Ordinal);
     private readonly SortedSet<string> _typefaces = new(StringComparer.Ordinal);
+    private readonly Dictionary<OutlineStyleSet, string[]> _setTypefaces = [];
     private readonly List<OutlineStyleSet> _sets = [];
+    private readonly Dictionary<OutlineStyleSet, IReadOnlyList<OdfStyle>> _kept = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Initializes a writer for one save.</summary>
     /// <param name="theme">The resolver of theme colors and fonts of the save.</param>
@@ -352,7 +376,14 @@ internal sealed class OutlineStyleWriter
     public IReadOnlyList<OutlineStyleSet> Sets => _sets;
 
     /// <summary>Gets the typefaces that the written styles name with <c>style:font-name</c> and its variants, in ordinal order, without repeats.</summary>
-    public IReadOnlyCollection<string> Typefaces => _typefaces;
+    public IReadOnlyCollection<string> Typefaces => new SortedSet<string>(_typefaces.Concat(_setTypefaces.Values.SelectMany(static names => names)), StringComparer.Ordinal);
+
+    /// <summary>Gets the typefaces as <see cref="Typefaces"/> does, without those of the styles that <see cref="Keep"/> replaced.</summary>
+    /// <returns>The typefaces.</returns>
+    internal IReadOnlyCollection<string> FindTypefaces()
+    {
+        return new SortedSet<string>(_typefaces.Concat(_setTypefaces.Where(pair => !_kept.ContainsKey(pair.Key)).SelectMany(static pair => pair.Value)), StringComparer.Ordinal);
+    }
 
     /// <summary>Gets what a slot is written as: its property element, namespace, local name, and the value that takes a value of the chain back.</summary>
     /// <param name="slot">The slot.</param>
@@ -393,6 +424,9 @@ internal sealed class OutlineStyleWriter
         ArgumentNullException.ThrowIfNull(source.Styles, nameof(source));
         _scope.Cancellation.ThrowIfCancellationRequested();
 
+        // The typefaces of the set are its own: when the styles of the file take its place, only theirs are declared.
+        string[] before = [.. _typefaces];
+        _typefaces.Clear();
         (string baseName, string shown) = AllocateBase(source.MasterName);
         var styles = new OutlineStyle[RoleCount];
         string?[]? previousOutline = null;
@@ -409,6 +443,9 @@ internal sealed class OutlineStyleWriter
 
         var set = new OutlineStyleSet(source.MasterName, baseName, styles);
         _sets.Add(set);
+        _setTypefaces.Add(set, [.. _typefaces]);
+        _typefaces.Clear();
+        _typefaces.UnionWith(before);
         return set;
     }
 
@@ -418,13 +455,41 @@ internal sealed class OutlineStyleWriter
     public void Write(XmlWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
+        foreach (OdfStyle style in _kept.Values.SelectMany(static styles => styles).OrderBy(static style => style.Order))
+        {
+            OdfResourcePreservation.Write(writer, style.Element);
+        }
+
         foreach (OutlineStyleSet set in _sets)
         {
+            if (_kept.ContainsKey(set))
+            {
+                continue;
+            }
+
             foreach (OutlineStyle style in set.Styles)
             {
                 WriteStyle(writer, style);
             }
         }
+    }
+
+    /// <summary>Tells whether a style of one of the master pages has a name.</summary>
+    /// <param name="name">The name.</param>
+    /// <returns><see langword="true"/> when one has.</returns>
+    internal bool Has(string name)
+    {
+        return _sets.Exists(set => set.Styles.Any(style => style.Name == name));
+    }
+
+    /// <summary>Writes the styles that a master page had in the file that was read in place of those that the model gives it.</summary>
+    /// <param name="set">The styles of the page.</param>
+    /// <param name="styles">The styles of the file, with the same names.</param>
+    internal void Keep(OutlineStyleSet set, IReadOnlyList<OdfStyle> styles)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        ArgumentNullException.ThrowIfNull(styles);
+        _kept[set] = styles;
     }
 
     private static SlotInfo[] BuildSlots()
@@ -1327,11 +1392,20 @@ internal sealed class OutlineStyleWriter
     }
 
     /// <summary>How a slot is written.</summary>
-    /// <param name="Group">The property element that holds it.</param>
-    /// <param name="Namespace">The namespace of the attribute.</param>
-    /// <param name="LocalName">The local name of the attribute.</param>
-    /// <param name="Reset">The value that the schema of the model gives a property nothing declares, or <see langword="null"/> when there is none.</param>
-    internal readonly record struct SlotInfo(OdfPropertyGroup Group, OdfNamespace Namespace, string LocalName, string? Reset);
+    /// <param name="group">The property element that holds it.</param>
+    /// <param name="namespace">The namespace of the attribute.</param>
+    /// <param name="localName">The local name of the attribute.</param>
+    /// <param name="reset">The value that the schema of the model gives a property nothing declares, or <see langword="null"/> when there is none.</param>
+    internal readonly struct SlotInfo(OdfPropertyGroup group, OdfNamespace @namespace, string localName, string? reset)
+    {
+        public OdfPropertyGroup Group { get; } = group;
+
+        public OdfNamespace Namespace { get; } = @namespace;
+
+        public string LocalName { get; } = localName;
+
+        public string? Reset { get; } = reset;
+    }
 
     // The automatic numbering schemes that have a form in ODF number styles (spec 23 section 5.8, reversed): the Latin digits, letters and Roman numerals
     // with their three punctuation forms. Every other scheme is approximated by arabic numerals with a period.

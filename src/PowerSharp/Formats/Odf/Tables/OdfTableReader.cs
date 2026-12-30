@@ -49,6 +49,12 @@ internal sealed class OdfTableReader
     private long _copiedText;
     private bool _hasHeaderRow;
 
+    // What the elements say, as long as the table has nothing but columns and rows.
+    private readonly List<OdfSourceColumn> _sourceColumns = [];
+    private readonly List<OdfSourceRow> _sourceRows = [];
+    private bool _hasGroups;
+    private bool _isRepaired;
+
     private OdfTableReader(OdfPageContext page)
     {
         _page = page;
@@ -75,7 +81,8 @@ internal sealed class OdfTableReader
         DiagnosticLocation? location = _part.Locate(reader);
         string? name = OdfNamespaces.GetAttribute(reader, OdfNamespace.Table, "name");
         string? styleName = OdfNamespaces.GetAttribute(reader, OdfNamespace.Table, "style-name");
-        OdfTableTemplate? template = _document.TableTemplates.Map(OdfNamespaces.GetAttribute(reader, OdfNamespace.Table, "template-name"), _part.Source, location);
+        string? templateName = OdfNamespaces.GetAttribute(reader, OdfNamespace.Table, "template-name");
+        OdfTableTemplate? template = _document.TableTemplates.Map(templateName, _part.Source, location);
         TableOptions options = TableTemplateMapper.ReadOptions(reader, _document, location);
         _ = _part.Capture.CaptureAttributes(reader, _loose, static r => IsMapped(r));
         OdfXmlWalk.ReadChildren(reader, ReadChild);
@@ -162,6 +169,11 @@ internal sealed class OdfTableReader
         }
 
         SetBorders(table, styles, isStyled, template is not null);
+        if (!_hasGroups && !_isRepaired && _sourceRows.Count > 0 && _sourceColumns.Count > 0)
+        {
+            _document.SourceShapes.AddTable(table, new OdfSourceTable(styleName, template is null ? null : templateName, _sourceColumns, _sourceRows, attributes.Box?.Width, attributes.Box?.Height));
+        }
+
         return table;
     }
 
@@ -202,10 +214,12 @@ internal sealed class OdfTableReader
                     ReadRow(reader);
                     return;
                 case "table-header-rows":
+                    _hasGroups = true;
                     _hasHeaderRow |= _rows.Count == 0;
                     OdfXmlWalk.ReadChildren(reader, ReadChild);
                     return;
                 case "table-columns" or "table-header-columns" or "table-column-group" or "table-rows" or "table-row-group":
+                    _hasGroups = true;
                     OdfXmlWalk.ReadChildren(reader, ReadChild);
                     return;
                 default:
@@ -239,6 +253,7 @@ internal sealed class OdfTableReader
         }
 
         var column = new ColumnSpec(width, weight, OdfNamespaces.GetAttribute(reader, OdfNamespace.Table, "default-cell-style-name"));
+        _sourceColumns.Add(new OdfSourceColumn(OdfNamespaces.GetAttribute(reader, OdfNamespace.Table, "style-name"), column.DefaultCellStyle, count));
         for (int i = 0; i < count; i++)
         {
             _columns.Add(column);
@@ -260,13 +275,18 @@ internal sealed class OdfTableReader
 
         string? defaultStyle = OdfNamespaces.GetAttribute(reader, OdfNamespace.Table, "default-cell-style-name");
         var cells = new List<CellSpec>();
+        var source = new List<OdfSourceCell>();
+        _sourceRows.Add(new OdfSourceRow(OdfNamespaces.GetAttribute(reader, OdfNamespace.Table, "style-name"), defaultStyle, count, source));
         var row = new RowSpec(height, cells);
         OdfXmlWalk.ReadChildren(reader, child =>
         {
             bool covered = OdfNamespaces.IsElement(child, OdfNamespace.Table, "covered-table-cell");
             if (covered || OdfNamespaces.IsElement(child, OdfNamespace.Table, "table-cell"))
             {
+                int before = cells.Count;
+                string? styleName = OdfNamespaces.GetAttribute(child, OdfNamespace.Table, "style-name");
                 ReadCell(child, cells, defaultStyle, covered);
+                source.Add(new OdfSourceCell(styleName, cells.Count - before));
             }
             else
             {
@@ -303,6 +323,12 @@ internal sealed class OdfTableReader
             covered ? 1 : ReadCount(reader, "number-columns-spanned", location),
             location);
         _ = _part.Capture.CaptureAttributes(reader, spec.Holder, static r => IsCellAttributeMapped(r));
+        if (count == 1)
+        {
+            // Several cells of one element share its text, so they get styles of their own when they are written.
+            _ = _part.Names.Record(spec.Holder, OdfNamespace.Table, "style-name", OdfNamespaces.GetAttribute(reader, OdfNamespace.Table, "style-name"));
+        }
+
         if (!reader.IsEmptyElement)
         {
             OdfCellStyle? style = _document.CellStyles.Map(styleName, _part.Source, location);
@@ -624,12 +650,25 @@ internal sealed class OdfTableReader
 
     private void Repair(DiagnosticLocation? location)
     {
+        _isRepaired = true;
         _document.Losses.Report(DiagnosticDescriptors.TableStructureRepaired, location, deduplicationKey: "odf.table");
     }
 
-    private sealed record ColumnSpec(Length? Width, double Weight, string? DefaultCellStyle);
+    private sealed class ColumnSpec(Length? width, double weight, string? defaultCellStyle)
+    {
+        public Length? Width { get; } = width;
 
-    private sealed record RowSpec(Length? Height, List<CellSpec> Cells);
+        public double Weight { get; } = weight;
+
+        public string? DefaultCellStyle { get; } = defaultCellStyle;
+    }
+
+    private sealed class RowSpec(Length? height, List<CellSpec> cells)
+    {
+        public Length? Height { get; } = height;
+
+        public List<CellSpec> Cells { get; } = cells;
+    }
 
     private sealed class CellSpec(string? styleName, int rowSpan, int columnSpan, DiagnosticLocation? location)
     {

@@ -19,13 +19,20 @@ using PowerSharp.Primitives.Progress;
 namespace PowerSharp.Formats.Pptx.Parts;
 
 /// <summary>A layout of a master with the part it is read from.</summary>
-/// <param name="Layout">The layout.</param>
-/// <param name="Part">The slide-layout part, as a node of the part graph.</param>
-/// <param name="RelationshipId">
+/// <param name="layout">The layout.</param>
+/// <param name="part">The slide-layout part, as a node of the part graph.</param>
+/// <param name="relationshipId">
 /// The identifier of the relationship of the master part that leads to the layout part: the <c>r:id</c> of its <c>p:sldLayoutId</c> entry, or for a layout that the
 /// master does not list (PS2120) the relationship the master part has to it anyway, <see langword="null"/> when it has none.
 /// </param>
-internal readonly record struct MasterLayoutPart(SlideLayout Layout, PartGraphNode Part, string? RelationshipId);
+internal readonly struct MasterLayoutPart(SlideLayout layout, PartGraphNode part, string? relationshipId)
+{
+    public SlideLayout Layout { get; } = layout;
+
+    public PartGraphNode Part { get; } = part;
+
+    public string? RelationshipId { get; } = relationshipId;
+}
 
 /// <summary>What <see cref="SlideMasterPartMapper.Read"/> found besides the master it filled: what the save needs, the theme part and the layouts it lists.</summary>
 internal sealed class SlideMasterPartReadResult

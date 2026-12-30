@@ -866,7 +866,16 @@ internal static class ModernCommentsMapper
             }
         }
 
-        private readonly record struct CommonValues(Guid Id, Commenter Author, CommentStatus Status, DateTimeOffset? Created);
+        private readonly struct CommonValues(Guid id, Commenter author, CommentStatus status, DateTimeOffset? created)
+        {
+            public Guid Id { get; } = id;
+
+            public Commenter Author { get; } = author;
+
+            public CommentStatus Status { get; } = status;
+
+            public DateTimeOffset? Created { get; } = created;
+        }
 
         // The children of one comment or reply that is being read, and which of them were seen.
         private sealed class ElementState

@@ -164,7 +164,7 @@ internal sealed class ApiReference
         if (type.IsEnum)
         {
             Head(html, headings, "values", "Values");
-            _ = html.Append("<div class=\"table\"><table><thead><tr><th scope=\"col\">Name</th><th scope=\"col\">Meaning</th></tr></thead><tbody>");
+            _ = html.Append(MarkdownHtml.TableStart("Name", "Meaning") + "<thead><tr><th scope=\"col\">Name</th><th scope=\"col\">Meaning</th></tr></thead><tbody>");
             foreach ((MemberInfo member, string anchor) in members)
             {
                 names.Add(member.Name);
@@ -200,7 +200,7 @@ internal sealed class ApiReference
         if (extensions.Length > 0)
         {
             Head(html, headings, "extension-methods", "Extension methods");
-            _ = html.Append("<div class=\"table\"><table><thead><tr><th scope=\"col\">Method</th><th scope=\"col\">What it does</th></tr></thead><tbody>");
+            _ = html.Append(MarkdownHtml.TableStart("Method", "What it does") + "<thead><tr><th scope=\"col\">Method</th><th scope=\"col\">What it does</th></tr></thead><tbody>");
             foreach (MethodInfo method in extensions)
             {
                 string address = "../../" + _addresses[XmlDocs.Id(method)];
@@ -233,7 +233,7 @@ internal sealed class ApiReference
         string id = XmlDocs.Id(member);
         string name = member is ConstructorInfo ? member.DeclaringType!.Name.Split('`')[0] : member.Name;
         _ = html.Append(CultureInfo.InvariantCulture, $"<section class=\"member\" id=\"{MarkdownHtml.Escape(anchor)}\"><h3>{MarkdownHtml.Escape(name)}<a class=\"anchor\" href=\"#{MarkdownHtml.Escape(anchor)}\" aria-label=\"Link to {MarkdownHtml.Escape(name)}\"></a></h3>");
-        _ = html.Append(CultureInfo.InvariantCulture, $"<pre class=\"signature\" tabindex=\"0\"><code>{MarkdownHtml.Code(Signature(member), "csharp")}</code></pre>");
+        _ = html.Append(CultureInfo.InvariantCulture, $"<pre class=\"signature\"><code>{MarkdownHtml.Code(Signature(member), "csharp")}</code></pre>");
         Section(html, "p", _docs.Html(id, "summary"));
         Named(html, "Parameters", _docs.Named(id, "param", "name"));
         if (_docs.Html(id, "returns") is { Length: > 0 } returns)

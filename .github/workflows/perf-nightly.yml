@@ -94,6 +94,32 @@ jobs:
           dotnet run --project tools/PowerSharp.Bench -c Release -- budgets artifacts/benchmarks/r1/results.json > artifacts/benchmarks/r1/budgets.md || result=$?
           cat artifacts/benchmarks/r1/budgets.md >> "$GITHUB_STEP_SUMMARY"
           exit $result
+      # The budgets of the chapters 22, 23 and 34, which are apart from those of a release (T22.27.03, T23.26.02, T34.13.01).
+      - name: Compare the formats with their budgets
+        if: ${{ !cancelled() && hashFiles('artifacts/benchmarks/r1/results.json') != '' }}
+        run: |
+          result=0
+          dotnet run --project tools/PowerSharp.Bench -c Release -- budgets artifacts/benchmarks/r1/results.json --budgets eng/format-perf-budgets.json > artifacts/benchmarks/r1/format-budgets.md || result=$?
+          cat artifacts/benchmarks/r1/format-budgets.md >> "$GITHUB_STEP_SUMMARY"
+          exit $result
+      # Charts have budgets of their own chapter, which are no part of those of a release (T16.29.06).
+      - name: Compare the charts with their budgets
+        if: ${{ !cancelled() && hashFiles('artifacts/benchmarks/r1/results.json') != '' }}
+        run: |
+          result=0
+          dotnet run --project tools/PowerSharp.Bench -c Release -- budgets artifacts/benchmarks/r1/results.json --budgets eng/chart-perf-budgets.json > artifacts/benchmarks/r1/chart-budgets.md || result=$?
+          cat artifacts/benchmarks/r1/chart-budgets.md >> "$GITHUB_STEP_SUMMARY"
+          exit $result
+      # The core is measured only when the step above has built it. Its budgets are apart from those of a release (T26.15.05).
+      - name: Compare the native core with its budgets
+        if: ${{ !cancelled() && hashFiles('native/target/release/libpowersharp_render.so') != '' }}
+        run: |
+          result=0
+          bench=(dotnet run --project tools/PowerSharp.Bench -c Release -- budgets artifacts/benchmarks/r1/results.json)
+          "${bench[@]}" --budgets eng/native-perf-budgets.json > artifacts/benchmarks/r1/native-budgets.md || result=$?
+          "${bench[@]}" --budgets eng/native-perf-targets.json > artifacts/benchmarks/r1/native-targets.md || echo "::warning::The native core misses the target of 2.5 times the speed of the managed backend (NFR-NAT-001)."
+          cat artifacts/benchmarks/r1/native-budgets.md artifacts/benchmarks/r1/native-targets.md >> "$GITHUB_STEP_SUMMARY"
+          exit $result
       - name: Upload the results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -102,3 +128,61 @@ jobs:
           path: artifacts/benchmarks/r1
           if-no-files-found: warn
           retention-days: 90
+
+  # T35.09.03 (FR-NFR-071): one issue for each benchmark that was more than 5% slower in three nights in a row. The night's results reach the trend store only in the job `trend-store` of
+  # nightly.yml, which waits for this workflow, so this job adds them to a copy of the last store and judges that. It runs on a hosted runner, and on R1 no step has the right to write.
+  regressions:
+    name: issues for regressions
+    needs: r1
+    # The results count also when a budget was missed, which fails the job above.
+    if: ${{ !cancelled() && needs.r1.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # gh run list and gh run download read the results of this run and the store of an earlier one.
+      actions: read
+      # The last step opens the issues with `gh issue`.
+      issues: write
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # The whole history, because the issue names the commits between two nights.
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      # Without the results of this night there is nothing to judge, so that download has to succeed. Only the folders of R1 are kept: the hosted runners vary too much for an issue.
+      - name: Download the results of this night and the last store
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts/r1 artifacts/last-store artifacts/r1-store
+          gh run download "$GITHUB_RUN_ID" --name benchmarks-r1 --dir artifacts/r1
+          for id in $(gh run list --workflow nightly.yml --branch main --limit 30 --json databaseId --jq '.[].databaseId'); do
+            if [ "$id" = "$GITHUB_RUN_ID" ]; then continue; fi
+            if gh run download "$id" --name trend-store --dir artifacts/last-store 2>/dev/null; then
+              echo "The store of run $id."
+              break
+            fi
+          done
+          find artifacts/last-store -mindepth 1 -maxdepth 1 -type d -name 'r1-*' -exec cp -R {} artifacts/r1-store/ \;
+      # Exit code 1 of `trend` is a regression against the last night, which the summary shows; every higher code is an error.
+      - name: Look for benchmarks that were slower in three nights
+        run: |
+          dotnet build tools/PowerSharp.Bench -c Release
+          bench=(dotnet run --no-build --project tools/PowerSharp.Bench -c Release --)
+          code=0
+          "${bench[@]}" trend artifacts/r1/results.json --store artifacts/r1-store --branch "$GITHUB_REF_NAME" >> "$GITHUB_STEP_SUMMARY" || code=$?
+          if [ "$code" -gt 1 ]; then exit "$code"; fi
+          "${bench[@]}" regressions --store artifacts/r1-store --out artifacts/regressions.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Open the issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash eng/ci/perf-issues.sh artifacts/regressions.json

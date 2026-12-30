@@ -701,6 +701,35 @@ public sealed class HtmlTokenizerTests
         Assert.AreEqual(new HtmlParseErrorEntry(HtmlParseError.InvalidFirstCharacterOfTagName, 3), errors[0]);
     }
 
+    /// <summary>The preprocessing of the input stream (WHATWG HTML 13.2.3.5) reports characters, and leaves them in the text.</summary>
+    [TestMethod]
+    [Requirement("TR-IMP-011")]
+    [DataRow(0x01, nameof(HtmlParseError.ControlCharacterInInputStream))]
+    [DataRow(0x0B, nameof(HtmlParseError.ControlCharacterInInputStream))]
+    [DataRow(0x9F, nameof(HtmlParseError.ControlCharacterInInputStream))]
+    [DataRow(0xFDD0, nameof(HtmlParseError.NoncharacterInInputStream))]
+    [DataRow(0xFFFF, nameof(HtmlParseError.NoncharacterInInputStream))]
+    [DataRow(0x1FFFE, nameof(HtmlParseError.NoncharacterInInputStream))]
+    [DataRow(0xDC00, nameof(HtmlParseError.SurrogateInInputStream))]
+    [DataRow(0x09, null)]
+    [DataRow(0x0C, null)]
+    [DataRow(0xA0, null)]
+    [DataRow(0xFFFD, null)]
+    [DataRow(0x1F600, null)]
+    public void InputStream_ReportsCharactersThatItMustNotHave(int character, string? expected)
+    {
+        var errors = new List<HtmlParseErrorEntry>();
+        var guard = new LimitGuard(new DiagnosticsReporter(new CollectingDiagnosticsSink()), CancellationToken.None);
+        string input = "a" + (character > char.MaxValue ? char.ConvertFromUtf32(character) : ((char)character).ToString()) + "b";
+        var tokenizer = new HtmlTokenizer(input, HtmlImportLimits.Default, guard, errors);
+        while (tokenizer.Next().Kind != HtmlTokenKind.EndOfFile)
+        {
+        }
+
+        HtmlParseErrorEntry[] wanted = expected is null ? [] : [new HtmlParseErrorEntry(Enum.Parse<HtmlParseError>(expected), 1)];
+        CollectionAssert.AreEqual(wanted, errors);
+    }
+
     [TestMethod]
     public void RandomMarkup_AlwaysEnds_WithoutExceptions()
     {

@@ -23,6 +23,7 @@ public sealed partial class InkShape
             _brushes = _brushes,
             _origins = _origins,
             _source = _source,
+            _binaryForm = _binaryForm,
             _tracesAsRead = _tracesAsRead,
             _frame = _frame,
         };

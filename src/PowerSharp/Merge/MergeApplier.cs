@@ -542,18 +542,34 @@ internal sealed partial class MergeApplier
     }
 
     /// <summary>Something that was taken from theirs: a shape or a property of a page.</summary>
-    internal sealed record Check(Shape? BaseShape, Shape? Shape, Shape? TheirShape, string? Property, SlideBase Page, SlideBase TheirPage)
+    internal sealed class Check(Shape? baseShape, Shape? shape, Shape? theirShape, string? property, SlideBase page, SlideBase theirPage)
     {
+        public Shape? BaseShape { get; } = baseShape;
+
+        public Shape? Shape { get; } = shape;
+
+        public Shape? TheirShape { get; } = theirShape;
+
+        public string? Property { get; } = property;
+
+        public SlideBase Page { get; } = page;
+
+        public SlideBase TheirPage { get; } = theirPage;
+
         /// <summary>Gets the page of the base.</summary>
         public SlideBase? BasePage { get; init; }
     }
 }
 
 /// <summary>What theirs changed beyond the properties that a merge knows, where ours changed something too.</summary>
-/// <param name="Shapes">The shapes of the base.</param>
-/// <param name="Themes">The masters of the base with their theme.</param>
-internal sealed record MergeResidues(HashSet<Shape> Shapes, HashSet<SlideMaster> Themes)
+/// <param name="shapes">The shapes of the base.</param>
+/// <param name="themes">The masters of the base with their theme.</param>
+internal sealed class MergeResidues(HashSet<Shape> shapes, HashSet<SlideMaster> themes)
 {
+    public HashSet<Shape> Shapes { get; } = shapes;
+
+    public HashSet<SlideMaster> Themes { get; } = themes;
+
     /// <summary>Creates an empty list.</summary>
     public static MergeResidues Create()
     {
@@ -562,9 +578,20 @@ internal sealed record MergeResidues(HashSet<Shape> Shapes, HashSet<SlideMaster>
 }
 
 /// <summary>The decks of a merge.</summary>
-/// <param name="Base">The deck that both sides started from.</param>
-/// <param name="Theirs">The other side.</param>
-/// <param name="TheirChanges">What theirs did to the base.</param>
-/// <param name="SavedBase">The base as saved.</param>
-/// <param name="SavedTheirs">Theirs as saved.</param>
-internal sealed record MergeInput(Presentation Base, Presentation Theirs, ChangeSet TheirChanges, SavedDeck SavedBase, SavedDeck SavedTheirs);
+/// <param name="base">The deck that both sides started from.</param>
+/// <param name="theirs">The other side.</param>
+/// <param name="theirChanges">What theirs did to the base.</param>
+/// <param name="savedBase">The base as saved.</param>
+/// <param name="savedTheirs">Theirs as saved.</param>
+internal sealed class MergeInput(Presentation @base, Presentation theirs, ChangeSet theirChanges, SavedDeck savedBase, SavedDeck savedTheirs)
+{
+    public Presentation Base { get; } = @base;
+
+    public Presentation Theirs { get; } = theirs;
+
+    public ChangeSet TheirChanges { get; } = theirChanges;
+
+    public SavedDeck SavedBase { get; } = savedBase;
+
+    public SavedDeck SavedTheirs { get; } = savedTheirs;
+}

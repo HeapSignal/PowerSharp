@@ -20,8 +20,8 @@ namespace PowerSharp.Imaging.Codecs.Jpeg;
 /// </para>
 /// <para>
 /// Decoding: the codes of up to <see cref="LookupBits"/> bits are resolved with one read of <see cref="FastLookup"/>; longer codes are
-/// resolved with the <c>MAXCODE</c>, <c>MINCODE</c> and <c>VALPTR</c> arrays of figure F.15. The object is immutable and shared by the
-/// scans that use it.
+/// resolved with the <c>MAXCODE</c>, <c>MINCODE</c> and <c>VALPTR</c> arrays of figure F.15. Sequential scans read most codes together with
+/// the value bits behind them from <see cref="CoefficientLookup"/>. The object is immutable and shared by the scans that use it.
 /// </para>
 /// </remarks>
 internal sealed class HuffmanTable
@@ -41,9 +41,16 @@ internal sealed class HuffmanTable
     /// <summary>The largest symbol that an AC table may name.</summary>
     internal const int MaxAcSymbol = 255;
 
+    /// <summary>The number of bits that <see cref="CoefficientLookup"/> resolves with one read: a code and the value bits after it.</summary>
+    internal const int CoefficientBits = 10;
+
+    /// <summary>What <see cref="CoefficientLookup"/> adds to the index of the coefficient for an end-of-block code: more than a block has.</summary>
+    internal const int EndOfBlock = 64;
+
     private readonly byte[] _counts;
     private readonly byte[] _symbols;
     private readonly ushort[] _lookup;
+    private int[]? _coefficients;
 
     // Indexed by code length 1 to 16 (index 0 is unused): the first code of the length, the last code of the length (-1 when the length has
     // no code) and the index in _symbols of the symbol of the first code.
@@ -76,6 +83,20 @@ internal sealed class HuffmanTable
     /// the symbol in its low byte; an entry of 0 says that no code of that many bits or fewer starts with those bits.
     /// </summary>
     internal ReadOnlySpan<ushort> FastLookup => _lookup;
+
+    /// <summary>
+    /// Gets the lookup table for a code together with the value bits after it (T.81 F.2.2.1, F.2.2.2: DECODE, RECEIVE and EXTEND in one read): it
+    /// has 2^<see cref="CoefficientBits"/> entries, indexed by the next <see cref="CoefficientBits"/> bits of the stream. The symbol is read as
+    /// a run of zeros (high four bits) and a size (low four bits), so the table serves AC codes and DC codes alike.
+    /// </summary>
+    /// <remarks>
+    /// Bits 0 to 7 of an entry are the number of bits of the code and its value, bits 8 to 15 what is added to the index of the coefficient (the
+    /// run plus one, 16 for ZRL, <see cref="EndOfBlock"/> for the symbol 0), and the upper 16 bits the signed value, 0 when the code has none. An
+    /// entry of 0 says that the code and its value need more bits, that the bits are no code, or that the symbol has the size 0 and a run from 1
+    /// to 14, which means other things in a DC table (category 16) and in an AC table. The table is made when a sequential
+    /// scan first asks for it; two scans that ask at the same time make equal ones.
+    /// </remarks>
+    internal ReadOnlySpan<int> CoefficientLookup => _coefficients ??= BuildCoefficientLookup();
 
     /// <summary>
     /// Builds the table from the contents of a DHT segment.
@@ -200,5 +221,31 @@ internal sealed class HuffmanTable
         symbol = 0;
         length = 0;
         return false;
+    }
+
+    private int[] BuildCoefficientLookup()
+    {
+        int[] table = new int[1 << CoefficientBits];
+        for (int index = 0; index < table.Length; index++)
+        {
+            if (!TryDecode((uint)index << (16 - CoefficientBits), out int symbol, out int length))
+            {
+                continue;
+            }
+
+            int run = symbol >> 4;
+            int size = symbol & 15;
+            int bits = length + size;
+            if (bits > CoefficientBits || (size == 0 && run is not (0 or 15)))
+            {
+                continue;
+            }
+
+            int value = JpegScanDecoder.Extend((index >> (CoefficientBits - bits)) & ((1 << size) - 1), size);
+            int advance = size != 0 || run == 15 ? run + 1 : EndOfBlock;
+            table[index] = (value << 16) | (advance << 8) | bits;
+        }
+
+        return table;
     }
 }

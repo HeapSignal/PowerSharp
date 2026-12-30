@@ -13,11 +13,16 @@
     {
       "name": "o200k_base",
       "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    },
+    {
+      "name": "r50k_base",
+      "version": "sha256:306cd27f03c1a714eca7108e03d66b7dc042abe8c258b44c199a7ed9838dd930"
     }
   ],
   "samples": ["slide:256/outline/json", "slide:256/outline/prompt", "slide:256/content/json", "slide:256/content/prompt", "slide:256/layout/json", "slide:256/layout/prompt", "slide:256/style/json", "slide:256/style/prompt", "slide:256/full/json", "slide:256/full/prompt", "slide:257/outline/json", "slide:257/outline/prompt", "slide:257/content/json", "slide:257/content/prompt", "slide:257/layout/json", "slide:257/layout/prompt", "slide:257/style/json", "slide:257/style/prompt", "slide:257/full/json", "slide:257/full/prompt", "slide:258/outline/json", "slide:258/outline/prompt", "slide:258/content/json", "slide:258/content/prompt", "slide:258/layout/json", "slide:258/layout/prompt", "slide:258/style/json", "slide:258/style/prompt", "slide:258/full/json", "slide:258/full/prompt"],
   "counts": {
     "cl100k_base": [125, 113, 503, 509, 738, 712, 953, 930, 1232, 1229, 125, 113, 485, 491, 720, 694, 935, 912, 1203, 1200, 125, 113, 401, 407, 636, 610, 851, 828, 1120, 1117],
-    "o200k_base": [129, 114, 334, 333, 567, 528, 786, 746, 1070, 1046, 129, 114, 338, 337, 571, 532, 790, 750, 1062, 1038, 129, 114, 313, 312, 546, 507, 765, 725, 1039, 1015]
+    "o200k_base": [129, 114, 334, 333, 567, 528, 786, 746, 1070, 1046, 129, 114, 338, 337, 571, 532, 790, 750, 1062, 1038, 129, 114, 313, 312, 546, 507, 765, 725, 1039, 1015],
+    "r50k_base": [137, 128, 658, 791, 909, 1002, 1142, 1259, 1450, 1619, 137, 128, 652, 785, 903, 996, 1136, 1253, 1434, 1603, 137, 128, 500, 633, 751, 844, 984, 1101, 1280, 1449]
   }
 }

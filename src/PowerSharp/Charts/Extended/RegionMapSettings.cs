@@ -257,8 +257,20 @@ public sealed class RegionMapSettings : ExtendedSeriesSettings
 }
 
 /// <summary>The parts of a color scale that a file has.</summary>
-internal readonly record struct ValueColorParts(ColorSpec? Min, ColorSpec? Mid, ColorSpec? Max, ColorScalePosition? MinPosition, ColorScalePosition? MidPosition, ColorScalePosition? MaxPosition)
+internal readonly struct ValueColorParts(ColorSpec? min, ColorSpec? mid, ColorSpec? max, ColorScalePosition? minPosition, ColorScalePosition? midPosition, ColorScalePosition? maxPosition)
 {
+    public ColorSpec? Min { get; init; } = min;
+
+    public ColorSpec? Mid { get; init; } = mid;
+
+    public ColorSpec? Max { get; init; } = max;
+
+    public ColorScalePosition? MinPosition { get; init; } = minPosition;
+
+    public ColorScalePosition? MidPosition { get; init; } = midPosition;
+
+    public ColorScalePosition? MaxPosition { get; init; } = maxPosition;
+
     /// <summary>Gets a value indicating whether the file has the element of the colors, which can be empty.</summary>
     public bool HasColors { get; init; }
 

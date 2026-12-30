@@ -84,28 +84,48 @@ internal enum ChartPartSources
 }
 
 /// <summary>One row of table 5.1 (spec 16 section 5.1): a chart part family with its content type, its relationship types and the pattern of its names.</summary>
-/// <param name="Family">The family.</param>
-/// <param name="DisplayName">The name of the family in messages.</param>
-/// <param name="ContentType">The content type of a part of the family; <see langword="null"/> for a family that has no part (an external target).</param>
-/// <param name="RelationshipType">The Transitional relationship type from the source part.</param>
-/// <param name="StrictRelationshipType">The relationship type in the Strict class: the Strict form of an Office document type, the Transitional type itself for a Microsoft type.</param>
-/// <param name="Sources">The parts that hold the relationship.</param>
-/// <param name="NamePattern">The name of a new part with <c>{n}</c> for the number and <c>{ext}</c> for the extension; <see langword="null"/> when the name is kept as given or there is no part.</param>
-/// <param name="External">Whether the relationship has an external target and no part.</param>
-/// <param name="Kind">The part kind of the part table (<see cref="PptxPartTable"/>) that a part of the family has.</param>
-/// <param name="FirstUnnumbered">Whether the first name of the family has no number (<c>Microsoft_Excel_Worksheet.xlsx</c>, then <c>…1.xlsx</c>).</param>
-internal sealed record ChartPartFamilyRow(
-    ChartPartFamily Family,
-    string DisplayName,
-    string? ContentType,
-    string RelationshipType,
-    string StrictRelationshipType,
-    ChartPartSources Sources,
-    string? NamePattern,
-    bool External,
-    PartKind? Kind,
-    bool FirstUnnumbered = false)
+/// <param name="family">The family.</param>
+/// <param name="displayName">The name of the family in messages.</param>
+/// <param name="contentType">The content type of a part of the family; <see langword="null"/> for a family that has no part (an external target).</param>
+/// <param name="relationshipType">The Transitional relationship type from the source part.</param>
+/// <param name="strictRelationshipType">The relationship type in the Strict class: the Strict form of an Office document type, the Transitional type itself for a Microsoft type.</param>
+/// <param name="sources">The parts that hold the relationship.</param>
+/// <param name="namePattern">The name of a new part with <c>{n}</c> for the number and <c>{ext}</c> for the extension; <see langword="null"/> when the name is kept as given or there is no part.</param>
+/// <param name="external">Whether the relationship has an external target and no part.</param>
+/// <param name="kind">The part kind of the part table (<see cref="PptxPartTable"/>) that a part of the family has.</param>
+/// <param name="firstUnnumbered">Whether the first name of the family has no number (<c>Microsoft_Excel_Worksheet.xlsx</c>, then <c>…1.xlsx</c>).</param>
+internal sealed class ChartPartFamilyRow(
+    ChartPartFamily family,
+    string displayName,
+    string? contentType,
+    string relationshipType,
+    string strictRelationshipType,
+    ChartPartSources sources,
+    string? namePattern,
+    bool external,
+    PartKind? kind,
+    bool firstUnnumbered = false)
 {
+    public ChartPartFamily Family { get; } = family;
+
+    public string DisplayName { get; } = displayName;
+
+    public string? ContentType { get; } = contentType;
+
+    public string RelationshipType { get; } = relationshipType;
+
+    public string StrictRelationshipType { get; } = strictRelationshipType;
+
+    public ChartPartSources Sources { get; } = sources;
+
+    public string? NamePattern { get; } = namePattern;
+
+    public bool External { get; } = external;
+
+    public PartKind? Kind { get; } = kind;
+
+    public bool FirstUnnumbered { get; } = firstUnnumbered;
+
     /// <summary>Gets the relationship type in a conformance class.</summary>
     /// <param name="conformance">The class.</param>
     /// <returns>The Transitional or the Strict type.</returns>

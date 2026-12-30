@@ -601,7 +601,16 @@ internal static class PackageDetectors
         return text.ToString();
     }
 
-    private readonly record struct PartEntry(string Name, string ContentType, string? RelationshipType, long? Bytes);
+    private readonly struct PartEntry(string name, string contentType, string? relationshipType, long? bytes)
+    {
+        public string Name { get; } = name;
+
+        public string ContentType { get; } = contentType;
+
+        public string? RelationshipType { get; } = relationshipType;
+
+        public long? Bytes { get; } = bytes;
+    }
 
     // The parts of one category: names, the sum of the known sizes and the number of parts per kind.
     private sealed class PartGroup

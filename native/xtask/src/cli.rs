@@ -21,7 +21,8 @@ commands:
   test [--rid <rid>] [--bless]           policy checks, cargo test --workspace --locked, and the export check of the
                                          release library; --bless sets PS_NATIVE_BLESS=1 for the test processes so
                                          that snapshot tests rewrite their expected files. linux-arm runs under
-                                         qemu-arm, android-* in an emulator of adb, *simulator-* in a booted simulator
+                                         qemu-arm, linux-riscv64 and linux-loongarch64 under their qemu, android-* in an
+                                         emulator of adb, *simulator-* in a booted simulator, browser-wasm with Node.js
   test --sanitize address                the tests of every crate, the C harness and the seeds of the fuzz targets under
                                          AddressSanitizer and LeakSanitizer (linux-x64, nightly toolchain with rust-src)
   test --miri [--part <n>/<count>]       the tests of the crates with `unsafe` code under Miri (nightly toolchain with
@@ -31,7 +32,9 @@ commands:
        [--findings <dir>]                (default: target/fuzz/findings), the numbers of the run to <dir>/<name>.json
        [--report <dir>]                  (default: target/fuzz/report)
   pack --artifacts <dir> --out <dir>     put the libraries of <artifacts>/<rid>/, the notices (cargo about) and the SBOM
-                                         together for the package: dotnet pack -p:PowerSharpNativeAssets=<out>
+       [--symbols <dir>] [--partial]     together for the package: dotnet pack -p:PowerSharpNativeAssets=<out>; the symbol
+                                         files go to <symbols>/<rid>-<build ID>/ and never into the package. A library of a
+                                         release that is missing is refused, except with --partial for a package of your own
   gate --rid <rid> [--parity <file>]     time both backends on this computer and decide whether the core is on by default
   repro-check --rid <rid>                build twice in two folders and compare byte for byte
   help                                   print this text
@@ -70,12 +73,16 @@ pub enum Command {
         /// Its arguments, as they are.
         arguments: Vec<String>,
     },
-    /// `pack --artifacts <dir> --out <dir>`.
+    /// `pack --artifacts <dir> --out <dir> [--symbols <dir>] [--partial]`.
     Pack {
         /// The directory that holds the per-RID build outputs.
         artifacts: PathBuf,
         /// The directory that receives the package staging tree.
         out: PathBuf,
+        /// The directory that receives the symbol files, or `None` to leave them where they are.
+        symbols: Option<PathBuf>,
+        /// Whether libraries may be missing, for a package that is not published.
+        partial: bool,
     },
     /// `gate --rid <rid> [--parity <file>]`.
     Gate {
@@ -275,10 +282,17 @@ pub fn parse<S: AsRef<str>>(args: &[S]) -> Result<Command, UsageError> {
             _ => Err(UsageError::new("`run-on` needs `android` and a program")),
         },
         "pack" => {
-            let options = collect("pack", rest, &["--artifacts", "--out"], &[])?;
+            let options = collect(
+                "pack",
+                rest,
+                &["--artifacts", "--out", "--symbols"],
+                &["--partial"],
+            )?;
             Ok(Command::Pack {
                 artifacts: PathBuf::from(options.require("pack", "--artifacts")?),
                 out: PathBuf::from(options.require("pack", "--out")?),
+                symbols: options.value("--symbols").map(PathBuf::from),
+                partial: options.flag("--partial"),
             })
         }
         "gate" => {
@@ -440,7 +454,18 @@ mod tests {
             parse_line("pack --artifacts in --out out").unwrap(),
             Command::Pack {
                 artifacts: PathBuf::from("in"),
-                out: PathBuf::from("out")
+                out: PathBuf::from("out"),
+                symbols: None,
+                partial: false,
+            }
+        );
+        assert_eq!(
+            parse_line("pack --artifacts in --out out --symbols s --partial").unwrap(),
+            Command::Pack {
+                artifacts: PathBuf::from("in"),
+                out: PathBuf::from("out"),
+                symbols: Some(PathBuf::from("s")),
+                partial: true,
             }
         );
         assert!(usage_message("pack --out out").contains("--artifacts"));

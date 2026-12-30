@@ -34,6 +34,8 @@ public sealed class PptRoundTripTests
         byte[] first = Rewrite(Input(id));
 
         PowerPointDecks.Write("ppt/from-ppt", id + ".ppt", first);
+        Assert.IsEmpty(RecordTreeComparer.FindWrongGroups(Input(id)));
+        Assert.IsEmpty(RecordTreeComparer.FindWrongGroups(first));
         IReadOnlyList<RecordDifference> differences = RecordTreeComparer.Compare(first, Rewrite(first));
 
         Report(id + "-twice", differences);

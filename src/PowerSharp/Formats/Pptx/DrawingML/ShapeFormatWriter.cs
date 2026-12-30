@@ -9,6 +9,8 @@ using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Effective;
+using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Formats.Pptx.DrawingML;
 
@@ -227,7 +229,7 @@ internal sealed class ShapeFormatWriter
 
         // A group has neither a line nor a shape 3D, so its members are null.
         Begin(ShapeFormatParts.Line);
-        wrote |= LineWriter.Write(writer, format.Line, details.Line, A, blipHost: part);
+        wrote |= LineWriter.Write(writer, format.Line, details.Line, A, blipHost: part, outline: GetOutlineWriter(services, shape, format.Line), isOutlineChanged: shape.SketchedGeometry is not { } sketched || !Equals(sketched.Outline, shape.DeclaredGeometry));
         End(ShapeFormatParts.Line);
 
         Begin(ShapeFormatParts.Effects);
@@ -288,15 +290,52 @@ internal sealed class ShapeFormatWriter
             : new Members(null, null, null, null, null, null, ShapeFormatReadDetails.Empty);
     }
 
+    // The geometry without bends beside a sketched line. The table and the payloads of the shape belong to the geometry of the shape itself, so it is written as that of a shape without them.
+    private static Action? GetOutlineWriter(ShapeWriteServices services, Shape shape, LineProperties? line)
+    {
+        if (line?.Sketch is null or { Type: SketchedLineStyle.None })
+        {
+            return null;
+        }
+
+        return () =>
+        {
+            var plain = new VectorShape();
+            if (shape.CurrentGeometry is CustomGeometry custom)
+            {
+                CustomGeometryWriter.Write(services, plain, custom);
+            }
+            else if (shape.CurrentGeometry is PresetGeometry preset)
+            {
+                PresetGeometryWriter.Write(services, plain, preset);
+            }
+        };
+    }
+
     // The declared members of the formatting of a shape or a group; the node is null for a shape without formatting.
-    private readonly record struct Members(
-        ModelNode? Node,
-        Fill? Fill,
-        LineProperties? Line,
-        EffectProperties? Effects,
-        Scene3D? Scene3D,
-        Shape3D? Shape3D,
-        ShapeFormatReadDetails Details);
+    private readonly struct Members(
+        ModelNode? node,
+        Fill? fill,
+        LineProperties? line,
+        EffectProperties? effects,
+        Scene3D? scene3D,
+        Shape3D? shape3D,
+        ShapeFormatReadDetails details)
+    {
+        public ModelNode? Node { get; } = node;
+
+        public Fill? Fill { get; } = fill;
+
+        public LineProperties? Line { get; } = line;
+
+        public EffectProperties? Effects { get; } = effects;
+
+        public Scene3D? Scene3D { get; } = scene3D;
+
+        public Shape3D? Shape3D { get; } = shape3D;
+
+        public ShapeFormatReadDetails Details { get; } = details;
+    }
 
     // The blip host of a write that has no part: only a picture fill asks it for a relationship, which it cannot give.
     private sealed class MissingWriteHost : IBlipWriteHost

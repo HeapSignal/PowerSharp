@@ -467,46 +467,36 @@ public sealed class DocumentAtomMapperTests
 
     // ---- Print options (FR-PPT-051) ----
 
-    private static byte[] PrintOptions(byte flags, uint printWhat)
-    {
-        byte[] body = new byte[5];
-        body[0] = flags;
-        BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(1), printWhat);
-        return Record(PrintOptionsType, 0, 0, body);
-    }
-
+    // The bytes that PowerPoint for macOS 16.118.1 wrote for decks with these settings.
     [TestMethod]
-    public void Apply_MapsThePrintOptionsToThePrintSettings()
+    [DataRow("0902000000", PrintWhat.Handouts1, PrintColorMode.Color, false, false, false)]
+    [DataRow("0201000000", PrintWhat.Handouts2, PrintColorMode.Grayscale, false, false, false)]
+    [DataRow("0300000000", PrintWhat.Handouts3, PrintColorMode.BlackAndWhite, false, false, false)]
+    [DataRow("0702010000", PrintWhat.Handouts4, PrintColorMode.Color, true, false, false)]
+    [DataRow("0402000100", PrintWhat.Handouts6, PrintColorMode.Color, false, true, false)]
+    [DataRow("0802000001", PrintWhat.Handouts9, PrintColorMode.Color, false, false, true)]
+    [DataRow("0502000000", PrintWhat.Notes, PrintColorMode.Color, false, false, false)]
+    [DataRow("0602000000", PrintWhat.Outline, PrintColorMode.Color, false, false, false)]
+    [DataRow("0001010101", PrintWhat.Slides, PrintColorMode.Grayscale, true, true, true)]
+    public void PrintOptions_AsPowerPointWritesThem_AreReadAndWritten(string bytes, PrintWhat what, PrintColorMode color, bool hidden, bool fits, bool frame)
     {
-        // bit 0 black and white, bit 2 scale to fit, bit 3 frame slides, bit 4 print hidden slides; what = 5 notes pages.
-        var file = new Fixture(DocumentAtom(), PrintOptions(0x01 | 0x04 | 0x08 | 0x10, 5));
+        var file = new Fixture(DocumentAtom(), Record(PrintOptionsType, 0, 0, Convert.FromHexString(bytes)));
         var presentation = new Presentation();
 
         file.Read().ApplyTo(presentation);
 
-        Assert.AreEqual(PrintWhat.Notes, presentation.Print.What);
-        Assert.AreEqual(PrintColorMode.Grayscale, presentation.Print.ColorMode);
-        Assert.AreEqual(true, presentation.Print.PrintHiddenSlides);
-        Assert.AreEqual(true, presentation.Print.ScaleToFitPaper);
-        Assert.AreEqual(true, presentation.Print.FrameSlides);
-    }
-
-    [TestMethod]
-    public void Apply_MapsPureBlackAndWhite()
-    {
-        var file = new Fixture(DocumentAtom(), PrintOptions(0x03, 1));
-        var presentation = new Presentation();
-
-        file.Read().ApplyTo(presentation);
-
-        Assert.AreEqual(PrintColorMode.BlackAndWhite, presentation.Print.ColorMode);
-        Assert.IsNull(presentation.Print.What, "slides is the default and is not declared");
+        Assert.AreEqual(what, presentation.Print.EffectiveWhat);
+        Assert.AreEqual(color, presentation.Print.EffectiveColorMode);
+        Assert.AreEqual(hidden, presentation.Print.EffectivePrintHiddenSlides);
+        Assert.AreEqual(fits, presentation.Print.EffectiveScaleToFitPaper);
+        Assert.AreEqual(frame, presentation.Print.EffectiveFrameSlides);
+        Assert.AreEqual(bytes, Convert.ToHexString(PrintOptionsInfo.From(presentation.Print).ToBytes()));
     }
 
     [TestMethod]
     public void Apply_DeclaresNothingForDefaultPrintOptions()
     {
-        var file = new Fixture(DocumentAtom(), PrintOptions(0, 1));
+        var file = new Fixture(DocumentAtom(), Record(PrintOptionsType, 0, 0, [0, 2, 0, 0, 0]));
         var presentation = new Presentation();
 
         file.Read().ApplyTo(presentation);
@@ -519,14 +509,23 @@ public sealed class DocumentAtomMapperTests
     }
 
     [TestMethod]
-    public void Read_MapsAPrintOptionsAtomThatHasOnlyTheFlagsByte()
+    [DataRow("05", PrintWhat.Notes)]
+    [DataRow("FFFFFFFFFF", PrintWhat.Slides)]
+    [DataRow("0102000000", PrintWhat.Slides)]
+    public void Read_ShortOrUnknownPrintOptions_HaveDefaults(string bytes, PrintWhat what)
     {
-        var file = new Fixture(DocumentAtom(), Record(PrintOptionsType, 0, 0, [0x10]));
+        var file = new Fixture(DocumentAtom(), Record(PrintOptionsType, 0, 0, Convert.FromHexString(bytes)));
 
         PrintOptionsInfo print = file.Read().PrintOptions!;
 
-        Assert.IsTrue(print.PrintHidden);
-        Assert.AreEqual(PrintWhat.Slides, print.What);
+        Assert.AreEqual(what, print.What);
+        Assert.AreEqual(PrintColorMode.Color, print.ColorMode);
+    }
+
+    [TestMethod]
+    public void Read_EmptyPrintOptions_AreNone()
+    {
+        Assert.IsNull(new Fixture(DocumentAtom(), Record(PrintOptionsType, 0, 0, [])).Read().PrintOptions);
     }
 
     [TestMethod]
@@ -535,7 +534,7 @@ public sealed class DocumentAtomMapperTests
         byte[] valid = Join(
             DocumentAtom(),
             Record(RoutingSlipType, 0, 0, [1, 2, 3, 4]),
-            PrintOptions(0x1F, 5),
+            Record(PrintOptionsType, 0, 0, [5, 1, 1, 1, 1]),
             Record(ProgTagsType, 0xF, 0, Record(ProgBinaryTagType, 0xF, 0, Record(BinaryTagDataBlobType, 0, 0, Record(EnvelopeFlags9Type, 0, 0, [1, 0, 0, 0])))));
 
         for (int i = 0; i < valid.Length; i++)

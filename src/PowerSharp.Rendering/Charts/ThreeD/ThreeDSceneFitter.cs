@@ -70,16 +70,16 @@ internal static class ThreeDSceneFitter
         SceneBox box = GetBox(group, space, slots, (values?.CrossBetween ?? CrossBetween.Between) == CrossBetween.Between, plot);
         double unit = Math.Min(box.Width, box.Height) / 100;
         bool isLying = group.Options is ThreeDGroupOptions { IsHorizontal: true };
-        (double Floor, double Side, double Back) thickness = (Of(isLying ? space.SideWall : space.Floor), Of(isLying ? space.Floor : space.SideWall), Of(space.BackWall));
+        (double Floor, double Side, double Back) thickness = (space.View is { IsRightAngle: true, RotationX: < 0 } ? 0 : Of(isLying ? space.SideWall : space.Floor), Of(isLying ? space.Floor : space.SideWall), Of(space.BackWall));
         var draft = new ChartSpace(box, ChartProjection.Fit(space.View, [new ScenePoint(0, 0, 0)], plot), group.Options is ThreeDGroupOptions { HasRows: false } ? 1 : group.Series.Length)
         {
             HasRowsAtEnds = group.Kind is ChartGroupKind.Surface or ChartGroupKind.Surface3D,
             IsHorizontal = isLying,
             Thickness = thickness,
         };
-        return draft with { Projection = ChartProjection.Fit(space.View, GetPoints(draft), plot) };
+        return draft with { Projection = ChartProjection.Fit(space.View, GetPoints(draft), plot, box.Width) };
 
-        // A wall that is not seen still needs its room.
+        // A wall that is not seen still needs its room, but for the lower one in a view with right angles from below.
         double Of(ChartWallInput wall)
         {
             return wall.Thickness * unit;

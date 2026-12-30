@@ -564,19 +564,40 @@ internal static class ChartExDataMapper
 }
 
 /// <summary>The data blocks that a save writes.</summary>
-/// <param name="Blocks">The blocks in ascending order of their IDs.</param>
-/// <param name="Ids">The block of each series that has data.</param>
-internal sealed record ChartExDataPlan(IReadOnlyList<ChartExDataBlock> Blocks, IReadOnlyDictionary<DataSeries, uint> Ids);
+/// <param name="blocks">The blocks in ascending order of their IDs.</param>
+/// <param name="ids">The block of each series that has data.</param>
+internal sealed class ChartExDataPlan(IReadOnlyList<ChartExDataBlock> blocks, IReadOnlyDictionary<DataSeries, uint> ids)
+{
+    public IReadOnlyList<ChartExDataBlock> Blocks { get; } = blocks;
+
+    public IReadOnlyDictionary<DataSeries, uint> Ids { get; } = ids;
+}
 
 /// <summary>A data block that a save writes.</summary>
-/// <param name="Id">The ID.</param>
-/// <param name="Source">The block of the file that it is, or <see langword="null"/> for a new one.</param>
-/// <param name="Dimensions">The dimensions in the order that they are written in.</param>
-internal sealed record ChartExDataBlock(uint Id, ExtendedDataBlock? Source, IReadOnlyList<ChartExDataDimension> Dimensions);
+/// <param name="id">The ID.</param>
+/// <param name="source">The block of the file that it is, or <see langword="null"/> for a new one.</param>
+/// <param name="dimensions">The dimensions in the order that they are written in.</param>
+internal sealed class ChartExDataBlock(uint id, ExtendedDataBlock? source, IReadOnlyList<ChartExDataDimension> dimensions)
+{
+    public uint Id { get; } = id;
+
+    public ExtendedDataBlock? Source { get; } = source;
+
+    public IReadOnlyList<ChartExDataDimension> Dimensions { get; } = dimensions;
+}
 
 /// <summary>A dimension that a save writes.</summary>
-/// <param name="Type">The token of the type.</param>
-/// <param name="IsNumeric">Whether the element is <c>cx:numDim</c>.</param>
-/// <param name="Content">The formula and the points.</param>
-/// <param name="Source">The dimension of the file whose other content goes with it, or <see langword="null"/>.</param>
-internal sealed record ChartExDataDimension(string Type, bool IsNumeric, ChartValueContent Content, ExtendedDataDimension? Source);
+/// <param name="type">The token of the type.</param>
+/// <param name="isNumeric">Whether the element is <c>cx:numDim</c>.</param>
+/// <param name="content">The formula and the points.</param>
+/// <param name="source">The dimension of the file whose other content goes with it, or <see langword="null"/>.</param>
+internal sealed class ChartExDataDimension(string type, bool isNumeric, ChartValueContent content, ExtendedDataDimension? source)
+{
+    public string Type { get; } = type;
+
+    public bool IsNumeric { get; } = isNumeric;
+
+    public ChartValueContent Content { get; } = content;
+
+    public ExtendedDataDimension? Source { get; } = source;
+}

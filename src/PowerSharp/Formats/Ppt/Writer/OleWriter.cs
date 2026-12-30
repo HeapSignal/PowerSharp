@@ -131,7 +131,7 @@ internal sealed class OleWriter(Presentation presentation, ExternalObjectWriter 
             WriteObjectAtom(writer, ContentAspect, ObjectType.Control, id, PptOleObjectKind.Default, persistId);
             WriteNames(writer, name, progId, name);
             writer.EndContainer();
-        });
+        }, control);
     }
 
     /// <summary>Gives the storages their persist identifiers. The pages have theirs, and all objects are added.</summary>
@@ -203,13 +203,13 @@ internal sealed class OleWriter(Presentation presentation, ExternalObjectWriter 
             writer.EndAtom();
             WriteFrame(writer, id, frame, ObjectType.Embedded, persistId);
             writer.EndContainer();
-        });
+        }, frame);
     }
 
     private uint AddLink(EmbeddedObjectShape frame, LinkedOle link, string target)
     {
         bool isAutomatic = link.UpdateAutomatically;
-        StorageId persistId = AddStorage(() => CreateFile(s_linkClass, (OleLinkMoniker.StreamName, OleLinkMoniker.Write(target, isAutomatic))));
+        StorageId persistId = AddStorage(() => presentation.PptRecords?.FindLinkStorage(link) ?? CreateFile(s_linkClass, (OleLinkMoniker.StreamName, OleLinkMoniker.Write(target, isAutomatic))));
         return objects.Add((writer, id) =>
         {
             writer.BeginContainer((ushort)RecordType.ExternalOleLink);
@@ -220,7 +220,7 @@ internal sealed class OleWriter(Presentation presentation, ExternalObjectWriter 
             writer.EndAtom();
             WriteFrame(writer, id, frame, ObjectType.Linked, persistId);
             writer.EndContainer();
-        });
+        }, frame);
     }
 
     private static void WriteFrame(RecordWriter writer, uint id, EmbeddedObjectShape frame, ObjectType type, StorageId persistId)

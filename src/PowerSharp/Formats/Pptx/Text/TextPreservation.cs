@@ -545,7 +545,14 @@ internal static class TextPreservation
                 deduplicationKey: "PS2112:a:p");
         }
 
-        private readonly record struct Decision(PreservedPayload Payload, AlternateContentAction Action, List<InlineItem> Items);
+        private readonly struct Decision(PreservedPayload payload, AlternateContentAction action, List<InlineItem> items)
+        {
+            public PreservedPayload Payload { get; } = payload;
+
+            public AlternateContentAction Action { get; } = action;
+
+            public List<InlineItem> Items { get; } = items;
+        }
     }
 
     // A block of a paragraph with the items that its selected branch produced.

@@ -197,8 +197,14 @@ internal static class ColorLiteralParser
         return builder.ToString();
     }
 
-    private sealed record Tables(string[] Slots, string[] Presets, string[] Systems)
+    private sealed class Tables(string[] slots, string[] presets, string[] systems)
     {
+        public string[] Slots { get; } = slots;
+
+        public string[] Presets { get; } = presets;
+
+        public string[] Systems { get; } = systems;
+
         public static Tables Create()
         {
             var presets = new List<string>();

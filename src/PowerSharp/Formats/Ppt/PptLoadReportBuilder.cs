@@ -72,6 +72,9 @@ internal sealed class PptLoadReportBuilder
     /// <summary>The feature key of a PowerPoint 2002 diagram or organization chart mapped to a group (FR-PPT-156).</summary>
     internal const string LegacyDiagramFeature = "diagram.legacy";
 
+    /// <summary>The feature key of ink whose strokes are not read (FR-PPT-157).</summary>
+    internal const string InkFeature = "ink.strokes";
+
     /// <summary>The feature key of a PICT picture that is kept without decoding (FR-PPT-175).</summary>
     internal const string PictFeature = "picture.pict";
 
@@ -216,6 +219,21 @@ internal sealed class PptLoadReportBuilder
             target,
             "mapped to a group shape; the diagram properties are preserved",
             occurrences);
+    }
+
+    /// <summary>Records ink that is the picture or the path that the file shows for it, because its strokes were not read; its data is preserved (FR-PPT-157).</summary>
+    /// <param name="reason">Why, as the end of a sentence.</param>
+    /// <param name="target">The ref of the shape, or <see langword="null"/>.</param>
+    internal void UnreadInk(string reason, ElementRef? target)
+    {
+        Add(
+            PreservedRecordCode,
+            ConversionLossKind.Rasterized,
+            LossSeverity.Major,
+            InkFeature,
+            target,
+            "shown as its preview; the ink data is preserved: " + reason,
+            1);
     }
 
     /// <summary>Records a PICT picture that is kept unchanged with its metafile header and not decoded (FR-PPT-175).</summary>

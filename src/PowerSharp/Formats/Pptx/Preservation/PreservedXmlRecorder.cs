@@ -291,6 +291,17 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     public int RecordUnknownAttributes(Func<string, string, bool> isKnown)
     {
         ArgumentNullException.ThrowIfNull(isKnown);
+        return RecordUnknown(isKnown, static (isKnown, namespaceUri, localName) => isKnown(namespaceUri, localName));
+    }
+
+    /// <summary>Does what <see cref="RecordUnknownAttributes"/> does, with a delegate that captures nothing.</summary>
+    /// <typeparam name="TState">The type of what the delegate needs.</typeparam>
+    /// <param name="state">What the delegate needs, such as the known names.</param>
+    /// <param name="isKnown">Tells from it, the namespace and the local name whether the mapper reads an attribute.</param>
+    /// <returns>The number of attributes recorded.</returns>
+    internal int RecordUnknown<TState>(TState state, Func<TState, string, string, bool> isKnown)
+        where TState : allows ref struct
+    {
         CheckOnElement(_reader);
         FlushPending();
         int count = 0;
@@ -300,7 +311,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
             do
             {
                 string namespaceUri = _reader.NamespaceURI;
-                if (string.Equals(namespaceUri, XmlnsUri, StringComparison.Ordinal) || isKnown(namespaceUri, _reader.LocalName))
+                if (string.Equals(namespaceUri, XmlnsUri, StringComparison.Ordinal) || isKnown(state, namespaceUri, _reader.LocalName))
                 {
                     continue;
                 }
@@ -732,20 +743,28 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     public bool HasNothingToKeep(Func<string, string, bool> isKnown)
     {
         ArgumentNullException.ThrowIfNull(isKnown);
+        return HasNothingToKeep(isKnown, static (isKnown, namespaceUri, localName) => isKnown(namespaceUri, localName));
+    }
+
+    // The same with a delegate that captures nothing. The names of the processed view are compared, which costs no look into the table of names.
+    internal bool HasNothingToKeep<TState>(TState state, Func<TState, string, string, bool> isKnown)
+        where TState : allows ref struct
+    {
         CheckOnElement(_reader);
-        if (_pending.Count > 0 || _reader.Mce.GetPreservationScope().MustUnderstand.Count > 0)
+        MceXmlReader view = _reader.Mce;
+        if (_pending.Count > 0 || view.GetPreservationScope().MustUnderstand.Count > 0)
         {
             return false;
         }
 
         bool isKept = false;
-        while (!isKept && _reader.MoveToNextAttribute())
+        while (!isKept && view.MoveToNextAttribute())
         {
-            string namespaceUri = _reader.NamespaceURI;
-            isKept = !string.Equals(namespaceUri, XmlnsUri, StringComparison.Ordinal) && !isKnown(namespaceUri, _reader.LocalName);
+            string namespaceUri = view.NamespaceURI;
+            isKept = !string.Equals(namespaceUri, XmlnsUri, StringComparison.Ordinal) && !isKnown(state, namespaceUri, view.LocalName);
         }
 
-        _ = _reader.MoveToElement();
+        _ = view.MoveToElement();
         return !isKept;
     }
 
@@ -813,10 +832,26 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     }
 
     // What one element of raw XML added to the ignorable namespaces and the mc:ProcessContent names in scope.
-    private sealed record Added(List<string>? Ignorable, List<(string NamespaceUri, string LocalName)>? ProcessContent);
+    private sealed class Added(List<string>? ignorable, List<(string NamespaceUri, string LocalName)>? processContent)
+    {
+        public List<string>? Ignorable { get; } = ignorable;
+
+        public List<(string NamespaceUri, string LocalName)>? ProcessContent { get; } = processContent;
+    }
 
     // An attribute in an ignored namespace that waits for the node of its element, with the markup-compatibility scope of the element.
-    private readonly record struct PendingAttribute(string NamespaceUri, string LocalName, string Prefix, string Value, MceScope Scope);
+    private readonly struct PendingAttribute(string namespaceUri, string localName, string prefix, string value, MceScope scope)
+    {
+        public string NamespaceUri { get; } = namespaceUri;
+
+        public string LocalName { get; } = localName;
+
+        public string Prefix { get; } = prefix;
+
+        public string Value { get; } = value;
+
+        public MceScope Scope { get; } = scope;
+    }
 
     // A target with the positions of the children of its container that the recorder took, which do not count as known children.
     private sealed class Frame

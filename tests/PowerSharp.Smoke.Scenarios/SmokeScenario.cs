@@ -3,7 +3,6 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
-using PowerSharp.Smoke.Scenarios.Steps;
 
 namespace PowerSharp.Smoke.Scenarios;
 
@@ -13,7 +12,7 @@ namespace PowerSharp.Smoke.Scenarios;
 /// <c>SMOKE DONE PASS</c> or <c>SMOKE DONE FAIL</c> (FR-PLT-060, TR-PLT-006). Steps run in order and the run stops at the
 /// first failed step, because later steps build on earlier ones (load, edit, save, reload, render, export).
 /// </summary>
-public sealed class SmokeScenario
+public sealed partial class SmokeScenario
 {
     private readonly SmokeStep[] _steps;
 
@@ -36,18 +35,6 @@ public sealed class SmokeScenario
 
     /// <summary>Gets the steps in run order.</summary>
     public IReadOnlyList<SmokeStep> Steps => _steps;
-
-    /// <summary>Creates the scenario of the current milestone: the <c>assemblies</c>, <c>create</c>, <c>units</c>, <c>operations</c>, <c>pptx</c>, <c>imaging</c>, <c>load</c>, <c>edit</c>, <c>save</c>, <c>reload</c>, <c>render</c>, <c>scene</c> and <c>pdf</c> steps, those of <see cref="AgentSteps"/>, and <c>parallel</c>; later steps are appended here.</summary>
-    /// <returns>The default scenario.</returns>
-    public static SmokeScenario CreateDefault()
-    {
-        var deck = new DocumentState();
-        return new SmokeScenario(
-        [
-            AssembliesStep.Create(), .. CoreSteps.CreateAll(), OperationSteps.Create(), PptxSteps.Create(), ImagingStep.Create(), .. DocumentSteps.CreateAll(deck), RenderSteps.Create(deck),
-            SceneSteps.Create(deck), PdfSteps.Create(deck), .. AgentSteps.CreateAll(), ParallelStep.Create(),
-        ]);
-    }
 
     /// <summary>Runs the steps and writes the result lines to <paramref name="host" />.</summary>
     /// <param name="host">The host to write to.</param>

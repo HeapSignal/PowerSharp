@@ -3,6 +3,7 @@
 using System;
 using System.Threading;
 using PowerSharp.Objects;
+using PowerSharp.Pictures;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Formats.Conversion;
@@ -20,7 +21,8 @@ internal static class InkPictures
     internal static FramePicture? Find(Shape shape, IInkSnapshotService? service, CancellationToken cancellation)
     {
         ArgumentNullException.ThrowIfNull(shape);
-        FramePicture? stored = FallbackPictureReader.Read(shape);
+        FramePicture? stored = FallbackPictureReader.Read(shape)
+            ?? (shape is InkShape { BinaryFormAsRead: PictureShape { Fill: { } preview } } ? new FramePicture(preview, default, null, FramePictureSource.Preview) : null);
         if (shape is not InkShape { Traces.Count: > 0 } ink || service is null || (stored is not null && ReferenceEquals(ink.Traces, ink.TracesAsRead)))
         {
             return stored;

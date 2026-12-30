@@ -125,15 +125,27 @@ internal enum FormulaPrefix : byte
 }
 
 /// <summary>A worksheet prefix: the worksheet or the first and last worksheet of a three-dimensional reference, in an external workbook or not.</summary>
-/// <param name="WorkbookIndex">The one-based position in <c>x:externalReferences</c> for <c>[n]</c>, 0 for <c>[0]</c> (the workbook itself), or <see langword="null"/> when the prefix has no <c>[n]</c>.</param>
-/// <param name="FirstSheet">The worksheet name with the quotes taken off and <c>''</c> undone, or <see langword="null"/> for <c>[n]!</c>.</param>
-/// <param name="LastSheet">The last worksheet of <c>Sheet1:Sheet3!</c>, or <see langword="null"/> when the prefix names one worksheet.</param>
-internal sealed record FormulaSheetPrefix(int? WorkbookIndex, string? FirstSheet, string? LastSheet);
+/// <param name="workbookIndex">The one-based position in <c>x:externalReferences</c> for <c>[n]</c>, 0 for <c>[0]</c> (the workbook itself), or <see langword="null"/> when the prefix has no <c>[n]</c>.</param>
+/// <param name="firstSheet">The worksheet name with the quotes taken off and <c>''</c> undone, or <see langword="null"/> for <c>[n]!</c>.</param>
+/// <param name="lastSheet">The last worksheet of <c>Sheet1:Sheet3!</c>, or <see langword="null"/> when the prefix names one worksheet.</param>
+internal sealed class FormulaSheetPrefix(int? workbookIndex, string? firstSheet, string? lastSheet)
+{
+    public int? WorkbookIndex { get; } = workbookIndex;
+
+    public string? FirstSheet { get; } = firstSheet;
+
+    public string? LastSheet { get; } = lastSheet;
+}
 
 /// <summary>A structured reference, kept as written: the table name and the text between its outer brackets (spec 16 section 6.11.1, P2).</summary>
-/// <param name="TableName">The table name, or <see langword="null"/> for a reference inside the table, such as <c>[@Column]</c>.</param>
-/// <param name="Specifier">The text from the first <c>[</c> to its closing <c>]</c> with the brackets, apostrophe escapes not undone.</param>
-internal sealed record FormulaStructuredReference(string? TableName, string Specifier);
+/// <param name="tableName">The table name, or <see langword="null"/> for a reference inside the table, such as <c>[@Column]</c>.</param>
+/// <param name="specifier">The text from the first <c>[</c> to its closing <c>]</c> with the brackets, apostrophe escapes not undone.</param>
+internal sealed class FormulaStructuredReference(string? tableName, string specifier)
+{
+    public string? TableName { get; } = tableName;
+
+    public string Specifier { get; } = specifier;
+}
 
 /// <summary>The value of an array constant: its rows and columns and its values in row-major order.</summary>
 internal sealed class FormulaArrayConstant

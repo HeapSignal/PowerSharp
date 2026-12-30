@@ -38,40 +38,51 @@ internal sealed class FloydSteinberg
     internal void MapRow(ReadOnlySpan<byte> rgba, Span<byte> output, PaletteLookup lookup)
     {
         ReadOnlySpan<byte> palette = lookup.Palette;
-        Span<int> values = stackalloc int[3];
+        Span<short> current = _current;
+        Span<short> next = _next;
+
+        // The error of the pixel before for the one on its right.
+        (int red, int green, int blue) = (0, 0, 0);
         for (int x = 0; x < output.Length; x++)
         {
-            byte alpha = rgba[(x * 4) + 3];
+            ReadOnlySpan<byte> pixel = rgba.Slice(x * 4, 4);
+            byte alpha = pixel[3];
             if (alpha == 0)
             {
-                output[x] = (byte)lookup.Find(BinaryPrimitives.ReadUInt32BigEndian(rgba[(x * 4)..]));
+                // It gives no error, and what it was given is lost.
+                (red, green, blue) = (0, 0, 0);
+                output[x] = (byte)lookup.Find(BinaryPrimitives.ReadUInt32BigEndian(pixel));
                 continue;
             }
 
             int at = (x + 1) * 3;
-            uint wanted = 0;
-            for (int c = 0; c < 3; c++)
-            {
-                values[c] = Math.Clamp((rgba[(x * 4) + c] * 16) + _current[at + c], 0, Maximum);
-                wanted = (wanted << 8) | (uint)((values[c] + 8) >> 4);
-            }
-
-            int index = lookup.Find((wanted << 8) | alpha);
+            Span<short> carried = current.Slice(at, 3);
+            red = Math.Clamp((pixel[0] * 16) + carried[0] + red, 0, Maximum);
+            green = Math.Clamp((pixel[1] * 16) + carried[1] + green, 0, Maximum);
+            blue = Math.Clamp((pixel[2] * 16) + carried[2] + blue, 0, Maximum);
+            int index = lookup.Find(((uint)((red + 8) >> 4) << 24) | ((uint)((green + 8) >> 4) << 16) | ((uint)((blue + 8) >> 4) << 8) | alpha);
             output[x] = (byte)index;
-            for (int c = 0; c < 3; c++)
-            {
-                int error = values[c] - (palette[(index * 4) + c] * 16);
-                int right = ((error * 7) + 8) >> 4;
-                int belowLeft = ((error * 3) + 8) >> 4;
-                int below = ((error * 5) + 8) >> 4;
-                _current[at + 3 + c] += (short)right;
-                _next[at - 3 + c] += (short)belowLeft;
-                _next[at + c] += (short)below;
-                _next[at + 3 + c] += (short)(error - right - belowLeft - below);
-            }
+
+            ReadOnlySpan<byte> entry = palette.Slice(index * 4, 3);
+            Span<short> below = next.Slice(at - 3, 9);
+            red = Diffuse(red - (entry[0] * 16), ref below[0], ref below[3], ref below[6]);
+            green = Diffuse(green - (entry[1] * 16), ref below[1], ref below[4], ref below[7]);
+            blue = Diffuse(blue - (entry[2] * 16), ref below[2], ref below[5], ref below[8]);
         }
 
         (_current, _next) = (_next, _current);
         Array.Clear(_next);
+    }
+
+    // Gives the row below its shares of an error and returns that of the pixel on the right.
+    private static int Diffuse(int error, ref short belowLeft, ref short below, ref short belowRight)
+    {
+        int right = ((error * 7) + 8) >> 4;
+        int left = ((error * 3) + 8) >> 4;
+        int middle = ((error * 5) + 8) >> 4;
+        belowLeft += (short)left;
+        below += (short)middle;
+        belowRight += (short)(error - right - left - middle);
+        return right;
     }
 }

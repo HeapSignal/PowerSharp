@@ -31,7 +31,12 @@ public sealed class MainActivity : Activity
     {
         string temporaryDirectory = Path.Combine(CacheDir!.AbsolutePath, "powersharp-smoke-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(temporaryDirectory);
-        SmokeScenario.CreateDefault().Run(new LogSmokeHost(temporaryDirectory));
+#if SMOKE_NATIVE
+        const bool withNativeCore = true;
+#else
+        const bool withNativeCore = false;
+#endif
+        SmokeScenario.CreateDefault(withNativeCore).Run(new LogSmokeHost(temporaryDirectory));
         RunOnUiThread(Finish);
     }
 

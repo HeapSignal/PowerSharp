@@ -34,7 +34,10 @@ internal static class OdfResourcePreservation
     }
 
     // The depth of the element is bounded by the XML limits of the part it was read from.
-    private static void Write(XmlWriter writer, OdfStyleElement element)
+    /// <summary>Writes an element that was read.</summary>
+    /// <param name="writer">The writer.</param>
+    /// <param name="element">The element.</param>
+    internal static void Write(XmlWriter writer, OdfStyleElement element)
     {
         writer.WriteStartElement(element.Prefix, element.LocalName, element.NamespaceUri);
         foreach (OdfStyleAttribute attribute in element.Attributes)

@@ -44,6 +44,13 @@ public sealed class CompatFixturesTests
         using Presentation built = CompatFixtures.Create(family);
         byte[] file = CompatFixtures.Generate(family, format, RenderingLayoutServices.Default);
 
+        // For the open check in PowerPoint (T35.15.02): eng/windows/Run-WindowsTasks.ps1 names the folder.
+        if (Environment.GetEnvironmentVariable("POWERSHARP_POWERPOINT_DECKS") is { Length: > 0 } folder)
+        {
+            string directory = Directory.CreateDirectory(Path.Combine(folder, "compat")).FullName;
+            File.WriteAllBytes(Path.Combine(directory, family + "." + format.ToString().ToLowerInvariant()), file);
+        }
+
         using var loaded = Presentation.Load(file, new LoadOptions { Format = format });
 
         Assert.AreEqual(built.Slides.Count, loaded.Slides.Count);

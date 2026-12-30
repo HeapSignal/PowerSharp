@@ -37,7 +37,8 @@ public enum SketchedLineStyle
 /// </para>
 /// <para>
 /// The geometry child of the element (<c>a:prstGeom</c> or <c>a:custGeom</c>) is not a member: it describes the shape that the line belongs to, and the file reader and writer
-/// keep it as it was read (SR-FMT-055). The record is immutable; the type must be a defined member of <see cref="SketchedLineStyle"/>.
+/// keep it as it was read (SR-FMT-055). PowerPoint needs the bent outline as the geometry of the shape in the file, so the writer stores that one and names the geometry of the model beside the
+/// line; the reader gives the model the named geometry back. The record is immutable; the type must be a defined member of <see cref="SketchedLineStyle"/>.
 /// </para>
 /// </remarks>
 public sealed record LineSketch

@@ -17,33 +17,64 @@ namespace PowerSharp.Formats.Ppt.Document;
 /// One <c>MasterPersistAtom</c> of the <c>MasterListWithTextContainer</c> (FR-PPT-044): a main master or a title master, in the order of the
 /// list.
 /// </summary>
-/// <param name="Index">The position of the atom in the list, counted over all atoms including those that were dropped.</param>
-/// <param name="PersistIdRef">The persist identifier of the master object.</param>
-/// <param name="MasterId">The identifier that a <c>SlideAtom.masterIdRef</c> names.</param>
-/// <param name="IsTitleMaster">
+/// <param name="index">The position of the atom in the list, counted over all atoms including those that were dropped.</param>
+/// <param name="persistIdRef">The persist identifier of the master object.</param>
+/// <param name="masterId">The identifier that a <c>SlideAtom.masterIdRef</c> names.</param>
+/// <param name="isTitleMaster">
 /// <see langword="true"/> when the persist object is a <c>SlideContainer</c> (a title master) and <see langword="false"/> for a
 /// <c>MainMasterContainer</c>.
 /// </param>
-/// <param name="Offset">The offset of the atom in the stream.</param>
-internal sealed record MasterListEntry(int Index, uint PersistIdRef, uint MasterId, bool IsTitleMaster, long Offset);
+/// <param name="offset">The offset of the atom in the stream.</param>
+internal sealed class MasterListEntry(int index, uint persistIdRef, uint masterId, bool isTitleMaster, long offset)
+{
+    public int Index { get; } = index;
+
+    public uint PersistIdRef { get; } = persistIdRef;
+
+    public uint MasterId { get; } = masterId;
+
+    public bool IsTitleMaster { get; } = isTitleMaster;
+
+    public long Offset { get; } = offset;
+}
 
 /// <summary>
 /// One text block of a slide in the slide list: the records from a <c>TextHeaderAtom</c> up to the next one, which are the text of one
 /// placeholder in the outline (FR-PPT-045). A shape refers to the block by its index through an <c>OutlineTextRefAtom</c> (FR-PPT-090).
 /// </summary>
-/// <param name="Index">The index of the block in the slide, from 0.</param>
-/// <param name="TextType">The <c>txType</c> of the <c>TextHeaderAtom</c> (table 5.3.1 of spec 22).</param>
-/// <param name="StartOffset">The offset of the <c>TextHeaderAtom</c>; walk the block with <see cref="RecordReader.Walk"/>.</param>
-/// <param name="EndOffset">The offset after the last record of the block.</param>
-internal sealed record OutlineTextBlock(int Index, uint TextType, long StartOffset, long EndOffset);
+/// <param name="index">The index of the block in the slide, from 0.</param>
+/// <param name="textType">The <c>txType</c> of the <c>TextHeaderAtom</c> (table 5.3.1 of spec 22).</param>
+/// <param name="startOffset">The offset of the <c>TextHeaderAtom</c>; walk the block with <see cref="RecordReader.Walk"/>.</param>
+/// <param name="endOffset">The offset after the last record of the block.</param>
+internal sealed class OutlineTextBlock(int index, uint textType, long startOffset, long endOffset)
+{
+    public int Index { get; } = index;
+
+    public uint TextType { get; } = textType;
+
+    public long StartOffset { get; } = startOffset;
+
+    public long EndOffset { get; } = endOffset;
+}
 
 /// <summary>One <c>NotesPersistAtom</c> of the notes list (FR-PPT-046) with the slide that the notes slide names.</summary>
-/// <param name="Index">The position of the atom in the list.</param>
-/// <param name="PersistIdRef">The persist identifier of the notes object.</param>
-/// <param name="NotesId">The <c>notesId</c> of the atom, which a <c>SlideAtom.notesIdRef</c> names.</param>
-/// <param name="SlideIdRef"><c>NotesAtom.slideIdRef</c> of the notes object: the slide identifier it names, 0 for none.</param>
-/// <param name="Offset">The offset of the atom in the stream.</param>
-internal sealed record NotesListEntry(int Index, uint PersistIdRef, uint NotesId, uint SlideIdRef, long Offset);
+/// <param name="index">The position of the atom in the list.</param>
+/// <param name="persistIdRef">The persist identifier of the notes object.</param>
+/// <param name="notesId">The <c>notesId</c> of the atom, which a <c>SlideAtom.notesIdRef</c> names.</param>
+/// <param name="slideIdRef"><c>NotesAtom.slideIdRef</c> of the notes object: the slide identifier it names, 0 for none.</param>
+/// <param name="offset">The offset of the atom in the stream.</param>
+internal sealed class NotesListEntry(int index, uint persistIdRef, uint notesId, uint slideIdRef, long offset)
+{
+    public int Index { get; } = index;
+
+    public uint PersistIdRef { get; } = persistIdRef;
+
+    public uint NotesId { get; } = notesId;
+
+    public uint SlideIdRef { get; } = slideIdRef;
+
+    public long Offset { get; } = offset;
+}
 
 /// <summary>One <c>SlidePersistAtom</c> of the slide list with the text blocks that follow it and the references of its <c>SlideAtom</c>.</summary>
 internal sealed class SlideListEntry
@@ -574,5 +605,14 @@ internal static class SlideListReader
         return false;
     }
 
-    private readonly record struct PersistAtom(uint PersistIdRef, uint Flags, int TextCount, uint Id);
+    private readonly struct PersistAtom(uint persistIdRef, uint flags, int textCount, uint id)
+    {
+        public uint PersistIdRef { get; } = persistIdRef;
+
+        public uint Flags { get; } = flags;
+
+        public int TextCount { get; } = textCount;
+
+        public uint Id { get; } = id;
+    }
 }

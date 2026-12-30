@@ -14,14 +14,26 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Formats.Ppt.Document;
 
 /// <summary>One <c>SoundContainer</c> of the <c>SoundCollectionContainer</c> (FR-PPT-230): a named sound with its identifier and its data.</summary>
-/// <param name="SoundId">The identifier that a <c>ExWAVAudioEmbeddedAtom.soundIdRef</c> and an <c>InteractiveInfoAtom.soundIdRef</c> name.</param>
-/// <param name="Name">The name of the sound, which may be empty.</param>
-/// <param name="Extension">The file name extension of the sound, for example <c>.wav</c>, which may be empty.</param>
-/// <param name="Data">The body of the <c>SoundDataBlob</c> as a range of its stream, of any size; it is not read.</param>
-/// <param name="Offset">The offset of the container in the stream.</param>
-/// <param name="Ordinal">The position of the sound in the collection, from 0.</param>
-internal sealed record SoundEntry(uint SoundId, string Name, string Extension, PayloadRange Data, long Offset, int Ordinal)
+/// <param name="soundId">The identifier that a <c>ExWAVAudioEmbeddedAtom.soundIdRef</c> and an <c>InteractiveInfoAtom.soundIdRef</c> name.</param>
+/// <param name="name">The name of the sound, which may be empty.</param>
+/// <param name="extension">The file name extension of the sound, for example <c>.wav</c>, which may be empty.</param>
+/// <param name="data">The body of the <c>SoundDataBlob</c> as a range of its stream, of any size; it is not read.</param>
+/// <param name="offset">The offset of the container in the stream.</param>
+/// <param name="ordinal">The position of the sound in the collection, from 0.</param>
+internal sealed class SoundEntry(uint soundId, string name, string extension, PayloadRange data, long offset, int ordinal)
 {
+    public uint SoundId { get; } = soundId;
+
+    public string Name { get; } = name;
+
+    public string Extension { get; } = extension;
+
+    public PayloadRange Data { get; } = data;
+
+    public long Offset { get; } = offset;
+
+    public int Ordinal { get; } = ordinal;
+
     /// <summary>Registers the data in the blob store without copying it; the store reads the range once to compute the id of its content.</summary>
     /// <param name="store">The blob store of the presentation.</param>
     /// <param name="openSource">Opens a new readable, seekable stream over the stream the collection was read from.</param>
@@ -46,9 +58,14 @@ internal sealed record SoundEntry(uint SoundId, string Name, string Extension, P
 }
 
 /// <summary>The blob id that <see cref="SoundCollection.RegisterBlobs"/> gave to a sound.</summary>
-/// <param name="SoundId">The identifier of the sound.</param>
-/// <param name="Blob">The id of the audio blob in the blob store.</param>
-internal sealed record RegisteredSound(uint SoundId, BlobId Blob);
+/// <param name="soundId">The identifier of the sound.</param>
+/// <param name="blob">The id of the audio blob in the blob store.</param>
+internal sealed class RegisteredSound(uint soundId, BlobId blob)
+{
+    public uint SoundId { get; } = soundId;
+
+    public BlobId Blob { get; } = blob;
+}
 
 /// <summary>
 /// The sounds of the <c>SoundCollectionContainer</c> (<c>RT_SoundCollection</c> 0x07E4) by sound identifier (FR-PPT-230): each

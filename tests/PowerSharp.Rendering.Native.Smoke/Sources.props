@@ -1,0 +1,20 @@
+<Project>
+
+  <!-- The code and the assets of the smoke app. PowerSharp.Rendering.Native.Smoke.csproj and the project that eng/ci/pack-native-smoke.sh writes have the same. The steps are those of PowerSharp.Smoke.Scenarios. -->
+  <PropertyGroup>
+    <SmokeScenariosFolder>$(MSBuildThisFileDirectory)../PowerSharp.Smoke.Scenarios/</SmokeScenariosFolder>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(SmokeScenariosFolder)ISmokeHost.cs" LinkBase="Scenarios" />
+    <Compile Include="$(SmokeScenariosFolder)SmokeFailureException.cs" LinkBase="Scenarios" />
+    <Compile Include="$(SmokeScenariosFolder)SmokeScenario.cs" LinkBase="Scenarios" />
+    <Compile Include="$(SmokeScenariosFolder)SmokeStep.cs" LinkBase="Scenarios" />
+    <Compile Include="$(SmokeScenariosFolder)Steps/DocumentState.cs" LinkBase="Scenarios" />
+    <Compile Include="$(SmokeScenariosFolder)Steps/DocumentSteps.cs" LinkBase="Scenarios" />
+    <Compile Include="$(SmokeScenariosFolder)Steps/NativeRenderStep.cs" LinkBase="Scenarios" />
+    <Compile Include="$(SmokeScenariosFolder)Steps/SmokeFont.cs" LinkBase="Scenarios" />
+    <EmbeddedResource Include="$(SmokeScenariosFolder)Assets/smoke.png" LogicalName="smoke.png" />
+    <EmbeddedResource Include="$(SmokeScenariosFolder)Assets/Fonts/NotoSans-Regular.ttf" LogicalName="NotoSans-Regular.ttf" />
+  </ItemGroup>
+
+</Project>

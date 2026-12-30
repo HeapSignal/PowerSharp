@@ -9,12 +9,22 @@ namespace PowerSharp.Privacy.Detectors;
 /// <summary>Finds IBANs (ISO 13616): a country of the registry, the length of that country and check digits that pass ISO/IEC 7064 MOD 97-10. Single spaces or hyphens between the characters are allowed.</summary>
 internal sealed class IbanDetector : IPiiDetector
 {
+    // 8-4-4-4-12 hexadecimal digits.
+    private const int GuidLength = 36;
+
     public IReadOnlyList<PiiMatch> Detect(string text, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(text);
         List<PiiMatch>? found = null;
         for (int i = 0; i + 15 <= text.Length; i++)
         {
+            // The groups of a GUID can pass the check of a Belgian number by chance, and files are full of them.
+            if (IsGuid(text, i))
+            {
+                i += GuidLength - 1;
+                continue;
+            }
+
             if (!char.IsAsciiLetter(text[i]) || (i > 0 && (char.IsLetterOrDigit(text[i - 1]) || text[i - 1] == '_')) || !char.IsAsciiDigit(text[i + 2]))
             {
                 continue;
@@ -36,6 +46,16 @@ internal sealed class IbanDetector : IPiiDetector
         }
 
         return found ?? (IReadOnlyList<PiiMatch>)[];
+    }
+
+    private static bool IsGuid(string text, int start)
+    {
+        int end = start + GuidLength;
+        return end <= text.Length
+            && text[start + 8] == '-'
+            && (start == 0 || !char.IsLetterOrDigit(text[start - 1]))
+            && (end == text.Length || !char.IsLetterOrDigit(text[end]))
+            && Guid.TryParseExact(text.AsSpan(start, GuidLength), "D", out _);
     }
 
     private static int FindEnd(string text, int start, int length)

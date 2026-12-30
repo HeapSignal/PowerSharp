@@ -77,6 +77,9 @@ internal sealed class HtmlConversion
     /// <summary>Gets the addresses of the document.</summary>
     internal LinkMapper Links { get; }
 
+    /// <summary>Gets the format around the document: one for all, so that the formats below it are known at the next table.</summary>
+    internal InlineFormat InitialFormat => field ??= new InlineFormat(Cascade.InitialStyle);
+
     /// <summary>Gets the guard of the limits.</summary>
     internal LimitGuard Guard { get; }
 
@@ -85,6 +88,9 @@ internal sealed class HtmlConversion
 
     /// <summary>Gets the images of the document, or <see langword="null"/> when none become pictures.</summary>
     internal ResourceLoader? Resources { get; set; }
+
+    /// <summary>Gets or sets the builder of the text of cells that is not in use.</summary>
+    internal BlockBuilder? TextBuilder { get; set; }
 
     /// <summary>Gets a value indicating whether tables become shapes.</summary>
     internal bool TablesAsShapes { get; init; }
@@ -111,7 +117,7 @@ internal sealed class HtmlConversion
             path.Push(node);
         }
 
-        var format = new InlineFormat(Cascade.InitialStyle);
+        InlineFormat format = InitialFormat;
         foreach (HtmlNode node in path)
         {
             format = Derive(format, node, Cascade.Compute(node, format.Style), isInline: false);

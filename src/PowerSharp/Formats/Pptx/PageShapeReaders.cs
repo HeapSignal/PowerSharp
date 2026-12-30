@@ -486,17 +486,20 @@ internal sealed class PageShapeReaders
     internal static void RegisterHolders(Presentation presentation, TextBody body)
     {
         Register(presentation, body);
-        Register(presentation, body.Properties);
-        foreach (ModelNode node in ListStyleMapper.NodesOf(body.ListStyle))
+        Register(presentation, body.PropertiesOrNull);
+        if (!body.ListStyle.IsEmpty)
         {
-            Register(presentation, node);
+            foreach (ModelNode node in ListStyleMapper.NodesOf(body.ListStyle))
+            {
+                Register(presentation, node);
+            }
         }
 
-        foreach (Paragraph paragraph in body.Paragraphs)
+        foreach (Paragraph paragraph in body.ParagraphNodes)
         {
             Register(presentation, paragraph);
-            RegisterParagraphProperties(presentation, paragraph.Properties);
-            foreach (InlineItem item in paragraph.Items)
+            RegisterParagraphProperties(presentation, paragraph.PropertiesOrNull);
+            foreach (InlineItem item in paragraph.ItemNodes)
             {
                 Register(presentation, item);
                 if (item is TextField { ParagraphProperties: { } fieldParagraph })
@@ -522,18 +525,18 @@ internal sealed class PageShapeReaders
     }
 
     // a:pPr and the default run properties in it.
-    private static void RegisterParagraphProperties(Presentation presentation, ParagraphProperties properties)
+    private static void RegisterParagraphProperties(Presentation presentation, ParagraphProperties? properties)
     {
         Register(presentation, properties);
-        if (properties.DefaultRunPropertiesOrNull is { } run)
+        if (properties?.DefaultRunPropertiesOrNull is { } run)
         {
             Register(presentation, run);
         }
     }
 
-    private static void Register(Presentation presentation, ModelNode node)
+    private static void Register(Presentation presentation, ModelNode? node)
     {
-        if (node.HasPreserved)
+        if (node is { HasPreserved: true })
         {
             presentation.RegisterPreservedHolder(node);
         }

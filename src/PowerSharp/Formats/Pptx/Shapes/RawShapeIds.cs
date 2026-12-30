@@ -27,12 +27,23 @@ internal enum RawShapeIdRole
 }
 
 /// <summary>The <c>id</c> of one <c>cNvPr</c> in the text of an element that is kept as raw XML.</summary>
-/// <param name="Start">The position of the value in the text.</param>
-/// <param name="End">The position behind the value.</param>
-/// <param name="Id">The ID.</param>
-/// <param name="Name">The name that stands beside it, or the empty text.</param>
-/// <param name="Role">What the ID stands for.</param>
-internal readonly record struct RawShapeId(int Start, int End, uint Id, string Name, RawShapeIdRole Role);
+/// <param name="start">The position of the value in the text.</param>
+/// <param name="end">The position behind the value.</param>
+/// <param name="id">The ID.</param>
+/// <param name="name">The name that stands beside it, or the empty text.</param>
+/// <param name="role">What the ID stands for.</param>
+internal readonly struct RawShapeId(int start, int end, uint id, string name, RawShapeIdRole role)
+{
+    public int Start { get; } = start;
+
+    public int End { get; } = end;
+
+    public uint Id { get; } = id;
+
+    public string Name { get; } = name;
+
+    public RawShapeIdRole Role { get; } = role;
+}
 
 /// <summary>Finds and replaces the shape IDs in elements that the model keeps as raw XML (T09.07.06, FR-SHP-271, FR-SHP-273).</summary>
 internal static class RawShapeIds

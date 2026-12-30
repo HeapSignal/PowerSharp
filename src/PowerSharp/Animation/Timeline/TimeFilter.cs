@@ -6,10 +6,17 @@ using PowerSharp.Primitives.Geometry;
 namespace PowerSharp.Animation;
 
 /// <summary>Where a running node is.</summary>
-/// <param name="Time">The filtered time in the pass, in milliseconds.</param>
-/// <param name="Progress">The filtered time as a part of the pass, 0 to 1.</param>
-/// <param name="Iteration">The number of passes before this one.</param>
-internal readonly record struct LocalTime(double Time, double Progress, int Iteration);
+/// <param name="time">The filtered time in the pass, in milliseconds.</param>
+/// <param name="progress">The filtered time as a part of the pass, 0 to 1.</param>
+/// <param name="iteration">The number of passes before this one.</param>
+internal readonly struct LocalTime(double time, double progress, int iteration)
+{
+    public double Time { get; } = time;
+
+    public double Progress { get; } = progress;
+
+    public int Iteration { get; } = iteration;
+}
 
 /// <summary>Turns the time since the start of a node into the time of a pass: speed, then repetition, then the way back, then acceleration (spec 20 section 6.5, FR-ANI-408), then the time filter.</summary>
 internal static class TimeFilter

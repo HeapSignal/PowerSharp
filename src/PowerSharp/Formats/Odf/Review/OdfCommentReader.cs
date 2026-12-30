@@ -31,6 +31,9 @@ internal sealed class OdfAnnotation
     /// <summary>Gets or sets the time, or <see langword="null"/>.</summary>
     public DateTimeOffset? Created { get; set; }
 
+    /// <summary>Gets or sets the date as the file has it, or <see langword="null"/>.</summary>
+    public string? Date { get; set; }
+
     /// <summary>Gets or sets the text, one line for each paragraph.</summary>
     public string Text { get; set; } = string.Empty;
 
@@ -190,6 +193,7 @@ internal sealed class OdfCommentReader
             ? slide.Comments.AddLoaded(author, annotation.Text, presentation.ResolveCommentStorage(CommentStorage.AsLoaded), annotation.Created, annotation.Position)
             : parent.AddReplyCore(author, annotation.Text, annotation.Created, annotation.Position);
         annotation.Comment = comment;
+        _part.Document.SourceShapes.AddDate(comment, annotation.Created, annotation.Date);
         if (annotation.IsResolved && comment.Storage == CommentStorage.Modern)
         {
             comment.Status = CommentStatus.Resolved;
@@ -229,6 +233,7 @@ internal sealed class OdfCommentReader
         else if (OdfNamespaces.IsElement(child, OdfNamespace.Dc, "date"))
         {
             string text = OdfXmlWalk.ReadText(child, _part).Trim();
+            annotation.Date = text;
             if (!text.StartsWith(NoDate, StringComparison.Ordinal) && OdfDateTime.TryRead(text, _part.Scope, "dc:date", location, out OdfDateTime date))
             {
                 annotation.Created = date.ToLocalFields();

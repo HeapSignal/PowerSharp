@@ -13,20 +13,20 @@ using PowerSharp.Tables;
 
 namespace PowerSharp.DocsSite.Slides;
 
-/// <summary>A slide of the sheet on the first page: its name, the guide that explains it, the line of code that matters, and how it is made.</summary>
-internal sealed record GallerySlide(string Name, string Guide, string Code, Action<Slide> Build);
+/// <summary>A slide of the sheet on the first page: its name, the guide that explains it, the line of code that matters, what is to be seen on it, and how it is made.</summary>
+internal sealed record GallerySlide(string Name, string Guide, string Code, string Picture, Action<Slide> Build);
 
 /// <summary>The slides that show what can stand on a slide. Each is made by the code that its caption names.</summary>
 internal static class GallerySlides
 {
     public static IReadOnlyList<GallerySlide> All { get; } =
     [
-        new("Charts with their workbook", "docs/guide/charts.md", "shapes.AddChart(ChartVariant.Waterfall, bounds, data)", Waterfall),
-        new("SmartArt", "docs/guides/smartart.md", "shapes.AddSmartArt(bounds, SmartArtLayout.BasicChevronProcess, steps)", Process),
-        new("Tables", "docs/guides/tables.md", "shapes.AddTableFromData(rows, bounds)", Timetable),
-        new("Equations you can edit", "docs/guides/math.md", "EquationItem.FromLatex(@\"x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}\")", Equation),
-        new("Fills, lines and effects", "docs/guides/themes-and-formatting.md", "shape.Format.Fill = Fill.LinearGradient(angle, stops)", Effects),
-        new("Treemaps and sunbursts", "docs/guide/charts/rendering.md", "shapes.AddChart(ChartVariant.Treemap, bounds, data)", Treemap),
+        new("Charts with their workbook", "docs/guide/charts.md", "shapes.AddChart(ChartVariant.Waterfall, bounds, data)", "A waterfall chart: 100 euro of tickets, less crew, fuel and harbor fees, leave 23.", Waterfall),
+        new("SmartArt", "docs/guides/smartart.md", "shapes.AddSmartArt(bounds, SmartArtLayout.BasicChevronProcess, steps)", "Four chevrons in a row: Load, Check, Cast off, Report.", Process),
+        new("Tables", "docs/guides/tables.md", "shapes.AddTableFromData(rows, bounds)", "A table of four ferries with their lines, times, piers and seats.", Timetable),
+        new("Equations you can edit", "docs/guides/math.md", "EquationItem.FromLatex(@\"x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}\")", "The formula for the roots of a quadratic equation.", Equation),
+        new("Fills, lines and effects", "docs/guides/themes-and-formatting.md", "shape.Format.Fill = Fill.LinearGradient(angle, stops)", "A sun, a cloud, a wave and a moon, each filled with a gradient of two theme colors.", Effects),
+        new("Treemaps and sunbursts", "docs/guide/charts/rendering.md", "shapes.AddChart(ChartVariant.Treemap, bounds, data)", "A treemap of the cargo, with a larger tile for a larger share.", Treemap),
     ];
 
     private static void Waterfall(Slide slide)

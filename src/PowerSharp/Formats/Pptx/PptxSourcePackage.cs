@@ -43,11 +43,17 @@ internal sealed class SourcePartNode : ModelNode
 }
 
 /// <summary>What the read of a page part left for the save of the page.</summary>
-/// <param name="Part">The part the page was read from.</param>
-/// <param name="Layout">The gaps, the wrappers and the extension lists of the part as read.</param>
-/// <param name="Readers">The readers of the shapes of the part, which keep what the model cannot hold; <see cref="PageShapeWriters"/> takes them.</param>
-internal sealed record SourcePage(PartGraphNode Part, PagePartLayout Layout, PageShapeReaders Readers)
+/// <param name="part">The part the page was read from.</param>
+/// <param name="layout">The gaps, the wrappers and the extension lists of the part as read.</param>
+/// <param name="readers">The readers of the shapes of the part, which keep what the model cannot hold; <see cref="PageShapeWriters"/> takes them.</param>
+internal sealed class SourcePage(PartGraphNode part, PagePartLayout layout, PageShapeReaders readers)
 {
+    public PartGraphNode Part { get; } = part;
+
+    public PagePartLayout Layout { get; } = layout;
+
+    public PageShapeReaders Readers { get; } = readers;
+
     /// <summary>Gets what the readers of the shapes kept beside the model for the shape-tree writer.</summary>
     public ShapeReadState Shapes => Readers.State;
 

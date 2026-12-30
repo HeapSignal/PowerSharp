@@ -7,11 +7,11 @@ using System.Text.RegularExpressions;
 namespace PowerSharp.Primitives.Tests.Diagnostics;
 
 /// <summary>
-/// A validator for the subset of JSON Schema 2020-12 that <c>eng/diagnostics/registry.schema.json</c> uses. The
+/// A validator for the subset of JSON Schema that <c>eng/diagnostics/registry.schema.json</c> (2020-12) and the SARIF schema of OASIS (draft-04) use. The
 /// repository allows no JSON Schema library (spec 02 section 2), so the registry tests check the file with this class.
 /// Supported: type, enum, const, properties, required, additionalProperties, items, minItems, uniqueItems, minLength,
-/// minProperties, maxProperties, minimum, maximum, pattern, propertyNames, allOf, anyOf, not, if/then/else and local
-/// <c>$ref</c> to <c>#/$defs/name</c>. Other keywords (title, description, $id, $schema) are ignored.
+/// minProperties, maxProperties, minimum, maximum, pattern, propertyNames, allOf, anyOf, oneOf, not, format (date-time, uri,
+/// uri-reference), if/then/else and local <c>$ref</c> to <c>#/$defs/name</c>. Other keywords (title, description, $id, $schema) are ignored.
 /// </summary>
 internal sealed class MiniJsonSchema
 {
@@ -42,6 +42,18 @@ internal sealed class MiniJsonSchema
             "number" => value.ValueKind == JsonValueKind.Number,
             "integer" => value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out _),
             _ => throw new InvalidOperationException("Unsupported type keyword: " + type),
+        };
+    }
+
+    private static bool HasFormat(string format, string text)
+    {
+        return format switch
+        {
+            "date-time" => Regex.IsMatch(text, @"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$", RegexOptions.CultureInvariant)
+                && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out _),
+            "uri" => Uri.IsWellFormedUriString(text, UriKind.Absolute),
+            "uri-reference" => Uri.IsWellFormedUriString(text, UriKind.RelativeOrAbsolute),
+            _ => throw new InvalidOperationException("Unsupported format: " + format),
         };
     }
 
@@ -230,6 +242,21 @@ internal sealed class MiniJsonSchema
                     if (!argument.EnumerateArray().Any(part => IsValid(part, instance)))
                     {
                         errors.Add(path + ": none of the anyOf alternatives match");
+                    }
+
+                    break;
+                case "oneOf":
+                    int matches = argument.EnumerateArray().Count(part => IsValid(part, instance));
+                    if (matches != 1)
+                    {
+                        errors.Add(string.Create(CultureInfo.InvariantCulture, $"{path}: {matches} of the oneOf alternatives match"));
+                    }
+
+                    break;
+                case "format":
+                    if (instance.ValueKind == JsonValueKind.String && !HasFormat(argument.GetString()!, instance.GetString()!))
+                    {
+                        errors.Add(path + ": the text has not the format " + argument.GetString());
                     }
 
                     break;

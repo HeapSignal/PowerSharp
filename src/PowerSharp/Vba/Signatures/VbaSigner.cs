@@ -19,16 +19,27 @@ using PowerSharp.Vba.Dir;
 namespace PowerSharp.Vba.Signatures;
 
 /// <summary>One new signature of a project.</summary>
-/// <param name="Scheme">The scheme.</param>
-/// <param name="Data">The <c>DigSigBlob</c>: the bytes of the stream or the part.</param>
-internal sealed record VbaNewSignature(VbaSignatureScheme Scheme, byte[] Data);
+/// <param name="scheme">The scheme.</param>
+/// <param name="data">The <c>DigSigBlob</c>: the bytes of the stream or the part.</param>
+internal sealed class VbaNewSignature(VbaSignatureScheme scheme, byte[] data)
+{
+    public VbaSignatureScheme Scheme { get; } = scheme;
+
+    public byte[] Data { get; } = data;
+}
 
 /// <summary>A signed project.</summary>
-/// <param name="Project">The compound file without any signature stream.</param>
-/// <param name="HadStreams">Whether the project came with signature streams, which <paramref name="Project"/> no longer has.</param>
-/// <param name="Signatures">The new signatures.</param>
-internal sealed record VbaSignedProject(byte[] Project, bool HadStreams, IReadOnlyList<VbaNewSignature> Signatures)
+/// <param name="project">The compound file without any signature stream.</param>
+/// <param name="hadStreams">Whether the project came with signature streams, which <paramref name="project"/> no longer has.</param>
+/// <param name="signatures">The new signatures.</param>
+internal sealed class VbaSignedProject(byte[] project, bool hadStreams, IReadOnlyList<VbaNewSignature> signatures)
 {
+    public byte[] Project { get; } = project;
+
+    public bool HadStreams { get; } = hadStreams;
+
+    public IReadOnlyList<VbaNewSignature> Signatures { get; } = signatures;
+
     /// <summary>Puts the signatures into the project as streams, as a binary file has them.</summary>
     /// <param name="scope">The operation.</param>
     /// <returns>The compound file.</returns>

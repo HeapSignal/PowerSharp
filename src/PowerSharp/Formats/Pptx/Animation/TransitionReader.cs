@@ -136,9 +136,14 @@ internal static class TransitionReader
 }
 
 /// <summary>What a transition was read from: while the values are still the same, the payload is written as it was read (SR-ANI-191).</summary>
-/// <param name="Payload">The payload of the page.</param>
-/// <param name="State">The values that were read.</param>
-internal sealed record LoadedTransition(PreservedPayload Payload, TransitionState State);
+/// <param name="payload">The payload of the page.</param>
+/// <param name="state">The values that were read.</param>
+internal sealed class LoadedTransition(PreservedPayload payload, TransitionState state)
+{
+    public PreservedPayload Payload { get; } = payload;
+
+    public TransitionState State { get; } = state;
+}
 
 /// <summary>The <c>p:transition</c> that a transition was read from, which holds what the model does not: an unknown effect, unknown attributes and the extension list.</summary>
 /// <param name="Xml">The element, which declares what it needs.</param>

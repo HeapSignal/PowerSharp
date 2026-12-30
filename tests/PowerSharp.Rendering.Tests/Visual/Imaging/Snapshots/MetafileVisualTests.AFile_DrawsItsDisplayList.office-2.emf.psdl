@@ -1,0 +1,36 @@
+psdl-text 1
+page Slide 0 ""
+size 143.9434 123.0803
+background none
+PushTransform [0.75 0 0 0.75 0 0]
+  img1 = Raster blob sha256:13f2a4b5aee7943ec9b9b3af9c4db70a216031697952d8b125cf4d180112e3d1 format Png size 64 64
+  DrawImage img1 [64 0 0 64 64 0] interpolation Nearest
+  path1 = M 0 0 L 192 0 L 192 164 L 0 164 Z
+  PushClip path1 EvenOdd antialias
+    PushTransform [1 0 0 1 96 68]
+      PushTransform [1 0 0 1 0 0]
+        face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+        run1 = GlyphRun {
+          face face1
+          em 24
+          origin (-67 26.976)
+          text "Deck as icon"
+          glyph 39 17 (0 0) 0 1
+          glyph 72 13 (0 0) 1 1
+          glyph 70 11 (0 0) 2 1
+          glyph 78 12 (0 0) 3 1
+          glyph 3 7 (0 0) 4 1
+          glyph 68 12 (0 0) 5 1
+          glyph 86 10 (0 0) 6 1
+          glyph 3 7 (0 0) 7 1
+          glyph 76 6 (0 0) 8 1
+          glyph 70 11 (0 0) 9 1
+          glyph 82 14 (0 0) 10 1
+          glyph 81 14 (0 0) 11 1
+        }
+        paint1 = Solid rgba(0 0 0 1)
+        DrawGlyphRun run1 fill paint1
+      PopTransform
+    PopTransform
+  PopClip
+PopTransform

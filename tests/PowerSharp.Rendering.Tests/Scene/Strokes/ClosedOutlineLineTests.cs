@@ -83,9 +83,8 @@ public sealed class ClosedOutlineLineTests
     public void Joins_OfACustomGeometry_AreThoseOfTheLine()
     {
         var shape = new VectorShape { Geometry = CustomGeometry.CreateBuilder().BeginPath(new Length(100), new Length(100)).MoveTo(default, default).LineTo(new Length(100), default).Close().EndPath().Build() };
-        var line = new LineProperties(join: LineJoin.Round);
 
-        Assert.AreSame(line, PresetJoins.Apply(shape, line));
+        Assert.AreSame(LineJoin.Round, PresetJoins.Apply(shape, LineJoin.Round));
     }
 
     private static StrokeStyle GetStroke(PresetShape preset, LineProperties line)

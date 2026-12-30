@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using System.Text.Json;
 
 namespace PowerSharp.Bench.Tests;
@@ -98,6 +99,67 @@ public sealed class ReleaseGateTests
         {
             Assert.ThrowsExactly<FormatException>(() => ReleaseGate.ReadExceptions(row), row);
         }
+    }
+
+    [TestMethod]
+    public void NativeBudgets_AreTheTimesAndSizesOfTheSpecification()
+    {
+        var budgets = PerfBudgets.Parse(File.ReadAllText(Repository("eng", "native-perf-budgets.json")));
+        var targets = PerfBudgets.Parse(File.ReadAllText(Repository("eng", "native-perf-targets.json")));
+
+        CollectionAssert.AreEqual(
+            new[] { "NFR-NAT-001", "NFR-NAT-002", "NFR-NAT-003", "NFR-NAT-004", "NFR-NAT-005" }, budgets.Budgets.Select(static budget => budget.Id).ToArray());
+        string spec = File.ReadAllText(Repository("docs", "spec", "26-native-core.md"));
+        Assert.IsTrue(budgets.Budgets.All(budget => spec.Contains($"| {budget.Id} |", StringComparison.Ordinal)));
+        BudgetCheck least = budgets.Budgets[0].Checks.Single();
+        BudgetCheck target = targets.Budgets.Single().Checks.Single();
+        Assert.AreEqual(1 / 1.5, least.MaxRatio!.Value, 1e-4);
+        Assert.AreEqual(1 / 2.5, target.MaxRatio!.Value, 1e-4);
+        Assert.AreEqual(least.Benchmark, target.Benchmark);
+        Assert.AreEqual(1 / 2.8, budgets.Budgets[1].Checks.Single().MaxRatio!.Value, 1e-4);
+
+        // The gate takes the mean over all pairs with this ending, which these benchmarks must not change.
+        Assert.IsFalse(budgets.Budgets.SelectMany(static budget => budget.Checks).Any(static check => check.Benchmark.EndsWith(".native", StringComparison.Ordinal)));
+    }
+
+    [TestMethod]
+    [DataRow("22-ppt-binary-io.md", "NFR-PPT-", "NFR-PPT-001 NFR-PPT-002 NFR-PPT-003 NFR-PPT-004")]
+    [DataRow("23-odp-io.md", "NFR-ODP-", "NFR-ODP-001 NFR-ODP-002 NFR-ODP-003 NFR-ODP-004")]
+    [DataRow("34-convenience-apis.md", "NFR-LOW-", "NFR-LOW-001 NFR-LOW-003 NFR-LOW-004")]
+    public void FormatBudgets_AreInTheSpecificationWithTheSameNumbers(string chapter, string prefix, string expected)
+    {
+        string[] lines = File.ReadAllLines(Repository("docs", "spec", chapter));
+        PerfBudget[] budgets = [.. PerfBudgets.Parse(File.ReadAllText(Repository("eng", "format-perf-budgets.json"))).Budgets.Where(budget => budget.Id.StartsWith(prefix, StringComparison.Ordinal))];
+
+        CollectionAssert.AreEqual(expected.Split(' '), budgets.Select(static budget => budget.Id).ToArray());
+        foreach (PerfBudget budget in budgets)
+        {
+            string requirement = lines.Single(line => line.StartsWith($"| {budget.Id} |", StringComparison.Ordinal));
+            foreach (BudgetCheck check in budget.Checks)
+            {
+                string[] limits =
+                [
+                    .. check.MaxMs is { } ms ? new[] { ms >= 1000 ? $"{(ms / 1000).ToString(CultureInfo.InvariantCulture)} s" : $"{ms.ToString(CultureInfo.InvariantCulture)} ms" } : [],
+                    .. (check.MaxPlus ?? new Dictionary<string, double>()).Values.Select(static factor => factor.ToString(CultureInfo.InvariantCulture) + "×"),
+                    .. check.Max is { } max and > 0 ? new[] { max >= 1048576 ? $"{max / 1048576} MB" : $"{max}%" } : [],
+                ];
+                Assert.IsNotEmpty(limits);
+                Assert.IsTrue(limits.All(limit => requirement.Contains(limit, StringComparison.Ordinal)), $"{budget.Id}: {string.Join(", ", limits)}");
+            }
+        }
+    }
+
+    [TestMethod]
+    public void ChartBudgets_AreThoseOfTheSpecification()
+    {
+        var budgets = PerfBudgets.Parse(File.ReadAllText(Repository("eng", "chart-perf-budgets.json")));
+
+        CollectionAssert.AreEqual(
+            Enumerable.Range(1, 10).Select(static number => string.Create(CultureInfo.InvariantCulture, $"NFR-CHM-{number:000}")).ToArray(), budgets.Budgets.Select(static budget => budget.Id).ToArray());
+        string spec = File.ReadAllText(Repository("docs", "spec", "16-charts-model-data.md"));
+        Assert.IsTrue(budgets.Budgets.All(budget => spec.Contains($"| {budget.Id} |", StringComparison.Ordinal)));
+        Assert.IsTrue(budgets.Budgets.All(static budget => budget.Checks.Count > 0 && budget.Open is null && budget.HeldBy is null));
+        Assert.Contains("eng/chart-perf-budgets.json", File.ReadAllText(Repository(".github", "workflows", "perf-nightly.yml")), StringComparison.Ordinal);
     }
 
     [TestMethod]

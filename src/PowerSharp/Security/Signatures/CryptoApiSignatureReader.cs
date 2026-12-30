@@ -15,11 +15,20 @@ using PowerSharp.Primitives.Operations;
 namespace PowerSharp.Security.Signatures;
 
 /// <summary>One <c>CertificateInfo</c> structure of a CryptoAPI signature ([MS-OFFCRYPTO] 2.5.1.2).</summary>
-/// <param name="HashAlgorithm">The <c>AlgIDHash</c>; MD5 is 0x00008003.</param>
-/// <param name="SignTime">The eight bytes of <c>SignTime</c> as stored: the high and then the low half ([MS-OFFCRYPTO] 2.5.1.1).</param>
-/// <param name="Signature">The signature as stored, little-endian.</param>
-/// <param name="Certificate">The DER certificate.</param>
-internal sealed record CryptoApiCertificateInfo(uint HashAlgorithm, byte[] SignTime, byte[] Signature, byte[] Certificate);
+/// <param name="hashAlgorithm">The <c>AlgIDHash</c>; MD5 is 0x00008003.</param>
+/// <param name="signTime">The eight bytes of <c>SignTime</c> as stored: the high and then the low half ([MS-OFFCRYPTO] 2.5.1.1).</param>
+/// <param name="signature">The signature as stored, little-endian.</param>
+/// <param name="certificate">The DER certificate.</param>
+internal sealed class CryptoApiCertificateInfo(uint hashAlgorithm, byte[] signTime, byte[] signature, byte[] certificate)
+{
+    public uint HashAlgorithm { get; } = hashAlgorithm;
+
+    public byte[] SignTime { get; } = signTime;
+
+    public byte[] Signature { get; } = signature;
+
+    public byte[] Certificate { get; } = certificate;
+}
 
 /// <summary>
 /// Reads and verifies the CryptoAPI signatures of a binary document (T32.09.02, FR-SEC-171): the <c>_signatures</c> stream of the root storage

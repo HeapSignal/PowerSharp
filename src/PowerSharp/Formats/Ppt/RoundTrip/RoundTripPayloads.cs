@@ -104,7 +104,7 @@ internal sealed class RoundTripPayloads : IDisposable
     /// <returns>The package.</returns>
     internal RoundTripPackage Open(ReadOnlyMemory<byte> content, Func<PartName, Slide?>? findSlide = null)
     {
-        return new RoundTripPackage(PptReader.OpenZipPayload(content, _scope), _presentation, Context, findSlide);
+        return new RoundTripPackage(PptReader.OpenUnregisteredZipPayload(content, _scope), _presentation, Context, findSlide);
     }
 
     /// <summary>Opens the XML text of a record, on its root element.</summary>

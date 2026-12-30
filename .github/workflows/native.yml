@@ -3,8 +3,9 @@
 # Scope of this version: the Cargo workspace under /native builds, is formatted, passes clippy and its tests on one
 # runner per host RID, builds twice from different checkout paths with bit-identical output, and passes the licence,
 # advisory and notices checks. The library is built for every system it ships for and tested where a runner or an emulator
-# can start it (E26 S26.12), and the package is packed from these libraries (S26.16). Sanitizers and Miri run in every run,
-# the fuzz targets every night (T26.14.03), and the tests on Android and in the simulator of iOS every week.
+# can start it (E26 S26.12), and the package is packed from these libraries (S26.16) and drawn with (T26.17.05). Sanitizers and Miri
+# run in every run, the fuzz targets (T26.14.03) and the comparison on the systems of Tier 2 (T26.13.02) every night, and the tests on
+# Android and in the simulator of iOS and the libraries for RISC-V and LoongArch every week.
 #
 # Rules for this file (the same as for ci.yml; `powersharp-eng lint-workflows .github/workflows` enforces them):
 #   - Read-only repository access at the top of the file.
@@ -21,7 +22,8 @@
 # The reproducibility job runs `powersharp-eng native-double-build`: it copies native/ to two folders at different
 # paths, runs the same `cargo build --release --locked` with path remapping and SOURCE_DATE_EPOCH in each, and compares
 # the native asset byte for byte (FR-PLT-033). The settings are in native/.cargo/config.toml and
-# tools/PowerSharp.Eng/Native/NativeBuild.cs.
+# tools/PowerSharp.Eng/Native/NativeBuild.cs. The jobs that build the libraries of a release do the same for each of them
+# with `cargo xtask repro-check` (T26.16.03), except in a pull request and a push to main, whose checks are long enough.
 name: native
 
 on:
@@ -41,7 +43,7 @@ on:
   # Nightly, so that a new RustSec advisory or a runner image change shows up without a change under /native.
   schedule:
     - cron: "45 2 * * *"
-    # Weekly: the tests on Android and in the simulator of iOS.
+    # Weekly: the tests on Android and in the simulator of iOS, and the best-effort libraries.
     - cron: "15 5 * * 0"
   # The release workflow builds the libraries for the tagged commit with this (T02.08.01).
   workflow_call:
@@ -150,7 +152,7 @@ jobs:
     name: build (${{ matrix.rid }})
     runs-on: ${{ matrix.os }}
     # The tests of linux-arm take many times as long under QEMU.
-    timeout-minutes: ${{ matrix.rid == 'linux-arm' && 150 || 45 }}
+    timeout-minutes: ${{ matrix.rid == 'linux-arm' && 180 || 60 }}
     strategy:
       fail-fast: false
       matrix:
@@ -245,6 +247,12 @@ jobs:
           path: artifacts/native-assets
           if-no-files-found: error
           retention-days: 14
+      # T26.16.03, FR-NAT-213: twice more, in folders of other names and with a cargo home of their own. Every file of the two has to be the same. A release is built by this
+      # workflow, so this is before anything is signed.
+      - name: Build twice and compare
+        if: github.event_name != 'pull_request' && github.ref != 'refs/heads/main' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        working-directory: native
+        run: bash ../eng/ci/annotate.sh cargo xtask repro-check --rid "$RID"
       # FR-NAT-121: the musl library in the runtime of Alpine, where it draws the pages of these tests. A test that does not find it fails.
       - name: Draw with the library in Alpine
         if: startsWith(matrix.rid, 'linux-musl-')
@@ -295,14 +303,26 @@ jobs:
           path: artifacts/native-assets
           if-no-files-found: error
           retention-days: 14
+      # T26.16.03, FR-NAT-213: twice more, in folders of other names and with a cargo home of their own. Every file of the two has to be the same. A release is built by this
+      # workflow, so this is before anything is signed.
+      - name: Build twice and compare
+        if: github.event_name != 'pull_request' && github.ref != 'refs/heads/main' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        working-directory: native
+        run: |
+          for rid in android-arm64 android-x64 android-arm android-x86; do
+            bash ../eng/ci/annotate.sh cargo xtask repro-check --rid "$rid"
+          done
 
   # T26.12.01, T26.12.04: the libraries for macOS, and the static ones for iOS, tvOS and Mac Catalyst. A C program is linked with each of the
   # static ones and the flags of the package. One job builds them all, because only a few runners with macOS work for a repository at a time:
   # with a job for each, the last ones waited for more than an hour and were cancelled before they had a runner.
   build-apple:
     name: build (osx, ios, tvos, maccatalyst)
+    # Last of the jobs with macOS, whatever the others say, so that this workflow never waits for more than two of these runners.
+    needs: [parity, reproducibility]
+    if: ${{ !cancelled() }}
     runs-on: macos-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -334,11 +354,127 @@ jobs:
           path: artifacts/native-assets
           if-no-files-found: error
           retention-days: 14
+      # T26.16.03, FR-NAT-213: twice more, in folders of other names and with a cargo home of their own. Every file of the two has to be the same. A release is built by this
+      # workflow, so this is before anything is signed.
+      - name: Build twice and compare
+        if: github.event_name != 'pull_request' && github.ref != 'refs/heads/main' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        working-directory: native
+        run: |
+          for rid in osx-arm64 osx-x64 ios-arm64 iossimulator-arm64 iossimulator-x64 tvos-arm64 tvossimulator-arm64 maccatalyst-arm64 maccatalyst-x64; do
+            bash ../eng/ci/annotate.sh cargo xtask repro-check --rid "$rid"
+          done
+
+  # T26.12.05, FR-NAT-124: the static library that .NET links into the runtime of an app for the browser. Best effort (P3), so it may be missing in a package. The tests run in
+  # Node.js, once without and once with the kernels for simd128 (T26.11.07); both come with the Emscripten of the workload of the pinned .NET SDK.
+  build-wasm:
+    name: build (browser-wasm, best effort)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: true
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --no-self-update --component llvm-tools --target wasm32-unknown-emscripten
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      - name: Install the Emscripten of .NET
+        run: |
+          dotnet workload install wasm-tools-net10 --skip-manifest-update
+          bash eng/ci/emscripten-env.sh "$RUNNER_TEMP/emscripten" > "$RUNNER_TEMP/emscripten.env"
+      # Only this step has the variables: PATH would hide the Node.js and the compilers of the runner from the others.
+      - name: Test
+        working-directory: native
+        run: |
+          while IFS= read -r line; do export "${line?}"; done < "$RUNNER_TEMP/emscripten.env"
+          bash ../eng/ci/annotate.sh cargo xtask test --rid browser-wasm
+      - name: Build the release library
+        working-directory: native
+        run: |
+          bash ../eng/ci/annotate.sh cargo xtask build --rid browser-wasm --out ../artifacts/native-assets
+          cat ../artifacts/native-assets/browser-wasm/size-report.json >> "$GITHUB_STEP_SUMMARY"
+      # T26.16.03, FR-NAT-213: twice more, in folders of other names and with a cargo home of their own. Every file of the two has to be the same. A release is built by this
+      # workflow, so this is before anything is signed.
+      - name: Build twice and compare
+        if: github.event_name != 'pull_request' && github.ref != 'refs/heads/main' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        working-directory: native
+        run: bash ../eng/ci/annotate.sh cargo xtask repro-check --rid browser-wasm
+      - name: Upload the library and its size
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-assets-browser-wasm
+          path: artifacts/native-assets
+          if-no-files-found: error
+          retention-days: 14
+
+  # T26.12.06, FR-NAT-125, FR-NAT-126: RISC-V and LoongArch, every week. No release has these libraries, and the names of the artifacts say so: only native-assets-* goes into the package.
+  # Not ubuntu-latest, because the compiler for LoongArch has its version in its name (native/xtask/src/build.rs).
+  build-emulated:
+    name: emulated (${{ matrix.rid }}, best effort)
+    if: ${{ github.event.schedule == '15 5 * * 0' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-riscv64
+            target: riscv64gc-unknown-linux-gnu
+            packages: gcc-riscv64-linux-gnu g++-riscv64-linux-gnu libc6-dev-riscv64-cross
+          - rid: linux-loongarch64
+            target: loongarch64-unknown-linux-gnu
+            packages: gcc-14-loongarch64-linux-gnu g++-14-loongarch64-linux-gnu libc6-dev-loong64-cross
+    env:
+      RID: ${{ matrix.rid }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --no-self-update --component llvm-tools --target "${{ matrix.target }}"
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      - name: Install the C compiler and the emulator of the tests
+        env:
+          PACKAGES: ${{ matrix.packages }}
+        run: |
+          sudo apt-get update
+          # The names are separate words.
+          # shellcheck disable=SC2086
+          sudo apt-get install --yes --no-install-recommends qemu-user $PACKAGES
+      - name: Test
+        working-directory: native
+        run: bash ../eng/ci/annotate.sh cargo xtask test --rid "$RID"
+      - name: Build the release library
+        working-directory: native
+        run: |
+          bash ../eng/ci/annotate.sh cargo xtask build --rid "$RID" --out ../artifacts/native-assets
+          cat "../artifacts/native-assets/$RID/size-report.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the library, its symbol file and its size
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.rid }}
+          path: artifacts/native-assets
+          if-no-files-found: error
+          retention-days: 14
 
   # T26.16.02: the package with every library, the notices and the SBOM of the crates.
   package:
     name: package
-    needs: [build, build-android, build-apple]
+    needs: [build, build-android, build-apple, build-wasm]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -369,6 +505,8 @@ jobs:
           for name in win-x64 win-x86 win-arm64 linux-x64 linux-arm64 linux-arm linux-musl-x64 linux-musl-arm64 android apple; do
             gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "native-assets-$name" --dir artifacts/native-assets
           done
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name native-assets-browser-wasm --dir artifacts/native-assets \
+            || echo "::warning::There is no library for browser-wasm in this run, so the package has none."
       - name: Restore the installed cargo tools
         id: tools-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -381,17 +519,86 @@ jobs:
       - name: Stage the files of the package
         working-directory: native
         run: bash ../eng/ci/annotate.sh cargo xtask pack --artifacts ../artifacts/native-assets --out ../artifacts/native-package
-      - name: Pack and verify
+      - name: Pack, verify and build the smoke app
         run: |
-          bash eng/ci/annotate.sh dotnet pack src/PowerSharp.Rendering.Native -c Release "-p:PowerSharpNativeAssets=$GITHUB_WORKSPACE/artifacts/native-package" -o artifacts/packages
-          bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.Eng -c Release -- verify-packages artifacts/packages
+          bash eng/ci/annotate.sh bash eng/ci/pack-native-smoke.sh artifacts/native-package
+          bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.Eng -c Release -- verify-packages artifacts/native-smoke/packages
       - name: Upload the package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: native-package
-          path: artifacts/packages
+          path: artifacts/native-smoke/packages/PowerSharp.Rendering.Native.*
           if-no-files-found: error
           retention-days: 14
+      - name: Upload the smoke app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-smoke
+          path: |
+            artifacts/native-smoke
+            !artifacts/native-smoke/project/bin
+            !artifacts/native-smoke/project/obj
+          if-no-files-found: error
+          retention-days: 14
+
+  # T26.17.05, TR-NAT-008, T02.07.06: an app with the package of this run draws a slide with the native core, and the picture is that of the managed rasterizer. The mobile systems and the browser
+  # have their hosts in weekly.yml.
+  smoke:
+    name: smoke (${{ matrix.rid }})
+    needs: package
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      # Downloads the app of this run.
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: linux-musl-x64
+            os: ubuntu-latest
+          - rid: osx-arm64
+            os: macos-latest
+    env:
+      RID: ${{ matrix.rid }}
+      ALPINE_IMAGE: mcr.microsoft.com/dotnet/runtime:10.0-alpine
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Download the app and the packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name native-smoke --dir artifacts/native-smoke
+      - name: Draw with the package
+        run: |
+          app=artifacts/native-smoke/app/PowerSharp.Rendering.Native.Smoke.dll
+          if [ "$RID" = linux-musl-x64 ]; then
+            docker run --rm -v "$GITHUB_WORKSPACE:/work:ro" -w /work "$ALPINE_IMAGE" dotnet "$app" 2>&1 | tee artifacts/smoke.log
+          else
+            dotnet "$app" 2>&1 | tee artifacts/smoke.log
+          fi
+      - name: Report the SMOKE lines
+        if: ${{ !cancelled() }}
+        run: bash eng/ci/smoke-report.sh "Smoke native core $RID" artifacts/smoke.log
+      # T02.07.06: the same with NativeAOT, where the library lies beside the program.
+      - name: Draw with the package and NativeAOT
+        if: matrix.rid == 'linux-x64'
+        run: |
+          env -u CI bash eng/ci/annotate.sh dotnet publish artifacts/native-smoke/project -c Release -r "$RID" -o artifacts/native-smoke/aot
+          artifacts/native-smoke/aot/PowerSharp.Rendering.Native.Smoke 2>&1 | tee artifacts/smoke-aot.log
+          bash eng/ci/smoke-report.sh "Smoke native core $RID (NativeAOT)" artifacts/smoke-aot.log
 
   # T26.12.03, T26.12.04, FR-NAT-126: the tests of every crate and of the C ABI on an emulated Android device and in the simulator of iOS.
   test-android:
@@ -695,6 +902,123 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # T26.13.02, TR-NAT-004: every night, the comparison of the job `parity` on the other systems that can run a test, with the library that the package has. Android and the simulators draw with the
+  # library in weekly.yml. The runners are those of nightly.yml, which says why each of them is needed.
+  parity-more:
+    name: parity of tier 2 (${{ matrix.rid }})
+    needs: [build, build-apple]
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      # Downloads the libraries of this run.
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The SDK is the one for x64, because the compiler needs more memory than a 32-bit process has; the runtime for x86 runs the tests.
+          - rid: win-x86
+            os: windows-latest
+            assets: win-x86
+          - rid: win-arm64
+            os: windows-11-arm
+            assets: win-arm64
+          - rid: osx-x64
+            os: macos-15-intel
+            assets: apple
+          # The processor of these runners runs 32-bit programs too, and .NET does not work in QEMU. The SDK has no 32-bit build, so the runner builds and the container runs the tests.
+          - rid: linux-arm
+            os: ubuntu-24.04-arm
+            assets: linux-arm
+            image: mcr.microsoft.com/dotnet/runtime:10.0-noble-arm32v7
+            platform: linux/arm/v7
+            fonts: apt-get update && apt-get install -y --no-install-recommends fonts-liberation
+          - rid: linux-musl-x64
+            os: ubuntu-latest
+            assets: linux-musl-x64
+            image: mcr.microsoft.com/dotnet/runtime:10.0-alpine
+            platform: linux/amd64
+            fonts: apk add --no-cache font-liberation
+          - rid: linux-musl-arm64
+            os: ubuntu-24.04-arm
+            assets: linux-musl-arm64
+            image: mcr.microsoft.com/dotnet/runtime:10.0-alpine
+            platform: linux/arm64
+            fonts: apk add --no-cache font-liberation
+    env:
+      RID: ${{ matrix.rid }}
+      TESTS: tests/PowerSharp.Rendering.Native.Tests/bin/Release/net10.0
+      POWERSHARP_PARITY_OUTPUT: ${{ github.workspace }}/artifacts/parity
+      # Without the library a test fails here and is not skipped.
+      POWERSHARP_REQUIRE_NATIVE: "1"
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # First, so that the `dotnet` of the next step is the one on the path.
+      - name: Install the x86 runtime
+        if: matrix.rid == 'win-x86'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+          architecture: x86
+      - name: Run the tests with the x86 runtime
+        if: matrix.rid == 'win-x86'
+        run: |
+          "$DOTNET_ROOT/dotnet.exe" --info | grep -E 'Architecture: +x86'
+          echo "TEST_HOST=$DOTNET_ROOT\\dotnet.exe" >> "$GITHUB_ENV"
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Download the library
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSETS: ${{ matrix.assets }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "native-assets-$ASSETS" --dir artifacts/native-assets
+          mkdir -p artifacts/tested/release artifacts/parity
+          find "artifacts/native-assets/$RID" -maxdepth 1 -type f -exec cp {} artifacts/tested/release/ \;
+      - name: Build the tests
+        run: bash eng/ci/annotate.sh dotnet build tests/PowerSharp.Rendering.Native.Tests -c Release "-p:PowerSharpNativeTargetDir=$GITHUB_WORKSPACE/artifacts/tested/"
+      - name: Compare the rasterizers
+        if: matrix.image == ''
+        run: |
+          cd "$TESTS"
+          bash "$GITHUB_WORKSPACE/eng/ci/annotate.sh" "${TEST_HOST:-dotnet}" PowerSharp.Rendering.Native.Tests.dll --filter "FullyQualifiedName~Tests.Parity." --progress off
+      # The container has the workspace at the same path, because tests look for files of the repository.
+      - name: Compare the rasterizers in a container
+        if: matrix.image != ''
+        env:
+          IMAGE: ${{ matrix.image }}
+          PLATFORM: ${{ matrix.platform }}
+          FONTS: ${{ matrix.fonts }}
+        run: |
+          bash eng/ci/annotate.sh docker run --rm --platform "$PLATFORM" -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE/$TESTS" \
+            -e CI -e FONTS -e POWERSHARP_PARITY_OUTPUT -e POWERSHARP_REQUIRE_NATIVE -e DOTNET_gcServer=0 "$IMAGE" sh -eu -c '
+              eval "$FONTS"
+              dotnet PowerSharp.Rendering.Native.Tests.dll --filter "FullyQualifiedName~Tests.Parity." --progress off
+            '
+      - name: Upload the parity report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parity-${{ matrix.rid }}
+          path: artifacts/parity
+          if-no-files-found: ignore
+          retention-days: 14
+
   # T26.17.06, RR-NAT-004: the pixels of every conformance scene are the same on the four platforms, whatever their kernels are. The tests of
   # the job `parity` write a line with the SHA-256 of each scene; a platform whose file is missing fails here too.
   surface-hashes:
@@ -735,8 +1059,8 @@ jobs:
   # one may write issues, and it runs no code of the repository.
   parity-issues:
     name: parity issues
-    needs: parity
-    if: ${{ failure() && needs.parity.result == 'failure' && github.event_name == 'schedule' }}
+    needs: [parity, parity-more]
+    if: ${{ failure() && (needs.parity.result == 'failure' || needs.parity-more.result == 'failure') && github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -966,3 +1290,29 @@ jobs:
             echo "::error file=native/THIRD-PARTY-NOTICES.txt::The notices file is stale. Run 'cargo about generate --manifest-path crates/powersharp-render/Cargo.toml --locked --fail --config about.toml --output-file THIRD-PARTY-NOTICES.txt about.hbs' in native/ and commit the result."
             exit 1
           fi
+
+  # T02.07.07, T02.05.08, FR-PLT-055: one issue for each job that fails in a scheduled run; the next one that passes closes it.
+  report-failures:
+    name: report failures
+    needs: [checks, build, build-android, build-apple, build-wasm, build-emulated, package, smoke, test-android, test-ios, fuzz, reproducibility, parity, parity-more, surface-hashes, parity-issues, thread-sanitizer, address-sanitizer, miri, abi-32-bit, supply-chain]
+    if: ${{ !cancelled() && github.event_name == 'schedule' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Reads which legs of this run failed.
+      actions: read
+      # Reads the annotations of those legs, for the first error.
+      checks: read
+      # Opens, comments and closes the issues with the label ci-failure.
+      issues: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Open, update or close the issue of each job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEEDS: ${{ toJSON(needs) }}
+        run: bash eng/ci/report-failures.sh .github/workflows/native.yml

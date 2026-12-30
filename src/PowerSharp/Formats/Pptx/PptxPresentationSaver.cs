@@ -183,12 +183,7 @@ internal sealed class PptxPresentationSaver
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(options);
         cancellationToken.ThrowIfCancellationRequested();
-        if (presentation.SourcePackage is { OriginalStream: { } original } && ReferenceEquals(original, output))
-        {
-            throw new ArgumentException(
-                "The presentation is still read from this stream, so it cannot be saved to it. Save to another stream, or load with SourceAccess.CopyToTemp or SourceAccess.LoadIntoMemory.",
-                nameof(output));
-        }
+        presentation.ThrowIfReadFrom(output, nameof(output));
 
         using OperationScope scope = PptxWriter.CreateScope(options, cancellationToken);
         try
@@ -1778,7 +1773,7 @@ internal sealed class PptxPresentationSaver
                     continue;
                 }
 
-                entries.Add(new PartNamingEntry(draft.Kind, name, entries.Count, SlideId: draft.Kind == PartKind.ModernComments ? slideId : 0));
+                entries.Add(new PartNamingEntry(draft.Kind, name, entries.Count, slideId: draft.Kind == PartKind.ModernComments ? slideId : 0));
                 foreach (Relationship relationship in draft.Relationships.AsEnumerable().Reverse())
                 {
                     if (relationship is { TargetMode: TargetMode.Internal, ResolvedTarget: { } target } && !pages.Contains(target))

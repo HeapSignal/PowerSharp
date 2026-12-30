@@ -139,6 +139,9 @@ internal sealed class DiagramContentWriter
         // The tables set what was read; the model has the last word.
         shape.DeclaredTransform = properties.Transform;
         shape.DeclaredGeometry = properties.Geometry;
+
+        // The model of a diagram has the geometry as the file has it, with the bends of a sketched line.
+        shape.SketchedGeometry = SketchedGeometry.AsDeclared(shape);
         if (properties.BlackWhiteModeToken is { } token)
         {
             shape.SetBlackWhiteModeFromToken(token);

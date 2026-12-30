@@ -196,7 +196,7 @@ public sealed class NativeSupplyChainTests
             int built = Regex.Count(workflow, @"for rid in [^;\n]*\b" + Regex.Escape(rid) + @"\b[^;\n]*; do\n[^\n]*\n?[^\n]*xtask build --rid ""\$rid""");
             int listed = Regex.Count(workflow, "rid: " + Regex.Escape(rid) + @"\n");
             Assert.AreEqual(rid == "osx-arm64" ? 1 : 0, built, rid);
-            Assert.AreEqual(4, built + listed, rid + " must be in the checks, a build, the reproducibility and the parity matrix");
+            Assert.AreEqual(rid == "linux-arm64" ? 4 : 5, built + listed, rid + " must be in the checks, a build, the reproducibility and the parity matrix, and the systems of T26.17.05 in the smoke matrix");
         }
 
         Assert.IsTrue(Regex.IsMatch(workflow, @"(?m)^permissions:\s*\n  contents: read\s*$"));

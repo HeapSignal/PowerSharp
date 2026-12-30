@@ -2,9 +2,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Slides;
+using PowerSharp.Media;
+using PowerSharp.Objects;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 
@@ -57,8 +60,8 @@ internal static class DocumentWriter
         WriteDrawingGroup(writer, context, preserved);
         WriteList(writer, MasterList, context.Plan.Of(PptPageRole.MainMaster, PptPageRole.TitleMaster));
         WriteInformation(writer, context, preserved);
-        DocumentSettingsWriter.WriteHeadersFooters(writer, HeadersFooters.SlidesInstance);
-        DocumentSettingsWriter.WriteHeadersFooters(writer, HeadersFooters.NotesInstance);
+        DocumentSettingsWriter.WriteHeadersFooters(writer, HeadersFooters.SlidesInstance, presentation.Masters.Count > 0 ? presentation.Masters[0] : null);
+        DocumentSettingsWriter.WriteHeadersFooters(writer, HeadersFooters.NotesInstance, presentation.NotesMaster);
         WriteList(writer, SlideList, context.Plan.Of(PptPageRole.Slide, PptPageRole.Slide));
         WriteList(writer, NotesList, context.Plan.Of(PptPageRole.Notes, PptPageRole.Notes));
         DocumentSettingsWriter.WriteShows(writer, context);
@@ -70,7 +73,7 @@ internal static class DocumentWriter
             writer.WriteRecord(record.Span);
         }
 
-        if (context.Plan.WritesRoundTripRecords)
+        if (context.Plan is { WritesRoundTripRecords: true, HasOldMasters: false })
         {
             RoundTripWriter.WriteTableStyles(writer, context);
         }
@@ -129,7 +132,11 @@ internal static class DocumentWriter
     private static void WriteEnvironment(RecordWriter writer, PptWriteContext context)
     {
         writer.BeginContainer((ushort)RecordType.Environment);
-        DocumentSettingsWriter.WriteKinsoku(writer, context.Presentation);
+        if (context.WritesKinsoku)
+        {
+            DocumentSettingsWriter.WriteKinsoku(writer, context.Presentation);
+        }
+
         context.Fonts.Write(writer, context.Options.EmbedFonts ? PptFontEmbedding.Select(context.Presentation, context.Services, context.Losses) : []);
         context.WriteEnvironmentText(writer);
         writer.EndContainer();
@@ -184,7 +191,7 @@ internal static class DocumentWriter
             // The text is in the shapes, so the atom counts no texts.
             writer.BeginAtom((ushort)RecordType.SlidePersistAtom);
             writer.WriteUInt32(page.PersistId);
-            writer.WriteUInt32(instance == MasterList || (page.Role == PptPageRole.Slide && page.Page.Shapes.Shapes.Count == 0) ? 0 : HasOtherDataFlag);
+            writer.WriteUInt32(HasOtherData(page) ? HasOtherDataFlag : 0);
             writer.WriteInt32(0);
             writer.WriteUInt32(page.RecordId);
             writer.WriteUInt32(0);
@@ -197,12 +204,24 @@ internal static class DocumentWriter
         }
     }
 
+    // Data that is no text of the outline: on a slide PowerPoint counts all but the title, media and OLE objects, on a master those that are
+    // no placeholders (measured).
+    private static bool HasOtherData(PptPageEntry page)
+    {
+        return page.Role switch
+        {
+            PptPageRole.Slide => page.Page.Shapes.Shapes.Any(static shape => shape is not (MediaShape or EmbeddedObjectShape) && shape.Placeholder?.Type is not PlaceholderRole.Title),
+            PptPageRole.MainMaster or PptPageRole.ContentMaster or PptPageRole.TitleMaster => page.Page.Shapes.Shapes.Any(static shape => shape.Placeholder is null),
+            _ => true,
+        };
+    }
+
     private static void WriteInformation(RecordWriter writer, PptWriteContext context, List<ReadOnlyMemory<byte>> preserved)
     {
         Presentation presentation = context.Presentation;
         writer.BeginContainer((ushort)RecordType.List);
         context.Stage.WriteInformation(writer);
-        DocumentSettingsWriter.WriteViews(writer, presentation.ViewPropertiesForReading);
+        DocumentSettingsWriter.WriteViews(writer, presentation.ViewPropertiesForReading, presentation.PptRecords);
         byte[] tag12 = ProgTagWriter.Capture(context.Scope.Diagnostics, data =>
         {
             if (context.Plan.WritesRoundTripRecords)
@@ -214,8 +233,7 @@ internal static class DocumentWriter
         byte[] tag10 = ProgTagWriter.Capture(context.Scope.Diagnostics, data =>
         {
             context.Fonts.Write10(data);
-            DocumentSettingsWriter.WriteDocumentFlags(data, presentation);
-            DocumentSettingsWriter.WriteCommentAuthors(data, presentation);
+            DocumentSettingsWriter.WriteDocumentFlags(data, context);
             WritePreserved(data, preserved, RecordType.PhotoAlbumInfo10Atom);
             WritePreserved(data, preserved, RecordType.DocToolbarStates10Atom);
         });

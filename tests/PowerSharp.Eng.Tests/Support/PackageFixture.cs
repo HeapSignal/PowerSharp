@@ -2,6 +2,7 @@
 
 using System.IO.Compression;
 using System.Text;
+using PowerSharp.Eng.Native;
 
 namespace PowerSharp.Eng.Tests.Support;
 
@@ -43,10 +44,25 @@ internal sealed class PackageFixture
         return new PackageFixture(id, version).AddCommonFiles().Add("lib/net10.0/" + id + ".dll").Add("lib/net10.0/" + id + ".xml").WithSymbols("lib/net10.0/" + id + ".pdb");
     }
 
-    /// <summary>The native binding package: the library shape plus native assets, the notices and SBOM of their crates and a buildTransitive file.</summary>
+    /// <summary>The native binding package: the library shape plus the library of every RID of a release, the notices and SBOM of their crates and a buildTransitive file.</summary>
     public static PackageFixture Native(string id = "PowerSharp.Rendering.Native", string version = "0.1.0-dev")
     {
-        return Library(id, version).Add("runtimes/linux-x64/native/libpowersharp_native.so").Add("runtimes/win-x64/native/powersharp_native.dll").Add("buildTransitive/" + id + ".targets").Add("THIRD-PARTY-NOTICES.txt").Add("native.spdx.json");
+        PackageFixture package = Library(id, version);
+        foreach (NativeRid rid in ReleasedNativeRids)
+        {
+            package.Add(NativeLibrary(rid));
+        }
+
+        return package.Add("buildTransitive/" + id + ".targets").Add("THIRD-PARTY-NOTICES.txt").Add("native.spdx.json");
+    }
+
+    /// <summary>The RIDs whose library a release has (spec 26 section 6.5); the builds of the others may fail.</summary>
+    public static IEnumerable<NativeRid> ReleasedNativeRids { get; } = NativeRids.All.Where(static rid => rid.Rid is not ("browser-wasm" or "linux-riscv64" or "linux-loongarch64"));
+
+    /// <summary>The entry of the library of <paramref name="rid"/>.</summary>
+    public static string NativeLibrary(NativeRid rid)
+    {
+        return $"runtimes/{rid.Rid}/native/{rid.Artifact}";
     }
 
     /// <summary>An analyzer: the assembly under analyzers/dotnet/cs/, a development dependency, no symbol package.</summary>

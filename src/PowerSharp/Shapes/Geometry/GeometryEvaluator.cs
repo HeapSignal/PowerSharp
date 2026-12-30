@@ -125,6 +125,25 @@ public static class GeometryEvaluator
         };
     }
 
+    /// <summary>Gets <see cref="EvaluatedGeometry.TextRect"/> alone. That of a preset is computed without its paths and without allocations, for layouts that try many sizes.</summary>
+    /// <param name="geometry">The geometry.</param>
+    /// <param name="width">The width of the shape.</param>
+    /// <param name="height">The height of the shape.</param>
+    /// <param name="cancellationToken">A token that stops the evaluation.</param>
+    internal static EvaluatedRect EvaluateTextRect(ShapeGeometry geometry, Length width, Length height, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(geometry);
+        if (geometry is not PresetGeometry preset)
+        {
+            return Evaluate(geometry, width, height, cancellationToken: cancellationToken).TextRect;
+        }
+
+        using GuideValues values = EvaluateGuides(GuideProgram.ForPreset(preset.Preset), width.Emu, height.Emu, preset.Adjustments, new GeometryEvaluationContext(null, cancellation: cancellationToken));
+        return values.LimitExceeded
+            ? TextRectEvaluator.Normalize(0.0, 0.0, width.Emu, height.Emu)
+            : TextRectEvaluator.Evaluate(GeometryBody.ForPreset(preset.Preset), values.Slots, width.Emu, height.Emu);
+    }
+
     // A result does not hold the many guides of a large preset, which only its handles, connection sites and text rectangle need.
     private static EvaluatedGeometry EvaluatePreset(PresetGeometry preset, double width, double height, in GeometryEvaluationContext context)
     {

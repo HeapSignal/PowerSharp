@@ -35,6 +35,7 @@ PowerSharp.Primitives.Blobs.BlobStore
 PowerSharp.Primitives.Blobs.BlobStore.Add(System.IO.Stream! source, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Primitives.Blobs.BlobId
 PowerSharp.Primitives.Blobs.BlobStore.Add(System.ReadOnlySpan<byte> data) -> PowerSharp.Primitives.Blobs.BlobId
 PowerSharp.Primitives.Blobs.BlobStore.AddAsync(System.IO.Stream! source, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Primitives.Blobs.BlobId>
+PowerSharp.Primitives.Blobs.BlobStore.AddKnownLength(System.IO.Stream! source, long expectedLength, System.Threading.CancellationToken cancellationToken) -> PowerSharp.Primitives.Blobs.BlobId
 PowerSharp.Primitives.Blobs.BlobStore.AddRange(PowerSharp.Primitives.Blobs.BlobId id, System.Func<System.IO.Stream!>! openSource, long offset, long length) -> PowerSharp.Primitives.Blobs.BlobId
 PowerSharp.Primitives.Blobs.BlobStore.AddRange(System.Func<System.IO.Stream!>! openSource, long offset, long length) -> PowerSharp.Primitives.Blobs.BlobId
 PowerSharp.Primitives.Blobs.BlobStore.BlobStore(PowerSharp.Primitives.Blobs.BlobStoreOptions? options = null, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null) -> void

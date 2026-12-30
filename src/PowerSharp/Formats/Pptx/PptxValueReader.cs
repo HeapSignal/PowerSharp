@@ -796,11 +796,17 @@ internal sealed class PptxValueReader
     /// A percentage type of the 2016 schemas that is a union of an integer range and a percent string and has a range of its own, as the text types do. The bounds
     /// are in units of 1/100,000 (<c>25000</c> and <c>25%</c> are both 25,000).
     /// </summary>
-    /// <param name="TypeName">The name of the simple type, for the diagnostic.</param>
-    /// <param name="Min">The smallest value of the type.</param>
-    /// <param name="Max">The largest value of the type.</param>
-    internal readonly record struct PercentageRange(string TypeName, int Min, int Max)
+    /// <param name="typeName">The name of the simple type, for the diagnostic.</param>
+    /// <param name="min">The smallest value of the type.</param>
+    /// <param name="max">The largest value of the type.</param>
+    internal readonly struct PercentageRange(string typeName, int min, int max)
     {
+        public string TypeName { get; } = typeName;
+
+        public int Min { get; } = min;
+
+        public int Max { get; } = max;
+
         /// <summary>Gets <c>ST_TextSpacingPercentOrPercentString</c>: 0 to 13,200,000 (<c>a:spcPct@val</c>, <c>a:normAutofit@lnSpcReduction</c>).</summary>
         public static PercentageRange TextSpacing => new("ST_TextSpacingPercentOrPercentString", 0, 13_200_000);
 

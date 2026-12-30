@@ -3,22 +3,34 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formatting;
 using PowerSharp.Packaging.Namespaces;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Values;
+using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Formats.Pptx.DrawingML;
 
 /// <summary>
 /// What <see cref="LineSketchMapping.Read(LineExtension)"/> finds in an <c>a:ext</c> of <c>a:ln/a:extLst</c>: the sketch of the model and the content of the element that the model has no member for.
 /// </summary>
-/// <param name="Sketch">The sketched style: the <c>ask:type</c> and the seed.</param>
-/// <param name="GeometryXml">The geometry child (<c>a:prstGeom</c> or <c>a:custGeom</c>) as self-contained XML, or <see langword="null"/> when the element has none.</param>
-/// <param name="ExtensionListXml">The <c>a:extLst</c> child of the element as self-contained XML, or <see langword="null"/> when the element has none.</param>
-internal sealed record LineSketchRead(LineSketch Sketch, string? GeometryXml, string? ExtensionListXml);
+/// <param name="sketch">The sketched style: the <c>ask:type</c> and the seed.</param>
+/// <param name="geometryXml">The geometry child (<c>a:prstGeom</c> or <c>a:custGeom</c>) as self-contained XML, or <see langword="null"/> when the element has none.</param>
+/// <param name="extensionListXml">The <c>a:extLst</c> child of the element as self-contained XML, or <see langword="null"/> when the element has none.</param>
+internal sealed class LineSketchRead(LineSketch sketch, string? geometryXml, string? extensionListXml)
+{
+    public LineSketch Sketch { get; } = sketch;
+
+    public string? GeometryXml { get; } = geometryXml;
+
+    public string? ExtensionListXml { get; } = extensionListXml;
+}
 
 /// <summary>
 /// Maps <c>ask:lineSketchStyleProps</c> of <c>a:ln/a:extLst</c> ([MS-ODRAWXML] 2.38, <c>CT_LineSketchStyleProperties</c>) to a <see cref="LineSketch"/> and back (spec 10 FR-FMT-097,
@@ -44,7 +56,7 @@ internal sealed record LineSketchRead(LineSketch Sketch, string? GeometryXml, st
 /// removed); a second sketch extension and every other extension are copied with <c>WriteRaw</c> as before. When the file had no sketch extension and
 /// the line has a sketch, the line writer calls <see cref="Write"/> with <see langword="null"/> as <c>original</c> after the extensions that were read, and starts <c>a:extLst</c> if no
 /// extension started it. <see cref="Write"/> writes the whole <c>a:ext</c>. A sketch that is equal to the one of the original is written as the original XML, so that nothing of it is lost;
-/// a changed or new one is written in the form of Office: <c>sd</c> when the seed is declared, the geometry child that the original had (a new sketch has none unless the caller names one),
+/// a changed or new one is written in the form of Office: <c>sd</c> when the seed is declared, the geometry child that the original had while the shape still has that geometry (else the one of the shape),
 /// <c>ask:type</c> with the element of the choice, and the <c>a:extLst</c> that the original had.
 /// </para>
 /// </remarks>
@@ -111,6 +123,70 @@ internal static class LineSketchMapping
     public static LineSketchRead? Read(LineExtension extension)
     {
         return Map(extension.RawXml, null);
+    }
+
+    /// <summary>
+    /// Gives a shape that was read the geometry without the bends of its sketched line, which the file names beside the line, and keeps the bent one, which is the geometry of the shape in the file
+    /// (<see cref="Shape.SketchedGeometry"/>).
+    /// </summary>
+    /// <param name="context">The read context of the load.</param>
+    /// <param name="shape">The shape, with its geometry, its transform and its line.</param>
+    /// <param name="partName">The part that diagnostics name.</param>
+    internal static void RestoreGeometry(PptxReadContext context, Shape shape, string partName)
+    {
+        if (SketchedGeometry.GetSketch(shape) is not { } sketch)
+        {
+            return;
+        }
+
+        // A line whose style is "none" has no bends, so the geometry of the shape is the whole truth.
+        ShapeGeometry? declared = shape.DeclaredGeometry;
+        ShapeGeometry? outline = declared;
+        if (sketch.Type != SketchedLineStyle.None)
+        {
+            if (FindOutline(shape) is not { } xml)
+            {
+                // PowerPoint always names the geometry, and draws nothing of a preset shape without it: the file is not from PowerPoint, and the next save gives the line what it needs.
+                return;
+            }
+
+            if (declared is CustomGeometry && ReadOutline(context, xml, partName) is { } original && !original.Equals(declared))
+            {
+                outline = original;
+                shape.DeclaredGeometry = original;
+            }
+        }
+
+        shape.SketchedGeometry = new SketchedGeometry(declared, outline, sketch, shape.DeclaredTransform?.Extent);
+    }
+
+    private static string? FindOutline(Shape shape)
+    {
+        LineReadDetails? line = shape switch
+        {
+            VectorShape autoShape => autoShape.FormatOrNull?.ReadDetails.Line,
+            Connector connector => connector.FormatOrNull?.ReadDetails.Line,
+            PictureShape picture => picture.FormatOrNull?.ReadDetails.Line,
+            _ => null,
+        };
+        foreach (LineExtension extension in line?.Extensions ?? [])
+        {
+            if (Read(extension) is { } read)
+            {
+                return read.GeometryXml;
+            }
+        }
+
+        return null;
+    }
+
+    private static ShapeGeometry? ReadOutline(PptxReadContext context, string xml, string partName)
+    {
+        using PptxPartReader content = context.OpenStream(new MemoryStream(Encoding.UTF8.GetBytes(xml)), partName, ownsStream: true);
+        _ = content.MoveToContent();
+        return content.LocalName == "prstGeom"
+            ? PresetGeometryReader.Read(context, content).Geometry is { Preset: not PresetShape.Unknown } preset ? preset : null
+            : CustomGeometryReader.Read(context, content).Geometry is { ExceedsLimit: false } custom ? custom : null;
     }
 
     private static LineSketchRead? Map(string rawXml, Diagnostics? diagnostics)
@@ -247,16 +323,16 @@ internal static class LineSketchMapping
     /// <param name="prefix">The prefix of the DrawingML main namespace in the part, normally <c>a</c>.</param>
     /// <param name="sketch">The sketch of the line.</param>
     /// <param name="original">The extension that the sketch was read from, or <see langword="null"/> when the line has a new sketch. Its <c>uri</c>, geometry and <c>a:extLst</c> are kept.</param>
-    /// <param name="geometryXml">The geometry child for a sketch without an original, as self-contained XML (<c>a:prstGeom</c> or <c>a:custGeom</c>), or <see langword="null"/> to write none; ignored when the original has one.</param>
+    /// <param name="outline">Writes the geometry of the shape without bends, when the original names none, or <see langword="null"/>. PowerPoint 16.118 for macOS draws neither the fill nor the line of a preset shape without it.</param>
+    /// <param name="isOutlineChanged"><see langword="true"/> when the geometry of the original is not that of the shape any more, so that <paramref name="outline"/> is written instead.</param>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/>, <paramref name="prefix"/> or <paramref name="sketch"/> is <see langword="null"/>.</exception>
-    /// <exception cref="XmlException"><paramref name="geometryXml"/> is not well-formed.</exception>
-    public static void Write(PptxXmlWriter writer, string prefix, LineSketch sketch, LineExtension? original = null, string? geometryXml = null)
+    public static void Write(PptxXmlWriter writer, string prefix, LineSketch sketch, LineExtension? original = null, Action? outline = null, bool isOutlineChanged = false)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(prefix);
         ArgumentNullException.ThrowIfNull(sketch);
         LineSketchRead? read = original is { } extension ? Read(extension) : null;
-        if (original is { } kept && read is not null && read.Sketch == sketch)
+        if (original is { } kept && read is not null && read.Sketch == sketch && !(isOutlineChanged && (read.GeometryXml ?? (object?)outline) is not null))
         {
             // Unchanged: the extension as the file wrote it, with whatever the model does not hold.
             writer.Writer.WriteRaw(kept.RawXml);
@@ -272,7 +348,15 @@ internal static class LineSketchMapping
             xml.WriteAttributeString(SeedAttribute, seed.ToString(CultureInfo.InvariantCulture));
         }
 
-        WriteFragment(xml, read?.GeometryXml ?? geometryXml);
+        if (read?.GeometryXml is { } geometryXml && !isOutlineChanged)
+        {
+            WriteFragment(xml, geometryXml);
+        }
+        else
+        {
+            outline?.Invoke();
+        }
+
         xml.WriteStartElement(Prefix, TypeName, Namespace);
         xml.WriteStartElement(Prefix, ElementName(sketch.Type), Namespace);
         xml.WriteEndElement();

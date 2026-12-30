@@ -37,16 +37,15 @@ internal static class ConstraintReader
             }
 
             DefinitionElementReader rule = element.Child("type", "for", "forName", "ptType", "val", "fact", "max");
-            var result = new Rule(
-                rule.Token("type", ConstraintType.Unknown),
-                rule.Token("for", ConstraintRelationship.Self),
-                rule.Optional("forName"),
-                rule.Token("ptType", ElementTypeFilter.All),
-                rule.Number("val", double.NaN),
-                rule.Number("fact", double.NaN),
-                rule.Number("max", double.NaN));
+            ConstraintType type = rule.Token("type", ConstraintType.Unknown);
+            ConstraintRelationship relationship = rule.Token("for", ConstraintRelationship.Self);
+            string? forName = rule.Optional("forName");
+            ElementTypeFilter pointType = rule.Token("ptType", ElementTypeFilter.All);
+            double value = rule.Number("val", double.NaN);
+            double factor = rule.Number("fact", double.NaN);
+            double most = rule.Number("max", double.NaN);
             rule.Leaf();
-            rules.Add(result with { Preservation = rule.Close() });
+            rules.Add(new Rule(type, relationship, forName, pointType, value, factor, most) { Preservation = rule.Close() });
             return true;
         });
         return new RuleListElement { Rules = rules, Preservation = element.Close() };
@@ -107,19 +106,20 @@ internal static class ConstraintReader
     {
         DefinitionElementReader element = parent.Child(
             "type", "for", "forName", "ptType", "refType", "refFor", "refForName", "refPtType", "op", "val", "fact");
-        var constraint = new Constraint(
-            element.Token("type", ConstraintType.Unknown),
-            element.Token("for", ConstraintRelationship.Self),
-            element.Optional("forName"),
-            element.Token("ptType", ElementTypeFilter.All),
-            element.Token("refType", ConstraintType.None),
-            element.Token("refFor", ConstraintRelationship.Self),
-            element.Optional("refForName"),
-            element.Token("refPtType", ElementTypeFilter.All),
-            element.Token("op", BoolOperator.None),
-            element.Number("val", 0),
-            element.Number("fact", 1));
+        ConstraintType type = element.Token("type", ConstraintType.Unknown);
+        ConstraintRelationship relationship = element.Token("for", ConstraintRelationship.Self);
+        string? forName = element.Optional("forName");
+        ElementTypeFilter pointType = element.Token("ptType", ElementTypeFilter.All);
+        ConstraintType referenceType = element.Token("refType", ConstraintType.None);
+        ConstraintRelationship referenceFor = element.Token("refFor", ConstraintRelationship.Self);
+        string? referenceForName = element.Optional("refForName");
+        ElementTypeFilter referencePointType = element.Token("refPtType", ElementTypeFilter.All);
+        BoolOperator comparison = element.Token("op", BoolOperator.None);
+        double value = element.Number("val", 0);
+        double factor = element.Number("fact", 1);
         element.Leaf();
-        return constraint with { Preservation = element.Close() };
+        DefinitionPreservation kept = element.Close();
+        var constraint = new Constraint(type, relationship, forName, pointType, referenceType, referenceFor, referenceForName, referencePointType, comparison, value, factor) { Preservation = kept };
+        return ReferenceEquals(kept, DefinitionPreservation.None) ? parent.Share(constraint) : constraint;
     }
 }

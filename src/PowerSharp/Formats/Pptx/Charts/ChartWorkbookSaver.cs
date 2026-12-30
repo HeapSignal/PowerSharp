@@ -59,7 +59,8 @@ internal static class ChartWorkbookSaver
         byte[]? content = data.WriteChangedWorkbook(scope) ?? (existing is null || isNew ? data.ReadWorkbookBytes() : null);
         if (content is null || !ChartPartFamilies.TryGetWorkbook(data.WorkbookFormat ?? WorkbookFormat.Xlsx, out ChartPartFamilyRow? family))
         {
-            return existing?.Id;
+            // The package leaves out a relationship to a part that is not there, so the chart does not name it either.
+            return existing is { TargetMode: TargetMode.Internal } && (existing.ResolvedTarget is not { } missing || !parts.Contains(missing)) ? null : existing?.Id;
         }
 
         if (isNew && existing is not null)

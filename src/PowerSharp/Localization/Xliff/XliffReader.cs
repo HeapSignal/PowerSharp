@@ -161,7 +161,12 @@ internal static class XliffReader
             _diagnostics = diagnostics;
         }
 
-        private readonly record struct OpenGroup(XliffGroupInfo Info, bool Translatable);
+        private readonly struct OpenGroup(XliffGroupInfo info, bool translatable)
+        {
+            public XliffGroupInfo Info { get; } = info;
+
+            public bool Translatable { get; } = translatable;
+        }
 
         internal XliffDocument ReadDocument()
         {

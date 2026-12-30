@@ -374,7 +374,14 @@ internal sealed class Recalculator : IWorkbookCalculator
     }
 
     /// <summary>One frame of the explicit stack of Tarjan's algorithm: a node and the next of its precedents in S to visit.</summary>
-    private readonly record struct Frame(DependencyNode Node, DependencyNode[] Precedents, int Next);
+    private readonly struct Frame(DependencyNode node, DependencyNode[] precedents, int next)
+    {
+        public DependencyNode Node { get; } = node;
+
+        public DependencyNode[] Precedents { get; } = precedents;
+
+        public int Next { get; init; } = next;
+    }
 
     /// <summary>One recalculation or <c>Cell.Calculate</c>: the order, the pending buffer, the counts and the commit.</summary>
     private sealed class Run : IFormulaCellValues, ISpillRangeSource
@@ -1206,16 +1213,31 @@ internal sealed class Recalculator : IWorkbookCalculator
     }
 
     /// <summary>The anchor of a shared formula group: its position and its text.</summary>
-    private readonly record struct SharedAnchor(int Row, int Column, string Text);
+    private readonly struct SharedAnchor(int row, int column, string text)
+    {
+        public int Row { get; } = row;
+
+        public int Column { get; } = column;
+
+        public string Text { get; } = text;
+    }
 
     /// <summary>A strongly connected component in emission order, with the precedents in S of each of its nodes.</summary>
     /// <summary>A strongly connected component: one node, or the nodes of a cycle.</summary>
-    /// <param name="First">The node that sorts first.</param>
-    /// <param name="Members">All nodes in their order, or <see langword="null"/> for one node.</param>
-    /// <param name="PrecedentsOf">The precedents of each node of a cycle, or <see langword="null"/> when the component is none.</param>
-    /// <param name="Precedents">The precedents of the node that the walk reached first, which for one node is that node.</param>
-    private readonly record struct Component(DependencyNode First, DependencyNode[]? Members, Dictionary<DependencyNode, DependencyNode[]>? PrecedentsOf, DependencyNode[] Precedents)
+    /// <param name="first">The node that sorts first.</param>
+    /// <param name="members">All nodes in their order, or <see langword="null"/> for one node.</param>
+    /// <param name="precedentsOf">The precedents of each node of a cycle, or <see langword="null"/> when the component is none.</param>
+    /// <param name="precedents">The precedents of the node that the walk reached first, which for one node is that node.</param>
+    private readonly struct Component(DependencyNode first, DependencyNode[]? members, Dictionary<DependencyNode, DependencyNode[]>? precedentsOf, DependencyNode[] precedents)
     {
+        public DependencyNode First { get; } = first;
+
+        public DependencyNode[]? Members { get; } = members;
+
+        public Dictionary<DependencyNode, DependencyNode[]>? PrecedentsOf { get; } = precedentsOf;
+
+        public DependencyNode[] Precedents { get; } = precedents;
+
         internal IReadOnlyList<DependencyNode> Nodes => Members ?? [First];
     }
 }

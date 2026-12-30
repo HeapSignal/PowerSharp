@@ -207,7 +207,7 @@ internal sealed class SvgTextLayoutResult
 /// <summary>
 /// Lays out the <c>text</c> element of SVG (spec 14 section 6.9.9, FR-IMG-516; SVG 1.1 section 10, SVG 2 section 11): the addressable
 /// characters with their <c>x</c>, <c>y</c>, <c>dx</c>, <c>dy</c> and <c>rotate</c> lists, text chunks and <c>text-anchor</c>, bidirectional
-/// reordering, letter and word spacing, and decorations.
+/// reordering, letter and word spacing, baselines (<see cref="SvgBaselines"/>) and decorations.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -227,8 +227,8 @@ internal sealed class SvgTextLayoutResult
 /// <b>Vertical text</b> (SVG 2 section 11.7). <c>tb-rl</c>, <c>tb</c>, <c>vertical-rl</c> and <c>vertical-lr</c> run the line down the column
 /// whose centre is <c>x</c>; <c>y</c> and <c>dy</c> are along it and <c>dx</c> across it. A character stands upright or turns 90 degrees
 /// clockwise by UAX #50 (Tr turns, since font alternates are not looked up), unless <c>glyph-orientation-vertical</c> is <c>0</c> or
-/// <c>90</c>; <c>sideways-rl</c> turns all. Upright glyphs advance by the ascent plus descent of the face (fonts' vertical metrics are not
-/// read), turned glyphs by their advance. <c>text-anchor</c> applies down the column; decorations are not drawn (PS1410). A
+/// <c>90</c>; <c>sideways-rl</c> turns all. Upright glyphs advance by the vertical metrics of the face (<c>vmtx</c>), or without them by
+/// its ascent plus descent, turned glyphs by their advance. <c>text-anchor</c> applies down the column; decorations are not drawn (PS1410). A
 /// <c>textPath</c> in vertical text is laid out horizontally along its path (PS1410), and <c>sideways-lr</c> is laid out horizontally.
 /// </para>
 /// <para>
@@ -485,7 +485,7 @@ internal static class SvgTextLayout
                 continue;
             }
 
-            if (element.Name is not ("tspan" or "a" or "textPath"))
+            if (element.Name is not ("tspan" or "a" or "textPath" or "altGlyph"))
             {
                 continue;
             }
@@ -744,6 +744,9 @@ internal static class SvgTextLayout
         internal List<SvgTextDraw> Draws { get; }
 
         internal List<RectangleF> Cells { get; }
+
+        // Glyphs in the font of an element, which give its metrics; made only for alignment-baseline.
+        internal Dictionary<TextNode, SvgShapedItem?> Samples { get; } = new(ReferenceEqualityComparer.Instance);
     }
 
     // A glyph after layout, before the anchor shift, in the inline frame of its chunk: X is the pen position along the line (x, the
@@ -793,7 +796,8 @@ internal static class SvgTextLayout
         int unitEnd = end < content.Characters.Count ? content.Characters[end].Unit : content.Units.Length;
         string chunkText = content.Units.ToString(unitStart, unitEnd - unitStart);
         bool rtlBase = !vertical && string.Equals(firstOwner.Style.GetValue(CssProperty.Direction), "rtl", StringComparison.Ordinal);
-        var bidi = BidiParagraph.Create(chunkText, rtlBase ? BidiDirection.RightToLeft : BidiDirection.LeftToRight);
+        string bidiText = AddBidiControls(content, first, end, unitStart, chunkText, out int[]? bidiUnits);
+        var bidi = BidiParagraph.Create(bidiText, rtlBase ? BidiDirection.RightToLeft : BidiDirection.LeftToRight);
 
         // The characters of the chunk by unit, to map the clusters of the shaper back to them.
         int[] unitToCharacter = new int[chunkText.Length];
@@ -807,15 +811,29 @@ internal static class SvgTextLayout
         }
 
         // The visual position of every unit, from which the runs are put in visual order.
-        int[] visualToLogical = new int[chunkText.Length];
-        bidi.ReorderLine(0, chunkText.Length, visualToLogical);
-        int[] logicalToVisual = new int[chunkText.Length];
+        int[] visualToLogical = new int[bidiText.Length];
+        bidi.ReorderLine(0, bidiText.Length, visualToLogical);
+        int[] logicalToVisual = new int[bidiText.Length];
         for (int v = 0; v < visualToLogical.Length; v++)
         {
             logicalToVisual[visualToLogical[v]] = v;
         }
 
         ReadOnlySpan<byte> levels = bidi.Levels;
+        if (bidiUnits is not null)
+        {
+            byte[] unitLevels = new byte[chunkText.Length];
+            int[] unitRanks = new int[chunkText.Length];
+            for (int u = 0; u < chunkText.Length; u++)
+            {
+                unitLevels[u] = levels[bidiUnits[u]];
+                unitRanks[u] = logicalToVisual[bidiUnits[u]];
+            }
+
+            levels = unitLevels;
+            logicalToVisual = unitRanks;
+        }
+
         var pieces = new List<Piece>();
         int pieceStart = first;
         SvgTextFont pieceFont = GetFont(content.Characters[first].Owner);
@@ -891,10 +909,10 @@ internal static class SvgTextLayout
                     penCross += dCross;
                     TextNode owner = content.Characters[clusterFirst].Owner;
                     bool upright = vertical && IsUpright(content, clusterFirst, owner);
-                    double advance = upright ? item.Metrics.Ascent + item.Metrics.Descent : item.Advances[g];
+                    double advance = upright ? SvgBaselines.GetVertical(item, g).Advance : item.Advances[g];
 
                     // baseline-shift raises the glyph without moving the pen: up is -y, and to the right of a vertical line (where the ascent of its turned glyphs points).
-                    double raise = GetBaselineShift(owner);
+                    double raise = GetBaselineShift(owner) - (vertical ? 0.0 : GetBaselineHeight(state, owner, item));
                     double cross = vertical ? penCross + raise : penCross - raise;
                     placed.Add(new Placed(item, g, penAlong, cross, content.Rotate[clusterFirst], clusterFirst, piece.Level, pieceText, advance, upright, 1.0));
                     penAlong += advance + GetSpacing(owner, CssProperty.LetterSpacing);
@@ -1026,7 +1044,7 @@ internal static class SvgTextLayout
     }
 
     // Vertical text (SVG 2 section 11.7.3): the line runs down the column whose centre is x. An upright glyph is centred on the column with
-    // its em box (ascent plus descent, the vertical advance) from the pen down; a turned glyph is rotated 90 degrees clockwise about its
+    // its vertical advance from the pen down; a turned glyph is rotated 90 degrees clockwise about its
     // origin at the pen, with its ascent and descent centred on the column.
     private static List<Final> Vertical(List<Placed> placed, double shift)
     {
@@ -1041,7 +1059,7 @@ internal static class SvgTextLayout
             if (glyph.Upright)
             {
                 double x = glyph.Y - (item.Advances[glyph.Glyph] / 2.0) + offset.X;
-                double y = top + (ascent * glyph.Scale) + offset.Y;
+                double y = top + (SvgBaselines.GetVertical(item, glyph.Glyph).Top * glyph.Scale) + offset.Y;
                 finals.Add(new Final(item, glyph.Glyph, x, y, glyph.Rotation, 1.0, glyph.Scale, glyph.Character, glyph.Level, glyph.PieceText));
             }
             else
@@ -1130,6 +1148,29 @@ internal static class SvgTextLayout
         return total;
     }
 
+    // The height above the alphabetic baseline of what lies on y (SVG 2 section 11.10.2): the dominant baseline of the text around the character,
+    // each font size having its own. alignment-baseline puts a baseline of a tspan on the same one of its parent.
+    private static double GetBaselineHeight(LayoutState state, TextNode owner, SvgShapedItem item)
+    {
+        string dominant = owner.Style.GetValue(CssProperty.DominantBaseline);
+        string alignment = owner.Parent is null ? "auto" : owner.Style.GetValue(CssProperty.AlignmentBaseline);
+        if (owner.Parent is not { } parent || alignment is "auto" or "baseline" || alignment == dominant)
+        {
+            return SvgBaselines.GetHeight(dominant, item);
+        }
+
+        if (!state.Samples.TryGetValue(parent, out SvgShapedItem? sample))
+        {
+            var items = new List<SvgShapedItem>();
+            sample = state.Shaper.TryShape("x", GetFont(parent), false, items) && items.Count > 0 ? items[0] : null;
+            state.Samples.Add(parent, sample);
+        }
+
+        return sample is null
+            ? SvgBaselines.GetHeight(dominant, item)
+            : SvgBaselines.GetHeight(alignment, item) - SvgBaselines.GetHeight(alignment, sample) + SvgBaselines.GetHeight(parent.Style.GetValue(CssProperty.DominantBaseline), sample);
+    }
+
     private static Piece NewPiece(TextContent content, int first, int end, int level, in SvgTextFont font, int unitStart, int[] logicalToVisual)
     {
         int rank = int.MaxValue;
@@ -1157,6 +1198,80 @@ internal static class SvgTextLayout
 
         double resolved = owner.Context.Resolve(length, SvgLengthAxis.X);
         return double.IsFinite(resolved) ? resolved : 0.0;
+    }
+
+    // ---- direction ----
+
+    // The text of a chunk with the controls of the bidirectional algorithm that unicode-bidi stands for (CSS Writing Modes 4 section 2.4.2) around the characters of an element, and the place of
+    // every unit of the chunk in it; the chunk itself and null when no element asks for one.
+    private static string AddBidiControls(TextContent content, int first, int end, int unitStart, string chunkText, out int[]? units)
+    {
+        units = null;
+        if (!content.Nodes.Exists(static node => GetBidiControls(node).Start.Length > 0))
+        {
+            return chunkText;
+        }
+
+        units = new int[chunkText.Length];
+        var text = new StringBuilder(chunkText.Length + 8);
+        var open = new List<TextNode>();
+        var wanted = new List<TextNode>();
+        TextNode? owner = null;
+        for (int c = first; c < end; c++)
+        {
+            TextCharacter character = content.Characters[c];
+            if (!ReferenceEquals(character.Owner, owner))
+            {
+                owner = character.Owner;
+                wanted.Clear();
+                for (TextNode? node = owner; node is not null; node = node.Parent)
+                {
+                    wanted.Add(node);
+                }
+
+                wanted.Reverse();
+                int common = 0;
+                while (common < open.Count && common < wanted.Count && ReferenceEquals(open[common], wanted[common]))
+                {
+                    common++;
+                }
+
+                for (int i = open.Count - 1; i >= common; i--)
+                {
+                    text.Append(GetBidiControls(open[i]).End);
+                }
+
+                open.RemoveRange(common, open.Count - common);
+                for (int i = common; i < wanted.Count; i++)
+                {
+                    text.Append(GetBidiControls(wanted[i]).Start);
+                    open.Add(wanted[i]);
+                }
+            }
+
+            for (int u = 0; u < character.Units; u++)
+            {
+                int unit = character.Unit - unitStart + u;
+                units[unit] = text.Length;
+                text.Append(chunkText[unit]);
+            }
+        }
+
+        return text.ToString();
+    }
+
+    private static (string Start, string End) GetBidiControls(TextNode node)
+    {
+        bool rtl = string.Equals(node.Style.GetValue(CssProperty.Direction), "rtl", StringComparison.Ordinal);
+        return node.Style.GetValue(CssProperty.UnicodeBidi).Trim() switch
+        {
+            "embed" => (rtl ? "\u202B" : "\u202A", "\u202C"),
+            "bidi-override" => (rtl ? "\u202E" : "\u202D", "\u202C"),
+            "isolate" => (rtl ? "\u2067" : "\u2066", "\u2069"),
+            "isolate-override" => (rtl ? "\u2067\u202E" : "\u2066\u202D", "\u202C\u2069"),
+            "plaintext" => ("\u2068", "\u2069"),
+            _ => (string.Empty, string.Empty),
+        };
     }
 
     // ---- fonts ----

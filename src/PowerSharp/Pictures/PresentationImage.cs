@@ -468,6 +468,11 @@ public sealed class PresentationImage
 }
 
 /// <summary>A part that an image was read from.</summary>
-/// <param name="Name">The part name as the package spells it.</param>
-/// <param name="ContentType">The content type the package declares for the part, or <see langword="null"/>.</param>
-internal readonly record struct ImageSourcePart(string Name, string? ContentType);
+/// <param name="name">The part name as the package spells it.</param>
+/// <param name="contentType">The content type the package declares for the part, or <see langword="null"/>.</param>
+internal readonly struct ImageSourcePart(string name, string? contentType)
+{
+    public string Name { get; } = name;
+
+    public string? ContentType { get; } = contentType;
+}

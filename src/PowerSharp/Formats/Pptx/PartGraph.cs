@@ -14,16 +14,30 @@ using PowerSharp.Primitives.Progress;
 namespace PowerSharp.Formats.Pptx;
 
 /// <summary>One internal relationship that leads to a part: an edge of the <see cref="PartGraph"/>.</summary>
-/// <param name="Source">The node that holds the relationship, or <see langword="null"/> for a package relationship.</param>
-/// <param name="Relationship">The relationship as the package layer read it.</param>
-/// <param name="Target">The node of the part that the target denotes.</param>
-internal sealed record PartGraphEdge(PartGraphNode? Source, Relationship Relationship, PartGraphNode Target);
+/// <param name="source">The node that holds the relationship, or <see langword="null"/> for a package relationship.</param>
+/// <param name="relationship">The relationship as the package layer read it.</param>
+/// <param name="target">The node of the part that the target denotes.</param>
+internal sealed class PartGraphEdge(PartGraphNode? source, Relationship relationship, PartGraphNode target)
+{
+    public PartGraphNode? Source { get; } = source;
+
+    public Relationship Relationship { get; } = relationship;
+
+    public PartGraphNode Target { get; } = target;
+}
 
 /// <summary>A relationship that was not followed: an external target, or an internal one that was dropped by a repair.</summary>
-/// <param name="Source">The part that holds the relationship, or <see langword="null"/> for a package relationship.</param>
-/// <param name="Relationship">The relationship as the package layer read it.</param>
-/// <param name="Kind"><see cref="RelationshipResolution.External"/>, <see cref="RelationshipResolution.Missing"/> (PS2104) or <see cref="RelationshipResolution.Invalid"/> (PS2107).</param>
-internal sealed record PartGraphLink(PartName? Source, Relationship Relationship, RelationshipResolution Kind);
+/// <param name="source">The part that holds the relationship, or <see langword="null"/> for a package relationship.</param>
+/// <param name="relationship">The relationship as the package layer read it.</param>
+/// <param name="kind"><see cref="RelationshipResolution.External"/>, <see cref="RelationshipResolution.Missing"/> (PS2104) or <see cref="RelationshipResolution.Invalid"/> (PS2107).</param>
+internal sealed class PartGraphLink(PartName? source, Relationship relationship, RelationshipResolution kind)
+{
+    public PartName? Source { get; } = source;
+
+    public Relationship Relationship { get; } = relationship;
+
+    public RelationshipResolution Kind { get; } = kind;
+}
 
 /// <summary>A part of the package that the part graph reached.</summary>
 internal sealed class PartGraphNode

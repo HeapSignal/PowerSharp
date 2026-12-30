@@ -36,24 +36,39 @@ internal delegate void PptxElementWriteHandler(XmlWriter writer, object owner);
 internal delegate void PptxUnhandledChildHandler(in PptxUnhandledChild child, PptxPartReader reader);
 
 /// <summary>A child element of a container that no handler of the hand-off table reads, and where it stands (spec 21 section 6.2, FR-PPTX-030).</summary>
-/// <param name="Kind">The kind of the part that holds the container.</param>
-/// <param name="ParentNamespace">The namespace URI of the container element.</param>
-/// <param name="ParentLocalName">The local name of the container element: the root of the part or <c>cSld</c>.</param>
-/// <param name="Namespace">The namespace URI of the child.</param>
-/// <param name="LocalName">The local name of the child.</param>
-/// <param name="ChildIndex">
+/// <param name="kind">The kind of the part that holds the container.</param>
+/// <param name="parentNamespace">The namespace URI of the container element.</param>
+/// <param name="parentLocalName">The local name of the container element: the root of the part or <c>cSld</c>.</param>
+/// <param name="namespace">The namespace URI of the child.</param>
+/// <param name="localName">The local name of the child.</param>
+/// <param name="childIndex">
 /// The position of the child among all element children of the container, counting from 0 and counting handled children as well, in the view that the
 /// markup-compatibility reader presents. It is the anchor that keeps a preserved child between its mapped siblings when the part is written back.
 /// </param>
-/// <param name="Owner">The number of the chapter that owns the element when the table lists it (its handler is not registered yet), or 0 when the table does not list it.</param>
-internal readonly record struct PptxUnhandledChild(
-    PartKind Kind,
-    string ParentNamespace,
-    string ParentLocalName,
-    string Namespace,
-    string LocalName,
-    int ChildIndex,
-    int Owner);
+/// <param name="owner">The number of the chapter that owns the element when the table lists it (its handler is not registered yet), or 0 when the table does not list it.</param>
+internal readonly struct PptxUnhandledChild(
+    PartKind kind,
+    string parentNamespace,
+    string parentLocalName,
+    string @namespace,
+    string localName,
+    int childIndex,
+    int owner)
+{
+    public PartKind Kind { get; } = kind;
+
+    public string ParentNamespace { get; } = parentNamespace;
+
+    public string ParentLocalName { get; } = parentLocalName;
+
+    public string Namespace { get; } = @namespace;
+
+    public string LocalName { get; } = localName;
+
+    public int ChildIndex { get; } = childIndex;
+
+    public int Owner { get; } = owner;
+}
 
 /// <summary>The counts that <see cref="PptxElementHandlerTable.ReadChildren"/> returns.</summary>
 /// <param name="Handled">The number of children that a registered handler read.</param>

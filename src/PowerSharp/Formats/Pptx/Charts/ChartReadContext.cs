@@ -773,10 +773,17 @@ internal sealed class ChartReadContext
 }
 
 /// <summary>A point of a cache as the file has it.</summary>
-/// <param name="Index">The index, or <see langword="null"/>.</param>
-/// <param name="FormatCode">The number format, or <see langword="null"/>.</param>
-/// <param name="Text">The text of <c>c:v</c>, or <see langword="null"/>.</param>
-internal readonly record struct CachePoint(int? Index, string? FormatCode, string? Text);
+/// <param name="index">The index, or <see langword="null"/>.</param>
+/// <param name="formatCode">The number format, or <see langword="null"/>.</param>
+/// <param name="text">The text of <c>c:v</c>, or <see langword="null"/>.</param>
+internal readonly struct CachePoint(int? index, string? formatCode, string? text)
+{
+    public int? Index { get; } = index;
+
+    public string? FormatCode { get; } = formatCode;
+
+    public string? Text { get; } = text;
+}
 
 /// <summary>What became of a child element.</summary>
 internal enum ChildResult

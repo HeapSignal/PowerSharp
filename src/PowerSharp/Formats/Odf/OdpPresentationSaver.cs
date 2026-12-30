@@ -38,6 +38,7 @@ internal static class OdpPresentationSaver
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentNullException.ThrowIfNull(options);
         options.Validate();
+        presentation.ThrowIfReadFrom(stream, nameof(stream));
         SecretValue? password = presentation.ExistingSecurity?.Password;
         IReadOnlyList<OpenPgpRecipient> recipients = options.Odp.Encryption.OpenPgpRecipients;
         if (password is not null && recipients.Count > 0)

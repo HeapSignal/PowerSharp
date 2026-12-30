@@ -1,0 +1,252 @@
+# Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+# Functions of eng/windows that need no Office: files, privacy, the log of results and the supervision of the worker. Test-WindowsTasks.ps1 tests them.
+# Everything here runs in Windows PowerShell 5.1 and in PowerShell 7. The files have ASCII characters only, because 5.1 reads a file without a mark as ANSI.
+
+function Write-TextFile([string] $Path, [string] $Text) {
+    $folder = Split-Path -Parent $Path
+    if ($folder -and -not (Test-Path -LiteralPath $folder)) { $null = New-Item -ItemType Directory -Force -Path $folder }
+    [IO.File]::WriteAllText($Path, $Text.Replace("`r`n", "`n"), (New-Object System.Text.UTF8Encoding $false))
+}
+
+function Write-JsonFile([string] $Path, $Value) {
+    Write-TextFile $Path ((ConvertTo-Json -InputObject $Value -Depth 12) + "`n")
+}
+
+function Read-JsonFile([string] $Path) {
+    if (-not (Test-Path -LiteralPath $Path)) { return $null }
+    ConvertFrom-Json ([IO.File]::ReadAllText($Path))
+}
+
+# The objects of a file with one JSON object a line. A last line that was cut off when the computer stopped is left out.
+function Read-JsonLines([string] $Path) {
+    if (-not (Test-Path -LiteralPath $Path)) { return }
+    foreach ($line in [IO.File]::ReadAllLines($Path)) {
+        if (-not $line.Trim()) { continue }
+        try { ConvertFrom-Json $line } catch { Write-Verbose 'A line of the log is incomplete.' }
+    }
+}
+
+function Add-JsonLine([string] $Path, $Value) {
+    [IO.File]::AppendAllText($Path, (ConvertTo-Json -InputObject $Value -Depth 8 -Compress) + "`n", (New-Object System.Text.UTF8Encoding $false))
+}
+
+# Pairs of text and placeholder: what must not come into a result. The longest comes first, so that a folder is replaced before the name inside it.
+function Get-PrivateTexts([string] $Repository, [string] $Results, [string[]] $Names = @()) {
+    $pairs = @()
+    foreach ($entry in @(@($Results, '<results>'), @($Repository, '<repository>'), @($env:USERPROFILE, '<home>'), @($env:TEMP, '<temp>'), @($env:COMPUTERNAME, '<computer>'), @($env:USERNAME, '<user>'))) {
+        if ($entry[0] -and $entry[0].Length -ge 3) { $pairs += , $entry }
+    }
+    foreach ($name in $Names) { if ($name -and $name.Length -ge 3) { $pairs += , @($name, '<user>') } }
+    , @($pairs | Sort-Object { - $_[0].Length })
+}
+
+function Protect-Text([string] $Text, $Pairs) {
+    foreach ($pair in $Pairs) {
+        foreach ($form in @(@($pair[0], $pair[0].Replace('\', '\\'), $pair[0].Replace('\', '/')) | Select-Object -Unique)) {
+            $pattern = [regex]::Escape($form)
+            # A name is replaced as a whole word only, and never inside a placeholder.
+            if ($form -notmatch '[\\/]') { $pattern = '(?<![\w<])' + $pattern + '(?![\w>])' }
+            $Text = [regex]::Replace($Text, $pattern, $pair[1], 'IgnoreCase')
+        }
+    }
+    $Text
+}
+
+function Protect-Folder([string] $Folder, $Pairs) {
+    foreach ($file in Get-ChildItem -LiteralPath $Folder -Recurse -File | Where-Object { '.json', '.jsonl', '.md', '.txt', '.tsv', '.log' -contains $_.Extension }) {
+        $old = [IO.File]::ReadAllText($file.FullName)
+        $new = Protect-Text $old $Pairs
+        if ($new -cne $old) { Write-TextFile $file.FullName $new }
+    }
+}
+
+# The files of the corpus manifests that were copied to the cache. Hostile and damaged files never are (FR-TST-500).
+function Get-CorpusFiles([string] $Repository) {
+    foreach ($manifest in Get-ChildItem -LiteralPath (Join-Path $Repository 'corpus/manifest') -Filter *.json | Sort-Object Name) {
+        if ('hostile.json', 'malformed.json' -contains $manifest.Name) { continue }
+        foreach ($entry in (Read-JsonFile $manifest.FullName).entries) {
+            if ($entry.status -ne 'active') { continue }
+            $asks = $false
+            if (($entry.PSObject.Properties.Name -contains 'expectations') -and $entry.expectations -and ($entry.expectations.PSObject.Properties.Name -contains 'opensWithoutRepair')) { $asks = $entry.expectations.opensWithoutRepair -eq $false }
+            $tags = @($entry.tags) + @($entry.manualTags | Where-Object { $_ })
+            [pscustomobject]@{
+                Id = $entry.id; Name = ($entry.id -replace '^.*/', ''); Format = $entry.format; Sha256 = $entry.sha256; Tags = $tags; NeedsRepair = $asks
+                Path = Join-Path $Repository ('corpus/.cache/' + $entry.sha256.Substring(0, 2) + '/' + $entry.sha256)
+            }
+        }
+    }
+}
+
+# Copies the files of the manifests from the store to the cache and checks each hash. Gives the numbers of files that are there, were copied, are missing and are damaged.
+function Copy-CorpusFiles([string] $Repository, [string] $Store) {
+    $count = [ordered]@{ present = 0; copied = 0; missing = 0; damaged = 0; missingIds = @() }
+    foreach ($file in Get-CorpusFiles $Repository) {
+        if (Test-Path -LiteralPath $file.Path) { $count.present++; continue }
+        $source = Join-Path $Store ($file.Sha256.Substring(0, 2) + '/' + $file.Sha256)
+        if (-not (Test-Path -LiteralPath $source)) { $count.missing++; $count.missingIds += $file.Id; continue }
+        if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant() -ne $file.Sha256) { $count.damaged++; continue }
+        $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $file.Path)
+        Copy-Item -LiteralPath $source -Destination $file.Path
+        $count.copied++
+    }
+    [pscustomobject] $count
+}
+
+# Whether an Office question or a hang must not wait: decks with these tags ask something when they open.
+function Test-IsQuiet($File) {
+    if ($File.NeedsRepair) { return $false }
+    foreach ($tag in $File.Tags) { if ($tag -match 'encrypt|password|macro|activex|linked|hostile|malformed') { return $false } }
+    $File.Name -notmatch 'activex|password|encrypt|linked|cd-audio|macro'
+}
+
+# Stops a process only when it is the one that was recorded: the number of a process is used again after its end.
+function Stop-OwnProcess([int] $Id, [string] $StartedAt) {
+    if ($Id -le 0) { return $false }
+    $process = Get-Process -Id $Id -ErrorAction SilentlyContinue
+    if (-not $process) { return $false }
+    try { $started = $process.StartTime.ToUniversalTime().ToString('o') } catch { return $false }
+    if ($started -ne $StartedAt) { return $false }
+    Stop-Process -Id $Id -Force -ErrorAction SilentlyContinue
+    $true
+}
+
+function Get-StartText($Process) { $Process.StartTime.ToUniversalTime().ToString('o') }
+
+# A date from JSON: PowerShell 7 makes a DateTime of it and 5.1 leaves the text.
+function ConvertTo-StartText($Value) {
+    if ($Value -is [DateTime]) { return $Value.ToUniversalTime().ToString('o') }
+    [string] $Value
+}
+
+# Runs jobs in Office-Worker.ps1, one after another in one program, and gives their results. A job is an ordered table with id and op; see the worker.
+# A job that takes longer than its time is ended with the worker and the program that the worker started, gets the outcome "timeout", and the others go on in a new worker.
+# Results of an earlier call with the same folder count, so that a run that was stopped goes on.
+function Invoke-OfficeJobs([string] $Program, [object[]] $Jobs, [string] $Folder, [int] $Seconds = 120, [string] $PowerShell = '') {
+    if (-not $Jobs -or $Jobs.Count -eq 0) { return }
+    $null = New-Item -ItemType Directory -Force -Path $Folder
+    $jobsFile = Join-Path $Folder 'jobs.json'
+    $log = Join-Path $Folder 'results.jsonl'
+    $state = Join-Path $Folder 'state.json'
+    if (-not $PowerShell) { $PowerShell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe' }
+    $worker = Join-Path $PSScriptRoot 'Office-Worker.ps1'
+    Write-JsonFile $jobsFile @($Jobs)
+    $failedStarts = 0
+    while ($true) {
+        $done = @{}
+        foreach ($result in Read-JsonLines $log) { $done[[string] $result.id] = $true }
+        $open = @($Jobs | Where-Object { -not $done.ContainsKey([string] $_.id) })
+        if ($open.Count -eq 0) { break }
+        if (Test-Path -LiteralPath $state) { Remove-Item -LiteralPath $state -Force }
+        $before = $done.Count
+        $arguments = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{0}" -Program {1} -Folder "{2}"' -f $worker, $Program, $Folder
+        $start = @{ FilePath = $PowerShell; ArgumentList = $arguments; PassThru = $true; RedirectStandardError = (Join-Path $Folder 'worker-errors.txt'); RedirectStandardOutput = (Join-Path $Folder 'worker-output.txt') }
+        if ($env:OS -eq 'Windows_NT') { $start.WindowStyle = 'Hidden' }
+        $process = Start-Process @start
+        $null = $process.Handle
+        $current = $null
+        $since = [DateTime]::UtcNow
+        $timedOut = $false
+        while (-not $process.HasExited) {
+            Start-Sleep -Milliseconds 250
+            $now = $null
+            try { $now = Read-JsonFile $state } catch { continue }
+            $id = if ($now) { [string] $now.id } else { '' }
+            if ($id -ne [string] $current) { $current = $id; $since = [DateTime]::UtcNow }
+            $limit = $Seconds
+            if ($now -and $now.seconds -gt 0) { $limit = [int] $now.seconds }
+            if (([DateTime]::UtcNow - $since).TotalSeconds -gt $limit) { $timedOut = $true; break }
+        }
+        $last = $null
+        try { $last = Read-JsonFile $state } catch { }
+        if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue; $null = $process.WaitForExit(10000) }
+        if ($last -and $last.programId) { $null = Stop-OwnProcess ([int] $last.programId) (ConvertTo-StartText $last.programStart) }
+        $after = @{}
+        foreach ($result in Read-JsonLines $log) { $after[[string] $result.id] = $true }
+        if ($last -and $last.id -and -not $after.ContainsKey([string] $last.id)) {
+            $outcome = if ($timedOut) { 'timeout' } else { 'crashed' }
+            Add-JsonLine $log ([ordered]@{ id = $last.id; outcome = $outcome; error = 'The program did not answer in time or ended. A question may have been on its screen.' })
+            $failedStarts = 0
+        }
+        elseif ($after.Count -eq $before) {
+            $failedStarts++
+            if ($failedStarts -ge 2) {
+                $message = ''
+                foreach ($name in 'worker-output.txt', 'worker-errors.txt') { $path = Join-Path $Folder $name; if (Test-Path -LiteralPath $path) { $message += [IO.File]::ReadAllText($path).Trim() + ' ' } }
+                throw "$Program did not start. $($message.Trim())"
+            }
+        }
+        else { $failedStarts = 0 }
+    }
+    $wanted = @{}
+    foreach ($job in $Jobs) { $wanted[[string] $job.id] = $true }
+    Read-JsonLines $log | Where-Object { $wanted.ContainsKey([string] $_.id) }
+}
+
+# The number of results with each outcome.
+function Get-Outcomes([object[]] $Results) {
+    $count = [ordered]@{}
+    foreach ($group in $Results | Group-Object outcome | Sort-Object Name) { $count[$group.Name] = $group.Count }
+    $count
+}
+
+# Runs a program, writes everything it says to a log and gives the exit code. After the time the program and those that it started are ended.
+function Invoke-Program([string] $File, [string[]] $Arguments, [string] $Log, [int] $Seconds = 3600, [hashtable] $Environment = @{}) {
+    $old = @{}
+    foreach ($name in $Environment.Keys) { $old[$name] = [Environment]::GetEnvironmentVariable($name); [Environment]::SetEnvironmentVariable($name, [string] $Environment[$name]) }
+    try {
+        $quoted = @($Arguments | ForEach-Object { if ($_ -match '[\s|&<>()]') { '"' + $_ + '"' } else { $_ } }) -join ' '
+        $process = Start-Process -FilePath $File -ArgumentList $quoted -PassThru -NoNewWindow -RedirectStandardOutput $Log -RedirectStandardError "$Log.errors.txt"
+        $null = $process.Handle
+        if (-not $process.WaitForExit($Seconds * 1000)) {
+            if ($env:OS -eq 'Windows_NT') { & taskkill.exe /PID $process.Id /T /F 2>&1 | Out-Null } else { Stop-Process -Id $process.Id -Force }
+            return -1
+        }
+        $process.WaitForExit()
+        return $process.ExitCode
+    }
+    finally { foreach ($name in $old.Keys) { [Environment]::SetEnvironmentVariable($name, $old[$name]) } }
+}
+
+function New-ZipFile([string] $Folder, [string] $Path) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    if (Test-Path -LiteralPath $Path) { Remove-Item -LiteralPath $Path }
+    $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Path)
+    [IO.Compression.ZipFile]::CreateFromDirectory($Folder, $Path)
+}
+
+# Which steps a run does: all, those of -Only (steps or tasks), without those of -Skip, in the order of the list. An unknown name is an error.
+function Select-Steps([object[]] $Steps, [string[]] $Only, [string[]] $Skip) {
+    $known = @($Steps | ForEach-Object { $_.Id; $_.Tasks })
+    foreach ($name in @($Only) + @($Skip)) { if ($name -and $known -notcontains $name) { throw "Unknown step or task '$name'. -List shows them." } }
+    foreach ($step in $Steps) {
+        $names = @($step.Id) + @($step.Tasks)
+        if ($Only -and -not ($names | Where-Object { $Only -contains $_ })) { continue }
+        if ($Skip -and ($names | Where-Object { $Skip -contains $_ })) { continue }
+        $step
+    }
+}
+
+# What a step lacks: the names of requirements that are not met.
+function Get-Lacking($Step, $Found) {
+    foreach ($need in $Step.Needs) { if (-not $Found[$need].ok) { $need } }
+}
+
+# One JSON log for each task, from the results of the steps, and the summary.
+function Write-Summary([object[]] $Steps, [string] $Results) {
+    $byTask = [ordered]@{}
+    $rows = @()
+    foreach ($step in $Steps) {
+        $result = Read-JsonFile (Join-Path $Results "steps/$($step.Id)/step.json")
+        $status = if ($result) { $result.status } else { 'not run' }
+        $rows += , @($step.Id, $status, $(if ($result) { $result.note } else { '' }), ($step.Tasks -join ', '))
+        foreach ($task in $step.Tasks) {
+            if (-not $byTask.Contains($task)) { $byTask[$task] = @() }
+            $byTask[$task] += [ordered]@{ step = $step.Id; status = $status; note = $(if ($result) { $result.note } else { '' }); data = $(if ($result) { $result.data } else { $null }) }
+        }
+    }
+    foreach ($task in $byTask.Keys) { Write-JsonFile (Join-Path $Results "tasks/$task.json") ([ordered]@{ task = $task; steps = @($byTask[$task]) }) }
+    $lines = @('# Results of the Windows tasks', '', '| Step | Status | What | Tasks |', '|---|---|---|---|')
+    foreach ($row in $rows) { $lines += '| ' + (($row | ForEach-Object { ([string] $_) -replace '\|', '/' -replace '\s+', ' ' }) -join ' | ') + ' |' }
+    Write-TextFile (Join-Path $Results 'summary.md') (($lines -join "`n") + "`n")
+    Write-JsonFile (Join-Path $Results 'summary.json') ([ordered]@{ steps = @($rows | ForEach-Object { [ordered]@{ step = $_[0]; status = $_[1]; note = $_[2] } }) })
+}

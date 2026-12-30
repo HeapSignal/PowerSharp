@@ -40,6 +40,9 @@ public sealed partial class FontFace
     /// <summary>Gets the <c>BASE</c> table, read on first use (chapter 12 section 6.11.9); <see langword="null"/> when the face has none or it is unusable (PS1202).</summary>
     internal BaseTable? Base => GetBaseTable();
 
+    /// <summary>Gets a value that tells whether the face has vertical metrics of its own (<c>vhea</c> and <c>vmtx</c>).</summary>
+    internal bool HasVerticalMetrics => _vertical.Value.HasVerticalMetrics;
+
     /// <summary>
     /// Gets the advance of a glyph in font units, the value <see cref="GetGlyphMetrics"/> gives, without computing the glyph bounds when
     /// the face has <c>hmtx</c> (chapter 12 section 6.10.1, step 6: positioning starts from the <c>hmtx</c> or <c>vmtx</c> advances).

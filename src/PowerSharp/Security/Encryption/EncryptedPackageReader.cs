@@ -172,7 +172,9 @@ internal static class EncryptedPackageReader
         long size = CheckSize(declared, source, scope, cipher.BlockBytes);
 
         using var stream = new DecryptingStream(source, cipher, size, scope, progress, integrity, StreamSizeBytes);
-        return blobs.Add(stream, scope.Cancellation);
+
+        // A source that can seek is as long as the size field needs, so that a small file cannot ask for much memory.
+        return source.CanSeek ? blobs.AddKnownLength(stream, size, scope.Cancellation) : blobs.Add(stream, scope.Cancellation);
     }
 
     // The declared plaintext size, checked against the limit, the padding arithmetic and the length of the stream, before anything is decrypted.
@@ -245,7 +247,7 @@ internal static class EncryptedPackageReader
         internal abstract int BlockBytes { get; }
 
         /// <summary>Decrypts the ciphertext of segment <paramref name="segment"/>, a multiple of the block size long, into <paramref name="plaintext"/>.</summary>
-        internal abstract void Decrypt(uint segment, ReadOnlySpan<byte> ciphertext, Span<byte> plaintext);
+        internal abstract void Decrypt(uint segment, byte[] ciphertext, byte[] plaintext, int count);
 
         public abstract void Dispose();
     }
@@ -259,29 +261,49 @@ internal static class EncryptedPackageReader
         private readonly byte[] _digest = new byte[AgileKeyDerivation.MaxHashBytes];
         private readonly byte[] _iv;
 
+        // One decryptor for all segments, because the one-shot methods expand the key again for each of them; null for CFB. Its vector and the last block before the first segment are zeros.
+        private readonly ICryptoTransform? _chain;
+        private readonly byte[] _lastBlock;
+
         internal AgileSegmentCipher(AgileCipherParameters keyData, AgileBlockCipher cipher)
         {
             _keyData = keyData;
             _cipher = cipher;
             _iv = new byte[cipher.BlockBytes];
+            _lastBlock = new byte[cipher.BlockBytes];
+            _chain = cipher.CreateCbcDecryptor();
             _hashInput = new byte[keyData.Salt.Length + sizeof(uint)];
             keyData.Salt.AsSpan().CopyTo(_hashInput);
         }
 
         internal override int BlockBytes => _cipher.BlockBytes;
 
-        internal override void Decrypt(uint segment, ReadOnlySpan<byte> ciphertext, Span<byte> plaintext)
+        internal override void Decrypt(uint segment, byte[] ciphertext, byte[] plaintext, int count)
         {
             BinaryPrimitives.WriteUInt32LittleEndian(_hashInput.AsSpan(_keyData.Salt.Length), segment);
             int written = AgileCipherFactory.HashData(_keyData.Hash, _hashInput, _digest);
 
             // Every supported hash is at least as long as the block (8 or 16 bytes), so the vector is cut and never padded.
             _digest.AsSpan(0, Math.Min(written, _iv.Length)).CopyTo(_iv);
-            _ = _cipher.Decrypt(_iv, ciphertext, plaintext);
+            if (_chain is null)
+            {
+                _ = _cipher.Decrypt(_iv, ciphertext.AsSpan(0, count), plaintext.AsSpan(0, count));
+                return;
+            }
+
+            // The chain goes on from the segment before, whose last block it combined with the first one of this segment where the vector belongs.
+            _ = _chain.TransformBlock(ciphertext, 0, count, plaintext, 0);
+            for (int i = 0; i < _iv.Length; i++)
+            {
+                plaintext[i] ^= (byte)(_iv[i] ^ _lastBlock[i]);
+            }
+
+            ciphertext.AsSpan(count - _lastBlock.Length, _lastBlock.Length).CopyTo(_lastBlock);
         }
 
         public override void Dispose()
         {
+            _chain?.Dispose();
             _cipher.Dispose();
             CryptographicOperations.ZeroMemory(_digest);
             CryptographicOperations.ZeroMemory(_iv);
@@ -292,24 +314,29 @@ internal static class EncryptedPackageReader
     private sealed class EcbSegmentCipher : SegmentCipher
     {
         private readonly Aes _aes;
+        private readonly ICryptoTransform _decryptor;
 
         internal EcbSegmentCipher(ReadOnlySpan<byte> key)
         {
             _aes = Aes.Create();
             _aes.SetKey(key);
+#pragma warning disable CA5358 // [MS-OFFCRYPTO] 2.3.4.4 encrypts the standard package with AES in ECB mode; this is read-only support for files that Office wrote.
+            _aes.Mode = CipherMode.ECB;
+#pragma warning restore CA5358
+            _aes.Padding = PaddingMode.None;
+            _decryptor = _aes.CreateDecryptor();
         }
 
         internal override int BlockBytes => AesBlockBytes;
 
-        internal override void Decrypt(uint segment, ReadOnlySpan<byte> ciphertext, Span<byte> plaintext)
+        internal override void Decrypt(uint segment, byte[] ciphertext, byte[] plaintext, int count)
         {
-#pragma warning disable CA5358 // [MS-OFFCRYPTO] 2.3.4.4 encrypts the standard package with AES in ECB mode; this is read-only support for files that Office wrote.
-            _ = _aes.DecryptEcb(ciphertext, plaintext, PaddingMode.None);
-#pragma warning restore CA5358
+            _ = _decryptor.TransformBlock(ciphertext, 0, count, plaintext, 0);
         }
 
         public override void Dispose()
         {
+            _decryptor.Dispose();
             _aes.Dispose();
         }
     }
@@ -442,7 +469,7 @@ internal static class EncryptedPackageReader
             }
 
             _integrity?.Append(ciphertext);
-            _cipher.Decrypt(_segment, ciphertext, _plaintext.AsSpan(0, want));
+            _cipher.Decrypt(_segment, _ciphertext, _plaintext, want);
             _segment++;
             _ciphertextLeft -= want;
             _count = (int)Math.Min(want, _plaintextLeft);

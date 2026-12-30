@@ -359,6 +359,47 @@ pub fn parse_pe_exports(data: &[u8]) -> Result<Vec<String>, String> {
     Ok(symbols)
 }
 
+/// The ID that ties a PE image to its PDB, as the folders of a symbol server write it: the GUID and then the age, in hexadecimal digits.
+///
+/// # Errors
+///
+/// Returns a message when the data is no PE image or names no PDB.
+pub fn pdb_id(data: &[u8]) -> Result<String, String> {
+    const DEBUG_DIRECTORY: u32 = 6;
+    const ENTRY_BYTES: usize = 28;
+    const CODE_VIEW: u32 = 2;
+    let pe = Pe::read(data)?;
+    let none = || bad("no debug directory with a PDB");
+    let address = pe.directory(DEBUG_DIRECTORY)?.ok_or_else(none)?;
+    let size = u32_at(data, pe.directories + 8 * DEBUG_DIRECTORY as usize + 4).ok_or_else(none)?;
+    let start = rva_to_offset(&pe.sections, address).ok_or_else(none)?;
+    for entry in (start..)
+        .step_by(ENTRY_BYTES)
+        .take(size as usize / ENTRY_BYTES)
+    {
+        if u32_at(data, entry + 12) != Some(CODE_VIEW) {
+            continue;
+        }
+        let record = u32_at(data, entry + 24).ok_or_else(none)? as usize;
+        if data.get(record..record.saturating_add(4)) != Some(b"RSDS") {
+            continue;
+        }
+        let guid = data.get(record + 8..record + 20).ok_or_else(none)?;
+        let mut id = format!(
+            "{:08X}{:04X}{:04X}",
+            u32_at(data, record + 4).ok_or_else(none)?,
+            u16_at(guid, 0).ok_or_else(none)?,
+            u16_at(guid, 2).ok_or_else(none)?
+        );
+        for byte in guid.iter().skip(4) {
+            id.push_str(&format!("{byte:02X}"));
+        }
+        let age = u32_at(data, record + 20).ok_or_else(none)?;
+        return Ok(format!("{id}{age:X}"));
+    }
+    Err(none())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

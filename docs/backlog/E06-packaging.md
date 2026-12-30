@@ -916,7 +916,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.12.03 — External verification of written archives
 
-- Status: todo
+- Status: in-progress (`ZipArchive`, `unzip -t`, `zipinfo -t`, `ditto` and Python accept every written archive on macOS; missing: the run of `unzip -t` on Linux, and the nightly opening in LibreOffice and PowerPoint)
 - Milestone: M2
 - Estimate: M
 - Depends on: T06.09.03, T36.13.01, T36.15.01

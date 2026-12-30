@@ -577,8 +577,20 @@ internal sealed class VmlToDrawingMl
     }
 
     // The coordinate space of a group: coordorigin and coordsize mapped onto its frame.
-    private readonly record struct Space(double OriginX, double OriginY, double ScaleX, double ScaleY, double Left, double Top)
+    private readonly struct Space(double originX, double originY, double scaleX, double scaleY, double left, double top)
     {
+        public double OriginX { get; } = originX;
+
+        public double OriginY { get; } = originY;
+
+        public double ScaleX { get; } = scaleX;
+
+        public double ScaleY { get; } = scaleY;
+
+        public double Left { get; } = left;
+
+        public double Top { get; } = top;
+
         public static Space Of(VmlElement group, Rect2D frame)
         {
             (double x, double y) = ReadPair(group.Get("coordorigin"), 0, 0);

@@ -199,7 +199,7 @@ internal class BarFamilyRenderer : ChartFamilyRenderer
             if (count > 0)
             {
                 scene.CancellationToken.ThrowIfCancellationRequested();
-                scene.Paint(path.ToPath(), style!);
+                scene.PaintBoxes(path.ToPath(), style!);
                 _ = path.Clear();
                 count = 0;
             }

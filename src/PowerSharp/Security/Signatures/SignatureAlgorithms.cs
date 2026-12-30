@@ -266,10 +266,17 @@ internal enum SignatureKeyKind
 }
 
 /// <summary>A signature method that the verifier applies (FR-SEC-114, SR-SEC-011).</summary>
-/// <param name="Uri">The <c>Algorithm</c> of the <c>SignatureMethod</c>.</param>
-/// <param name="Kind">The key and padding.</param>
-/// <param name="Digest">The digest of the method.</param>
-internal sealed record XmlSignatureMethod(string Uri, SignatureKeyKind Kind, DigestAlgorithm Digest);
+/// <param name="uri">The <c>Algorithm</c> of the <c>SignatureMethod</c>.</param>
+/// <param name="kind">The key and padding.</param>
+/// <param name="digest">The digest of the method.</param>
+internal sealed class XmlSignatureMethod(string uri, SignatureKeyKind kind, DigestAlgorithm digest)
+{
+    public string Uri { get; } = uri;
+
+    public SignatureKeyKind Kind { get; } = kind;
+
+    public DigestAlgorithm Digest { get; } = digest;
+}
 
 /// <summary>Whether a <c>SignatureMethod</c> is one the verifier applies.</summary>
 internal enum SignatureMethodStatus
@@ -310,10 +317,17 @@ internal enum SignatureValueStatus
 }
 
 /// <summary>One algorithm that a signature uses, as the SHA-1 and unsupported-algorithm policy sees it (FR-SEC-113, FR-SEC-114).</summary>
-/// <param name="Uri">The identifier as written.</param>
-/// <param name="IsSupported">Whether the verifier applies the algorithm.</param>
-/// <param name="IsSha1">Whether the algorithm is or uses SHA-1.</param>
-internal readonly record struct AlgorithmUse(string Uri, bool IsSupported, bool IsSha1);
+/// <param name="uri">The identifier as written.</param>
+/// <param name="isSupported">Whether the verifier applies the algorithm.</param>
+/// <param name="isSha1">Whether the algorithm is or uses SHA-1.</param>
+internal readonly struct AlgorithmUse(string uri, bool isSupported, bool isSha1)
+{
+    public string Uri { get; } = uri;
+
+    public bool IsSupported { get; } = isSupported;
+
+    public bool IsSha1 { get; } = isSha1;
+}
 
 /// <summary>What the policy decided for the algorithms of one signature.</summary>
 internal enum AlgorithmPolicyVerdict
@@ -332,10 +346,17 @@ internal enum AlgorithmPolicyVerdict
 }
 
 /// <summary>The outcome of the algorithm policy for one signature.</summary>
-/// <param name="Verdict">The decision.</param>
-/// <param name="Sha1Algorithms">The SHA-1 identifiers that the signature uses, each once, in the order met.</param>
-/// <param name="UnsupportedAlgorithms">The unsupported identifiers, each once, in the order met.</param>
-internal sealed record AlgorithmPolicyResult(AlgorithmPolicyVerdict Verdict, IReadOnlyList<string> Sha1Algorithms, IReadOnlyList<string> UnsupportedAlgorithms);
+/// <param name="verdict">The decision.</param>
+/// <param name="sha1Algorithms">The SHA-1 identifiers that the signature uses, each once, in the order met.</param>
+/// <param name="unsupportedAlgorithms">The unsupported identifiers, each once, in the order met.</param>
+internal sealed class AlgorithmPolicyResult(AlgorithmPolicyVerdict verdict, IReadOnlyList<string> sha1Algorithms, IReadOnlyList<string> unsupportedAlgorithms)
+{
+    public AlgorithmPolicyVerdict Verdict { get; } = verdict;
+
+    public IReadOnlyList<string> Sha1Algorithms { get; } = sha1Algorithms;
+
+    public IReadOnlyList<string> UnsupportedAlgorithms { get; } = unsupportedAlgorithms;
+}
 
 /// <summary>
 /// The algorithms of OPC signatures: digest, canonicalization and signature-method identifiers mapped to the hashes, canonicalizations and verifiers

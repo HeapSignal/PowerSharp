@@ -59,16 +59,19 @@ public sealed class IslandParityTests
     }
 
     [TestMethod]
-    public void ResamplingWithTheModeOfEachImage_Passes()
+    [DynamicData(nameof(Scales))]
+    public void ResamplingWithTheModeOfEachImage_Passes(int scale)
     {
         ConformanceScene scene = InterpolationScene();
         using var reference = new RasterParityBackend("managed", scene);
         using var same = new RasterParityBackend("same", scene, new ChangedEngine());
 
-        foreach (int scale in ParityScales.All)
-        {
-            Assert.IsTrue(ParityHarness.Compare(scene.Info.Name, scene.List, scale, reference, same).Passed);
-        }
+        Assert.IsTrue(ParityHarness.Compare(scene.Info.Name, scene.List, scale, reference, same).Passed);
+    }
+
+    private static IEnumerable<int> Scales()
+    {
+        return ParityScales.All;
     }
 
     private static IEnumerable<(ImageInterpolation Mode, int Scale)> ModesAndScales()

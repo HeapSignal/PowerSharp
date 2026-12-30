@@ -565,7 +565,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.08.02 — Offline reference counts
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.08.01
 - Spec: FR-TST-391, FR-TST-393
@@ -575,7 +575,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.08.03 — Estimator accuracy test
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.08.02
 - Spec: FR-TST-392
@@ -892,7 +892,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.15.02 — Reference runner provisioning
 
-- Status: todo
+- Status: review (the script exists; its step `Verify` runs with `eng/windows/Run-WindowsTasks.ps1 -Only runner`; it never ran on Windows)
 - Estimate: M
 - Depends on: T36.15.01, T36.28.04
 - Spec: FR-TST-172, FR-TST-504
@@ -986,7 +986,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.17.01 — Suite registry and fetcher
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.02.02
 - Spec: FR-TST-373, SR-TST-009, FR-TST-370
@@ -1016,7 +1016,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.17.04 — W3C SVG suite
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.17.01, S14.06, T36.04.05
 - Spec: FR-TST-372

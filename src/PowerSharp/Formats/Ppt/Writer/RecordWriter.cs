@@ -186,6 +186,29 @@ internal sealed class RecordWriter
         _position += body.Length;
     }
 
+    /// <summary>Writes whole records that follow each other, as they are.</summary>
+    /// <param name="records">The bytes of the records.</param>
+    /// <exception cref="ArgumentException">The bytes are not whole records.</exception>
+    internal void WriteRecords(ReadOnlySpan<byte> records)
+    {
+        while (records.Length >= RecordHeader.Size)
+        {
+            uint length = BinaryPrimitives.ReadUInt32LittleEndian(records[LengthFieldOffset..]);
+            if (length > (uint)(records.Length - RecordHeader.Size))
+            {
+                break;
+            }
+
+            WriteRecord(records[..(RecordHeader.Size + (int)length)]);
+            records = records[(RecordHeader.Size + (int)length)..];
+        }
+
+        if (!records.IsEmpty)
+        {
+            throw new ArgumentException("The bytes are not whole records.", nameof(records));
+        }
+    }
+
     /// <summary>Appends bytes to the body of the open atom.</summary>
     /// <param name="bytes">The bytes.</param>
     /// <exception cref="InvalidOperationException">No atom is open: the body of a container is made of records.</exception>
@@ -341,5 +364,10 @@ internal sealed class RecordWriter
         return new DiagnosticLocation(PartName: _partName, ByteOffset: offset);
     }
 
-    private readonly record struct OpenRecord(long HeaderOffset, bool IsContainer);
+    private readonly struct OpenRecord(long headerOffset, bool isContainer)
+    {
+        public long HeaderOffset { get; } = headerOffset;
+
+        public bool IsContainer { get; } = isContainer;
+    }
 }

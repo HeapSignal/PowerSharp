@@ -11,6 +11,7 @@ use ps_dl::DecodeLimits;
 use ps_geom::glyph_transform::GlyphPlacement;
 use ps_geom::matrix::Matrix;
 use ps_raster::glyph_mask_cache::GlyphKey;
+use ps_raster::{Alone, Budget};
 use support::*;
 
 const SCENES: [&str; 7] = [
@@ -47,6 +48,40 @@ fn the_cache_does_not_change_a_pixel_of_the_scenes() {
         }
     }
     assert_eq!(kept, 21);
+}
+
+/// Outline numbers of one list are other outlines in the next, so a mask that is found by its number alone shows here.
+#[test]
+fn masks_of_other_pages_do_not_change_a_pixel() {
+    let folder = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../tests/fixtures/psdl/glyph-"
+    );
+    let lists = SCENES.map(|scene| {
+        let bytes = std::fs::read(format!("{folder}{scene}.psdl")).unwrap();
+        ps_dl::decode(&bytes, &DecodeLimits::default()).unwrap()
+    });
+    let draw = |list, scratch: &mut Scratch, budget: &Budget| {
+        let place = (Matrix::IDENTITY, [400, 400]);
+        page::draw_paid(budget, &Alone, list, place, scratch, (None, None)).unwrap()
+    };
+    let expected = lists.each_ref().map(|list| {
+        let budget = Budget::new(1 << 30);
+        draw(list, &mut Scratch::with_glyph_cache(0), &budget)
+    });
+    // The second one is too small to keep masks from page to page.
+    for limit in [1 << 30, 32 << 20] {
+        let budget = Budget::new(limit);
+        let mut scratch = Scratch::new();
+        for round in 0..3 {
+            for ((list, expected), scene) in lists.iter().zip(&expected).zip(SCENES) {
+                let actual = draw(list, &mut scratch, &budget);
+                assert!(actual == *expected, "{scene} {round} {limit}");
+            }
+        }
+        scratch.release(&budget);
+        assert_eq!(budget.used(), 0);
+    }
 }
 
 #[test]

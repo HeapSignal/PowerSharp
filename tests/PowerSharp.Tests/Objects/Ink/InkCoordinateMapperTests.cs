@@ -762,7 +762,7 @@ public sealed class InkCoordinateMapperTests
     [TestMethod]
     public void Pressure_OfANegativeOrientationChannel_IsInverted_AndUsesMin()
     {
-        var pressure = new InkPressureScale(100, 300, IsInverted: true);
+        var pressure = new InkPressureScale(100, 300, isInverted: true);
 
         Assert.AreEqual(0.75, pressure.Normalize(150), 1e-12); // (150 - 100) / 200 = 0.25 inverted
         Assert.AreEqual(0.0, pressure.Normalize(300));

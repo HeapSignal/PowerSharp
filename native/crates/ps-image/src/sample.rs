@@ -7,7 +7,7 @@ use core::ops::RangeInclusive;
 
 use ps_geom::bounds::Rect;
 use ps_geom::matrix::Matrix;
-use ps_raster::ImageRef;
+use ps_raster::{Budget, Buffer, ImageRef};
 use ps_simd::{Kernels, scalar};
 
 use crate::{bicubic, bilinear};
@@ -236,6 +236,101 @@ pub(crate) fn split(coordinate: f64) -> (i32, u8) {
     (fixed >> 8, (fixed & 255) as u8)
 }
 
+/// The two texels beside a place on one axis, and the weight of the second in 1/256.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Pair {
+    texels: [u32; 2],
+    weight: u8,
+}
+
+impl Pair {
+    fn new(axis: &Axis, coordinate: f64) -> Self {
+        let (texel, weight) = split(coordinate);
+        let texels = [texel, texel.saturating_add(1)];
+        Self {
+            // Both axes stay in the image.
+            texels: texels.map(|texel| u32::try_from(axis.resolve(texel)).unwrap_or(0)),
+            weight,
+        }
+    }
+}
+
+/// The texels of the columns of an image that is drawn without rotation or skew: they are the same in every row. The memory is kept
+/// from image to image.
+#[derive(Debug, Default)]
+pub struct Columns {
+    first: i32,
+    pairs: Buffer<Pair>,
+}
+
+impl Columns {
+    /// Prepares the columns from `first` on, whose places are those of `places`; whether there is memory for them.
+    pub fn prepare(
+        &mut self,
+        texels: &Texels<'_>,
+        first: i32,
+        places: impl ExactSizeIterator<Item = f64>,
+        budget: &Budget,
+    ) -> bool {
+        self.first = first;
+        self.pairs.clear();
+        if self.pairs.reserve(budget, places.len()).is_err() {
+            return false;
+        }
+        places
+            .map(|place| Pair::new(&texels.columns, place))
+            .all(|pair| self.pairs.push(budget, pair).is_ok())
+    }
+
+    /// Frees the memory.
+    pub fn release(&mut self, budget: &Budget) {
+        self.pairs.release(budget);
+    }
+
+    /// The bilinear colors of the pixels from column `x` on in the row at the coordinate `y` in texels; whether the columns are
+    /// prepared. They are those of [`Sampling::row`].
+    #[must_use]
+    pub fn row(
+        &self,
+        kernels: &Kernels,
+        texels: &Texels<'_>,
+        (x, y): (i32, f64),
+        pixels: &mut [Pixel],
+    ) -> bool {
+        let start = usize::try_from(i64::from(x) - i64::from(self.first)).ok();
+        let pairs = start.and_then(|start| {
+            let end = start.checked_add(pixels.len())?;
+            self.pairs.get(start..end)
+        });
+        let Some(pairs) = pairs else {
+            return false;
+        };
+        let rows = Pair::new(&texels.rows, y);
+        let [top, low] = rows.texels.map(|row| {
+            let row = texels.image.row(row).unwrap_or_default();
+            row.as_chunks::<4>().0
+        });
+        let at = |row: &[Pixel], column: u32| {
+            let texel = usize::try_from(column)
+                .ok()
+                .and_then(|column| row.get(column));
+            texel.copied().unwrap_or_default()
+        };
+        let down = u16::from(rows.weight);
+        for (pixels, pairs) in pixels.chunks_mut(BATCH).zip(pairs.chunks(BATCH)) {
+            let mut corners = [[[0; 4]; 4]; BATCH];
+            let mut weights = [[0; 2]; BATCH];
+            for ((corners, weights), pair) in corners.iter_mut().zip(&mut weights).zip(pairs) {
+                let [left, right] = pair.texels;
+                *corners = [at(top, left), at(top, right), at(low, left), at(low, right)];
+                *weights = [u16::from(pair.weight), down];
+            }
+            (kernels.bilinear)(&corners, &weights, pixels);
+        }
+        true
+    }
+}
+
 impl Sampling {
     /// The colors at places in texels; nothing where there is none.
     pub fn row(
@@ -375,6 +470,14 @@ impl Mapping {
         let [left, right] = covered_range(x, part_width, width);
         let [top, bottom] = covered_range(y, part_height, height);
         [left, top, right, bottom]
+    }
+
+    /// Whether the columns of the device are those of the image: the column of a texel depends on that of the pixel only, and its row
+    /// on the row.
+    #[must_use]
+    pub fn is_upright(&self) -> bool {
+        let [_, b, c, ..] = self.device;
+        b == 0.0 && c == 0.0
     }
 
     /// The place in texels of the center of a device pixel.

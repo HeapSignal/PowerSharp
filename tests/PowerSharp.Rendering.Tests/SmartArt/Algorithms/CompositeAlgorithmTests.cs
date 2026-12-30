@@ -25,6 +25,7 @@ public sealed class CompositeAlgorithmTests
     [DataRow("r=50 b=50 w=40 h=30", "a 10 20 40 30")]
     [DataRow("ctrX=30 ctrY=35 w=40 h=30", "a 10 20 40 30")]
     [DataRow("l=10 ctrX=30 t=20 ctrY=35", "a 10 20 40 30")]
+    [DataRow("r=60 rOff=-10 b=60 bOff=-10 w=40 h=30", "a 10 20 40 30")]
     [DataRow("w=40 h=30", "a 0 0 40 30")]
     [DataRow("", "a 0 0 160 100")]
     public void Edges_CentersAndSizes_GiveTheBox(string constraints, string expected)
@@ -48,6 +49,22 @@ public sealed class CompositeAlgorithmTests
     {
         Assert.AreEqual(expected, TestDiagram.Lay(
             "<layoutNode name=\"root\"><alg type=\"composite\"><param type=\"ar\" val=\"1\"/></alg><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/></layoutNode></layoutNode>", 1, width, height).Single());
+    }
+
+    [TestMethod]
+    [Requirement("FR-SMA-182")]
+    [DataRow(100, "a 0 20 60 60", DisplayName = "the frame has room for more than the box")]
+    [DataRow(45, "a 0 0 60 45", DisplayName = "the frame is lower than the content")]
+    public void AspectRatio_LetsTheContentUseTheRestOfTheFrame(double height, string expected)
+    {
+        Assert.AreEqual(expected, TestDiagram.Lay(
+            """
+            <layoutNode name="root"><alg type="composite"><param type="ar" val="2"/></alg><constrLst><constr type="w" for="ch" val="60"/><constr type="h" for="ch" val="60"/></constrLst>
+            <layoutNode name="a"><alg type="tx"/><shape type="rect"/></layoutNode></layoutNode>
+            """,
+            1,
+            60,
+            height).Single());
     }
 
     [TestMethod]

@@ -324,6 +324,25 @@ internal sealed class FlatOdfWriter
         return null;
     }
 
+    // A formula is a MathML document and no office:document: the element stands in the object as it is, and its settings have no place there.
+    private bool TryWriteFormula(XmlWriter xml, DocumentSource doc, int level)
+    {
+        if (doc.Parts[(int)OdfRootKind.Content] is not { } open)
+        {
+            return false;
+        }
+
+        using Stream stream = open();
+        using XmlReader reader = OdfXmlReaderFactory.Create(stream, _scope, OdfXmlPartWriter.PartName(OdfRootKind.Content));
+        if (reader.MoveToContent() != XmlNodeType.Element || reader.LocalName != "math" || OdfNamespaces.Identify(reader.NamespaceURI) != OdfNamespace.Math)
+        {
+            return false;
+        }
+
+        CopyElement(reader, xml, doc, level);
+        return true;
+    }
+
     private void WriteDocument(XmlWriter xml, DocumentSource doc, int level)
     {
         OdpReader.CheckSubdocument(_scope);
@@ -715,7 +734,7 @@ internal sealed class FlatOdfWriter
             WriteBase64(xml, file.Source);
             xml.WriteEndElement();
         }
-        else if (subdocument is not null)
+        else if (subdocument is not null && !TryWriteFormula(xml, subdocument, level + 1))
         {
             WriteDocument(xml, subdocument, level + 1);
         }
@@ -790,11 +809,26 @@ internal sealed class FlatOdfWriter
         }
     }
 
-    private sealed record PartSource(Action<XmlWriter> WriteChildren, IReadOnlyCollection<OdfNamespace>? AlsoDeclare);
+    private sealed class PartSource(Action<XmlWriter> writeChildren, IReadOnlyCollection<OdfNamespace>? alsoDeclare)
+    {
+        public Action<XmlWriter> WriteChildren { get; } = writeChildren;
 
-    private sealed record PackageFile(string Path, string MediaType, IBlobSource? Source);
+        public IReadOnlyCollection<OdfNamespace>? AlsoDeclare { get; } = alsoDeclare;
+    }
 
-    private sealed record FileSource(IBlobSource Source);
+    private sealed class PackageFile(string path, string mediaType, IBlobSource? source)
+    {
+        public string Path { get; } = path;
+
+        public string MediaType { get; } = mediaType;
+
+        public IBlobSource? Source { get; } = source;
+    }
+
+    private sealed class FileSource(IBlobSource source)
+    {
+        public IBlobSource Source { get; } = source;
+    }
 
     // A document as the writer sees it: its parts, the files that elements can refer to and its subdocuments, by the path elements use.
     private sealed class DocumentSource(string mediaType)

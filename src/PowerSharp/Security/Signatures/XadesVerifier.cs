@@ -103,9 +103,11 @@ internal sealed record XadesTimestamp(TimestampStatus Status)
 }
 
 /// <summary>The outcome of the XAdES qualifying properties of one signature (FR-SEC-117, FR-SEC-118).</summary>
-/// <param name="Status">Whether the properties were found in place.</param>
-internal sealed record XadesVerification(XadesStatus Status)
+/// <param name="status">Whether the properties were found in place.</param>
+internal sealed class XadesVerification(XadesStatus status)
 {
+    public XadesStatus Status { get; } = status;
+
     /// <summary>Gets the <c>SignedProperties</c> element, when found.</summary>
     internal XmlElement? SignedProperties { get; init; }
 
@@ -661,11 +663,11 @@ internal static class XadesVerifier
         var result = new XadesTimestamp(TimestampStatus.Valid) { Time = info.Timestamp };
         if (!TryGetHash(info.HashAlgorithmId.Value, out DigestAlgorithm? hash))
         {
-            algorithms.Add(new AlgorithmUse("urn:oid:" + info.HashAlgorithmId.Value, IsSupported: false, IsSha1: false));
+            algorithms.Add(new AlgorithmUse("urn:oid:" + info.HashAlgorithmId.Value, isSupported: false, isSha1: false));
             return result with { Status = TimestampStatus.Unsupported };
         }
 
-        algorithms.Add(new AlgorithmUse(hash!.Uri, IsSupported: true, hash.IsSha1));
+        algorithms.Add(new AlgorithmUse(hash!.Uri, isSupported: true, hash.IsSha1));
         byte[] imprint = getImprint(hash);
         result = result with { Hash = hash.Name };
         if (!CryptographicOperations.FixedTimeEquals(imprint, info.GetMessageHash().Span))

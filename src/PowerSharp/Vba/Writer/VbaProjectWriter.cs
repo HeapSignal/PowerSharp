@@ -143,11 +143,20 @@ internal sealed class VbaTextEncoding
 }
 
 /// <summary>One module as the writer lays it out: the stream that holds it and the bytes that go into it.</summary>
-/// <param name="Module">The module.</param>
-/// <param name="StreamName">The name of the module stream in <c>VBA</c> (<c>MODULESTREAMNAME</c>).</param>
-/// <param name="Content">The stream content: an empty <c>PerformanceCache</c> and the compressed source, so <c>MODULEOFFSET</c> is 0.</param>
-/// <param name="Loaded">The module's stored records, or <see langword="null"/> for a module that was added.</param>
-internal sealed record VbaModuleStreamPlan(MacroModule Module, string StreamName, byte[] Content, DirModuleRecord? Loaded);
+/// <param name="module">The module.</param>
+/// <param name="streamName">The name of the module stream in <c>VBA</c> (<c>MODULESTREAMNAME</c>).</param>
+/// <param name="content">The stream content: an empty <c>PerformanceCache</c> and the compressed source, so <c>MODULEOFFSET</c> is 0.</param>
+/// <param name="loaded">The module's stored records, or <see langword="null"/> for a module that was added.</param>
+internal sealed class VbaModuleStreamPlan(MacroModule module, string streamName, byte[] content, DirModuleRecord? loaded)
+{
+    public MacroModule Module { get; } = module;
+
+    public string StreamName { get; } = streamName;
+
+    public byte[] Content { get; } = content;
+
+    public DirModuleRecord? Loaded { get; } = loaded;
+}
 
 /// <summary>
 /// Writes a VBA project as a compound file, source-only, so that the host recompiles it on open (FR-VBA-084, FR-VBA-085, FR-VBA-087 to

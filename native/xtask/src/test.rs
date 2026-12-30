@@ -25,7 +25,7 @@ use std::path::Path;
 
 use crate::android;
 use crate::apple;
-use crate::build;
+use crate::build::{self, CrossCompiler};
 use crate::deps;
 use crate::exports;
 use crate::fixtures;
@@ -33,6 +33,7 @@ use crate::rids::{self, Rid, System};
 use crate::simd_scan;
 use crate::tool::{self, Failure, Metadata, Outcome};
 use crate::unsafe_report;
+use crate::wasm;
 
 /// The environment variable that asks snapshot tests to rewrite their expected files.
 pub const BLESS_VARIABLE: &str = "PS_NATIVE_BLESS";
@@ -204,6 +205,18 @@ fn environment(
             // An emulated processor is too slow for programs without optimization. The checks of a debug build stay.
             variables.push(("CARGO_PROFILE_DEV_OPT_LEVEL".to_owned(), "2".into()));
         }
+        System::NewGlibc => {
+            // The packages of Ubuntu 24.04: the compiler of build.rs, and qemu-user. The libraries of the system come with the compiler.
+            let compiler = CrossCompiler::of(rid);
+            for (name, value) in compiler.variables(rid) {
+                if !is_set(&name) {
+                    variables.push((name, value.into()));
+                }
+            }
+            runner = Some(compiler.emulator());
+            // As for linux-arm.
+            variables.push(("CARGO_PROFILE_DEV_OPT_LEVEL".to_owned(), "2".into()));
+        }
         System::Musl => {
             // The package musl-tools has a compiler for C only. The one C++ file is compiled and never linked, and its headers hold
             // fixed sizes that do not depend on the C library, so the compiler of the system does it.
@@ -261,6 +274,9 @@ pub fn run(rid: Option<Rid>, bless: bool) -> Outcome {
         _ => None,
     };
     let subject = rid.or(host);
+    if let Some(browser) = subject.filter(|row| row.system() == System::Browser) {
+        return wasm::test(&browser);
+    }
 
     if bless {
         fixtures::bless()?;

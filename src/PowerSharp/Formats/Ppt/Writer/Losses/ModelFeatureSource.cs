@@ -69,9 +69,9 @@ internal sealed class ModelFeatureSource : IPptFormattingSource, IPptEffectSourc
     {
         return shape switch
         {
-            VectorShape auto => auto.GetEffectiveGeometry().Value,
+            VectorShape auto => SketchedGeometry.GetDrawn(auto),
             Connector connector => connector.GetEffectiveGeometry().Value,
-            PictureShape picture => picture.GetEffectiveGeometry().Value,
+            PictureShape picture => SketchedGeometry.GetDrawn(picture),
             _ => null,
         };
     }

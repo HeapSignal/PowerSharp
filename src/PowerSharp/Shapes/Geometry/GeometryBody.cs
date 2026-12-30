@@ -206,10 +206,17 @@ internal enum BodyIssueKind
 }
 
 /// <summary>An invalid reference outside the formulas of custom geometry.</summary>
-/// <param name="Kind">What is wrong.</param>
-/// <param name="Place">Where it is, by zero-based index, for example <c>path 0, command 3</c>.</param>
-/// <param name="Reference">The name referred to, or what is missing.</param>
-internal readonly record struct BodyIssue(BodyIssueKind Kind, string Place, string Reference);
+/// <param name="kind">What is wrong.</param>
+/// <param name="place">Where it is, by zero-based index, for example <c>path 0, command 3</c>.</param>
+/// <param name="reference">The name referred to, or what is missing.</param>
+internal readonly struct BodyIssue(BodyIssueKind kind, string place, string reference)
+{
+    public BodyIssueKind Kind { get; } = kind;
+
+    public string Place { get; } = place;
+
+    public string Reference { get; } = reference;
+}
 
 /// <summary>The kinds of path command, in the order in which the compiled tables number them (ECMA-376 Part 1 section 20.1.9).</summary>
 internal enum PathCommandKind : byte
@@ -238,19 +245,45 @@ internal enum PathCommandKind : byte
 /// (XY) or <c>gdRefR</c>, <c>minR</c>, <c>maxR</c> (polar); reference 2 is the y or angle set. A reference is the position of an
 /// adjust value in <c>avLst</c>, or -1.
 /// </summary>
-internal sealed record CompiledHandle(
-    bool Polar,
-    int Reference1,
-    GuideOperand? Minimum1,
-    GuideOperand? Maximum1,
-    int Reference2,
-    GuideOperand? Minimum2,
-    GuideOperand? Maximum2,
-    GuideOperand X,
-    GuideOperand Y);
+internal sealed class CompiledHandle(
+    bool polar,
+    int reference1,
+    GuideOperand? minimum1,
+    GuideOperand? maximum1,
+    int reference2,
+    GuideOperand? minimum2,
+    GuideOperand? maximum2,
+    GuideOperand x,
+    GuideOperand y)
+{
+    public bool Polar { get; } = polar;
+
+    public int Reference1 { get; } = reference1;
+
+    public GuideOperand? Minimum1 { get; } = minimum1;
+
+    public GuideOperand? Maximum1 { get; } = maximum1;
+
+    public int Reference2 { get; } = reference2;
+
+    public GuideOperand? Minimum2 { get; } = minimum2;
+
+    public GuideOperand? Maximum2 { get; } = maximum2;
+
+    public GuideOperand X { get; } = x;
+
+    public GuideOperand Y { get; } = y;
+}
 
 /// <summary>A compiled connection site (<c>cxn</c>): its angle and position.</summary>
-internal readonly record struct CompiledSite(GuideOperand Angle, GuideOperand X, GuideOperand Y);
+internal readonly struct CompiledSite(GuideOperand angle, GuideOperand x, GuideOperand y)
+{
+    public GuideOperand Angle { get; } = angle;
+
+    public GuideOperand X { get; } = x;
+
+    public GuideOperand Y { get; } = y;
+}
 
 /// <summary>
 /// A compiled path (<c>path</c>): its coordinate space (<c>w</c>, <c>h</c>; 0 when absent), fill mode, flags, and the commands with

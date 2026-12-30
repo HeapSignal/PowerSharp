@@ -202,15 +202,15 @@ internal static class RoundTripWriter
     /// Writes a layout as <c>RoundTripContentMasterInfo12Atom</c>, without the placeholders that the content master draws itself. The instance has the number of the layout.
     /// </summary>
     /// <param name="writer">The writer, in the page.</param>
-    /// <param name="page">The content master.</param>
+    /// <param name="layout">The layout.</param>
+    /// <param name="number">Its number in the master, from 1.</param>
     /// <param name="context">The save.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    internal static void WriteLayout(RecordWriter writer, PptPageEntry page, PptWriteContext context)
+    internal static void WriteLayout(RecordWriter writer, SlideLayout layout, int number, PptWriteContext context)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(context);
-        var layout = (SlideLayout)page.Page;
         ReadOnlyMemory<byte> content = context.Keeper.Choose(
             layout,
             RecordType.RoundTripContentMasterInfo12Atom,
@@ -226,7 +226,7 @@ internal static class RoundTripWriter
                 empty.Masters[0].Layouts.AttachLast(read);
                 return Save(read, empty, context.Scope);
             });
-        Write(writer, RecordType.RoundTripContentMasterInfo12Atom, content, (ushort)Math.Min(page.LayoutNumber, RecordHeader.MaxInstance));
+        Write(writer, RecordType.RoundTripContentMasterInfo12Atom, content, (ushort)Math.Min(number, RecordHeader.MaxInstance));
 
         static ReadOnlyMemory<byte> Save(SlideLayout layout, Presentation presentation, OperationScope scope)
         {

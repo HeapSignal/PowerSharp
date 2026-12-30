@@ -17,6 +17,35 @@ namespace PowerSharp.Tests.Formats.Pptx.Charts;
 [Requirement("FR-CHM-064")]
 public sealed class NumberCacheReadTests
 {
+    // A store of all values has no room left over; a count that the points do not fill takes no memory (NFR-CHM-008).
+    [TestMethod]
+    [Requirement("NFR-CHM-008")]
+    public void Expect_StopsTheGrowthAtTheCount()
+    {
+        long Bytes(int expected, int values)
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            var store = new NumericValueStore();
+            store.Expect(expected);
+            for (int i = 0; i < values; i++)
+            {
+                Assert.IsTrue(store.TryAdd(i, i));
+            }
+
+            long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.AreEqual(values, store.Length);
+            Assert.IsTrue(store.Has(values - 1) && !store.Has(values));
+            return bytes;
+        }
+
+        _ = Bytes(10_000, 20);
+        long exact = Bytes(10_000, 10_000);
+
+        Assert.IsLessThan(Bytes(0, 10_000) - 40_000, exact);
+        Assert.IsLessThan(2_000, Bytes(1_000_000_000, 20));
+        _ = Bytes(5, 100);
+    }
+
     [TestMethod]
     [DataRow("1.1000000000000001", 1.1)]
     [DataRow(" -1.5E3 ", -1500.0)]

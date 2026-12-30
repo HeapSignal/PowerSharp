@@ -126,17 +126,17 @@ public sealed class OdfSettingsWriterTests
     {
         using var run = new Run();
         var view = new OdfViewSettings(
-            VisibleArea: AreaMm(1, 2, 280, 158),
-            GridVisible: true,
-            SnapToGrid: false,
-            SnapToGuides: true,
-            SnapToPageMargins: false,
-            SnapToObjectFrame: true,
-            SnapToObjectPoints: false,
-            GridSpacing: new Size2D(new Length(10 * 36_000), new Length(5 * 36_000)),
-            ZoomPercent: 75,
-            SelectedPageIndex: 3,
-            Guides: [new OdfGuide(true, new Length(100 * 36_000)), new OdfGuide(false, new Length(50 * 36_000))]);
+            visibleArea: AreaMm(1, 2, 280, 158),
+            gridVisible: true,
+            snapToGrid: false,
+            snapToGuides: true,
+            snapToPageMargins: false,
+            snapToObjectFrame: true,
+            snapToObjectPoints: false,
+            gridSpacing: new Size2D(new Length(10 * 36_000), new Length(5 * 36_000)),
+            zoomPercent: 75,
+            selectedPageIndex: 3,
+            guides: [new OdfGuide(true, new Length(100 * 36_000)), new OdfGuide(false, new Length(50 * 36_000))]);
 
         XElement settings = run.Settings(view)!;
 
@@ -253,7 +253,7 @@ public sealed class OdfSettingsWriterTests
             new OdfConfigNode(OdfConfigKind.MapNamed, "ignored", Children: []),
         ];
 
-        XElement settings = run.Settings(new OdfViewSettings(VisibleArea: AreaMm(0, 0, 10, 10)), readOnly: true, preserved: preserved)!;
+        XElement settings = run.Settings(new OdfViewSettings(visibleArea: AreaMm(0, 0, 10, 10)), readOnly: true, preserved: preserved)!;
 
         Dictionary<string, string> configuration = Items(Set(settings, "ooo:configuration-settings"));
         Assert.AreEqual("true", configuration["LoadReadonly"]);
@@ -333,7 +333,7 @@ public sealed class OdfSettingsWriterTests
         XElement settings = run.PresentationSettings(show, pages, [])!;
 
         Assert.AreEqual("Middle", (string?)settings.Attribute(s_presentation + "start-page"));
-        Assert.AreEqual("true", (string?)settings.Attribute(s_presentation + "full-screen"));
+        Assert.IsNull(settings.Attribute(s_presentation + "full-screen"), "True is the default of ODF.");
         Assert.AreEqual("true", (string?)settings.Attribute(s_presentation + "endless"));
         Assert.AreEqual("PT90S", (string?)settings.Attribute(s_presentation + "pause"));
         Assert.AreEqual("true", (string?)settings.Attribute(s_presentation + "force-manual"));

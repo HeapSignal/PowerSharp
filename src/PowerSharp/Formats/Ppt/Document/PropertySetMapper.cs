@@ -31,12 +31,23 @@ internal readonly record struct PropertySetMapResult(int Mapped, int Preserved, 
 }
 
 /// <summary>A property that the mapper kept as preserved content, decoded from the record that holds it (see <see cref="PropertySetMapper.TryDecodePreserved"/>).</summary>
-/// <param name="FormatId">The format identifier of the section the property came from.</param>
-/// <param name="PropertyId">The property identifier.</param>
-/// <param name="CodePage">The code page of the section, which decodes the strings inside <paramref name="Raw"/>.</param>
-/// <param name="Name">The name from the dictionary of the section, or <see langword="null"/> when the section has no name for it.</param>
-/// <param name="Raw">The bytes of the typed value: the 2-byte type, 2 bytes of padding and the value.</param>
-internal readonly record struct PreservedPropertyEntry(Guid FormatId, uint PropertyId, int CodePage, string? Name, byte[] Raw);
+/// <param name="formatId">The format identifier of the section the property came from.</param>
+/// <param name="propertyId">The property identifier.</param>
+/// <param name="codePage">The code page of the section, which decodes the strings inside <paramref name="raw"/>.</param>
+/// <param name="name">The name from the dictionary of the section, or <see langword="null"/> when the section has no name for it.</param>
+/// <param name="raw">The bytes of the typed value: the 2-byte type, 2 bytes of padding and the value.</param>
+internal readonly struct PreservedPropertyEntry(Guid formatId, uint propertyId, int codePage, string? name, byte[] raw)
+{
+    public Guid FormatId { get; } = formatId;
+
+    public uint PropertyId { get; } = propertyId;
+
+    public int CodePage { get; } = codePage;
+
+    public string? Name { get; } = name;
+
+    public byte[] Raw { get; } = raw;
+}
 
 /// <summary>
 /// Maps the property sets of a PowerPoint 97-2003 file to the document properties of the model (FR-PPT-257 to FR-PPT-261, SR-PPT-010): the

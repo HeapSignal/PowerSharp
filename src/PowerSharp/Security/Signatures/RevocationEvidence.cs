@@ -520,20 +520,66 @@ internal sealed class RevocationEvidence : IDisposable
         }
     }
 
-    private sealed record SignedBytes(ReadOnlyMemory<byte> Content, ReadOnlyMemory<byte> Algorithm, byte[] Signature);
+    private sealed class SignedBytes(ReadOnlyMemory<byte> content, ReadOnlyMemory<byte> algorithm, byte[] signature)
+    {
+        public ReadOnlyMemory<byte> Content { get; } = content;
 
-    private sealed record RevocationList(
-        SignedBytes Signed, ReadOnlyMemory<byte> Issuer, DateTimeOffset ThisUpdate, DateTimeOffset? NextUpdate, ReadOnlyMemory<byte> Entries, bool IsUsable);
+        public ReadOnlyMemory<byte> Algorithm { get; } = algorithm;
 
-    private sealed record OcspAnswer(SignedBytes Signed, DateTimeOffset ProducedAt, List<OcspStatus> Statuses, List<X509Certificate2> Certificates);
+        public byte[] Signature { get; } = signature;
+    }
 
-    private sealed record OcspStatus(
-        DigestAlgorithm Hash,
-        byte[] IssuerNameHash,
-        byte[] IssuerKeyHash,
-        ReadOnlyMemory<byte> SerialNumber,
-        bool IsUnknown,
-        DateTimeOffset? Revoked,
-        DateTimeOffset ThisUpdate,
-        DateTimeOffset? NextUpdate);
+    private sealed class RevocationList(
+        SignedBytes signed, ReadOnlyMemory<byte> issuer, DateTimeOffset thisUpdate, DateTimeOffset? nextUpdate, ReadOnlyMemory<byte> entries, bool isUsable)
+    {
+        public SignedBytes Signed { get; } = signed;
+
+        public ReadOnlyMemory<byte> Issuer { get; } = issuer;
+
+        public DateTimeOffset ThisUpdate { get; } = thisUpdate;
+
+        public DateTimeOffset? NextUpdate { get; } = nextUpdate;
+
+        public ReadOnlyMemory<byte> Entries { get; } = entries;
+
+        public bool IsUsable { get; } = isUsable;
+    }
+
+    private sealed class OcspAnswer(SignedBytes signed, DateTimeOffset producedAt, List<OcspStatus> statuses, List<X509Certificate2> certificates)
+    {
+        public SignedBytes Signed { get; } = signed;
+
+        public DateTimeOffset ProducedAt { get; } = producedAt;
+
+        public List<OcspStatus> Statuses { get; } = statuses;
+
+        public List<X509Certificate2> Certificates { get; } = certificates;
+    }
+
+    private sealed class OcspStatus(
+        DigestAlgorithm hash,
+        byte[] issuerNameHash,
+        byte[] issuerKeyHash,
+        ReadOnlyMemory<byte> serialNumber,
+        bool isUnknown,
+        DateTimeOffset? revoked,
+        DateTimeOffset thisUpdate,
+        DateTimeOffset? nextUpdate)
+    {
+        public DigestAlgorithm Hash { get; } = hash;
+
+        public byte[] IssuerNameHash { get; } = issuerNameHash;
+
+        public byte[] IssuerKeyHash { get; } = issuerKeyHash;
+
+        public ReadOnlyMemory<byte> SerialNumber { get; } = serialNumber;
+
+        public bool IsUnknown { get; } = isUnknown;
+
+        public DateTimeOffset? Revoked { get; } = revoked;
+
+        public DateTimeOffset ThisUpdate { get; } = thisUpdate;
+
+        public DateTimeOffset? NextUpdate { get; } = nextUpdate;
+    }
 }

@@ -21,12 +21,23 @@ using PowerSharp.Primitives.Limits;
 namespace PowerSharp.Formats.Ppt.RoundTrip;
 
 /// <summary>A main master that stands for a layout of another one (a content master).</summary>
-/// <param name="MasterId">The identifier by which slides name it.</param>
-/// <param name="OwnerId">The number that the main master with the layout has in its <c>RoundTripOriginalMainMasterId12Atom</c>, not its identifier.</param>
-/// <param name="Number">The place of the layout in that master.</param>
-/// <param name="Layout">The layout, as its XML says.</param>
-/// <param name="Item">The container.</param>
-internal sealed record ContentMaster(uint MasterId, uint OwnerId, int Number, SlideLayout Layout, PersistObject Item);
+/// <param name="masterId">The identifier by which slides name it.</param>
+/// <param name="ownerId">The number that the main master with the layout has in its <c>RoundTripOriginalMainMasterId12Atom</c>, not its identifier.</param>
+/// <param name="number">The place of the layout in that master.</param>
+/// <param name="layout">The layout, as its XML says.</param>
+/// <param name="item">The container.</param>
+internal sealed class ContentMaster(uint masterId, uint ownerId, int number, SlideLayout layout, PersistObject item)
+{
+    public uint MasterId { get; } = masterId;
+
+    public uint OwnerId { get; } = ownerId;
+
+    public int Number { get; } = number;
+
+    public SlideLayout Layout { get; } = layout;
+
+    public PersistObject Item { get; } = item;
+}
 
 /// <summary>Makes the layouts of a PPT file that PowerPoint 2007 or later wrote (FR-PPT-068, FR-PPT-283, FR-PPT-284).</summary>
 /// <remarks>
@@ -138,9 +149,14 @@ internal static class ContentMasterReader
 
         // A sort that keeps the order of equal numbers. All layouts are there before the first one gets shapes.
         layouts = [.. layouts.OrderBy(static layout => layout.Number)];
-        foreach ((int number, SlideLayout layout, _) in layouts)
+        foreach ((int number, SlideLayout layout, ContentMaster? content) in layouts)
         {
-            _ = context.Presentation.PageIds.AssignNewId(layout);
+            if (content is null)
+            {
+                _ = context.Presentation.PageIds.AssignNewId(layout);
+                context.Presentation.PptRecords?.AddLayoutRecord(layout);
+            }
+
             context.Layouts.Attach(owner.Master, layout);
             context.AddRoundTripLayout(masterId, number, layout);
             payloads.Use.Layouts++;
@@ -167,6 +183,7 @@ internal static class ContentMasterReader
         SlideLayout layout = content.Layout;
         var records = RoundTripRecordSet.Read(reader, container);
         MasterTextStyleSet styles = MainMasterReader.ReadStyles(context, reader, container);
+        context.Presentation.PptRecords?.AddStyles(layout, reader, container);
         styles.CompleteTable(context.Text, context.Defaults.Pictures);
         PptColorScheme? scheme = PageRecords.ReadScheme(reader, container) ?? owner.Scheme;
         layout.ThemeOverride ??= RoundTripThemeReader.ReadOverride(payloads, records, context.Presentation);

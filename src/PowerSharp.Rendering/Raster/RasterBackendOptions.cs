@@ -99,6 +99,9 @@ public sealed record RasterBackendOptions
     /// </summary>
     internal int? ForcedSimdWidth { get; init; } = RasterSimd.ReadForcedWidthSwitch();
 
+    /// <summary>Gets the most threads that decode the pictures of one page, that of the caller included. The default is 1: one after the other. Only the native core uses more than one (D-199).</summary>
+    internal int PictureThreads { get; init; } = 1;
+
     /// <summary>Gets what counts the pages of a call and keeps what the native backend reports, or <see langword="null"/>.</summary>
     internal RasterBackendUsage? Usage { get; init; }
 

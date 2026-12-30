@@ -4,11 +4,13 @@ using System.Numerics;
 using PowerSharp.AgentInterface;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Paths;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.Tables;
 
 namespace PowerSharp.Rendering.Scene;
@@ -16,6 +18,7 @@ namespace PowerSharp.Rendering.Scene;
 /// <summary>What the parts of an element get: the shape, its place and the state of the page.</summary>
 internal sealed class ElementContext
 {
+    private ElementRef? _reference;
     private Matrix3x2? _transform;
     private SizeF _size;
     private ShapeOutline? _outline;
@@ -30,7 +33,7 @@ internal sealed class ElementContext
         Shape = shape;
 
         // A shape of a damaged file can be without a ref of its own; its content then belongs to the page.
-        Ref = ElementRef.TryOf(shape, out ElementRef? reference) ? reference.ToString() : page.PageElement;
+        Ref = ElementRef.TryOf(shape, out _reference) ? _reference.ToString() : page.PageElement;
     }
 
     /// <summary>A shape with a look for a moment of a transition.</summary>
@@ -111,6 +114,9 @@ internal sealed class ElementContext
     /// <summary>Gets the canonical ref of the shape.</summary>
     internal string Ref { get; }
 
+    /// <summary>Gets the ref of the shape itself, also where it is drawn for another element, or <see langword="null"/> when it has none.</summary>
+    internal ElementRef? ShapeRef => _reference ??= ElementRef.TryOf(Shape, out ElementRef? reference) ? reference : null;
+
     /// <summary>Gets or sets what the parts of the element do for the structure of the page; the structure tagger sets it.</summary>
     internal ElementStructure Structure { get; set; }
 
@@ -125,6 +131,9 @@ internal sealed class ElementContext
 
     /// <summary>Gets the line of <see cref="Format"/>; every property but the sketch has a value, and the join is the one that is drawn.</summary>
     internal LineProperties Line => _line ??= GetLine(Shape, Format.Line);
+
+    /// <summary>Gets the stroke style of <see cref="Line"/>.</summary>
+    internal StrokeStyle Stroke => field ??= StrokeStyleMapper.Map(Line);
 
     /// <summary>Gets the matrix, in points, from the local box of the shape to the current space.</summary>
     internal Matrix3x2 Transform
@@ -167,7 +176,7 @@ internal sealed class ElementContext
     /// <summary>Gets the geometry in points of the local box, evaluated once for the fill, the line and the text.</summary>
     internal ShapeOutline Outline => _outline ??= Look?.Geometry is { } geometry
         ? ShapeOutline.Of(geometry, Size, Page.CancellationToken)
-        : ShapeOutline.Of(Shape, Size, Page.Request.Caches.Outlines, Page.CancellationToken);
+        : GetOutline();
 
     /// <summary>Gets the bounds of the element on the page, for the metrics and the structure.</summary>
     internal VisualBounds Bounds => field ??= VisualBounds.Of(this);
@@ -178,25 +187,34 @@ internal sealed class ElementContext
     /// <summary>Gets the shapes of the SmartArt diagram of a frame, laid out once for the drawing and the bounds.</summary>
     internal System.Collections.Generic.IReadOnlyList<DrawnShape> SmartArt => field ??= SmartArtSceneBuilder.GetShapes(this);
 
+    // Frames of tables, charts and other graphics have no line that is sketched.
+    private ShapeOutline GetOutline()
+    {
+        var outline = ShapeOutline.Of(Shape, Size, Page.Request.Caches.Outlines, Page.CancellationToken);
+        return Shape is VectorShape or Connector or PictureShape ? outline.Sketch(Shape, StillFormat.Line.Sketch.Value) : outline;
+    }
+
+    // The format before an animation colors it, which looks at the outline to do so.
+    private EffectiveShapeFormat StillFormat => field ??= Look?.Format ?? Shape.GetEffectiveFormat(Page.Request.Source);
+
     private EffectiveShapeFormat GetFormat()
     {
-        EffectiveShapeFormat format = Look?.Format ?? Shape.GetEffectiveFormat(Page.Request.Source);
-        return Page.Animation is { } animation ? animation.Recolor(this, format) : format;
+        return Page.Animation is { } animation ? animation.Recolor(this, StillFormat) : StillFormat;
     }
 
     /// <summary>Gets the line of a shape as it is drawn.</summary>
     internal static LineProperties GetLine(Shape shape, EffectiveLine line)
     {
-        return PresetJoins.Apply(shape, new LineProperties(
+        return new LineProperties(
             line.Width.Value,
             line.Cap.Value,
             line.Compound.Value,
             line.Alignment.Value,
             line.Fill.Value,
             line.Dash.Value,
-            line.Join.Value,
+            SketchProfiles.Get(line.Sketch.Value) is null ? PresetJoins.Apply(shape, line.Join.Value) : line.Join.Value,
             line.Head.Value,
             line.Tail.Value,
-            line.Sketch.Value));
+            line.Sketch.Value);
     }
 }

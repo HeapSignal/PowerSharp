@@ -78,8 +78,7 @@
     {
       "path": "static/patterns-fraction.svg",
       "sha256": "2fa55c47e9d6cbde56ecfd8a76b72b7258e2c96f6319110ea68eddf83ab3565d",
-      "reference": "references/static-patterns-fraction.png",
-      "open": "The raster backend draws the pattern tile of 17.2 pixels 17 pixels wide, so the tiles drift from their places."
+      "reference": "references/static-patterns-fraction.png"
     },
     {
       "path": "static/patterns.svg",

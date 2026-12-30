@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.History;
 
@@ -244,5 +245,5 @@ internal sealed class OperationsTextConverter : JsonConverter<string>
     UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     AllowDuplicateProperties = false,
     MaxDepth = 128)]
-[JsonSerializable(typeof(OperationLogLine))]
-internal sealed partial class OperationLogJsonContext : JsonSerializerContext;
+[JsonContract(typeof(OperationLogLine))]
+internal sealed partial class OperationLogJsonContext : JsonContractContext;

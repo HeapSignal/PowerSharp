@@ -114,7 +114,7 @@ internal sealed class ChartDrawingSource
             Shape shape = shapes.Shapes[i];
             int slot = _slots.GetValueOrDefault(shape, -1);
             states[i] = slot < 0
-                ? new ChartDrawingShapeState(slot, HasNewContent: true, HasNewAnchor: true)
+                ? new ChartDrawingShapeState(slot, hasNewContent: true, hasNewAnchor: true)
                 : new ChartDrawingShapeState(slot, !contents[i].AsSpan().SequenceEqual(_read[slot].Content.AsSpan()), shapes.GetAnchor(shape) != _read[slot].Anchor);
             isChanged |= slot != i || states[i].HasNewContent || states[i].HasNewAnchor;
         }
@@ -155,12 +155,24 @@ internal sealed class ChartDrawingSource
 }
 
 /// <summary>What changed in a chart drawing since it was read.</summary>
-/// <param name="IsChanged">Whether anything did.</param>
-/// <param name="Shapes">The state of each top-level shape.</param>
-internal sealed record ChartDrawingChanges(bool IsChanged, ImmutableArray<ChartDrawingShapeState> Shapes);
+/// <param name="isChanged">Whether anything did.</param>
+/// <param name="shapes">The state of each top-level shape.</param>
+internal sealed class ChartDrawingChanges(bool isChanged, ImmutableArray<ChartDrawingShapeState> shapes)
+{
+    public bool IsChanged { get; } = isChanged;
+
+    public ImmutableArray<ChartDrawingShapeState> Shapes { get; } = shapes;
+}
 
 /// <summary>What changed in a top-level shape of a chart drawing.</summary>
-/// <param name="Slot">The number of its anchor in the part, or -1 for a new shape.</param>
-/// <param name="HasNewContent">Whether the shape differs from the part.</param>
-/// <param name="HasNewAnchor">Whether its place differs.</param>
-internal readonly record struct ChartDrawingShapeState(int Slot, bool HasNewContent, bool HasNewAnchor);
+/// <param name="slot">The number of its anchor in the part, or -1 for a new shape.</param>
+/// <param name="hasNewContent">Whether the shape differs from the part.</param>
+/// <param name="hasNewAnchor">Whether its place differs.</param>
+internal readonly struct ChartDrawingShapeState(int slot, bool hasNewContent, bool hasNewAnchor)
+{
+    public int Slot { get; } = slot;
+
+    public bool HasNewContent { get; } = hasNewContent;
+
+    public bool HasNewAnchor { get; } = hasNewAnchor;
+}

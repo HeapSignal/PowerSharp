@@ -79,11 +79,12 @@ internal sealed class ManagedRasterVisualRenderer(Func<string, Presentation?> fi
         {
             Diagnostics = sink,
             Time = new TestClock(),
+            ChartImage = new RasterOptions { Width = settings.Width },
             PageLayout = page.PageKind switch
             {
                 "notes" => options.PageLayout as NotesPageLayout ?? new NotesPageLayout(),
                 "handout" => options.PageLayout as HandoutPageLayout ?? new HandoutPageLayout(),
-                _ => SlidePageLayout.Default,
+                _ => options.PageLayout as SlidePageLayout ?? SlidePageLayout.Default,
             },
             ColorMode = settings.ColorMode switch
             {

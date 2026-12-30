@@ -19,28 +19,48 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Formats.Ppt.Pictures;
 
 /// <summary>An entry of the BLIP store (<c>OfficeArtFBSE</c>, [MS-ODRAW] 2.2.32, FR-PPT-170).</summary>
-/// <param name="Offset">The offset of the record in the document stream.</param>
-/// <param name="WindowsType">The type for Windows (<c>btWin32</c>).</param>
-/// <param name="MacintoshType">The type for the Macintosh (<c>btMacOS</c>).</param>
-/// <param name="Uid">The identifier of the pixels (<c>rgbUid</c>); not used to compare pictures.</param>
-/// <param name="Tag">The <c>tag</c>.</param>
-/// <param name="Size">The size of the blip in the stream (<c>size</c>).</param>
-/// <param name="ReferenceCount">The number of references that the file states (<c>cRef</c>); the writer counts anew.</param>
-/// <param name="DelayOffset">The offset in the delay stream (<c>foDelay</c>).</param>
-/// <param name="Name">The name of the blip, or <see langword="null"/>.</param>
-/// <param name="Embedded">The blip inside the entry, or <see langword="null"/>.</param>
-internal sealed record BlipEntry(
-    long Offset,
-    byte WindowsType,
-    byte MacintoshType,
-    Guid Uid,
-    ushort Tag,
-    uint Size,
-    uint ReferenceCount,
-    uint DelayOffset,
-    string? Name,
-    RecordEntry? Embedded)
+/// <param name="offset">The offset of the record in the document stream.</param>
+/// <param name="windowsType">The type for Windows (<c>btWin32</c>).</param>
+/// <param name="macintoshType">The type for the Macintosh (<c>btMacOS</c>).</param>
+/// <param name="uid">The identifier of the pixels (<c>rgbUid</c>); not used to compare pictures.</param>
+/// <param name="tag">The <c>tag</c>.</param>
+/// <param name="size">The size of the blip in the stream (<c>size</c>).</param>
+/// <param name="referenceCount">The number of references that the file states (<c>cRef</c>); the writer counts anew.</param>
+/// <param name="delayOffset">The offset in the delay stream (<c>foDelay</c>).</param>
+/// <param name="name">The name of the blip, or <see langword="null"/>.</param>
+/// <param name="embedded">The blip inside the entry, or <see langword="null"/>.</param>
+internal sealed class BlipEntry(
+    long offset,
+    byte windowsType,
+    byte macintoshType,
+    Guid uid,
+    ushort tag,
+    uint size,
+    uint referenceCount,
+    uint delayOffset,
+    string? name,
+    RecordEntry? embedded)
 {
+    public long Offset { get; } = offset;
+
+    public byte WindowsType { get; } = windowsType;
+
+    public byte MacintoshType { get; } = macintoshType;
+
+    public Guid Uid { get; } = uid;
+
+    public ushort Tag { get; } = tag;
+
+    public uint Size { get; } = size;
+
+    public uint ReferenceCount { get; } = referenceCount;
+
+    public uint DelayOffset { get; } = delayOffset;
+
+    public string? Name { get; } = name;
+
+    public RecordEntry? Embedded { get; } = embedded;
+
     /// <summary>The size of the fixed part of the entry.</summary>
     internal const int FixedSize = 36;
 
@@ -54,12 +74,14 @@ internal sealed record BlipEntry(
 /// <param name="Limits">The limits.</param>
 /// <param name="OpenPictures">Opens the <c>Pictures</c> stream, or gives <see langword="null"/> when the file has none.</param>
 /// <param name="Report">Receives the features that the model has no place for, or <see langword="null"/>.</param>
+/// <param name="Kept">Reads the <c>Pictures</c> stream after the load, or <see langword="null"/> to copy the pictures into the blob store.</param>
 internal sealed record BlipSources(
     Presentation Presentation,
     DiagnosticsReporter Reporter,
     PptLimits Limits,
     Func<Stream?> OpenPictures,
-    PptLoadReportBuilder? Report = null);
+    PptLoadReportBuilder? Report = null,
+    PptPictureSource? Kept = null);
 
 /// <summary>
 /// The BLIP store of a document: its entries, and the images that shapes, fills, lines and bullets refer to by the index of an entry, from 1. A
@@ -108,6 +130,23 @@ internal sealed class BlipStoreReader
         }
 
         return new BlipStoreReader(reader, sources, entries);
+    }
+
+    /// <summary>Gets the number of entries.</summary>
+    internal int Count => _entries.Count;
+
+    /// <summary>Gets the images that the shapes have asked for so far, by their indexes from 1.</summary>
+    internal IReadOnlyDictionary<uint, ImageReference?> Images => _images;
+
+    /// <summary>Gets the pattern masks that the shapes have asked for so far, by their indexes from 1.</summary>
+    internal IReadOnlyDictionary<uint, ulong?> Patterns => _patterns;
+
+    /// <summary>Gets the identifier of a picture, which PowerPoint keeps from the file that the picture came from.</summary>
+    /// <param name="index">The index from 1.</param>
+    /// <returns>The identifier, or an empty one.</returns>
+    internal Guid GetId(uint index)
+    {
+        return index == 0 || index > (uint)_entries.Count ? Guid.Empty : _entries[(int)index - 1].Uid;
     }
 
     /// <summary>Gets the image of an entry.</summary>
@@ -315,7 +354,7 @@ internal sealed class BlipStoreReader
                 return false;
             }
 
-            blip = new OpenBlip(header, new StreamPart(pictures, header.Length), header.Length, new DiagnosticLocation(PicturesName, offset));
+            blip = new OpenBlip(header, new StreamPart(pictures, header.Length), header.Length, new DiagnosticLocation(PicturesName, offset)) { Start = pictures.Position };
             isOpen = true;
             return true;
         }
@@ -360,12 +399,11 @@ internal sealed class BlipStoreReader
         var header = MetafileHeader.Read(headerBytes);
         if (type == RecordType.OfficeArtBlipPICT)
         {
-            return RegisterPict(blip, headerBytes);
+            return RegisterPict(blip, headerBytes, bytes.Length);
         }
 
         string contentType = type == RecordType.OfficeArtBlipEMF ? "image/x-emf" : "image/x-wmf";
-        BlobStore blobs = _sources.Presentation.Blobs;
-        using var stored = new StreamPart(blip.Content, Math.Min(header.StoredSize, blip.Length - bytes.Length));
+        long length = Math.Min(header.StoredSize, blip.Length - bytes.Length);
         if (header.StoredSize == 0 || blip.Length == bytes.Length)
         {
             return null;
@@ -374,23 +412,21 @@ internal sealed class BlipStoreReader
         byte[] placeable = type == RecordType.OfficeArtBlipWMF ? header.CreatePlaceableHeader() : [];
         if (header.Compression == MetafileCompression.None)
         {
-            using var file = new PrefixedStream(placeable, stored);
-            BlobId plain = blobs.Add(file);
+            BlobId plain = Store(blip, placeable, bytes.Length, length);
             _ = _sources.Presentation.Images.RegisterLoaded(plain, contentType);
             return new ImageReference(plain, contentType);
         }
 
-        BlobId id = blobs.Add(stored);
-        var deferred = new MetafileBlip(blobs, id, header, _sources.Limits, _sources.Reporter, blip.Location, placeable).ToDeferredImage();
+        BlobId id = Store(blip, [], bytes.Length, length);
+        var deferred = new MetafileBlip(_sources.Presentation.Blobs, id, header, _sources.Limits, _sources.Reporter, blip.Location, placeable).ToDeferredImage();
         _ = _sources.Presentation.Images.RegisterLoaded(deferred, contentType);
         return new ImageReference(deferred, contentType, null);
     }
 
     // The model has no reader for QuickDraw pictures; the bytes stay as they are, with the header that tells how to read them (FR-PPT-175).
-    private ImageReference RegisterPict(in OpenBlip blip, ReadOnlySpan<byte> header)
+    private ImageReference RegisterPict(in OpenBlip blip, ReadOnlySpan<byte> header, int skipped)
     {
-        using var content = new PrefixedStream(header.ToArray(), blip.Content);
-        BlobId id = _sources.Presentation.Blobs.Add(content);
+        BlobId id = Store(blip, header.ToArray(), skipped, blip.Length - skipped);
         const string ContentType = "image/x-pict";
         _ = _sources.Presentation.Images.RegisterLoaded(id, ContentType);
         if (_sources.Reporter.IsEnabled(DiagnosticDescriptors.PICTPictureKeptWithoutDecoding))
@@ -418,20 +454,20 @@ internal sealed class BlipStoreReader
         if (type == RecordType.OfficeArtBlipDIB)
         {
             long length = blip.Length - skipped;
-            byte[] prefix = new byte[BitmapBlip.FileHeaderSize + (int)Math.Min(BitmapBlip.PrefixSize, length)];
+            int read = (int)Math.Min(BitmapBlip.PrefixSize, length);
+            byte[] prefix = new byte[BitmapBlip.FileHeaderSize + read];
             blip.Content.ReadExactly(prefix.AsSpan(BitmapBlip.FileHeaderSize));
             if (!BitmapBlip.TryCreateFileHeader(prefix.AsSpan(BitmapBlip.FileHeaderSize), length, prefix))
             {
                 return null;
             }
 
-            using var file = new PrefixedStream(prefix, blip.Content);
-            id = _sources.Presentation.Blobs.Add(file);
+            id = Store(blip, prefix, skipped + read, length - read);
             contentType = "image/bmp";
         }
         else
         {
-            id = _sources.Presentation.Blobs.Add(blip.Content);
+            id = Store(blip, [], skipped, blip.Length - skipped);
             contentType = type switch
             {
                 RecordType.OfficeArtBlipPNG => "image/png",
@@ -442,6 +478,14 @@ internal sealed class BlipStoreReader
 
         _ = _sources.Presentation.Images.RegisterLoaded(id, contentType);
         return new ImageReference(id, contentType);
+    }
+
+    // Registers the next bytes of a blip as a file: where the source can be read after the load they stay there, otherwise they are copied.
+    private BlobId Store(in OpenBlip blip, byte[] prefix, int skipped, long length)
+    {
+        BlobStore blobs = _sources.Presentation.Blobs;
+        using var content = new PrefixedStream(prefix, new StreamPart(blip.Content, length));
+        return blip.Start is { } start && _sources.Kept is { } kept ? kept.Add(blobs, content, prefix, start + skipped, length) : blobs.Add(content);
     }
 
     private static ulong? ReadPattern(in OpenBlip blip)
@@ -475,5 +519,9 @@ internal sealed class BlipStoreReader
         }
     }
 
-    private readonly record struct OpenBlip(RecordHeader Header, Stream Content, long Length, DiagnosticLocation Location);
+    private readonly record struct OpenBlip(RecordHeader Header, Stream Content, long Length, DiagnosticLocation Location)
+    {
+        /// <summary>Gets the offset of the content in the <c>Pictures</c> stream, or <see langword="null"/> for a blip of the document stream.</summary>
+        public long? Start { get; init; }
+    }
 }

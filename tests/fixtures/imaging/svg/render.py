@@ -20,7 +20,6 @@ CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacO
 
 # What PowerSharp does not draw yet. The test reports these files and fails when one of them looks right.
 OPEN = {
-    "static/patterns-fraction.svg": "The raster backend draws the pattern tile of 17.2 pixels 17 pixels wide, so the tiles drift from their places.",
 }
 
 

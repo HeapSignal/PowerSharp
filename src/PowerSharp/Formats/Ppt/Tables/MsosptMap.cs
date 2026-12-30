@@ -37,13 +37,26 @@ internal enum MsosptKind : byte
 }
 
 /// <summary>One row of table 5.4 of spec chapter 22.</summary>
-/// <param name="Value">The value of <c>MSOSPT</c> ([MS-ODRAW] 2.4.24).</param>
-/// <param name="Name">The name of the value without the <c>msospt</c> prefix.</param>
-/// <param name="Kind">What the shape becomes.</param>
-/// <param name="Preset">The preset geometry; for <see cref="MsosptKind.Legacy"/> the nearest one, which is not used to draw the shape.</param>
-/// <param name="Warp">The text warp, or <see langword="null"/>.</param>
-/// <param name="IsExact">Whether the row holds in both directions; an approximate row is never used to write (SR-PPT-041).</param>
-internal readonly record struct MsosptEntry(ushort Value, string Name, MsosptKind Kind, PresetShape? Preset, TextWarpPreset? Warp, bool IsExact);
+/// <param name="value">The value of <c>MSOSPT</c> ([MS-ODRAW] 2.4.24).</param>
+/// <param name="name">The name of the value without the <c>msospt</c> prefix.</param>
+/// <param name="kind">What the shape becomes.</param>
+/// <param name="preset">The preset geometry; for <see cref="MsosptKind.Legacy"/> the nearest one, which is not used to draw the shape.</param>
+/// <param name="warp">The text warp, or <see langword="null"/>.</param>
+/// <param name="isExact">Whether the row holds in both directions; an approximate row is never used to write (SR-PPT-041).</param>
+internal readonly struct MsosptEntry(ushort value, string name, MsosptKind kind, PresetShape? preset, TextWarpPreset? warp, bool isExact)
+{
+    public ushort Value { get; init; } = value;
+
+    public string Name { get; } = name;
+
+    public MsosptKind Kind { get; } = kind;
+
+    public PresetShape? Preset { get; } = preset;
+
+    public TextWarpPreset? Warp { get; } = warp;
+
+    public bool IsExact { get; init; } = isExact;
+}
 
 /// <summary>
 /// The shape types of the binary format with their counterparts in the model (table 5.4 of spec chapter 22, FR-PPT-135, SR-PPT-041, T22.10.01).

@@ -38,12 +38,23 @@ internal sealed partial class TimeGraph
     }
 
     /// <summary>A node of the tree on its way into the graph.</summary>
-    /// <param name="Model">The node, or <see langword="null"/> for the fade that stands for an effect with reduced motion.</param>
-    /// <param name="Parent">The index of the container or master.</param>
-    /// <param name="IsSubNode">Whether the node is a sub node.</param>
-    /// <param name="Ordinal">The position among the children.</param>
-    /// <param name="Effect">The position of the effect that holds the node, or -1.</param>
-    private readonly record struct Entry(TimeNode? Model, int Parent, bool IsSubNode, int Ordinal, int Effect);
+    /// <param name="model">The node, or <see langword="null"/> for the fade that stands for an effect with reduced motion.</param>
+    /// <param name="parent">The index of the container or master.</param>
+    /// <param name="isSubNode">Whether the node is a sub node.</param>
+    /// <param name="ordinal">The position among the children.</param>
+    /// <param name="effect">The position of the effect that holds the node, or -1.</param>
+    private readonly struct Entry(TimeNode? model, int parent, bool isSubNode, int ordinal, int effect)
+    {
+        public TimeNode? Model { get; } = model;
+
+        public int Parent { get; } = parent;
+
+        public bool IsSubNode { get; } = isSubNode;
+
+        public int Ordinal { get; } = ordinal;
+
+        public int Effect { get; } = effect;
+    }
 
     private sealed class Compiler(Slide slide, bool reducedMotion, DiagnosticsReporter reporter)
     {
@@ -150,7 +161,7 @@ internal sealed partial class TimeGraph
 
             if (reducedMotion && effect >= 0 && ReferenceEquals(_effects[effect].Model, node) && node.Timing.PresetClass is EffectClass.Entrance or EffectClass.Exit)
             {
-                _entries.Add(new Entry(null, index, IsSubNode: false, position, effect));
+                _entries.Add(new Entry(null, index, isSubNode: false, position, effect));
                 _ends.Add(_entries.Count);
             }
 
@@ -375,17 +386,17 @@ internal sealed partial class TimeGraph
             {
                 foreach (TimeGraphCondition condition in node.Begin)
                 {
-                    Add(condition, new TimeGraphListener(node.Index, IsEnd: false, condition.Delay));
+                    Add(condition, new TimeGraphListener(node.Index, isEnd: false, condition.Delay));
                 }
 
                 foreach (TimeGraphCondition condition in node.EndConditions)
                 {
-                    Add(condition, new TimeGraphListener(node.Index, IsEnd: true, condition.Delay));
+                    Add(condition, new TimeGraphListener(node.Index, isEnd: true, condition.Delay));
                 }
 
                 if (node.EndSyncNode >= 0)
                 {
-                    Add(new TimeGraphCondition(TimeGraphEvent.End, 0, node.EndSyncNode), new TimeGraphListener(node.Index, IsEnd: true, 0, IsSync: true));
+                    Add(new TimeGraphCondition(TimeGraphEvent.End, 0, node.EndSyncNode), new TimeGraphListener(node.Index, isEnd: true, 0, isSync: true));
                 }
             }
 

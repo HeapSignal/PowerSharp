@@ -224,6 +224,11 @@ internal static class EncryptionDescriptorSummary
     }
 }
 /// <summary>The outcome of reading a descriptor: the description, or the rejection that says why the descriptor cannot be described.</summary>
-/// <param name="Description">The description, or <see langword="null"/> when the descriptor is damaged.</param>
-/// <param name="Rejection">The rejection (PS3208), or <see langword="null"/> when the descriptor was described.</param>
-internal readonly record struct DescriptionResult(EncryptionDescription? Description, EncryptionRejection? Rejection);
+/// <param name="description">The description, or <see langword="null"/> when the descriptor is damaged.</param>
+/// <param name="rejection">The rejection (PS3208), or <see langword="null"/> when the descriptor was described.</param>
+internal readonly struct DescriptionResult(EncryptionDescription? description, EncryptionRejection? rejection)
+{
+    public EncryptionDescription? Description { get; } = description;
+
+    public EncryptionRejection? Rejection { get; } = rejection;
+}

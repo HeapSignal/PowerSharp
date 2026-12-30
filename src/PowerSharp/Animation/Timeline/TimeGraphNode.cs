@@ -188,13 +188,23 @@ internal enum TimeGraphEvent
 }
 
 /// <summary>A compiled condition.</summary>
-/// <param name="Event">What it waits for.</param>
-/// <param name="Delay">The time from there, in milliseconds.</param>
-/// <param name="Node">The index of the node of <see cref="TimeGraphEvent.Begin"/> and <see cref="TimeGraphEvent.End"/>.</param>
-/// <param name="ShapeId">The shape of <see cref="TimeGraphEvent.Shape"/> and <see cref="TimeGraphEvent.Bookmark"/>.</param>
-/// <param name="Bookmark">The name of the bookmark.</param>
-internal readonly record struct TimeGraphCondition(TimeGraphEvent Event, double Delay, int Node = -1, uint ShapeId = 0, string? Bookmark = null)
+/// <param name="event">What it waits for.</param>
+/// <param name="delay">The time from there, in milliseconds.</param>
+/// <param name="node">The index of the node of <see cref="TimeGraphEvent.Begin"/> and <see cref="TimeGraphEvent.End"/>.</param>
+/// <param name="shapeId">The shape of <see cref="TimeGraphEvent.Shape"/> and <see cref="TimeGraphEvent.Bookmark"/>.</param>
+/// <param name="bookmark">The name of the bookmark.</param>
+internal readonly struct TimeGraphCondition(TimeGraphEvent @event, double delay, int node = -1, uint shapeId = 0, string? bookmark = null)
 {
+    public TimeGraphEvent Event { get; } = @event;
+
+    public double Delay { get; } = delay;
+
+    public int Node { get; } = node;
+
+    public uint ShapeId { get; } = shapeId;
+
+    public string? Bookmark { get; } = bookmark;
+
     /// <summary>Gets whether a click on a shape or a bookmark is what the condition waits for.</summary>
     /// <param name="shapeId">The ID of the shape.</param>
     /// <param name="bookmark">The bookmark, or <see langword="null"/> for a click.</param>
@@ -206,7 +216,14 @@ internal readonly record struct TimeGraphCondition(TimeGraphEvent Event, double 
 }
 
 /// <summary>A run of slots that a behavior changes.</summary>
-/// <param name="First">The first slot.</param>
-/// <param name="Count">The number of slots.</param>
-/// <param name="Background">The slot of the shape without its text that changes too, or -1.</param>
-internal readonly record struct TargetSlots(int First, int Count, int Background = -1);
+/// <param name="first">The first slot.</param>
+/// <param name="count">The number of slots.</param>
+/// <param name="background">The slot of the shape without its text that changes too, or -1.</param>
+internal readonly struct TargetSlots(int first, int count, int background = -1)
+{
+    public int First { get; } = first;
+
+    public int Count { get; } = count;
+
+    public int Background { get; init; } = background;
+}

@@ -311,6 +311,7 @@ internal sealed class ShapeCloner
         clone.CopyHyperlinksFrom(source, _map.Target);
         clone.DeclaredGeometry = source.DeclaredGeometry;
         clone.IsFromFile = source.IsFromFile;
+        clone.SketchedGeometry = source.SketchedGeometry;
 
         // An imported zoom, or the picture that stands for it, is written from the model, which gives it a new block with a fallback that leads to the slide of this presentation.
         clone.AlternateContent = _importer is not null && source is ZoomShape or SummaryZoomShape ? null : source.AlternateContent;

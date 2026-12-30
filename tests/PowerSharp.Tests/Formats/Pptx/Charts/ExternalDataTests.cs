@@ -116,6 +116,34 @@ public sealed class ExternalDataTests
         Assert.AreEqual((ChartDataSourceKind.None, false, null, null), (data.SourceKind, data.HasWorkbook, data.WorkbookFormat, data.ExternalWorkbook));
     }
 
+    // The package leaves out a relationship to a part that is not there. The written chart does not name it then, and an edit makes a workbook out of the caches.
+    [TestMethod]
+    public void AMissingPart_IsNoWorkbook_AndIsNotNamedAfterASave()
+    {
+        const string Values = "<c:barDir val=\"col\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:val><c:numRef><c:f>Sheet1!$B$2:$B$3</c:f><c:numCache><c:ptCount val=\"2\"/><c:pt idx=\"0\"><c:v>4</c:v></c:pt><c:pt idx=\"1\"><c:v>5</c:v></c:pt></c:numCache></c:numRef></c:val></c:ser><c:axId val=\"1\"/><c:axId val=\"2\"/>";
+        const string Axes = "<c:catAx><c:axId val=\"1\"/><c:scaling/><c:axPos val=\"b\"/><c:crossAx val=\"2\"/></c:catAx><c:valAx><c:axId val=\"2\"/><c:scaling/><c:axPos val=\"l\"/><c:crossAx val=\"1\"/></c:valAx>";
+        using Presentation presentation = Load(new ChartDeck
+        {
+            Space = "<c:chart><c:plotArea><c:barChart>" + Values + "</c:barChart>" + Axes + "</c:plotArea></c:chart><c:externalData r:id=\"rId1\"/>",
+            More = static (_, _, chart) => chart.AddRelationship(RepairDeck.R + "/package", "../embeddings/missing.xlsx", id: "rId1"),
+        }.Build());
+        Chart chart = ChartDeck.FrameOf(presentation).Chart;
+        Assert.IsFalse(chart.Data.HasWorkbook);
+
+        chart.PlotVisibleOnly = !chart.PlotVisibleOnly;
+        Assert.DoesNotContain("externalData", ChartDeck.Text(ChartDeck.Save(presentation), "ppt/charts/chart1.xml"));
+
+        // Reading the cells out of the caches does not give the file a workbook, and changing one does.
+        ChartWorkbook workbook = chart.Data.GetWorkbook();
+        Assert.IsFalse(chart.Data.HasWorkbook);
+        workbook.Worksheets[0][1, 1].SetValue(7.0);
+        Assert.IsTrue(chart.Data.HasWorkbook);
+        byte[] saved = ChartDeck.Save(presentation);
+        Assert.Contains("externalData", ChartDeck.Text(saved, "ppt/charts/chart1.xml"));
+        using Presentation again = Load(saved);
+        Assert.IsTrue(ChartDeck.FrameOf(again).Chart.Data.HasWorkbook);
+    }
+
     [TestMethod]
     public void AnExtendedChart_HasItsLinkAndFlag()
     {

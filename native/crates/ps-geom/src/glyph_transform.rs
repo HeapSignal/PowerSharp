@@ -131,8 +131,19 @@ impl GlyphPlacement {
         mut sink: impl FnMut(Edge) -> Result<(), E>,
     ) -> Result<(), E> {
         let snap = |value: f32| (round_even(f64::from(value) * GRID_STEPS) / GRID_STEPS) as f32;
+        // The next edge mostly begins where the last one ended. A NaN is unequal and is rounded again.
+        let mut last = Edge {
+            from: [f32::NAN; 2],
+            to: [f32::NAN; 2],
+        };
         flatten(outline, &self.local_transform(), |edge| {
-            let (from, to) = (edge.from.map(snap), edge.to.map(snap));
+            let from = if edge.from == last.from {
+                last.to
+            } else {
+                edge.from.map(snap)
+            };
+            let to = edge.to.map(snap);
+            last = Edge { from: edge.to, to };
             if from == to {
                 return Ok(());
             }

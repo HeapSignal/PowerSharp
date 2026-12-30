@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations.SmartArt;
 
@@ -91,28 +92,28 @@ internal sealed class SmartArtOperationModule : IOperationModule
     }
 }
 
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(AddSmartArtOperation))]
-[JsonSerializable(typeof(SetSmartArtNodesOperation))]
-[JsonSerializable(typeof(SetSmartArtStyleOperation))]
-[JsonSerializable(typeof(SetSmartArtLayoutOperation))]
-[JsonSerializable(typeof(SetSmartArtReversedOperation))]
-[JsonSerializable(typeof(SetSmartArtBackgroundOperation))]
-[JsonSerializable(typeof(AddSmartArtNodeOperation))]
-[JsonSerializable(typeof(DeleteSmartArtNodeOperation))]
-[JsonSerializable(typeof(MoveSmartArtNodeOperation))]
-[JsonSerializable(typeof(PromoteSmartArtNodeOperation))]
-[JsonSerializable(typeof(DemoteSmartArtNodeOperation))]
-[JsonSerializable(typeof(SetSmartArtNodeAssistantOperation))]
-[JsonSerializable(typeof(SetSmartArtNodeTextOperation))]
-[JsonSerializable(typeof(SetSmartArtNodeFormatOperation))]
-[JsonSerializable(typeof(SetSmartArtNodePictureOperation))]
-[JsonSerializable(typeof(SetOrgChartBranchOperation))]
-[JsonSerializable(typeof(ConvertSmartArtToShapesOperation))]
-[JsonSerializable(typeof(RefreshSmartArtDrawingOperation))]
-[JsonSerializable(typeof(ConvertTextToSmartArtOperation))]
-[JsonSerializable(typeof(ConvertSmartArtToTextOperation))]
-internal sealed partial class SmartArtOperationJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(AddSmartArtOperation))]
+[JsonContract(typeof(SetSmartArtNodesOperation))]
+[JsonContract(typeof(SetSmartArtStyleOperation))]
+[JsonContract(typeof(SetSmartArtLayoutOperation))]
+[JsonContract(typeof(SetSmartArtReversedOperation))]
+[JsonContract(typeof(SetSmartArtBackgroundOperation))]
+[JsonContract(typeof(AddSmartArtNodeOperation))]
+[JsonContract(typeof(DeleteSmartArtNodeOperation))]
+[JsonContract(typeof(MoveSmartArtNodeOperation))]
+[JsonContract(typeof(PromoteSmartArtNodeOperation))]
+[JsonContract(typeof(DemoteSmartArtNodeOperation))]
+[JsonContract(typeof(SetSmartArtNodeAssistantOperation))]
+[JsonContract(typeof(SetSmartArtNodeTextOperation))]
+[JsonContract(typeof(SetSmartArtNodeFormatOperation))]
+[JsonContract(typeof(SetSmartArtNodePictureOperation))]
+[JsonContract(typeof(SetOrgChartBranchOperation))]
+[JsonContract(typeof(ConvertSmartArtToShapesOperation))]
+[JsonContract(typeof(RefreshSmartArtDrawingOperation))]
+[JsonContract(typeof(ConvertTextToSmartArtOperation))]
+[JsonContract(typeof(ConvertSmartArtToTextOperation))]
+internal sealed partial class SmartArtOperationJsonContext : JsonContractContext;
 
 internal static class SmartArtSchemaConstraints
 {

@@ -27,6 +27,10 @@ namespace PowerSharp.Rendering.Raster.Paints;
 /// is W and H pixels, not the exact |m11| × w, which is what the scale adjustment of FR-RAS-137 means.
 /// </para>
 /// <para>
+/// <b>Tiles that would drift.</b> The integer wrap is for hatches, whose cells have to stay sharp (<see cref="TileHatch"/>), for tile images, and for tiles of (nearly) whole
+/// pixels. Another tile keeps its exact period and goes the way of a rotated one, because its content belongs to a place in the picture.
+/// </para>
+/// <para>
 /// <b>Rotated and skewed mappings.</b> The tile surface has the size of the lengths of the device images of the two tile axes, rounded the
 /// same way. Each pixel centre is mapped to tile space, reduced to the tile rectangle with wrap and scaled to the tile surface, whose
 /// pixels are then interpolated bilinearly at the pixel centres with 8-bit weights and wrap addressing (so the seam between two repeats is
@@ -80,6 +84,12 @@ internal static class PatternShader
         int width = SizeOf(extentX);
         int height = SizeOf(extentY);
 
+        // Copies at whole pixels would leave their places: 17 pixels for a tile of 17.2 are a tile less after 86 repeats.
+        if (axisAligned && (Drifts(extentX, width) || Drifts(extentY, height)) && paint.TileSubList is { } content && context.Page is { } page && !context.Patterns.IsHatch(page, content))
+        {
+            axisAligned = false;
+        }
+
         // A mirrored tile is only needed where the integer wrap repeats the surface; the sampled route follows the matrix itself.
         bool flipX = axisAligned && m.M11 < 0f;
         bool flipY = axisAligned && m.M22 < 0f;
@@ -111,6 +121,12 @@ internal static class PatternShader
     private static bool IsAxisAligned(Matrix3x2 m)
     {
         return Math.Abs(m.M12) <= AxisAlignedTolerance * Math.Abs(m.M11) && Math.Abs(m.M21) <= AxisAlignedTolerance * Math.Abs(m.M22);
+    }
+
+    // Whether whole pixels move the repeats by more than half a pixel over a thousand pixels.
+    private static bool Drifts(double extent, int size)
+    {
+        return Math.Abs(extent - size) * 2000.0 > size;
     }
 
     private static double Length(float x, float y)

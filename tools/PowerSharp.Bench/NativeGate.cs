@@ -19,7 +19,14 @@ public sealed record BackendSpeedup(string Id, double ManagedMs, double NativeMs
 /// <param name="Speedup">The geometric mean of the speed-ups, or 0 without a measurement.</param>
 /// <param name="Benchmarks">The benchmarks behind it.</param>
 /// <param name="Problems">Why the core is not on by default.</param>
-public sealed record NativeGateDecision(string Rid, bool Enabled, bool WasEnabled, double Speedup, IReadOnlyList<BackendSpeedup> Benchmarks, IReadOnlyList<string> Problems);
+public sealed record NativeGateDecision(string Rid, bool Enabled, bool WasEnabled, double Speedup, IReadOnlyList<BackendSpeedup> Benchmarks, IReadOnlyList<string> Problems)
+{
+    /// <summary>The line of the report that names the computer, or nothing.</summary>
+    public string Computer { get; init; } = string.Empty;
+
+    /// <summary>The processor features that the native kernels used in the measurement, as <c>PS_CPU_*</c> bits: <c>Auto</c> stays managed without all of them (FR-NAT-193).</summary>
+    public ulong CpuFeatures { get; init; }
+}
 
 /// <summary>
 /// The enablement gate of the native core (spec 35 section 6.4, NFR-NFR-280 to 282, T35.17.01, T35.17.03). A RID is enabled at a geometric mean of 1.5 or more with all the
@@ -31,6 +38,10 @@ public static partial class NativeGate
     public const double DisableBelow = 1.3;
     public const int FuzzNights = 7;
     public const long MaxBinaryBytes = 8 * 1024 * 1024;
+
+    // The instruction sets that the core has kernels for (native/crates/ps-simd, `Kernels::of`). What else a processor has, such as AVX-512, did not make the
+    // measurement faster, so a processor without it is not below its level (T26.15.03).
+    private static readonly (ulong Bit, string Name)[] s_kernelFeatures = [(1UL << 1, "SSE4.1"), (1UL << 2, "AVX2"), (1UL << 16, "NEON"), (1UL << 24, "SIMD128")];
 
     private const string NativeSuffix = ".native";
 
@@ -59,6 +70,11 @@ public static partial class NativeGate
         return pairs;
     }
 
+    private static string ComputerLine(IReadOnlyList<BenchmarkResult> results)
+    {
+        return results.Count == 0 ? string.Empty : $"\nMeasured on {results[0].Environment.Cpu} with {results[0].Environment.Os}.\n";
+    }
+
     /// <summary>The geometric mean of the speed-ups; 0 for none.</summary>
     public static double GeometricMean(IReadOnlyList<BackendSpeedup> pairs)
     {
@@ -70,7 +86,8 @@ public static partial class NativeGate
     /// <param name="results">The results of the render suite on a computer with that RID.</param>
     /// <param name="evidence">What else the gate asks for.</param>
     /// <param name="wasEnabled">Whether the core is on by default there now.</param>
-    public static NativeGateDecision Decide(string rid, IReadOnlyList<BenchmarkResult> results, NativeGateEvidence evidence, bool wasEnabled)
+    /// <param name="stale">Why the results do not count for the native sources of the release (<see cref="NativeSourceAge"/>), or <see langword="null"/>.</param>
+    public static NativeGateDecision Decide(string rid, IReadOnlyList<BenchmarkResult> results, NativeGateEvidence evidence, bool wasEnabled, string? stale = null)
     {
         ArgumentNullException.ThrowIfNull(results);
         ArgumentNullException.ThrowIfNull(evidence);
@@ -92,7 +109,20 @@ public static partial class NativeGate
             problems.Insert(0, string.Create(CultureInfo.InvariantCulture, $"speed-up: {speedup:0.00}, which is below {needed:0.0}"));
         }
 
-        return new NativeGateDecision(rid, problems.Count == 0, wasEnabled, speedup, pairs, problems);
+        ulong found = results.Count == 0 ? 0 : results[0].Environment.NativeCpuFeatures ?? 0;
+        ulong level = s_kernelFeatures.Aggregate(0UL, (bits, feature) => bits | (found & feature.Bit));
+        if (pairs.Count > 0 && level == 0)
+        {
+            problems.Insert(0, "processor: the results do not say which kernels were used");
+        }
+
+        // Times of other sources say nothing about these, however good they are (FR-NAT-194).
+        if (stale is not null && pairs.Count > 0)
+        {
+            problems.Insert(0, stale);
+        }
+
+        return new NativeGateDecision(rid, problems.Count == 0, wasEnabled, speedup, pairs, problems) { Computer = ComputerLine(results), CpuFeatures = level };
     }
 
     /// <summary>The report docs/perf/native-gate.md.</summary>
@@ -120,6 +150,13 @@ public static partial class NativeGate
             {
                 text.Append(CultureInfo.InvariantCulture, $"| {pair.Id} | {pair.ManagedMs:0.####} | {pair.NativeMs:0.####} | {pair.Factor:0.00} |\n");
             }
+
+            text.Append(decision.Computer);
+            if (decision.CpuFeatures != 0)
+            {
+                string names = string.Join(", ", s_kernelFeatures.Where(feature => (decision.CpuFeatures & feature.Bit) != 0).Select(static feature => feature.Name));
+                text.Append(CultureInfo.InvariantCulture, $"\nThe kernels used {names}; a processor without them stays managed.\n");
+            }
         }
 
         return text.ToString();
@@ -128,28 +165,32 @@ public static partial class NativeGate
     /// <summary>The source src/PowerSharp.Rendering.Native/NativeDefaults.g.cs: the RIDs that are on by default.</summary>
     public static string DefaultsSource(IEnumerable<NativeGateDecision> decisions)
     {
-        string[] rids = [.. decisions.Where(static decision => decision.Enabled).Select(static decision => decision.Rid).Order(StringComparer.Ordinal)];
-        if (rids.FirstOrDefault(static rid => !Rid().IsMatch(rid)) is { } odd)
+        NativeGateDecision[] enabled = [.. decisions.Where(static decision => decision.Enabled).OrderBy(static decision => decision.Rid, StringComparer.Ordinal)];
+        if (enabled.FirstOrDefault(static decision => !Rid().IsMatch(decision.Rid)) is { } odd)
         {
-            throw new ArgumentException($"'{odd}' is no runtime identifier", nameof(decisions));
+            throw new ArgumentException($"'{odd.Rid}' is no runtime identifier", nameof(decisions));
         }
 
-        string entries = rids.Length == 0 ? "[]" : "\n    [\n" + string.Concat(rids.Select(static rid => $"        new(\"{rid}\", 0),\n")) + "    ]";
+        IEnumerable<string> lines = enabled.Select(static decision => string.Create(CultureInfo.InvariantCulture, $"        new(\"{decision.Rid}\", 0x{decision.CpuFeatures:x}),\n"));
+        string entries = enabled.Length == 0 ? "[]" : "\n    [\n" + string.Concat(lines) + "    ]";
         return "// Copyright (c) PowerSharp contributors. Licensed under the MIT license.\n\n// <auto-generated>\n// Written by \"powersharp-bench native-gate\" (T35.17.03, NFR-NFR-281). Do not edit.\n// </auto-generated>\n#nullable enable\n\n"
             + "using System.Collections.Generic;\nusing PowerSharp.Rendering.Native.Gate;\n\nnamespace PowerSharp.Rendering.Native;\n\n"
             + "/// <summary>The platforms on which the native core is on by default, by the gate of docs/perf/native-gate.md.</summary>\ninternal static class NativeDefaults\n{\n"
-            + "    internal static IReadOnlyList<GateEntry> Entries { get; } =" + (rids.Length == 0 ? " " : string.Empty) + entries + ";\n}\n";
+            + "    internal static IReadOnlyList<GateEntry> Entries { get; } =" + (enabled.Length == 0 ? " " : string.Empty) + entries + ";\n}\n";
     }
 
-    /// <summary>The RIDs that a source written by <see cref="DefaultsSource"/> enables.</summary>
-    public static IReadOnlySet<string> EnabledRids(string source)
+    /// <summary>The RIDs that a source written by <see cref="DefaultsSource"/> enables, with the processor features that each needs.</summary>
+    public static IReadOnlyDictionary<string, ulong> EnabledRids(string source)
     {
-        return new HashSet<string>(Entry().Matches(source).Select(static match => match.Groups[1].Value), StringComparer.Ordinal);
+        return Entry().Matches(source).ToDictionary(
+            static match => match.Groups[1].Value,
+            static match => ulong.Parse(match.Groups[2].Value, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture),
+            StringComparer.Ordinal);
     }
 
     [GeneratedRegex("^[a-z]+(-[a-z0-9]+)+$")]
     private static partial Regex Rid();
 
-    [GeneratedRegex("new\\(\"([a-z0-9-]+)\"")]
+    [GeneratedRegex("new\\(\"([a-z0-9-]+)\", (?:0x)?([0-9a-f]+)\\)")]
     private static partial Regex Entry();
 }

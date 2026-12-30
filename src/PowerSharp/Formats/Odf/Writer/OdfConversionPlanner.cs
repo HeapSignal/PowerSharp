@@ -19,12 +19,20 @@ using PowerSharp.Vba;
 namespace PowerSharp.Formats.Odf.Writer;
 
 /// <summary>A document that is ready to be written, with everything that it loses (spec 23 section 8, FR-ODP-400).</summary>
-/// <param name="Document">The parts and files, or <see langword="null"/> when the loaded file is written again.</param>
-/// <param name="Unchanged">The loaded file, when it is written again byte for byte (<see cref="SignaturePolicy"/>), or <see langword="null"/>.</param>
-/// <param name="Report">What is lost.</param>
-/// <param name="Failure">The first loss that ends the save, or <see langword="null"/>.</param>
-internal sealed record OdfConversionPlan(OdfDocumentComposer? Document, IBlobSource? Unchanged, ConversionReport Report, ConversionLoss? Failure)
+/// <param name="document">The parts and files, or <see langword="null"/> when the loaded file is written again.</param>
+/// <param name="unchanged">The loaded file, when it is written again byte for byte (<see cref="SignaturePolicy"/>), or <see langword="null"/>.</param>
+/// <param name="report">What is lost.</param>
+/// <param name="failure">The first loss that ends the save, or <see langword="null"/>.</param>
+internal sealed class OdfConversionPlan(OdfDocumentComposer? document, IBlobSource? unchanged, ConversionReport report, ConversionLoss? failure)
 {
+    public OdfDocumentComposer? Document { get; } = document;
+
+    public IBlobSource? Unchanged { get; } = unchanged;
+
+    public ConversionReport Report { get; } = report;
+
+    public ConversionLoss? Failure { get; } = failure;
+
     /// <summary>Gets the losses of the report before they are merged, one for each element.</summary>
     public IReadOnlyList<ConversionLoss> ElementLosses { get; init; } = [];
 
@@ -68,7 +76,7 @@ internal static class OdfConversionPlanner
             throw new ArgumentException(FormattableString.Invariant($"The format {format} is not an OpenDocument presentation format; the formats are Odp, Otp and Fodp."), nameof(format));
         }
 
-        OdpSaveOptions effective = options.Odp with { Flat = format == DocumentFormat.Fodp, Template = format == DocumentFormat.Otp };
+        OdpSaveOptions effective = options.Odp.For(presentation) with { Flat = format == DocumentFormat.Fodp, Template = format == DocumentFormat.Otp };
         effective.Validate();
         var losses = OdfSaveLosses.CreateCollector(scope);
         if (SignaturePolicy.FindUnchangedFile(presentation, options, format) is { } unchanged)

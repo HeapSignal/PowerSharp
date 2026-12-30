@@ -23,8 +23,16 @@ using PowerSharp.RichText;
 namespace PowerSharp.AgentInterface.Operations.Equations;
 
 /// <summary>The equation of <c>insertMath</c> and <c>setMath</c>, in one of four notations (spec 19 section 12.3, FR-MTH-402).</summary>
-internal readonly record struct MathContentSource(string? Latex, string? MathML, string? UnicodeMath, string? Omml)
+internal readonly struct MathContentSource(string? latex, string? mathML, string? unicodeMath, string? omml)
 {
+    public string? Latex { get; } = latex;
+
+    public string? MathML { get; } = mathML;
+
+    public string? UnicodeMath { get; } = unicodeMath;
+
+    public string? Omml { get; } = omml;
+
     private const string SourceName = "/omml.xml";
 
     private static readonly SearchValues<char> s_nameEnds = SearchValues.Create(" \t\r\n/>");

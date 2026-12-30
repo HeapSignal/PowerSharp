@@ -318,5 +318,12 @@ internal static class RelationshipTransform
         return document;
     }
 
-    private readonly record struct SelectedRelationship(string Id, int Index, List<KeyValuePair<string, string>> Attributes);
+    private readonly struct SelectedRelationship(string id, int index, List<KeyValuePair<string, string>> attributes)
+    {
+        public string Id { get; } = id;
+
+        public int Index { get; } = index;
+
+        public List<KeyValuePair<string, string>> Attributes { get; } = attributes;
+    }
 }

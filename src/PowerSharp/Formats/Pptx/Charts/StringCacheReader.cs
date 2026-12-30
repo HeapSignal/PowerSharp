@@ -107,6 +107,11 @@ internal static class StringCacheReader
 }
 
 /// <summary>What a cache or a literal of texts has.</summary>
-/// <param name="PointCount">The number of points.</param>
-/// <param name="Levels">The texts of each level, from the axis outwards.</param>
-internal sealed record StringCache(int PointCount, string?[][] Levels);
+/// <param name="pointCount">The number of points.</param>
+/// <param name="levels">The texts of each level, from the axis outwards.</param>
+internal sealed class StringCache(int pointCount, string?[][] levels)
+{
+    public int PointCount { get; } = pointCount;
+
+    public string?[][] Levels { get; } = levels;
+}

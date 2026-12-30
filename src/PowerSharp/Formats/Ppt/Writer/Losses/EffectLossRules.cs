@@ -152,5 +152,14 @@ internal sealed class EffectLossRules : IPptLossRule
         }
     }
 
-    private readonly record struct Feature(ConversionLossKind Kind, LossSeverity Severity, string Key, string Action);
+    private readonly struct Feature(ConversionLossKind kind, LossSeverity severity, string key, string action)
+    {
+        public ConversionLossKind Kind { get; } = kind;
+
+        public LossSeverity Severity { get; } = severity;
+
+        public string Key { get; } = key;
+
+        public string Action { get; } = action;
+    }
 }

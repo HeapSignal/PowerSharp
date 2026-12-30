@@ -46,6 +46,7 @@ internal sealed class ElementPath
 
     private Frame[] _frames = new Frame[16];
     private int _depth;
+    private StringBuilder? _builder;
 
     /// <summary>Gets the number of open elements, which is 0 outside the root element.</summary>
     public int Depth => _depth;
@@ -165,7 +166,8 @@ internal sealed class ElementPath
             return string.Empty;
         }
 
-        var builder = new StringBuilder();
+        // One builder for all paths: the location of a diagnostic, a limit or a kept value asks for thousands in some parts.
+        StringBuilder builder = (_builder ??= new StringBuilder(128)).Clear();
         for (int i = 0; i < _depth; i++)
         {
             if (i > 0)
@@ -196,7 +198,7 @@ internal sealed class ElementPath
         builder.Append(frame.LocalName);
         if (frame.Index > 1)
         {
-            builder.Append('[').Append(frame.Index.ToString(CultureInfo.InvariantCulture)).Append(']');
+            builder.Append(CultureInfo.InvariantCulture, $"[{frame.Index}]");
         }
     }
 

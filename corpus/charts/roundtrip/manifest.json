@@ -396,6 +396,28 @@
       {"tags": ["ext:c14:style", "ext:c16:uniqueId", "ext:p15:chartTrackingRefBased", "preset:Cylinder3D", "workbook:xlsx"], "parts": ["ppt/charts/chart4.xml", "ppt/charts/chart22.xml"]},
       {"tags": ["ext:c14:style", "ext:c16:uniqueId", "ext:p15:chartTrackingRefBased", "preset:Cone3D", "workbook:xlsx"], "parts": ["ppt/charts/chart7.xml", "ppt/charts/chart10.xml", "ppt/charts/chart25.xml", "ppt/charts/chart28.xml"]},
       {"tags": ["ext:c14:style", "ext:c16:uniqueId", "ext:p15:chartTrackingRefBased", "preset:Pyramid3D", "workbook:xlsx"], "parts": ["ppt/charts/chart13.xml", "ppt/charts/chart16.xml", "ppt/charts/chart31.xml", "ppt/charts/chart34.xml"]}]},
+    {"id": "team-authored/drawing-order", "sha256": "53840b9d75483ef558a3c9266e1e037015d45929dff6df1086212db44ccd9c37", "license": "MIT", "producer": "PowerSharp 0.1.0", "charts": [
+      {"tags": ["preset:ClusteredColumn", "workbook:none"], "parts": ["ppt/charts/chart1.xml", "ppt/charts/chart2.xml", "ppt/charts/chart3.xml", "ppt/charts/chart5.xml", "ppt/charts/chart6.xml", "ppt/charts/chart13.xml", "ppt/charts/chart22.xml"]},
+      {"tags": ["preset:Line", "workbook:none"], "parts": ["ppt/charts/chart4.xml", "ppt/charts/chart7.xml", "ppt/charts/chart17.xml", "ppt/charts/chart18.xml", "ppt/charts/chart21.xml"]},
+      {"tags": ["preset:Combination", "workbook:none"], "parts": ["ppt/charts/chart8.xml", "ppt/charts/chart10.xml", "ppt/charts/chart11.xml", "ppt/charts/chart12.xml", "ppt/charts/chart14.xml", "ppt/charts/chart15.xml", "ppt/charts/chart16.xml", "ppt/charts/chart19.xml", "ppt/charts/chart20.xml"]},
+      {"tags": ["preset:Area", "workbook:none"], "parts": ["ppt/charts/chart9.xml"]}]},
+    {"id": "team-authored/legend-order", "sha256": "8a34bd8ca3e215393099578179863c582ec1a4e6bcc6429932280e0797901122", "license": "MIT", "producer": "PowerSharp 0.1.0", "charts": [
+      {"tags": ["preset:ClusteredColumn", "workbook:none"], "parts": ["ppt/charts/chart1.xml", "ppt/charts/chart2.xml", "ppt/charts/chart3.xml", "ppt/charts/chart13.xml", "ppt/charts/chart14.xml", "ppt/charts/chart15.xml", "ppt/charts/chart16.xml", "ppt/charts/chart17.xml", "ppt/charts/chart18.xml"]},
+      {"tags": ["preset:ClusteredBar", "workbook:none"], "parts": ["ppt/charts/chart4.xml", "ppt/charts/chart5.xml", "ppt/charts/chart6.xml"]},
+      {"tags": ["preset:Line", "workbook:none"], "parts": ["ppt/charts/chart7.xml", "ppt/charts/chart8.xml", "ppt/charts/chart9.xml"]},
+      {"tags": ["preset:ScatterWithStraightLines", "workbook:none"], "parts": ["ppt/charts/chart10.xml", "ppt/charts/chart11.xml", "ppt/charts/chart12.xml"]},
+      {"tags": ["preset:Combination", "workbook:none"], "parts": ["ppt/charts/chart19.xml", "ppt/charts/chart20.xml", "ppt/charts/chart21.xml", "ppt/charts/chart22.xml", "ppt/charts/chart23.xml", "ppt/charts/chart24.xml", "ppt/charts/chart25.xml", "ppt/charts/chart26.xml", "ppt/charts/chart27.xml", "ppt/charts/chart28.xml", "ppt/charts/chart29.xml", "ppt/charts/chart30.xml"]},
+      {"tags": ["preset:StackedBar", "workbook:none"], "parts": ["ppt/charts/chart31.xml", "ppt/charts/chart32.xml", "ppt/charts/chart33.xml"]},
+      {"tags": ["preset:PercentStackedArea", "workbook:none"], "parts": ["ppt/charts/chart34.xml", "ppt/charts/chart35.xml", "ppt/charts/chart36.xml"]}]},
+    {"id": "generated/extended", "license": "MIT", "producer": "tests/PowerSharp.Conformance/Charts/ChartDecks.cs", "charts": [
+      {"tags": ["layout:boxWhisker", "preset:BoxAndWhisker", "workbook:none"], "parts": ["ppt/charts/chartEx1.xml"]},
+      {"tags": ["layout:funnel", "preset:Funnel", "workbook:none"], "parts": ["ppt/charts/chartEx2.xml"]},
+      {"tags": ["layout:clusteredColumn", "preset:Histogram", "workbook:none"], "parts": ["ppt/charts/chartEx3.xml", "ppt/charts/chartEx4.xml", "ppt/charts/chartEx5.xml"]},
+      {"tags": ["layout:regionMap", "preset:RegionMap", "workbook:none"], "parts": ["ppt/charts/chartEx6.xml"]},
+      {"tags": ["layout:clusteredColumn", "layout:paretoLine", "preset:Pareto", "workbook:none"], "parts": ["ppt/charts/chartEx7.xml"]},
+      {"tags": ["layout:sunburst", "preset:Sunburst", "workbook:none"], "parts": ["ppt/charts/chartEx8.xml"]},
+      {"tags": ["layout:treemap", "preset:Treemap", "workbook:none"], "parts": ["ppt/charts/chartEx9.xml"]},
+      {"tags": ["ext:other", "layout:waterfall", "preset:Waterfall", "workbook:xlsx"], "parts": ["ppt/charts/chartEx10.xml"]}]},
     {"id": "generated/extensions", "license": "MIT", "producer": "tests/PowerSharp.Conformance/Charts/ChartDecks.cs", "charts": [
       {"tags": ["ext:c14:invertSolidFillFmt", "ext:c14:pivotOptions", "ext:c14:style", "ext:c15:categoryFilterExceptions", "ext:c15:filteredCategoryTitle", "ext:c15:filteredSeriesTitle", "ext:c15:formulaRef", "ext:c15:fullRef", "ext:c15:levelRef", "ext:c15:numFmt", "ext:c15:pivotSource", "ext:c16:pivotOptions16", "ext:c16:uniqueId", "ext:c16r2", "ext:c16r3:dataDisplayOptions16", "ext:other", "ext:p15:chartTrackingRefBased", "preset:ClusteredColumn", "workbook:xlsx"], "parts": ["ppt/charts/chart1.xml"]},
       {"tags": ["ext:c15:datalabelsRange", "ext:c15:dlblFieldTable", "ext:c15:layout", "ext:c15:leaderLines", "ext:c15:showDataLabelsRange", "ext:c15:showLeaderLines", "ext:c15:spPr", "ext:p15:chartTrackingRefBased", "preset:ClusteredColumn", "workbook:xlsx"], "parts": ["ppt/charts/chart2.xml"]},
@@ -422,12 +444,16 @@
       {"tags": ["ext:c15:showLeaderLines", "preset:VolumeHighLowClose", "shared:chartColorStyle", "shared:chartStyle", "style-parts", "workbook:none"], "parts": ["ppt/charts/chart15.xml"]}]},
     {"id": "generated/maps", "license": "MIT", "producer": "tests/PowerSharp.Conformance/Charts/ChartDecks.cs", "charts": [
       {"tags": ["layout:regionMap", "preset:RegionMap", "workbook:none"], "parts": ["ppt/charts/chartEx1.xml"]}]},
+    {"id": "generated/related", "license": "MIT", "producer": "tests/PowerSharp.Conformance/Charts/ChartDecks.cs", "charts": [
+      {"tags": ["link:hyperlink", "preset:ClusteredColumn", "workbook:xlsx"], "parts": ["ppt/charts/chart1.xml"]}]},
     {"id": "generated/shared-parts", "license": "MIT", "producer": "tests/PowerSharp.Conformance/Charts/ChartDecks.cs", "charts": [
       {"tags": ["preset:ClusteredColumn", "shared:chart", "shared:chartColorStyle", "shared:chartStyle", "shared:chartUserShapes", "shared:package", "style-parts", "user-shape:absSizeAnchor", "user-shape:cxnSp", "user-shape:graphicFrame", "user-shape:grpSp", "user-shape:pic", "user-shape:relSizeAnchor", "user-shape:sp", "workbook:xlsx"], "parts": ["ppt/charts/chart1.xml"]},
       {"tags": ["preset:ClusteredColumn", "shared:chartColorStyle", "shared:chartStyle", "shared:chartUserShapes", "shared:package", "style-parts", "user-shape:absSizeAnchor", "user-shape:cxnSp", "user-shape:graphicFrame", "user-shape:grpSp", "user-shape:pic", "user-shape:relSizeAnchor", "user-shape:sp", "workbook:xlsx"], "parts": ["ppt/charts/chart2.xml"]}]},
     {"id": "generated/strict", "license": "MIT", "producer": "tests/PowerSharp.Conformance/Charts/ChartDecks.cs", "charts": [
       {"tags": ["link:oleObject", "preset:ClusteredColumn", "strict", "user-shape:absSizeAnchor", "user-shape:cxnSp", "user-shape:graphicFrame", "user-shape:grpSp", "user-shape:pic", "user-shape:relSizeAnchor", "user-shape:sp"], "parts": ["ppt/charts/chart1.xml"]},
       {"tags": ["preset:Doughnut", "strict", "workbook:xlsx"], "parts": ["ppt/charts/chart2.xml"]}]},
+    {"id": "generated/styles", "license": "MIT", "producer": "tests/PowerSharp.Conformance/Charts/ChartDecks.cs", "charts": [
+      {"tags": ["preset:ClusteredColumn", "style-parts", "workbook:xlsx"], "parts": ["ppt/charts/chart1.xml"]}]},
     {"id": "generated/user-shapes", "license": "MIT", "producer": "tests/PowerSharp.Conformance/Charts/ChartDecks.cs", "charts": [
       {"tags": ["preset:ClusteredColumn", "user-shape:absSizeAnchor", "user-shape:cxnSp", "user-shape:graphicFrame", "user-shape:grpSp", "user-shape:pic", "user-shape:relSizeAnchor", "user-shape:sp", "workbook:xlsx"], "parts": ["ppt/charts/chart1.xml"]}]},
     {"id": "generated/workbooks", "license": "MIT", "producer": "tests/PowerSharp.Conformance/Charts/ChartDecks.cs", "charts": [
@@ -435,6 +461,7 @@
       {"tags": ["preset:ClusteredColumn", "workbook:xlsm"], "parts": ["ppt/charts/chart2.xml"]},
       {"tags": ["preset:ClusteredColumn", "workbook:xltx"], "parts": ["ppt/charts/chart3.xml"]},
       {"tags": ["preset:ClusteredColumn", "workbook:xlsb"], "parts": ["ppt/charts/chart4.xml"]},
-      {"tags": ["preset:ClusteredColumn", "workbook:bin"], "parts": ["ppt/charts/chart5.xml"]}]}
+      {"tags": ["preset:ClusteredColumn", "workbook:xltm"], "parts": ["ppt/charts/chart5.xml"]},
+      {"tags": ["preset:ClusteredColumn", "workbook:bin"], "parts": ["ppt/charts/chart6.xml"]}]}
   ]
 }

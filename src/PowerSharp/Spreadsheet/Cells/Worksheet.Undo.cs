@@ -5,10 +5,17 @@ using System.Collections.Generic;
 namespace PowerSharp.Spreadsheet;
 
 /// <summary>The content of a worksheet at one moment.</summary>
-/// <param name="Worksheet">The worksheet.</param>
-/// <param name="Name">Its name.</param>
-/// <param name="Content">What it held, or <see langword="null"/> when it was not read yet.</param>
-internal sealed record WorksheetState(Worksheet Worksheet, string Name, WorksheetContent? Content);
+/// <param name="worksheet">The worksheet.</param>
+/// <param name="name">Its name.</param>
+/// <param name="content">What it held, or <see langword="null"/> when it was not read yet.</param>
+internal sealed class WorksheetState(Worksheet worksheet, string name, WorksheetContent? content)
+{
+    public Worksheet Worksheet { get; } = worksheet;
+
+    public string Name { get; } = name;
+
+    public WorksheetContent? Content { get; } = content;
+}
 
 /// <summary>The cells and properties of a worksheet at one moment.</summary>
 internal sealed class WorksheetContent

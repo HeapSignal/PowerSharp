@@ -64,10 +64,16 @@ public abstract partial class Shape
     /// </summary>
     internal bool IsFromFile { get; set; }
 
+    /// <summary>
+    /// Gets or sets what the file has as the geometry of a shape with a sketched line, or <see langword="null"/> for a new shape and one without such a line. It only applies while the shape is as it was read
+    /// (<see cref="Geometry.SketchedGeometry.IsCurrent"/>), so it is neither journaled nor versioned.
+    /// </summary>
+    internal SketchedGeometry? SketchedGeometry { get; set; }
+
     // The connector ends that lose their site when the declared geometry becomes the given one, or null when none does.
     private List<(Connector Connector, bool IsStart)>? FindLostEnds(ShapeTree tree, ShapeGeometry? value)
     {
-        int before = CountSites(_geometry ?? InheritedGeometry());
+        int before = CountSites(SketchedGeometry.FindBent(this) ?? _geometry ?? InheritedGeometry());
         int after = CountSites(value ?? InheritedGeometry());
         if (after >= before)
         {

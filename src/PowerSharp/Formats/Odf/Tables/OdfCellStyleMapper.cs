@@ -17,14 +17,26 @@ using PowerSharp.Tables.Effective;
 namespace PowerSharp.Formats.Odf.Tables;
 
 /// <summary>What a cell style says, resolved through its parents (FR-ODP-234).</summary>
-/// <param name="Text">The layers of the default paragraph and text properties of the cell.</param>
-/// <param name="Fill">The fill, or <see langword="null"/> when the style says nothing about it.</param>
-/// <param name="Left">The left border; a border that is switched off has no fill, and <see langword="null"/> says nothing.</param>
-/// <param name="Right">The right border.</param>
-/// <param name="Top">The top border.</param>
-/// <param name="Bottom">The bottom border.</param>
-internal sealed record OdfCellStyle(OdfStyleLayers Text, Fill? Fill, LineProperties? Left, LineProperties? Right, LineProperties? Top, LineProperties? Bottom)
+/// <param name="text">The layers of the default paragraph and text properties of the cell.</param>
+/// <param name="fill">The fill, or <see langword="null"/> when the style says nothing about it.</param>
+/// <param name="left">The left border; a border that is switched off has no fill, and <see langword="null"/> says nothing.</param>
+/// <param name="right">The right border.</param>
+/// <param name="top">The top border.</param>
+/// <param name="bottom">The bottom border.</param>
+internal sealed class OdfCellStyle(OdfStyleLayers text, Fill? fill, LineProperties? left, LineProperties? right, LineProperties? top, LineProperties? bottom)
 {
+    public OdfStyleLayers Text { get; } = text;
+
+    public Fill? Fill { get; } = fill;
+
+    public LineProperties? Left { get; } = left;
+
+    public LineProperties? Right { get; } = right;
+
+    public LineProperties? Top { get; } = top;
+
+    public LineProperties? Bottom { get; } = bottom;
+
     /// <summary>Gets the left inner margin.</summary>
     public Length? PaddingLeft { get; init; }
 

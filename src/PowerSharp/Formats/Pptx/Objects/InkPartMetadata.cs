@@ -37,30 +37,58 @@ internal enum InkMetadataKind
 internal sealed record InkMetadataAnchor(string Path, string? OwnerId, int ChildIndex);
 
 /// <summary>One annotation or foreign element of an InkML part with its place (spec 15 FR-MED-186, SR-MED-071).</summary>
-/// <param name="Kind">What the item is.</param>
-/// <param name="Anchor">Where it stood.</param>
-/// <param name="NamespaceUri">The namespace of the element; empty for none.</param>
-/// <param name="LocalName">The local name of the element.</param>
-/// <param name="Xml">The element with its content as the safe reader gives it back (attribute order and content kept; the quote style and the empty-element form are normalized).</param>
-/// <param name="Namespaces">The namespace declarations in scope where the element stood, <c>xml</c> excluded; the element's own declarations are in <paramref name="Xml"/>.</param>
-/// <param name="Type">The <c>type</c> attribute of an annotation, or <see langword="null"/>.</param>
-internal sealed record InkMetadataItem(
-    InkMetadataKind Kind,
-    InkMetadataAnchor Anchor,
-    string NamespaceUri,
-    string LocalName,
-    string Xml,
-    IReadOnlyList<PreservedNamespace> Namespaces,
-    string? Type);
+/// <param name="kind">What the item is.</param>
+/// <param name="anchor">Where it stood.</param>
+/// <param name="namespaceUri">The namespace of the element; empty for none.</param>
+/// <param name="localName">The local name of the element.</param>
+/// <param name="xml">The element with its content as the safe reader gives it back (attribute order and content kept; the quote style and the empty-element form are normalized).</param>
+/// <param name="namespaces">The namespace declarations in scope where the element stood, <c>xml</c> excluded; the element's own declarations are in <paramref name="xml"/>.</param>
+/// <param name="type">The <c>type</c> attribute of an annotation, or <see langword="null"/>.</param>
+internal sealed class InkMetadataItem(
+    InkMetadataKind kind,
+    InkMetadataAnchor anchor,
+    string namespaceUri,
+    string localName,
+    string xml,
+    IReadOnlyList<PreservedNamespace> namespaces,
+    string? type)
+{
+    public InkMetadataKind Kind { get; } = kind;
+
+    public InkMetadataAnchor Anchor { get; } = anchor;
+
+    public string NamespaceUri { get; } = namespaceUri;
+
+    public string LocalName { get; } = localName;
+
+    public string Xml { get; } = xml;
+
+    public IReadOnlyList<PreservedNamespace> Namespaces { get; } = namespaces;
+
+    public string? Type { get; } = type;
+}
 
 /// <summary>An attribute in a namespace other than none, XML and XMLNS on an InkML element, such as an Office <c>msink</c> attribute (spec 15 FR-MED-186).</summary>
-/// <param name="Owner">The element that carries the attribute: its path, <c>xml:id</c> and position among the children of its parent.</param>
-/// <param name="OwnerLocalName">The local name of the element that carries the attribute.</param>
-/// <param name="NamespaceUri">The namespace of the attribute.</param>
-/// <param name="Prefix">The prefix as written.</param>
-/// <param name="LocalName">The local name of the attribute.</param>
-/// <param name="Value">The value, unescaped.</param>
-internal sealed record InkForeignAttribute(InkMetadataAnchor Owner, string OwnerLocalName, string NamespaceUri, string Prefix, string LocalName, string Value);
+/// <param name="owner">The element that carries the attribute: its path, <c>xml:id</c> and position among the children of its parent.</param>
+/// <param name="ownerLocalName">The local name of the element that carries the attribute.</param>
+/// <param name="namespaceUri">The namespace of the attribute.</param>
+/// <param name="prefix">The prefix as written.</param>
+/// <param name="localName">The local name of the attribute.</param>
+/// <param name="value">The value, unescaped.</param>
+internal sealed class InkForeignAttribute(InkMetadataAnchor owner, string ownerLocalName, string namespaceUri, string prefix, string localName, string value)
+{
+    public InkMetadataAnchor Owner { get; } = owner;
+
+    public string OwnerLocalName { get; } = ownerLocalName;
+
+    public string NamespaceUri { get; } = namespaceUri;
+
+    public string Prefix { get; } = prefix;
+
+    public string LocalName { get; } = localName;
+
+    public string Value { get; } = value;
+}
 
 /// <summary>
 /// What an InkML part holds besides the traces and brushes that the ink model describes: the annotations, the elements of other namespaces that Office writes (<c>msink</c>, <c>emma</c>),

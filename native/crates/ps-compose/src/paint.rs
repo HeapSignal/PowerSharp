@@ -26,6 +26,7 @@ use ps_raster::{ImageRef, PixelBox, PixelColor, Source, SurfaceMut};
 
 use crate::caches::{Caches, ImageKey, TileKey, TilePixels};
 use crate::executor::{ExecuteError, Executor, entry};
+use crate::hatch;
 use crate::image_cmd::DrawnImageShader;
 use crate::sizes;
 
@@ -393,7 +394,13 @@ impl<'a> Executor<'a, '_, '_> {
         space: PaintSpace,
         surface: &PixelBox,
     ) -> Result<Option<Prepared<'a>>, ExecuteError> {
-        let layout = Layout::new(rect, space);
+        let mut layout = Layout::new(rect, space);
+        if let Tile::SubList(sub_list) = tile
+            && layout.drifts()
+            && !hatch::is_hatch(self.execution.list, sub_list)
+        {
+            layout = layout.at_exact_places();
+        }
         if !sizes::is_tile_small(&layout) {
             return Err(ExecuteError::Unsupported("pattern tiles of this size"));
         }

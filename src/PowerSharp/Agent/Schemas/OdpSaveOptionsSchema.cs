@@ -12,6 +12,7 @@ using PowerSharp.Formats.Odf;
 using PowerSharp.Formats.Odf.Crypto;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Security;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -182,9 +183,13 @@ public sealed record OdpSaveOptionsJson
     public OdpSaveOptions ToOptions()
     {
         var defaults = new OdpSaveOptions();
+        if (Version is not null)
+        {
+            defaults = defaults with { Version = Value(Version, VersionNames, defaults.Version) };
+        }
+
         return defaults with
         {
-            Version = Value(Version, VersionNames, defaults.Version),
             Extensions = Extensions is null
                 ? defaults.Extensions
                 : (Extensions.Contains(ExtensionNames[0]) ? OdfExtensions.LibreOffice : OdfExtensions.None) | (Extensions.Contains(ExtensionNames[1]) ? OdfExtensions.PowerSharpRoundTrip : OdfExtensions.None),
@@ -274,7 +279,7 @@ internal static class OdpSaveOptionsSchema
         return constraints.Combine(SchemaConstraints.Create(
             null,
             [
-                Describe("version", Names(OdpSaveOptionsJson.VersionNames) + "; odf13 by default."),
+                Describe("version", Names(OdpSaveOptionsJson.VersionNames) + "; by default odf14 for a deck that was read from an ODF 1.4 file, odf13 otherwise."),
                 Describe("extensions", "Any of " + Names(OdpSaveOptionsJson.ExtensionNames) + "; both by default, none for an empty list."),
                 Describe("flat", "True only for the format fodp, which decides it."),
                 Describe("template", "True only for the format otp, which decides it."),
@@ -305,5 +310,5 @@ internal static class OdpSaveOptionsSchema
 
 /// <summary>The source-generated metadata of <see cref="OdpSaveOptionsJson"/>.</summary>
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(OdpSaveOptionsJson))]
-internal sealed partial class OdpSaveOptionsJsonContext : JsonSerializerContext;
+[JsonContract(typeof(OdpSaveOptionsJson))]
+internal sealed partial class OdpSaveOptionsJsonContext : JsonContractContext;

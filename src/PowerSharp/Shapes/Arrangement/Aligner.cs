@@ -11,7 +11,12 @@ namespace PowerSharp.Shapes.Arrangement;
 internal static class Aligner
 {
     /// <summary>The translations that an alignment makes; computed without changing anything.</summary>
-    internal readonly record struct Plan(ArrangementTargets? Targets, IReadOnlyList<(Shape Shape, Length X, Length Y)> Moves);
+    internal readonly struct Plan(ArrangementTargets? targets, IReadOnlyList<(Shape Shape, Length X, Length Y)> moves)
+    {
+        public ArrangementTargets? Targets { get; } = targets;
+
+        public IReadOnlyList<(Shape Shape, Length X, Length Y)> Moves { get; } = moves;
+    }
 
     public static void Align(ShapeTree tree, IReadOnlyList<Shape> shapes, ShapeAlignment alignment, AlignOptions options)
     {

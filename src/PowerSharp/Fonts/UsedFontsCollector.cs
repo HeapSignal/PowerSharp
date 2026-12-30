@@ -489,7 +489,16 @@ internal sealed class UsedFontsCollector(Dictionary<string, SortedSet<int>>? cha
         return entry;
     }
 
-    private sealed record PageFont(string Typeface, FontSlot Slot, int Count, ElementRef[] Refs);
+    private sealed class PageFont(string typeface, FontSlot slot, int count, ElementRef[] refs)
+    {
+        public string Typeface { get; } = typeface;
+
+        public FontSlot Slot { get; } = slot;
+
+        public int Count { get; } = count;
+
+        public ElementRef[] Refs { get; } = refs;
+    }
 
     private sealed class Entry(string typeface)
     {

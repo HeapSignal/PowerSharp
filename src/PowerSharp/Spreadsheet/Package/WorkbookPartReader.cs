@@ -12,19 +12,39 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Spreadsheet.Package;
 
 /// <summary>One <c>x:sheet</c> as the workbook part wrote it, before its relationship is looked up.</summary>
-/// <param name="Name">The <c>name</c>; empty when it is missing.</param>
-/// <param name="SheetId">The <c>sheetId</c> as written, or <see langword="null"/>.</param>
-/// <param name="State">The <c>state</c>; <see cref="WorkbookSheetState.Visible"/> when it is missing or unknown.</param>
-/// <param name="RelationshipId">The <c>r:id</c>, or <see langword="null"/>.</param>
-internal readonly record struct RawWorkbookSheet(string Name, string? SheetId, WorkbookSheetState State, string? RelationshipId);
+/// <param name="name">The <c>name</c>; empty when it is missing.</param>
+/// <param name="sheetId">The <c>sheetId</c> as written, or <see langword="null"/>.</param>
+/// <param name="state">The <c>state</c>; <see cref="WorkbookSheetState.Visible"/> when it is missing or unknown.</param>
+/// <param name="relationshipId">The <c>r:id</c>, or <see langword="null"/>.</param>
+internal readonly struct RawWorkbookSheet(string name, string? sheetId, WorkbookSheetState state, string? relationshipId)
+{
+    public string Name { get; } = name;
+
+    public string? SheetId { get; } = sheetId;
+
+    public WorkbookSheetState State { get; } = state;
+
+    public string? RelationshipId { get; } = relationshipId;
+}
 
 /// <summary>One <c>x:definedName</c> as the workbook part wrote it, before <c>localSheetId</c> is translated.</summary>
-/// <param name="Name">The <c>name</c>, with a <c>_xlnm.</c> prefix kept.</param>
-/// <param name="Formula">The text of the element, without a leading <c>=</c> as Excel writes it.</param>
-/// <param name="LocalSheetId">The <c>localSheetId</c>, which indexes all of <c>x:sheets</c>, or <see langword="null"/> for a workbook-scoped name.</param>
-/// <param name="Hidden">The <c>hidden</c> flag.</param>
-/// <param name="Macro">Whether <c>function</c> or <c>xlm</c> is set, which makes the name a macro name that is never evaluated.</param>
-internal readonly record struct RawDefinedName(string Name, string Formula, int? LocalSheetId, bool Hidden, bool Macro = false);
+/// <param name="name">The <c>name</c>, with a <c>_xlnm.</c> prefix kept.</param>
+/// <param name="formula">The text of the element, without a leading <c>=</c> as Excel writes it.</param>
+/// <param name="localSheetId">The <c>localSheetId</c>, which indexes all of <c>x:sheets</c>, or <see langword="null"/> for a workbook-scoped name.</param>
+/// <param name="hidden">The <c>hidden</c> flag.</param>
+/// <param name="macro">Whether <c>function</c> or <c>xlm</c> is set, which makes the name a macro name that is never evaluated.</param>
+internal readonly struct RawDefinedName(string name, string formula, int? localSheetId, bool hidden, bool macro = false)
+{
+    public string Name { get; } = name;
+
+    public string Formula { get; } = formula;
+
+    public int? LocalSheetId { get; } = localSheetId;
+
+    public bool Hidden { get; } = hidden;
+
+    public bool Macro { get; } = macro;
+}
 
 /// <summary>What the workbook part says about the sheets, the names, the date system and the calculation settings (spec 16 section 5.13.2).</summary>
 internal sealed class WorkbookPartData

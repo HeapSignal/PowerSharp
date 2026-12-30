@@ -23,9 +23,14 @@ internal enum ThumbnailAction
 }
 
 /// <summary>The decision of <see cref="ThumbnailPlanner"/>.</summary>
-/// <param name="Action">What to do.</param>
-/// <param name="Jpeg">The rendered thumbnail of <see cref="ThumbnailAction.Write"/>, else empty.</param>
-internal readonly record struct ThumbnailPlan(ThumbnailAction Action, ReadOnlyMemory<byte> Jpeg = default);
+/// <param name="action">What to do.</param>
+/// <param name="jpeg">The rendered thumbnail of <see cref="ThumbnailAction.Write"/>, else empty.</param>
+internal readonly struct ThumbnailPlan(ThumbnailAction action, ReadOnlyMemory<byte> jpeg = default)
+{
+    public ThumbnailAction Action { get; } = action;
+
+    public ReadOnlyMemory<byte> Jpeg { get; } = jpeg;
+}
 
 /// <summary>How the loaded thumbnail relates to the slide that the saved package shows first.</summary>
 internal enum LoadedThumbnail

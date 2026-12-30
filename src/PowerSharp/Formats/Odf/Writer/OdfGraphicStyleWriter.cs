@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Odf.Formatting;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
@@ -42,6 +43,10 @@ internal sealed class OdfGraphicStyleWriter
     private readonly Dictionary<string, Resource> _byContent = new(StringComparer.Ordinal);
     private readonly List<Resource> _resources = [];
     private readonly int[] _counts = new int[(int)ResourceKind.Dash + 1];
+    private readonly Dictionary<(string LocalName, string Name), OdfStyleElement> _offered = [];
+    private readonly Dictionary<string, OdfStyleElement> _offeredByContent = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _offeredNames = new(StringComparer.Ordinal);
+    private readonly HashSet<(string LocalName, string Name)> _usedNames = [];
 
     /// <summary>Initializes a new instance of the <see cref="OdfGraphicStyleWriter"/> class.</summary>
     /// <param name="profile">What the target may contain.</param>
@@ -485,6 +490,14 @@ internal sealed class OdfGraphicStyleWriter
     public void WriteResources(XmlWriter writer)
     {
         ArgumentNullException.ThrowIfNull(writer);
+        foreach (((string LocalName, string Name) key, OdfStyleElement source) in _offered)
+        {
+            if (_usedNames.Contains(key))
+            {
+                OdfResourcePreservation.Write(writer, source);
+            }
+        }
+
         for (ResourceKind kind = 0; kind <= ResourceKind.Dash; kind++)
         {
             foreach (Resource resource in _resources)
@@ -495,6 +508,56 @@ internal sealed class OdfGraphicStyleWriter
                 }
             }
         }
+    }
+
+    /// <summary>Offers the resources of the file that was read. One is written when <see cref="Use"/> asks for it, or when a shape needs one that says the same.</summary>
+    /// <param name="resources">The elements, each with a name.</param>
+    internal void Offer(IEnumerable<OdfStyleElement> resources)
+    {
+        ArgumentNullException.ThrowIfNull(resources);
+        foreach (OdfStyleElement resource in resources)
+        {
+            string name = resource.GetAttribute(OdfNamespace.Draw, "name")!;
+            if (_offered.TryAdd((resource.LocalName, name), resource))
+            {
+                _ = _offeredNames.Add(name);
+                _ = _offeredByContent.TryAdd(ToElement(resource, isResource: true).ToKey(), resource);
+            }
+        }
+    }
+
+    /// <summary>Asks for a resource of the file that was read.</summary>
+    /// <param name="localName">The local name of its element.</param>
+    /// <param name="name">Its name.</param>
+    /// <returns><see langword="true"/> when the resource is written.</returns>
+    internal bool Use(string localName, string name)
+    {
+        if (!_offered.ContainsKey((localName, name)))
+        {
+            return false;
+        }
+
+        _ = _usedNames.Add((localName, name));
+        return true;
+    }
+
+    private static StyleElement ToElement(OdfStyleElement source, bool isResource)
+    {
+        var element = new StyleElement(source.Namespace, source.LocalName);
+        foreach (OdfStyleAttribute attribute in source.Attributes)
+        {
+            if (!isResource || attribute is not { Namespace: OdfNamespace.Draw, LocalName: "name" })
+            {
+                element.Attributes.Add((attribute.Namespace, attribute.LocalName, attribute.Value));
+            }
+        }
+
+        foreach (OdfStyleElement child in source.Children)
+        {
+            element.Children.Add(ToElement(child, isResource: false));
+        }
+
+        return element;
     }
 
     /// <summary>Gives the file of an image.</summary>
@@ -985,6 +1048,13 @@ internal sealed class OdfGraphicStyleWriter
     private string GetName(ResourceKind kind, StyleElement element)
     {
         string key = element.ToKey();
+        if (_offeredByContent.TryGetValue(key, out OdfStyleElement? offered))
+        {
+            string known = offered.GetAttribute(OdfNamespace.Draw, "name")!;
+            _ = Use(offered.LocalName, known);
+            return known;
+        }
+
         if (!_byContent.TryGetValue(key, out Resource? resource))
         {
             string prefix = kind switch
@@ -995,7 +1065,14 @@ internal sealed class OdfGraphicStyleWriter
                 ResourceKind.Marker => "Marker_",
                 _ => "Dash_",
             };
-            resource = new Resource(kind, prefix + (++_counts[(int)kind]).ToString(CultureInfo.InvariantCulture), element);
+            string name;
+            do
+            {
+                name = prefix + (++_counts[(int)kind]).ToString(CultureInfo.InvariantCulture);
+            }
+            while (_offeredNames.Contains(name));
+
+            resource = new Resource(kind, name, element);
             _byContent.Add(key, resource);
             _resources.Add(resource);
         }
@@ -1003,11 +1080,36 @@ internal sealed class OdfGraphicStyleWriter
         return resource.Name;
     }
 
-    private readonly record struct Stop(int Position, Rgb24 Color, Ratio Opacity);
+    private readonly struct Stop(int position, Rgb24 color, Ratio opacity)
+    {
+        public int Position { get; init; } = position;
 
-    private readonly record struct Form(string Style, Angle Angle, Ratio X, Ratio Y, bool IsPath);
+        public Rgb24 Color { get; } = color;
 
-    private sealed record Resource(ResourceKind Kind, string Name, StyleElement Element);
+        public Ratio Opacity { get; } = opacity;
+    }
+
+    private readonly struct Form(string style, Angle angle, Ratio x, Ratio y, bool isPath)
+    {
+        public string Style { get; } = style;
+
+        public Angle Angle { get; } = angle;
+
+        public Ratio X { get; } = x;
+
+        public Ratio Y { get; } = y;
+
+        public bool IsPath { get; } = isPath;
+    }
+
+    private sealed class Resource(ResourceKind kind, string name, StyleElement element)
+    {
+        public ResourceKind Kind { get; } = kind;
+
+        public string Name { get; } = name;
+
+        public StyleElement Element { get; } = element;
+    }
 
     private sealed class StyleElement(OdfNamespace ns, string localName)
     {

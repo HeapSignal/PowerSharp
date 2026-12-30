@@ -1,0 +1,26 @@
+{
+  "description": "The metafiles of MetafileVisualTests (T14.26.02). A file without a deck is written by MetafileFixtures record by record; the others are parts of decks of the corpus. playAs: emf when Windows has to play the plain records only. reports: what the interpreter reports.",
+  "files": [
+    {"name": "emf-shapes.emf", "purpose": "Rectangle, round rectangle, ellipse, pie, chord and arc with pens and brushes", "license": "MIT"},
+    {"name": "emf-polygons.emf", "purpose": "Polygons with both fill rules, a curve, an open line, two figures in one record", "license": "MIT"},
+    {"name": "emf-pens.emf", "purpose": "Plain and geometric pens: widths, caps, joins, dashes, inside of the frame", "license": "MIT"},
+    {"name": "emf-hatches.emf", "purpose": "The six hatches with and without a background", "license": "MIT"},
+    {"name": "emf-paths.emf", "purpose": "Paths that are filled, stroked, both, and that clip", "license": "MIT"},
+    {"name": "emf-transforms.emf", "purpose": "World transforms, saved states and a window whose y axis goes up", "license": "MIT"},
+    {"name": "emf-bitmaps.emf", "purpose": "Bitmaps of 32 bits and 1 bit: whole, a part, mirrored", "license": "MIT"},
+    {"name": "emf-text.emf", "purpose": "Text: weights, underline, a turned line, alignments", "license": "MIT"},
+    {"name": "emfplus-shapes.emf", "purpose": "EMF+ rectangles, ellipses, pie, arc, dashed lines and a curve", "license": "MIT"},
+    {"name": "emfplus-brushes.emf", "purpose": "EMF+ gradient, hatches, half clear colors and a turned rectangle", "license": "MIT"},
+    {"name": "emfplus-dual.emf", "purpose": "EMF+ circles and EMF squares in one file: the circles count", "license": "MIT"},
+    {"name": "emfplus-getdc.emf", "purpose": "A square of EMF records behind EmfPlusGetDC, which counts, and one before it, which does not", "license": "MIT"},
+    {"name": "emfplus-damaged.emf", "purpose": "A damaged EMF+ object: the EMF records count", "license": "MIT", "playAs": "emf", "reports": "PS1408 PS1418"},
+    {"name": "wmf-shapes.wmf", "purpose": "WMF shapes, polygon and polyline", "license": "MIT"},
+    {"name": "wmf-text.wmf", "purpose": "WMF text in two fonts", "license": "MIT"},
+    {"name": "office-1.emf", "purpose": "The preview of an object or control that Office made", "license": "MIT", "deck": "team-authored/ole-embedded", "part": "ppt/media/image1.emf"},
+    {"name": "office-2.emf", "purpose": "The preview of an object or control that Office made", "license": "MIT", "deck": "team-authored/ole-embedded", "part": "ppt/media/image2.emf"},
+    {"name": "office-3.emf", "purpose": "The preview of an object or control that Office made", "license": "MIT", "deck": "team-authored/animations-media-verbs", "part": "ppt/media/image2.emf"},
+    {"name": "office-4.emf", "purpose": "A picture that Office made", "license": "MIT", "deck": "team-authored/ppt-shape-custom-geometry-converted", "part": "ppt/media/image5.emf"},
+    {"name": "office-5.wmf", "purpose": "The preview of an object or control that Office made", "license": "MIT", "deck": "team-authored/activex-controls", "part": "ppt/media/image3.wmf"},
+    {"name": "office-6.wmf", "purpose": "The preview of an object or control that Office made", "license": "MIT", "deck": "team-authored/activex-forms-properties", "part": "ppt/media/image5.wmf"}
+  ]
+}

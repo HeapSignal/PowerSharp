@@ -322,6 +322,26 @@ public sealed class BlobStoreTests
 
     [TestMethod]
     [Requirement("FR-ARC-041")]
+    [DataRow(200_000)]
+    [DataRow(199_000)]
+    [DataRow(0)]
+    [DataRow(300_000)]
+    public void AddKnownLength_KeepsWhatTheStreamHas_WhateverWasExpected(int expected)
+    {
+        byte[] data = new byte[200_000];
+        new Random(7).NextBytes(data);
+        using var store = new BlobStore(new BlobStoreOptions { MaxInMemoryBytes = 1_000_000, AllowTemporaryFiles = false });
+
+        BlobId id = store.AddKnownLength(new NonSeekableStream(data), expected, CancellationToken.None);
+
+        Assert.AreEqual(BlobId.Compute(data), id);
+        CollectionAssert.AreEqual(data, ReadAll(store.Get(id)));
+        Assert.AreEqual(data.Length, store.MemoryBytes);
+        _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => store.AddKnownLength(new NonSeekableStream(data), -1, CancellationToken.None));
+    }
+
+    [TestMethod]
+    [Requirement("FR-ARC-041")]
     public void Add_Stream_UnknownLengthWithinTheBudget_IsJoinedIntoOneArray()
     {
         using BlobStore store = new(new BlobStoreOptions { MaxInMemoryBytes = 1_000_000, AllowTemporaryFiles = false });

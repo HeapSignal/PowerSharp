@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Reflection;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -508,8 +509,7 @@ internal static class SchemaGenerator
         else if (!schema.ContainsKey("enum"))
         {
             object? converter = context.TypeInfo.Kind == JsonTypeInfoKind.None ? GetConverter(context.TypeInfo.Options, type) : null;
-            if (context.PropertyInfo?.AttributeProvider?.GetCustomAttributes(typeof(JsonConverterAttribute), inherit: false) is [JsonConverterAttribute { ConverterType: { } own }]
-                && own.IsAssignableTo(typeof(IEnumNameConverter)))
+            if (GetOwnConverter(context.PropertyInfo) is { } own && own.IsAssignableTo(typeof(IEnumNameConverter)))
             {
                 // Without its converter the class of such a value looks like an object.
                 schema.Clear();
@@ -527,6 +527,14 @@ internal static class SchemaGenerator
     private static JsonConverter GetConverter(JsonSerializerOptions options, Type type)
     {
         return options.GetConverter(Nullable.GetUnderlyingType(type) ?? type);
+    }
+
+    /// <summary>The converter that stands at a property. The contracts of the library do not carry the attributes of their properties (T35.08.05), so this looks at the class.</summary>
+    private static Type? GetOwnConverter(JsonPropertyInfo? contract)
+    {
+        return contract?.DeclaringType.GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
+            .FirstOrDefault(property => (property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? JsonNamingPolicy.CamelCase.ConvertName(property.Name)) == contract.Name)
+            ?.GetCustomAttribute<JsonConverterAttribute>(inherit: false)?.ConverterType;
     }
 
     private static JsonArray? GetEnumNames(object? converter, bool isNullable)

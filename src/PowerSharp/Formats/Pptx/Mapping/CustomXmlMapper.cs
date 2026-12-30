@@ -23,19 +23,32 @@ namespace PowerSharp.Formats.Pptx.Mapping;
 internal sealed record CustomDataPartContent(PartPlanEntry Entry, Action<Stream, OperationScope, OoxmlConformance> Write);
 
 /// <summary>What a load remembers about one custom XML item, so that the save can keep the names and copy what did not change.</summary>
-/// <param name="Item">The name of the item part in the source package.</param>
-/// <param name="Properties">The name of the item-properties part that the item owns in the source package, or <see langword="null"/> when the item had none, or shared it with an earlier item.</param>
-/// <param name="Blob">The blob of the item bytes as read.</param>
-/// <param name="FileItemId">The <c>ds:itemID</c> as the properties part had it, or <see langword="null"/> when there was no usable properties part. The id of the part can differ from it: a duplicate was replaced (<c>PS0715</c>).</param>
-/// <param name="SchemaReferences">The <c>ds:schemaRef@ds:uri</c> values as the properties part had them.</param>
-/// <param name="Relationships">The relationships of the item part as read.</param>
-internal sealed record LoadedCustomXml(
-    PartName Item,
-    PartName? Properties,
-    BlobId Blob,
-    Guid? FileItemId,
-    ImmutableArray<string> SchemaReferences,
-    ImmutableArray<Relationship> Relationships);
+/// <param name="item">The name of the item part in the source package.</param>
+/// <param name="properties">The name of the item-properties part that the item owns in the source package, or <see langword="null"/> when the item had none, or shared it with an earlier item.</param>
+/// <param name="blob">The blob of the item bytes as read.</param>
+/// <param name="fileItemId">The <c>ds:itemID</c> as the properties part had it, or <see langword="null"/> when there was no usable properties part. The id of the part can differ from it: a duplicate was replaced (<c>PS0715</c>).</param>
+/// <param name="schemaReferences">The <c>ds:schemaRef@ds:uri</c> values as the properties part had them.</param>
+/// <param name="relationships">The relationships of the item part as read.</param>
+internal sealed class LoadedCustomXml(
+    PartName item,
+    PartName? properties,
+    BlobId blob,
+    Guid? fileItemId,
+    ImmutableArray<string> schemaReferences,
+    ImmutableArray<Relationship> relationships)
+{
+    public PartName Item { get; } = item;
+
+    public PartName? Properties { get; } = properties;
+
+    public BlobId Blob { get; } = blob;
+
+    public Guid? FileItemId { get; } = fileItemId;
+
+    public ImmutableArray<string> SchemaReferences { get; } = schemaReferences;
+
+    public ImmutableArray<Relationship> Relationships { get; } = relationships;
+}
 
 /// <summary>
 /// The custom XML items that a load read (spec 07 section 4.11, FR-DOM-204): the parts by the name of their item part, which the customer data lists resolve
@@ -508,5 +521,12 @@ internal static class CustomXmlMapper
     }
 
     // What the properties part gave: the part that the item owns, its item ID and its schema references; default for an item without a usable properties part.
-    private readonly record struct PropertiesRead(PartName? Name, Guid? ItemId, ImmutableArray<string> SchemaReferences);
+    private readonly struct PropertiesRead(PartName? name, Guid? itemId, ImmutableArray<string> schemaReferences)
+    {
+        public PartName? Name { get; init; } = name;
+
+        public Guid? ItemId { get; } = itemId;
+
+        public ImmutableArray<string> SchemaReferences { get; } = schemaReferences;
+    }
 }

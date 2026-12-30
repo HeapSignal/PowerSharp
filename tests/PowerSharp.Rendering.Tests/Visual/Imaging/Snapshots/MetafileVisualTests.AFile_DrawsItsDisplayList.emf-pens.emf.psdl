@@ -1,0 +1,46 @@
+psdl-text 1
+page Slide 0 ""
+size 144 144
+background none
+PushTransform [0.72 0 0 0.72 0 0]
+  path1 = M 10 12 L 190 12
+  stroke1 = width 0
+  paint1 = Solid rgba(0.1882 0.1882 0.2197 1)
+  StrokePath path1 stroke1 paint1
+  path2 = M 10 24 L 190 24
+  stroke2 = width 3 cap Round
+  StrokePath path2 stroke2 paint1
+  path3 = M 10 36 L 190 36
+  stroke3 = width 7 cap Round
+  StrokePath path3 stroke3 paint1
+  path4 = M 15 95 L 40 55 L 65 95
+  stroke4 = width 10 cap Round join Round
+  paint2 = Solid rgba(0.2354 0.4707 0.7217 1)
+  StrokePath path4 stroke4 paint2
+  path5 = M 77 95 L 102 55 L 127 95
+  stroke5 = width 10 cap Square
+  StrokePath path5 stroke5 paint2
+  path6 = M 139 95 L 164 55 L 189 95
+  stroke6 = width 10 join Bevel
+  StrokePath path6 stroke6 paint2
+  path7 = M 10 112 L 190 112
+  stroke7 = width 4 join Round dash 12 4
+  paint3 = Solid rgba(0.8157 0.4707 0.157 1)
+  StrokePath path7 stroke7 paint3
+  path8 = M 10 123 L 190 123
+  stroke8 = width 4 join Round dash 4 4
+  StrokePath path8 stroke8 paint3
+  path9 = M 10 134 L 190 134
+  stroke9 = width 4 join Round dash 12 4 4 4
+  StrokePath path9 stroke9 paint3
+  path10 = M 10 145 L 190 145
+  stroke10 = width 4 join Round dash 12 4 4 4 4 4
+  StrokePath path10 stroke10 paint3
+  path11 = M 15 158 L 90 158 L 90 190 L 15 190 Z
+  stroke11 = width 8
+  paint4 = Solid rgba(0.251 0.5647 0.3765 1)
+  StrokePath path11 stroke11 paint4
+  path12 = M 110 158 L 185 158 L 185 190 L 110 190 Z
+  stroke12 = width 8 cap Round
+  StrokePath path12 stroke12 paint4
+PopTransform

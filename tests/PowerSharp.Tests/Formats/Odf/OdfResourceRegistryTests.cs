@@ -63,7 +63,7 @@ public sealed class OdfResourceRegistryTests
             Scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(Sink));
             Package = OdfPackage.Open(Archive, Scope);
             Package.GetManifest();
-            Source = withSource ? PackageSource.Open(new MemoryStream(archive, writable: false), SourceAccess.KeepOpen, Blobs) : null;
+            Source = withSource ? SourceOpener.Open(new MemoryStream(archive, writable: false), SourceAccess.KeepOpen, Blobs) : null;
         }
 
         public CountingStream Archive { get; }
@@ -76,7 +76,7 @@ public sealed class OdfResourceRegistryTests
 
         public OdfPackage Package { get; }
 
-        public PackageSource? Source { get; }
+        public DocumentSource? Source { get; }
 
         public string[] Codes => [.. Sink.Diagnostics.Select(static d => d.Code.Value)];
 

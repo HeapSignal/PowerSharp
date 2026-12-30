@@ -194,7 +194,7 @@ internal sealed class NativeRasterBackend : IRasterEngine { /* uses the table; I
 | FR-NAT-028 | Glyph outlines MUST be taken from the display list's path section when the encoder embedded them (03 §8), and otherwise requested by outline ID through `get_glyph_outline`, which delivers them (in the units the display list records) through the path-sink functions; requested outlines MUST be cached per context by outline ID. | P1 | M3 | U |
 | FR-NAT-029 | Callbacks MUST be invoked only on the thread that called `render_page` or `render_island`, during a prefetch phase before any worker thread gets work of the call; workers that an earlier call of the context started wait during it (FR-NAT-069). | P1 | M3 | U |
 | FR-NAT-030 | A non-zero `cancel_flag` MUST stop rendering within 10 ms and return `PS_ERR_CANCELLED`. | P1 | M3 | U |
-| FR-NAT-031 | A `PsContext` MUST NOT be used by two threads at once (the binding serializes per context); a `PsDisplayList` MUST be immutable and usable from several contexts concurrently. | P1 | M3 | U |
+| FR-NAT-031 | A `PsContext` MUST NOT be used by two threads at once (the binding serializes per context); a `PsDisplayList` MUST be immutable and usable from several contexts concurrently. A backend gives its contexts back to its factory, which keeps up to four idle ones for backends with equal options; a context with which a call failed is destroyed, and an idle one keeps at most 32 MB. | P1 | M3 | U |
 | FR-NAT-032 | No panic MUST be reachable from an ABI function for any input; allocation of large buffers MUST be fallible (`try_reserve`) and map to `PS_ERR_OUT_OF_MEMORY`. Because release builds abort on panic, fuzzing (TR-NAT-005) MUST show no panics before a release ships. | P1 | M3 | F |
 | FR-NAT-033 | The library MUST hold no global mutable state other than the lazily initialized, immutable function table and CPU feature set. | P1 | M3 | A |
 
@@ -243,7 +243,7 @@ internal sealed class NativeRasterBackend : IRasterEngine { /* uses the table; I
 | FR-NAT-121 | Linux glibc builds MUST target glibc 2.17 (manylinux2014 container or `cargo-zigbuild`); musl builds MUST link the Rust standard library statically and depend on nothing but the musl C library. | P1 | M6 | C |
 | FR-NAT-122 | Android builds MUST produce one `.so` per ABI (arm64-v8a, x86_64, armeabi-v7a, x86) linked with 16 KB page alignment. | P2 | M6 | C |
 | FR-NAT-123 | iOS, iOS simulator, tvOS and Mac Catalyst builds MUST produce static libraries added to consuming apps through `buildTransitive` targets with `NativeReference` items. | P2 | M6 | C |
-| FR-NAT-124 | A browser-wasm build MAY be produced as an Emscripten static library linked with `NativeFileReference`, single-threaded unless WebAssembly threads are enabled by the app. | P3 | M7 | C |
+| FR-NAT-124 | A browser-wasm build MAY be produced as an Emscripten static library linked with `NativeFileReference`, single-threaded unless WebAssembly threads are enabled by the app. An app links the library when the workload wasm-tools is installed; `PowerSharpNativeWebAssembly=false` leaves it out. | P3 | M7 | C |
 | FR-NAT-125 | Linux RISC-V 64 and LoongArch 64 builds MAY be produced (P3). | P3 | M7 | C |
 | FR-NAT-126 | Each build MUST run the native unit tests on its target (or under emulation) and the ABI conformance tests (02 §6). | P1 | M6 | C |
 
@@ -262,9 +262,9 @@ internal sealed class NativeRasterBackend : IRasterEngine { /* uses the table; I
 |---|---|---|---|---|
 | FR-NAT-190 | `cargo xtask gate --rid <rid>` MUST run the chapter 35 render benchmark suite with both backends on the RID's reference runner and compute the geometric-mean speedup of native over managed (median of 15 runs per page after 3 warm-ups). | P1 | M7 | B |
 | FR-NAT-191 | The core MUST be enabled by default on a RID only when the speedup is at least 1.5 and the parity corpus passes the 03 §7 tolerance on that RID (ADR-0003). | P1 | M7 | B, V |
-| FR-NAT-192 | Gate results (commit, toolchain, runner CPU, per-page times, speedup, parity result, decision) MUST be written to `native/gate/<rid>.json` and compiled into the binding's gate table at pack time. | P1 | M7 | C |
+| FR-NAT-192 | The gate results of every RID (commit, runner CPU, per-page times, speedup, what is missing, such as parity, and the decision) MUST be written by `powersharp-bench native-gate` to `docs/perf/native-gate.md`, and the RIDs that are on by default to `src/PowerSharp.Rendering.Native/NativeDefaults.g.cs`, which is the only gate table ([35 §6.4](35-nfr-performance.md#64-native-core-enablement-gate), D-198). Both files are committed; the toolchain is the one that `native/rust-toolchain.toml` of the commit pins. | P1 | M7 | C |
 | FR-NAT-193 | The gate table MUST record the CPU feature level benchmarked; `Auto` MUST stay managed on a CPU below that level. | P1 | M7 | U |
-| FR-NAT-194 | A release MUST NOT enable a RID whose gate result is older than the release's native source commit. | P1 | M7 | C |
+| FR-NAT-194 | A release MUST NOT enable a RID whose gate result is older than the release's native source commit, the last one that changed `native/`. `powersharp-bench native-gate` MUST count a result whose commit is neither that commit nor a descendant of it as missing, also when the history to tell is not there: the RID goes back to opt-in, and a release whose committed table has it on is refused. | P1 | M7 | C |
 
 ### 4.8 Supply chain, reproducibility and packaging
 
@@ -332,7 +332,7 @@ The commands of a page run one after the other. Each step of a command with many
 
 ### 6.4 Gate evaluation
 
-For each benchmark page p: t_m(p) and t_n(p) are the medians of 15 timed renders after 3 warm-ups for the managed and native backends at the suite's resolution. Speedup = exp(mean over p of ln(t_m(p) ÷ t_n(p))). The decision is `enabled` when speedup ≥ 1.5 and the parity job for the same commit and RID passed.
+For each benchmark page p: t_m(p) and t_n(p) are the medians of 15 timed renders after 3 warm-ups for the managed and native backends at the suite's resolution. Speedup = exp(mean over p of ln(t_m(p) ÷ t_n(p))). The decision is `enabled` when speedup ≥ 1.5 and the parity job for the same commit and RID passed. `cargo xtask gate` prints this decision for one computer; the table that ships comes from the gate of [35 §6.4](35-nfr-performance.md#64-native-core-enablement-gate), which asks for more evidence and switches a RID off again below 1.3.
 
 ### 6.5 RIDs and Rust targets
 
@@ -400,7 +400,7 @@ Measured on the RID's reference runner with the chapter 35 render suite.
 | TR-NAT-009 | Fallback tests MUST cover a missing library, a wrong ABI version, a context failure, an unsupported command and a cancelled render. | P1 | M3 | U |
 | TR-NAT-010 | SIMD equivalence tests MUST force each available path and compare outputs byte for byte. | P1 | M6 | U |
 | TR-NAT-011 | Thread-count equivalence tests MUST compare outputs for 1, 2, 3 and 8 threads. | P1 | M6 | U |
-| TR-NAT-012 | The gate job MUST produce `native/gate/<rid>.json` for every enabled RID before release. | P1 | M7 | B |
+| TR-NAT-012 | The gate job (`native-gate.yml`) MUST measure every enabled RID at the commit of the release and produce its row of `docs/perf/native-gate.md` before release. | P1 | M7 | B |
 | TR-NAT-013 | `cargo-deny` and `cargo-about` MUST run on every change under `/native`. | P0 | M3 | C |
 
 Exit criteria for E26: TR-NAT-001..013 pass on all P0 and P1 RIDs; the gate decision is recorded for each; with the core disabled or missing, every managed test still passes.
@@ -426,3 +426,4 @@ The native core adds no operations, `DeckView` fields, refs or lint rules: it ch
 8. Gate thresholds for Tier 2 and Tier 3 RIDs without dedicated benchmark runners. Proposed: stay opt-in. Lead decides. Tracked as D-119.
 9. ~~How `psr_abi_version()` reports `PS_ABI_MAJOR` and `PS_ABI_MINOR`.~~ Resolved by T26.01.02: the placeholder export is removed, and the version is negotiated only through `ps_get_api(major, min_minor, out)`, whose table carries `abi_major` and `abi_minor` as separate `u16` fields. No packed form exists.
 10. Native library probing and integrity (threat model gap G-08). FR-NAT-091 probes the caller's path, the application directory, `runtimes/<rid>/native` and the default probing paths, and nothing verifies the library that is loaded, so a planted library in a writable directory could be loaded. Proposed: restrict default probing to the assembly's own directory and the `runtimes/<rid>/native` asset (never the current directory or `PATH`), keep the caller's explicit path first, and optionally check the library's SHA-256 against a value stored in the package. Lead decides. Tracked as D-142.
+11. Two limits that the first measurements question (T26.15.05). NFR-NAT-002: with fills shared row by row four threads draw 1.3 times as fast as one, since one thread became about 3.4 times as fast; 2.8 needs a design in which each thread draws all commands of its part of the page. NFR-NAT-003: loading and the first context take 10 ms with the JIT, most of it compiling. Proposed: keep both limits, and measure NFR-NAT-003 in a NativeAOT program. Tracked as D-202.

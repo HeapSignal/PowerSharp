@@ -27,14 +27,26 @@ public readonly record struct MotionPathBounds(double Left, double Top, double R
 }
 
 /// <summary>An affine map of the plane in the row-vector convention of <see cref="Matrix3x2"/>, in double precision.</summary>
-/// <param name="M11">The factor from x to x.</param>
-/// <param name="M12">The factor from x to y.</param>
-/// <param name="M21">The factor from y to x.</param>
-/// <param name="M22">The factor from y to y.</param>
-/// <param name="Dx">The translation in x.</param>
-/// <param name="Dy">The translation in y.</param>
-internal readonly record struct PathAffine(double M11, double M12, double M21, double M22, double Dx, double Dy)
+/// <param name="m11">The factor from x to x.</param>
+/// <param name="m12">The factor from x to y.</param>
+/// <param name="m21">The factor from y to x.</param>
+/// <param name="m22">The factor from y to y.</param>
+/// <param name="dx">The translation in x.</param>
+/// <param name="dy">The translation in y.</param>
+internal readonly struct PathAffine(double m11, double m12, double m21, double m22, double dx, double dy)
 {
+    public double M11 { get; } = m11;
+
+    public double M12 { get; } = m12;
+
+    public double M21 { get; } = m21;
+
+    public double M22 { get; } = m22;
+
+    public double Dx { get; } = dx;
+
+    public double Dy { get; } = dy;
+
     internal bool HasTranslation => Dx != 0.0 || Dy != 0.0;
 
     internal bool IsFinite =>

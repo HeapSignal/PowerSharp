@@ -499,8 +499,12 @@ internal static class TimeBehaviorReaders
     }
 
     // The records of one behavior.
-    private readonly record struct Parts(TimeRecordContext Context, RecordEntry Record)
+    private readonly struct Parts(TimeRecordContext context, RecordEntry record)
     {
+        public TimeRecordContext Context { get; } = context;
+
+        public RecordEntry Record { get; } = record;
+
         internal bool TryRead(RecordType type, int length, out TimeAtom atom)
         {
             return TimeAtom.TryRead(Context.Reader, Context.Find(Record, type), length, out atom);

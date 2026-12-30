@@ -12,10 +12,17 @@ using PowerSharp.Formats.Pptx.Preservation;
 namespace PowerSharp.Security;
 
 /// <summary>What <see cref="LabelInfoReader.Read"/> found in a label metadata part.</summary>
-/// <param name="IsLabelList"><see langword="true"/> when the root of the part is <c>clbl:labelList</c>; otherwise nothing was read and the caller keeps the part as it is.</param>
-/// <param name="Labels">The number of labels that were added to the collection.</param>
-/// <param name="Malformed">The number of <c>clbl:label</c> elements that were left out of the collection and preserved (PS3212).</param>
-internal readonly record struct LabelInfoReadResult(bool IsLabelList, int Labels, int Malformed);
+/// <param name="isLabelList"><see langword="true"/> when the root of the part is <c>clbl:labelList</c>; otherwise nothing was read and the caller keeps the part as it is.</param>
+/// <param name="labels">The number of labels that were added to the collection.</param>
+/// <param name="malformed">The number of <c>clbl:label</c> elements that were left out of the collection and preserved (PS3212).</param>
+internal readonly struct LabelInfoReadResult(bool isLabelList, int labels, int malformed)
+{
+    public bool IsLabelList { get; } = isLabelList;
+
+    public int Labels { get; } = labels;
+
+    public int Malformed { get; } = malformed;
+}
 
 /// <summary>
 /// The attribute values of a label as the file wrote them: the lexical form of each attribute, so that a writer that finds the value unchanged writes the same text (SR-SEC-012).

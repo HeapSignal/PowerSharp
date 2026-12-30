@@ -267,10 +267,10 @@ internal sealed class DocumentStatistics
 
         private void ReadBody(TextBody body)
         {
-            foreach (Paragraph paragraph in body.Paragraphs)
+            foreach (Paragraph paragraph in body.ParagraphNodes)
             {
                 _text.Clear();
-                foreach (InlineItem item in paragraph.Items)
+                foreach (InlineItem item in paragraph.ItemNodes)
                 {
                     // An equation is not counted as words: it stays one object, whatever its LaTeX is.
                     if (item is Equations.EquationItem)

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 
@@ -70,9 +71,12 @@ internal static class DiagramTokens
     internal static TEnum Parse<TEnum>(string token)
         where TEnum : unmanaged, Enum
     {
-        string[] tokens = Table<TEnum>.Tokens;
-        int index = ModelProperty.IndexOfToken(tokens, token);
-        int value = index < 0 ? tokens.Length : index;
+        ArgumentNullException.ThrowIfNull(token);
+        if (!Table<TEnum>.Numbers.TryGetValue(token, out int value))
+        {
+            value = Table<TEnum>.Tokens.Length;
+        }
+
         return Unsafe.As<int, TEnum>(ref value);
     }
 
@@ -98,7 +102,7 @@ internal static class DiagramTokens
     internal static IReadOnlyList<string> Tokens<TEnum>()
         where TEnum : unmanaged, Enum
     {
-        return Array.AsReadOnly(Table<TEnum>.Tokens);
+        return Table<TEnum>.All;
     }
 
     /// <summary>Returns whether an enumeration has a token.</summary>
@@ -420,5 +424,20 @@ internal static class DiagramTokens
         where TEnum : unmanaged, Enum
     {
         internal static readonly string[] Tokens = TableOf(typeof(TEnum));
+        internal static readonly ReadOnlyCollection<string> All = Array.AsReadOnly(Tokens);
+
+        // A definition has thousands of constraints, whose types are 64 tokens.
+        internal static readonly Dictionary<string, int> Numbers = Number(Tokens);
+    }
+
+    private static Dictionary<string, int> Number(string[] tokens)
+    {
+        var numbers = new Dictionary<string, int>(tokens.Length, StringComparer.Ordinal);
+        for (int i = 0; i < tokens.Length; i++)
+        {
+            numbers.Add(tokens[i], i);
+        }
+
+        return numbers;
     }
 }

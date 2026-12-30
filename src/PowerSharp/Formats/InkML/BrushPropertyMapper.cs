@@ -24,15 +24,24 @@ internal sealed record InkEffectTexture(Length AnchorX, Length AnchorY, double S
 }
 
 /// <summary>The result of mapping the properties of a brush (<see cref="BrushPropertyMapper"/>).</summary>
-/// <param name="Brush">The public brush.</param>
-/// <param name="Texture">The texture placement of its ink effect.</param>
-/// <param name="DefaultedProperties">The names of the properties that were present but did not conform to their definition, so that the default was used, in document order, without repeats.</param>
-/// <param name="UnmappedProperties">The names of the properties that the mapper does not know; the brush definition keeps them as read. In document order, without repeats.</param>
-internal sealed record InkBrushMapping(
-    InkPen Brush,
-    InkEffectTexture Texture,
-    IReadOnlyList<string> DefaultedProperties,
-    IReadOnlyList<string> UnmappedProperties);
+/// <param name="brush">The public brush.</param>
+/// <param name="texture">The texture placement of its ink effect.</param>
+/// <param name="defaultedProperties">The names of the properties that were present but did not conform to their definition, so that the default was used, in document order, without repeats.</param>
+/// <param name="unmappedProperties">The names of the properties that the mapper does not know; the brush definition keeps them as read. In document order, without repeats.</param>
+internal sealed class InkBrushMapping(
+    InkPen brush,
+    InkEffectTexture texture,
+    IReadOnlyList<string> defaultedProperties,
+    IReadOnlyList<string> unmappedProperties)
+{
+    public InkPen Brush { get; } = brush;
+
+    public InkEffectTexture Texture { get; } = texture;
+
+    public IReadOnlyList<string> DefaultedProperties { get; } = defaultedProperties;
+
+    public IReadOnlyList<string> UnmappedProperties { get; } = unmappedProperties;
+}
 
 /// <summary>
 /// Maps the <c>brushProperty</c> entries of an InkML brush to the public <see cref="InkPen"/> (spec 15 FR-MED-184, FR-MED-185, SR-MED-072; W3C InkML

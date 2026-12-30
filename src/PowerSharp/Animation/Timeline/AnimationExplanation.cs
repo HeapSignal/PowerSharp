@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.Animation;
 
@@ -102,5 +103,5 @@ public sealed record AnimationExplanation(uint ShapeId, int Step, TimeSpan Offse
 
 /// <summary>The source-generated JSON contract of <see cref="AnimationExplanation"/>: camelCase, enumerations as text, nulls left out.</summary>
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, UseStringEnumConverter = true, MaxDepth = 64)]
-[JsonSerializable(typeof(AnimationExplanation))]
-internal sealed partial class AnimationExplanationJsonContext : JsonSerializerContext;
+[JsonContract(typeof(AnimationExplanation))]
+internal sealed partial class AnimationExplanationJsonContext : JsonContractContext;

@@ -498,6 +498,18 @@ internal sealed class ImageUsageTracker
         // The images of the text that a node holds: one use for each picture bullet, with the preserved uses inside its blip right after it, and then those of the runs.
         void CollectText(ModelNode host)
         {
+            if (host is not ITextBodyOwner owner)
+            {
+                CollectTextOf(host);
+            }
+            else if (owner.TextBody is { } body && RunImages.HasAny(body))
+            {
+                CollectTextOf(host);
+            }
+        }
+
+        void CollectTextOf(ModelNode host)
+        {
             foreach ((ParagraphProperties owner, ImageReference image) in BulletImages.OfHost(host))
             {
                 uses.Add((image, new ImageUsage(host, ImageUsageKind.PictureBullet, ImageUsageRole.Image)));
@@ -537,5 +549,12 @@ internal sealed class ImageUsageTracker
 
     private sealed record PreservedUsage(ModelNode Owner, string RelationshipId, ImageReference Image);
 
-    private sealed record PreservedView(Dictionary<ModelNode, PreservedUsage[]> ByOwner, ModelNode[] Owners, long Stamp);
+    private sealed class PreservedView(Dictionary<ModelNode, PreservedUsage[]> byOwner, ModelNode[] owners, long stamp)
+    {
+        public Dictionary<ModelNode, PreservedUsage[]> ByOwner { get; } = byOwner;
+
+        public ModelNode[] Owners { get; } = owners;
+
+        public long Stamp { get; } = stamp;
+    }
 }

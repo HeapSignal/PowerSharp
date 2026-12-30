@@ -41,18 +41,33 @@ internal enum WorkbookSheetState
 /// again (spec 16 FR-CHM-271). Every sheet has an entry, chart sheets and the like included, because <c>localSheetId</c> and the writer count
 /// them all.
 /// </summary>
-/// <param name="Name">The name of the sheet as written; empty when the attribute is missing.</param>
-/// <param name="SheetId">The <c>sheetId</c> as written, or <see langword="null"/> when the attribute is missing.</param>
-/// <param name="State">The visibility; <see cref="WorkbookSheetState.Visible"/> when the attribute is missing or has no known value.</param>
-/// <param name="Kind">What the sheet is.</param>
-/// <param name="RelationshipId">The <c>r:id</c> as written, or <see langword="null"/> when the attribute is missing.</param>
-/// <param name="Part">The part that the relationship names, or <see langword="null"/> when there is no internal relationship; the part does not have to exist.</param>
-/// <param name="WorksheetIndex">The zero-based index in <see cref="ChartWorkbook.Worksheets"/> of a <see cref="WorkbookSheetKind.Worksheet"/>, otherwise -1.</param>
-internal sealed record WorkbookSheetEntry(
-    string Name,
-    string? SheetId,
-    WorkbookSheetState State,
-    WorkbookSheetKind Kind,
-    string? RelationshipId,
-    PartName? Part,
-    int WorksheetIndex);
+/// <param name="name">The name of the sheet as written; empty when the attribute is missing.</param>
+/// <param name="sheetId">The <c>sheetId</c> as written, or <see langword="null"/> when the attribute is missing.</param>
+/// <param name="state">The visibility; <see cref="WorkbookSheetState.Visible"/> when the attribute is missing or has no known value.</param>
+/// <param name="kind">What the sheet is.</param>
+/// <param name="relationshipId">The <c>r:id</c> as written, or <see langword="null"/> when the attribute is missing.</param>
+/// <param name="part">The part that the relationship names, or <see langword="null"/> when there is no internal relationship; the part does not have to exist.</param>
+/// <param name="worksheetIndex">The zero-based index in <see cref="ChartWorkbook.Worksheets"/> of a <see cref="WorkbookSheetKind.Worksheet"/>, otherwise -1.</param>
+internal sealed class WorkbookSheetEntry(
+    string name,
+    string? sheetId,
+    WorkbookSheetState state,
+    WorkbookSheetKind kind,
+    string? relationshipId,
+    PartName? part,
+    int worksheetIndex)
+{
+    public string Name { get; } = name;
+
+    public string? SheetId { get; } = sheetId;
+
+    public WorkbookSheetState State { get; } = state;
+
+    public WorkbookSheetKind Kind { get; } = kind;
+
+    public string? RelationshipId { get; } = relationshipId;
+
+    public PartName? Part { get; } = part;
+
+    public int WorksheetIndex { get; } = worksheetIndex;
+}

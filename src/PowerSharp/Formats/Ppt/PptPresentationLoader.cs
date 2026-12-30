@@ -16,6 +16,7 @@ using PowerSharp.Formats.Ppt.Masters;
 using PowerSharp.Formats.Ppt.Media;
 using PowerSharp.Formats.Ppt.Ole;
 using PowerSharp.Formats.Ppt.Persist;
+using PowerSharp.Formats.Ppt.Pictures;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Review;
 using PowerSharp.Formats.Ppt.RoundTrip;
@@ -50,6 +51,8 @@ internal sealed class PptPresentationLoader
     // The programmable tag with the records of PowerPoint 2007.
     private const string DocumentTagName = "___PPT12";
 
+    private BlipStoreReader? _pictures;
+    private BulletPictures? _bullets;
     private readonly LoadOptions _options;
     private readonly OperationScope _scope;
     private readonly DiagnosticsReporter _reporter;
@@ -107,10 +110,12 @@ internal sealed class PptPresentationLoader
     {
         BlobStore? blobs = null;
         Presentation? presentation = null;
+        DocumentSource? source = null;
+        PptPictureSource? pictures = null;
         try
         {
             blobs = new BlobStore(options.Blobs, scope.Diagnostics);
-            using DocumentSource source = SourceOpener.Open(stream, options, blobs, scope);
+            source = SourceOpener.Open(stream, options, blobs, scope);
             using Stream file = source.OpenRead();
             using var decryptor = new PptPersistDecryptor(options, scope);
             var reader = PptReader.Open(file, source.FileName, options.Ppt, scope, decryptor);
@@ -119,11 +124,16 @@ internal sealed class PptPresentationLoader
             presentation.AdoptBlobStore(blobs);
             presentation.SourceFormat = format;
             decryptor.RecordIn(presentation.RecordedSecurity, encryptsDocumentProperties: properties is not null);
+            pictures = new PptPictureSource(source, options);
+            reader.Streams.KeptPictures = reader.Streams.DecryptedPictures is null ? pictures : null;
             new PptPresentationLoader(options, format, scope, presentation).Run(reader, properties, file);
+            presentation.KeepSource(pictures, pictures.IsUsed, source.Access == SourceAccess.KeepOpen ? stream : null);
             return presentation;
         }
         catch
         {
+            pictures?.Dispose();
+            source?.Dispose();
             presentation?.Dispose();
             blobs?.Dispose();
             throw;
@@ -176,6 +186,9 @@ internal sealed class PptPresentationLoader
 
         DocumentContainerInfo info = DocumentContainerReader.Read(document, _reporter, classifier);
         info.ApplyTo(_presentation);
+        var sourceRecords = new PptSourceRecords { Fonts = info.Fonts };
+        sourceRecords.SetLists(document.Reader, info.ExternalObjects, info.Sounds);
+        _presentation.PptRecords = sourceRecords;
         SlideLists lists = SlideListReader.Read(ppt.Store, document, _reporter);
         var report = PptLoadReportBuilder.For(_format, _options.Ppt);
         List<Slide> slides = AddSlides(lists);
@@ -208,13 +221,14 @@ internal sealed class PptPresentationLoader
         {
             // The list of the signatures says what the file had, also when the load left out content; only a complete one can be written again.
             BlobId signed = Keep(file);
-            _presentation.RecordedSecurity.Signatures.SignedFile = new SignedFile(IsOdf: false, _presentation.Blobs, signed, _options);
+            _presentation.RecordedSecurity.Signatures.SignedFile = new SignedFile(isOdf: false, _presentation.Blobs, signed, _options);
             source = isComplete ? source with { SignedFile = signed } : source;
         }
 
         _presentation.PptSource = source;
         SlideShowSettingsMapper.Apply(document.Reader, document.Record, _presentation);
         ViewSettingsMapper.Apply(document.Reader, info.DocInfo, ppt.Store.LastViewType, _presentation);
+        Writer.DocumentSettingsWriter.KeepSettings(sourceRecords, document.Reader, document.Record, info.DocInfo, _presentation);
         ProgTagMapper.ApplyDocument(document.Reader, info.DocInfo, _presentation, _reporter);
         PreservedHolders.Register(_presentation);
 
@@ -229,6 +243,18 @@ internal sealed class PptPresentationLoader
         Finish(report, progress);
         _presentation.PptLoad = new PptLoadFacts(ppt.Directory.UserEditCount, payloads?.Use ?? new PptRoundTripUse(), report.Approximated);
         _packages.Watch(_presentation);
+        sourceRecords.SetPictures(_pictures!, _bullets!.List());
+        sourceRecords.IsOldFile = payloads is not null && !HasLaterRecords();
+        sourceRecords.Watch(_presentation);
+    }
+
+    // A master that is not in the file stands for a slide with colors of its own.
+    private bool HasLaterRecords()
+    {
+        return Writer.RoundTripKeeper.HasKept(_presentation.Settings)
+            || (_presentation.NotesMaster is { } notes && Writer.RoundTripKeeper.HasKept(notes))
+            || (_presentation.HandoutMaster is { } handout && Writer.RoundTripKeeper.HasKept(handout))
+            || _presentation.Masters.Any(static master => master.PageId < FirstMasterId || Writer.RoundTripKeeper.HasKept(master) || master.Layouts.Any(Writer.RoundTripKeeper.HasKept));
     }
 
     // The styles of one entry follow each other.
@@ -359,6 +385,7 @@ internal sealed class PptPresentationLoader
         if (environment is { } defaults)
         {
             kinsoku = FindRecord(reader.Children(defaults), RecordType.Kinsoku);
+            _presentation.PptRecords?.AddDefaults(reader, defaults);
         }
 
         RecordEntry? kinsoku9 = null;
@@ -372,10 +399,12 @@ internal sealed class PptPresentationLoader
         var sounds = new PptSounds(info.Sounds, reader, _presentation);
         KinsokuMapper.Apply(reader, kinsoku, kinsoku9, _presentation);
         var group = DrawingGroup.Read(ppt, reader, drawingGroup, _presentation, _reporter, report);
+        _pictures = group.Blips;
         group.OleObjects = new OleObjectMapper(reader, info.ExternalObjects, ppt.Store, _presentation, ppt.Limits, _reporter);
         group.Controls = new ControlMapper(reader, info.ExternalObjects, ppt.Store, _presentation, ppt.Limits, _reporter);
         group.Media = new MediaFrameMapper(reader, info.ExternalObjects, sounds);
         var pictures = new BulletPictures(reader, bullets, group.Blips);
+        _bullets = pictures;
         var text = new TextMappingContext(info.Fonts, _reporter, report);
         var byId = new Dictionary<uint, Slide>(slides.Count);
         for (int i = 0; i < slides.Count; i++)
@@ -386,10 +415,11 @@ internal sealed class PptPresentationLoader
         var specialActions = new SpecialActionMapper(_presentation.CustomShows);
         var actions = new InteractiveInfoMapper(
             new ExHyperlinkMapper(
-                reader, info.ExternalObjects, info.DocInfo.FindTag(TextExtensionMapper.TagNames[0])?.Data, byId.GetValueOrDefault, slides, specialActions),
+                reader, info.ExternalObjects, info.DocInfo.FindTag(TextExtensionMapper.TagNames[0])?.Data, byId.GetValueOrDefault, slides, specialActions, _presentation.PptRecords),
             specialActions,
             sounds.GetHyperlinkSound,
-            _reporter);
+            _reporter,
+            _presentation.PptRecords);
         DocumentTextDefaults textDefaults = TextDefaultsMapper.Apply(reader, environment, info.DocInfo, _presentation.DefaultTextStyle, text, pictures.Get);
 
         // A size that is not positive is not that of the presentation either; the placeholders of a title slide are shares of it.
@@ -484,7 +514,7 @@ internal sealed class PptPresentationLoader
 
         Dictionary<uint, ContentMaster> contents = ContentMasterReader.Find(context, found);
         var entries = new List<(MasterListEntry Entry, SlideMaster Master)>();
-        var withIds = new List<SlideMaster>();
+        var withIds = new List<SlideBase>();
         foreach (MasterListEntry entry in lists.Masters)
         {
             if (!entry.IsTitleMaster && !contents.ContainsKey(entry.MasterId))
@@ -499,6 +529,13 @@ internal sealed class PptPresentationLoader
 
                 entries.Add((entry, master));
             }
+        }
+
+        // A layout has the identifier of its content master, so that a save as PPT gives the slides the same reference.
+        foreach (ContentMaster content in contents.Values)
+        {
+            content.Layout.PageId = content.MasterId;
+            withIds.Add(content.Layout);
         }
 
         _ = _presentation.PageIds.ReserveFileIds(withIds);

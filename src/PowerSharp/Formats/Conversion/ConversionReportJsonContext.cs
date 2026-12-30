@@ -29,9 +29,9 @@ namespace PowerSharp.Formats.Conversion;
     RespectNullableAnnotations = true,
     RespectRequiredConstructorParameters = true,
     Converters = [typeof(ConversionReportJsonContext.FormatConverter)])]
-[JsonSerializable(typeof(ConversionReport))]
-[JsonSerializable(typeof(ConversionLoss))]
-internal sealed partial class ConversionReportJsonContext : JsonSerializerContext
+[JsonContract(typeof(ConversionReport))]
+[JsonContract(typeof(ConversionLoss))]
+internal sealed partial class ConversionReportJsonContext : JsonContractContext
 {
     /// <summary>Writes a <see cref="DocumentFormat"/> as its camelCase name.</summary>
     internal sealed class FormatConverter : EnumNameConverter<DocumentFormat>

@@ -34,6 +34,7 @@
     <ProjectReference Include="..\..\samples\Charts\CreateCharts\CreateCharts.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\samples\Charts\EditChartData\EditChartData.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\samples\Charts\AgentChartBatch\AgentChartBatch.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\tools\PowerSharp.CorpusGen\PowerSharp.CorpusGen.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 

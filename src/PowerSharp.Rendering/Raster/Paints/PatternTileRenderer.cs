@@ -63,6 +63,7 @@ internal sealed class PatternTileRenderer : IDisposable
 
     private readonly Dictionary<TileKey, PatternTile> _tiles = [];
     private readonly Dictionary<int, double> _reach = [];
+    private readonly Dictionary<int, bool> _hatches = [];
     private long _cachedBytes;
 
     /// <summary>Gets the number of tiles that were rendered or materialized.</summary>
@@ -178,6 +179,21 @@ internal sealed class PatternTileRenderer : IDisposable
         Renders++;
         tile = created;
         return true;
+    }
+
+    /// <summary>Tells whether the tile of a pattern is a hatch (<see cref="TileHatch"/>).</summary>
+    /// <param name="page">The page with the sub-list.</param>
+    /// <param name="subList">The tile.</param>
+    /// <returns><see langword="true"/> for a hatch.</returns>
+    internal bool IsHatch(DisplayList page, PowerSharp.Graphics.Resources.SubListId subList)
+    {
+        if (!_hatches.TryGetValue(subList.Index, out bool hatch))
+        {
+            hatch = TileHatch.Is(page, subList);
+            _hatches.Add(subList.Index, hatch);
+        }
+
+        return hatch;
     }
 
     // The reach of the effects in a sub-list (TileReach); that of most, 0 or infinity whatever the transform, is found once.

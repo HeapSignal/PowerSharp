@@ -11,10 +11,17 @@ namespace PowerSharp.Formats.Pptx.Omml;
 /// Where an element that a matrix does not model was read: <see cref="Row"/> is the row it stands in or in front of, and <see cref="Cells"/> the number of cells of that row
 /// in front of it, or -1 for an element between two rows. The grid is only known once the matrix is read, so the anchors are made then (<see cref="MathPreservation.PlaceGridContent"/>).
 /// </summary>
-/// <param name="Payload">The element as read.</param>
-/// <param name="Row">The row, or the number of rows in front of an element between rows.</param>
-/// <param name="Cells">The number of cells of the row in front of the element, or -1 for an element between rows.</param>
-internal readonly record struct GridKept(PreservedPayload Payload, int Row, int Cells);
+/// <param name="payload">The element as read.</param>
+/// <param name="row">The row, or the number of rows in front of an element between rows.</param>
+/// <param name="cells">The number of cells of the row in front of the element, or -1 for an element between rows.</param>
+internal readonly struct GridKept(PreservedPayload payload, int row, int cells)
+{
+    public PreservedPayload Payload { get; } = payload;
+
+    public int Row { get; } = row;
+
+    public int Cells { get; } = cells;
+}
 
 /// <summary>
 /// Keeps what the Office Math readers do not model (spec 19 section 5.6, SR-MTH-011, FR-MTH-012): unknown elements and attributes of elements that have a node of the

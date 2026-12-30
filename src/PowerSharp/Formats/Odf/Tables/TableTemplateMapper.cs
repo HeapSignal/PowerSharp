@@ -18,10 +18,14 @@ using PowerSharp.Tables.Effective;
 namespace PowerSharp.Formats.Odf.Tables;
 
 /// <summary>A table template of the document as a table style.</summary>
-/// <param name="Style">The style in the presentation.</param>
-/// <param name="CellStyles">The name of the cell style that each region was made from.</param>
-internal sealed record OdfTableTemplate(TableStyle Style, IReadOnlyDictionary<TableRegion, string> CellStyles)
+/// <param name="style">The style in the presentation.</param>
+/// <param name="cellStyles">The name of the cell style that each region was made from.</param>
+internal sealed class OdfTableTemplate(TableStyle style, IReadOnlyDictionary<TableRegion, string> cellStyles)
 {
+    public TableStyle Style { get; } = style;
+
+    public IReadOnlyDictionary<TableRegion, string> CellStyles { get; } = cellStyles;
+
     /// <summary>Finds the cell style that the template gives a cell.</summary>
     /// <param name="table">The table, with its options and merged areas.</param>
     /// <param name="row">The row of the cell.</param>
@@ -136,6 +140,24 @@ internal sealed class TableTemplateMapper
 
         _templates.Add(name, template);
         return template;
+    }
+
+    /// <summary>Gets the names of the templates, by the table style that each became.</summary>
+    public IReadOnlyDictionary<TableStyle, string> Names
+    {
+        get
+        {
+            var names = new Dictionary<TableStyle, string>(ReferenceEqualityComparer.Instance);
+            foreach ((string name, OdfTableTemplate? template) in _templates)
+            {
+                if (template is not null)
+                {
+                    names.Add(template.Style, name);
+                }
+            }
+
+            return names;
+        }
     }
 
     /// <summary>Makes the table styles of all templates of the document (FR-ODP-236).</summary>

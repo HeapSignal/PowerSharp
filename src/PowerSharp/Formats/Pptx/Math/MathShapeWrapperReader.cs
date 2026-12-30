@@ -35,7 +35,21 @@ internal static class MathShapeWrapperReader
     internal static bool HasMath(Shape shape)
     {
         ArgumentNullException.ThrowIfNull(shape);
-        return GetMath(shape).Any();
+        foreach (TextBody body in TextScopeWalker.Bodies([shape], includeSmartArt: false))
+        {
+            foreach (Paragraph paragraph in body.ParagraphNodes)
+            {
+                foreach (InlineItem item in paragraph.ItemNodes)
+                {
+                    if (item is EquationItem)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Gets the equations in the text bodies of a shape, in document order.</summary>

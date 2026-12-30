@@ -31,6 +31,7 @@ internal static class MainMasterReader
     internal static PptMaster Read(PptLoadContext context, RecordReader reader, in RecordEntry container, SlideMaster master)
     {
         MasterTextStyleSet styles = ReadStyles(context, reader, container);
+        context.Presentation.PptRecords?.AddStyles(master, reader, container);
         master.Name = PageRecords.ReadName(reader, container);
         string? template = PageRecords.ReadName(reader, container, TemplateNameInstance);
         styles.Apply(PptTextType.Title, master.TextStyles.Title, context.Text, context.Defaults.Pictures);

@@ -34,6 +34,15 @@ internal class PptContentStage
         return 0;
     }
 
+    /// <summary>Adds a picture that the model does not show to the picture store.</summary>
+    /// <param name="picture">The picture.</param>
+    /// <param name="source">Its index in the file that was read.</param>
+    /// <returns>Its index, from 1, or 0 when the file does not get it.</returns>
+    internal virtual uint AddPicture(ImageReference picture, uint source)
+    {
+        return 0;
+    }
+
     /// <summary>Adds a picture that no image of the presentation has to the picture store.</summary>
     /// <param name="picture">The bytes of the picture.</param>
     /// <returns>Its index, from 1, or 0 when the file does not get it.</returns>
@@ -118,6 +127,12 @@ internal class PptContentStage
     /// <param name="writer">The writer, in the page.</param>
     /// <param name="page">The page.</param>
     internal virtual void WritePageRecords(RecordWriter writer, PptPageEntry page)
+    {
+    }
+
+    /// <summary>Keeps the entry of a link of the file that was read, for a record that names it.</summary>
+    /// <param name="id">The identifier of the entry.</param>
+    internal virtual void KeepLink(uint id)
     {
     }
 

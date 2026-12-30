@@ -200,7 +200,7 @@ internal sealed class PageShapeWriters
         }
 
         home.CopyForWrite(shape, _read, PagePartLayout.Empty, mapRelationship: null);
-        _read.State.Carried!.Set(shape, new CarriedShape(null, DeclaredBackgroundFill: false, AlternateContentLayout.Empty, map));
+        _read.State.Carried!.Set(shape, new CarriedShape(null, declaredBackgroundFill: false, AlternateContentLayout.Empty, map));
     }
 
     /// <summary>Gives the relationships that the preserved content of a copied page names.</summary>

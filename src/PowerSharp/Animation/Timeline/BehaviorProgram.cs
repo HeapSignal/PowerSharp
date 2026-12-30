@@ -7,10 +7,17 @@ using PowerSharp.Primitives.Colors;
 namespace PowerSharp.Animation;
 
 /// <summary>Where a behavior is.</summary>
-/// <param name="Progress">How far it is, 0 to 1.</param>
-/// <param name="Iteration">The number of passes before this one.</param>
-/// <param name="Random">Its random numbers.</param>
-internal readonly record struct BehaviorMoment(double Progress, int Iteration, SeededRandom Random);
+/// <param name="progress">How far it is, 0 to 1.</param>
+/// <param name="iteration">The number of passes before this one.</param>
+/// <param name="random">Its random numbers.</param>
+internal readonly struct BehaviorMoment(double progress, int iteration, SeededRandom random)
+{
+    public double Progress { get; init; } = progress;
+
+    public int Iteration { get; } = iteration;
+
+    public SeededRandom Random { get; } = random;
+}
 
 /// <summary>What a behavior does to the values of a target. A program is not changed after it was made.</summary>
 internal abstract class BehaviorProgram

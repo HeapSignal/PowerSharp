@@ -14,10 +14,17 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formats.Odf.Slides;
 
 /// <summary>A layer of the document (<c>draw:layer</c>).</summary>
-/// <param name="Name">The name.</param>
-/// <param name="IsHidden">Whether the layer is displayed nowhere (<c>draw:display</c> <c>none</c>).</param>
-/// <param name="IsProtected">Whether the shapes of the layer are protected.</param>
-internal readonly record struct OdfLayer(string Name, bool IsHidden, bool IsProtected);
+/// <param name="name">The name.</param>
+/// <param name="isHidden">Whether the layer is displayed nowhere (<c>draw:display</c> <c>none</c>).</param>
+/// <param name="isProtected">Whether the shapes of the layer are protected.</param>
+internal readonly struct OdfLayer(string name, bool isHidden, bool isProtected)
+{
+    public string Name { get; } = name;
+
+    public bool IsHidden { get; } = isHidden;
+
+    public bool IsProtected { get; } = isProtected;
+}
 
 /// <summary>
 /// Maps the layers of a document onto its shapes (FR-ODP-092): the model has no layers, so a shape of a layer that is displayed nowhere is hidden, a shape of

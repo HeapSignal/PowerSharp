@@ -80,11 +80,26 @@ internal static class AttributeSandwich
 }
 
 /// <summary>A behavior that has a value at the evaluated moment.</summary>
-/// <param name="Node">The index of the node.</param>
-/// <param name="Order">The run of the node, or of the container with a time of its own that holds it: what started later has a higher number.</param>
-/// <param name="Progress">How far the behavior is, 0 to 1.</param>
-/// <param name="Iteration">The number of passes before this one.</param>
-/// <param name="Pass">The number of passes of the containers around it, which gives other random numbers.</param>
-/// <param name="Part">The part of the iterated text, or -1.</param>
-/// <param name="IsEnded">Whether only the fill keeps the value.</param>
-internal readonly record struct Contribution(int Node, int Order, double Progress, int Iteration, int Pass, int Part, bool IsEnded);
+/// <param name="node">The index of the node.</param>
+/// <param name="order">The run of the node, or of the container with a time of its own that holds it: what started later has a higher number.</param>
+/// <param name="progress">How far the behavior is, 0 to 1.</param>
+/// <param name="iteration">The number of passes before this one.</param>
+/// <param name="pass">The number of passes of the containers around it, which gives other random numbers.</param>
+/// <param name="part">The part of the iterated text, or -1.</param>
+/// <param name="isEnded">Whether only the fill keeps the value.</param>
+internal readonly struct Contribution(int node, int order, double progress, int iteration, int pass, int part, bool isEnded)
+{
+    public int Node { get; } = node;
+
+    public int Order { get; init; } = order;
+
+    public double Progress { get; } = progress;
+
+    public int Iteration { get; } = iteration;
+
+    public int Pass { get; } = pass;
+
+    public int Part { get; } = part;
+
+    public bool IsEnded { get; } = isEnded;
+}

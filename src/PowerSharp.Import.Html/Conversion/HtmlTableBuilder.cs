@@ -95,23 +95,23 @@ internal sealed class HtmlTableBuilder
             Options = new TableOptions(hasHeader, false, false, false, !_writesAll, false, false),
             ColumnWidths = widths,
             Fit = TableFitMode.None,
+            TextOf = MapText,
         });
         for (int i = 0; i < heights.Length; i++)
         {
             table.Rows[i].Height = heights[i];
         }
 
-        StyleMapper mapper = _conversion.GetShapeMapper();
         for (int i = 0; i < _contents.Length; i++)
         {
             _conversion.Guard.Tick();
             GridCell cell = _grid.Cells[i];
-            if (cell.RowSpan * cell.ColumnSpan > 1)
+            if (IsMerged(cell))
             {
                 _ = table.MergeCells(new TableRange(cell.Row, cell.Column, cell.RowSpan, cell.ColumnSpan));
+                WriteText(table[cell.Row, cell.Column].EnsureTextBody(), _contents[i].Blocks, _conversion.GetShapeMapper());
             }
 
-            WriteText(table[cell.Row, cell.Column].EnsureTextBody(), _contents[i].Blocks, mapper);
             WriteFormat(table, cell, _contents[i]);
         }
 
@@ -124,17 +124,45 @@ internal sealed class HtmlTableBuilder
     /// <param name="mapper">Makes the paragraphs.</param>
     internal static void WriteText(TextBody body, IReadOnlyList<HtmlTextBlock> blocks, StyleMapper mapper)
     {
-        var starts = new NumberStarts();
         int count = 0;
-        foreach (HtmlTextBlock block in blocks)
+        foreach (Paragraph paragraph in Map(blocks, mapper))
         {
-            _ = body.InsertParagraph(count++, mapper.Map(block, startAt: starts.StartOf(block.Marker)));
+            _ = body.InsertParagraph(count++, paragraph);
         }
 
         for (int i = body.Paragraphs.Count - 1; count > 0 && i >= count; i--)
         {
             body.RemoveParagraphAt(i);
         }
+    }
+
+    private static bool IsMerged(in GridCell cell)
+    {
+        return cell.RowSpan * cell.ColumnSpan > 1;
+    }
+
+    // The paragraphs of a cell of its own. The others get their text once they are merged.
+    private List<Paragraph>? MapText(int row, int column)
+    {
+        int owner = _owners[row, column];
+        if (owner < 0 || IsMerged(_grid.Cells[owner]) || _contents[owner].Blocks is not { Count: > 0 } blocks)
+        {
+            return null;
+        }
+
+        return Map(blocks, _conversion.GetShapeMapper());
+    }
+
+    private static List<Paragraph> Map(IReadOnlyList<HtmlTextBlock> blocks, StyleMapper mapper)
+    {
+        var starts = new NumberStarts();
+        var paragraphs = new List<Paragraph>(blocks.Count);
+        for (int i = 0; i < blocks.Count; i++)
+        {
+            paragraphs.Add(mapper.Map(blocks[i], startAt: starts.StartOf(blocks[i].Marker)));
+        }
+
+        return paragraphs;
     }
 
     // A size in points, or null when it is none or a share of something that has no size.

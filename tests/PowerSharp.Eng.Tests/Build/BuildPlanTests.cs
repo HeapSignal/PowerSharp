@@ -57,9 +57,9 @@ public sealed class BuildPlanTests
             10. audit-deps: audit the runtime dependency closure (powersharp-eng audit-deps)
                   dotnet run --project tools/PowerSharp.Eng -c Release -- audit-deps
             11. pack: pack the packable projects into artifacts/packages
-                  dotnet pack PowerSharp.slnx -c Release --no-build -o artifacts/packages
+                  dotnet pack PowerSharp.slnx -c Release --no-build -o artifacts/packages -p:AllowManagedOnlyNativePackage=true
             12. pack-again: pack a second time into artifacts/packages-again
-                  dotnet pack PowerSharp.slnx -c Release --no-build -o artifacts/packages-again
+                  dotnet pack PowerSharp.slnx -c Release --no-build -o artifacts/packages-again -p:AllowManagedOnlyNativePackage=true
             13. compare-packages: require identical package contents from both pack runs (powersharp-eng compare-packages)
                   dotnet run --project tools/PowerSharp.Eng -c Release -- compare-packages artifacts/packages artifacts/packages-again
             14. verify-packages: verify the package contents against eng/package-layouts.json (powersharp-eng verify-packages)
@@ -378,7 +378,16 @@ public sealed class BuildPlanTests
     {
         var plan = BuildPlan.Create("pack", Options());
 
-        Assert.AreEqual("dotnet pack PowerSharp.slnx -c Release --no-build -o artifacts/packages", plan.Steps.Single(static step => step.Id == "pack").CommandLine);
+        Assert.AreEqual("dotnet pack PowerSharp.slnx -c Release --no-build -o artifacts/packages -p:AllowManagedOnlyNativePackage=true", plan.Steps.Single(static step => step.Id == "pack").CommandLine);
+    }
+
+    /// <summary>T02.07.06: a workflow says itself whether the package of the native core may have no library, so that a release without them fails.</summary>
+    [TestMethod]
+    public void Pack_InAWorkflow_DoesNotAllowAManagedOnlyPackage()
+    {
+        var plan = BuildPlan.Create("package", Options() with { Ci = true });
+
+        Assert.IsFalse(plan.Steps.Any(static step => step.CommandLine.Contains("AllowManagedOnlyNativePackage", StringComparison.Ordinal)));
     }
 
     [TestMethod]

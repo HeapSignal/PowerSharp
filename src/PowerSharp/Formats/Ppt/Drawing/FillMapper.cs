@@ -14,17 +14,33 @@ using PowerSharp.Primitives.Geometry;
 namespace PowerSharp.Formats.Ppt.Drawing;
 
 /// <summary>The property tables of a shape with what the mappers of fills, lines and effects need besides them.</summary>
-/// <param name="Properties">The property tables of the shape.</param>
-/// <param name="ShapeType">The value of <c>MSOSPT</c>.</param>
-/// <param name="IsPlaceholder">Whether what the shape does not state comes from a placeholder (FR-PPT-140).</param>
-/// <param name="Blips">The BLIP store.</param>
-/// <param name="Reporter">The reporter of the load operation.</param>
-internal sealed record ShapeFormatContext(OfficeArtProperties Properties, ushort ShapeType, bool IsPlaceholder, BlipStoreReader Blips, DiagnosticsReporter Reporter);
+/// <param name="properties">The property tables of the shape.</param>
+/// <param name="shapeType">The value of <c>MSOSPT</c>.</param>
+/// <param name="isPlaceholder">Whether what the shape does not state comes from a placeholder (FR-PPT-140).</param>
+/// <param name="blips">The BLIP store.</param>
+/// <param name="reporter">The reporter of the load operation.</param>
+internal sealed class ShapeFormatContext(OfficeArtProperties properties, ushort shapeType, bool isPlaceholder, BlipStoreReader blips, DiagnosticsReporter reporter)
+{
+    public OfficeArtProperties Properties { get; } = properties;
+
+    public ushort ShapeType { get; } = shapeType;
+
+    public bool IsPlaceholder { get; } = isPlaceholder;
+
+    public BlipStoreReader Blips { get; } = blips;
+
+    public DiagnosticsReporter Reporter { get; } = reporter;
+}
 
 /// <summary>A fill of the binary format in the model.</summary>
-/// <param name="Fill">The fill; <see langword="null"/> when the shape declares none.</param>
-/// <param name="UsesBackground">Whether the shape shows the background of the slide (<c>msofillBackground</c>).</param>
-internal readonly record struct MappedFill(Fill? Fill, bool UsesBackground = false);
+/// <param name="fill">The fill; <see langword="null"/> when the shape declares none.</param>
+/// <param name="usesBackground">Whether the shape shows the background of the slide (<c>msofillBackground</c>).</param>
+internal readonly struct MappedFill(Fill? fill, bool usesBackground = false)
+{
+    public Fill? Fill { get; } = fill;
+
+    public bool UsesBackground { get; } = usesBackground;
+}
 
 /// <summary>Maps the Fill Style properties to fills by the algorithm of spec 22 section 6.3 (FR-PPT-141, T22.09.02).</summary>
 internal static class FillMapper

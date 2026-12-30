@@ -16,10 +16,30 @@ internal readonly record struct Obstacle(long Left, long Top, long Right, long B
 }
 
 /// <summary>The straight piece in front of a connected site that is free although an obstacle covers it.</summary>
-internal readonly record struct Corridor(long FromX, long FromY, long ToX, long ToY);
+internal readonly struct Corridor(long fromX, long fromY, long toX, long toY)
+{
+    public long FromX { get; } = fromX;
+
+    public long FromY { get; } = fromY;
+
+    public long ToX { get; } = toX;
+
+    public long ToY { get; } = toY;
+}
 
 /// <summary>One end of a smart route: the site, the port one padding out from it and the outward direction.</summary>
-internal readonly record struct RoutePort(long SiteX, long SiteY, long X, long Y, RouteSide Side);
+internal readonly struct RoutePort(long siteX, long siteY, long x, long y, RouteSide side)
+{
+    public long SiteX { get; } = siteX;
+
+    public long SiteY { get; } = siteY;
+
+    public long X { get; } = x;
+
+    public long Y { get; } = y;
+
+    public RouteSide Side { get; } = side;
+}
 
 /// <summary>What a smart route goes around (spec 09 section 6.10, steps 1 and 2).</summary>
 internal sealed class ObstacleMap

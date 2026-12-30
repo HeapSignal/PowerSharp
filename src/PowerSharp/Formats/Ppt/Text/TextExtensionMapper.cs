@@ -124,6 +124,16 @@ internal static class TextExtensionMapper
         return records;
     }
 
+    /// <summary>Gets whether a tag is one of those that extend text.</summary>
+    /// <param name="reader">The reader.</param>
+    /// <param name="tag">The <c>ProgBinaryTag</c> container.</param>
+    /// <returns><see langword="true"/> for a tag of PowerPoint 2000 to 2003 with data.</returns>
+    internal static bool IsExtension(RecordReader reader, in RecordEntry tag)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return FindData(reader, tag) is not null;
+    }
+
     /// <summary>Reads the properties of the outline texts.</summary>
     /// <param name="reader">The reader of the document container.</param>
     /// <param name="info">The document information list, or <see langword="null"/>.</param>

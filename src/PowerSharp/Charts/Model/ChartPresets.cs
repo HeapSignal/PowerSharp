@@ -9,10 +9,14 @@ using PowerSharp.Formatting;
 namespace PowerSharp.Charts;
 
 /// <summary>The configuration of a chart type: the row of the table of spec 16 section 6.4.</summary>
-/// <param name="Type">The type.</param>
-/// <param name="Kind">The kind of the group.</param>
-internal sealed record ChartPreset(ChartVariant Type, ChartGroupKind Kind)
+/// <param name="type">The type.</param>
+/// <param name="kind">The kind of the group.</param>
+internal sealed class ChartPreset(ChartVariant type, ChartGroupKind kind)
 {
+    public ChartVariant Type { get; } = type;
+
+    public ChartGroupKind Kind { get; } = kind;
+
     public BarDirection? Direction { get; init; }
 
     public BarGrouping? BarGrouping { get; init; }

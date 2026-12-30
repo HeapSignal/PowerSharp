@@ -62,6 +62,9 @@ public sealed class Html5LibTokenizerTests
         Assert.AreEqual("y: expected the errors [], got [missing-end-tag-name]", report.Failures["w.test#2 Data state"]);
     }
 
+    /// <summary>Gets or sets the context, which receives the counts of a run.</summary>
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     [TestCategory(TestCategories.External)]
     [Timeout(TestTimeouts.Slow)]
@@ -91,6 +94,7 @@ public sealed class Html5LibTokenizerTests
         Html5LibTokenizerReport report = Html5LibTokenizerSuite.Run(tests, skipped);
         string details = string.Join("\n", report.Failures.Select(static failure => failure.Key + ": " + failure.Value));
 
+        TestContext.WriteLine($"{report.Cases} cases, {report.Failures.Count} failed, {report.Skipped} skipped.");
         Assert.IsGreaterThan(1000, report.Cases, "The archive has too few tests of the tokenizer.");
         CollectionAssert.AreEquivalent(suites.Get(Suite).KnownFailures.ToArray(), report.Failures.Keys.ToArray(), details);
         Assert.IsGreaterThanOrEqualTo(RequiredShare, 1 - ((double)report.Failures.Count / report.Cases), details);

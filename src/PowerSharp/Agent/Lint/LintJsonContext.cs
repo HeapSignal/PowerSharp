@@ -43,11 +43,11 @@ namespace PowerSharp.AgentInterface.Lint;
 /// its public doors.
 /// </para>
 /// </remarks>
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, GenerationMode = JsonSourceGenerationMode.Metadata)]
-[JsonSerializable(typeof(LintReportJson))]
-[JsonSerializable(typeof(LintFindingJson))]
-[JsonSerializable(typeof(AccessibilityReportJson))]
-internal sealed partial class LintJsonContext : JsonSerializerContext
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonContract(typeof(LintReportJson))]
+[JsonContract(typeof(LintFindingJson))]
+[JsonContract(typeof(AccessibilityReportJson))]
+internal sealed partial class LintJsonContext : JsonContractContext
 {
     /// <summary>Writes a <see cref="DiagnosticSeverity"/> as its camelCase name.</summary>
     internal sealed class SeverityConverter : RequiredEnumTextConverter<DiagnosticSeverity>

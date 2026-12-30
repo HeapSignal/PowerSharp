@@ -1,8 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using PowerSharp.Formats;
 using PowerSharp.Primitives;
+using PowerSharp.RichText;
 
 namespace PowerSharp.Tables;
 
@@ -48,6 +50,12 @@ public sealed record AddTableOptions
 
     /// <summary>Gets the layout services that <see cref="Fit"/> measures with: <c>RenderingLayoutServices.Default</c> of the package <c>PowerSharp.Rendering</c>.</summary>
     public LayoutServices Layout { get; init; } = LayoutServices.None;
+
+    /// <summary>
+    /// Gets what gives the paragraphs of a cell by its row and column, or <see langword="null"/> for a cell with the empty paragraph of a new table. An importer that has all of
+    /// the text gives it here, so that no cell gets a paragraph that is replaced at once.
+    /// </summary>
+    internal Func<int, int, List<Paragraph>?>? TextOf { get; init; }
 
     internal static AddTableOptions Default { get; } = new();
 }

@@ -238,10 +238,25 @@ public sealed partial class SlideTiming
             && left.Accelerate == right.Accelerate && left.Decelerate == right.Decelerate && left.AutoReverse == right.AutoReverse && left.Fill == right.Fill;
     }
 
-    private sealed record ClickPlan(TimeCondition[] Conditions, List<GroupPlan> Groups);
+    private sealed class ClickPlan(TimeCondition[] conditions, List<GroupPlan> groups)
+    {
+        public TimeCondition[] Conditions { get; } = conditions;
 
-    private sealed record GroupPlan(long Delay, List<EffectPlan> Effects);
+        public List<GroupPlan> Groups { get; } = groups;
+    }
+
+    private sealed class GroupPlan(long delay, List<EffectPlan> effects)
+    {
+        public long Delay { get; } = delay;
+
+        public List<EffectPlan> Effects { get; } = effects;
+    }
 
     // An effect, and the delay that it gets when that changes.
-    private readonly record struct EffectPlan(ParallelTimeNode Node, long? Delay);
+    private readonly struct EffectPlan(ParallelTimeNode node, long? delay)
+    {
+        public ParallelTimeNode Node { get; } = node;
+
+        public long? Delay { get; } = delay;
+    }
 }

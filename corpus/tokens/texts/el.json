@@ -13,11 +13,16 @@
     {
       "name": "o200k_base",
       "version": "sha256:446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    },
+    {
+      "name": "r50k_base",
+      "version": "sha256:306cd27f03c1a714eca7108e03d66b7dc042abe8c258b44c199a7ed9838dd930"
     }
   ],
   "samples": ["1", "2", "3"],
   "counts": {
     "cl100k_base": [188, 173, 111],
-    "o200k_base": [79, 68, 44]
+    "o200k_base": [79, 68, 44],
+    "r50k_base": [240, 215, 138]
   }
 }

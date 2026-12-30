@@ -7,6 +7,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Formats.Ppt.Writer.Losses;
 using PowerSharp.Formatting;
@@ -77,6 +78,12 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
     private void Write(RecordWriter writer, in DrawnShape drawn, bool isChild)
     {
         uint id = ids[_next++];
+        if (drawn.Shape is { } single && FindGroup(single, context) is { } kept)
+        {
+            WriteKept(writer, drawn, kept, id);
+            return;
+        }
+
         if (drawn.Shape is Table table)
         {
             WriteTable(writer, drawn, table, id, isChild);
@@ -102,6 +109,74 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         writer.EndContainer();
     }
 
+    /// <summary>Finds the group that stood for a shape or a table in the file that was read, if the shape is still the same.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <param name="context">The save.</param>
+    /// <returns>The group, or <see langword="null"/>.</returns>
+    internal static PptGroupRecords? FindGroup(Shape shape, PptWriteContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return shape is ShapeGroup || context.Forms.Get(shape) is not null ? null : context.FindGroup(shape);
+    }
+
+    // The shapes of the group get the identifiers of this save, and its pictures the indexes.
+    private void WriteKept(RecordWriter writer, DrawnShape drawn, PptGroupRecords group, uint id)
+    {
+        context.Losses.Element = drawn.Shape;
+        byte[] bytes = [.. group.Bytes];
+        for (int i = 0; i < group.ShapeIds.Count; i++)
+        {
+            BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(group.ShapeIds[i]), i == 0 ? id : ids[_next++]);
+        }
+
+        foreach ((int offset, uint source, ImageReference picture) in group.Pictures)
+        {
+            BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(offset), context.Stage.AddPicture(picture, source));
+        }
+
+        foreach (uint link in group.Links)
+        {
+            context.Stage.KeepLink(link);
+        }
+
+        bool hasOwnId = context.FindShape(drawn.Shape!) is { HasOwnId: true };
+        writer.BeginContainer((ushort)RecordType.OfficeArtSpgrContainer);
+        bool isFirst = true;
+        foreach (Range place in GetRecords(bytes, RecordHeader.Size, bytes.Length))
+        {
+            if (!isFirst)
+            {
+                writer.WriteRecord(bytes.AsSpan(place));
+                continue;
+            }
+
+            isFirst = false;
+            writer.BeginContainer((ushort)RecordType.OfficeArtSpContainer);
+            foreach (Range child in GetRecords(bytes, place.Start.Value + RecordHeader.Size, place.End.Value))
+            {
+                if (PreservedRecords.GetType(bytes.AsSpan(child)) != RecordType.OfficeArtClientData)
+                {
+                    writer.WriteRecord(bytes.AsSpan(child));
+                }
+            }
+
+            WriteClientData(writer, drawn, id, 0, null, hasOwnId, context.FindShape(drawn.Shape!) is { HasClientData: true });
+            writer.EndContainer();
+        }
+
+        writer.EndContainer();
+    }
+
+    private static IEnumerable<Range> GetRecords(byte[] bytes, int start, int end)
+    {
+        while (start < end)
+        {
+            int next = start + RecordHeader.Size + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(start + sizeof(uint)));
+            yield return start..next;
+            start = next;
+        }
+    }
+
     private void WriteTable(RecordWriter writer, in DrawnShape drawn, Table table, uint id, bool isChild)
     {
         TableGroupWriter group = context.GetTable(table);
@@ -120,7 +195,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
                 TextBoxPropertyWriter.Write(properties, cellFormat);
                 format.WriteFill(properties, TableGroupWriter.GetFill(cell, cellFormat));
                 properties.SetBoolean(PropertyIds.LineBooleans, 3, false);
-                text = context.Text.Create(cell.TextBody ?? new TextBody(), PptTextType.Other, context.GetStyles(page), context.Defaults, page.Page.Kind);
+                text = context.Text.Create(cell.TextBody ?? new TextBody(), PptTextType.Other, context.GetStyles(page), context.Defaults, page.Page.Kind, context.FindText(cell));
             }
             else
             {
@@ -166,7 +241,6 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         context.Losses.Element = (object?)drawn.Shape ?? drawn.Control ?? (object)page.Page;
         FrameForm? form = drawn.Shape is { } shown ? context.Forms.Get(shown) : null;
         ShapeGroup? group = form?.Group ?? drawn.Shape as ShapeGroup;
-        var properties = new OfficeArtPropertyWriter();
         PageKind kind = page.Role == PptPageRole.ContentMaster ? PageKind.Master : page.Page.Kind;
         PptTextType textType = drawn.Shape is { } typed ? PptTextWriter.GetTextType(typed, kind) : PptTextType.Other;
         bool isMaster = page.Role is PptPageRole.MainMaster or PptPageRole.ContentMaster or PptPageRole.TitleMaster;
@@ -174,8 +248,13 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         {
             context.AddMasterShape(page, textType, id, placeholder);
         }
+        else if (page.Role == PptPageRole.NotesMaster && drawn is { PlacementId: not 0, Shape: { Placeholder: { } marker } onNotes })
+        {
+            context.AddNotesShape(marker.Type, id, onNotes);
+        }
 
-        uint masterId = drawn.PlacementId != 0 && page.Role == PptPageRole.Slide ? context.FindMasterShape(page, textType) : 0;
+        uint masterId = drawn.PlacementId != 0 && page.Role == PptPageRole.Slide ? context.FindMasterShape(page, textType)
+            : drawn is { PlacementId: not 0, Shape.Placeholder: { } follower } && page.Role == PptPageRole.Notes ? context.FindNotesShape(follower.Type) : 0;
         Shape? master = masterId == 0 ? null : context.GetMasterShape(masterId);
         ShapePlacement frame = drawn.Frame;
         OfficeArtShapeFlags flags = OfficeArtShapeFlags.HaveAnchor
@@ -183,8 +262,58 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
             | (frame.FlipHorizontal ? OfficeArtShapeFlags.FlipHorizontal : 0)
             | (frame.FlipVertical ? OfficeArtShapeFlags.FlipVertical : 0);
         uint objectId = drawn.Shape is { } holder ? context.Stage.AddObject(holder) : drawn.Control is { } known ? context.Stage.AddControl(known, page) : 0;
-        ushort type;
         TextBody? body = (drawn.Shape as ITextBodyOwner)?.TextBody;
+        int rotation = ToRotation(frame);
+        ushort type;
+        if (form is null && drawn.Shape is { } same && FindRecords(same, isChild, masterId, objectId, out OfficeArtPropertyWriter? properties) is { } records)
+        {
+            // A shape that nobody has changed says what it said, with the numbers that this save gives.
+            (type, flags) = (records.ShapeType, records.Flags);
+            body = records.HasTextBox ? body : null;
+            MetroBlobWriter.Keep(properties!, same);
+        }
+        else
+        {
+            records = null;
+            properties = new OfficeArtPropertyWriter();
+            type = WriteProperties(properties, drawn, group, form, master, masterId, objectId, ref body, ref flags);
+        }
+
+        PptShapeText? text = body is null ? null : context.Text.Create(body, textType, context.GetStyles(page), context.Defaults, kind, drawn.Shape is { } written ? context.FindText(written) : null);
+        writer.BeginContainer((ushort)RecordType.OfficeArtSpContainer);
+        if (group is not null)
+        {
+            WriteGroupSpace(writer, group, frame);
+        }
+        else if (drawn.Shape is Table grid)
+        {
+            writer.BeginAtom((ushort)RecordType.OfficeArtFSPGR, version: 1);
+            context.GetTable(grid).WriteSpace(writer);
+            writer.EndAtom();
+        }
+
+        WriteHeader(writer, type, id, (uint)flags);
+        properties!.Write(writer);
+        if (records?.Anchor is { } anchor)
+        {
+            writer.WriteRecord(anchor);
+        }
+        else
+        {
+            WriteAnchor(writer, frame, rotation, isChild);
+        }
+
+        WriteClientData(writer, drawn, id, objectId, text, records is null or { HasOwnId: true }, records is { HasClientData: true });
+        text?.WriteTextBox(writer);
+        writer.EndContainer();
+    }
+
+    // Works out the properties of a shape from the model.
+    private ushort WriteProperties(
+        OfficeArtPropertyWriter properties, in DrawnShape drawn, ShapeGroup? group, FrameForm? form, Shape? master, uint masterId, uint objectId, ref TextBody? body, ref OfficeArtShapeFlags flags)
+    {
+        ushort type;
+        ShapePlacement frame = drawn.Frame;
         switch (drawn.Shape)
         {
             case not null when group is not null:
@@ -210,6 +339,11 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
                 type = WriteAutoShape(properties, shape, frame, master, drawn.PlacementId != 0);
                 flags |= master is not null && type == Rectangle ? 0 : OfficeArtShapeFlags.HaveShapeType;
                 break;
+            case InkShape { BinaryForm: { } look } when form is null:
+                // The strokes go back with the preserved properties; what shows them is a picture or a path.
+                flags |= OfficeArtShapeFlags.HaveShapeType;
+                type = look is PictureShape preview ? WritePicture(properties, preview, frame) : WriteAutoShape(properties, (VectorShape)look, frame, null, false);
+                break;
             case Connector connector:
                 flags |= OfficeArtShapeFlags.Connector | OfficeArtShapeFlags.HaveShapeType;
                 type = WriteGeometry(properties, connector.GetEffectiveGeometry().Value, frame);
@@ -217,10 +351,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
                 break;
             case PictureShape picture:
                 flags |= OfficeArtShapeFlags.HaveShapeType;
-                type = WriteGeometry(properties, picture.GetEffectiveGeometry().Value, frame);
-                type = type == Rectangle ? PictureType : type;
-                _ = format.WritePictureFrame(properties, picture.Fill);
-                WriteFormat(properties, picture, type, null, false);
+                type = WritePicture(properties, picture, frame);
                 break;
             case null when drawn.Control is { } control:
                 flags |= OfficeArtShapeFlags.HaveShapeType;
@@ -248,8 +379,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
             properties.Set(PropertyIds.MasterShape, masterId);
         }
 
-        int rotation = ToRotation(frame);
-        properties.Set(PropertyIds.Rotation, rotation, 0);
+        properties.Set(PropertyIds.Rotation, ToRotation(frame), 0);
         if (drawn.Shape is { } described)
         {
             WriteMetadata(properties, described);
@@ -257,30 +387,31 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
             MetroBlobWriter.Write(properties, described, context);
         }
 
-        PptShapeText? text = body is null ? null : context.Text.Create(body, textType, context.GetStyles(page), context.Defaults, kind);
-        writer.BeginContainer((ushort)RecordType.OfficeArtSpContainer);
-        if (group is not null)
-        {
-            WriteGroupSpace(writer, group, frame);
-        }
-        else if (drawn.Shape is Table grid)
-        {
-            writer.BeginAtom((ushort)RecordType.OfficeArtFSPGR, version: 1);
-            context.GetTable(grid).WriteSpace(writer);
-            writer.EndAtom();
-        }
+        return type;
+    }
 
-        WriteHeader(writer, type, id, (uint)flags);
-        properties.Write(writer);
-        WriteAnchor(writer, frame, rotation, isChild);
-        WriteClientData(writer, drawn, id, objectId, text);
-        text?.WriteTextBox(writer);
-        writer.EndContainer();
+    // The header of a group that stood for one shape belongs to the whole group (WriteKept); PowerPoint repairs a file that has it in front of anything else.
+    private PptShapeRecords? FindRecords(Shape shape, bool isChild, uint masterId, uint objectId, out OfficeArtPropertyWriter? properties)
+    {
+        properties = context.Options.LossPolicy != ConversionLossPolicy.DropAndReport && context.FindShape(shape) is { } records && (records.Flags & OfficeArtShapeFlags.Child) != 0 == isChild
+            && ((records.Flags & OfficeArtShapeFlags.Group) == 0 || shape is ShapeGroup or Table)
+            ? OfficeArtPropertyWriter.Create(records, masterId, objectId, context.Stage.AddPicture, context.Plan.HasOldMasters ? context.ShapeIds.TryReserve : null)
+            : null;
+        return properties is null ? null : context.FindShape(shape);
+    }
+
+    private ushort WritePicture(OfficeArtPropertyWriter properties, PictureShape picture, ShapePlacement frame)
+    {
+        ushort type = WriteGeometry(properties, SketchedGeometry.GetDrawn(picture), frame);
+        type = type == Rectangle ? PictureType : type;
+        _ = format.WritePictureFrame(properties, picture.Fill);
+        WriteFormat(properties, picture, type, null, false);
+        return type;
     }
 
     private ushort WriteAutoShape(OfficeArtPropertyWriter properties, VectorShape shape, ShapePlacement frame, Shape? master, bool isPlaceholder)
     {
-        ushort type = WriteGeometry(properties, shape.GetEffectiveGeometry().Value, frame);
+        ushort type = WriteGeometry(properties, SketchedGeometry.GetDrawn(shape), frame);
         if (type == Rectangle && shape.IsTextBox && !isPlaceholder)
         {
             type = TextBox;
@@ -447,6 +578,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
 
         bool isWordArt = properties.Has(PropertyIds.GeometryText);
         bool hasShadow = properties.Has(PropertyIds.ShadowBooleans);
+        bool hasInk = shape is not InkShape ink || ink.BinaryForm is not null;
         bool is3D = shape is VectorShape or Connector or PictureShape && shape.GetEffectiveFormat().Scene3D.Value is not null;
         properties.AddPreserved(
             kept.Span,
@@ -458,6 +590,9 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
 
                 // Without a shadow in the model, a type that nothing shows would become an ordinary shadow.
                 >= PropertyIds.ShadowType and <= PropertyIds.ShadowBooleans => hasShadow,
+
+                // Strokes that were edited since are in no record.
+                >= PropertyIds.InkData and <= PropertyIds.InkBooleans => hasInk,
                 >= PropertyIds.ThreeDSpecularAmount and <= PropertyIds.ThreeDStyleBooleans => is3D,
                 _ => true,
             });
@@ -522,7 +657,7 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
         return (int)Math.Clamp(value, int.MinValue, int.MaxValue);
     }
 
-    private void WriteClientData(RecordWriter writer, in DrawnShape drawn, uint id, uint objectId, PptShapeText? text)
+    private void WriteClientData(RecordWriter writer, in DrawnShape drawn, uint id, uint objectId, PptShapeText? text, bool statesId, bool writesEmpty)
     {
         DrawnShape shape = drawn;
         byte[] records = ProgTagWriter.Capture(context.Scope.Diagnostics, data =>
@@ -545,14 +680,14 @@ internal sealed class ShapeWriter(PptWriteContext context, PptPageEntry page, Fo
             PlaceholderDrawing.WriteTags(data, shape.Shape, text, context.Plan.WritesRoundTripRecords && shape.Shape is { } described && !MetroBlobWriter.CanWrite(described, context));
 
             // The private copies of downgraded shapes name them by their IDs too.
-            if ((context.Plan.WritesRoundTripRecords || context.Options.PreserveDowngradedOoxml) && shape.Shape is { HasId: true, Id: not 0 } known && known.Id != id && !IsStandIn(known))
+            if (statesId && (context.Plan.WritesRoundTripRecords || context.Options.PreserveDowngradedOoxml) && shape.Shape is { HasId: true, Id: not 0 } known && known.Id != id && !IsStandIn(known))
             {
                 data.BeginAtom((ushort)RecordType.RoundTripShapeId12Atom);
                 data.WriteUInt32(known.Id);
                 data.EndAtom();
             }
         });
-        if (records.Length == 0)
+        if (records.Length == 0 && !writesEmpty)
         {
             return;
         }

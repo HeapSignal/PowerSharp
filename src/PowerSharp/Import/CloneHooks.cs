@@ -18,9 +18,11 @@ namespace PowerSharp;
 /// <summary>
 /// What one chapter does when content comes from another presentation (spec 07 section 6.7 step 5, FR-DOM-283). The hooks run in the order of <see cref="CloneHooks.All"/>.
 /// </summary>
-/// <param name="Name">The name, for messages and tests.</param>
-internal sealed record CloneHook(string Name)
+/// <param name="name">The name, for messages and tests.</param>
+internal sealed class CloneHook(string name)
 {
+    public string Name { get; } = name;
+
     /// <summary>Gets what replaces the resources of the source in the detached copy of a shape, or <see langword="null"/>.</summary>
     public Action<ShapeImporter, Shape>? OnShape { get; init; }
 

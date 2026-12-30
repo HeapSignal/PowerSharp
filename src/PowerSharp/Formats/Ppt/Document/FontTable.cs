@@ -34,10 +34,14 @@ internal enum EmbeddedFontStyle : byte
 /// One <c>FontEmbedDataBlob</c> of a font, registered by its range in the <c>PowerPoint Document</c> stream and never decoded (FR-PPT-043,
 /// FR-PPT-016): the embedded-font codecs of spec 12 read the bytes when someone asks for the font.
 /// </summary>
-/// <param name="Style">The style, from <c>recInstance</c>.</param>
-/// <param name="Range">The body of the record as a range of its stream; a range of any size, unlike the 64 KiB threshold of <see cref="PayloadRange.TryCreate"/>.</param>
-internal sealed record EmbeddedFontBlob(EmbeddedFontStyle Style, PayloadRange Range)
+/// <param name="style">The style, from <c>recInstance</c>.</param>
+/// <param name="range">The body of the record as a range of its stream; a range of any size, unlike the 64 KiB threshold of <see cref="PayloadRange.TryCreate"/>.</param>
+internal sealed class EmbeddedFontBlob(EmbeddedFontStyle style, PayloadRange range)
 {
+    public EmbeddedFontStyle Style { get; } = style;
+
+    public PayloadRange Range { get; } = range;
+
     /// <summary>Registers the range in the blob store without copying it; the store reads the range once to compute the id of its content.</summary>
     /// <param name="store">The blob store of the presentation.</param>
     /// <param name="openSource">Opens a new readable, seekable stream over the <c>PowerPoint Document</c> stream.</param>
@@ -62,10 +66,17 @@ internal sealed record EmbeddedFontBlob(EmbeddedFontStyle Style, PayloadRange Ra
 }
 
 /// <summary>The blob id that <see cref="FontTable.RegisterEmbeddedFonts"/> gave to the embedded font of an entry.</summary>
-/// <param name="FontIndex">The index of the font in the table.</param>
-/// <param name="Style">The style of the blob.</param>
-/// <param name="Blob">The id of the blob in the blob store.</param>
-internal sealed record RegisteredEmbeddedFont(int FontIndex, EmbeddedFontStyle Style, BlobId Blob);
+/// <param name="fontIndex">The index of the font in the table.</param>
+/// <param name="style">The style of the blob.</param>
+/// <param name="blob">The id of the blob in the blob store.</param>
+internal sealed class RegisteredEmbeddedFont(int fontIndex, EmbeddedFontStyle style, BlobId blob)
+{
+    public int FontIndex { get; } = fontIndex;
+
+    public EmbeddedFontStyle Style { get; } = style;
+
+    public BlobId Blob { get; } = blob;
+}
 
 /// <summary>
 /// One <c>FontEntityAtom</c> ([MS-PPT] <c>RT_FontEntityAtom</c> 0x0FB7, 68 bytes) with the embedded blobs that follow it (FR-PPT-042,

@@ -30,12 +30,37 @@
       "allowed": ["tools/net10.0/any/**"]
     },
     "native": {
-      "summary": "The binding assembly of the native rendering core with its documentation, the notices of the crates and the buildTransitive targets, and native assets at runtimes/<rid>/native/ with the SBOM of their crates (FR-PLT-047, FR-NAT-214). A local build packs without native assets, so they are not required; the SBOM is, when there is one.",
+      "summary": "The binding assembly of the native rendering core with its documentation, the notices of the crates and the buildTransitive targets, and native assets at runtimes/<rid>/native/ with the SBOM of their crates (FR-PLT-047, FR-NAT-214). A package with one library needs the library of every RID that a release builds and the SBOM; browser-wasm may be missing (P3). Without any library the package is managed-only, which a pack has to ask for (AllowManagedOnlyNativePackage).",
       "symbols": "required",
       "symbolFiles": ["lib/net10.0/{id}.pdb"],
       "required": ["lib/net10.0/{id}.dll", "lib/net10.0/{id}.xml", "buildTransitive/{id}.targets", "THIRD-PARTY-NOTICES.txt"],
-      "allowed": ["runtimes/*/native/*", "buildTransitive/**"],
-      "requiredWith": { "runtimes/*/native/*": ["native.spdx.json"] }
+      "allowed": ["runtimes/browser-wasm/native/libpowersharp_render.a", "buildTransitive/**"],
+      "requiredWith": {
+        "runtimes/*/native/*": [
+          "native.spdx.json",
+          "runtimes/win-x64/native/powersharp_render.dll",
+          "runtimes/win-x86/native/powersharp_render.dll",
+          "runtimes/win-arm64/native/powersharp_render.dll",
+          "runtimes/linux-x64/native/libpowersharp_render.so",
+          "runtimes/linux-arm64/native/libpowersharp_render.so",
+          "runtimes/linux-arm/native/libpowersharp_render.so",
+          "runtimes/linux-musl-x64/native/libpowersharp_render.so",
+          "runtimes/linux-musl-arm64/native/libpowersharp_render.so",
+          "runtimes/osx-x64/native/libpowersharp_render.dylib",
+          "runtimes/osx-arm64/native/libpowersharp_render.dylib",
+          "runtimes/android-arm64/native/libpowersharp_render.so",
+          "runtimes/android-x64/native/libpowersharp_render.so",
+          "runtimes/android-arm/native/libpowersharp_render.so",
+          "runtimes/android-x86/native/libpowersharp_render.so",
+          "runtimes/ios-arm64/native/libpowersharp_render.a",
+          "runtimes/iossimulator-arm64/native/libpowersharp_render.a",
+          "runtimes/iossimulator-x64/native/libpowersharp_render.a",
+          "runtimes/tvos-arm64/native/libpowersharp_render.a",
+          "runtimes/tvossimulator-arm64/native/libpowersharp_render.a",
+          "runtimes/maccatalyst-arm64/native/libpowersharp_render.a",
+          "runtimes/maccatalyst-x64/native/libpowersharp_render.a"
+        ]
+      }
     },
     "meta": {
       "summary": "A meta-package: no assemblies, only dependencies (FR-PLT-045).",

@@ -18,11 +18,19 @@ internal static class FormattingReferenceDecks
 {
     public static readonly VisualFixture Gradients = Reference("gradients", CreateGradients, 0.98, 4);
 
+    /// <summary>Every pattern at 96 dots an inch. The picture of a shape ends a pixel inside of it, so that no antialiased edge counts.</summary>
+    public static readonly VisualFixture Patterns = Reference("patterns", CreatePatterns, 0.98, -1) with { MinimumEqual = 0.99 };
+
+    /// <summary>The same deck at 300 dots an inch: the manifest says how wide PowerPoint has to draw it.</summary>
+    public static readonly VisualFixture PatternsLarge = Reference("patterns-300", CreatePatterns, 0.98, -1);
+
     public static readonly VisualFixture PictureFills = Reference("picture-fills", CreatePictureFills, 0.98, 4);
 
     public static readonly VisualFixture Lines = Reference("lines", CreateLines, 0.98, 6);
 
     public static readonly VisualFixture Effects = Reference("effects", CreateEffects, 0.95, 26);
+
+    public static readonly IReadOnlyList<VisualFixture> Fixtures = [Gradients, Patterns, PatternsLarge, PictureFills, Lines, Effects];
 
     private static readonly GradientStop[] s_stops =
     [
@@ -81,6 +89,30 @@ internal static class FormattingReferenceDecks
                 VectorShape shape = paths.Add($"{kind} {name}", kind == PathShadeKind.Shape ? PresetShape.Hexagon : PresetShape.Rectangle, 132, 88);
                 shape.Format.Fill = new GradientFill(s_stops, new PathShading(kind, focus), null, TileMirroring.None, true);
             }
+        }
+
+        return deck;
+    }
+
+    // TR-FMT-004: the 54 presets, and some of them in other colors, on another outline and on a turned shape, where the pattern stays upright.
+    private static Presentation CreatePatterns()
+    {
+        var deck = Presentation.Create();
+        Tiles tiles = new(deck, 9, 6);
+        PresetPattern[] presets = [.. Enum.GetValues<PresetPattern>().Where(static preset => preset != PresetPattern.Unknown)];
+        foreach (PresetPattern preset in presets)
+        {
+            tiles.Add(preset.ToString(), PresetShape.Rectangle, 84, 60).Format.Fill = new PatternFill(preset, Ink, Pale);
+        }
+
+        tiles = new Tiles(deck, 9, 6);
+        foreach (PresetPattern preset in presets.Where(static (_, i) => i % 6 == 0))
+        {
+            tiles.Add($"{preset} light on dark", PresetShape.Rectangle, 84, 60).Format.Fill = new PatternFill(preset, Rgb(0xFF, 0xF0, 0xA0), Blue);
+            tiles.Add($"{preset} round", PresetShape.Ellipse, 84, 60).Format.Fill = new PatternFill(preset, Orange, Rgb(0xFF, 0xFF, 0xFF));
+            VectorShape turned = tiles.Add($"{preset} turned", PresetShape.Rectangle, 60, 44);
+            turned.Transform = turned.Transform! with { Rotation = Angle.FromDegrees(30) };
+            turned.Format.Fill = new PatternFill(preset, Ink, Pale);
         }
 
         return deck;

@@ -348,5 +348,12 @@ internal sealed class DiffEngine
     }
 
     /// <summary>A removed element and its place in the before deck.</summary>
-    private readonly record struct Removal(int Page, int Element, DiffChange Change);
+    private readonly struct Removal(int page, int element, DiffChange change)
+    {
+        public int Page { get; } = page;
+
+        public int Element { get; } = element;
+
+        public DiffChange Change { get; } = change;
+    }
 }

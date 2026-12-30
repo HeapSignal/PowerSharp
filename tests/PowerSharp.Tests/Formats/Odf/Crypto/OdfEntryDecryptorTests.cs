@@ -10,6 +10,7 @@ using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Primitives.Threading;
 using PowerSharp.Security;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
@@ -966,6 +967,55 @@ public sealed class OdfEntryDecryptorTests
         Assert.ThrowsExactly<ArgumentNullException>(() => decryptor.VerifyPassword(Entry(f), null!));
         var plain = new ManifestEntry("content.xml", "text/xml");
         Assert.ThrowsExactly<ArgumentException>(() => decryptor.Open(plain, Source(f)));
+    }
+
+    /// <summary>The keys that are derived ahead are the ones that <c>Open</c> derives, whatever the order and the hash of the start key.</summary>
+    [TestMethod]
+    [DoNotParallelize] // The switch is for the whole process.
+    [Requirement("NFR-ODP-004")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void PrepareKeys_GivesTheSamePlaintext_AndChangesNoFailure(bool sequential)
+    {
+        EntryFixture f = OdfEntryDecryptorFixtures.Sha256Start;
+        ManifestEntry[] entries = [.. Enumerable.Range(0, 20).Select(_ => Entry(f))];
+        ManifestEntry damaged = Entry(f) with { Encryption = AesData(f) with { IterationCount = 0 } };
+        ManifestEntry costly = Entry(f) with { Encryption = AesData(f) with { IterationCount = AesData(f).IterationCount + 1 } };
+        AppContext.SetSwitch(ParallelismPolicy.ForceSequentialSwitchName, sequential);
+        try
+        {
+            using var run = new Run(ResourceLimits.Server with { MaxEncryptionSpinCount = AesData(f).IterationCount!.Value });
+            using OdfEntryDecryptor decryptor = run.Decryptor(f.Password);
+            decryptor.PrepareKeys([.. entries, damaged, costly, new ManifestEntry("plain.xml", "text/xml")]);
+
+            Assert.IsEmpty(run.Codes);
+            foreach (ManifestEntry entry in entries.Reverse())
+            {
+                CollectionAssert.AreEqual(Encoding.UTF8.GetBytes(Xml1), ReadAll(decryptor.Open(entry, Source(f))));
+            }
+
+            CollectionAssert.AreEqual(Encoding.UTF8.GetBytes(Xml1), ReadAll(decryptor.Open(entries[0], Source(f))), "A key that was used is derived again.");
+            Assert.Throws<CorruptDocumentException>(() => decryptor.Open(damaged, Source(f)));
+            Assert.Throws<ResourceLimitExceededException>(() => decryptor.Open(costly, Source(f)));
+        }
+        finally
+        {
+            AppContext.SetSwitch(ParallelismPolicy.ForceSequentialSwitchName, false);
+        }
+    }
+
+    [TestMethod]
+    [Requirement("NFR-ODP-004")]
+    public void PrepareKeys_StopsWhenTheOperationIsCancelled()
+    {
+        EntryFixture f = OdfEntryDecryptorFixtures.Sha256Start;
+        using var cancellation = new CancellationTokenSource();
+        using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(new CollectingDiagnosticsSink()), cancellation: cancellation.Token);
+        using var password = SecretValue.FromChars(f.Password);
+        using var decryptor = new OdfEntryDecryptor(password, scope);
+        cancellation.Cancel();
+
+        Assert.Throws<OperationCanceledException>(() => decryptor.PrepareKeys([Entry(f), Entry(f)]));
     }
 
     [TestMethod]

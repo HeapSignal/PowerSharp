@@ -6,10 +6,14 @@ using PowerSharp.Primitives;
 namespace PowerSharp.Privacy.Detectors;
 
 /// <summary>A run of digits with what stands before it.</summary>
-/// <param name="Start">The index of the first digit.</param>
-/// <param name="Length">The number of digits.</param>
-internal readonly record struct DigitGroup(int Start, int Length)
+/// <param name="start">The index of the first digit.</param>
+/// <param name="length">The number of digits.</param>
+internal readonly struct DigitGroup(int start, int length)
 {
+    public int Start { get; } = start;
+
+    public int Length { get; } = length;
+
     public int End => Start + Length;
 }
 

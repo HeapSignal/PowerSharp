@@ -17,10 +17,17 @@ internal readonly record struct TextParagraphRun(int End, int IndentLevel, TextP
 internal readonly record struct TextCharacterRun(int End, TextCFException Properties);
 
 /// <summary>The runs of a text. Each list covers the text and its terminating character exactly and holds at least one run.</summary>
-/// <param name="Paragraphs">The paragraph runs.</param>
-/// <param name="Characters">The character runs.</param>
-/// <param name="IsRepaired">Whether the counts in the file did not cover the text exactly.</param>
-internal sealed record TextStyleRuns(IReadOnlyList<TextParagraphRun> Paragraphs, IReadOnlyList<TextCharacterRun> Characters, bool IsRepaired);
+/// <param name="paragraphs">The paragraph runs.</param>
+/// <param name="characters">The character runs.</param>
+/// <param name="isRepaired">Whether the counts in the file did not cover the text exactly.</param>
+internal sealed class TextStyleRuns(IReadOnlyList<TextParagraphRun> paragraphs, IReadOnlyList<TextCharacterRun> characters, bool isRepaired)
+{
+    public IReadOnlyList<TextParagraphRun> Paragraphs { get; } = paragraphs;
+
+    public IReadOnlyList<TextCharacterRun> Characters { get; } = characters;
+
+    public bool IsRepaired { get; } = isRepaired;
+}
 
 /// <summary>
 /// Splits <c>StyleTextPropAtom</c> and <c>MasterTextPropAtom</c> into runs (T22.06.02, FR-PPT-094 to FR-PPT-096, FR-PPT-101). The counts cover the

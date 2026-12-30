@@ -9,10 +9,17 @@ using PowerSharp.Spreadsheet.Package;
 namespace PowerSharp.Spreadsheet.Formulas;
 
 /// <summary>A cell whose formula text a rewrite changed.</summary>
-/// <param name="Sheet">The worksheet of the cell.</param>
-/// <param name="Row">The zero-based row.</param>
-/// <param name="Column">The zero-based column.</param>
-internal readonly record struct RewrittenCell(Worksheet Sheet, int Row, int Column);
+/// <param name="sheet">The worksheet of the cell.</param>
+/// <param name="row">The zero-based row.</param>
+/// <param name="column">The zero-based column.</param>
+internal readonly struct RewrittenCell(Worksheet sheet, int row, int column)
+{
+    public Worksheet Sheet { get; } = sheet;
+
+    public int Row { get; } = row;
+
+    public int Column { get; } = column;
+}
 
 /// <summary>
 /// Rewrites the reference text of a workbook after a structural edit of one worksheet or a worksheet rename (spec 16 FR-CHM-278, FR-CHM-277,

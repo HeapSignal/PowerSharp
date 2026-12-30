@@ -8,16 +8,30 @@ using PowerSharp.Formats.Ppt.Text;
 namespace PowerSharp.Formats.Ppt.Writer;
 
 /// <summary>A run of paragraphs with the same formatting.</summary>
-/// <param name="Length">The number of characters, with the end of each paragraph.</param>
-/// <param name="Level">The level, from 0 to 4.</param>
-/// <param name="Values">What the text states.</param>
-internal readonly record struct ParagraphRun(int Length, int Level, TextPFException Values);
+/// <param name="length">The number of characters, with the end of each paragraph.</param>
+/// <param name="level">The level, from 0 to 4.</param>
+/// <param name="values">What the text states.</param>
+internal readonly struct ParagraphRun(int length, int level, TextPFException values)
+{
+    public int Length { get; init; } = length;
+
+    public int Level { get; } = level;
+
+    public TextPFException Values { get; } = values;
+}
 
 /// <summary>A run of characters with the same formatting.</summary>
-/// <param name="Length">The number of characters.</param>
-/// <param name="Values">What the text states.</param>
-/// <param name="Extension">The formatting that is in the extensions of the shape.</param>
-internal readonly record struct CharacterRun(int Length, TextCFException Values, CharacterExtension Extension);
+/// <param name="length">The number of characters.</param>
+/// <param name="values">What the text states.</param>
+/// <param name="extension">The formatting that is in the extensions of the shape.</param>
+internal readonly struct CharacterRun(int length, TextCFException values, CharacterExtension extension)
+{
+    public int Length { get; init; } = length;
+
+    public TextCFException Values { get; init; } = values;
+
+    public CharacterExtension Extension { get; } = extension;
+}
 
 /// <summary>The formatting of a run that <c>StyleTextProp9Atom</c> and <c>StyleTextProp10Atom</c> have.</summary>
 /// <param name="Bullet">The bullet of the paragraph.</param>

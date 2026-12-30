@@ -258,7 +258,14 @@ internal static class GeographyCacheMapper
 }
 
 /// <summary>What the outlines of a map are of.</summary>
-/// <param name="Ids">The identifiers of the regions.</param>
-/// <param name="Names">Their names, compared without regard to case.</param>
-/// <param name="EntityTypes">Their kinds (<c>ST_EntityType</c>).</param>
-internal sealed record MapOutlines(HashSet<string> Ids, HashSet<string> Names, HashSet<string> EntityTypes);
+/// <param name="ids">The identifiers of the regions.</param>
+/// <param name="names">Their names, compared without regard to case.</param>
+/// <param name="entityTypes">Their kinds (<c>ST_EntityType</c>).</param>
+internal sealed class MapOutlines(HashSet<string> ids, HashSet<string> names, HashSet<string> entityTypes)
+{
+    public HashSet<string> Ids { get; } = ids;
+
+    public HashSet<string> Names { get; } = names;
+
+    public HashSet<string> EntityTypes { get; } = entityTypes;
+}

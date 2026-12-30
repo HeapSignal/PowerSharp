@@ -344,14 +344,26 @@ internal static class BasicShapeReader
 }
 
 /// <summary>The end points of a line, a connector or a measure (<c>svg:x1</c> to <c>svg:y2</c>), after <c>draw:transform</c>.</summary>
-/// <param name="X1">The x of the start in EMU.</param>
-/// <param name="Y1">The y of the start in EMU.</param>
-/// <param name="X2">The x of the end in EMU.</param>
-/// <param name="Y2">The y of the end in EMU.</param>
-/// <param name="HasStart">Whether the start is given.</param>
-/// <param name="HasEnd">Whether the end is given.</param>
-internal readonly record struct OdfLineEnds(long X1, long Y1, long X2, long Y2, bool HasStart, bool HasEnd)
+/// <param name="x1">The x of the start in EMU.</param>
+/// <param name="y1">The y of the start in EMU.</param>
+/// <param name="x2">The x of the end in EMU.</param>
+/// <param name="y2">The y of the end in EMU.</param>
+/// <param name="hasStart">Whether the start is given.</param>
+/// <param name="hasEnd">Whether the end is given.</param>
+internal readonly struct OdfLineEnds(long x1, long y1, long x2, long y2, bool hasStart, bool hasEnd)
 {
+    public long X1 { get; init; } = x1;
+
+    public long Y1 { get; init; } = y1;
+
+    public long X2 { get; init; } = x2;
+
+    public long Y2 { get; init; } = y2;
+
+    public bool HasStart { get; } = hasStart;
+
+    public bool HasEnd { get; } = hasEnd;
+
     /// <summary>Reads the end points; what is missing is 0.</summary>
     /// <param name="reader">The reader, on the element.</param>
     /// <param name="part">The part.</param>

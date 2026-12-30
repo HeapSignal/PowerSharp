@@ -141,8 +141,8 @@ internal sealed class TextContentJsonConverter : JsonConverter<TextContentJson>
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(IReadOnlyList<TextParagraphJson>))]
-internal sealed partial class TextContentJsonContext : JsonSerializerContext;
+[JsonContract(typeof(IReadOnlyList<TextParagraphJson>))]
+internal sealed partial class TextContentJsonContext : JsonContractContext;
 
 /// <summary>Checks and applies a <see cref="TextContentJson"/>.</summary>
 internal static class TextContent

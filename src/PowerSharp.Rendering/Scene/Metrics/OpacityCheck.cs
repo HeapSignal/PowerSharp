@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
@@ -26,8 +27,21 @@ internal static class OpacityCheck
     // A path without a fill, as the lines of a bracket, leaves a part of the outline open.
     private static bool CoversOutline(ElementContext element)
     {
-        ShapePath[] paths = [.. element.Outline.Paths.Where(static path => !path.Path.IsEmpty)];
-        return paths.Length > 0 && paths.All(static path => path.Fill != PathFillMode.None);
+        IReadOnlyList<ShapePath> paths = element.Outline.Paths;
+        bool hasPath = false;
+        for (int i = 0; i < paths.Count; i++)
+        {
+            if (!paths[i].Path.IsEmpty)
+            {
+                hasPath = true;
+                if (paths[i].Fill == PathFillMode.None)
+                {
+                    return false;
+                }
+            }
+        }
+
+        return hasPath;
     }
 
     private static bool HasNoEffects(ElementContext element)

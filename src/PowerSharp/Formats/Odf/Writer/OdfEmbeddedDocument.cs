@@ -16,10 +16,14 @@ namespace PowerSharp.Formats.Odf.Writer;
 /// An OpenDocument file that is embedded in a presentation, such as a spreadsheet: the reader keeps it as a package of its own (FR-ODP-255), and a save as ODF writes the files of that
 /// package as a document in the document again.
 /// </summary>
-/// <param name="MediaType">The media type of the document.</param>
-/// <param name="Files">The files with their paths in the document, and its folders that have a media type.</param>
-internal sealed record OdfEmbeddedDocument(string MediaType, IReadOnlyList<OdfObjectFile> Files)
+/// <param name="mediaType">The media type of the document.</param>
+/// <param name="files">The files with their paths in the document, and its folders that have a media type.</param>
+internal sealed class OdfEmbeddedDocument(string mediaType, IReadOnlyList<OdfObjectFile> files)
 {
+    public string MediaType { get; } = mediaType;
+
+    public IReadOnlyList<OdfObjectFile> Files { get; } = files;
+
     private const string MediaTypePrefix = "application/vnd.oasis.opendocument.";
     private const string MetaInfPrefix = "META-INF/";
 

@@ -21,11 +21,18 @@ namespace PowerSharp.Formats.Pptx.Parts;
 
 /// <summary>A page that an ID list of <c>p:presentation</c> names, with the part that holds its content and the relationship that leads to it.</summary>
 /// <typeparam name="TPage">The kind of page.</typeparam>
-/// <param name="Page">The page the reader created; masters and slides are attached, the notes and handout masters are in their slots.</param>
-/// <param name="Part">The part of the page, as a node of the part graph; the page mappers read its content.</param>
-/// <param name="RelationshipId">The <c>r:id</c> of the entry, as written.</param>
-internal readonly record struct PresentationPagePart<TPage>(TPage Page, PartGraphNode Part, string RelationshipId)
-    where TPage : SlideBase;
+/// <param name="page">The page the reader created; masters and slides are attached, the notes and handout masters are in their slots.</param>
+/// <param name="part">The part of the page, as a node of the part graph; the page mappers read its content.</param>
+/// <param name="relationshipId">The <c>r:id</c> of the entry, as written.</param>
+internal readonly struct PresentationPagePart<TPage>(TPage page, PartGraphNode part, string relationshipId)
+    where TPage : SlideBase
+{
+    public TPage Page { get; } = page;
+
+    public PartGraphNode Part { get; } = part;
+
+    public string RelationshipId { get; } = relationshipId;
+}
 
 /// <summary>What <see cref="PresentationPartReader.Read"/> found besides the model it filled: the parts of the pages for the page mappers, and the extension list layouts.</summary>
 internal sealed class PresentationPartReadResult
@@ -1089,7 +1096,20 @@ internal sealed class PresentationPartReader
     // ---- state ------------------------------------------------------------------------------------------------------------------------------------------------------
 
     // One entry of an ID list: the part it names, the r:id, the id attribute as read (0 when it is missing or not a number), and its content.
-    private readonly record struct ListEntry(PartGraphNode Part, string RelationshipId, bool HasId, uint FileId, DiagnosticLocation Location, ListEntryContent? Content);
+    private readonly struct ListEntry(PartGraphNode part, string relationshipId, bool hasId, uint fileId, DiagnosticLocation location, ListEntryContent? content)
+    {
+        public PartGraphNode Part { get; } = part;
+
+        public string RelationshipId { get; } = relationshipId;
+
+        public bool HasId { get; } = hasId;
+
+        public uint FileId { get; } = fileId;
+
+        public DiagnosticLocation Location { get; } = location;
+
+        public ListEntryContent? Content { get; } = content;
+    }
 
     // Holds the payloads of the content of an entry.
     private sealed class ListEntryContent : ModelNode

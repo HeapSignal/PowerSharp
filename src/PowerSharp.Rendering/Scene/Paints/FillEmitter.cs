@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using PowerSharp.Formatting;
@@ -36,8 +37,21 @@ internal sealed class FillEmitter : IElementPart, IFillEmitter
             return;
         }
 
-        FillOverlayEmitter.Draw(element, () => Emit(element, fill.Value, boxToPage, box, isOwn), overlay => Emit(element, overlay, element.Transform, element.Size, true));
+        if (FillOverlayEmitter.HasOwn(element))
+        {
+            EmitWithEffects(element, fill.Value, boxToPage, box, isOwn);
+        }
+        else
+        {
+            Emit(element, fill.Value, boxToPage, box, isOwn);
+        }
+
         WhiteShapeOutline.Emit(element, fill.Value);
+    }
+
+    private static void EmitWithEffects(ElementContext element, Fill fill, Matrix3x2 boxToPage, SizeF box, bool isOwn)
+    {
+        FillOverlayEmitter.Draw(element, () => Emit(element, fill, boxToPage, box, isOwn), overlay => Emit(element, overlay, element.Transform, element.Size, true));
     }
 
     /// <summary>Fills every path of the geometry of an element.</summary>
@@ -48,16 +62,28 @@ internal sealed class FillEmitter : IElementPart, IFillEmitter
     /// <param name="isOwn">Whether the box is that of the element, not that of its group or of the page.</param>
     internal static void Emit(ElementContext element, Fill fill, Matrix3x2 boxToPage, SizeF box, bool isOwn)
     {
-        ShapePath[] paths = [.. element.Outline.Paths.Where(HasArea)];
-        if (paths.Length == 0)
+        IReadOnlyList<ShapePath> paths = element.Outline.Paths;
+        int first = 0;
+        while (first < paths.Count && !HasArea(paths[first]))
+        {
+            first++;
+        }
+
+        if (first == paths.Count)
         {
             return;
         }
 
         PageBuildState page = element.Page;
         using BuilderScope transform = page.Builder.Transform(element.Transform);
-        foreach (ShapePath path in paths)
+        for (int i = first; i < paths.Count; i++)
         {
+            ShapePath path = paths[i];
+            if (!HasArea(path))
+            {
+                continue;
+            }
+
             var area = new FillArea(fill, path.Path, box, page.Colors.Theme, element.Ref)
             {
                 FillRule = ShapeOutline.FillRule,

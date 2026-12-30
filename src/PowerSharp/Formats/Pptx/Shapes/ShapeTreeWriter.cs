@@ -480,7 +480,18 @@ internal sealed class PreservedChildWriter
         _services.WritePayload(_entries[index].Payload);
     }
 
-    private readonly record struct Entry(PreservedPayload Payload, int Gap, int Side, int Order, int Rank);
+    private readonly struct Entry(PreservedPayload payload, int gap, int side, int order, int rank)
+    {
+        public PreservedPayload Payload { get; } = payload;
+
+        public int Gap { get; } = gap;
+
+        public int Side { get; } = side;
+
+        public int Order { get; } = order;
+
+        public int Rank { get; } = rank;
+    }
 }
 
 /// <summary>

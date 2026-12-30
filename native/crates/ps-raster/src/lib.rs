@@ -38,6 +38,7 @@ pub mod fill_rule;
 pub mod fixed;
 pub mod glyph_mask_cache;
 pub mod hairline;
+pub mod hash_index;
 pub mod mask;
 pub mod plane;
 pub mod span;

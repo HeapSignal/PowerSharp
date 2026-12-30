@@ -4,9 +4,12 @@ using System;
 using System.Threading;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
+using PowerSharp.Graphics.Geometry;
+using PowerSharp.Imaging;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster.Compositing;
 using PowerSharp.Rendering.Raster.Execution;
+using PowerSharp.Rendering.Raster.Images;
 using PowerSharp.Rendering.Raster.Islands;
 using PowerSharp.Rendering.Raster.Surfaces;
 using PowerSharp.Rendering.Raster.Text;
@@ -57,6 +60,7 @@ internal sealed class ManagedRasterEngine : IRasterEngine
             throw new ArgumentException("The surface was not rented from this engine.", nameof(target));
         }
 
+        // This backend draws a page on one thread (FR-RAS-350, D-199), so PictureThreads means nothing here.
         var context = new RenderContext(
             own.Pool,
             own.Surface,

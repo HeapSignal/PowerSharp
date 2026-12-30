@@ -228,5 +228,16 @@ internal static class GeometryDetectors
         }
     }
 
-    private readonly record struct Box(double Left, double Top, double Right, double Bottom, bool Rotated);
+    private readonly struct Box(double left, double top, double right, double bottom, bool rotated)
+    {
+        public double Left { get; } = left;
+
+        public double Top { get; } = top;
+
+        public double Right { get; } = right;
+
+        public double Bottom { get; } = bottom;
+
+        public bool Rotated { get; } = rotated;
+    }
 }

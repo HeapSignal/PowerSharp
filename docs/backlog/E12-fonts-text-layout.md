@@ -1719,7 +1719,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.24.06 — Text budgets that are missed
 
-- Status: todo
+- Status: in-progress (the decoder takes 6.6 ms instead of 7.4 for 194,700 bytes on the Mac; the limit is 5.571. What remains is one step of a Huffman tree after the other, which waits for the step before; nightly still fails)
 - Priority: P1
 - Estimate: L
 - Depends on: T12.24.01

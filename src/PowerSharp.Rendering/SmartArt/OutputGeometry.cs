@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using PowerSharp.Shapes.Geometry;
@@ -13,6 +14,8 @@ internal static class OutputGeometry
 {
     private const double AdjustUnits = 100_000;
     private const double AngleUnits = 60_000;
+
+    private static readonly ConcurrentDictionary<PresetShape, IReadOnlyList<AdjustmentInfo>> s_adjustments = new();
 
     /// <summary>Gets the geometry, or <see langword="null"/> for an item without a shape.</summary>
     /// <param name="item">The item.</param>
@@ -36,7 +39,7 @@ internal static class OutputGeometry
             return Adjust(geometry, adjustments);
         }
 
-        IReadOnlyList<AdjustmentInfo> known = shape.Adjustments.Count > 0 ? geometry.DescribeAdjustments() : [];
+        IReadOnlyList<AdjustmentInfo> known = shape.Adjustments.Count > 0 ? Describe(geometry.Preset) : [];
         foreach (ShapeAdjustment adjustment in shape.Adjustments)
         {
             if (adjustment.Index >= 1 && adjustment.Index <= known.Count)
@@ -58,13 +61,19 @@ internal static class OutputGeometry
     /// <summary>Sets the first adjustments, which are fractions.</summary>
     internal static PresetGeometry Adjust(PresetGeometry geometry, IReadOnlyList<double> values)
     {
-        IReadOnlyList<AdjustmentInfo> known = geometry.DescribeAdjustments();
+        IReadOnlyList<AdjustmentInfo> known = Describe(geometry.Preset);
         for (int i = 0; i < values.Count && i < known.Count; i++)
         {
             geometry = geometry.WithAdjustment(known[i].Name, ToUnits(values[i]));
         }
 
         return geometry;
+    }
+
+    // Layouts ask for the names and units again and again, which are the same for each geometry of a preset.
+    private static IReadOnlyList<AdjustmentInfo> Describe(PresetShape preset)
+    {
+        return s_adjustments.GetOrAdd(preset, static shape => PresetGeometry.Create(shape).DescribeAdjustments());
     }
 
     // An angle of a definition is in degrees, whole turns are taken off (macOS 16.118.1, docs/smartart/engine-notes.md).

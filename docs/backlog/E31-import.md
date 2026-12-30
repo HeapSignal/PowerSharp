@@ -1882,7 +1882,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.24.08 — Clipboard fragments and conformance run
 
-- Status: todo
+- Status: in-progress (the html5lib suite: 6,957 cases pass, 89 of the script data state are left out; missing: texts that real programs put on the clipboard, captured by a person)
 - Estimate: S
 - Depends on: T31.24.07, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: FR-IMP-349, TR-IMP-011
@@ -2354,7 +2354,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.30.03 — HTML and workbook benchmarks
 
-- Status: in-progress (all benchmarks are there; the HTML import of 100 KB takes 25 ms of 15, half of it for garbage collection of the deck's own objects; the workbook of 10 MB has to be measured on a quiet computer)
+- Status: in-progress (NFR-IMP-006: the HTML import of 100 KB takes 14.5 ms of 15 and makes 12.7 MB of new objects instead of 14.5; missing is a quiet run, also for the workbook of 10 MB)
 - Estimate: S
 - Depends on: T35.02.03, T35.02.05, T35.02.06, T35.02.07, T31.25.07
 - Spec: NFR-IMP-006, NFR-IMP-007, NFR-IMP-008

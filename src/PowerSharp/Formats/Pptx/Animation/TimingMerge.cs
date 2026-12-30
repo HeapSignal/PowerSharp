@@ -234,5 +234,8 @@ internal static class TimingMerge
 }
 
 /// <summary>Notes the element that a written item was read from.</summary>
-/// <param name="Element">The element.</param>
-internal sealed record TimingSource(XElement Element);
+/// <param name="element">The element.</param>
+internal sealed class TimingSource(XElement element)
+{
+    public XElement Element { get; } = element;
+}

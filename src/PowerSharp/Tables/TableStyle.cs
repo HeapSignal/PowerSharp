@@ -6,15 +6,29 @@ using System.Collections.Immutable;
 namespace PowerSharp.Tables;
 
 // What a style held when it was read. The XML of a part of the style goes back while the model still holds the value that was read from it.
-internal sealed record TableStyleSource(
-    string Name,
-    TableBackgroundStyle? Background,
-    string? BackgroundXml,
-    ImmutableArray<TableStylePart?> Parts,
-    ImmutableArray<string?> PartXml,
-    ImmutableArray<string> ExtraXml,
-    ImmutableArray<(string Namespace, string Name, string Value)> Attributes)
+internal sealed class TableStyleSource(
+    string name,
+    TableBackgroundStyle? background,
+    string? backgroundXml,
+    ImmutableArray<TableStylePart?> parts,
+    ImmutableArray<string?> partXml,
+    ImmutableArray<string> extraXml,
+    ImmutableArray<(string Namespace, string Name, string Value)> attributes)
 {
+    public string Name { get; } = name;
+
+    public TableBackgroundStyle? Background { get; } = background;
+
+    public string? BackgroundXml { get; } = backgroundXml;
+
+    public ImmutableArray<TableStylePart?> Parts { get; } = parts;
+
+    public ImmutableArray<string?> PartXml { get; } = partXml;
+
+    public ImmutableArray<string> ExtraXml { get; } = extraXml;
+
+    public ImmutableArray<(string Namespace, string Name, string Value)> Attributes { get; } = attributes;
+
     // The markup-compatibility values that applied to the XML, which the root of the part that is written has to state again.
     public Packaging.Mce.MceScope? Scope { get; init; }
 }

@@ -112,10 +112,10 @@ public sealed class CountTokensTests
 
     // The counts that the cookbook of the publisher of the vocabularies prints for these texts.
     [TestMethod]
-    [DataRow("antidisestablishmentarianism", 6, 6)]
-    [DataRow("2 + 2 = 4", 7, 7)]
-    [DataRow("お誕生日おめでとう", 9, 8)]
-    public void PublishedVocabularies_GiveThePublishedCounts(string text, int cl100k, int o200k)
+    [DataRow("antidisestablishmentarianism", 5, 6, 6)]
+    [DataRow("2 + 2 = 4", 5, 7, 7)]
+    [DataRow("お誕生日おめでとう", 14, 9, 8)]
+    public void PublishedVocabularies_GiveThePublishedCounts(string text, int r50k, int cl100k, int o200k)
     {
         string root = ExternalSuites.FindRepositoryRoot(AppContext.BaseDirectory);
         string cache = ExternalSuites.Open(root).CacheDirectory;
@@ -125,6 +125,7 @@ public sealed class CountTokensTests
             Assert.Inconclusive($"The vocabularies are not in the cache; fetch them with: {ExternalSuites.FetchCommand} -- --only token-vocabularies");
         }
 
+        Assert.AreEqual(r50k, TokenCounts.Load(cache, vocabularies.Single(static vocabulary => vocabulary.Name == "r50k_base")).Count(text));
         Assert.AreEqual(cl100k, TokenCounts.Load(cache, vocabularies.Single(static vocabulary => vocabulary.Name == "cl100k_base")).Count(text));
         Assert.AreEqual(o200k, TokenCounts.Load(cache, vocabularies.Single(static vocabulary => vocabulary.Name == "o200k_base")).Count(text));
     }

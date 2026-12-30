@@ -70,7 +70,7 @@ internal sealed class SvgPatterns
         bool needsBox = tileInBoundingBox || (contentInBoundingBox && viewBox is null);
         if (needsBox && !SvgGradients.IsUsableBox(box))
         {
-            return true;
+            return false;
         }
 
         SvgStyle serverStyle = host.Cascade.GetStyle(server);

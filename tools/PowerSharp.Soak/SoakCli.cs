@@ -78,8 +78,8 @@ internal static class SoakCli
         output.WriteLine(FormattableString.Invariant($"soak: {files.Length} decks, {settings.Workers} workers, {duration}, warm-up {settings.WarmUp}, a sample each {settings.Interval}"));
         LoadAssemblies();
         SoakResult result = load is null
-            ? Soak.Run(files, Soak.Process, settings, sample => output.WriteLine(Line(sample)))
-            : RunAgentServerAsync(files, folder, load, settings, sample => output.WriteLine(Line(sample))).GetAwaiter().GetResult();
+            ? Soak.Run(files, Soak.Process, settings, sample => output.WriteLine(Line(sample)), idlePool: IdlePool)
+            : RunAgentServerAsync(files, folder, load, settings, sample => output.WriteLine(Line(sample)), IdlePool).GetAwaiter().GetResult();
         Write(folder, settings, result);
         foreach (string failure in result.Failures)
         {
@@ -95,12 +95,18 @@ internal static class SoakCli
         return result.Passed ? 0 : 1;
     }
 
-    /// <summary>Puts the load on the agent server for the time of the settings.</summary>
-    internal static async Task<SoakResult> RunAgentServerAsync(IReadOnlyList<string> files, string folder, AgentServerLoadSettings load, SoakSettings settings, Action<SoakSample>? sampled = null)
+    /// <summary>Puts the load on the agent server for the time of the settings. The threads of the pool are counted while the server still runs, without work.</summary>
+    internal static async Task<SoakResult> RunAgentServerAsync(IReadOnlyList<string> files, string folder, AgentServerLoadSettings load, SoakSettings settings, Action<SoakSample>? sampled = null, Func<int>? idlePool = null)
     {
         await using AgentServerLoad server = await AgentServerLoad.StartAsync(files, folder, load);
-        SoakResult result = Soak.Run(["agent server"], server.Work, settings, sampled);
+        SoakResult result = Soak.Run(["agent server"], server.Work, settings, sampled, idlePool: idlePool);
         return result with { Failures = [.. result.Failures, .. await server.CheckAsync(result.Samples)] };
+    }
+
+    // Seventy seconds after the load of 50 runs the pool of the agent server has the three or four workers left that it has without any load.
+    private static int IdlePool()
+    {
+        return Soak.FewestPoolThreads(TimeSpan.FromSeconds(90));
     }
 
     // Everything the program can use, before the clock starts: an assembly holds a descriptor from the moment it is loaded, and some are loaded only when code is compiled again, much later.
@@ -149,6 +155,7 @@ internal static class SoakCli
         _ = text.Append(CultureInfo.InvariantCulture, $"| Managed heap (MB) | {verdict.ManagedHeap.Start / Megabyte:F1} | {verdict.ManagedHeap.End / Megabyte:F1} |\n");
         _ = text.Append(CultureInfo.InvariantCulture, $"| Handles | {verdict.Handles.Start:F1} | {verdict.Handles.End:F1} |\n");
         _ = text.Append(CultureInfo.InvariantCulture, $"| Threads | {verdict.Threads.Start:F1} | {verdict.Threads.End:F1} |\n");
+        _ = text.Append(CultureInfo.InvariantCulture, $"| Threads without the pool | {verdict.OwnThreads.Start:F1} | {verdict.OwnThreads.End:F1} |\n");
         foreach (string problem in verdict.Problems)
         {
             _ = text.Append("\n- ").Append(problem);
@@ -162,7 +169,7 @@ internal static class SoakCli
         const long Megabyte = 1024 * 1024;
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"{sample.Elapsed:hh\\:mm\\:ss} working set {sample.WorkingSet / Megabyte} MB, heap {sample.ManagedHeap / Megabyte} MB, {sample.Handles} handles, {sample.Threads} threads, {sample.Rounds} decks");
+            $"{sample.Elapsed:hh\\:mm\\:ss} working set {sample.WorkingSet / Megabyte} MB, heap {sample.ManagedHeap / Megabyte} MB, {sample.Handles} handles, {sample.Threads} threads ({sample.PoolThreads} of the pool), {sample.Rounds} decks");
     }
 
     private static string[] Generate(string folder, SizeClass[] sizes, bool allFormats)
@@ -208,6 +215,7 @@ internal static class SoakCli
                 writer.WriteNumber("managedHeap", sample.ManagedHeap);
                 writer.WriteNumber("handles", sample.Handles);
                 writer.WriteNumber("threads", sample.Threads);
+                writer.WriteNumber("poolThreads", sample.PoolThreads);
                 writer.WriteNumber("rounds", sample.Rounds);
                 writer.WriteEndObject();
             }

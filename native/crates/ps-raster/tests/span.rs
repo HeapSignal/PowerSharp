@@ -5,7 +5,7 @@ use ps_geom::matrix::Matrix;
 use ps_geom::path::Segment;
 use ps_raster::div255::div255;
 use ps_raster::simd::{Kernels, scalar};
-use ps_raster::span::draw_spans;
+use ps_raster::span::{draw_coverage, draw_span, draw_spans};
 use ps_raster::{
     Alone, Budget, Cancel, ClipStack, FillRule, PathCoverage, PixelColor, Shader, Source, Span,
 };
@@ -161,6 +161,42 @@ fn a_shader_gives_each_pixel_of_a_span_its_color() {
                 [50; 4]
             };
             assert_eq!(*pixel, expected, "{x} {coverage}");
+        }
+    }
+}
+
+#[test]
+fn a_row_of_coverage_draws_what_its_runs_draw() {
+    let colors = [(0, 0), (0, 255), (255, 255), (90, 90), (17, 201), (1, 2)];
+    let coverage: Vec<u8> = (0..70_u32).map(|x| (x * 97 % 256) as u8).collect();
+    let row: Vec<u8> = (0..coverage.len() * 4 + 8)
+        .map(|i| (i * 53 % 256) as u8)
+        .collect();
+    for kernels in [Kernels::best(), KERNELS] {
+        for (value, alpha) in colors {
+            let color = color(value, alpha).unwrap();
+            for length in 0..=coverage.len() {
+                let coverage = &coverage[coverage.len() - length..];
+                let mut expected = row.clone();
+                for (x, &coverage) in (0..).zip(coverage) {
+                    let span = Span {
+                        x,
+                        length: 1,
+                        coverage,
+                    };
+                    draw_span(
+                        &mut expected,
+                        0,
+                        &span,
+                        None,
+                        &Source::Solid(color),
+                        KERNELS,
+                    );
+                }
+                let mut actual = row.clone();
+                draw_coverage(&mut actual, coverage, color, kernels);
+                assert_eq!(actual, expected, "{value} {alpha} {length}");
+            }
         }
     }
 }

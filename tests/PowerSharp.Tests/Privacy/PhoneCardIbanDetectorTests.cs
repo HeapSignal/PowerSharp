@@ -100,9 +100,18 @@ public sealed class PhoneCardIbanDetectorTests
     [DataRow("DE893704004405320130001")]
     [DataRow("ZZ89370400440532013000")]
     [DataRow("DE89")]
+    [DataRow("{A58EEA8A-424C-5A6F-BE26-4F7C72556CF9}")]
+    [DataRow("{BA99A4E4-23A7-5EC5-91B5-264762C3FD30}")]
+    [DataRow("be70623b-09ef-5f15-a3f8-1291ebe62067")]
     public void Iban_IsNotFound(string text)
     {
         EmailIpDetectorTests.Check(new IbanDetector(), PiiCategories.Iban, text, string.Empty);
+    }
+
+    [TestMethod]
+    public void Iban_IsFound_BesideAGuid()
+    {
+        EmailIpDetectorTests.Check(new IbanDetector(), PiiCategories.Iban, "{BA99A4E4-23A7-5EC5-91B5-264762C3FD30} BE68 5390 0754 7034", "BE68 5390 0754 7034");
     }
 
     [TestMethod]

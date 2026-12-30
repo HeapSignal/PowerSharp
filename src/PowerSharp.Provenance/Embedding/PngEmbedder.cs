@@ -39,7 +39,7 @@ public static class PngEmbedder
         options.Validate();
         CheckChunks(asset);
         ManifestReader.Extraction existing = ManifestReader.Extract(asset, JumbfReaderOptions.FromEnhancementLimits(options.Limits).MaxSize).OrThrow();
-        manifest = ManifestPreparation.AddExisting(manifest, existing.Store, "image/png", options);
+        manifest = ManifestPreparation.AddExisting(manifest, existing.Store, "image/png", options, existing.Store is null ? null : ProvenanceVerifier.Describe(existing, asset.ToArray(), options.Limits));
         int reserved = ManifestPreparation.Reserve(manifest, signer, 1, options);
 
         ReadOnlySpan<byte> before = asset[..HeaderEnd];

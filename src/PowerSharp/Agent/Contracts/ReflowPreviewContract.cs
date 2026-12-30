@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Deck;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Contracts;
 
@@ -78,5 +79,5 @@ internal sealed class ReflowPreviewWarningContract
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(ReflowPreviewContract))]
-internal sealed partial class ReflowPreviewJsonContext : JsonSerializerContext;
+[JsonContract(typeof(ReflowPreviewContract))]
+internal sealed partial class ReflowPreviewJsonContext : JsonContractContext;

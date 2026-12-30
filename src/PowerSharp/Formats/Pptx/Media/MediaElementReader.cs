@@ -48,11 +48,17 @@ internal enum MediaTargetState
 }
 
 /// <summary>What a media element names.</summary>
-/// <param name="State">What the relationship leads to.</param>
-/// <param name="Part">The part, when there is one.</param>
-/// <param name="Text">The target as it is written, or the identifier of a relationship that does not exist.</param>
-internal readonly record struct MediaTarget(MediaTargetState State, PartName Part, string? Text)
+/// <param name="state">What the relationship leads to.</param>
+/// <param name="part">The part, when there is one.</param>
+/// <param name="text">The target as it is written, or the identifier of a relationship that does not exist.</param>
+internal readonly struct MediaTarget(MediaTargetState state, PartName part, string? text)
 {
+    public MediaTargetState State { get; } = state;
+
+    public PartName Part { get; } = part;
+
+    public string? Text { get; } = text;
+
     /// <summary>Gets whether the target gives media.</summary>
     public bool IsMedia => State is MediaTargetState.Part or MediaTargetState.Link;
 
@@ -269,11 +275,11 @@ internal sealed class MediaElementReader
         switch (payload.LocalName)
         {
             case "audioCd":
-                return new LegacyMedia(default, ReadCd(context, element), IsWave: false, null);
+                return new LegacyMedia(default, ReadCd(context, element), isWave: false, null);
             case "wavAudioFile":
-                return new LegacyMedia(Resolve(element.GetAttribute("embed", PptxNames.Relationships)), null, IsWave: true, element.GetAttribute("name"));
+                return new LegacyMedia(Resolve(element.GetAttribute("embed", PptxNames.Relationships)), null, isWave: true, element.GetAttribute("name"));
             default:
-                return new LegacyMedia(Resolve(element.GetAttribute("link", PptxNames.Relationships)), null, IsWave: false, null);
+                return new LegacyMedia(Resolve(element.GetAttribute("link", PptxNames.Relationships)), null, isWave: false, null);
         }
     }
 
@@ -381,5 +387,14 @@ internal sealed class MediaElementReader
     }
 
     /// <summary>What a legacy media element says.</summary>
-    private readonly record struct LegacyMedia(MediaTarget Target, AudioCdRange? Cd, bool IsWave, string? Name);
+    private readonly struct LegacyMedia(MediaTarget target, AudioCdRange? cd, bool isWave, string? name)
+    {
+        public MediaTarget Target { get; } = target;
+
+        public AudioCdRange? Cd { get; } = cd;
+
+        public bool IsWave { get; } = isWave;
+
+        public string? Name { get; } = name;
+    }
 }

@@ -372,7 +372,12 @@ public sealed class FormulaEvaluator
         return Sinh(x) / Cosh(x);
     }
 
-    private readonly record struct Instruction(Op Op, int Operand);
+    private readonly struct Instruction(Op op, int operand)
+    {
+        public Op Op { get; } = op;
+
+        public int Operand { get; } = operand;
+    }
 
     // Turns the tree into postfix instructions, one level of recursion per level of the tree (the height is checked first).
     private sealed class Compiler

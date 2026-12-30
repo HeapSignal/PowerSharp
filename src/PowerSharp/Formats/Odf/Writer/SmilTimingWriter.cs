@@ -8,6 +8,8 @@ using System.Runtime.CompilerServices;
 using System.Xml;
 using PowerSharp.Animation;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Odf.Formatting;
+using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Tables;
 using PowerSharp.Formats.Odf.Timing;
 using PowerSharp.Formats.Odf.Values;
@@ -101,6 +103,32 @@ internal sealed class SmilTimingWriter
         return (xml, _) => page.Write(xml, nodes, transition);
     }
 
+    /// <summary>Makes the callback that writes the timing that a slide had in the file that was read, with the IDs that its targets have in this save.</summary>
+    /// <param name="animations">The timing.</param>
+    /// <returns>The callback, or <see langword="null"/> when the slide has nothing to write.</returns>
+    internal PageShapeWriter? Keep(OdfSourceAnimations animations)
+    {
+        ArgumentNullException.ThrowIfNull(animations);
+        if (animations.Elements.Count == 0)
+        {
+            return null;
+        }
+
+        var names = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach ((string id, ModelNode target) in animations.Targets)
+        {
+            names.Add(id, IdOf(target));
+        }
+
+        return (xml, _) =>
+        {
+            foreach (OdfStyleElement element in animations.Elements)
+            {
+                OdfResourcePreservation.Write(xml, OdfSourceAnimations.Rename(element, names));
+            }
+        };
+    }
+
     private static bool IsFrameMedium(TimeNode node)
     {
         return node is MediaTimeNode;
@@ -118,7 +146,12 @@ internal sealed class SmilTimingWriter
     }
 
     // What a behavior animates: an element with an ID, and the part of it.
-    private readonly record struct Target(string? Id, string? SubItem = null);
+    private readonly struct Target(string? id, string? subItem = null)
+    {
+        public string? Id { get; } = id;
+
+        public string? SubItem { get; } = subItem;
+    }
 
     private sealed class Page(SmilTimingWriter owner, Slide slide, OdfThemeResolver theme)
     {

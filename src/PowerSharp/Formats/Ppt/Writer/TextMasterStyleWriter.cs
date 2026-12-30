@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers.Binary;
+using System.Collections.Generic;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Formats.Ppt.Text;
@@ -86,6 +88,69 @@ internal sealed class TextMasterStyleWriter
             else
             {
                 result[TextTables.GetBaseType(type)].CopyTo(result[type]);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>Works out what the text of a master inherits from the records of the file that was read, which the save writes again.</summary>
+    /// <param name="records">The <c>TextMasterStyleAtom</c> records one behind the other.</param>
+    /// <param name="styles">The values of the model, for a type without a record and for what later versions added.</param>
+    /// <returns>The values.</returns>
+    internal static TextStyleLevels Create(ReadOnlySpan<byte> records, TextStyleLevels styles)
+    {
+        ArgumentNullException.ThrowIfNull(styles);
+        var read = new List<TextMasterStyleLevel>?[TextTables.TextTypeCount];
+        foreach ((ushort type, int instance, Range body) in Split(records))
+        {
+            if (type == (ushort)RecordType.TextMasterStyleAtom && TextTables.IsTextType((uint)instance))
+            {
+                read[instance] ??= TextMasterStyleMapper.Read(records[body], (PptTextType)instance);
+            }
+        }
+
+        var result = new TextStyleLevels();
+        for (PptTextType type = PptTextType.Title; type <= PptTextType.QuarterBody; type++)
+        {
+            styles[type].CopyTo(result[type]);
+            if (read[(int)type] is { Count: > 0 } levels)
+            {
+                PptTextType baseType = TextTables.GetBaseType(type);
+                Apply(levels, result[type], baseType == type ? [] : result[baseType]);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>Works out the default text style from the records of the environment that was read, which the save writes again.</summary>
+    /// <param name="records">The records one behind the other.</param>
+    /// <param name="defaults">The values of the model.</param>
+    /// <returns>The values.</returns>
+    internal static TextStyleLevels CreateDefaults(ReadOnlySpan<byte> records, TextStyleLevels defaults)
+    {
+        TextStyleLevels result = Create(records, defaults);
+        Span<(ParagraphValues Paragraph, CharacterValues Characters)> levels = result[PptTextType.Other];
+        foreach ((ushort type, _, Range body) in Split(records))
+        {
+            var cursor = new TextAtomCursor(records[body]);
+            if (type == (ushort)RecordType.TextParagraphFormatExceptionAtom)
+            {
+                _ = cursor.ReadUInt16();
+                var paragraph = TextPFException.Read(ref cursor);
+                foreach (ref (ParagraphValues Paragraph, CharacterValues Characters) level in levels)
+                {
+                    level.Paragraph = level.Paragraph with { Values = TextValueConverter.Merge(level.Paragraph.Values, paragraph) };
+                }
+            }
+            else if (type == (ushort)RecordType.TextCharFormatExceptionAtom)
+            {
+                var characters = TextCFException.Read(ref cursor);
+                foreach (ref (ParagraphValues Paragraph, CharacterValues Characters) level in levels)
+                {
+                    level.Characters = level.Characters with { Values = TextValueConverter.Merge(level.Characters.Values, characters) };
+                }
             }
         }
 
@@ -255,6 +320,46 @@ internal sealed class TextMasterStyleWriter
     internal static ushort GetLanguage(string? tag)
     {
         return tag is not null && LcidTable.TryGetLcid(tag, out ushort lcid) ? lcid : (ushort)0;
+    }
+
+    // A level of a base type states what differs from the level before, and the last one counts for those that are not there. One of a derived type states what differs from its base type.
+    private static void Apply(
+        List<TextMasterStyleLevel> stated,
+        Span<(ParagraphValues Paragraph, CharacterValues Characters)> levels,
+        ReadOnlySpan<(ParagraphValues Paragraph, CharacterValues Characters)> bases)
+    {
+        for (int level = 0; level < levels.Length; level++)
+        {
+            (ParagraphValues Paragraph, CharacterValues Characters) inherited = bases.IsEmpty ? levels[Math.Max(level - 1, 0)] : bases[level];
+            TextPFException paragraph = inherited.Paragraph.Values;
+            TextCFException characters = inherited.Characters.Values;
+            foreach (TextMasterStyleLevel own in stated)
+            {
+                if (own.Level == level)
+                {
+                    paragraph = TextValueConverter.Merge(paragraph, own.Paragraph);
+                    characters = TextValueConverter.Merge(characters, own.Characters);
+                }
+            }
+
+            levels[level] = (levels[level].Paragraph with { Values = paragraph }, levels[level].Characters with { Values = characters });
+        }
+    }
+
+    // The records are those that a reader copied, each of them whole.
+    private static List<(ushort Type, int Instance, Range Body)> Split(ReadOnlySpan<byte> records)
+    {
+        var result = new List<(ushort, int, Range)>();
+        for (int position = 0; position < records.Length;)
+        {
+            ReadOnlySpan<byte> header = records[position..];
+            int body = position + RecordHeader.Size;
+            int end = body + BinaryPrimitives.ReadInt32LittleEndian(header[4..]);
+            result.Add((BinaryPrimitives.ReadUInt16LittleEndian(header[2..]), BinaryPrimitives.ReadUInt16LittleEndian(header) >> 4, body..end));
+            position = end;
+        }
+
+        return result;
     }
 
     // The first placeholder in the order of the layouts whose text has the type.

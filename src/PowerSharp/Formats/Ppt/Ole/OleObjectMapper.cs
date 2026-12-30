@@ -251,7 +251,14 @@ internal sealed class OleObjectMapper(
         bool isAutomatic = DocumentReports.TryFindAtom(
             reader, entry.Record, (ushort)RecordType.ExternalOleLinkAtom, LinkAtomLength, out _, out ReadOnlySequence<byte> body)
             && DocumentReports.ReadUInt32(body, 4) == UpdateAlways;
-        return path is not null && Uri.TryCreate(path, UriKind.RelativeOrAbsolute, out Uri? target) ? new LinkedOle(target, isAutomatic) : null;
+        if (path is null || !Uri.TryCreate(path, UriKind.RelativeOrAbsolute, out Uri? target))
+        {
+            return null;
+        }
+
+        var link = new LinkedOle(target, isAutomatic);
+        presentation.PptRecords?.AddLinkStorage(link, bytes);
+        return link;
     }
 
     private OleColorScheme GetColorScheme(ExternalObjectEntry entry)

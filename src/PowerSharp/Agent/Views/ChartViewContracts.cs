@@ -11,8 +11,14 @@ using PowerSharp.Spreadsheet.Functions;
 namespace PowerSharp.AgentInterface.Views;
 
 /// <summary>What the DeckView and the lint rules say about the workbook of a chart. Taking it reads the workbook; it calculates nothing.</summary>
-internal sealed record ChartWorkbookSummary(IReadOnlyList<string> Sheets, int FormulaCount, IReadOnlyList<string> UnsupportedFunctions)
+internal sealed class ChartWorkbookSummary(IReadOnlyList<string> sheets, int formulaCount, IReadOnlyList<string> unsupportedFunctions)
 {
+    public IReadOnlyList<string> Sheets { get; } = sheets;
+
+    public int FormulaCount { get; } = formulaCount;
+
+    public IReadOnlyList<string> UnsupportedFunctions { get; } = unsupportedFunctions;
+
     public static ChartWorkbookSummary Of(ChartData data)
     {
         ChartWorkbook workbook = data.GetWorkbook();

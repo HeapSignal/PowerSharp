@@ -9,10 +9,17 @@ namespace PowerSharp;
 /// The content that the embedder resolved for one link and hands to the model area that owns the link: the blob that holds the bytes
 /// in the blob store of the presentation, and what the resolver declared about them (spec 05 FR-DIA-243).
 /// </summary>
-/// <param name="Blob">The blob of the presentation's blob store that holds the content.</param>
-/// <param name="Length">The length of the content in bytes.</param>
-/// <param name="MediaType">The media type that the resolver declared, or <see langword="null"/> when it declared none.</param>
-internal readonly record struct EmbeddedResourceContent(BlobId Blob, long Length, string? MediaType);
+/// <param name="blob">The blob of the presentation's blob store that holds the content.</param>
+/// <param name="length">The length of the content in bytes.</param>
+/// <param name="mediaType">The media type that the resolver declared, or <see langword="null"/> when it declared none.</param>
+internal readonly struct EmbeddedResourceContent(BlobId blob, long length, string? mediaType)
+{
+    public BlobId Blob { get; } = blob;
+
+    public long Length { get; } = length;
+
+    public string? MediaType { get; } = mediaType;
+}
 
 /// <summary>
 /// An <see cref="IExternalResourceSource"/> whose model area can also turn a link into embedded content: the second half of

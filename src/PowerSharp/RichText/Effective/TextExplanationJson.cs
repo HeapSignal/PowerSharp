@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
+using PowerSharp.Serialization;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.RichText;
@@ -107,15 +108,34 @@ public static class TextExplanationJson
 }
 
 /// <summary>The JSON shape of an explanation.</summary>
-internal sealed record TextExplanationDocument(string Property, string? Value, string Source, IReadOnlyList<TextExplanationLevel> Chain);
+internal sealed class TextExplanationDocument(string property, string? value, string source, IReadOnlyList<TextExplanationLevel> chain)
+{
+    public string Property { get; } = property;
+
+    public string? Value { get; } = value;
+
+    public string Source { get; } = source;
+
+    public IReadOnlyList<TextExplanationLevel> Chain { get; } = chain;
+}
 
 /// <summary>The JSON shape of one level.</summary>
-internal sealed record TextExplanationLevel(
-    string Level,
-    string? Ref,
-    string? Value,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Ignored);
+internal sealed class TextExplanationLevel(
+    string level,
+    string? @ref,
+    string? value,
+    bool ignored)
+{
+    public string Level { get; } = level;
+
+    public string? Ref { get; } = @ref;
+
+    public string? Value { get; } = value;
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Ignored { get; } = ignored;
+}
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
-[JsonSerializable(typeof(TextExplanationDocument))]
-internal sealed partial class TextExplanationJsonContext : JsonSerializerContext;
+[JsonContract(typeof(TextExplanationDocument))]
+internal sealed partial class TextExplanationJsonContext : JsonContractContext;

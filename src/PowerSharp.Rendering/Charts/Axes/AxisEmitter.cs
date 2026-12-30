@@ -38,12 +38,12 @@ internal static class AxisEmitter
                 shapes.CancellationToken.ThrowIfCancellationRequested();
                 if (axis.Axis.MinorGrid is { IsEmpty: false } minor)
                 {
-                    shapes.Paint(GetGridlines(axis, axis.Mapper.GetMinorMarks(axis.Axis.MarkSkip), inner), minor);
+                    shapes.PaintLines(GetGridlines(axis, axis.Mapper.GetMinorMarks(axis.Axis.MarkSkip), inner), minor);
                 }
 
                 if (axis.Axis.MajorGrid is { IsEmpty: false } major)
                 {
-                    shapes.Paint(GetGridlines(axis, axis.Mapper.GetMajorMarks(axis.Axis.MarkSkip), inner), major);
+                    shapes.PaintLines(GetGridlines(axis, axis.Mapper.GetMajorMarks(axis.Axis.MarkSkip), inner), major);
                 }
             }
         });
@@ -65,7 +65,7 @@ internal static class AxisEmitter
             {
                 if (ChartTagging.IsDrawn(axis.Axis) && !axis.Axis.Style.IsEmpty)
                 {
-                    shapes.Paint(GetLines(axis, shapes.Layout.PlotInner, shapes.Parameters.Layout, shapes.Text.GetFont(axis.Axis.Text).Ascent), axis.Axis.Style with { Fill = null });
+                    shapes.PaintLines(GetLines(axis, shapes.Layout.PlotInner, shapes.Parameters.Layout, shapes.Text.GetFont(axis.Axis.Text).Ascent), axis.Axis.Style with { Fill = null });
                 }
             }
         });

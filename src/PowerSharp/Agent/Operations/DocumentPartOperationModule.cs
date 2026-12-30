@@ -9,6 +9,7 @@ using PowerSharp.AgentInterface.Operations.Comments;
 using PowerSharp.AgentInterface.Operations.Deck;
 using PowerSharp.AgentInterface.Operations.Hyperlinks;
 using PowerSharp.AgentInterface.Operations.Layouts;
+using PowerSharp.Serialization;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -61,31 +62,31 @@ internal sealed class DocumentPartOperationModule : IOperationModule
 }
 
 /// <summary>The serialization metadata of the operations of this module.</summary>
-[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(AddCommentOperation))]
-[JsonSerializable(typeof(ReplyToCommentOperation))]
-[JsonSerializable(typeof(EditCommentOperation))]
-[JsonSerializable(typeof(DeleteCommentOperation))]
-[JsonSerializable(typeof(ResolveCommentOperation))]
-[JsonSerializable(typeof(ConvertCommentsOperation))]
-[JsonSerializable(typeof(SetHeaderFooterOperation))]
-[JsonSerializable(typeof(SetSlideShowSettingsOperation))]
-[JsonSerializable(typeof(AddCustomShowOperation))]
-[JsonSerializable(typeof(UpdateCustomShowOperation))]
-[JsonSerializable(typeof(DeleteCustomShowOperation))]
-[JsonSerializable(typeof(SetViewPropertiesOperation))]
-[JsonSerializable(typeof(SetTagsOperation))]
-[JsonSerializable(typeof(AddCustomXmlPartOperation))]
-[JsonSerializable(typeof(DeleteCustomXmlPartOperation))]
-[JsonSerializable(typeof(AddLayoutOperation))]
-[JsonSerializable(typeof(DeleteLayoutOperation))]
-[JsonSerializable(typeof(RenameLayoutOperation))]
-[JsonSerializable(typeof(AddPlaceholderOperation))]
-[JsonSerializable(typeof(RemoveUnusedLayoutsOperation))]
-[JsonSerializable(typeof(RemoveUnusedMastersOperation))]
-[JsonSerializable(typeof(DeleteMasterOperation))]
-[JsonSerializable(typeof(RemoveHyperlinksOperation))]
-internal sealed partial class DocumentPartJsonContext : JsonSerializerContext;
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonContract(typeof(AddCommentOperation))]
+[JsonContract(typeof(ReplyToCommentOperation))]
+[JsonContract(typeof(EditCommentOperation))]
+[JsonContract(typeof(DeleteCommentOperation))]
+[JsonContract(typeof(ResolveCommentOperation))]
+[JsonContract(typeof(ConvertCommentsOperation))]
+[JsonContract(typeof(SetHeaderFooterOperation))]
+[JsonContract(typeof(SetSlideShowSettingsOperation))]
+[JsonContract(typeof(AddCustomShowOperation))]
+[JsonContract(typeof(UpdateCustomShowOperation))]
+[JsonContract(typeof(DeleteCustomShowOperation))]
+[JsonContract(typeof(SetViewPropertiesOperation))]
+[JsonContract(typeof(SetTagsOperation))]
+[JsonContract(typeof(AddCustomXmlPartOperation))]
+[JsonContract(typeof(DeleteCustomXmlPartOperation))]
+[JsonContract(typeof(AddLayoutOperation))]
+[JsonContract(typeof(DeleteLayoutOperation))]
+[JsonContract(typeof(RenameLayoutOperation))]
+[JsonContract(typeof(AddPlaceholderOperation))]
+[JsonContract(typeof(RemoveUnusedLayoutsOperation))]
+[JsonContract(typeof(RemoveUnusedMastersOperation))]
+[JsonContract(typeof(DeleteMasterOperation))]
+[JsonContract(typeof(RemoveHyperlinksOperation))]
+internal sealed partial class DocumentPartJsonContext : JsonContractContext;
 
 /// <summary>The rules of the schemas that the types do not say.</summary>
 internal static class DocumentPartSchemaConstraints

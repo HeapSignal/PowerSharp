@@ -10,6 +10,7 @@ using System.Threading;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
@@ -21,6 +22,7 @@ using PowerSharp.Imaging.Svg;
 using PowerSharp.Imaging.Svg.Filters;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
@@ -53,6 +55,12 @@ internal sealed class SvgNode(string name, int start, int[] open)
 /// <summary>A drawing command with the transform to page pixels and the opacity of the layers around it.</summary>
 internal readonly record struct SvgDraw(int Index, Matrix3x2 Transform, float Opacity, RectangleF? Clip);
 
+/// <summary>What <see cref="SvgToShapes"/> reads: the display list of the image, and what draws and gives its pictures.</summary>
+internal sealed record SvgScene(DisplayList List, SvgPictures Pictures, ManagedRasterBackend Backend);
+
+/// <summary>An image as a picture shape: the map of its unit square to EMU, its size in EMU before cropping, and the part of the unit square that shows.</summary>
+internal readonly record struct ImagePlace(Matrix3x2 OnSlide, float Width, float Height, RectangleF Shown);
+
 /// <summary>Reads the display list of an SVG image and writes shapes for it.</summary>
 internal sealed class SvgToShapes
 {
@@ -63,6 +71,7 @@ internal sealed class SvgToShapes
     // The largest distance of outlines that have to be made from the exact ones, in page pixels.
     private const float OutlineTolerance = 0.02f;
 
+    private readonly SvgScene _scene;
     private readonly DisplayList _list;
     private readonly SvgToShapesOptions _options;
     private readonly CancellationToken _cancellation;
@@ -72,10 +81,13 @@ internal sealed class SvgToShapes
     private readonly double _scaleX;
     private readonly double _scaleY;
     private readonly List<LayerInk> _inks = [];
+    private readonly Dictionary<BlobId, ImageReference> _files = [];
     private Presentation _presentation = null!;
 
-    private SvgToShapes(DisplayList list, Rect2D bounds, SvgToShapesOptions options, CancellationToken cancellationToken)
+    private SvgToShapes(SvgScene scene, Rect2D bounds, SvgToShapesOptions options, CancellationToken cancellationToken)
     {
+        DisplayList list = scene.List;
+        _scene = scene;
         _list = list;
         _options = options;
         _cancellation = cancellationToken;
@@ -94,8 +106,20 @@ internal sealed class SvgToShapes
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(bounds.Width.Emu, nameof(bounds));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(bounds.Height.Emu, nameof(bounds));
 
-        DisplayList list = Interpret(svg.Data, options, cancellationToken);
-        var converter = new SvgToShapes(list, bounds, options, cancellationToken);
+        var document = SvgDocument.Load(svg.Data.Span, new SvgLoadOptions(), cancellationToken);
+        (double width, double height) = SvgImageElement.GetIntrinsicSize(document);
+        using var blobs = new BlobStore();
+        var backend = new ManagedRasterBackend(RasterBackendOptions.ForImagesOf(blobs));
+        var reporter = new DiagnosticsReporter(DiagnosticsSinks.Null);
+
+        // Without a resolver the source reads data URIs only: no file and no address is opened (section 6.9.11).
+        var source = new SvgImageSource(new SvgImageOptions(), reporter);
+
+        // Filters are drawn at the resolution of the pictures.
+        double resolution = Math.Min(options.RasterScale * Math.Sqrt(bounds.Width.Emu / width * (bounds.Height.Emu / height)) / EmuPerPixel, RasterFallbackPieces.MaxSide / Math.Max(width, height));
+        using var images = new SvgPictures(source, blobs, reporter, CreateOptions);
+        DisplayList list = Interpret(document, width, height, CreateOptions() with { MarkElements = true, Pictures = images }, reporter, cancellationToken);
+        var converter = new SvgToShapes(new SvgScene(list, images, backend), bounds, options, cancellationToken);
         SvgNode root = converter.Read(out int draws, out int pictures);
         root.Raster |= draws > MaxDraws || pictures > MaxPictures;
 
@@ -106,28 +130,24 @@ internal sealed class SvgToShapes
         Frame(group);
         group.Name = "SVG";
         return group;
-    }
 
-    // The display list in pixels of the intrinsic size, with an element scope around every element.
-    private static DisplayList Interpret(ReadOnlyMemory<byte> data, SvgToShapesOptions options, CancellationToken cancellationToken)
-    {
-        var document = SvgDocument.Load(data.Span, new SvgLoadOptions(), cancellationToken);
-        (double width, double height) = SvgImageElement.GetIntrinsicSize(document);
-        var reporter = new DiagnosticsReporter(DiagnosticsSinks.Null);
-        var builder = new DisplayListBuilder(new SizeF((float)width, (float)height), diagnostics: reporter);
-        var tree = new SvgRenderTree(
-            document,
-            new SvgRenderOptions
+        SvgRenderOptions CreateOptions()
+        {
+            return new SvgRenderOptions
             {
-                MarkElements = true,
                 PaintServers = new SvgPaintServers(),
                 Markers = new SvgMarkers(),
                 Text = new SvgTextSource(new SvgFontTextShaper(options.Fonts ?? PowerSharpTextDefaults.FontProvider)),
-                Filters = new SvgFilterSettings(),
-            },
-            reporter,
-            cancellationToken);
-        tree.Render(builder, width, height);
+                Filters = new SvgFilterSettings { Rasterizer = backend, Images = new BlobStoreFilterImageSink(blobs), ImageSource = source, Resolution = resolution },
+            };
+        }
+    }
+
+    // The display list in pixels of the intrinsic size, with an element scope around every element.
+    private static DisplayList Interpret(SvgDocument document, double width, double height, SvgRenderOptions options, DiagnosticsReporter reporter, CancellationToken cancellationToken)
+    {
+        var builder = new DisplayListBuilder(new SizeF((float)width, (float)height), diagnostics: reporter);
+        new SvgRenderTree(document, options, reporter, cancellationToken).Render(builder, width, height);
         return builder.Build();
     }
 
@@ -230,7 +250,7 @@ internal sealed class SvgToShapes
                     {
                         clip = clip is { } outer ? RectangleF.Intersect(outer, area) : area;
                     }
-                    else
+                    else if (!IsOwnClip(i))
                     {
                         node.Raster = true;
                     }
@@ -268,6 +288,13 @@ internal sealed class SvgToShapes
                     AddInk(draw, node);
                     node.Items.Add(draw);
                     node.Raster |= !Expressible(draw);
+                    break;
+                case Opcode.DrawImage when node.Name == "image":
+                    draws++;
+                    var image = new SvgDraw(i, transform, opacity, clip);
+                    AddInk(image, node);
+                    node.Items.Add(image);
+                    node.Raster |= Place(image) is null;
                     break;
                 case Opcode.DrawImage or Opcode.DrawList:
                     var picture = new SvgDraw(i, transform, opacity, clip);
@@ -361,6 +388,9 @@ internal sealed class SvgToShapes
                 DrawGlyphRunView glyphs = command.AsDrawGlyphRun(payloads);
                 Graphics.Paths.Path outline = Outline((GlyphRun)_list.Resources.GlyphRuns[glyphs.GlyphRun]);
                 Add(outline, FillRule.NonZero, glyphs.FillPaint is null && glyphs.Stroke is { } line ? _list.Resources.Strokes[line] : null, draw.Transform, node);
+                break;
+            case Opcode.DrawImage when Place(draw) is { } place:
+                Add(UnitRectangle(place.Shown), FillRule.NonZero, null, command.AsDrawImage(payloads).Transform * draw.Transform, new object());
                 break;
             default:
                 // A picture covers the page for all that is known here; it becomes a picture either way.
@@ -463,7 +493,7 @@ internal sealed class SvgToShapes
         _cancellation.ThrowIfCancellationRequested();
         if (node.Raster)
         {
-            RasterFallbackPieces.Add(_presentation, _list, node, _popOfPush, target, PaintSpace(Matrix3x2.Identity), _options.RasterScale * _scaleX / EmuPerPixel, _options.RasterScale * _scaleY / EmuPerPixel, _cancellation);
+            RasterFallbackPieces.Add(_scene.Backend, _presentation, _list, node, _popOfPush, target, PaintSpace(Matrix3x2.Identity), _options.RasterScale * _scaleX / EmuPerPixel, _options.RasterScale * _scaleY / EmuPerPixel, _cancellation);
             return;
         }
 
@@ -487,6 +517,12 @@ internal sealed class SvgToShapes
             if (command.Opcode == Opcode.DrawGlyphRun)
             {
                 WriteLetters(draw, target);
+                continue;
+            }
+
+            if (command.Opcode == Opcode.DrawImage)
+            {
+                WriteImage(draw, target);
                 continue;
             }
 
@@ -593,6 +629,115 @@ internal sealed class SvgToShapes
         Command second = _list.Commands[stroke.Index];
         return first.Opcode == Opcode.FillPath && second.Opcode == Opcode.StrokePath && fill.Transform == stroke.Transform
             && ReferenceEquals(_list.Resources.Paths[first.AsFillPath().Path], _list.Resources.Paths[second.AsStrokePath().Path]);
+    }
+
+    // Whether a clip is the box of the image element that it is opened for: a rectangle in the space of the element, with the image as its only
+    // content. Such a clip is a crop of the picture, turned or not.
+    private bool IsOwnClip(int index)
+    {
+        ReadOnlySpan<Command> commands = _list.Commands;
+        return index + 2 < commands.Length && commands[index + 1].Opcode == Opcode.DrawImage && commands[index + 2].Opcode == Opcode.PopClip
+            && Rectangle(_list.Resources.Paths[commands[index].AsPushClip().Path], Matrix3x2.Identity) is not null;
+    }
+
+    // The place of an image as a picture shape, or null when a picture shape cannot show it: a skewed one, one that is cut by an edge that does
+    // not run along its own, and one whose pixels are to stay visible.
+    private ImagePlace? Place(in SvgDraw draw)
+    {
+        DrawImageView view = _list.Commands[draw.Index].AsDrawImage(_list.Payloads);
+        Matrix3x2 onPage = view.Transform * draw.Transform;
+        Matrix3x2 onSlide = PaintSpace(onPage);
+        var across = new Vector2(onSlide.M11, onSlide.M12);
+        var down = new Vector2(onSlide.M21, onSlide.M22);
+        float width = across.Length();
+        float height = down.Length();
+        const float Skew = 0.002f;
+        if (view.Interpolation == ImageInterpolation.Nearest || !(width >= 1) || !(height >= 1) || MathF.Abs(Vector2.Dot(across, down)) > Skew * width * height
+            || !Matrix3x2.Invert(onPage, out Matrix3x2 toUnit))
+        {
+            return null;
+        }
+
+        var shown = new RectangleF(0, 0, 1, 1);
+        if (draw.Index > 0 && _list.Commands[draw.Index - 1].Opcode == Opcode.PushClip && IsOwnClip(draw.Index - 1) && Matrix3x2.Invert(view.Transform, out Matrix3x2 own))
+        {
+            RectangleF box = _list.Resources.Paths[_list.Commands[draw.Index - 1].AsPushClip().Path].Bounds;
+            shown = RectangleF.Intersect(shown, Cover(box, own)) ?? default;
+        }
+
+        if (draw.Clip is { } clip)
+        {
+            // Half a pixel that the clip takes from an edge does not show; a slanted edge cannot be a crop.
+            const float Slack = 0.5f;
+            RectangleF box = Cover(shown, onPage);
+            if (box.Left < clip.Left - Slack || box.Top < clip.Top - Slack || box.Right > clip.Right + Slack || box.Bottom > clip.Bottom + Slack)
+            {
+                float turn = Math.Min(Math.Abs(across.X), Math.Abs(across.Y));
+                if (turn > Skew * width)
+                {
+                    return null;
+                }
+
+                shown = RectangleF.Intersect(shown, Cover(clip, toUnit)) ?? default;
+            }
+        }
+
+        return new ImagePlace(onSlide, width, height, shown);
+    }
+
+    private void WriteImage(in SvgDraw draw, ShapeList target)
+    {
+        if (Place(draw) is not { } place || !(place.Shown.Width > 0) || !(place.Shown.Height > 0))
+        {
+            return;
+        }
+
+        DrawImageView view = _list.Commands[draw.Index].AsDrawImage(_list.Payloads);
+        BlobId source = ((ImageResource)_list.Resources.Images[view.Image]).Source;
+        if (!_files.TryGetValue(source, out ImageReference file))
+        {
+            file = _presentation.Images.Add(_scene.Pictures.GetFile(source).ToArray()).Reference;
+            _files.Add(source, file);
+        }
+
+        // DrawingML mirrors a shape in its own frame, then turns it around its center.
+        var center = Vector2.Transform(new Vector2(place.Shown.X + (place.Shown.Width / 2), place.Shown.Y + (place.Shown.Height / 2)), place.OnSlide);
+        long width = Math.Max((long)Math.Round((double)place.Width * place.Shown.Width), 1);
+        long height = Math.Max((long)Math.Round((double)place.Height * place.Shown.Height), 1);
+        double degrees = DeterministicMath.Atan2(place.OnSlide.M12, place.OnSlide.M11) * 180 / Math.PI;
+        bool mirrored = place.OnSlide.GetDeterminant() < 0;
+        bool across = mirrored && Math.Abs(degrees) > 90;
+        if (across)
+        {
+            degrees += degrees > 0 ? -180 : 180;
+        }
+
+        var frame = new Rect2D(new Length((long)Math.Round(center.X - (width / 2.0))), new Length((long)Math.Round(center.Y - (height / 2.0))), new Length(width), new Length(height));
+        PictureShape picture = target.AddPicture(file, frame, PictureFit.Stretch);
+        picture.SetCrop(new CropInsets(Inset(place.Shown.Left), Inset(place.Shown.Top), Inset(1 - place.Shown.Right), Inset(1 - place.Shown.Bottom)));
+        Angle? rotation = Math.Abs(degrees) < 0.01 ? null : Angle.FromDegrees(degrees);
+        if (rotation is not null || mirrored)
+        {
+            picture.Transform = new DeclaredTransform(frame.Location, frame.Size, rotation, across ? true : null, mirrored && !across ? true : null);
+        }
+
+        float opacity = view.Opacity * draw.Opacity;
+        if (opacity < 1)
+        {
+            picture.Fill = picture.Fill with { Blip = picture.Fill.Blip.WithEffects([new Formatting.AlphaModulateFixedEffect(Ratio.FromFraction(opacity))]) };
+        }
+
+        static Ratio Inset(float part)
+        {
+            return part > 1e-5f ? Ratio.FromFraction(part) : Ratio.Zero;
+        }
+    }
+
+    private static Graphics.Paths.Path UnitRectangle(RectangleF part)
+    {
+        var builder = new Graphics.Paths.PathBuilder();
+        _ = builder.MoveTo(new Vector2(part.Left, part.Top)).LineTo(new Vector2(part.Right, part.Top)).LineTo(new Vector2(part.Right, part.Bottom)).LineTo(new Vector2(part.Left, part.Bottom)).Close();
+        return builder.ToPath();
     }
 
     // Replaces the glyph runs of a text by its lines. Runs that a text box cannot show stay as they are and become outlines.

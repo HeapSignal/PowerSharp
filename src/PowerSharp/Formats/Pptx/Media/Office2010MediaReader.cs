@@ -14,12 +14,20 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Formats.Pptx.Media;
 
 /// <summary>What <c>p14:media</c> says.</summary>
-/// <param name="Target">The media.</param>
-/// <param name="Trim">The trim.</param>
-/// <param name="Fade">The fade.</param>
-/// <param name="Bookmarks">The bookmarks, sorted by time.</param>
-internal sealed record OfficeMedia(MediaTarget Target, MediaTrim Trim, MediaFade Fade, ReadOnlyCollection<MediaBookmark> Bookmarks)
+/// <param name="target">The media.</param>
+/// <param name="trim">The trim.</param>
+/// <param name="fade">The fade.</param>
+/// <param name="bookmarks">The bookmarks, sorted by time.</param>
+internal sealed class OfficeMedia(MediaTarget target, MediaTrim trim, MediaFade fade, ReadOnlyCollection<MediaBookmark> bookmarks)
 {
+    public MediaTarget Target { get; } = target;
+
+    public MediaTrim Trim { get; } = trim;
+
+    public MediaFade Fade { get; } = fade;
+
+    public ReadOnlyCollection<MediaBookmark> Bookmarks { get; } = bookmarks;
+
     /// <summary>Gets what a frame without the element has.</summary>
     public static OfficeMedia None { get; } = new(default, default, default, ReadOnlyCollection<MediaBookmark>.Empty);
 }

@@ -3,6 +3,8 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Formats.Conversion;
+using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Operations;
@@ -16,9 +18,12 @@ internal sealed class PptWriteContext : IDisposable
 {
     private readonly Dictionary<PptPageEntry, TextStyleLevels> _styles = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<PptPageEntry, (uint Title, uint Body)> _masterShapes = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<PlaceholderRole, uint> _notesShapes = [];
     private readonly Dictionary<uint, Shape> _shapesOfMasters = [];
     private readonly Dictionary<Table, TableGroupWriter> _tables = new(ReferenceEqualityComparer.Instance);
     private readonly TextMasterStyleWriter _styleWriter;
+    private Dictionary<Comment, uint>? _commentIndexes;
+    private readonly PptSourceRecords? _records;
 
     /// <summary>Initializes a new instance of the <see cref="PptWriteContext"/> class.</summary>
     /// <param name="presentation">The presentation.</param>
@@ -46,15 +51,28 @@ internal sealed class PptWriteContext : IDisposable
         Forms = forms ?? new FrameForms(presentation, services, options.LossPolicy, scope.Cancellation);
         Keeper = new RoundTripKeeper(scope);
         var converter = new TextValueConverter(Fonts, stage.GetBulletPicture, options.LossPolicy == ConversionLossPolicy.DropAndReport);
-        Text = new PptTextWriter(converter, stage, Forms.GetText);
+        Text = new PptTextWriter(converter, stage, Forms.GetText)
+        {
+            SlideDateFormat = DocumentSettingsWriter.GetDateFormat(presentation.Masters.Count > 0 ? presentation.Masters[0] : null),
+            NotesDateFormat = DocumentSettingsWriter.GetDateFormat(presentation.NotesMaster),
+        };
         _styleWriter = new TextMasterStyleWriter(presentation, converter);
         foreach (PptPageEntry page in plan.Of(PptPageRole.MainMaster, PptPageRole.HandoutMaster))
         {
             Fonts.AddHints(page.Page.GetEffectiveTheme().Fonts);
         }
 
+        // The records that are kept name the fonts by the indexes of the file that was read.
+        _records = plan.WritesRoundTripRecords && presentation.PptRecords is { IsCurrent: true } records ? records : null;
+        if (_records?.Fonts is { } fonts)
+        {
+            Fonts.AddSource(fonts);
+        }
+
         // The fonts of the default style come first, as in the files of PowerPoint.
-        Defaults = _styleWriter.CreateDefaults();
+        TextStyleLevels defaults = _styleWriter.CreateDefaults();
+        Defaults = _records?.Defaults is { Length: > 0 } environment ? TextMasterStyleWriter.CreateDefaults(environment, defaults) : defaults;
+        ShapeIds = new ShapeIdAllocator(plan.Pages, presentation.PptRecords);
     }
 
     /// <summary>Gets the presentation.</summary>
@@ -94,29 +112,108 @@ internal sealed class PptWriteContext : IDisposable
     internal PptTextWriter Text { get; }
 
     /// <summary>Gets the shape identifiers of the drawings.</summary>
-    internal ShapeIdAllocator ShapeIds { get; } = new();
+    internal ShapeIdAllocator ShapeIds { get; }
 
     /// <summary>Gets the default text style.</summary>
     internal TextStyleLevels Defaults { get; }
 
     /// <summary>Gives what the text of a page inherits in the file.</summary>
     /// <param name="page">The page.</param>
-    /// <returns>The values of its main master.</returns>
+    /// <returns>The values of its content master when that has the styles of the file that was read, else those of its main master.</returns>
     internal TextStyleLevels GetStyles(PptPageEntry page)
     {
         ArgumentNullException.ThrowIfNull(page);
-        PptPageEntry owner = page.Styles;
+        PptPageEntry content = page.Role == PptPageRole.Slide && GetMaster(page) is { } named ? named : page;
+        PptPageEntry owner = content.Role == PptPageRole.ContentMaster && FindStyles(content) is not null ? content : page.Styles;
         if (!_styles.TryGetValue(owner, out TextStyleLevels? styles))
         {
-            styles = owner.Page is SlideMaster master ? _styleWriter.Create(master) : Defaults;
+            styles = owner.Styles.Page is SlideMaster master ? _styleWriter.Create(master) : Defaults;
+            styles = FindStyles(owner) is { } records ? TextMasterStyleWriter.Create(records, styles) : styles;
             _styles.Add(owner, styles);
         }
 
         return styles;
     }
 
+    /// <summary>Finds the text styles that a page had in the file that was read, if they still count.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns>The <c>TextMasterStyleAtom</c> records one behind the other, or <see langword="null"/>.</returns>
+    internal byte[]? FindStyles(PptPageEntry page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return _records?.FindStyles(page.Page);
+    }
+
+    /// <summary>Gets a value indicating whether the file gets line breaking rules: always, except when a file without them has not changed.</summary>
+    internal bool WritesKinsoku => _records is null or { HasKinsoku: true } || Presentation.Kinsoku is not null || !Presentation.Settings.EffectiveStrictFirstAndLastChars;
+
+    /// <summary>Finds a record that a master or a content master had in the file that was read, if it still counts.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="type">The type of the record.</param>
+    /// <param name="instance">The instance.</param>
+    /// <returns>The record with its header, or nothing.</returns>
+    internal ReadOnlySpan<byte> FindRecord(PptPageEntry page, RecordType type, int instance)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return _records is { } records ? records.FindRecord(page.Page, type, instance) : default;
+    }
+
+    /// <summary>Finds what a shape said in the file that was read, if it still says the same.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns>The records, or <see langword="null"/>.</returns>
+    internal PptShapeRecords? FindShape(Shape shape)
+    {
+        return _records?.FindShape(shape);
+    }
+
+    /// <summary>Finds what the background shape of a page said in the file that was read, if the page still has that background.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns>The records, or <see langword="null"/>.</returns>
+    internal PptShapeRecords? FindBackground(SlideBase page)
+    {
+        return _records?.FindBackground(page);
+    }
+
+    /// <summary>Finds the group that stood for a shape or a table in the file that was read, if it is still the same.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns>The group, or <see langword="null"/>.</returns>
+    internal PptGroupRecords? FindGroup(Shape shape)
+    {
+        return _records?.FindGroup(shape);
+    }
+
+    /// <summary>Finds the records that a text had in the file that was read, if they still say what the text is.</summary>
+    /// <param name="owner">The shape or the cell.</param>
+    /// <returns>The records, or <see langword="null"/>.</returns>
+    internal PptTextRecords? FindText(ModelNode owner)
+    {
+        return _records?.FindText(owner);
+    }
+
     /// <summary>Gets the identifiers that the shapes of the pages have in the file. The drawing of a page fills them in.</summary>
     internal Dictionary<Shape, uint> FileShapeIds { get; } = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Gets the number that a comment has among those of its author: the one of the file, or one after the last.</summary>
+    /// <param name="comment">The comment.</param>
+    /// <returns>The number.</returns>
+    internal uint GetCommentIndex(Comment comment)
+    {
+        ArgumentNullException.ThrowIfNull(comment);
+        if (_commentIndexes is null)
+        {
+            _commentIndexes = new Dictionary<Comment, uint>(ReferenceEqualityComparer.Instance);
+            foreach (Commenter author in Presentation.Commenters)
+            {
+                uint last = author.LegacyIndexes.LastIdx;
+                foreach (Comment each in author.Comments)
+                {
+                    _commentIndexes[each] = each.LegacyIdx ?? ++last;
+                }
+            }
+        }
+
+        return _commentIndexes.GetValueOrDefault(comment);
+    }
 
     /// <summary>Gets the shapes that stand for a table.</summary>
     /// <param name="table">The table.</param>
@@ -142,6 +239,12 @@ internal sealed class PptWriteContext : IDisposable
     /// <param name="writer">The writer, in the environment.</param>
     internal void WriteEnvironmentText(RecordWriter writer)
     {
+        if (_records?.Defaults is { Length: > 0 } records)
+        {
+            writer.WriteRecords(records);
+            return;
+        }
+
         _styleWriter.WriteEnvironment(writer, Defaults);
     }
 
@@ -180,6 +283,24 @@ internal sealed class PptWriteContext : IDisposable
         (uint title, uint body) = _masterShapes.GetValueOrDefault(page);
         bool isTitle = type is PptTextType.Title or PptTextType.CenterTitle;
         _masterShapes[page] = isTitle ? (title == 0 ? shapeId : title, body) : type == PptTextType.Other ? (title, body) : (title, body == 0 ? shapeId : body);
+    }
+
+    /// <summary>Notes a placeholder of the notes master, which the placeholders of the notes pages name.</summary>
+    /// <param name="type">The type of the placeholder.</param>
+    /// <param name="shapeId">The identifier of the shape.</param>
+    /// <param name="shape">The shape.</param>
+    internal void AddNotesShape(PlaceholderRole type, uint shapeId, Shape shape)
+    {
+        _shapesOfMasters[shapeId] = shape;
+        _ = _notesShapes.TryAdd(type, shapeId);
+    }
+
+    /// <summary>Finds the placeholder of the notes master that one of a notes page follows.</summary>
+    /// <param name="type">The type of the placeholder.</param>
+    /// <returns>The identifier, or 0 for none.</returns>
+    internal uint FindNotesShape(PlaceholderRole type)
+    {
+        return _notesShapes.GetValueOrDefault(type);
     }
 
     /// <summary>Finds the shape of the master that a placeholder follows.</summary>

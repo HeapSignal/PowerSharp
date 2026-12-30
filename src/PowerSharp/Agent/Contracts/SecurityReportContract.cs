@@ -127,5 +127,5 @@ internal sealed class SecuritySeverityConverter() : RequiredEnumTextConverter<Di
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     Converters = [typeof(SecurityCheckConverter), typeof(SecuritySeverityConverter), typeof(SanitizeCategoryConverter)])]
-[JsonSerializable(typeof(SecurityReportContract))]
-internal sealed partial class SecurityReportJsonContext : JsonSerializerContext;
+[JsonContract(typeof(SecurityReportContract))]
+internal sealed partial class SecurityReportJsonContext : JsonContractContext;

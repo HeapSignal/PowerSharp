@@ -22,6 +22,12 @@ internal static class ObjectTestScene
         return new PictureFill(new Blip(PowerSharp.Rendering.Tests.Scene.Pictures.PictureScene.AddImage(scene)));
     }
 
+    /// <summary>The picture of a zoom, which is stretched: without a mode it is tiled.</summary>
+    public static PictureFill ZoomPicture(TestSceneEnvironment scene)
+    {
+        return Picture(scene) with { Mode = new StretchMode(null) };
+    }
+
     public static int Count(ScenePage page, Opcode opcode)
     {
         return page.DisplayList.Commands.ToArray().Count(command => command.Opcode == opcode);
