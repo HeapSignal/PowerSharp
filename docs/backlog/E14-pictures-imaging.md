@@ -1926,7 +1926,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.27.04 — Nightly job and triage
 
-- Status: review (the fuzz job for EMF was red on 29 December; reports need the secret FUZZ_SECURITY_TOKEN from the owner)
+- Status: review (the finding of 30 December in the EMF reader is repaired; needs a green night, and reports need the secret FUZZ_SECURITY_TOKEN from the owner)
 - Estimate: S
 - Depends on: T14.27.01, T14.27.02, T14.27.03
 - Spec: TR-IMG-017, FR-IMG-704

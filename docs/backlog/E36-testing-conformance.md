@@ -776,7 +776,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.13.01 — LibreOffice runner and conversion harness
 
-- Status: review (container and runner are there; the container has to be built once by the nightly job `libreoffice`)
+- Status: done (nightly run 52715986915 built the container and converted with both releases)
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: FR-TST-340, FR-TST-341, FR-TST-345
@@ -819,7 +819,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.14.01 — veraPDF container
 
-- Status: review (needs a green night of the job `verapdf`)
+- Status: done (nightly run 52715986915: the job veraPDF is green)
 - Estimate: S
 - Depends on: T36.01.01
 - Spec: FR-TST-342, FR-TST-345
@@ -829,7 +829,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.14.02 — PdfValidation API and report parsing
 
-- Status: review (the parser and the report are tested; the fixtures need a green night of the job `verapdf`)
+- Status: done (nightly run 52715986915: the fixtures of PdfValidationTests ran with veraPDF)
 - Estimate: M
 - Depends on: T36.14.01
 - Spec: FR-TST-343, TR-TST-012

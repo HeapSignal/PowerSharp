@@ -328,7 +328,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.04.04 — M1 agent-interface steps
 
-- Status: review (the steps are in the scenario and pass on osx-arm64; the job aot-smoke has to run on all platforms)
+- Status: done (ci run 52726795469 of 2026-12-30: aot-smoke is green on all four Tier 1 platforms)
 - Milestone: M1
 - Estimate: S
 - Depends on: T02.04.03, T38.02.05, T38.02.08, S38.03, S38.04, S38.10, T38.16.01
@@ -339,7 +339,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.04.05 — M2 render-to-PNG step
 
-- Status: review (passes on osx-arm64; the other platforms need a run of aot-smoke)
+- Status: done (ci run 52726795469 of 2026-12-30: aot-smoke is green on all four Tier 1 platforms)
 - Milestone: M2
 - Estimate: S
 - Depends on: T02.04.03, S24.01, S25.07, S12.05
@@ -350,7 +350,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.04.06 — M3 PDF export step
 
-- Status: review (passes on osx-arm64; the other platforms need a run of aot-smoke)
+- Status: done (ci run 52726795469 of 2026-12-30: aot-smoke is green on all four Tier 1 platforms)
 - Milestone: M3
 - Estimate: S
 - Depends on: T02.04.05, S27.01
@@ -361,7 +361,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.04.07 — NativeAOT MCP server smoke
 
-- Status: review (passes on osx-arm64; the other platforms need a run of aot-smoke)
+- Status: done (ci run 52726795469 of 2026-12-30: the servers of aot-smoke are green on all four Tier 1 platforms)
 - Milestone: M3
 - Estimate: S
 - Depends on: T02.03.01, T39.08.02
@@ -786,7 +786,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.09.04 — NativeAOT size profiles and assembly sizes
 
-- Status: review (the three profiles are tools/aot/LoadSaveProbe.cs and PdfSizeProbe.cs without and with PDF; the job aot-smoke has to run)
+- Status: done (ci run 52726795469 of 2026-12-30 published the three profiles on linux-x64 and has the artifact aot-mstat-linux-x64)
 - Milestone: M3
 - Estimate: M
 - Depends on: T02.09.01, T02.04.06

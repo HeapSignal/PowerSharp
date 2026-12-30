@@ -2143,7 +2143,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.29.05 — AOT and trim verification
 
-- Status: review (needs a green nightly run on the other Tier 1 RIDs; osx-arm64 passed with 0 warnings)
+- Status: done (ci run 52726795469 of 2026-12-30: aot-smoke, which has the SmartArt step, is green on all four Tier 1 platforms)
 - Estimate: XS
 - Depends on: none
 - Spec: NFR-SMA-008

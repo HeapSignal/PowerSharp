@@ -1663,7 +1663,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.24.01 — Conformance viewer harness
 
-- Status: review (the job export-viewers was red on 29 December: no page was compared)
+- Status: review (the job export-viewers compares pages; it was red on 30 December because of three faults of the XPS export, which are repaired; needs a green night)
 - Estimate: M
 - Depends on: none
 - Spec: TR-PDF-010, RR-PDF-001
@@ -1797,7 +1797,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.26.02 — Samples
 
-- Status: review (the job verapdf validates the files of the samples now; needs a night)
+- Status: done (nightly run 52715986915: veraPDF validates the files of the samples)
 - Estimate: S
 - Depends on: none
 - Spec: IR-PDF-001

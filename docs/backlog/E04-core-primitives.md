@@ -764,7 +764,7 @@
 
 #### T04.11.02 — CI determinism job
 
-- Status: review (the golden hash passes on three platforms; missing are osx-arm64 and a finished night of the other platforms)
+- Status: review (the golden hash is the same on all four Tier 1 platforms in ci run 52726795469; missing is a finished night of the other platforms)
 - Estimate: S
 - Depends on: T04.11.01
 - Spec: TR-CORE-007

@@ -1968,7 +1968,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.27.06 — NativeAOT and trimming gate for scene code
 
-- Status: review (the scene code runs in the smoke program on osx-arm64; the job aot-smoke has to run on all platforms)
+- Status: done (ci run 52726795469 of 2026-12-30: aot-smoke is green on all four Tier 1 platforms)
 - Estimate: S
 - Depends on: T24.20.02, T02.04.05
 - Spec: NFR-SCN-008

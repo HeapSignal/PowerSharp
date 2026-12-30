@@ -997,7 +997,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.15.03 — LibreOffice open checks
 
-- Status: review (72 files open in LibreOffice 26.8.4; the previous release needs a green night of the job `libreoffice`)
+- Status: done (nightly run 52715986915: the files open in the current and in the previous release)
 - Estimate: S
 - Depends on: T35.15.01
 - Spec: NFR-NFR-241

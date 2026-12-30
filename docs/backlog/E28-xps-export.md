@@ -577,7 +577,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.12.01 — Consumer rendering harness
 
-- Status: review (the job export-viewers was red on 29 December)
+- Status: review (the job export-viewers was red on 30 December because of three faults of the XPS export; repaired, all scenes pass in MuPDF on a Mac; needs a green night)
 - Estimate: M
 - Depends on: none
 - Spec: TR-XPS-010, RR-XPS-001

@@ -1531,7 +1531,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.22.06 — Reference-tool verification in CI
 
-- Status: review (the tool calls all five signed files trusted on a Mac without network; waits for the first nightly run of the job `c2pa`)
+- Status: done (nightly run 52715986915: the job C2PA reference tool is green)
 - Estimate: S
 - Depends on: T40.23.01, T40.23.03
 - Spec: TR-ENH-007

@@ -1178,7 +1178,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.21.04 — Tagged PDF formulas
 
-- Status: review (needs a green night of the job `verapdf`)
+- Status: done (nightly run 52715986915: the equation deck passes veraPDF)
 - Estimate: S
 - Depends on: T19.20.01, S27.01
 - Spec: TR-MTH-012

@@ -906,7 +906,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.12.01 — Desktop and server targets
 
-- Status: review (win-x64, win-x86, win-arm64, linux-x64, linux-arm64, linux-arm and both musl are green in native run 52669029502; the job of the Apple libraries got no runner there)
+- Status: done (native run 52669029502: every platform is green, the Apple libraries included)
 - Estimate: M
 - Depends on: T26.01.06, T02.07.04
 - Spec: FR-NAT-120, FR-NAT-126
@@ -916,7 +916,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.12.02 — glibc 2.17 floor and static musl
 
-- Status: review (linux-x64, linux-arm64, linux-arm and both musl jobs are green in native run 52669029502; missing is the link of the dispatched run that loads the musl libraries in Alpine)
+- Status: done (native run 52669029502 loads the x64 library in Alpine; the parity job of native run 52725552043 draws the scenes in Alpine on x64 and arm64)
 - Estimate: S
 - Depends on: T26.12.01
 - Spec: FR-NAT-121
@@ -1055,7 +1055,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.14.03 — Nightly fuzz job
 
-- Status: review (four of five fuzz jobs are green in native run 52275568086, render_commands is red; missing is also a branch with a planted panic)
+- Status: review (the finding in render_commands is repaired and its input is a seed; missing are a green run and a branch with a planted panic)
 - Estimate: S
 - Depends on: T26.14.01
 - Spec: TR-NAT-005
