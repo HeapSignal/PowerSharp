@@ -29,6 +29,8 @@ commands:
        [--jobs <n>]                      miri and rust-src), each in a process of its own; with --part only one of
                                          <count> shares; --jobs is how many run at a time (default: the processors, 4
                                          at most)
+  test --miri --avx512                   the comparisons of the SSE4.1, AVX2 and AVX-512 kernels with the scalar ones under
+                                         Miri, on any computer (the same toolchain)
   fuzz --target <name> --seconds <n>     run a fuzz target for n seconds of the processor and reduce its corpus in
        [--seed <n>]                      fuzz/corpus/<name>; a finding goes to the store <dir>/native-<name>/<signature>
        [--findings <dir>]                (default: target/fuzz/findings), the numbers of the run to <dir>/<name>.json
@@ -71,6 +73,8 @@ pub enum Command {
         /// How many run at the same time; `None` goes by the processors.
         jobs: Option<usize>,
     },
+    /// `test --miri --avx512`.
+    MiriAvx512,
     /// `fuzz --target <name> --seconds <n> [--seed <n>] [--findings <dir>] [--report <dir>]`.
     Fuzz(fuzz::Options),
     /// `run-on android <program> [arguments]`: what cargo starts for each test program of Android. It is not in the usage text.
@@ -237,7 +241,7 @@ pub fn parse<S: AsRef<str>>(args: &[S]) -> Result<Command, UsageError> {
                 "test",
                 rest,
                 &["--rid", "--sanitize", "--part", "--jobs"],
-                &["--bless", "--miri"],
+                &["--bless", "--miri", "--avx512"],
             )?;
             let sanitizer = options.value("--sanitize");
             let (part, jobs) = (options.value("--part"), options.value("--jobs"));
@@ -245,6 +249,16 @@ pub fn parse<S: AsRef<str>>(args: &[S]) -> Result<Command, UsageError> {
                 && let Some(name) = part.map(|_| "--part").or(jobs.map(|_| "--jobs"))
             {
                 return Err(UsageError(format!("{name} of `test` needs --miri")));
+            }
+            if options.flag("--avx512") {
+                return if options.flag("--miri") && options.values.len() + options.flags.len() == 2
+                {
+                    Ok(Command::MiriAvx512)
+                } else {
+                    Err(UsageError::new(
+                        "--avx512 of `test` needs --miri and goes with no other option",
+                    ))
+                };
             }
             if sanitizer.is_some() || options.flag("--miri") {
                 let given = options.values.len() + options.flags.len();
@@ -418,6 +432,18 @@ mod tests {
             ("test --jobs 3 --part 2/8 --miri", miri(part, Some(3))),
         ] {
             assert_eq!(parse_line(line).unwrap(), expected, "{line}");
+        }
+        assert_eq!(
+            parse_line("test --miri --avx512").unwrap(),
+            Command::MiriAvx512
+        );
+        for line in [
+            "test --avx512",
+            "test --avx512 --bless",
+            "test --miri --avx512 --jobs 2",
+            "test --miri --avx512 --sanitize address",
+        ] {
+            assert!(usage_message(line).contains("--avx512 of `test`"), "{line}");
         }
         assert!(usage_message("test --part 1/2").contains("--part of `test` needs --miri"));
         assert!(usage_message("test --jobs 2").contains("--jobs of `test` needs --miri"));

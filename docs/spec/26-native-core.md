@@ -253,7 +253,7 @@ internal sealed class NativeRasterBackend : IRasterEngine { /* uses the table; I
 |---|---|---|---|---|
 | FR-NAT-150 | Kernels MUST provide a scalar path and SIMD paths for x86-64 (SSE2 baseline, SSE4.1, AVX2; AVX-512 as P2) and AArch64 (NEON baseline), selected once per process with runtime feature detection. | P1 | M6 | U |
 | FR-NAT-151 | Every SIMD path MUST produce results bit-identical to the scalar path: integer arithmetic or float operations in the scalar order, without fused multiply-add or approximate reciprocals. | P1 | M6 | U |
-| FR-NAT-152 | A test-only environment switch `PS_NATIVE_FORCE_SIMD` (`scalar`, `sse41`, `avx2`, `avx512`, `neon`) MUST force a path, and MUST be ignored in release packages unless the binding passes it explicitly for tests. | P1 | M6 | U |
+| FR-NAT-152 | A test-only environment switch `PS_NATIVE_FORCE_SIMD` (`scalar`, `sse41`, `avx2`, `avx512`, `neon`) MUST force a path, and MUST be ignored in release packages unless the binding passes it explicitly for tests. The benchmark program of the repository sets it, so that two levels can be timed on one processor. | P1 | M6 | U |
 | FR-NAT-153 | WebAssembly builds MUST use `simd128` when built with it and the scalar path otherwise. | P3 | M7 | U |
 
 ### 4.7 Enablement gate
@@ -421,7 +421,7 @@ The native core adds no operations, `DeckView` fields, refs or lint rules: it ch
 3. Whether native image decoding (FR-NAT-071) is worth its complexity. Proposed: no for 1.0. Owner decides with benchmark data. Tracked as D-063.
 4. WebAssembly threads and SIMD for the browser build. Proposed: single-threaded `simd128` build at P3. Owner decides. Tracked as D-064.
 5. Code-signing certificates for Windows and Apple binaries (02 open question 4). Owner provides. Tracked as D-005.
-6. Whether AVX-512 paths pay off given frequency throttling on some CPUs. E26 decides from gate data.
+6. Whether AVX-512 paths pay off given frequency throttling on some CPUs. Until they are measured on two generations of processors they are used only when `simd_override` or `PS_NATIVE_FORCE_SIMD` asks for them; the method and the table are in [avx512-evaluation.md](../native/avx512-evaluation.md). E26 decides from gate data.
 7. One package with all RIDs or per-RID packages for size. Proposed: one package until it exceeds 50 MB. Owner decides. Tracked as D-065.
 8. Gate thresholds for Tier 2 and Tier 3 RIDs without dedicated benchmark runners. Proposed: stay opt-in. Lead decides. Tracked as D-119.
 9. ~~How `psr_abi_version()` reports `PS_ABI_MAJOR` and `PS_ABI_MINOR`.~~ Resolved by T26.01.02: the placeholder export is removed, and the version is negotiated only through `ps_get_api(major, min_minor, out)`, whose table carries `abi_major` and `abi_minor` as separate `u16` fields. No packed form exists.

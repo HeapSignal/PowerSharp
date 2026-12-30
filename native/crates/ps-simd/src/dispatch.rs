@@ -35,6 +35,13 @@ impl Level {
         Self::Neon,
         Self::Simd128,
     ];
+
+    /// Whether the core chooses this level by itself. AVX-512 is only used where `simd_override` asks for it: some processors lower
+    /// their clock for it, and `docs/native/avx512-evaluation.md` says what has to be measured before that changes.
+    #[must_use]
+    pub const fn is_automatic(self) -> bool {
+        !matches!(self, Self::Avx512)
+    }
 }
 
 impl Kernels {
@@ -53,6 +60,10 @@ impl Kernels {
             Level::Avx2 if detect::features() & detect::AVX2 != 0 => {
                 Some(&crate::x86::avx2::KERNELS)
             }
+            #[cfg(target_arch = "x86_64")]
+            Level::Avx512 if detect::features() & detect::AVX512 != 0 => {
+                Some(&crate::x86::avx512::KERNELS)
+            }
             // A property of the build and not of the computer.
             #[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
             Level::Simd128 => Some(&crate::wasm::simd128::KERNELS),
@@ -60,10 +71,13 @@ impl Kernels {
         }
     }
 
-    /// The kernels of the highest level that there is.
+    /// The kernels of the highest level that there is and that is chosen without being asked for.
     #[must_use]
     pub fn best() -> &'static Self {
-        let mut levels = Level::ALL.into_iter().rev();
+        let mut levels = Level::ALL
+            .into_iter()
+            .rev()
+            .filter(|level| level.is_automatic());
         levels.find_map(Self::of).unwrap_or(&scalar::KERNELS)
     }
 }

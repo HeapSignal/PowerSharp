@@ -7,8 +7,8 @@
 //! - [`dispatch`]: [`Level`], and the kernels of a level or of the highest one that there is.
 //! - [`scalar`]: the reference. Its functions for one pixel are what the other crates use where no kernel fits.
 //! - `aarch64`: NEON, on little-endian `AArch64`.
-//! - `x86`: SSE4.1 and AVX2, on x86-64. The kernels for AVX-512 (T26.11.06) are not there yet, and 32-bit ARM
-//!   has none: they use the next lower level or the reference.
+//! - `x86`: SSE4.1, AVX2 and AVX-512, on x86-64. AVX-512 is only used when it is asked for ([`Level::is_automatic`]). 32-bit
+//!   x86 and ARM have no kernels: they use the reference.
 //! - `wasm`: `simd128`, in builds for WebAssembly that have the feature.
 //!
 //! Every version of a kernel gives the same bytes (FR-NAT-151). `cargo xtask test` refuses sources of this crate that use fused

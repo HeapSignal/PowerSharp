@@ -1075,7 +1075,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.14.05 — Miri job
 
-- Status: in-progress (cargo xtask test --miri runs each of the 257 units, 253 tests and 4 crates with doc tests, in a process of its own, four at a time, and native.yml gives them to eight jobs by measured processor time. All ran on an Apple silicon computer on 2026-12-29: 255 passed, the two others were repaired and passed when repeated. A planted read past the last row was refused there. Missing: a green run of the eight parts on GitHub, and the link of a branch with the planted read)
+- Status: in-progress (cargo xtask test --miri runs each of the 257 units, 253 tests and 4 crates with doc tests, in a process of its own, four at a time, and native.yml gives them to eight jobs by measured processor time. All ran on an Apple silicon computer on 2026-12-29: 255 passed, the two others were repaired and passed when repeated. A planted read past the last row was refused there. Missing: a green run of the eight parts on GitHub, and the link of a branch with the planted read; the job `x64 kernels under Miri` plants the read past the last row in every run and requires that Miri refuses it)
 - Estimate: S
 - Depends on: T26.14.01
 - Spec: TR-NAT-006, FR-NAT-004
@@ -1159,7 +1159,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.15.05 — Native performance budgets
 
-- Status: in-progress (seven benchmarks of the native core, eng/native-perf-budgets.json and eng/native-perf-targets.json are compared by perf-nightly.yml. Missing: a run on the reference computer; on a busy Mac only NFR-NAT-004 held)
+- Status: in-progress (seven benchmarks of the native core, eng/native-perf-budgets.json and eng/native-perf-targets.json are compared by perf-nightly.yml. Missing: a run on the reference computer; on a busy Mac only NFR-NAT-004 held; nightly.yml measures the core too and shows its budgets on a hosted runner)
 - Estimate: M
 - Depends on: T26.10.05, T35.01.03, T35.05.01
 - Spec: NFR-NAT-001, NFR-NAT-002, NFR-NAT-003, NFR-NAT-004, NFR-NAT-005

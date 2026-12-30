@@ -196,7 +196,8 @@ public sealed class NativeSupplyChainTests
             int built = Regex.Count(workflow, @"for rid in [^;\n]*\b" + Regex.Escape(rid) + @"\b[^;\n]*; do\n[^\n]*\n?[^\n]*xtask build --rid ""\$rid""");
             int listed = Regex.Count(workflow, "rid: " + Regex.Escape(rid) + @"\n");
             Assert.AreEqual(rid == "osx-arm64" ? 1 : 0, built, rid);
-            Assert.AreEqual(rid == "linux-arm64" ? 2 : 3, built + listed, rid + " must be in the job host and a build, and the systems of T26.17.05 in the smoke matrix");
+            int expected = rid switch { "linux-arm64" => 2, "osx-arm64" => 3, _ => 4 };
+            Assert.AreEqual(expected, built + listed, rid + " must be in the job host and a build, the systems of T26.17.05 in the smoke matrix, and those with x64 in the AVX-512 matrix");
         }
 
         // Every host RID has the checks, the reproducible build and the parity tests: a runner for each, and one arm64 Mac for all three.

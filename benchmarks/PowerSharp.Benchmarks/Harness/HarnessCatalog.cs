@@ -54,6 +54,7 @@ public static class HarnessCatalog
             .. RasterBenchmarks.Create(),
             .. NativeCopyBenchmarks.Create(),
             .. NativeRenderBenchmarks.Create(),
+            .. DecodeShareBenchmarks.Create(),
             .. NativeCallOverheadBenchmarks.Create(),
             .. NativeStartupBenchmarks.Create(),
             .. NativeMemoryBenchmarks.Create(),

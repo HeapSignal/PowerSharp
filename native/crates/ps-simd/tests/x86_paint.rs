@@ -1,4 +1,4 @@
-//! Every gradient, sampling, blend and blur kernel for SSE4.1 and AVX2 gives the bytes of the scalar one (T26.11.03, FR-NAT-151), for each
+//! Every gradient, sampling, blend and blur kernel for SSE4.1, AVX2 and AVX-512 gives the bytes of the scalar one (T26.11.03, T26.11.06, FR-NAT-151), for each
 //! level that the CPU has.
 #![cfg(target_arch = "x86_64")]
 #![allow(

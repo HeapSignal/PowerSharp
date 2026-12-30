@@ -1,8 +1,8 @@
-//! The SSE4.1 and AVX2 kernels (T26.11.02, T26.11.03).
+//! The SSE4.1, AVX2 and AVX-512 kernels (T26.11.02, T26.11.03, T26.11.06).
 //!
-//! Both levels run the same steps, on registers of 16 or of 32 bytes. So each kernel is written once, in a macro that makes its
-//! function for an instruction set from the operations of [`sse41`] or [`avx2`], which have the same names in both. An AVX2
-//! operation that works within the halves of its register does with each half what the SSE4.1 one does.
+//! All levels run the same steps, on registers of 16, 32 or 64 bytes. So each kernel is written once, in a macro that makes its
+//! function for an instruction set from the operations of [`sse41`], [`avx2`] or [`avx512`], which have the same names in all of
+//! them. An operation that works within the parts of 16 bytes of its register does with each part what the SSE4.1 one does.
 //!
 //! Rows are cut into whole vectors with `as_chunks`, and the pixels that are left over go to the scalar kernel, so no kernel
 //! reads or writes outside its slices. Only the loads and the stores need `unsafe`; the other intrinsics are safe in a function
@@ -89,4 +89,5 @@ mod mask;
 mod sample;
 
 pub(crate) mod avx2;
+pub(crate) mod avx512;
 pub(crate) mod sse41;

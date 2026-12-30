@@ -13,7 +13,7 @@ macro_rules! gradient_kernels {
         fn extend(mode: Extend, t: Floats) -> Floats {
             let (zero, one) = (splat_f32(0.0), splat_f32(1.0));
             // A comparison with NaN is false.
-            let is_inside = and_f32(is_at_most(zero, t), is_at_most(t, one));
+            let is_inside = both(is_at_most(zero, t), is_at_most(t, one));
             // The end that is nearer; 0 for NaN.
             let end = select(is_less(zero, t), one, zero);
             let folded = match mode {
@@ -26,7 +26,7 @@ macro_rules! gradient_kernels {
                     select(is_at_most(folded, one), folded, sub_f32(two, folded))
                 }
             };
-            let size = and_not_f32(splat_f32(-0.0), t);
+            let size = size_f32(t);
             let is_finite = is_less(size, splat_f32(f32::INFINITY));
             select(is_inside, t, select(is_finite, folded, end))
         }

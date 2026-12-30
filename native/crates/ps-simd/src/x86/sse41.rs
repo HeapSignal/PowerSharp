@@ -11,13 +11,17 @@ pub(super) const BYTES: usize = 16;
 /// The pixels whose four channels take 32 bits each in a register.
 pub(super) const WIDE: usize = 1;
 
+/// The type of the immediate of a shift.
+pub(super) type Shift = i32;
 pub(super) type Integers = __m128i;
 pub(super) type Floats = __m128;
+/// For each item of a [`Floats`], whether a comparison is true: all of its bits or none.
+pub(super) type Mask = Floats;
 
 memory!("sse4.1": load_bytes, store_bytes, [u8; 16], __m128i, _mm_loadu_si128, _mm_storeu_si128);
 memory!("sse4.1": load_u32, store_u32, [u32; 4], __m128i, _mm_loadu_si128, _mm_storeu_si128);
 
-/// Gives an intrinsic the name that both levels share.
+/// Gives an intrinsic the name that all levels share.
 macro_rules! same {
     ($($name:ident = $intrinsic:ident($($argument:ident: $type:ty),*) -> $result:ty;)*) => {$(
         #[inline]
@@ -60,37 +64,50 @@ same! {
     min_f32 = _mm_min_ps(a: Floats, b: Floats) -> Floats;
     sqrt_f32 = _mm_sqrt_ps(a: Floats) -> Floats;
     floor_f32 = _mm_floor_ps(a: Floats) -> Floats;
-    and_f32 = _mm_and_ps(a: Floats, b: Floats) -> Floats;
-    and_not_f32 = _mm_andnot_ps(a: Floats, b: Floats) -> Floats;
+    both = _mm_and_ps(a: Mask, b: Mask) -> Mask;
     to_f32 = _mm_cvtepi32_ps(a: Integers) -> Floats;
     truncate_f32 = _mm_cvttps_epi32(a: Floats) -> Integers;
-    is_less = _mm_cmplt_ps(a: Floats, b: Floats) -> Floats;
-    is_at_most = _mm_cmple_ps(a: Floats, b: Floats) -> Floats;
-    is_equal = _mm_cmpeq_ps(a: Floats, b: Floats) -> Floats;
+    is_less = _mm_cmplt_ps(a: Floats, b: Floats) -> Mask;
+    is_at_most = _mm_cmple_ps(a: Floats, b: Floats) -> Mask;
+    is_equal = _mm_cmpeq_ps(a: Floats, b: Floats) -> Mask;
 }
 
 /// The items of `a` where the mask is set, else those of `b`.
 #[inline]
 #[target_feature(enable = "sse4.1")]
-pub(super) fn select(mask: Floats, a: Floats, b: Floats) -> Floats {
+pub(super) fn select(mask: Mask, a: Floats, b: Floats) -> Floats {
     _mm_blendv_ps(b, a, mask)
+}
+
+/// The items of `a` where the mask is not set, else 0.
+#[inline]
+#[target_feature(enable = "sse4.1")]
+pub(super) fn unless(mask: Mask, a: Floats) -> Floats {
+    _mm_andnot_ps(mask, a)
+}
+
+/// The items without their signs.
+#[inline]
+#[target_feature(enable = "sse4.1")]
+pub(super) fn size_f32(a: Floats) -> Floats {
+    _mm_andnot_ps(_mm_set1_ps(-0.0), a)
 }
 
 #[inline]
 #[target_feature(enable = "sse4.1")]
-pub(super) fn shift_right_u16<const BITS: i32>(a: Integers) -> Integers {
+pub(super) fn shift_right_u16<const BITS: Shift>(a: Integers) -> Integers {
     _mm_srli_epi16::<BITS>(a)
 }
 
 #[inline]
 #[target_feature(enable = "sse4.1")]
-pub(super) fn shift_right_u32<const BITS: i32>(a: Integers) -> Integers {
+pub(super) fn shift_right_u32<const BITS: Shift>(a: Integers) -> Integers {
     _mm_srli_epi32::<BITS>(a)
 }
 
 #[inline]
 #[target_feature(enable = "sse4.1")]
-pub(super) fn shift_right_i32<const BITS: i32>(a: Integers) -> Integers {
+pub(super) fn shift_right_i32<const BITS: Shift>(a: Integers) -> Integers {
     _mm_srai_epi32::<BITS>(a)
 }
 

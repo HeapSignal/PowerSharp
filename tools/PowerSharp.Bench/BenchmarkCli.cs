@@ -78,7 +78,16 @@ public static class BenchmarkCli
         if (Value(options, "--trace") is { } traced)
         {
             Directory.CreateDirectory(folder);
-            return TraceCapture.Capture(Path.Combine(folder, traced + ".nettrace"), SelfCommand(["run", "--filter", traced, "--out", folder]), error);
+            string file = Path.Combine(folder, traced + ".nettrace");
+            int code = TraceCapture.Capture(file, SelfCommand(["run", "--filter", traced, "--out", folder]), error);
+            if (code == 0)
+            {
+                string report = TraceReport.Read(File.ReadAllBytes(file)).ToMarkdown(traced);
+                File.WriteAllText(Path.Combine(folder, traced + ".hot.md"), report);
+                output.Write(report);
+            }
+
+            return code;
         }
 
         if (words.Count > 0 && ReleaseCommands.Has(words[0]))

@@ -116,7 +116,7 @@ public sealed class NativeGateTests
         Assert.IsEmpty(NativeGate.EnabledRids(NativeGate.DefaultsSource([])));
 
         string report = NativeGate.Report(decisions, "1.0.0", "abc");
-        StringAssert.Contains(report, "| linux-x64 | on by default, changed | 3.00 | – |\n| osx-arm64 | opt-in | – | speed-up: not measured<br>sanitizers: no evidence<br>fuzzing: no evidence<br>size: no evidence<br>fallback: no evidence |\n", StringComparison.Ordinal);
+        StringAssert.Contains(report, "| linux-x64 | on by default, changed | 3.00 | R2: cpu, os | – |\n| osx-arm64 | opt-in | – | – | speed-up: not measured<br>sanitizers: no evidence<br>fuzzing: no evidence<br>size: no evidence<br>fallback: no evidence |\n", StringComparison.Ordinal);
         StringAssert.Contains(report, "\n## linux-x64\n\n| Benchmark | Managed ms | Native ms | Speed-up |\n|---|---:|---:|---:|\n| render.a | 30 | 10 | 3.00 |\n", StringComparison.Ordinal);
         StringAssert.Contains(report, "\nThe kernels used SSE4.1, AVX2; a processor without them stays managed.\n", StringComparison.Ordinal);
     }
@@ -204,7 +204,7 @@ public sealed class NativeGateTests
             Assert.AreEqual(1, code, text);
             StringAssert.Contains(text, $"result: of {later[..9]}, which is older than the last change of native/ in {changed[..9]}", StringComparison.Ordinal);
             StringAssert.Contains(text, "The default of linux-x64 changes", StringComparison.Ordinal);
-            StringAssert.Contains(File.ReadAllText(report), "| linux-x64 | opt-in, changed | 3.00 | result: of ", StringComparison.Ordinal);
+            StringAssert.Contains(File.ReadAllText(report), "| linux-x64 | opt-in, changed | 3.00 | R2: cpu, os | result: of ", StringComparison.Ordinal);
             Assert.IsEmpty(NativeGate.EnabledRids(File.ReadAllText(defaults)));
 
             Assert.IsNull(NativeSourceAge.Problem(folder, changed));

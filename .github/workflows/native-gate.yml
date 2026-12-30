@@ -54,6 +54,8 @@ jobs:
             os: macos-latest
     env:
       RID: ${{ matrix.rid }}
+      # The report names it beside the processor (T26.15.06).
+      POWERSHARP_BENCH_MACHINE: github-${{ matrix.os }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,6 +87,7 @@ jobs:
           cargo build --release --locked -p powersharp-render --target-dir target/unsupported --features test-disable-sweep,test-disable-operators,test-disable-blur
           cargo build --release --locked -p powersharp-render --target-dir target/abi2 --features test-abi-major-2
           cargo build --release --locked -p powersharp-render --target-dir target/perturb --features parity-perturb
+      # `render` has the shares of the decoders of PNG and JPEG too (docs/native/image-decoding-decision.md).
       - name: Measure both rasterizers
         run: bash eng/ci/annotate.sh dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- run --category render --out "artifacts/native-gate/results/$RID"
       - name: Collect the evidence of this system

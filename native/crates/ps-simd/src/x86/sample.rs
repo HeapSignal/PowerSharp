@@ -84,10 +84,12 @@ macro_rules! sample_kernels {
                         multiply_add_i16(low_u8(texels, zero), left),
                         multiply_add_i16(high_u8(texels, zero), right),
                     );
-                    let row = shift_right_i32::<{ scalar::ROW_SHIFT }>(add_u32(row, row_half));
+                    let row =
+                        shift_right_i32::<{ scalar::ROW_SHIFT as Shift }>(add_u32(row, row_half));
                     sum = add_u32(sum, multiply_u32(row, each_i32(weight)));
                 }
-                let sum = shift_right_i32::<{ scalar::COLUMN_SHIFT }>(add_u32(sum, column_half));
+                let sum =
+                    shift_right_i32::<{ scalar::COLUMN_SHIFT as Shift }>(add_u32(sum, column_half));
                 let sum = min_i32(max_i32(sum, zero), most);
                 *chunk = narrow_pixels(min_i32(sum, last_u32(sum)));
             }

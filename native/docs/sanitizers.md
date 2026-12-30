@@ -51,8 +51,17 @@ RUSTUP_TOOLCHAIN=nightly-2026-12-01 cargo xtask test --miri
 
 ## Where the kernels are checked
 
-The SIMD kernels do not run under Miri. AddressSanitizer runs those of the processor, and their tests compare them with the scalar ones on rows
-of every length up to 257 at every place.
+The tests above run the scalar kernels under Miri. AddressSanitizer runs those of the processor, and their tests compare them with the scalar
+ones on rows of every length up to 257 at every place.
+
+The kernels for x86-64 have a run of their own, `cargo xtask test --miri --avx512`, the job `miri-kernels` (T26.11.06). It builds the tests of
+`ps-simd` for a processor with AVX-512, where `ps_simd::detect` finds SSE4.1, AVX2 and AVX-512 under Miri too, and compares each of them with the
+scalar kernels for some lengths and values. It works on every computer, also on one with an Arm processor.
+
+- Miri does not know six instructions of AVX-512: three comparisons, rounding down, the conversion to integers and the high half of a product of
+  16 bits. `x86/avx512.rs` does them in another way for Miri, so only a processor checks these six.
+- The filters of the blur are the scalar source, compiled for each instruction set. Miri interprets the source, so it says nothing about the
+  vectors that the compiler makes of them. The filters of 25 and 49 weights are left out there, because they only cost time.
 
 ## Before a release
 

@@ -22,13 +22,14 @@ pub fn features() -> u64 {
     *FEATURES.get_or_init(detect)
 }
 
-/// Miri runs the scalar kernels (T26.14.05): it interprets only some of the instructions of the others.
-#[cfg(miri)]
+/// Miri runs the scalar kernels (T26.14.05), which is what all other crates need. Only a build for a processor with AVX-512
+/// has the others there too, for `cargo xtask test --miri-avx512` (T26.11.06).
+#[cfg(all(miri, not(target_feature = "avx512bw")))]
 const fn detect() -> u64 {
     0
 }
 
-#[cfg(all(target_arch = "x86_64", not(miri)))]
+#[cfg(all(target_arch = "x86_64", any(not(miri), target_feature = "avx512bw")))]
 fn detect() -> u64 {
     let bit = |bit: u64, is_there: bool| if is_there { bit } else { 0 };
     bit(SSE2, std::is_x86_feature_detected!("sse2"))

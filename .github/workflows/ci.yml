@@ -326,6 +326,10 @@ jobs:
           file="$PWD/artifacts/raster-hashes/$RID.json"
           if [ "$RUNNER_OS" = "Windows" ]; then file=$(cygpath -w "$file"); fi
           echo "POWERSHARP_RASTER_HASHES=$file" >> "$GITHUB_ENV"
+      # T25.14.08: SimdEquivalenceTests draws every scene with the kernels of each width, and skips with the reason where the processor lacks one. The runners differ, so the summary says what this one has.
+      - name: Say which vector instructions the processor has
+        if: contains(matrix.part, 'rendering')
+        run: bash eng/ci/cpu-level.sh
       # Build.cs test --ci: restore (locked), build, then every test project of the part through powersharp-flaky (tools/flaky, T36.12.01):
       # `dotnet test --solution`, one test project at a time, into artifacts/test-results/attempt1 with TRX, crash and hang dumps and, because CI=true,
       # Cobertura coverage (tests/Directory.Build.props, tests/coverage.runsettings); the failed tests run once more into

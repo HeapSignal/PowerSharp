@@ -19,6 +19,8 @@ namespace PowerSharp.Rendering.Native.Tests.Equivalence;
 [Requirement("FR-NAT-151")]
 public sealed class SimdEquivalenceTests
 {
+    public TestContext TestContext { get; set; } = null!;
+
     [TestMethod]
     [TestCategory(TestCategories.Slow)]
     [Timeout(TestTimeouts.Slow)]
@@ -50,7 +52,7 @@ public sealed class SimdEquivalenceTests
     }
 
     // The path that the core chooses by itself is one of them.
-    private static string[] LevelsOrInconclusive()
+    private string[] LevelsOrInconclusive()
     {
         _ = NativeBuild.ApiOrInconclusive();
         string[] levels = [.. SimdScope.Available(NativeRenderCore.Status.CpuFeatures).Skip(1)];
@@ -59,6 +61,7 @@ public sealed class SimdEquivalenceTests
             Assert.Inconclusive("The library has only scalar kernels for this processor.");
         }
 
+        TestContext.WriteLine($"Compared with the scalar kernels: {string.Join(", ", levels)}.");
         return levels;
     }
 

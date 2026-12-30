@@ -1749,6 +1749,15 @@ jobs:
         run: |
           mkdir -p corpus/.cache
           bash eng/ci/annotate.sh bash eng/fonts/install-test-fonts.sh --store-only --store "$PWD/corpus/.cache"
+      # With the library the harness measures the native core too: its speed, its start and its memory (T26.15.05), and the share of the decoders of PNG and JPEG in a render (T26.08.06).
+      - name: Build the native core
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --no-self-update
+          bash eng/ci/cpu-level.sh
+          cd native
+          RUSTUP_TOOLCHAIN="$channel" bash ../eng/ci/annotate.sh cargo build --release --locked -p powersharp-render
       - name: Run the harness
         run: |
           bash eng/ci/annotate.sh dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- run --out artifacts/benchmarks/harness
@@ -1761,6 +1770,16 @@ jobs:
           cat artifacts/benchmarks/harness/format-budgets.md >> "$GITHUB_STEP_SUMMARY"
           if [ "$code" -gt 1 ]; then exit "$code"; fi
           if [ "$code" = 1 ]; then echo "::notice::A budget of eng/format-perf-budgets.json is missed on this runner; the table is in the summary."; fi
+      # The same for the budgets and the target of the native core, which fail only on R1.
+      - name: Show the budgets of the native core
+        run: |
+          for file in native-perf-budgets native-perf-targets; do
+            code=0
+            dotnet run --project tools/PowerSharp.Bench -c Release -- budgets artifacts/benchmarks/harness/results.json --budgets "eng/$file.json" > "artifacts/benchmarks/harness/$file.md" || code=$?
+            cat "artifacts/benchmarks/harness/$file.md" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$code" -gt 1 ]; then exit "$code"; fi
+            if [ "$code" = 1 ]; then echo "::notice::A limit of eng/$file.json is missed on this runner; the table is in the summary."; fi
+          done
       # The newest earlier night that has results. The first night has nothing to compare with and passes.
       - name: Download the results of the previous night
         env:

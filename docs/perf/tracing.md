@@ -5,6 +5,9 @@ contention events of the runtime (FR-NFR-025):
 
 `dotnet run --project benchmarks/PowerSharp.Benchmarks -c Release -- --trace load.pptx.text100`
 
+Beside the trace it writes `<ID>.hot.md` and prints it: the methods with the most samples, once with what they call and once by themselves, as shares of all samples that have a method of the library on
+their stack (`TraceReport`). A job without a viewer can publish that; the weekly job `raster profile (x64)` does.
+
 Nothing has to be installed. The .NET runtime of the measured process writes the file itself (EventPipe), because the command sets these
 variables for it:
 

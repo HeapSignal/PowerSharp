@@ -13,13 +13,17 @@ pub(super) const BYTES: usize = 32;
 /// The pixels whose four channels take 32 bits each in a register.
 pub(super) const WIDE: usize = 2;
 
+/// The type of the immediate of a shift.
+pub(super) type Shift = i32;
 pub(super) type Integers = __m256i;
 pub(super) type Floats = __m256;
+/// For each item of a [`Floats`], whether a comparison is true: all of its bits or none.
+pub(super) type Mask = Floats;
 
 memory!("avx2": load_bytes, store_bytes, [u8; 32], __m256i, _mm256_loadu_si256, _mm256_storeu_si256);
 memory!("avx2": load_u32, store_u32, [u32; 8], __m256i, _mm256_loadu_si256, _mm256_storeu_si256);
 
-/// Gives an intrinsic the name that both levels share.
+/// Gives an intrinsic the name that all levels share.
 macro_rules! same {
     ($($name:ident = $intrinsic:ident($($argument:ident: $type:ty),*) -> $result:ty;)*) => {$(
         #[inline]
@@ -62,8 +66,7 @@ same! {
     min_f32 = _mm256_min_ps(a: Floats, b: Floats) -> Floats;
     sqrt_f32 = _mm256_sqrt_ps(a: Floats) -> Floats;
     floor_f32 = _mm256_floor_ps(a: Floats) -> Floats;
-    and_f32 = _mm256_and_ps(a: Floats, b: Floats) -> Floats;
-    and_not_f32 = _mm256_andnot_ps(a: Floats, b: Floats) -> Floats;
+    both = _mm256_and_ps(a: Mask, b: Mask) -> Mask;
     to_f32 = _mm256_cvtepi32_ps(a: Integers) -> Floats;
     truncate_f32 = _mm256_cvttps_epi32(a: Floats) -> Integers;
 }
@@ -71,44 +74,58 @@ same! {
 /// Whether `a` is below `b`; not for NaN.
 #[inline]
 #[target_feature(enable = "avx2")]
-pub(super) fn is_less(a: Floats, b: Floats) -> Floats {
+pub(super) fn is_less(a: Floats, b: Floats) -> Mask {
     _mm256_cmp_ps::<_CMP_LT_OQ>(a, b)
 }
 
 #[inline]
 #[target_feature(enable = "avx2")]
-pub(super) fn is_at_most(a: Floats, b: Floats) -> Floats {
+pub(super) fn is_at_most(a: Floats, b: Floats) -> Mask {
     _mm256_cmp_ps::<_CMP_LE_OQ>(a, b)
 }
 
 #[inline]
 #[target_feature(enable = "avx2")]
-pub(super) fn is_equal(a: Floats, b: Floats) -> Floats {
+pub(super) fn is_equal(a: Floats, b: Floats) -> Mask {
     _mm256_cmp_ps::<_CMP_EQ_OQ>(a, b)
 }
 
 /// The items of `a` where the mask is set, else those of `b`.
 #[inline]
 #[target_feature(enable = "avx2")]
-pub(super) fn select(mask: Floats, a: Floats, b: Floats) -> Floats {
+pub(super) fn select(mask: Mask, a: Floats, b: Floats) -> Floats {
     _mm256_blendv_ps(b, a, mask)
+}
+
+/// The items of `a` where the mask is not set, else 0.
+#[inline]
+#[target_feature(enable = "avx2")]
+pub(super) fn unless(mask: Mask, a: Floats) -> Floats {
+    _mm256_andnot_ps(mask, a)
+}
+
+/// The items without their signs.
+#[inline]
+#[target_feature(enable = "avx2")]
+pub(super) fn size_f32(a: Floats) -> Floats {
+    _mm256_andnot_ps(_mm256_set1_ps(-0.0), a)
 }
 
 #[inline]
 #[target_feature(enable = "avx2")]
-pub(super) fn shift_right_u16<const BITS: i32>(a: Integers) -> Integers {
+pub(super) fn shift_right_u16<const BITS: Shift>(a: Integers) -> Integers {
     _mm256_srli_epi16::<BITS>(a)
 }
 
 #[inline]
 #[target_feature(enable = "avx2")]
-pub(super) fn shift_right_u32<const BITS: i32>(a: Integers) -> Integers {
+pub(super) fn shift_right_u32<const BITS: Shift>(a: Integers) -> Integers {
     _mm256_srli_epi32::<BITS>(a)
 }
 
 #[inline]
 #[target_feature(enable = "avx2")]
-pub(super) fn shift_right_i32<const BITS: i32>(a: Integers) -> Integers {
+pub(super) fn shift_right_i32<const BITS: Shift>(a: Integers) -> Integers {
     _mm256_srai_epi32::<BITS>(a)
 }
 

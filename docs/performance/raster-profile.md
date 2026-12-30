@@ -70,4 +70,6 @@ on x64 with smaller caches is open.
 - `raster.kernel.*.256` against the scalar kernels on x64 (NFR-RAS-009 asks for 2.5 times), and `raster.kernel.*.512` on a processor with AVX-512. Arm64 has vectors of 128 bits only.
   The nightly job `benchmarks` measures both on a runner of GitHub with x64 (`RasterBenchmarkTests.TheKernels_AreMeasured`), fails when a kernel of 256 bits is less than 2.5 times as fast, and writes the
   ratios to its summary; the radial gradient is the one most likely to miss it, see the table above.
-- The profile on x64.
+- The profile on x64. The weekly job `raster profile (x64)` takes it on a runner of GitHub: its artifact `raster-profile-linux-x64` has the medians of the category `raster` and of the three slides above
+  (`results.md`), the hot methods of `raster.typical.1080p`, `raster.typical.4k` and `raster.effects.1080p` as tables (`<page>.hot.md`), their traces, and what the processor is (`cpu.txt`). The shares
+  belong into the table of the hot paths. The budget of 25 ms holds for the reference computer R1 only, so a runner can show where the time goes but not that the budget is kept.

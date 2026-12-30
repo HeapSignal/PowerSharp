@@ -38,7 +38,7 @@ fn has(bit: u64) -> bool {
 
 #[test]
 fn a_level_is_there_when_the_cpu_has_it_and_refused_when_not() {
-    for (level, bit) in [SSE41, AVX2, NEON] {
+    for (level, bit) in [SSE41, AVX2, AVX512, NEON] {
         let expected = if has(bit) {
             None
         } else {
@@ -46,8 +46,6 @@ fn a_level_is_there_when_the_cpu_has_it_and_refused_when_not() {
         };
         assert_eq!(refusal(level), expected, "level {level}");
     }
-    // No CPU has these kernels yet (T26.11.06).
-    assert_eq!(refusal(AVX512.0), Some(PS_ERR_UNSUPPORTED));
     assert_eq!(refusal(0), None);
     assert_eq!(refusal(1), None);
     assert_eq!(refusal(6), Some(PS_ERR_INVALID_ARGUMENT));
@@ -112,6 +110,12 @@ fn golden_pages_and_islands_are_the_same_with_sse41() {
 #[cfg(target_arch = "x86_64")]
 fn golden_pages_and_islands_are_the_same_with_avx2() {
     draws_as_the_scalar_path(AVX2);
+}
+
+#[test]
+#[cfg(target_arch = "x86_64")]
+fn golden_pages_and_islands_are_the_same_with_avx512() {
+    draws_as_the_scalar_path(AVX512);
 }
 
 #[test]

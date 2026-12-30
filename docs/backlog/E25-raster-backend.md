@@ -1214,7 +1214,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.16.03 — Span-loop profiling and optimization
 
-- Status: in-progress (Arm64 is profiled in docs/performance/raster-profile.md; the profile on x64 is missing)
+- Status: in-progress (Arm64 is profiled in docs/performance/raster-profile.md; the profile on x64 is missing; the weekly job `raster profile (x64)` takes the profile and uploads it as `raster-profile-linux-x64`)
 - Estimate: L
 - Depends on: T25.16.01, T25.13.02, T25.14.08
 - Spec: NFR-RAS-001, NFR-RAS-002, NFR-RAS-003

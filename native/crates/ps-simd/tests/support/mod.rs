@@ -80,11 +80,12 @@ fn same<T: Copy + PartialEq + core::fmt::Debug>(
     );
 }
 
-/// Runs a test for SSE4.1 and for AVX2.
+/// Runs a test for SSE4.1, for AVX2 and for AVX-512.
 #[cfg(target_arch = "x86_64")]
 pub fn on_x86(test: fn(Level)) {
     on(Level::Sse41, detect::SSE41, test);
     on(Level::Avx2, detect::AVX2, test);
+    on(Level::Avx512, detect::AVX512, test);
 }
 
 /// Runs a test for a level. A CPU without it, such as that of Miri, has no kernels for it, which the output of the test says.
@@ -92,6 +93,8 @@ pub fn on_x86(test: fn(Level)) {
 pub fn on(level: Level, bit: u64, test: fn(Level)) {
     let is_there = detect::features() & bit != 0;
     assert_eq!(Kernels::of(level).is_some(), is_there, "{level:?}");
+    let has_to_be_there = cfg!(all(target_arch = "x86_64", target_feature = "avx512bw"));
+    assert!(is_there || !has_to_be_there, "{level:?} in a build for it");
     if is_there {
         test(level);
     } else {
@@ -99,11 +102,20 @@ pub fn on(level: Level, bit: u64, test: fn(Level)) {
     }
 }
 
-const LENGTHS: core::ops::RangeInclusive<usize> = 0..=257;
+/// Miri takes a thousand times as long and needs only some of the lengths and values: with these steps, whole vectors of every
+/// level and remainders of different lengths are among them.
+const STEP: usize = if cfg!(miri) { 73 } else { 1 };
+
+/// Of the 65,536 pairs of two bytes, Miri takes 258, both ends among them.
+const PAIR_STEP: usize = if cfg!(miri) { 255 } else { 1 };
+
+fn lengths() -> impl Iterator<Item = usize> {
+    (0..=257).step_by(STEP)
+}
 
 pub fn compositing(level: Level) {
     let mut random = Random(1);
-    for length in LENGTHS {
+    for length in lengths() {
         let row = random.pixels(length + 5);
         let colors = random.pixels(length);
         let coverages = random.bytes(length);
@@ -152,13 +164,13 @@ pub fn the_shortest_slice_ends_a_row(level: Level) {
 
 pub fn every_product_of_two_bytes(level: Level) {
     let outer: Vec<u8> = (0..=255).collect();
-    for coverage in 0..=255 {
+    for coverage in (0..=255).step_by(STEP) {
         same(level, &[0; 256], 256, "mask", |kernels, row| {
             (kernels.mask)(row, &outer, coverage);
         });
     }
     let mut random = Random(3);
-    for length in LENGTHS {
+    for length in lengths() {
         let (row, outer) = (random.bytes(length + 5), random.bytes(length));
         let coverage = random.byte();
         same(level, &row, length, "mask", |kernels, row| {
@@ -200,7 +212,7 @@ pub fn linear_gradients(level: Level) {
         });
     };
     for extend in [Extend::Pad, Extend::Repeat, Extend::Reflect] {
-        for length in LENGTHS {
+        for length in lengths() {
             for reach in [0.01, 1.0, 50.0, 1e4] {
                 let mut values = [0.0; 11].map(|_: f32| random.float(reach));
                 values[10] = values[10].abs() + 0.001;
@@ -231,7 +243,7 @@ pub fn linear_gradients(level: Level) {
 
 pub fn sampling(level: Level) {
     let mut random = Random(5);
-    for length in LENGTHS {
+    for length in lengths() {
         let row = random.pixels(length + 3);
         let four: Vec<[Pixel; 4]> = (0..length)
             .map(|_| [(); 4].map(|()| random.pixel()))
@@ -263,7 +275,8 @@ pub fn every_phase_at_the_extremes_of_the_texels(level: Level) {
         })
     });
     let phases: Vec<_> = (0..=255)
-        .flat_map(|x| (0..=255).map(move |y| [x, y]))
+        .step_by(STEP)
+        .flat_map(|x| (0..=255).step_by(STEP).map(move |y| [x, y]))
         .collect();
     for texels in texels {
         let texels: Vec<[Pixel; 16]> = vec![texels; phases.len()];
@@ -286,8 +299,12 @@ fn lines(random: &mut Random, length: usize) -> [Vec<u16>; 2] {
 
 pub fn convolutions(level: Level) {
     let mut random = Random(6);
-    for length in LENGTHS {
+    for length in lengths() {
         for (taps, stride) in [(0, 4), (1, 4), (5, 1), (25, 4), (49, 4), (13, length + 3)] {
+            // The filters are the scalar source for every level, and the long ones only cost Miri time.
+            if cfg!(miri) && taps > 13 {
+                continue;
+            }
             for samples in lines(&mut random, length + (taps * stride)) {
                 // Weights that sum to 2^16, and what the sums start with takes the rest of 32 bits.
                 let mut weights = vec![65_536 / (taps as u32).max(1); taps];
@@ -307,7 +324,7 @@ pub fn convolutions(level: Level) {
 
 pub fn levels_of_a_blur(level: Level) {
     let mut random = Random(7);
-    for length in LENGTHS {
+    for length in lengths() {
         for samples in lines(&mut random, length + 5) {
             let output = vec![3_u16; length + 7];
             let tap = |index: usize| &samples[index..index + length];
@@ -342,18 +359,20 @@ const MODES: [Separable; 12] = [
 pub fn blending(level: Level) {
     let mut random = Random(8);
     for mode in MODES {
-        for length in LENGTHS {
+        for length in lengths() {
             let row = random.pixels(length + 3);
             let (alphas, colors) = (random.bytes(length), random.pixels(length));
             same(level, &row, length, "blend", |kernels, row| {
                 (kernels.blend)(mode, row, &alphas, &colors);
             });
         }
-        // Every pair of a source and a backdrop, opaque.
+        // The pairs of a source and a backdrop, opaque.
         let row: Vec<Pixel> = (0..=65_535_u32)
+            .step_by(PAIR_STEP)
             .map(|pair| [(pair >> 8) as u8, pair as u8, 128, 255])
             .collect();
         let colors: Vec<Pixel> = (0..=65_535_u32)
+            .step_by(PAIR_STEP)
             .map(|pair| [pair as u8, (pair >> 8) as u8, pair as u8, 255])
             .collect();
         let alphas = vec![255; row.len()];
@@ -365,8 +384,8 @@ pub fn blending(level: Level) {
 
 /// Rows of every length around the largest vector that start at every place within one. What lies before and after a row stays.
 pub fn every_place_and_length(level: Level) {
-    const PLACES: usize = 33;
-    const LONGEST: usize = 70;
+    const PLACES: usize = 65;
+    const LONGEST: usize = 134;
     let mut random = Random(9);
     let table: [Pixel; TABLE_SIZE] = core::array::from_fn(|index| (index as u32).to_le_bytes());
     let pixels = random.pixels(PLACES + LONGEST + 9);
@@ -379,8 +398,8 @@ pub fn every_place_and_length(level: Level) {
     let samples: Vec<u16> = (0..PLACES + LONGEST)
         .map(|_| random.next() as u16)
         .collect();
-    for place in 0..PLACES {
-        for length in 0..=LONGEST {
+    for place in (0..PLACES).step_by(STEP) {
+        for length in (0..=LONGEST).step_by(STEP) {
             let range = place..place + length;
             let (colors, masks) = (&colors[range.clone()], &masks[range.clone()]);
             let within = |what: &str, run: &dyn Fn(&Kernels, &mut [Pixel])| {

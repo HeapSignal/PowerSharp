@@ -1,0 +1,66 @@
+# T26.15.06 (TR-NAT-012, FR-NAT-191): measures and decides the gate of the native core on every system that has a runner (native-gate.yml), and opens a pull request with the report
+# docs/perf/native-gate.md and the table NativeDefaults.g.cs. Started by hand for a release candidate: a release takes only the table that is committed.
+#
+# It is a workflow of its own, because release.yml calls native-gate.yml with read access, and GitHub refuses a called workflow with a job that asks for more, also when the job would not run.
+name: propose-native-gate
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version in the report
+        type: string
+        default: 0.0.0
+
+permissions:
+  contents: read
+
+concurrency:
+  group: propose-native-gate
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  native-gate:
+    uses: ./.github/workflows/native-gate.yml
+    with:
+      version: ${{ inputs.version }}
+    permissions:
+      contents: read
+      # Reads the runs of the `native` workflow.
+      actions: read
+
+  # Apart from the jobs that build and measure, so that none of them can write to the repository.
+  propose:
+    name: pull request
+    needs: native-gate
+    # The gate fails when the table changes, which is when a request is needed. Without its files the download below fails.
+    if: ${{ !cancelled() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # Pushes the branch native-gate/update, never the default branch.
+      contents: write
+      # Opens and updates the pull request of that branch.
+      pull-requests: write
+      # Downloads the artifact of the job above.
+      actions: read
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the decision
+        run: gh run download "$GITHUB_RUN_ID" --name native-gate --dir artifacts/native-gate
+      - name: Open or update the pull request
+        env:
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          gh auth setup-git
+          bash eng/ci/propose-native-gate.sh artifacts/native-gate

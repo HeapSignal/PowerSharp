@@ -1,6 +1,8 @@
 //! `cargo xtask test --miri` (spec 26 TR-NAT-006, FR-NAT-004, T26.14.05): the tests of every crate with `unsafe` code under Miri,
 //! which finds undefined behaviour that no processor shows: reads outside of a borrow, broken aliasing, races and bytes that were
-//! never written. The kernels are the scalar ones, because `ps_simd::detect` finds no instruction set there.
+//! never written. The kernels are the scalar ones, because `ps_simd::detect` finds no instruction set there. The kernels for x86-64
+//! run with `--avx512` ([`run_avx512`], T26.11.06): Miri interprets the instructions of every level, so the bytes of AVX-512 are
+//! compared on every computer and not only on a runner that happens to have such a processor.
 //!
 //! Miri keeps the borrows and the accesses of everything that a process has, and starts one test after the other. So each test gets a
 //! process of its own, whose memory goes back at its end, and a few of them run at the same time. All tests take longer than a job
@@ -600,6 +602,34 @@ pub fn run(part: Part, jobs: Option<usize>) -> Outcome {
     }
 }
 
+/// The comparisons of the kernels for x86-64 with the scalar ones.
+fn avx512() -> Command {
+    let mut command = tool::cargo();
+    command
+        .args(["miri", "test", "--locked"])
+        .args(["--target", "x86_64-unknown-linux-gnu"])
+        .args(["--target-dir", "target/miri-avx512"])
+        .args(["-p", "ps-simd"])
+        .args(["--test", "x86_composite", "--test", "x86_paint"])
+        .env("MIRIFLAGS", FLAGS)
+        // `ps_simd::detect` finds the instruction sets under Miri only in a build that takes them for granted.
+        .env(
+            "RUSTFLAGS",
+            "--cap-lints=warn -Ctarget-feature=+avx512f,+avx512bw,+avx512vl",
+        );
+    command
+}
+
+/// Runs the kernels for SSE4.1, AVX2 and AVX-512 under Miri and compares them with the scalar ones, with some of the lengths and
+/// values of the tests on a processor.
+///
+/// # Errors
+///
+/// Returns a [`Failure`] when Miri or a test fails.
+pub fn run_avx512() -> Outcome {
+    tool::run(&mut avx512(), "the kernels for x86-64 under Miri")
+}
+
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
@@ -692,6 +722,21 @@ mod tests {
         assert!(flags.contains("-Zmiri-strict-provenance"));
         let doc = test_of(&["ps-simd", "--doc", ""].map(str::to_owned), "");
         assert!(tool::display(&doc.command()).ends_with("-p ps-simd --doc"));
+    }
+
+    #[test]
+    fn the_avx512_kernels_run_in_a_build_that_has_them() {
+        let command = avx512();
+        let line = tool::display(&command);
+        assert!(line.contains("--target x86_64-unknown-linux-gnu"), "{line}");
+        let flags = command.get_envs().find(|(key, _)| *key == "RUSTFLAGS");
+        let flags = flags.and_then(|(_, value)| value).unwrap();
+        for feature in ["+avx512f", "+avx512bw", "+avx512vl"] {
+            assert!(flags.to_string_lossy().contains(feature), "{feature}");
+        }
+        let workflows = tool::native_root().join("../.github/workflows");
+        let workflow = source::read(&workflows.join("native.yml")).unwrap();
+        assert!(workflow.contains("cargo xtask test --miri --avx512"));
     }
 
     #[test]

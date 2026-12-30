@@ -655,13 +655,63 @@ jobs:
         if: always()
         run: bash eng/ci/smoke-report.sh "Smoke wasi-wasm (best effort)" artifacts/wasi/smoke.log
 
+  # T25.16.03: where the time of a page of the managed rasterizer goes on x64, for docs/performance/raster-profile.md, which has it for arm64. The hot methods and the medians are tables in the artifact and in
+  # the summary; the traces are there too, for PerfView.
+  raster-profile:
+    name: raster profile (x64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      POWERSHARP_BENCH_MACHINE: R2
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      # The kernels of 256 and 512 bits are only measured when the processor has them.
+      - name: Say which vector instructions the processor has
+        run: |
+          mkdir -p artifacts/raster-profile
+          bash eng/ci/cpu-level.sh | tee artifacts/raster-profile/cpu.txt
+      # Without a font a page has no text, and the pages with text would measure nothing.
+      - name: Install fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-liberation
+      - name: Measure the rasterizer
+        run: |
+          bash eng/ci/annotate.sh dotnet build benchmarks/PowerSharp.Benchmarks -c Release
+          bench=(dotnet run --no-build --project benchmarks/PowerSharp.Benchmarks -c Release --)
+          "${bench[@]}" run --category raster --out artifacts/raster-profile/display-lists
+          "${bench[@]}" run --filter render.1080p --filter render.4k --filter render.effects.1080p --out artifacts/raster-profile/slides
+          cat artifacts/raster-profile/display-lists/results.md artifacts/raster-profile/slides/results.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Take the profiles
+        run: |
+          for page in raster.typical.1080p raster.typical.4k raster.effects.1080p; do
+            dotnet run --no-build --project benchmarks/PowerSharp.Benchmarks -c Release -- --trace "$page" --out "artifacts/raster-profile/$page"
+            cat "artifacts/raster-profile/$page/$page.hot.md" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Upload the profile
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: raster-profile-linux-x64
+          path: artifacts/raster-profile
+          if-no-files-found: error
+          retention-days: 90
+
   # T02.05.08, FR-PLT-055: one issue for each job above that fails, closed when the job passes again (eng/ci/report-failures.sh, docs/dev/ci.md). The only
   # job here that writes issues for that; it is apart from the others, so that nothing that builds or tests has the permission. It runs for the
   # schedule only, which GitHub starts on the default branch only: no code and no text of a pull request gets here. `needs` names every other job
   # (ScheduledFailureWorkflowTests).
   report-failures:
     name: report failures
-    needs: [browser-wasm, serverless, instruction-sets, determinism, determinism-compare, emulated, android, apple, wasi]
+    needs: [browser-wasm, serverless, instruction-sets, determinism, determinism-compare, emulated, android, apple, wasi, raster-profile]
     if: ${{ !cancelled() && github.event_name == 'schedule' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -53,12 +53,28 @@ fn the_bits_are_those_of_the_standard_detection() {
 fn the_highest_level_that_there_is_is_chosen() {
     let highest = Level::ALL
         .into_iter()
-        .filter(|&level| Kernels::of(level).is_some())
+        .filter(|&level| level.is_automatic() && Kernels::of(level).is_some())
         .max();
     assert_eq!(Some(Kernels::best().level), highest);
     if cfg!(all(target_arch = "aarch64", not(miri))) {
         assert_eq!(highest, Some(Level::Neon));
     }
+}
+
+/// Prints what the CPU has, for the log of a workflow (T26.11.06), and checks that AVX-512 is there but waits to be asked for.
+#[test]
+fn avx512_is_only_used_when_it_is_asked_for() {
+    let levels: Vec<Level> = Level::ALL
+        .into_iter()
+        .filter(|&level| Kernels::of(level).is_some())
+        .collect();
+    println!(
+        "This CPU has the kernels {levels:?} and uses {:?}.",
+        Kernels::best().level
+    );
+    let has_avx512 = detect::features() & detect::AVX512 != 0;
+    assert_eq!(levels.contains(&Level::Avx512), has_avx512);
+    assert_ne!(Kernels::best().level, Level::Avx512);
 }
 
 #[test]
@@ -75,6 +91,7 @@ fn a_level_gives_its_own_kernels_or_none() {
     }
     if !cfg!(target_arch = "x86_64") {
         assert!(Kernels::of(Level::Avx2).is_none());
+        assert!(Kernels::of(Level::Avx512).is_none());
     }
     if !cfg!(target_feature = "simd128") {
         assert!(Kernels::of(Level::Simd128).is_none());

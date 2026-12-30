@@ -49,6 +49,11 @@
     <Compile Include="..\..\tests\PowerSharp.Graphics.Testing\TypicalSlideScene.cs;..\..\tests\PowerSharp.Graphics.Testing\BoxGlyphFontFace.cs" Link="Raster\Sources\%(Filename).cs" />
   </ItemGroup>
 
+  <!-- T26.11.06: PS_NATIVE_FORCE_SIMD counts in this program, so that the kernels of two levels can be timed on one processor. -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="PowerSharp.Rendering.Native.AllowForcedSimd" Value="true" />
+  </ItemGroup>
+
   <!-- T26.18.03: the native library of this computer, when cargo has built it. Without it the benchmarks of Native/ are left out. -->
   <ItemGroup>
     <None Include="..\..\native\target\release\powersharp_render.dll" Condition="Exists('..\..\native\target\release\powersharp_render.dll')" CopyToOutputDirectory="PreserveNewest" Visible="false" />

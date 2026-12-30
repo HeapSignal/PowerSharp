@@ -24,7 +24,7 @@ macro_rules! blend_kernels {
         #[target_feature(enable = $feature)]
         fn straight(channels: Floats, alphas: Floats) -> Floats {
             let quotient = min_f32(divide_f32(channels, alphas), splat_f32(1.0));
-            and_not_f32(is_equal(alphas, splat_f32(0.0)), quotient)
+            unless(is_equal(alphas, splat_f32(0.0)), quotient)
         }
 
         #[inline]

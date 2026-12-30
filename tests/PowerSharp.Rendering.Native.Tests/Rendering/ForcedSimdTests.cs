@@ -69,7 +69,8 @@ public sealed class ForcedSimdTests
     [DataRow(0UL, "scalar")]
     [DataRow(0b0001UL, "scalar")]
     [DataRow(0b0011UL, "scalar,sse41")]
-    [DataRow(0b1111UL, "scalar,sse41,avx2")]
+    [DataRow(0b0111UL, "scalar,sse41,avx2")]
+    [DataRow(0b1111UL, "scalar,sse41,avx2,avx512")]
     [DataRow(1UL << 16, "scalar,neon")]
     public void Available_BitsOfTheCore_NamesEveryPathToCompare(ulong features, string expected)
     {
@@ -81,6 +82,7 @@ public sealed class ForcedSimdTests
     [DataRow("scalar")]
     [DataRow("sse41")]
     [DataRow("avx2")]
+    [DataRow("avx512")]
     [DataRow("neon")]
     public void Render_LevelOfTheProcessor_IsAccepted(string level)
     {

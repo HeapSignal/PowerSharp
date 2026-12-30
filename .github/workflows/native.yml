@@ -163,6 +163,13 @@ jobs:
         if: ${{ !cancelled() && contains(matrix.part, 'checks') }}
         working-directory: native
         run: bash ../eng/ci/annotate.sh cargo xtask test --rid "${{ matrix.rid }}"
+      # T26.11.06: the comparisons run for every level that the processor has, and the runners differ. The second line is what the core itself has found.
+      - name: Say which kernels were compared
+        if: ${{ !cancelled() && contains(matrix.part, 'checks') }}
+        working-directory: native
+        run: |
+          bash ../eng/ci/cpu-level.sh
+          cargo test --locked -p ps-simd --test detect avx512_is_only_used_when_it_is_asked_for -- --nocapture | grep -o 'This CPU has the kernels.*' | tee -a "$GITHUB_STEP_SUMMARY"
       # T26.14.02: a workspace of its own, so none of the steps above sees it. The targets compare the SIMD kernels of the runner with
       # the scalar ones, on 100,000 inputs each. The nightly campaign is the job `fuzz`.
       - name: Test the fuzz targets
@@ -209,6 +216,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends fonts-liberation
+      - name: Say which vector instructions the processor has
+        if: ${{ !cancelled() && contains(matrix.part, 'parity') }}
+        run: bash eng/ci/cpu-level.sh
       - name: Compare the rasterizers
         if: ${{ !cancelled() && contains(matrix.part, 'parity') }}
         env:
@@ -1158,6 +1168,116 @@ jobs:
           PART: ${{ matrix.part }}
         run: bash ../eng/ci/annotate.sh cargo xtask test --miri --part "$PART"
 
+  # T26.11.06, FR-NAT-151: the kernels for SSE4.1, AVX2 and AVX-512 against the scalar ones under Miri, which interprets their instructions. So the bytes of AVX-512
+  # are compared in every run, whatever processor the runner has. The name does not begin like those of the job above, which a release asks for.
+  miri-kernels:
+    name: x64 kernels under Miri
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the pinned nightly toolchain with Miri
+        run: |
+          rustup toolchain install "$RUST_NIGHTLY" --profile minimal --component rust-src --component miri --no-self-update
+          echo "RUSTUP_TOOLCHAIN=$RUST_NIGHTLY" >> "$GITHUB_ENV"
+      - name: Compare the kernels
+        working-directory: native
+        run: bash ../eng/ci/annotate.sh cargo xtask test --miri --avx512
+      # T26.14.05: the proof that Miri finds what it is there for.
+      - name: A read past the last row is refused
+        run: bash eng/ci/miri-planted-read.sh
+
+  # T26.11.06 (docs/native/avx512-evaluation.md): when the runner has AVX-512, the kernels are compared on the processor, also through the whole core, and the render suite is timed with AVX2 and with
+  # AVX-512, twice in turn. A runner without it says so and passes: which one a job gets is chance, so this runs every night until the results of two generations of processors are there.
+  avx512:
+    name: AVX-512 (${{ matrix.rid }})
+    if: ${{ github.event.schedule == '45 2 * * *' || (github.event_name == 'workflow_dispatch' && github.workflow == 'native') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: win-x64
+            os: windows-latest
+    env:
+      POWERSHARP_BENCH_MACHINE: R2
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Ask the processor
+        id: cpu
+        run: |
+          bash eng/ci/cpu-level.sh | tee cpu.txt
+          if grep -q 'BW and VL: false' cpu.txt; then echo "::notice title=AVX-512::This runner has no AVX-512, so nothing was compared or timed."; fi
+      - name: Install the pinned Rust toolchain
+        if: steps.cpu.outputs.avx512 == 'true'
+        run: |
+          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal --no-self-update
+          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
+      # The output has to say that the level ran: a test that finds no kernels passes without a comparison.
+      - name: Compare the kernels and the golden pages
+        if: steps.cpu.outputs.avx512 == 'true'
+        working-directory: native
+        run: |
+          bash ../eng/ci/annotate.sh cargo test --release --locked -p ps-simd --test detect --test x86_composite --test x86_paint -- --nocapture | tee kernels.txt
+          bash ../eng/ci/annotate.sh cargo test --release --locked -p powersharp-render --test simd_equivalence -- --nocapture | tee -a kernels.txt
+          grep -q 'This CPU has the kernels.*Avx512' kernels.txt
+          if grep -E 'no Avx512|no level 4' kernels.txt; then echo "::error::The kernels for AVX-512 did not run."; exit 1; fi
+          bash ../eng/ci/annotate.sh cargo build --release --locked -p powersharp-render
+      - name: Install the .NET SDK
+        if: steps.cpu.outputs.avx512 == 'true'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      # Without a font a page has no text, and the benchmarks would measure empty pages.
+      - name: Install fonts
+        if: steps.cpu.outputs.avx512 == 'true' && runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-liberation
+      - name: Time the render suite with each level
+        if: steps.cpu.outputs.avx512 == 'true'
+        run: |
+          mkdir -p artifacts/avx512
+          mv cpu.txt artifacts/avx512/
+          dotnet build benchmarks/PowerSharp.Benchmarks -c Release
+          bench=(dotnet run --no-build --project benchmarks/PowerSharp.Benchmarks -c Release --)
+          for round in 1 2; do
+            for level in avx2 avx512; do
+              PS_NATIVE_FORCE_SIMD="$level" "${bench[@]}" run --filter render.thumbnail.native --filter render.1080p.native --filter render.4k.native --filter native.render.1080p.1thread --filter native.render.4k.1thread --out "artifacts/avx512/$level-$round"
+            done
+          done
+          # Exit code 1 of `compare` is a slower benchmark, which is a result here. The two rounds of AVX2 show the noise of the runner.
+          compare() {
+            code=0
+            echo "### $1" >> artifacts/avx512/comparison.md
+            "${bench[@]}" compare "artifacts/avx512/$2/results.json" "artifacts/avx512/$3/results.json" >> artifacts/avx512/comparison.md || code=$?
+            if [ "$code" -gt 1 ]; then exit "$code"; fi
+          }
+          compare "AVX2 against AVX-512, first round" avx2-1 avx512-1
+          compare "AVX2 against AVX-512, second round" avx2-2 avx512-2
+          compare "AVX2 against itself" avx2-1 avx2-2
+          cat artifacts/avx512/comparison.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the times
+        if: steps.cpu.outputs.avx512 == 'true' && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: avx512-${{ matrix.rid }}
+          path: artifacts/avx512
+          if-no-files-found: error
+          retention-days: 90
+
   # T26.17.01: the header against the layout baseline of 32-bit pointers, with MSVC for x86 and gcc for ARM. The tests are
   # compiled and linked, which is when the assertions are checked, but only the Windows ones can run here.
   abi-32-bit:
@@ -1242,7 +1362,7 @@ jobs:
   # T02.07.07, T02.05.08, FR-PLT-055: one issue for each job that fails in a scheduled run; the next one that passes closes it.
   report-failures:
     name: report failures
-    needs: [host, build, build-android, build-apple, build-wasm, build-emulated, package, smoke, test-android, test-ios, fuzz, parity-more, surface-hashes, parity-issues, thread-sanitizer, address-sanitizer, miri, abi-32-bit, supply-chain]
+    needs: [host, build, build-android, build-apple, build-wasm, build-emulated, package, smoke, test-android, test-ios, fuzz, parity-more, surface-hashes, parity-issues, thread-sanitizer, address-sanitizer, miri, miri-kernels, avx512, abi-32-bit, supply-chain]
     if: ${{ !cancelled() && github.event_name == 'schedule' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
