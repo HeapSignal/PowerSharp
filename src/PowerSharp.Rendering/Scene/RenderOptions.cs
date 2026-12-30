@@ -30,8 +30,8 @@ public sealed partial record RenderOptions
     public bool RenderHiddenShapes { get; init; }
 
     /// <summary>
-    /// Gets a value that tells whether placeholders without content are drawn with their fill, outline and prompt text, as an editor shows
-    /// them (FR-SCN-044). The default is <see langword="false"/>.
+    /// Gets a value that tells whether placeholders without content are drawn with their prompt text, as an editor shows them (FR-SCN-044). The default is <see langword="false"/>: only the fill and
+    /// the outline that such a placeholder has are drawn, as PowerPoint exports it.
     /// </summary>
     public bool RenderEmptyPlaceholders { get; init; }
 

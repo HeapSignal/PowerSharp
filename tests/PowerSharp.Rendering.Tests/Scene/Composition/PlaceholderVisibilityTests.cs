@@ -2,6 +2,9 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using PowerSharp.Formatting;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Shapes;
@@ -26,6 +29,25 @@ public sealed class PlaceholderVisibilityTests
 
         Assert.IsEmpty(drawn);
         Assert.DoesNotContain("BeginElement", TestSceneEnvironment.Text(page));
+    }
+
+    /// <summary>PowerPoint exports an empty placeholder with its fill and its outline, but without its prompt; those of the layout count too.</summary>
+    [TestMethod]
+    [DataRow(true, false, false)]
+    [DataRow(false, true, false)]
+    [DataRow(true, false, true)]
+    public void EmptyTitle_WithAFillOrALine_IsDrawnWithoutItsPrompt(bool hasFill, bool hasLine, bool isInherited)
+    {
+        using TestSceneEnvironment scene = CreateDeck(out Slide slide, out List<string> drawn);
+        VectorShape title = AddTitle(slide);
+        VectorShape styled = isInherited ? LayoutTitle(slide) : title;
+        var color = ColorSpec.FromSrgb(0xF4, 0xB1, 0x83);
+        styled.Format.Fill = hasFill ? Fill.Solid(color) : null;
+        styled.Format.Line = hasLine ? new LineProperties(Length.FromPoints(3), fill: Fill.Solid(color)) : null;
+
+        _ = scene.Build(slide);
+
+        Assert.AreEqual("fill|line|text ", string.Join('|', drawn));
     }
 
     [TestMethod]
@@ -117,6 +139,7 @@ public sealed class PlaceholderVisibilityTests
     {
         VectorShape title = TestSceneEnvironment.AddBox(slide.Shapes.Shapes, "title");
         title.Placeholder = new Placeholder(PlaceholderRole.Title);
+        title.Style = null;
         _ = title.EnsureTextBody();
         return title;
     }

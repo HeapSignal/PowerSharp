@@ -9,7 +9,7 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Rendering.Scene;
 
 /// <summary>
-/// Leaves out the empty placeholders of a slide unless the options ask for them (FR-SCN-044, RR-DOM-003), and gives the prompt text that they
+/// Leaves out the empty placeholders of a slide that have neither a fill nor a line, unless the options ask for them (FR-SCN-044, RR-DOM-003), and gives the prompt text that they
 /// show then. The placeholders of layouts and masters are their content on their own pages; on slides the walker skips them.
 /// </summary>
 internal sealed class PlaceholderFilter : IShapeFilter
@@ -28,7 +28,7 @@ internal sealed class PlaceholderFilter : IShapeFilter
             return NotesHeaderFooter.IsPlaceholderDrawn(generated.Type, master.HeaderFooter);
         }
 
-        return page.Options.RenderEmptyPlaceholders || !IsEmptyOnPage(shape, page);
+        return page.Options.RenderEmptyPlaceholders || !IsEmptyOnPage(shape, page) || HasLook(shape, page);
     }
 
     /// <summary>Gets the text that a shape shows on a page: its own, or for an empty placeholder of a slide its prompt text.</summary>
@@ -81,6 +81,13 @@ internal sealed class PlaceholderFilter : IShapeFilter
         }
 
         return false;
+    }
+
+    // PowerPoint 16.0 build 20729 exports an empty placeholder with its fill and its line, and without its prompt.
+    private static bool HasLook(Shape shape, PageBuildState page)
+    {
+        EffectiveShapeFormat format = new ElementContext(page, shape).Format;
+        return format.Fill.Value is not NoFill || format.Line.IsVisible;
     }
 
     // Pictures and graphic frames hold a picture or a graphic by their kind.
