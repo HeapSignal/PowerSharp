@@ -971,7 +971,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.13.01 — Picture correction algorithms
 
-- Status: todo
+- Status: done
 - Estimate: L
 - Depends on: T10.11.04
 - Spec: FR-FMT-170

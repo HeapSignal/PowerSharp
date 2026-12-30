@@ -542,7 +542,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 |---|---|---|---|---|
 | FR-LYT-260 | For `normAutofit`, rendering MUST apply the declared `fontScale` to every run size and bullet size and subtract `lnSpcReduction` from percentage line spacing as section 6.13.2 says; everything given in points stays. | P0 | M2 | V |
 | FR-LYT-261 | When a body is layout-dirty ([11] FR-TXT-014) and `RecomputeDirtyAutofit` is set, rendering MUST compute the fit of section 6.13.1 for display without changing the model. | P0 | M2 | U, V |
-| FR-LYT-262 | The normal-autofit search MUST walk the step table of section 6.13.1 and choose the first (font scale, line-spacing reduction) at which the text fits. The table is meant to reproduce the values PowerPoint stores; that is not yet measured. | P0 | M2 | U, V |
+| FR-LYT-262 | The normal-autofit search MUST walk the step table of section 6.13.1 and choose the first (font scale, line-spacing reduction) at which the text fits. The table reproduces the values that PowerPoint 16.0 build 20729 for Windows stored in 120 text boxes. | P0 | M2 | U, V |
 | FR-LYT-263 | Scaled font sizes MUST be rounded as the calibration constant `AutofitSizeRounding` says (section 6.21). | P0 | M2 | U |
 | FR-LYT-264 | For `spAutoFit`, the fit service MUST compute the shape height that fits the text plus insets (and the width when `wrap="none"`), keeping the anchor edge fixed and the rotation centre consistent (section 6.13.3). | P0 | M2 | U, V |
 | FR-LYT-265 | `ITextFitService` (in `RenderingLayoutServices.Default`) MUST, at save, recompute and write `fontScale`/`lnSpcReduction` or shape extents for layout-dirty bodies with autofit, or for all autofit bodies when `SaveOptions.Layout.RecomputeAutofit` is `Always`, and leave other bodies untouched. The values are derived: writing them MUST NOT change `Presentation.Version` or enter the undo history, and a value that the computation does not change MUST NOT be written. Table cells and SmartArt points have no autofit and MUST be left as they are; a group is not resized when a shape in it grows. | P0 | M2 | U, R |
@@ -1007,13 +1007,13 @@ In `eaVert` and `mongolianVert` every run stands on the centre line of the colum
 
 #### 6.13.1 Normal autofit search
 
-Step tables (calibration `AutofitSteps`, proposed from values PowerPoint writes): font scales 100, 92.5, 85, 77.5, 70, 62.5, 55, 47.5, 40, 32.5 and 25 %; line-spacing reductions 0, 10 and 20 %.
+Steps (calibration `AutofitSteps`, measured), as font scale and line-spacing reduction in percent: (100, 0), (100, 10), (92.5, 10), (92.5, 20), (85, 20), (77.5, 20), (70, 20), (62.5, 20), (55, 20), (47.5, 20), (40, 20), (32.5, 20), (25, 20). No text of the measurement reached the last, which is assumed.
 
 1. If the text fits at (100 %, 0 %), the result is `<a:normAutofit/>`.
-2. Otherwise try, for each font scale in descending order, each reduction in ascending order, skipping (100 %, 0 %); the first pair at which the content height fits the area height (with a tolerance of 0.01 pt) is the result.
+2. Otherwise the first later step at which the content height fits the area height (with a tolerance of 0.01 pt) is the result.
 3. If nothing fits, the result is the last pair (25 %, 20 %) and PS1214 is reported.
 
-Only height is fitted. Each trial reuses shaping results; only line breaking and metrics are recomputed. The steps and their order are proposed, not measured: PowerPoint computes them only when somebody edits the text, not when it opens, draws or saves a deck (tried in PowerPoint 16.118.1 for macOS).
+Only height is fitted. Each trial reuses shaping results; only line breaking and metrics are recomputed. The steps were measured with PowerPoint 16.0 build 20729 for Windows ([method](../research/layout-calibration/autofit.md)). PowerPoint computes them only when somebody edits the text, not when it opens, draws or saves a deck.
 
 #### 6.13.2 Applying a scale
 
@@ -1189,7 +1189,7 @@ Each constant is measured in S12.25 on team-authored reference decks rendered by
 | `SmallCapsScale` | 0.8 | Small caps in fonts without `smcp` |
 | `SyntheticBoldStrength` | 0.025 em (measured in PowerPoint for macOS: 0.02 em + 0.12 pt; not measured on Windows) | Bold of a family without a bold face |
 | `SyntheticObliqueAngle` | 18.77°, a slope of 0.34 (measured in PowerPoint for macOS; not measured on Windows) | Italic of a family without an italic face. The text of SVG pictures, metafiles and imported PDF pages uses both constants too |
-| `AutofitSteps` | Section 6.13.1 (proposed, not measured) | Stored `normAutofit` values of corpus files and team decks |
+| `AutofitSteps` | Section 6.13.1 (measured with PowerPoint 16.0 build 20729 for Windows; a rule, not a key of the file) | Stored `normAutofit` values of corpus files and team decks |
 | `AutofitSizeRounding` | Whole points, half up, at least 1 pt (measured; a rule, not a key of the file) | Rendered sizes of shrunk text |
 | `AutofitScalesSpacing` | Nothing given in points scales (measured; a rule) | Shrunk bodies with point spacing |
 | `ShapeAutofitFixedEdge` | The anchor edge; the centre of rotated shapes (measured; a rule) | Growing text boxes with each anchor |
