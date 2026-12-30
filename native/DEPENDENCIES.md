@@ -30,12 +30,12 @@ None. A crate that is linked into a library, or whose build script runs for one,
 
 | Crate | Used by | Purpose | License | Approver |
 |---|---|---|---|---|
-| `cc` 1.14.0 (pinned exact: `cc = "=1.14.0"`, `--locked`) | `crates/ps-abi-tests/build.rs`, as a `[build-dependencies]` entry only (T26.01.05) | Finds the platform C and C++ compiler (gcc, clang, MSVC) and compiles `tests/c-harness/harness.c` and `header_check.cpp` with warnings as errors for the ABI conformance tests (TR-NAT-001, TR-NAT-002). Test-only: no shipped library depends on it. Default features only (`jobserver` and `parallel` are off, so there is no `jobserver` or `libc` crate) | MIT OR Apache-2.0 (both on the `deny.toml` allow-list) | owner, decision D-151 (2026-12-11) |
+| `cc` 1.16.0 (pinned exact: `cc = "=1.16.0"`, `--locked`) | `crates/ps-abi-tests/build.rs`, as a `[build-dependencies]` entry only (T26.01.05) | Finds the platform C and C++ compiler (gcc, clang, MSVC) and compiles `tests/c-harness/harness.c` and `header_check.cpp` with warnings as errors for the ABI conformance tests (TR-NAT-001, TR-NAT-002). Test-only: no shipped library depends on it. Default features only (`jobserver` and `parallel` are off, so there is no `jobserver` or `libc` crate) | MIT OR Apache-2.0 (both on the `deny.toml` allow-list) | owner, decision D-151 (2026-12-11) |
 | `find-msvc-tools` 0.1.18 | `cc` (transitive; locates the MSVC toolchain on Windows hosts) | Build-only, pulled in by `cc` | MIT OR Apache-2.0 | owner, decision D-151 (2026-12-11), as a dependency of `cc` |
 | `shlex` 2.0.1 | `cc` (transitive; splits `CFLAGS`-style environment variables) | Build-only, pulled in by `cc` | MIT OR Apache-2.0 | owner, decision D-151 (2026-12-11), as a dependency of `cc` |
 
-Versions and SHA-256 checksums are the ones of [`Cargo.lock`](Cargo.lock), which takes them from the crates.io index (`cc` 1.14.0
-`e2c83b04...`, `find-msvc-tools` 0.1.18 `4bdf85a5...`, `shlex` 2.0.1 `f8fadd59...`); the three crates come from crates.io only
+Versions and SHA-256 checksums are the ones of [`Cargo.lock`](Cargo.lock), which takes them from the crates.io index (`cc` 1.16.0
+`7739e472...`, `find-msvc-tools` 0.1.18 `4bdf85a5...`, `shlex` 2.0.1 `f8fadd59...`); the three crates come from crates.io only
 (`deny.toml` `[sources]`) and are downloaded only by `cargo` with `--locked`. `cargo tree -p ps-abi-tests -e normal,build` shows
 exactly these three below `ps-abi-tests`, and `cargo tree -p powersharp-render` shows none: the crates reach no shipped library,
 so `THIRD-PARTY-NOTICES.txt` is generated for `crates/powersharp-render` only (the `native` workflow) and stays empty. The `cc`

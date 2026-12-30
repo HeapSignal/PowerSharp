@@ -142,7 +142,7 @@ public sealed class NativeSupplyChainTests
         }
 
         string manifest = NativeFiles.CrateManifests()["ps-abi-tests"];
-        Assert.AreEqual("\"=1.14.0\"", NativeFiles.Value(NativeFiles.Section(manifest, "build-dependencies"), "cc"), "cc is a build-dependency only, pinned to an exact version");
+        Assert.AreEqual("\"=1.16.0\"", NativeFiles.Value(NativeFiles.Section(manifest, "build-dependencies"), "cc"), "cc is a build-dependency only, pinned to an exact version");
         Assert.IsNull(NativeFiles.Value(NativeFiles.Section(manifest, "dependencies"), "cc"));
     }
 
