@@ -13,7 +13,7 @@ In scope: reading and writing PowerPoint 97–2003 binary presentations (`.ppt`,
 - Office Drawing ([MS-ODRAW]): drawing group and drawing containers, shape containers, group shapes, anchors, `OfficeArtFOPT` property tables mapped to fill, line, shadow, 3D, geometry, text and picture properties, client data, client text boxes, connector rules, the `MSOSPT` → `ShapeType` table, custom geometry from vertices, segments and guides, adjust values, the BLIP store and the `Pictures` stream including compressed metafiles.
 - Hyperlinks and actions (`InteractiveInfo`, external hyperlinks, text interactive ranges), legacy animation (`AnimationInfoAtom`) and PP10 extended timing (`ExtTimeNodeContainer`), build lists, slide transitions, sounds and movies, OLE objects, ActiveX controls, the VBA project storage, headers and footers, comments, named shows, slide-show, view and print settings, programmable tags, fonts and font embedding, document properties per [MS-OLEPS].
 - The `RoundTrip*12` records in which PowerPoint 2007 and later store OOXML fragments (themes, layouts, color maps, text styles, animation XML, table styles), used to restore PPTX fidelity.
-- Writing PPT (`PptSaveOptions`), the documented lossy conversions with structured conversion reports, PowerPoint 95 detection (read is P3), exceptions, recovery and robustness limits, and the agent surface for PPT-specific capabilities.
+- Writing PPT (`PptSaveOptions`), the documented lossy conversions with structured conversion reports, PowerPoint 95 detection (these files are not read), exceptions, recovery and robustness limits, and the agent surface for PPT-specific capabilities.
 
 Out of scope here, with pointers:
 
@@ -463,7 +463,7 @@ public interface IMediaLinkHandler
 |---|---|---|---|---|
 | FR-PPT-380 | The reader MUST classify a `PowerPoint Document` stream that does not have the [MS-PPT] structure (no reachable `UserEditAtom` and document-container signatures of PowerPoint 95, verified on corpus files) as PowerPoint 95, and files of PowerPoint 4.0 and earlier as unsupported. Format detection gives a PowerPoint 95 file to the PPT reader. | P1 | M5 | U |
 | FR-PPT-381 | With `PowerPoint95Handling.Reject`, PowerPoint 95 files MUST raise `UnsupportedFormatException` with `PS2218` and a message naming the format; `Inspect` MUST still report the format without throwing. | P1 | M5 | U |
-| FR-PPT-382 | With `PowerPoint95Handling.ReadBestEffort`, the reader SHOULD extract slides, text, basic shapes and pictures from PowerPoint 95 files and report every skipped record kind. | P3 | M7 | U |
+| FR-PPT-382 | PowerPoint 95 files are not read (D-100): `PowerPoint95Handling.ReadBestEffort` MUST be refused like `Reject`, and the message MUST say that there is no best-effort read. | P3 | M7 | U |
 | FR-PPT-383 | Unrecoverable structure (no document container, unusable persist directory, missing `PowerPoint Document` stream) MUST raise `CorruptDocumentException` carrying `Format` = `Ppt`, the stream name, the record offset, the record path (for example `DocumentContainer/SlideListWithTextContainer[0]/SlidePersistAtom[3]`) and the diagnostic code. | P0 | M5 | U |
 | FR-PPT-384 | Files written by PowerPoint for the Macintosh that follow [MS-PPT] MUST be read like Windows files, with Macintosh-specific records preserved. | P1 | M5 | U |
 | FR-PPT-385 | Model edits MUST never fail for PPT-specific reasons; format limits apply only at save time through the loss policy (section 4.16) or `ResourceLimitExceededException` (section 8). | P0 | M5 | A |
@@ -928,7 +928,7 @@ Active when `LintOptions.TargetFormats` contains `Ppt`, `Pps` or `Pot`. A sessio
 
 1. Resolved: the color-scheme to theme-slot mapping (table 5.2.5) and the derived accents were measured with PowerPoint-converted pairs.
 2. Slides with their own color scheme: derived masters (default, FR-PPT-063) or resolving colors to RGB on the slide. API review decides; derived masters keep theme semantics.
-3. PowerPoint 95 detection signatures and whether `ReadBestEffort` is ever implemented. Proposed default: detect and reject only (P3). Owner decides. Tracked as D-053.
+3. PowerPoint 95 detection signatures and whether `ReadBestEffort` is ever implemented. Decided: detect and reject only. Tracked as D-053.
 4. Custom XML (`MsoDataStore`) in PPT files: confirm the structure in the current Office specifications. Proposed default: preserve only. E22 decides.
 5. Resolved: gradient angle and focus conventions are measured (section 6.3).
 6. Converting embedded MS Graph and Excel chart OLE objects to native charts, and Equation Editor objects to math. Proposed default: P3, keep as OLE. Owner decides. Tracked as D-054.

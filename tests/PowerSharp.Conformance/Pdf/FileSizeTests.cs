@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using PowerSharp.Conformance.Determinism;
 using PowerSharp.CorpusGen;
 using PowerSharp.Export.Pdf;
 using PowerSharp.Testing;
@@ -12,18 +13,21 @@ using PowerSharp.Testing.Corpus;
 namespace PowerSharp.Conformance.Pdf;
 
 /// <summary>
-/// The size of the PDF exports of the generated benchmark decks against PowerPoint's own exports of the same files (T27.25.02, NFR-PDF-003). <c>corpus/perf/pdf-sizes.json</c> has the hash of each
-/// deck and the size of PowerPoint's file, with the platform. PowerPoint for Windows writes smaller pictures than PowerPoint for macOS, so its files are compared with
-/// <see cref="PdfImageOptions.PowerPoint"/> and those of macOS with the default options (D-205). PowerPoint takes at most 40 slides at a time here, so the deck of size M is cut and the larger ones are left out.
+/// The size of the PDF exports of the generated benchmark decks against PowerPoint's own exports of the same files (T27.25.02, NFR-PDF-003). <c>corpus/perf/pdf-sizes.json</c> has the hash of the
+/// unpacked content of each deck, because the deflater is not the same on every platform, and the size of PowerPoint's file, with the platform. PowerPoint takes at most 40 slides at a time here, so the deck of size M is cut and the larger ones are left out.
 /// </summary>
-/// <remarks>With <c>POWERSHARP_PDF_SIZE_DECKS</c> the test writes the decks into that folder, for another measurement.</remarks>
+/// <remarks>With <c>POWERSHARP_PDF_SIZE_DECKS</c> the test writes the decks and their hashes into that folder, for another measurement.</remarks>
 [TestClass]
 [TestCategory(TestCategories.Slow)]
 [Requirement("NFR-PDF-003")]
 public sealed class FileSizeTests
 {
     private const int MostSlides = 40;
-    private const double UsualMedian = 1.2;
+
+    /// <summary>The signature and the chunk IHDR of a PNG file.</summary>
+    private const int PngHeader = 33;
+
+    private const double DefaultMedian = 1.2;
     private const double SmallestMedian = 0.8;
 
     public TestContext TestContext { get; set; } = null!;
@@ -43,6 +47,7 @@ public sealed class FileSizeTests
             if (Environment.GetEnvironmentVariable("POWERSHARP_PDF_SIZE_DECKS") is { Length: > 0 } folder)
             {
                 File.WriteAllBytes(Path.Combine(folder, name + ".pptx"), file);
+                File.WriteAllText(Path.Combine(folder, name + ".sha256"), HashOf(file));
                 continue;
             }
 
@@ -52,7 +57,7 @@ public sealed class FileSizeTests
                 continue;
             }
 
-            Assert.AreEqual(reference.GetProperty("sha256").GetString(), Convert.ToHexStringLower(SHA256.HashData(file)), $"{name} is not the deck that PowerPoint exported: measure again.");
+            Assert.AreEqual(reference.GetProperty("sha256").GetString(), HashOf(file), $"{name} is not the deck that PowerPoint exported: measure again.");
             long expected = reference.GetProperty("powerPointBytes").GetInt64();
             using var deck = Presentation.Load(file);
             bool windows = reference.GetProperty("platform").GetString()!.EndsWith("Windows", StringComparison.Ordinal);
@@ -80,6 +85,30 @@ public sealed class FileSizeTests
 
         Assert.IsLessThanOrEqualTo(UsualMedian, usualMedian, report.ToString());
         Assert.IsLessThanOrEqualTo(SmallestMedian, smallMedian, report.ToString());
+    }
+
+    /// <summary>The hash of the names and the unpacked content of the parts, those of the workbooks in the deck included. Of a PNG picture, whose pixels are packed, it takes only the header.</summary>
+    private static string HashOf(byte[] file)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Add(hash, file);
+        return Convert.ToHexStringLower(hash.GetHashAndReset());
+    }
+
+    private static void Add(IncrementalHash hash, byte[] package)
+    {
+        foreach ((string name, byte[] data) in DeflateNeutral.Parts(package))
+        {
+            hash.AppendData(Encoding.UTF8.GetBytes(name));
+            if (DeflateNeutral.IsZip(data))
+            {
+                Add(hash, data);
+            }
+            else
+            {
+                hash.AppendData(name.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? data.AsSpan(0, Math.Min(data.Length, PngHeader)) : data);
+            }
+        }
     }
 
     private static IEnumerable<(string Name, byte[] File)> Decks()

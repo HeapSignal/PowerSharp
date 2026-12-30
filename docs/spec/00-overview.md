@@ -63,7 +63,7 @@ PowerSharp is not a re-implementation of another product. Beyond that floor Powe
 
 Each line links to the chapter that owns it.
 
-- Formats in: PPTX, PPTM, PPSX, PPSM, POTX, POTM, flat OPC XML, PPT, PPS, POT (PowerPoint 97–2003), ODP, OTP, FODP ([21](21-pptx-io.md), [22](22-ppt-binary-io.md), [23](23-odp-io.md)). PowerPoint 95 read is P3.
+- Formats in: PPTX, PPTM, PPSX, PPSM, POTX, POTM, flat OPC XML, PPT, PPS, POT (PowerPoint 97–2003), ODP, OTP, FODP ([21](21-pptx-io.md), [22](22-ppt-binary-io.md), [23](23-odp-io.md)). PowerPoint 95 files are recognized and refused (D-100).
 - Formats out: all of the above plus PDF ([27](27-pdf-export.md)), XPS ([28](28-xps-export.md)), SVG and EMF ([29](29-svg-emf-export.md)), PNG, JPEG, BMP, GIF (static and animated), TIFF ([25](25-raster-backend.md)), HTML, HTML5, Markdown (24 dialects), XAML and frame sequences ([30](30-web-exports.md)).
 - Import: PDF pages to slides, HTML to text, Excel ranges and charts ([31](31-import.md)).
 - Document model: slides, masters, layouts, notes, handouts, sections, comments (legacy and modern), properties, custom XML, tags, view and show settings ([07](07-document-model.md)); themes and styles ([08](08-themes-styles.md)); shapes and 189 preset geometries ([09](09-shapes-geometry.md)); fills, lines, effects and 3D ([10](10-fill-line-effects-3d.md)); text ([11](11-text-model.md)); tables ([13](13-tables.md)); pictures ([14](14-pictures-imaging.md)); audio, video, OLE, ActiveX, ink and zoom ([15](15-media-ole-ink-zoom.md)); charts ([16](16-charts-model-data.md), [17](17-charts-rendering.md)); SmartArt ([18](18-smartart.md)); math ([19](19-math.md)); animation and transitions ([20](20-animation-transitions.md)); VBA ([33](33-vba.md)).

@@ -235,7 +235,7 @@ function Get-Steps {
         if ($good.Count -eq 0) { return Get-StepOutcome $results 'decks exported' }
         $sizes = @(foreach ($result in $good) {
                 $file = $decks | Where-Object { $_.BaseName -eq $result.id }
-                [ordered]@{ deck = $result.id; sha256 = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant(); powerPointBytes = $result.bytes; platform = "PowerPoint $($result.version) build $($result.build) for Windows" }
+                [ordered]@{ deck = $result.id; sha256 = ([IO.File]::ReadAllText([IO.Path]::ChangeExtension($file.FullName, '.sha256'))); powerPointBytes = $result.bytes; platform = "PowerPoint $($result.version) build $($result.build) for Windows" }
             })
         $target = Join-Path $c.Out 'pdf-sizes.json'
         Write-JsonFile $target ([ordered]@{ decks = $sizes })

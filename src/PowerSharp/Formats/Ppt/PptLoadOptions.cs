@@ -24,7 +24,7 @@ public enum PowerPoint95Handling
     /// <summary>The load fails: PowerPoint 95 is detected but not read. It is the default.</summary>
     Reject = 0,
 
-    /// <summary>The reader reads what it can of the file. Priority P3; until it lands the load fails as it does for <see cref="Reject"/>.</summary>
+    /// <summary>Asks to read what can be read of the file. PowerSharp has no such read, so the load fails as it does for <see cref="Reject"/>.</summary>
     ReadBestEffort = 1,
 }
 

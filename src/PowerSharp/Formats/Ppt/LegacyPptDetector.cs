@@ -59,8 +59,8 @@ internal enum LegacyPptKind
 /// their files from the rules. When corpus files exist, the check of <see cref="StartsWithDocumentContainer"/> is the one place to tighten.
 /// </para>
 /// <para>
-/// <see cref="Reject"/> raises the failure for either kind: with <see cref="PowerPoint95Handling.Reject"/> and, until the best-effort
-/// read (FR-PPT-382, priority P3) lands, with <see cref="PowerPoint95Handling.ReadBestEffort"/> too.
+/// <see cref="Reject"/> raises the failure for either kind, with <see cref="PowerPoint95Handling.Reject"/> and with
+/// <see cref="PowerPoint95Handling.ReadBestEffort"/>: there is no best-effort read (FR-PPT-382).
 /// </para>
 /// </remarks>
 internal static class LegacyPptDetector

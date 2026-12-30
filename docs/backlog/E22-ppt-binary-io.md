@@ -1719,7 +1719,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.28.01 — PowerPoint 95 structure notes and fixtures
 
-- Status: todo
+- Status: wont-do (the owner dropped the reading of PowerPoint 95 files on 2026-12-30, D-100)
 - Estimate: M
 - Depends on: T22.24.01
 - Spec: FR-PPT-382
@@ -1729,7 +1729,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.28.02 — PowerPoint 95 slides, text and pictures
 
-- Status: todo
+- Status: wont-do (the owner dropped the reading of PowerPoint 95 files on 2026-12-30, D-100)
 - Estimate: L
 - Depends on: T22.28.01
 - Spec: FR-PPT-382

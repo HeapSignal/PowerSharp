@@ -1,22 +1,7 @@
 {
-    "decks":  [
-                  {
-                      "deck":  "m-1",
-                      "sha256":  "25c0ad8491658e8a0de17448ea0cad3c9d2be3dcba99ac0a301f70ab397f61a0",
-                      "powerPointBytes":  546706,
-                      "platform":  "PowerPoint 16.0 build 20729 for Windows"
-                  },
-                  {
-                      "deck":  "s-1",
-                      "sha256":  "3bfad0c652febcd653bfdf52207630abf43d4495958dcafc08b96bee0226fb20",
-                      "powerPointBytes":  198449,
-                      "platform":  "PowerPoint 16.0 build 20729 for Windows"
-                  },
-                  {
-                      "deck":  "xs-1",
-                      "sha256":  "fdfdc91e5b3d1a71969cd166a91ee3531bc8fead062a424954f4452e05f9957e",
-                      "powerPointBytes":  108453,
-                      "platform":  "PowerPoint 16.0 build 20729 for Windows"
-                  }
-              ]
+  "decks": [
+    {"deck": "xs-1", "sha256": "c84779600a14d4a26a710081248e84215ce969535efd2fb4ac7d3039be63edbb", "powerPointBytes": 364366, "platform": "PowerPoint 16.118.1 for macOS"},
+    {"deck": "s-1", "sha256": "8fa5714e955637d65fbc6803f5a2a502587716d94c818ac4b7e7c289c4260834", "powerPointBytes": 2527072, "platform": "PowerPoint 16.118.1 for macOS"},
+    {"deck": "m-1", "sha256": "e1b921bbb2055bb1edc02919003b0ecf7bd3305a94746d1971005a59f353abe4", "powerPointBytes": 4606562, "platform": "PowerPoint 16.118.1 for macOS"}
+  ]
 }

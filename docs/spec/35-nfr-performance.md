@@ -99,7 +99,7 @@ Results are written as JSON (one file per run, `{ "schemaVersion": "1.0", "resul
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-NFR-001 | Absolute budgets MUST be measured on R1; CI runners MUST gate relative regressions against baselines from the same runner class, never against absolute budgets. | P0 | M2 | M |
+| FR-NFR-001 | Absolute budgets MUST be measured on R1; CI runners MUST gate relative regressions against baselines from the same runner class, never against absolute budgets. Until R1 exists, the numbers of a quiet computer of class R3 count for the state of a task, not for a release (D-205). | P0 | M2 | M |
 | FR-NFR-002 | Warm measurements MUST follow the warm-up and iteration rules of section 3.4 and report median, 95th percentile, minimum and iteration count. | P0 | M2 | U |
 | FR-NFR-003 | Cold measurements MUST use a fresh process per sample with at least 10 samples and report the median. | P0 | M2 | U |
 | FR-NFR-004 | Allocation MUST be measured per operation with `GC.GetAllocatedBytesForCurrentThread` for single-threaded benchmarks and `GC.GetTotalAllocatedBytes(true)` for parallel ones. | P0 | M2 | U |
