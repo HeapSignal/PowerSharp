@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Threading;
 using PowerSharp.Charts;
@@ -122,11 +121,11 @@ internal sealed class FrameForms
             ChartShape chart => ToPicture("PS2245", "chart", Render(_services.ChartSnapshot is { } service ? service.RenderPicture(chart, DotsPerInch, _cancellation) : default) ?? FallbackPictureReader.Read(chart)),
             SummaryZoomShape zoom => FindSummary(zoom),
             LegacyDiagramShape legacy => FindLegacy(legacy),
-            ZoomShape => ToPicture("PS2262", "zoom", FindStored(shape)),
+            ZoomShape => ToPicture("PS2262", "zoom", FallbackPictureReader.FindStored(shape)),
             InkShape { BinaryForm: not null } => null,
             InkShape or InkActionsShape => ToPicture("PS2261", "ink", InkPictures.Find(shape, _services.InkSnapshot, _cancellation)),
-            Model3DShape => ToPicture("PS2263", "model3D", FindStored(shape)),
-            _ => ToPicture("PS2263", "frame." + shape.Kind.ToString(), FindStored(shape)),
+            Model3DShape => ToPicture("PS2263", "model3D", FallbackPictureReader.FindStored(shape)),
+            _ => ToPicture("PS2263", "frame." + shape.Kind.ToString(), FallbackPictureReader.FindStored(shape)),
         };
     }
 
@@ -134,30 +133,12 @@ internal sealed class FrameForms
     {
         return new FrameForm(null, picture, false, [picture is null
             ? new FrameLoss(code, ConversionLossKind.Dropped, LossSeverity.DataLoss, feature, "omitted: there is no picture of it")
-            : new FrameLoss(code, ConversionLossKind.Rasterized, LossSeverity.Major, feature, picture.Source switch
-            {
-                FramePictureSource.Snapshot => "written as a picture",
-                FramePictureSource.Preview => "written as its preview picture",
-                _ => "written as the picture that the file has for other programs",
-            })]);
+            : new FrameLoss(code, ConversionLossKind.Rasterized, LossSeverity.Major, feature, picture.Action)]);
     }
 
     private static FramePicture? Render(ReadOnlyMemory<byte> data)
     {
         return data.IsEmpty ? null : new FramePicture(null, data, null, FramePictureSource.Snapshot);
-    }
-
-    // The preview of the model comes first, because a program can have changed it.
-    private FramePicture? FindStored(Shape shape)
-    {
-        return shape is IPreviewImageOwner { PreviewImage: { Blip: { } blip } preview } && IsKnown(blip)
-            ? new FramePicture(preview, default, null, FramePictureSource.Preview)
-            : FallbackPictureReader.Read(shape);
-    }
-
-    private bool IsKnown(Formatting.Blip blip)
-    {
-        return blip.Link is not null || (blip.Image is { } image && _presentation.Images.FindForUse(image) is not null) || (blip.SvgPicture is { } vector && _presentation.Images.FindForUse(vector) is not null);
     }
 
     // ---- Math ----
@@ -231,30 +212,7 @@ internal sealed class FrameForms
     // The pictures of the sections, each at its place.
     private FrameForm FindSummary(SummaryZoomShape zoom)
     {
-        ShapePlacement place = zoom.GetEffectiveFrame().Value;
-        var group = new ShapeGroup
-        {
-            Name = zoom.Name,
-            DeclaredGroupTransform = new DeclaredGroupTransform(place.Offset, new Size2D(place.Width, place.Height), default(Point2D), new Size2D(place.Width, place.Height), null, null, null),
-        };
-        int missing = 0;
-        foreach (SummaryZoomItem item in zoom.Items)
-        {
-            if (item.Image is not { Blip: { } blip } image || !IsKnown(blip))
-            {
-                missing++;
-                continue;
-            }
-
-            group.Shapes.Add(new PictureShape
-            {
-                Name = string.Create(CultureInfo.InvariantCulture, $"{zoom.Name} {group.Shapes.Count + 1}"),
-                Fill = image,
-                AltText = item.Title,
-                Transform = new DeclaredTransform(item.Bounds.Location, item.Bounds.Size, null, null, null),
-            });
-        }
-
+        (ShapeGroup group, int missing) = SummaryZoomPictures.Build(zoom);
         if (group.Shapes.Count == 0)
         {
             return ToPicture("PS2262", "zoom", FallbackPictureReader.Read(zoom));

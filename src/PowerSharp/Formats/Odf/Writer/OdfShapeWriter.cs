@@ -256,6 +256,9 @@ internal sealed class OdfShapeWriter
                 case InkShape or InkActionsShape:
                     WriteInk(xml, shape, frame, target);
                     break;
+                case SummaryZoomShape zoom:
+                    WriteSummaryZoom(xml, zoom, frame, target);
+                    break;
                 default:
                     WritePreview(xml, shape, frame, target, DiagnosticDescriptors.GraphicFrameWrittenAsPicture, FrameFeature + shape.Kind);
                     break;
@@ -284,30 +287,56 @@ internal sealed class OdfShapeWriter
             return;
         }
 
-        if (shape is not IPreviewImageOwner { PreviewImage: { } preview } || FindSource(preview) is not { } source)
-        {
-            _services.Losses.Report(descriptor, ConversionLossKind.Dropped, LossSeverity.DataLoss, feature, "omitted: there is no picture of it");
-            return;
-        }
-
-        _services.Losses.Report(descriptor, ConversionLossKind.Rasterized, LossSeverity.Major, feature, "written as its preview picture");
-        WritePictureFrame(xml, shape, preview, source, frame, target);
+        WriteFramePicture(xml, shape, FallbackPictureReader.FindStored(shape), frame, target, descriptor, feature);
     }
 
     private void WriteInk(XmlWriter xml, Shape ink, ShapePlacement frame, OdfShapeTarget target)
     {
         FramePicture? picture = InkPictures.Find(ink, _services.Ink, _services.Scope.Cancellation);
-        PictureFill fill = picture?.Fill ?? new PictureFill(new Blip());
-        IBlobSource? source = picture is null ? null : picture.Fill is null ? new OdfMediaWriter.BytesSource(picture.Data.ToArray()) : FindSource(fill);
-        if (source is null)
+        WriteFramePicture(xml, ink, picture, frame, target, DiagnosticDescriptors.GraphicFrameWrittenAsPicture, FrameFeature + ink.Kind);
+    }
+
+    // The pictures of the sections as they are in a PPT file; the picture of the file when there are none.
+    private void WriteSummaryZoom(XmlWriter xml, SummaryZoomShape zoom, ShapePlacement frame, OdfShapeTarget target)
+    {
+        string feature = FrameFeature + zoom.Kind;
+        (ShapeGroup group, int missing) = SummaryZoomPictures.Build(zoom);
+        if (group.Shapes.Count == 0 || _services.Presentation.Slides.Count == 0)
         {
-            _services.Losses.Report(DiagnosticDescriptors.GraphicFrameWrittenAsPicture, ConversionLossKind.Dropped, LossSeverity.DataLoss, FrameFeature + ink.Kind, "omitted: there is no picture of it");
+            WriteFramePicture(xml, zoom, FallbackPictureReader.Read(zoom), frame, target, DiagnosticDescriptors.GraphicFrameWrittenAsPicture, feature);
             return;
         }
 
-        string action = picture!.Source == FramePictureSource.Snapshot ? "written as a picture" : "written as the picture that the file has for other programs";
-        _services.Losses.Report(DiagnosticDescriptors.GraphicFrameWrittenAsPicture, ConversionLossKind.Rasterized, LossSeverity.Major, FrameFeature + ink.Kind, action);
-        WritePictureFrame(xml, ink, fill, source, picture.GetFrame(frame), target);
+        _services.Losses.Report(DiagnosticDescriptors.GraphicFrameWrittenAsPicture, ConversionLossKind.Rasterized, LossSeverity.Major, feature, "written as its preview pictures");
+        if (missing > 0)
+        {
+            _services.Losses.Report(DiagnosticDescriptors.GraphicFrameWrittenAsPicture, ConversionLossKind.Dropped, LossSeverity.DataLoss, feature + ".item", "omitted: there is no picture of it");
+        }
+
+        WriteStandingGroup(xml, zoom, group, target);
+    }
+
+    // Writes the picture and says so, or says that the frame is left out.
+    private void WriteFramePicture(XmlWriter xml, Shape shape, FramePicture? picture, ShapePlacement frame, OdfShapeTarget target, DiagnosticDescriptor descriptor, string feature)
+    {
+        PictureFill fill = picture?.Fill ?? new PictureFill(new Blip());
+        IBlobSource? source = picture is null ? null : picture.Fill is null ? new OdfMediaWriter.BytesSource(picture.Data.ToArray()) : FindSource(fill);
+        if (source is null && picture?.Source == FramePictureSource.Preview)
+        {
+            // A preview that is only linked has no bytes to write.
+            picture = FallbackPictureReader.Read(shape);
+            fill = picture?.Fill ?? new PictureFill(new Blip());
+            source = picture is null ? null : picture.Fill is null ? new OdfMediaWriter.BytesSource(picture.Data.ToArray()) : FindSource(fill);
+        }
+
+        if (source is null)
+        {
+            _services.Losses.Report(descriptor, ConversionLossKind.Dropped, LossSeverity.DataLoss, feature, "omitted: there is no picture of it");
+            return;
+        }
+
+        _services.Losses.Report(descriptor, ConversionLossKind.Rasterized, LossSeverity.Major, feature, picture!.Action);
+        WritePictureFrame(xml, shape, fill, source, picture.GetFrame(frame), target);
     }
 
     private static ShapePlacement FrameOf(Shape shape)
@@ -1032,7 +1061,7 @@ internal sealed class OdfShapeWriter
 
         if (drawing is not { Shapes.Count: > 0 } || _services.Presentation.Slides.Count == 0)
         {
-            _services.Losses.Report(DiagnosticDescriptors.SmartArtWrittenAsShapesOrPicture2, ConversionLossKind.Dropped, LossSeverity.DataLoss, "smartArt", "omitted: there is no drawing of the diagram");
+            WriteFramePicture(xml, frame, FallbackPictureReader.Read(frame), FrameOf(frame), target, DiagnosticDescriptors.SmartArtWrittenAsShapesOrPicture2, "smartArt");
             return;
         }
 
@@ -1042,9 +1071,13 @@ internal sealed class OdfShapeWriter
             _services.Losses.Report(DiagnosticDescriptors.SmartArtWrittenAsShapesOrPicture2, ConversionLossKind.Approximated, LossSeverity.Major, "smartArt.staleDrawing", "written as it was before the last change");
         }
 
-        // The shapes resolve their theme and defaults through a page, and the page of the diagram must not change: they stand on a slide that is in no presentation.
+        WriteStandingGroup(xml, frame, SmartArtConverter.CreateGroup(frame, drawing), target);
+    }
+
+    // The shapes resolve their theme and defaults through a page, and the page of the frame must not change: they stand on a slide that is in no presentation.
+    private void WriteStandingGroup(XmlWriter xml, Shape frame, ShapeGroup group, OdfShapeTarget target)
+    {
         var stand = new Slide(_services.Presentation) { Layout = (frame.Tree?.Parent as Slide)?.Layout ?? _services.Presentation.Slides[0].Layout };
-        ShapeGroup group = SmartArtConverter.CreateGroup(frame, drawing);
         stand.Shapes.Shapes.Add(group);
         WriteGroup(xml, group, target, frame);
     }

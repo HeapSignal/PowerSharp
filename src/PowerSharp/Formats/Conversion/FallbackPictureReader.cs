@@ -71,6 +71,28 @@ internal static class FallbackPictureReader
         return null;
     }
 
+    /// <summary>Finds the picture that is stored for a shape: its preview, or that of its fallback.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns>The picture, or <see langword="null"/> when there is none.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="shape"/> is <see langword="null"/>.</exception>
+    /// <remarks>The preview of the model comes first, because a program can have changed it.</remarks>
+    internal static FramePicture? FindStored(Shape shape)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        return shape is IPreviewImageOwner { PreviewImage: { Blip: { } blip } preview } && IsKnown(shape.Presentation!, blip)
+            ? new FramePicture(preview, default, null, FramePictureSource.Preview)
+            : Read(shape);
+    }
+
+    /// <summary>Gets a value indicating whether a presentation has what a picture shows.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="blip">The picture.</param>
+    /// <returns><see langword="true"/> for a linked picture and for an image of the presentation.</returns>
+    internal static bool IsKnown(Presentation presentation, Blip blip)
+    {
+        return blip.Link is not null || (blip.Image is { } image && presentation.Images.FindForUse(image) is not null) || (blip.SvgPicture is { } vector && presentation.Images.FindForUse(vector) is not null);
+    }
+
     private static FramePicture Create(Shape shape, OpcPart part, RelativeRect? area)
     {
         string name = part.Name.Value;

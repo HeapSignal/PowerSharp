@@ -28,6 +28,14 @@ internal enum FramePictureSource
 /// <param name="Source">Where it comes from.</param>
 internal sealed record FramePicture(PictureFill? Fill, ReadOnlyMemory<byte> Data, RelativeRect? Area, FramePictureSource Source)
 {
+    /// <summary>Gets what a report says is written for the frame.</summary>
+    internal string Action => Source switch
+    {
+        FramePictureSource.Snapshot => "written as a picture",
+        FramePictureSource.Preview => "written as its preview picture",
+        _ => "written as the picture that the file has for other programs",
+    };
+
     /// <summary>Gives the frame of the picture, which can reach beyond that of its shape. The center of a turned shape moves in its own direction.</summary>
     /// <param name="frame">The frame of the shape.</param>
     /// <returns>The frame that <see cref="Area"/> asks for.</returns>

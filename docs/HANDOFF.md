@@ -71,7 +71,7 @@ Everything builds. Two tests fail now and then, and the rest pass:
 - `PptFormat.Write` saves everything. Charts and math become pictures from the services of the caller, else the fallback pictures of the file; SmartArt becomes its shapes; ink, zoom and 3D models their fallback pictures; what has none is reported as dropped. An equation that is taller than its text box is cut off at the bottom.
 - PowerPoint for macOS 16 opened written files without a repair question (2026-12-28): 137 of the 137 decks of the corpus that were given to it, with tables, charts, math, SmartArt, media, animations, transitions, embedded fonts, comments and shape formats, and a `metroBlob` without `downrev.xml`. ActiveX controls open too, with a notice that the computer has no such controls. A CD sound makes it ask for a repair, also when PowerPoint wrote the record itself. Not given to it: files with links, macros or a password, and decks of more than 40 slides. PowerPoint for Windows has opened none. What arrives and what does not is in `docs/research/ppt-writer-record-order.md`. To check still: a file with a password, and `RoundTripAnimationAtom12Atom`, which no deck of the corpus has. LibreOffice opens all of them.
 - `T22.24.04`: the architecture test is there; `MacPptTests` needs two files saved by PowerPoint 2004 for Mac, which the corpus does not have.
-- The ODF saver does not use `FallbackPictureReader` yet, so an ODP file has no picture for a chart that it cannot write (PS2348, FR-ODP-406).
+- A legacy diagram that has VML shapes but no stored picture is left out of an ODP file (reported as a loss); the PPT writer writes its shapes.
 
 ### S31.22 and S31.23, PDF import (`T31.22.05` not begun)
 
