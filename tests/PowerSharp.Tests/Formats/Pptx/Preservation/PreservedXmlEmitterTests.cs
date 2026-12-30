@@ -298,6 +298,33 @@ public sealed class PreservedXmlEmitterTests
         StringAssert.Contains(xml, "<p:cSld />" + Source + "</p:sld>");
     }
 
+    [TestMethod]
+    [DataRow(true, DisplayName = "declared in its text")]
+    [DataRow(false, DisplayName = "declared around it where it was read")]
+    public void APrefixThatAnotherPayloadNamesWithoutADeclaration_IsNotDeclaredOnTheRoot(bool isInText)
+    {
+        // The first payload names v where nothing declares it; the second one has a declaration of v, which the root must not make for both.
+        const string Undeclared = "<mc:AlternateContent xmlns:mc=\"" + Mc + "\" mc:Ignorable=\"v\"/>";
+        string source = "<thing" + (isInText ? " xmlns:v=\"" + V + "\"" : string.Empty) + " xmlns:mc=\"" + Mc + "\" mc:MustUnderstand=\"v\"/>";
+        var slide = new TestNode("slide");
+        slide.Preserved.Add(Element(PreservedAnchor.BeforeChild(1), Mc, "AlternateContent", Undeclared, "mc"));
+        slide.Preserved.Add(Element(PreservedAnchor.BeforeChild(1), string.Empty, "thing", source, null, [new PreservedNamespace("v", V)]));
+        var emitter = new PreservedXmlEmitter(NewScope());
+
+        string xml = Write(emitter, slide);
+
+        StringAssert.Contains(xml, Undeclared);
+        using (XmlReader reader = ReadTo(xml, "sld"))
+        {
+            Assert.IsNull(reader.LookupNamespace("v"));
+        }
+
+        using (XmlReader reader = ReadTo(xml, "thing"))
+        {
+            Assert.AreEqual(V, reader.LookupNamespace("v"));
+        }
+    }
+
     // ---- attribute payloads -------------------------------------------------------------------------------------------------------------------
 
     [TestMethod]

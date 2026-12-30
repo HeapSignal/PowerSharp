@@ -332,7 +332,7 @@ internal sealed class PreservedXmlEmitter
                     continue;
                 }
 
-                bool isOnElement = DeclaresOnElements && plan.Payload.Kind != PreservedKind.Attribute;
+                bool isOnElement = (DeclaresOnElements && plan.Payload.Kind != PreservedKind.Attribute) || (unbound.Contains(declaration.Prefix) && !namespaces.Contains(declaration.Prefix));
                 if (isOnElement || declaration.Prefix.Length == 0 || declaration.NamespaceUri.Length == 0 || !namespaces.Use(declaration.Prefix, declaration.NamespaceUri))
                 {
                     plan.AddLocal(declaration, plan.Payload.Kind == PreservedKind.Attribute ? Rename(declaration, namespaces) : declaration.Prefix);
