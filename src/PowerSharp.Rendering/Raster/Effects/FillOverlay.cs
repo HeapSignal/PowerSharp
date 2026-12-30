@@ -1,10 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System;
 using System.Numerics;
+using System;
 using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Imaging;
 using PowerSharp.Rendering.Raster.Blending;
 using PowerSharp.Rendering.Raster.Compositing;
 using PowerSharp.Rendering.Raster.Paints;
@@ -113,7 +114,8 @@ internal static class FillOverlay
 
     /// <summary>
     /// Blends one premultiplied 8-bit paint pixel over a premultiplied 16-bit content pixel, source-over: c_o = α_s ((1 − α_b) C_s + α_b B) + (1 − α_s) c_b and
-    /// α_o = α_s + (1 − α_s) α_b, so the paint shows where the content is transparent.
+    /// α_o = α_s + (1 − α_s) α_b, so the paint shows where the content is transparent. <see cref="BlendMode.Overlay"/> has PowerPoint's own formula
+    /// (<see cref="PictureOverlay"/>).
     /// </summary>
     /// <param name="mode">The blend mode.</param>
     /// <param name="content">The four samples of the content pixel, which receive the result.</param>
@@ -125,8 +127,35 @@ internal static class FillOverlay
     {
         int outside = ((alpha * (65535 - content[3])) + 127) / 255;
         ushort result = (ushort)(content[3] + outside);
-        Blend(mode, content, red, green, blue, alpha, result, 1f);
+        if (mode == BlendMode.Overlay)
+        {
+            Overlay(content, red, green, blue, alpha, result);
+        }
+        else
+        {
+            Blend(mode, content, red, green, blue, alpha, result, 1f);
+        }
+
         content[3] = result;
+    }
+
+    private static void Overlay(Span<ushort> content, byte red, byte green, byte blue, byte alpha, ushort limit)
+    {
+        if (alpha == 0)
+        {
+            return;
+        }
+
+        double inside = content[3] / 65535.0;
+        content[0] = Channel(content[0], red);
+        content[1] = Channel(content[1], green);
+        content[2] = Channel(content[2], blue);
+
+        ushort Channel(ushort backdrop, byte source)
+        {
+            double value = PictureOverlay.Blend(source / 255.0, alpha / 255.0, backdrop / 65535.0, inside);
+            return (ushort)Math.Min((value * 65535) + 0.5, limit);
+        }
     }
 
     // c_o = α_s w ((1 − α_b) C_s + α_b B) + (1 − α_s) c_b; w is α_b for source-atop and 1 for source-over. No colour is above the alpha of the result.

@@ -1385,7 +1385,7 @@ This chapter also defines the measurements of PSL3826 (distortion, section 6.1) 
 2. Ship an in-house deterministic Deflate encoder so PNG bytes are stable across .NET runtime versions? Proposed: no for 1.0 (NFR-IMG-010). Owner decides. Tracked as D-034.
 3. Does PowerPoint honour Exif orientation for pictures already in a file, and what does it do on insert? Proposed default per section 6.4.9. E14 verifies by observation.
 4. Default `ImageDeduplication`: `PreserveParts` (fidelity) or `Full` (smaller files)? Proposed: `PreserveParts`. API review decides.
-5. Image-effect formulas for `lum`, `hsl`, `tint` and the `clrChange` tolerance are not fixed by ECMA-376. Proposed: the table in section 6.13.3 until chapter 10 or PowerPoint observation fixes them. E10 and E14 decide together.
+5. Image-effect formulas for `lum`, `hsl`, `tint` and the `clrChange` tolerance are not fixed by ECMA-376. Resolved (T14.26.05): chapter 10 section 6.14 has the measured formulas, and 68 pictures with every effect at several parameters are 0.97 or more like those of PowerPoint for Windows.
 6. URI and element of the PowerPoint camera-feed (Cameo) extension. E14 records them from team-created files.
 7. Transcode WebP on insertion (safe for every PowerPoint version) or keep it (Microsoft 365 displays it)? Proposed: transcode, keep loaded WebP parts unchanged. Owner decides. Tracked as D-035.
 8. Should the display list gain a general filter-graph effect so SVG filters stay resolution-independent in PDF and SVG output? Proposed: no; raster islands (section 6.9.10). Lead decides in E03.

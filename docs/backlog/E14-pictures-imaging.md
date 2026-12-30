@@ -1874,7 +1874,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.26.05 — Image-effect visual tests
 
-- Status: in-progress (deck and comparison are there; the PowerPoint reference is missing)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-019

@@ -104,6 +104,21 @@ public sealed class PowerPointSwatchTests
         CheckComposite(Overlay((int)second, mode, 200, 100, 30, 179), secondWhite, secondBlack, "second");
     }
 
+    // A paint of #60A0F0 at an opacity in percent over grays, drawn by PowerPoint for Windows 16.0 build 20729.
+    [TestMethod]
+    [DataRow(10, 0x3C3C3CFFL, 0x707377L, 0x707377L)]
+    [DataRow(10, 0xC8C8C8FFL, 0x94979AL, 0x94979AL)]
+    [DataRow(50, 0x3C3C3CFFL, 0x526174L, 0x526174L)]
+    [DataRow(50, 0xC8C8C8FFL, 0xA4B2C4L, 0xA4B2C4L)]
+    [DataRow(75, 0xC8C8C8FFL, 0xAFC4DEL, 0xAFC4DEL)]
+    [DataRow(50, 0x505050AAL, 0x8197B5L, 0x576D8BL)]
+    [DataRow(50, 0xF0F0F0AAL, 0x8DA5C3L, 0x637B99L)]
+    [DataRow(75, 0xB4B4B455L, 0x9AD0FFL, 0x6FA5D4L)]
+    public void FillOverlay_OverWithATranslucentPaint_IsThatOfPowerPoint(int percent, long swatch, long white, long black)
+    {
+        CheckComposite(Overlay((int)swatch, BlendMode.Overlay, 0x60, 0xA0, 0xF0, (byte)Math.Round(percent * 2.55)), white, black, "swatch", 6);
+    }
+
     [TestMethod]
     public void SwitchedOff_TheFormulasOfTheSpecificationApply()
     {
@@ -116,15 +131,15 @@ public sealed class PowerPointSwatchTests
         CollectionAssert.AreEqual(new byte[] { 124, 124, 124, 255 }, result.GetRowSpan(0)[..4].ToArray());
     }
 
-    private static void CheckComposite(byte[] pixel, long white, long black, string message)
+    private static void CheckComposite(byte[] pixel, long white, long black, string message, int tolerance = 4)
     {
         for (int c = 0; c < 3; c++)
         {
             int shift = 16 - (8 * c);
             int alpha = pixel[3];
-            // PowerPoint composites premultiplied 8-bit values, which costs up to 4 levels against the exact formula.
-            Assert.AreEqual((byte)(white >> shift), (byte)(((pixel[c] * alpha) + (255 * (255 - alpha)) + 127) / 255), 4, $"{message} over white, channel {c}");
-            Assert.AreEqual((byte)(black >> shift), (byte)(((pixel[c] * alpha) + 127) / 255), 4, $"{message} over black, channel {c}");
+            // PowerPoint composites premultiplied 8-bit values, which costs up to 4 levels against the exact formula (6 for its overlay).
+            Assert.AreEqual((byte)(white >> shift), (byte)(((pixel[c] * alpha) + (255 * (255 - alpha)) + 127) / 255), tolerance, $"{message} over white, channel {c}");
+            Assert.AreEqual((byte)(black >> shift), (byte)(((pixel[c] * alpha) + 127) / 255), tolerance, $"{message} over black, channel {c}");
         }
     }
 

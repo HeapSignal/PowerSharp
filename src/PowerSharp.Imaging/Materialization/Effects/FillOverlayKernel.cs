@@ -62,17 +62,22 @@ internal static class FillOverlayKernel
                 }
 
                 double alpha = alphaS + (alphaB * (1 - alphaS));
-                row[i] = Over(over[i], r, row[i], alphaS, alphaB, alpha);
-                row[i + 1] = Over(over[i + 1], g, row[i + 1], alphaS, alphaB, alpha);
-                row[i + 2] = Over(over[i + 2], b, row[i + 2], alphaS, alphaB, alpha);
+                row[i] = Over(mode, over[i], r, row[i], alphaS, alphaB, alpha);
+                row[i + 1] = Over(mode, over[i + 1], g, row[i + 1], alphaS, alphaB, alpha);
+                row[i + 2] = Over(mode, over[i + 2], b, row[i + 2], alphaS, alphaB, alpha);
                 row[i + 3] = ImageEffectKernels.ToByte(alpha);
             }
         }
     }
 
-    // Source-over with a blend: c_o = a_s (1 - a_b) C_s + a_s a_b B + (1 - a_s) a_b C_b, premultiplied.
-    private static byte Over(byte source, double blended, byte backdrop, double alphaS, double alphaB, double alpha)
+    // Source-over with a blend: c_o = a_s (1 - a_b) C_s + a_s a_b B + (1 - a_s) a_b C_b, premultiplied. The mode overlay has PowerPoint's own formula.
+    private static byte Over(BlendMode mode, byte source, double blended, byte backdrop, double alphaS, double alphaB, double alpha)
     {
+        if (mode == BlendMode.Overlay)
+        {
+            return ImageEffectKernels.ToByte(PictureOverlay.Blend(alphaS * (source / 255.0), alphaS, alphaB * (backdrop / 255.0), alphaB) / alpha);
+        }
+
         double premultiplied = (alphaS * (1 - alphaB) * (source / 255.0)) + (alphaS * alphaB * blended) + ((1 - alphaS) * alphaB * (backdrop / 255.0));
         return ImageEffectKernels.ToByte(premultiplied / alpha);
     }
@@ -150,7 +155,7 @@ internal static class FillOverlayKernel
             if (value >> 8 != _generation)
             {
                 double blended = FilterPrimitives.BlendRgb(mode, (backdrop / 255.0, 0, 0), (source / 255.0, 0, 0)).R;
-                byte result = overPicture ? Over(source, blended, backdrop, _alphaS, _alphaB, _alpha) : Mix(source, blended, backdrop, _alphaS, _alphaB);
+                byte result = overPicture ? Over(mode, source, blended, backdrop, _alphaS, _alphaB, _alpha) : Mix(source, blended, backdrop, _alphaS, _alphaB);
                 value = (_generation << 8) | result;
             }
 
