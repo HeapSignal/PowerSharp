@@ -17,8 +17,8 @@ internal static class FlatOutline
 {
     private const float Tolerance = 0.05f;
 
-    /// <summary>The part of a line that is drawn twice for a round end, in points; too short to be seen.</summary>
-    private const float Turn = 1e-3f;
+    /// <summary>How far a level end reaches that covers as much as a round one, as a share of half the width.</summary>
+    private const float RoundReach = MathF.PI / 4;
 
     /// <summary>Joins the outlines of a shape into one when they lie over each other on one upright or level line, as the frame and the bar of a callout without width do.</summary>
     /// <param name="paths">The outlines in points.</param>
@@ -99,29 +99,22 @@ internal static class FlatOutline
         var builder = new PathBuilder();
         foreach (Part part in parts)
         {
-            float from = part.Start == StrokeCap.Square ? part.From - (style.Width / 2) : part.From;
-            float to = part.End == StrokeCap.Square ? part.To + (style.Width / 2) : part.To;
-            bool turnsAtStart = !isRound && part.Start == StrokeCap.Round;
-            _ = builder.MoveTo(At(turnsAtStart ? from + Turn : from));
-            if (turnsAtStart)
-            {
-                _ = builder.LineTo(At(from));
-            }
-
-            _ = builder.LineTo(At(to));
-            if (!isRound && part.End == StrokeCap.Round)
-            {
-                _ = builder.LineTo(At(to - Turn));
-            }
+            _ = builder.MoveTo(At(part.From - Reach(part.Start))).LineTo(At(part.To + Reach(part.End)));
         }
 
         return (builder.ToPath(), new StrokeStyle(style.Width, isRound ? StrokeCap.Round : StrokeCap.Flat, StrokeJoin.Round));
 
-        // The outline turns back at its ends. A round join is half a disk there. A pointed one is over every limit and is cut off, unless an edge lies there, whose corners are right angles.
-        // Where an open line only ends, it has its cap.
+        // A stroke has one cap for all its ends, so ends that are not alike are level.
+        float Reach(StrokeCap end)
+        {
+            return isRound || end == StrokeCap.Flat ? 0 : (end == StrokeCap.Round ? RoundReach : 1) * style.Width / 2;
+        }
+
+        // A closed outline turns back at its ends, and an open one where it goes on from there. A round join is half a disk then. A pointed one is over every limit and is cut off, unless an edge lies
+        // there, whose corners are right angles. Where an open line only ends, it has its cap.
         StrokeCap GetEnd(ReadOnlySpan<Vector2> line, bool isClosed, float place)
         {
-            bool turns = isClosed || corners.Contains(place);
+            bool turns = isClosed;
             foreach (Vector2 point in line[1..^1])
             {
                 turns |= Place(point) == place;

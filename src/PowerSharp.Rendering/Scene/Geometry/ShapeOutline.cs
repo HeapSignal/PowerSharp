@@ -102,7 +102,7 @@ internal sealed class ShapeOutline
             }
 
             var outline = builder.ToPath();
-            paths.Add(new ShapePath(isFlat ? Press(outline, scale, Points(whole.Width.Emu)) : outline, path.Fill, path.Stroke));
+            paths.Add(new ShapePath(isFlat ? PathTransform.Transform(outline, Matrix3x2.CreateScale(scale)) : outline, path.Fill, path.Stroke));
         }
 
         EvaluatedRect text = evaluated.TextRect;
@@ -110,66 +110,6 @@ internal sealed class ShapeOutline
         {
             GradientForm = ShapeGradientForms.Of(geometry),
         };
-    }
-
-    /// <summary>Presses a preset of the given side flat. Of the edges that become a point, PowerPoint keeps the corners of the long ones: those of 0.48 of the side and more show at the ends of the line
-    /// (leftRightArrowCallout), those of 0.24 do not (mathPlus).</summary>
-    private static Path Press(Path path, Vector2 scale, float side)
-    {
-        var builder = new PathBuilder();
-        ReadOnlySpan<Vector2> points = path.Points;
-        Vector2 start = default;
-        Vector2 current = default;
-        for (int i = 0; i < path.Verbs.Length; i++)
-        {
-            PathVerb verb = path.Verbs[i];
-            switch (verb)
-            {
-                case PathVerb.MoveTo:
-                    start = points[0];
-                    _ = builder.MoveTo(start * scale);
-                    break;
-                case PathVerb.LineTo:
-                    // A figure keeps its only edge.
-                    bool isOnly = path.Verbs[i - 1] == PathVerb.MoveTo && (i + 1 == path.Verbs.Length || path.Verbs[i + 1] is PathVerb.MoveTo or PathVerb.Close);
-                    if (isOnly || !IsPoint(current, points[0]) || IsLong(current, points[0]))
-                    {
-                        _ = builder.LineTo(points[0] * scale);
-                    }
-
-                    break;
-                case PathVerb.QuadTo:
-                    _ = builder.QuadTo(points[0] * scale, points[1] * scale);
-                    break;
-                case PathVerb.CubicTo:
-                    _ = builder.CubicTo(points[0] * scale, points[1] * scale, points[2] * scale);
-                    break;
-                default:
-                    if (IsPoint(current, start) && IsLong(current, start))
-                    {
-                        _ = builder.LineTo(start * scale);
-                    }
-
-                    _ = builder.Close();
-                    break;
-            }
-
-            int count = verb.PointCount();
-            current = count == 0 ? start : points[count - 1];
-            points = points[count..];
-        }
-
-        return builder.ToPath();
-
-        bool IsPoint(Vector2 from, Vector2 to)
-        {
-            return from * scale == to * scale;
-        }
-
-        bool IsLong(Vector2 from, Vector2 to)
-        {
-            return Vector2.Distance(from, to) > side / 3;
-        }
     }
 
     /// <summary>Gets the outline of a box that belongs to no shape, for example of a page.</summary>

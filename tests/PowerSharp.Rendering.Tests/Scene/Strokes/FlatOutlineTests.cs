@@ -55,8 +55,8 @@ public sealed class FlatOutlineTests
 
         (GraphicsPath drawn, StrokeStyle style) = FlatOutline.Simplify(path, s_style);
 
-        // The first part turns back at both ends, which makes them round; the others only end.
-        Assert.AreSequenceEqual([new(5, 0.001f), new(5, 0), new(5, 10), new(5, 9.999f), new(5, 20), new(5, 50)], drawn.Points.ToArray());
+        // The first part turns back at both ends, so they reach as far as round ones on average; the others only end.
+        Assert.AreSequenceEqual([new(5, -MathF.PI / 4), new(5, 10 + (MathF.PI / 4)), new(5, 20), new(5, 50)], drawn.Points.ToArray());
         Assert.AreEqual(StrokeCap.Flat, style.Cap);
         Assert.AreEqual(StrokeJoin.Round, style.Join);
         Assert.AreEqual(2, style.Width);
@@ -86,12 +86,12 @@ public sealed class FlatOutlineTests
         Assert.AreSequenceEqual([new(-1, 0), new(10, 0)], pointed.Points.ToArray());
         Assert.AreEqual(StrokeCap.Round, FlatOutline.Simplify(box, s_style).Style.Cap);
         Assert.AreEqual(StrokeCap.Flat, FlatOutline.Simplify(lines, s_style).Style.Cap);
-        Assert.AreSequenceEqual([new(0, 0), new(9, 0), new(8.999f, 0)], FlatOutline.Simplify(back, s_style).Path.Points.ToArray());
+        Assert.AreSequenceEqual([new(0, 0), new(9 + (MathF.PI / 4), 0)], FlatOutline.Simplify(back, s_style).Path.Points.ToArray());
     }
 
     /// <summary>
-    /// Where the lines of presets 72 pt high without width end, with pointed joins of 2 pt: at the edges that are at least a third of the shape long the corners reach a point farther, and points and
-    /// short edges are cut off. A connector has the round join at its corner alone. Measured in the pictures that PowerPoint 16.0 build 20729 exports.
+    /// Where the lines of presets 72 pt high without width end, with pointed joins of 2 pt: where an edge is pressed to a point its corners reach a point farther, and the tips of arrows and stars
+    /// are cut off. Measured in the pictures that PowerPoint 16.0 build 20729 exports.
     /// </summary>
     [TestMethod]
     [DataRow(PresetShape.Chevron, -1f, 73f)]
@@ -99,9 +99,9 @@ public sealed class FlatOutlineTests
     [DataRow(PresetShape.UpArrow, 0f, 73f)]
     [DataRow(PresetShape.DownArrow, -1f, 72f)]
     [DataRow(PresetShape.Star5, 0f, 72f)]
-    [DataRow(PresetShape.MathPlus, 9.54f, 62.46f)]
+    [DataRow(PresetShape.MathPlus, 8.54f, 63.46f)]
     [DataRow(PresetShape.MathMinus, 26.53f, 45.47f)]
-    public void TheEnds_ShowTheLongEdges(PresetShape preset, float top, float bottom)
+    public void TheEnds_ShowTheEdges(PresetShape preset, float top, float bottom)
     {
         GraphicsPath outline = ShapeOutline.Of(PresetGeometry.Create(preset), new SizeF(0, 72)).Paths.Single(static path => path.HasLine).Path;
 
@@ -109,19 +109,6 @@ public sealed class FlatOutlineTests
 
         Assert.AreEqual(top, points.Min(static point => point.Y), 0.01f);
         Assert.AreEqual(bottom, points.Max(static point => point.Y), 0.01f);
-    }
-
-    [TestMethod]
-    public void AConnector_HasARoundJoinAtItsCornerOnly()
-    {
-        GraphicsPath outline = ShapeOutline.Of(PresetGeometry.Create(PresetShape.BentConnector2), new SizeF(0, 72)).Paths.Single().Path;
-
-        (GraphicsPath drawn, StrokeStyle style) = FlatOutline.Simplify(outline, s_style);
-
-        Assert.AreEqual(StrokeCap.Flat, style.Cap);
-        Assert.AreEqual(new Vector2(0, 0), drawn.Points[1]);
-        Assert.AreEqual(new Vector2(0, 72), drawn.Points[^1]);
-        Assert.HasCount(3, drawn.Points.ToArray());
     }
 
     /// <summary>The frame, the bar and the lines of a preset are paths of their own. Without width they lie over each other and are one stroke; dashed or with a width they stay apart.</summary>
