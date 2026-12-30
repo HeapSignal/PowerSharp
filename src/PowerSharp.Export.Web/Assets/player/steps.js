@@ -231,9 +231,13 @@ const next = isClick => {
     }
   }
 };
+// A show that plays by itself takes the steps of a slide by itself, so back is the slide before: it would take a step again at once.
 const previous = () => {
   settle();
-  if (place.step > 0) {
+  if (isPlaying && current().advance.afterMs !== null) {
+    const index = Math.max(0, place.slide - 1);
+    goTo(index, place.slide > 0 ? slides[index].steps.length - 1 : -1, false);
+  } else if (place.step > 0) {
     seek(current(), place.step - 1);
     place = { slide: place.slide, step: place.step - 1 };
     changed(false);

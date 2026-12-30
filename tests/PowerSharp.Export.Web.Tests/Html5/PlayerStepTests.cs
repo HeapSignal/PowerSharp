@@ -80,6 +80,51 @@ public sealed class PlayerStepTests
         Assert.AreEqual("slide=1", (await page.EvalAsync(Place, Ct))[..7]);
     }
 
+    /// <summary>A show that plays by itself takes the steps of a slide by itself, so back is the slide before and not one of those steps, which the show would take again at once.</summary>
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow, CooperativeCancellation = true)]
+    [Requirement("FR-WEB-169")]
+    public async Task Back_WhileTheShowPlays_IsTheSlideBefore()
+    {
+        using Presentation deck = Html5Deck.Create(1, 3, 1);
+        for (int shape = 0; shape < 3; shape++)
+        {
+            _ = Html5Deck.Add(deck, 1, shape, Html5Deck.FadeIn, ms: 100);
+        }
+
+        foreach (Slide slide in deck.Slides)
+        {
+            slide.GetOrCreateTransition().AdvanceAfter = TimeSpan.FromSeconds(2);
+        }
+
+        await using BrowserPage page = await BrowserPage.OpenAsync(Html5Deck.Export(deck, new Html5ExportOptions { Player = new Html5PlayerOptions { AutoPlay = true } }), Ct);
+
+        // After all steps of the slide, and while one of them still runs.
+        await page.TickAsync(2000, Ct);
+        await page.TickAsync(100, Ct);
+        await page.TickAsync(100, Ct);
+        await page.TickAsync(100, Ct);
+        Assert.AreEqual("slide=2&step=3", await page.EvalAsync(Place, Ct));
+        await page.ClickAsync("[data-do=previous]", Ct);
+        Assert.AreEqual("slide=1&step=0", await page.EvalAsync(Place, Ct));
+        await page.TickAsync(1900, Ct);
+        Assert.AreEqual("slide=1&step=0", await page.EvalAsync(Place, Ct));
+        await page.TickAsync(150, Ct);
+        Assert.AreEqual("slide=2", (await page.EvalAsync(Place, Ct))[..7]);
+        await page.KeyAsync("ArrowLeft", Ct);
+        Assert.AreEqual("slide=1&step=0", await page.EvalAsync(Place, Ct));
+
+        // The person has stopped the show and goes through the steps.
+        await page.KeyAsync("ArrowRight", Ct);
+        await page.TickAsync(100, Ct);
+        await page.TickAsync(100, Ct);
+        await page.TickAsync(100, Ct);
+        await page.ClickAsync("[data-do=play]", Ct);
+        Assert.AreEqual("slide=2&step=3 Play", await page.EvalAsync(Place + "+' '+document.querySelector('[data-do=play]').ariaLabel", Ct));
+        await page.ClickAsync("[data-do=previous]", Ct);
+        Assert.AreEqual("slide=2&step=2", await page.EvalAsync(Place, Ct));
+    }
+
     [TestMethod]
     [Timeout(TestTimeouts.Slow, CooperativeCancellation = true)]
     [Requirement("FR-WEB-175")]
@@ -229,9 +274,9 @@ public sealed class PlayerStepTests
         var output = new MemoryExportOutput();
         WebExportResult result = deck.SaveAsHtml5(output, new Html5ExportOptions { Rendering = HtmlDeck.Hermetic(), Player = new Html5PlayerOptions { ExternalScript = true } });
 
-        CollectionAssert.AreEqual((string[])["index.html", "assets/powersharp-player-1.0.0.js"], result.Files.ToArray());
+        CollectionAssert.AreEqual((string[])["index.html", "assets/powersharp-player-1.0.1.js"], result.Files.ToArray());
         string markup = Encoding.UTF8.GetString(output.Files["index.html"].Span);
-        Assert.Contains("<script src=\"assets/powersharp-player-1.0.0.js\"></script>", markup);
+        Assert.Contains("<script src=\"assets/powersharp-player-1.0.1.js\"></script>", markup);
         Assert.Contains("script-src 'self'", result.ContentSecurityPolicy);
         await using BrowserPage page = await BrowserPage.OpenAsync(markup, Ct, files: new Dictionary<string, string> { [result.Files[1]] = Encoding.UTF8.GetString(output.Files[result.Files[1]].Span) });
         await page.KeyAsync("ArrowRight", Ct);
@@ -251,7 +296,7 @@ public sealed class PlayerStepTests
             Assert.DoesNotContain(forbidden, PlayerScript.Text);
         }
 
-        Assert.AreEqual("1.0.0 0f6a2d68e19d302b", PlayerScript.Version + " " + Convert.ToHexStringLower(SHA256.HashData(PlayerScript.Utf8))[..16]);
+        Assert.AreEqual("1.0.1 16f5c8885cb2812a", PlayerScript.Version + " " + Convert.ToHexStringLower(SHA256.HashData(PlayerScript.Utf8))[..16]);
     }
 
     [TestMethod]

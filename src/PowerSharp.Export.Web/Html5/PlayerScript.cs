@@ -10,7 +10,7 @@ namespace PowerSharp.Export.Web.Html5;
 internal static class PlayerScript
 {
     /// <summary>The version of the player. A change of the script needs a new one.</summary>
-    public const string Version = "1.0.0";
+    public const string Version = "1.0.1";
 
     /// <summary>The path of the script beside a page.</summary>
     public const string FileName = "assets/powersharp-player-" + Version + ".js";
