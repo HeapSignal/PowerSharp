@@ -3,7 +3,7 @@
     <ns1:Path Data="F1 M 0,0 L 180,0 L 180,60 L 0,60 Z" Fill="#FFFFFF"/>
     <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="52.32,0,0,52.32,3.84,3.84">
       <ns1:Path.Fill>
-        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/29742e701cc22079c38f01776126e495.png" TileMode="None" Viewbox="0,0,218,218" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/6fc485515499e0b6ff7402c3d6701822.png" TileMode="None" Viewbox="0,0,218,218" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
       </ns1:Path.Fill>
     </ns1:Path>
     <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="54.239994,0,0,47.039997,62.880001,6.48">

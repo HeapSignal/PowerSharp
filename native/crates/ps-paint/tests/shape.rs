@@ -93,7 +93,7 @@ fn pixels(from: i32, to: i32) -> Placement {
 
 #[test]
 fn a_refused_buffer_leaves_nothing_reserved() {
-    let budget = Budget::new(20_000);
+    let budget = Budget::new(8_000);
     let mut scratch = ShapeScratch::new();
     let text = fixture("gradient-t.txt");
     let cases = cases(&text, "shape.0 ");

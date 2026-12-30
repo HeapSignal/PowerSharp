@@ -27,7 +27,8 @@ namespace PowerSharp.Rendering.Tests.Raster.Paints;
 
 /// <summary>
 /// The shape gradient (T25.03.06, FR-RAS-134, spec 25 section 6.5): t = d_focus ÷ (d_focus + d_boundary), with d_boundary the exact distance
-/// from an inside pixel centre to the nearest outside pixel centre and d_focus the distance to the focus rectangle in device space. The
+/// from an inside pixel centre to the nearest outside pixel centre and d_focus the distance to the focus rectangle in device space; with a
+/// focus that is a point, the part of the way from it through the pixel to the edge of the shape, as PowerPoint draws it. The
 /// expected values are worked out by hand from pixel centres and the edges of the shapes, or, for the circle, from the analytic radial
 /// parameter r ÷ R; the colour of a parameter is worked out from the black-to-white ramp (entry round(t × 1023), value
 /// round(entry × 255 ÷ 1023)).
@@ -140,7 +141,7 @@ public sealed class ShapeGradientShaderTests
     }
 
     [TestMethod]
-    public void ACircularShapeGradient_MatchesTheEquivalentRadialGradientWithinTwoSteps()
+    public void ACircularShapeGradient_MatchesTheEquivalentRadialGradientWithinOneStep()
     {
         // A circle of radius 200 about (205, 205), as a polygon of 720 vertices (its sides are less than 0.002 pixels inside the circle),
         // with a point focus at the centre: the equivalent radial gradient has t = r ÷ R inside and 1 outside.
@@ -156,7 +157,6 @@ public sealed class ShapeGradientShaderTests
         using var harness = new Harness(410, 410);
         new CommandExecutor().RenderToSurface(Page(410, 410, Polygon(points), new RectangleF((float)Centre, (float)Centre, 0f, 0f)), harness.Context);
 
-        int worst = 0;
         for (int y = 0; y < 410; y++)
         {
             for (int x = 0; x < 410; x++)
@@ -164,12 +164,45 @@ public sealed class ShapeGradientShaderTests
                 double r = Math.Sqrt(Math.Pow(x + 0.5 - Centre, 2) + Math.Pow(y + 0.5 - Centre, 2));
                 int expected = GreyOf(Math.Min(r / Radius, 1.0));
                 int error = Math.Abs(harness.GreyAt(x, y) - expected);
-                worst = Math.Max(worst, error);
-                Assert.IsTrue(error <= 2, $"{x},{y}: r = {r}, {harness.GreyAt(x, y)} against {expected}");
+                Assert.IsTrue(error <= 1, $"{x},{y}: r = {r}, {harness.GreyAt(x, y)} against {expected}");
             }
         }
+    }
 
-        Assert.IsTrue(worst >= 1, "the distance to the nearest outside pixel centre is not the distance to the circle");
+    /// <summary>The corner focus of PowerPoint's "from corner" of a path gradient: in a square t is the larger of the two distances from the corner over the side.</summary>
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void APointFocusInTheCornerOfASquare_HasThePartOfTheWayToTheEdge(bool reversed)
+    {
+        Path square = reversed ? Polygon((10f, 50f), (50f, 50f), (50f, 10f), (10f, 10f)) : Rectangle(10f, 10f, 50f, 50f);
+        using var harness = new Harness(60, 60);
+        new CommandExecutor().RenderToSurface(Page(60, 60, square, new RectangleF(10f, 10f, 0f, 0f)), harness.Context);
+
+        for (int y = 0; y < 60; y++)
+        {
+            for (int x = 0; x < 60; x++)
+            {
+                bool isInside = x is >= 10 and < 50 && y is >= 10 and < 50;
+                double t = isInside ? (Math.Max(x, y) + 0.5 - 10.0) / 40.0 : 1.0;
+                Assert.AreEqual(GreyOf(t), harness.GreyAt(x, y), $"{x},{y}");
+            }
+        }
+    }
+
+    /// <summary>A ray that leaves a shape twice: a pixel has the part of the way to the edge behind it, and what is outside has 1.</summary>
+    [TestMethod]
+    public void APointFocusInAShapeWithANotch_EndsAtTheEdgeBehindThePixel()
+    {
+        // A U that is open at the top: arms x 0 to 20 and 40 to 60, a base y 40 to 60. The ray from (10.5, 20.5) to the right leaves the left arm at 20 and the right one at 60.
+        Path shape = Polygon((0f, 0f), (20f, 0f), (20f, 40f), (40f, 40f), (40f, 0f), (60f, 0f), (60f, 60f), (0f, 60f));
+        using var harness = new Harness(70, 70);
+        new CommandExecutor().RenderToSurface(Page(70, 70, shape, new RectangleF(10.5f, 20.5f, 0f, 0f)), harness.Context);
+
+        Assert.AreEqual(0, harness.GreyAt(10, 20), "the focus");
+        Assert.AreEqual(GreyOf(5.0 / 9.5), harness.GreyAt(15, 20), "the left arm");
+        Assert.AreEqual(GreyOf(40.0 / 49.5), harness.GreyAt(50, 20), "the right arm");
+        Assert.AreEqual(255, harness.GreyAt(65, 20), "outside");
     }
 
     [TestMethod]

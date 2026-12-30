@@ -21,7 +21,8 @@ namespace PowerSharp.Rendering.Raster.Paints;
 
 /// <summary>
 /// The shader of a <see cref="ShapeGradientPaint"/> (spec 25 section 4.7 and section 6.5, FR-RAS-134, T25.03.06): t is the distance to a
-/// focus rectangle divided by the sum of that distance and the distance to the boundary of a shape, both measured at device resolution.
+/// focus rectangle divided by the sum of that distance and the distance to the boundary of a shape, both measured at device resolution. A focus
+/// that is a point has the rays of <see cref="ShapeGradientFan"/> instead, as in PowerPoint.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -243,12 +244,15 @@ internal sealed class ShapeGradientMap : IDisposable
         var window = Window.Of(boxLeft, boxTop, width, height, area ?? SurfaceArea(context));
         ResourceBudget budget = context.Budget;
         using var cells = new CellBuffer(budget);
-        if (!AccumulateBoundary(context, paint, boundary, paintToDevice, boxLeft, boxTop, width, height, cells))
+        using var edges = new EdgeList(budget);
+        if (!AccumulateBoundary(context, paint, boundary, paintToDevice, boxLeft, boxTop, width, height, edges, cells))
         {
             return null;
         }
 
-        RentedBuffer<ushort>? indices = window.IsEmpty ? null : BuildIndices(context, cells, focus, boxLeft, boxTop, width, height, window);
+        RentedBuffer<ushort>? indices = window.IsEmpty
+            ? null
+            : (paint.Focus is { Width: 0, Height: 0 } ? BuildFan(context, edges, focus, boxLeft, boxTop, (long)width * height, window) : null) ?? BuildIndices(context, cells, focus, boxLeft, boxTop, width, height, window);
         return new ShapeGradientMap(lut, focus, boxLeft, boxTop, width, height, window, indices);
     }
 
@@ -256,6 +260,26 @@ internal sealed class ShapeGradientMap : IDisposable
     internal static LayerRect SurfaceArea(RenderContext context)
     {
         return context.State.Target.Window;
+    }
+
+    // The table indices for a focus that is a point, or null when the outline has no direction or too many edges for its size.
+    private static RentedBuffer<ushort>? BuildFan(RenderContext context, EdgeList edges, FocusGeometry focus, int boxLeft, int boxTop, long pixels, Window window)
+    {
+        RentedBuffer<ushort> indices = context.Budget.Buffers.Rent<ushort>(checked(window.Width * window.Height));
+        bool done = false;
+        try
+        {
+            (double x, double y) = focus.Origin;
+            done = ShapeGradientFan.TryWrite(context, edges.Edges, x - boxLeft, y - boxTop, pixels, window.Left, window.Top, window.Width, window.Height, indices.Span);
+            return done ? indices : null;
+        }
+        finally
+        {
+            if (!done)
+            {
+                indices.Dispose();
+            }
+        }
     }
 
     // The table indices of the pixels of the window. A first transform runs along the rows: the squared distance to the nearest
@@ -448,10 +472,10 @@ internal sealed class ShapeGradientMap : IDisposable
         int top,
         int width,
         int height,
+        EdgeList edges,
         CellBuffer cells)
     {
         ResourceBudget budget = context.Budget;
-        using var edges = new EdgeList(budget);
         using var fixedEdges = new FixedEdgeList(budget);
 
         // The mask is rasterized in its own coordinates, with the box at the origin, so that a shape far from the page origin stays in
@@ -572,6 +596,8 @@ internal sealed class ShapeGradientMap : IDisposable
 
         internal bool IsFinite => double.IsFinite(_originX) && double.IsFinite(_originY) && double.IsFinite(_aX) && double.IsFinite(_aY)
             && double.IsFinite(_bX) && double.IsFinite(_bY) && double.IsFinite(_determinant);
+
+        internal (double X, double Y) Origin => (_originX, _originY);
 
         internal static FocusGeometry Create(RectangleF focus, Matrix3x2 m)
         {

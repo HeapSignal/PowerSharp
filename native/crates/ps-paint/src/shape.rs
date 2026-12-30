@@ -4,12 +4,12 @@
 //! With the distance f of a pixel center to the focus rectangle and its distance b to the nearest pixel center outside the
 //! path, t = f / (f + b), and 0 when both are 0. The path is rasterized over its device bounds and a border of one pixel; a
 //! pixel is inside when its coverage is at least 128. A [`ShapeMap`] has the indices into the color table for the pixels that
-//! can be drawn.
+//! can be drawn. A focus that is a point has the rays of [`crate::fan`] instead.
 
 use ps_geom::bounds::{Rect, path_bounds};
 use ps_geom::flatten::flatten;
 use ps_geom::matrix::Matrix;
-use ps_geom::path::Segment;
+use ps_geom::path::{Edge, Segment};
 use ps_image::edt::{DistanceTransform, INFINITY};
 use ps_raster::bands::{Crew, HEAVY, each_row};
 use ps_raster::simd::Kernels;
@@ -18,6 +18,7 @@ use ps_raster::{
     RasterError, Shader, Span,
 };
 
+use crate::fan;
 use crate::lut::{GradientTable, LAST_INDEX, index_of};
 
 /// The largest distance of the pixels of a path to the origin.
@@ -156,6 +157,7 @@ pub struct ShapeScratch {
     coverage: PathCoverage,
     transform: DistanceTransform,
     distances: Buffer<i64>,
+    edges: Buffer<Edge>,
 }
 
 impl ShapeScratch {
@@ -166,6 +168,7 @@ impl ShapeScratch {
             coverage: PathCoverage::new(),
             transform: DistanceTransform::new(),
             distances: Buffer::new(),
+            edges: Buffer::new(),
         }
     }
 
@@ -174,6 +177,7 @@ impl ShapeScratch {
         self.coverage.release(budget);
         self.transform.release(budget);
         self.distances.release(budget);
+        self.edges.release(budget);
     }
 }
 
@@ -236,6 +240,7 @@ impl ShapeMap {
         scratch: &mut ShapeScratch,
         (budget, crew, cancel): (&Budget, &dyn Crew, Cancel<'_>),
     ) -> Result<Option<Self>, RasterError> {
+        let is_point = focus.width == 0.0 && focus.height == 0.0;
         let Some(focus) = Focus::new(focus, to_device) else {
             return Ok(None);
         };
@@ -253,18 +258,67 @@ impl ShapeMap {
         let (dx, dy) = (moved(dx, pixels.left), moved(dy, pixels.top));
         let local = Matrix([m11, m12, m21, m22, dx, dy]);
         scratch.coverage.begin();
-        flatten(path, &local, |edge| scratch.coverage.add_edge(edge, budget))?;
+        scratch.edges.clear();
+        flatten(path, &local, |edge| {
+            if is_point {
+                scratch.edges.push(budget, edge)?;
+            }
+            scratch.coverage.add_edge(edge, budget)
+        })?;
         if scratch.coverage.has_non_finite() {
             return Ok(None);
         }
         if !map.window.is_empty() {
-            let done = map.write(pixels, scratch, (budget, crew, cancel));
+            let done = map
+                .write_fan(pixels, &scratch.edges, (budget, cancel))
+                .and_then(|is_done| {
+                    if is_done {
+                        Ok(())
+                    } else {
+                        map.write(pixels, scratch, (budget, crew, cancel))
+                    }
+                });
             if done.is_err() {
                 map.release(budget);
                 return done.map(|()| None);
             }
         }
         Ok(Some(map))
+    }
+
+    /// The indices for a focus that is a point; `false` when the distances have to do.
+    fn write_fan(
+        &mut self,
+        pixels: &PixelBox,
+        edges: &[Edge],
+        (budget, cancel): (&Budget, Cancel<'_>),
+    ) -> Result<bool, RasterError> {
+        if edges.is_empty() {
+            return Ok(false);
+        }
+        let window = PixelBox {
+            left: self.window.left - pixels.left,
+            top: self.window.top - pixels.top,
+            right: self.window.right - pixels.left,
+            bottom: self.window.bottom - pixels.top,
+        };
+        let count = window
+            .width()
+            .checked_mul(window.height())
+            .ok_or(BudgetError::Overflow)?;
+        self.indices.fill(budget, count, 0)?;
+        let [x, y] = self.focus.origin;
+        let focus = [x - f64::from(pixels.left), y - f64::from(pixels.top)];
+        let side = |from: i32, to: i32| f64::from(from.abs_diff(to));
+        let area = side(pixels.left, pixels.right) * side(pixels.top, pixels.bottom);
+        Ok(fan::write(
+            edges,
+            focus,
+            area,
+            &window,
+            &mut self.indices,
+            cancel,
+        )?)
     }
 
     fn write(
@@ -277,6 +331,7 @@ impl ShapeMap {
             coverage,
             transform,
             distances,
+            edges: _,
         } = scratch;
         let window = self.window;
         let (width, columns) = (pixels.right - pixels.left, window.width());

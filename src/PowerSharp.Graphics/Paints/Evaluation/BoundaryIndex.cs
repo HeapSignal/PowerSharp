@@ -50,6 +50,9 @@ internal sealed class BoundaryIndex
     /// <summary>Gets the number of segments.</summary>
     internal int SegmentCount => _segments.Length / 4;
 
+    /// <summary>Gets the segments, four coordinates each: where it starts and where it ends. They are in no order.</summary>
+    internal ReadOnlySpan<double> Segments => _segments;
+
     /// <summary>Gets the smallest x of any segment end point; 0 when the index is empty.</summary>
     internal double MinX { get; }
 

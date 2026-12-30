@@ -2,12 +2,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="240px" height="160px" viewBox="0 0 180 120" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
 <title id="title">paint-shape-gradient-concave</title>
 <defs>
-<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:31BD21E918E168AA5F6FA9362C5FB260254E955FCA020C49254671C5112C0969" />
-<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:FA7ACBA04C2A7974E1FABD3346C2A3F3FEC737489F28A0E26673F7FA20794250" />
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:493B8417298EEA57C3E308F7E1E51BEA2DF52C43C995ADFDD6DDFC9A41C01B32" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:BDD4F381A4BA2DFC22FEB46AEBA7F437EF131D033BE8046EEF0C880FF1B75DC7" />
 <image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:3810AAC356FC5C1F5B7A33303D8D27A885500DF163034445F9DFD97B55D2FC66" />
 <image id="im4" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:E4B4F3348CD9738F541E57573D0B5B19CB8C5E9F221955648E2995A5C378E016" />
-<image id="im5" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:2563A79FE717442CC5F7B8CD4B9B03227CBA4B645C27CFD6C25EE950773CD32E" />
-<image id="im6" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:A5E2DC9CBCEDECB6F10C55F854A8CCC9ABCD2A08A6675068F52A4EB12135688C" />
+<image id="im5" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:5EEDACB77C55659E528C0ED78FC7DC61B148D92FB9F7765D040DB1142B7DA942" />
+<image id="im6" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:875D60FD2B7D99A0B772429A122DACD1B260A71AFBEF491D92E423608653CF2D" />
 </defs>
 <g aria-hidden="true">
 <rect width="180" height="120" fill="#ffffff" />

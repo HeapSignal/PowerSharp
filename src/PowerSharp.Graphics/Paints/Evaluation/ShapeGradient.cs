@@ -32,6 +32,11 @@ namespace PowerSharp.Graphics.Paints.Evaluation;
 /// any number of threads; building it costs the flattening and the tree, so a caller that evaluates many points should
 /// reuse it.
 /// </para>
+/// <para>
+/// With a focus that is a point, t is the part of the way from the focus through the point to where that ray leaves the shape, as in PowerPoint: an edge
+/// counts when the ray crosses it outward, by the direction of the whole outline, and of several the first one behind the point does. A point that no
+/// such edge is behind has t = 1. An outline without a direction (its signed area is 0) has the distances instead.
+/// </para>
 /// </remarks>
 internal sealed class ShapeGradient
 {
@@ -40,6 +45,7 @@ internal sealed class ShapeGradient
     private readonly double _focusTop;
     private readonly double _focusRight;
     private readonly double _focusBottom;
+    private readonly double _direction;
 
     /// <summary>Prepares the evaluator for a boundary and a focus rectangle.</summary>
     /// <param name="boundary">The shape boundary, in paint space.</param>
@@ -61,6 +67,7 @@ internal sealed class ShapeGradient
         _focusTop = focus.Y;
         _focusRight = (double)focus.X + focus.Width;
         _focusBottom = (double)focus.Y + focus.Height;
+        _direction = GetDirection();
     }
 
     /// <summary>Gets the Euclidean distance from a point to a rectangle, which is 0 inside it and on its edge.</summary>
@@ -130,7 +137,44 @@ internal sealed class ShapeGradient
             return 0.0;
         }
 
-        return Combine(focusDistance, _boundary.Distance(x, y));
+        return _direction != 0.0 ? AlongRay(x - _focusLeft, y - _focusTop) : Combine(focusDistance, _boundary.Distance(x, y));
+    }
+
+    // 1 or -1 for the way around the shape when the focus is a point.
+    private double GetDirection()
+    {
+        double area = 0.0;
+        if (_focusLeft == _focusRight && _focusTop == _focusBottom)
+        {
+            ReadOnlySpan<double> segments = _boundary.Segments;
+            for (int i = 0; i < segments.Length; i += 4)
+            {
+                area += ((segments[i] - _focusLeft) * (segments[i + 3] - _focusTop)) - ((segments[i + 1] - _focusTop) * (segments[i + 2] - _focusLeft));
+            }
+        }
+
+        return area > 0.0 ? 1.0 : area < 0.0 ? -1.0 : 0.0;
+    }
+
+    private double AlongRay(double px, double py)
+    {
+        double largest = -1.0;
+        ReadOnlySpan<double> segments = _boundary.Segments;
+        for (int i = 0; i < segments.Length; i += 4)
+        {
+            double ax = segments[i] - _focusLeft;
+            double ay = segments[i + 1] - _focusTop;
+            double bx = segments[i + 2] - _focusLeft;
+            double by = segments[i + 3] - _focusTop;
+            double cross = (ax * by) - (ay * bx);
+            if (cross * _direction > 0.0 && ((ax * py) - (ay * px)) * _direction >= 0.0 && ((px * by) - (py * bx)) * _direction > 0.0)
+            {
+                double t = ((px * (by - ay)) - (py * (bx - ax))) / cross;
+                largest = t <= 1.0 ? Math.Max(largest, t) : largest;
+            }
+        }
+
+        return largest < 0.0 ? 1.0 : largest;
     }
 
     /// <summary>Gets the color of the gradient at a point of its paint space.</summary>

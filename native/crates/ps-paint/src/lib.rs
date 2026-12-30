@@ -10,6 +10,7 @@
 //! - [`image_paint`]: an image that is placed in a box, and may repeat.
 
 pub mod extend;
+mod fan;
 pub mod image_paint;
 pub mod linear;
 pub mod lut;
