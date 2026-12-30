@@ -3,6 +3,7 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
+using PowerSharp.Conformance.PowerPoint;
 using PowerSharp.Security;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Formats.Pptx.Repairs;
@@ -44,6 +45,7 @@ public sealed class EncryptedRoundTripTests
 
         using Presentation loaded = Load(first, Password);
         byte[] second = Save(loaded);
+        PowerPointDecks.Write("encrypted", id + "." + kind + ".pptx", second);
         using Presentation again = Load(second, Password);
 
         Assert.AreEqual(kind, again.Security.Encryption?.Kind);
@@ -67,6 +69,7 @@ public sealed class EncryptedRoundTripTests
             using Presentation loaded = Load(source, password);
             byte[] saved = Save(loaded);
 
+            PowerPointDecks.Write("encrypted-powerpoint", entry.GetProperty("corpusId").GetString()! + ".pptx", saved);
             using Presentation again = Load(saved, password);
             Assert.AreEqual(loaded.Security.Encryption, again.Security.Encryption);
             CollectionAssert.AreEquivalent(PlainParts(source, password).ToArray(), PlainParts(saved, password).ToArray());

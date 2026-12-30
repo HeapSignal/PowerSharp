@@ -15,6 +15,11 @@ Give the image a new version whenever Windows, PowerPoint, a font or a setting c
 
 The nightly job has no corpus files yet. `powersharp-corpus fetch` downloads every file, the hostile ones too, and those must not come to a computer with a network (FR-TST-500). Before step 6 the tool needs a way to leave the group `hostile` out, and the job a step that uses it. Until then the job fails with "PowerPoint was not asked".
 
+## Running a script in PowerPoint
+
+`Invoke-PowerPoint.ps1` runs a script against a hidden PowerPoint of its own, one caller at a time, and ends it when the time is over. It never touches a PowerPoint that is open. For the opt-in tests, set
+`POWERSHARP_POWERPOINT_WRAPPER` to its path.
+
 ## Rules
 
 - The account processes files of the corpus store only, and nobody uses it for anything else.

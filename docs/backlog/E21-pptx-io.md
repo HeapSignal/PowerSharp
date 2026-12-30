@@ -944,7 +944,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.14.04 — Encrypted round trips
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T21.14.02, S36.03
 - Spec: FR-PPTX-008

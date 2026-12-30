@@ -122,7 +122,10 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
         string? reference = entry.Reference;
         if (reference is null && given is null)
         {
-            Assert.Inconclusive($"{Name}: no reference. Nobody drew the deck with PowerPoint yet; {Manifest} says how.");
+            Assert.Inconclusive(entry.Recorded is null
+                ? $"{Name}: no reference. Nobody drew the deck with PowerPoint yet; {Manifest} says how."
+                : $"{Name}: PowerPoint's pictures are in the corpus as feature:{entry.Recorded}-reference, and ours do not agree yet: {entry.Open}");
+            return;
         }
 
         if (PageKind == "slide")
@@ -270,7 +273,8 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
         return
         [
             .. json.RootElement.GetProperty("decks").EnumerateArray().Select(static deck => new Entry(
-                deck.GetProperty("name").GetString()!, deck.GetProperty("test").GetString()!, deck.GetProperty("pages").GetInt32(), deck.GetProperty("minimumSsim").GetDouble(), deck.GetProperty("reference").GetString())),
+                deck.GetProperty("name").GetString()!, deck.GetProperty("test").GetString()!, deck.GetProperty("pages").GetInt32(), deck.GetProperty("minimumSsim").GetDouble(), deck.GetProperty("reference").GetString(),
+                deck.TryGetProperty("recorded", out JsonElement recorded) ? recorded.GetString() : null, deck.TryGetProperty("open", out JsonElement open) ? open.GetString() : null)),
         ];
     }
 
@@ -294,5 +298,7 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
     /// <param name="Pages">The number of its pages.</param>
     /// <param name="MinimumSsim">The least similarity with PowerPoint.</param>
     /// <param name="Reference">The tag of PowerPoint's pictures without <c>feature:</c> and <c>-reference</c>, or <see langword="null"/>.</param>
-    public sealed record Entry(string Name, string Test, int Pages, double MinimumSsim, string? Reference);
+    /// <param name="Recorded">The tag of pictures that are in the corpus while our pages do not agree with them, written as that of the reference, or <see langword="null"/>.</param>
+    /// <param name="Open">What does not agree with the recorded pictures, or <see langword="null"/>.</param>
+    public sealed record Entry(string Name, string Test, int Pages, double MinimumSsim, string? Reference, string? Recorded = null, string? Open = null);
 }

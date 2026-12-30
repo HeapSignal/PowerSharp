@@ -336,7 +336,7 @@ internal static class EnhancedGeometryWriter
         // The edges that a loaded shape begins with are glue points of every shape: written as well, they would be there twice after the next load.
         public bool HasDefaultSites { get; init; }
 
-        public string ViewBox { get; private set; } = "0 0 0 0";
+        public string ViewBox { get; private set; } = string.Empty;
 
         public List<string> Modifiers { get; } = [];
 
@@ -367,10 +367,9 @@ internal static class EnhancedGeometryWriter
                 return false;
             }
 
-            if (_boxWidth > 0)
-            {
-                ViewBox = string.Create(CultureInfo.InvariantCulture, $"0 0 {_boxWidth} {_boxHeight}");
-            }
+            ViewBox = _boxWidth > 0
+                ? string.Create(CultureInfo.InvariantCulture, $"0 0 {_boxWidth} {_boxHeight}")
+                : string.Create(CultureInfo.InvariantCulture, $"0 0 {LogicalSize(_width)} {LogicalSize(_height)}");
 
             foreach (CompiledPath path in _body.Paths)
             {
@@ -610,8 +609,8 @@ internal static class EnhancedGeometryWriter
                 return "0";
             }
 
-            string width = Equation(_isPreset ? "logwidth" : "logwidth*360");
-            string height = Equation(_isPreset ? "logheight" : "logheight*360");
+            string width = Side(true);
+            string height = Side(false);
             string name = BuiltInGuides.GetName(slot);
             int divided = name.IndexOf('d', StringComparison.Ordinal);
             string side = (divided > 0 ? name[..divided] : name) switch
@@ -622,6 +621,22 @@ internal static class EnhancedGeometryWriter
                 _ => Equation("min(" + width + "," + height + ")"),
             };
             return slot is 6 or 7 ? Equation(side + "/2") : divided > 0 ? Equation(side + "/" + name[(divided + 1)..]) : side;
+        }
+
+        // The size in 1/100 mm. A line has no height, but a view box without one has no scale.
+        private static long LogicalSize(double emu)
+        {
+            return Math.Max((long)Math.Round(emu / OdfGeometrySpace.EmuPerLogicalUnit), 1);
+        }
+
+        // The size of the shape, in the unit of the guides. PowerPoint drops a shape without a word when a formula has logwidth or logheight (and
+        // refuses the file when a custom show or a layout has the shape), so the view box has the size of the shape in 1/100 mm and the formulas
+        // have width and height, its size. LibreOffice takes them as 0 when the view box is empty. A view box of path units has another size: the
+        // size that the shape has now is written then.
+        private string Side(bool horizontal)
+        {
+            string name = horizontal ? "width" : "height";
+            return _boxWidth > 0 ? Number(horizontal ? _width : _height) : Equation(_isPreset ? name : name + "*360");
         }
 
         private string Formula(GuideOperator op, ReadOnlySpan<GuideOperand> operands)
@@ -678,13 +693,12 @@ internal static class EnhancedGeometryWriter
             }
 
             string value = Reference(operand);
-            string side = horizontal ? "logwidth" : "logheight";
             if (_boxWidth > 0)
             {
                 string extent = Number(horizontal ? _boxWidth : _boxHeight);
                 return operand.Slot == (horizontal ? BuiltInGuides.Right : BuiltInGuides.Bottom) || operand.Slot == (horizontal ? BuiltInGuides.Width : BuiltInGuides.Height)
                     ? extent
-                    : value == "0" ? "0" : Equation(value + "*" + extent + "/(" + side + "*360)");
+                    : value == "0" ? "0" : Equation(value + "*" + extent + "/" + Side(horizontal));
             }
 
             return ToLogical(operand, value);
@@ -702,7 +716,7 @@ internal static class EnhancedGeometryWriter
             return _boxWidth > 0 || value == "0"
                 ? value
                 : extent > 0
-                    ? Equation(value + (horizontal ? "*logwidth/" : "*logheight/") + Number(extent))
+                    ? Equation(value + (horizontal ? "*width/" : "*height/") + Number(extent))
                     : _isPreset ? value : Equation(value + "/360");
         }
 

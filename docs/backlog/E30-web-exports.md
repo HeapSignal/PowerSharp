@@ -1132,7 +1132,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.24.03 — WPF load check
 
-- Status: in-progress (`eng/windows/office/Check-Xaml.ps1` loads the pages in WPF and compares them with the XPS file; it never ran)
+- Status: done
 - Estimate: S
 - Depends on: T30.24.02
 - Spec: RR-WEB-006, TR-WEB-012

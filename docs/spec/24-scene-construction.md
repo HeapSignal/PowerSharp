@@ -704,6 +704,8 @@ Page P (default `p:notesSz`) of width W and height H. The cells divide an area o
 
 With `PrintSlideNumbers`, which PowerPoint does not have, 12 pt below each slide stay free for an 8 pt centred number.
 
+PowerPoint for Windows does not draw the frames of `FrameSlides` in its PDF export (16.0 build 20729), so handouts are compared with PowerPoint without frames.
+
 ### 6.15 Black-and-white mapping
 
 L = 0.2126 R + 0.7152 G + 0.0722 B on the encoded values; "gray" means (L, L, L); "light" means 0.5 + L ÷ 2; "inverse" means 1 − L; "middle gray" is 160 ÷ 255. Alpha is kept. "Fill" includes gradients, patterns and picture fills. Measured in the pages that PowerPoint 16.0 build 20625 prints.

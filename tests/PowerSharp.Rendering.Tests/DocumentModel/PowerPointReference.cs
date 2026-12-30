@@ -42,7 +42,7 @@ internal static class PowerPointReference
             };
             byte[]? bytes = !string.IsNullOrEmpty(folder)
                 ? Read(Path.Combine(folder, file + ".png"))
-                : Corpus.Query("format:png and feature:" + feature).FirstOrDefault(item => item.IsCached && item.Id == "team-authored/" + entry)?.ReadAllBytes();
+                : Corpus.Query("feature:" + feature).FirstOrDefault(item => item.IsCached && item.Id == "team-authored/" + entry)?.ReadAllBytes();
             if (bytes is null)
             {
                 Assert.Inconclusive("The corpus holds no PowerPoint picture " + file + " (not added to the manifests, or corpus fetch has not run).");

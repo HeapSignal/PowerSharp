@@ -35,7 +35,9 @@ public sealed class ThumbnailVisualTests
     public static IEnumerable<object[]> Decks => CorpusApi.Default.Files
         .SelectMany(static file => file.Tags)
         .Where(static tag => tag.StartsWith("feature:", StringComparison.Ordinal) && tag.EndsWith("-reference", StringComparison.Ordinal))
-        .Select(static tag => new object[] { tag["feature:".Length..^"-reference".Length] });
+        .Select(static tag => tag["feature:".Length..^"-reference".Length])
+        .Where(static feature => !CorpusApi.Query("feature:" + feature).Any(static file => file.Format == "unknown")) // An archive of several decks has tests of its own.
+        .Select(static feature => new object[] { feature });
 
     /// <summary>The first slide of a deck against PowerPoint's picture of it.</summary>
     [TestMethod]

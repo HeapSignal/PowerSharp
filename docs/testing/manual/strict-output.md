@@ -49,5 +49,6 @@ The one place where Strict output differs from the Strict schema on purpose. The
 - **Opened:** all ten as integers, and PowerPoint kept each value when it saved. Whether it refuses the percent string of the other eight, too, was not tried one by one. The percent strings of the other vocabularies (`a:`, `p:`) open.
 - **Written:** integers in both conformance classes, by every save that writes a chart from the model. A chart that nobody changed keeps the form it has, unless `PptxSaveOptions.ForceRewrite` is set. The schema tests put the percent sign back for exactly these ten (`StrictChartPercentages`), so everything else is still checked against the schema.
 - **Read:** both forms in files of both classes (`ChartPercentageFormTests`). A part of a loaded file that nobody changed is copied with the form it has.
-- **Not known:** how PowerPoint itself writes these values. None of the Strict files of PowerPoint in the corpus has a chart.
-- **Still to measure:** PowerPoint for Windows. The run of 2026-12-22 says nothing about it: none of the 84 PPTX decks of the corpus of that day that are still cached has a chart part. Open a Strict deck with a bar chart once with percent strings and once with integers, and save a deck with a chart as "Strict Open XML Presentation".
+- **PowerPoint itself:** PowerPoint for Windows (16.0 build 20729, 2026-12-29) writes integers when it saves a deck with a chart as "Strict Open XML Presentation".
+- **Still to measure:** whether PowerPoint for Windows refuses the percent strings, too.
+- **Extended charts:** PowerPoint refuses a Strict deck whose `cx:chartSpace` parts use the Strict DrawingML namespace. The library keeps the Transitional one there since 2026-12-29.

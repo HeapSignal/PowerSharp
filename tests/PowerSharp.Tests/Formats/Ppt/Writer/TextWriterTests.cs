@@ -75,6 +75,22 @@ public sealed class TextWriterTests
 
     public static IEnumerable<object[]> Fixtures => s_fixtures.Keys.Select(static name => new object[] { name });
 
+    // PowerPoint refuses a file with the format of the figure date (13) in a slide, and writes the first one for it.
+    [TestMethod]
+    [DataRow("datetimeFigureOut", 0)]
+    [DataRow("datetime", 0)]
+    [DataRow("datetime1", 0)]
+    [DataRow("datetime13", 12)]
+    public void Write_DateOfASlide_HasAFormatThatPowerPointAccepts(string type, int expected)
+    {
+        using var presentation = Presentation.Create();
+        _ = Add(GetBody(presentation, inPlaceholder: false), "On ").AppendField(new TextFieldKind(type));
+
+        WrittenRecord slide = WrittenPpt.Write(presentation).Slides[0];
+
+        Assert.AreEqual(expected, slide.All.Single(static record => record.Type == RecordType.DateTimeMetaCharAtom).Body[4]);
+    }
+
     private static Paragraph Add(TextBody body, string text, Action<ParagraphProperties>? format = null)
     {
         // A new body has an empty paragraph. The margins and tabs of a level are those of its first paragraph, so the text must not come behind an empty one.

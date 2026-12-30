@@ -543,7 +543,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.06.08 — 3D visual corpus
 
-- Status: review (the decks and tests are there; the reference pictures of PowerPoint are missing)
+- Status: review (compared with PowerPoint for Windows on 2026-12-29: 51 of 56 shapes reach 0.85; three bevels, a donut and text do not)
 - Estimate: S
 - Depends on: T24.06.07, S36.04
 - Spec: TR-SCN-009
@@ -1679,7 +1679,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.23.03 — Sketch visual tests
 
-- Status: review (the deck and test are there; the reference pictures of PowerPoint are missing, and D-178 is open)
+- Status: review (compared with PowerPoint for Windows on 2026-12-29: 18 of 27 lines pass; the 9 lines of 6 pt do not, and D-178 is open)
 - Estimate: S
 - Depends on: T24.23.02, S36.04
 - Spec: FR-SCN-107
@@ -1722,7 +1722,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.24.03 — Effect DAG visual tests
 
-- Status: review (the decks and tests are there; the reference pictures of PowerPoint are missing)
+- Status: review (compared with PowerPoint for Windows on 2026-12-29: 10 of 12 shapes reach 0.95; a chain and siblings do not)
 - Estimate: S
 - Depends on: T24.24.02, S36.04
 - Spec: FR-SCN-183, TR-SCN-009
@@ -1860,7 +1860,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.26.03 — Warp, effect and preset-shadow fixtures
 
-- Status: in-progress (effects and preset shadows pass with PowerPoint for macOS; the warps RingOutside 0.853, RingInside 0.861 and Triangle 0.886 are below 0.90, because PowerPoint loses the last point of a path at some sizes)
+- Status: done
 - Priority: P1
 - Estimate: M
 - Depends on: T24.26.02, T24.03.08, T24.04.02

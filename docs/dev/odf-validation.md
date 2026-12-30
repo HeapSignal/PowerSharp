@@ -48,6 +48,14 @@ eng/interop/odp-open-in-libreoffice.sh "$POWERSHARP_ODP_OUTPUT/corpus"
 `eng/interop/libreoffice-odf.py` has more commands: `signatures` lists the document signatures as LibreOffice judges them, and `save` stores a file again, with a password and as an older
 edition when asked. Neither the library nor a test starts LibreOffice.
 
+## PowerPoint
+
+On Windows with PowerPoint, the same files open there, too. PowerPoint can open a file and drop shapes without a word, so the script also counts the shapes of each slide:
+
+```powershell
+eng/reference-runner/Invoke-PowerPoint.ps1 -ScriptPath eng/interop/open-in-powerpoint.ps1 -ArgumentList artifacts/odp/corpus, 'legend-order=12;table-layout-and-borders=5' -TimeoutSeconds 480
+```
+
 ## Lossless round trip
 
 `LosslessOdpRoundTripTests` sends the PPTX corpus to ODP and back with the markers of PowerSharp. A difference needs a loss in the conversion report for the same element. The reports are

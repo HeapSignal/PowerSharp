@@ -127,11 +127,7 @@ internal sealed class ActionWriter(ExternalObjectWriter objects, PptWriteLosses 
         writer.BeginContainer((ushort)RecordType.ExternalHyperlink9);
         WriteId(writer, id);
         ProgTagWriter.WriteString(writer, ScreenTipInstance, screenTip);
-        if (flags is { } known)
-        {
-            SlideWriter.WriteNumber(writer, RecordType.ExternalHyperlinkFlagsAtom, known);
-        }
-
+        SlideWriter.WriteNumber(writer, RecordType.ExternalHyperlinkFlagsAtom, flags ?? 0);
         writer.EndContainer();
     }
 

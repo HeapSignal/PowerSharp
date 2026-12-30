@@ -10,10 +10,10 @@
 | [E04](E04-core-primitives.md) | Core primitives | 15 | 75 | 74 | 0 | 0 | 109.3 |
 | [E05](E05-diagnostics-limits-resources.md) | Diagnostics, limits, cancellation, resource loading | 16 | 72 | 72 | 0 | 0 | 101.5 |
 | [E06](E06-packaging.md) | Packaging: OPC, ZIP, CFB, MCE | 15 | 90 | 89 | 1 | 0 | 138 |
-| [E07](E07-document-model.md) | Presentation document model | 30 | 147 | 145 | 1 | 0 | 200.3 |
+| [E07](E07-document-model.md) | Presentation document model | 30 | 147 | 146 | 1 | 0 | 200.3 |
 | [E08](E08-themes-styles.md) | Themes, color mapping and style matrix | 14 | 68 | 67 | 0 | 0 | 75.5 |
-| [E09](E09-shapes-geometry.md) | Shapes and geometry | 29 | 160 | 156 | 0 | 0 | 186 |
-| [E10](E10-fill-line-effects-3d.md) | Fill, line, effects and 3D | 26 | 141 | 130 | 5 | 0 | 170 |
+| [E09](E09-shapes-geometry.md) | Shapes and geometry | 29 | 160 | 159 | 0 | 0 | 186 |
+| [E10](E10-fill-line-effects-3d.md) | Fill, line, effects and 3D | 26 | 141 | 133 | 4 | 0 | 170 |
 | [E11](E11-text-model.md) | Text model | 29 | 136 | 135 | 0 | 0 | 188.5 |
 | [E12](E12-fonts-text-layout.md) | Fonts and text layout engine | 28 | 157 | 148 | 4 | 0 | 301 |
 | [E13](E13-tables.md) | Tables | 19 | 92 | 91 | 0 | 0 | 103.5 |
@@ -24,16 +24,16 @@
 | [E18](E18-smartart.md) | SmartArt | 32 | 197 | 181 | 8 | 0 | 325 |
 | [E19](E19-math.md) | Math (OMML) | 24 | 103 | 99 | 2 | 0 | 159 |
 | [E20](E20-animation-transitions.md) | Animation, timing and transitions | 30 | 197 | 194 | 0 | 0 | 317.3 |
-| [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 111 | 0 | 0 | 153 |
+| [E21](E21-pptx-io.md) | PPTX / PresentationML I/O | 23 | 115 | 112 | 0 | 0 | 153 |
 | [E22](E22-ppt-binary-io.md) | PPT binary I/O | 29 | 142 | 132 | 4 | 0 | 223 |
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 124 | 118 | 1 | 0 | 200.3 |
-| [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 163 | 148 | 6 | 0 | 251.8 |
+| [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 163 | 149 | 5 | 0 | 251.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 115 | 2 | 0 | 172 |
 | [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 85 | 3 | 0 | 180 |
 | [E27](E27-pdf-export.md) | PDF export | 26 | 146 | 140 | 1 | 0 | 210.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 45 | 0 | 0 | 58.5 |
 | [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 61 | 0 | 0 | 83.5 |
-| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 96 | 3 | 0 | 143 |
+| [E30](E30-web-exports.md) | HTML, HTML5, Markdown, XAML, GIF and frame player | 29 | 99 | 97 | 2 | 0 | 143 |
 | [E31](E31-import.md) | Import: PDF, HTML, Excel | 30 | 202 | 197 | 3 | 0 | 330.3 |
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 88 | 79 | 1 | 0 | 106 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 31 | 1 | 0 | 49.8 |
@@ -44,7 +44,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 105 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 220 | 214 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 0 | 253 |
-| **Total** | | 929 | 4885 | 4549 | 74 | 1 | 7162.5 |
+| **Total** | | 929 | 4885 | 4559 | 71 | 1 | 7162.5 |
 
 Requirements defined in the spec: 8866.
 

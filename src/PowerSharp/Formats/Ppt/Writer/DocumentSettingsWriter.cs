@@ -28,6 +28,9 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// </remarks>
 internal static class DocumentSettingsWriter
 {
+    /// <summary>The time after which PowerPoint starts a show in a kiosk again, the only one besides none that it accepts in a PPT file.</summary>
+    internal static readonly TimeSpan DefaultKioskRestart = TimeSpan.FromMinutes(5);
+
     private const ushort DateFlag = 1 << 0;
     private const ushort TodayFlag = 1 << 1;
     private const ushort UserDateFlag = 1 << 2;
@@ -149,7 +152,7 @@ internal static class DocumentSettingsWriter
     /// <summary>Writes the <c>CommentIndex10</c> container of each comment author.</summary>
     /// <param name="writer">The writer, in the data of the <c>___PPT10</c> tag of the document.</param>
     /// <param name="context">The save.</param>
-    internal static void WriteCommentAuthors(RecordWriter writer, PptWriteContext context)
+    private static void WriteCommentAuthors(RecordWriter writer, PptWriteContext context)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(context);
@@ -169,6 +172,15 @@ internal static class DocumentSettingsWriter
             writer.EndAtom();
             writer.EndContainer();
         }
+    }
+
+    /// <summary>Gets whether a time after which a kiosk starts again has to become the default one: PowerPoint 16.0 refuses a file with any other, also one of its own.</summary>
+    /// <param name="settings">The settings.</param>
+    /// <returns>Whether the time is lost.</returns>
+    internal static bool LosesKioskRestart(ShowSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        return settings.KioskRestart is { } restart && restart != TimeSpan.Zero && restart != DefaultKioskRestart;
     }
 
     /// <summary>Writes the <c>SlideShowDocInfoAtom</c> when the presentation declares slide show settings, and the <c>NamedShows</c>.</summary>
@@ -298,7 +310,8 @@ internal static class DocumentSettingsWriter
         WriteView(writer, RecordType.SorterViewInfo, views.Sorter, views.Sorter?.ShowFormatting == false);
     }
 
-    /// <summary>Writes the settings that are in the data of the <c>___PPT10</c> tag of the document: the grid, the subset flag, the authors of comments and the privacy flag.</summary>
+    /// <summary>Writes the settings that are in the data of the <c>___PPT10</c> tag of the document: the grid, the comment authors, the subset flag and the privacy flag.</summary>
+    /// <remarks>The order is the one of <c>PP10DocBinaryTagExtension</c>: PowerPoint refuses a file with the comment authors behind the subset flag.</remarks>
     /// <param name="writer">The writer, in the data.</param>
     /// <param name="context">The save.</param>
     internal static void WriteDocumentFlags(RecordWriter writer, PptWriteContext context)
@@ -315,12 +328,12 @@ internal static class DocumentSettingsWriter
             writer.EndAtom();
         }
 
+        WriteCommentAuthors(writer, context);
         if (presentation.Settings.SaveSubsetFonts == true)
         {
             SlideWriter.WriteNumber(writer, RecordType.FontEmbedFlags10Atom, 1);
         }
 
-        WriteCommentAuthors(writer, context);
         if (presentation.Settings.RemovePersonalInfoOnSave == true)
         {
             SlideWriter.WriteNumber(writer, RecordType.FilterPrivacyFlags10Atom, 1);
@@ -453,7 +466,7 @@ internal static class DocumentSettingsWriter
             ? TextValueConverter.ToColor(color, presentation.Masters.Count > 0 ? presentation.Masters[0].GetEffectiveTheme() : null)
             : new ColorIndexStruct(0xFF, 0, 0, ColorIndexStruct.SRgb);
         (body[0], body[1], body[2], body[3]) = (pen.Red, pen.Green, pen.Blue, pen.Index);
-        BinaryPrimitives.WriteInt32LittleEndian(body[4..], settings.KioskRestart is { } restart ? (int)Math.Clamp(restart.TotalMilliseconds, 0, int.MaxValue - 1) : int.MaxValue);
+        BinaryPrimitives.WriteInt32LittleEndian(body[4..], settings.KioskRestart is null ? int.MaxValue : settings.KioskRestart == TimeSpan.Zero ? 0 : (int)DefaultKioskRestart.TotalMilliseconds);
         SlideShowRange range = settings.Range;
         BinaryPrimitives.WriteInt16LittleEndian(body[8..], ToInt16(range.Start));
         BinaryPrimitives.WriteInt16LittleEndian(body[10..], ToInt16(range.End));

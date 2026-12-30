@@ -210,6 +210,27 @@ public sealed partial class OdfShapeWriterTests
         Assert.AreEqual(!isKept, collector.Report!.Losses.Any(static loss => loss.Feature == "shape.decorative"));
     }
 
+    // PowerPoint drops a shape without a word when a formula has logwidth or logheight, and LibreOffice takes width as 0 when the view box is empty.
+    [TestMethod]
+    [DataRow(12.0, 5.0, "0 0 12000 5000")]
+    [DataRow(12.0, 0.0, "0 0 12000 1")]
+    public void Write_EveryPreset_HasAViewBoxOfItsSizeAndNoLogicalSize(double width, double height, string viewBox)
+    {
+        using Presentation presentation = OneSlide(out Slide slide);
+        foreach (PresetShape preset in Presets())
+        {
+            _ = slide.Shapes.Shapes.AddGeometry(preset, Bounds(2, 3, width, height));
+        }
+
+        string flat = SaveFlat(presentation);
+
+        Assert.DoesNotContain("logwidth", flat);
+        Assert.DoesNotContain("logheight", flat);
+        string[] boxes = [.. XDocument.Parse(flat).Descendants(s_draw + "page").Descendants(s_draw + "enhanced-geometry").Select(static element => (string)element.Attribute(s_svg + "viewBox")!)];
+        Assert.IsGreaterThan(100, boxes.Length);
+        Assert.AreEqual(viewBox, string.Join("; ", boxes.Distinct()));
+    }
+
     [TestMethod]
     public void Write_EveryPreset_ComesBackFromItsTypeAndFromItsPaths()
     {

@@ -73,6 +73,12 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
                     if ($app.Presentations.Count -eq 0) { $app.Quit() }
                     [void] [Runtime.InteropServices.Marshal]::ReleaseComObject($app)
                     $app = $null
+
+                    # A slide that the export loop still refers to keeps PowerPoint alive after Quit, and the next run then refuses to start.
+                    $slide = $null
+                    [GC]::Collect()
+                    [GC]::WaitForPendingFinalizers()
+                    if (-not $process[0].WaitForExit(15000)) { Stop-Process -Id $process[0].Id -Force -ErrorAction SilentlyContinue }
                 }
             }
             default { Stop-With 'unavailable' "Unknown operation '$($request.op)'." }

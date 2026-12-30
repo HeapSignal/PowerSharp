@@ -168,6 +168,7 @@ internal sealed class StructureLossRules : IPptLossRule
                 PlanEmbeddedFonts(presentation, recorder);
                 PlanRoundTripTheme(presentation, recorder);
                 PlanProtection(presentation, recorder);
+                PlanShow(presentation, recorder);
                 break;
             case Slide slide:
                 PlanComments(slide, recorder);
@@ -238,6 +239,15 @@ internal sealed class StructureLossRules : IPptLossRule
         if (presentation.ExistingSecurity?.WriteProtection is not null)
         {
             recorder.Report(DiagnosticDescriptors.ContentNotConvertible.Code.ToString(), ConversionLossKind.Dropped, LossSeverity.Minor, "security.writeProtection", "omitted");
+        }
+    }
+
+    // FR-PPT-254: PowerPoint refuses a file with another time than its own one.
+    private static void PlanShow(Presentation presentation, PptLossRecorder recorder)
+    {
+        if (DocumentSettingsWriter.LosesKioskRestart(presentation.SlideShowForReading))
+        {
+            recorder.Report(DiagnosticDescriptors.ContentNotConvertible.Code.ToString(), ConversionLossKind.Approximated, LossSeverity.Info, "show.kioskRestart", "written as 5 minutes, because PowerPoint opens no PPT file with another time");
         }
     }
 

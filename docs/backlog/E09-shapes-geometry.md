@@ -1624,7 +1624,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.23.01 — Preset reference deck
 
-- Status: review (the deck `presets` and its suite are written; with PowerPoint for macOS all 561 pictures with an area are at least 0.994, and 959 of 960 outlines of presets without width or height cover the same stretch; missing: the pictures of PowerPoint for Windows, step `pictures`)
+- Status: done
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-SHP-008
@@ -1644,7 +1644,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.23.03 — Transform and group visual tests
 
-- Status: review (252 corners and the pages pass with PowerPoint for macOS; T09.23.01 is open)
+- Status: done
 - Estimate: S
 - Depends on: T09.23.01
 - Spec: TR-SHP-005
@@ -1654,7 +1654,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.23.04 — Connector and arrangement comparisons
 
-- Status: review (the decks and tests are there; the reference pictures of PowerPoint are missing)
+- Status: done
 - Estimate: S
 - Depends on: T09.11.06, T09.12.06
 - Spec: TR-SHP-006, TR-SHP-010

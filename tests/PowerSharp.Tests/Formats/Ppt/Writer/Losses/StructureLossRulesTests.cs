@@ -475,6 +475,21 @@ public sealed class StructureLossRulesTests
     // ---- Disabled round-trip records, FR-PPT-369 ----
 
     [TestMethod]
+    public void KioskRestart_AnotherTimeThanTheOneOfPowerPoint_IsReportedAtInfoLevel()
+    {
+        Presentation presentation = NewPresentation();
+        presentation.SlideShow.KioskRestart = System.TimeSpan.FromMinutes(5);
+        Assert.IsEmpty(Plan(presentation).Report.Losses);
+
+        presentation.SlideShow.KioskRestart = System.TimeSpan.FromSeconds(15);
+        ConversionLoss loss = Only(Plan(presentation));
+
+        Assert.AreEqual("show.kioskRestart", loss.Feature);
+        Assert.AreEqual(ConversionLossKind.Approximated, loss.Kind);
+        Assert.AreEqual(LossSeverity.Info, loss.Severity);
+    }
+
+    [TestMethod]
     public void RoundTripRecordsOff_ThemeFeaturesAreReducedAndReportedOnceAtInfoLevel()
     {
         Presentation presentation = NewPresentation();

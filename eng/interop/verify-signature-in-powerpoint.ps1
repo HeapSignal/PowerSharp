@@ -2,7 +2,7 @@
 #
 # A script for the PowerPoint wrapper of the reference runner, which gives it a hidden Application object as its first parameter:
 #
-#   Invoke-PowerPoint.ps1 -ScriptPath verify-signature-in-powerpoint.ps1 -ArgumentList <folder of .pptx>, <report.json>
+#   Invoke-PowerPoint.ps1 -ScriptPath verify-signature-in-powerpoint.ps1 -ArgumentList <folder of .pptx and .ppt>, <report.json>
 #
 # Each presentation is opened read-only and without a window. report.json gets one object per file: file, opened, count, error and signatures, each
 # with the members of the Office Signature object that could be read (a member that fails holds "error: ..."). The script never saves, never signs,
@@ -15,7 +15,7 @@ function Read-Member($block) {
 }
 
 $results = @()
-foreach ($file in Get-ChildItem -LiteralPath $folder -Filter *.pptx | Sort-Object Name) {
+foreach ($file in Get-ChildItem -LiteralPath $folder -File | Where-Object Extension -In .pptx, .ppt | Sort-Object Name) {
     $result = [ordered]@{ file = $file.Name; opened = $false; count = -1; signatures = @(); error = '' }
     $presentation = $null
     try {

@@ -18,6 +18,8 @@ namespace PowerSharp.Formats.Ppt.RoundTrip;
 /// </remarks>
 internal sealed class RoundTripRecordSet
 {
+    private const string TagName = "___PPT12";
+
     private readonly RecordReader _reader;
     private readonly List<RecordEntry> _records = [];
 
@@ -43,9 +45,44 @@ internal sealed class RoundTripRecordSet
             {
                 set._records.Add(child);
             }
+            else if (child.Header.Type == (ushort)RecordType.ProgTags && child.Header.IsContainer)
+            {
+                set.AddTagged(child);
+            }
         }
 
         return set;
+    }
+
+    // PowerPoint keeps the header and footer defaults of a master in its ___PPT12 tag.
+    private void AddTagged(in RecordEntry tags)
+    {
+        foreach (RecordEntry tag in _reader.Children(tags))
+        {
+            if (tag.Header.Type != (ushort)RecordType.ProgBinaryTag || !tag.Header.IsContainer)
+            {
+                continue;
+            }
+
+            string? name = null;
+            foreach (RecordEntry child in _reader.Children(tag))
+            {
+                if (child.Header.Type == (ushort)RecordType.CString)
+                {
+                    name ??= CStringAtom.Read(_reader, child, out _);
+                }
+                else if (child.Header.Type == (ushort)RecordType.BinaryTagDataBlob && name == TagName)
+                {
+                    foreach (RecordEntry record in _reader.Walk(child.BodyOffset, child.EndOffset))
+                    {
+                        if (IsRoundTrip((RecordType)record.Header.Type))
+                        {
+                            _records.Add(record);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// <summary>Finds a record.</summary>

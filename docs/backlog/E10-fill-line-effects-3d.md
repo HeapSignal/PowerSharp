@@ -734,7 +734,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.09.05 — Arrowhead visual tests
 
-- Status: review (every arrowhead passes with PowerPoint for macOS, the lowest 0.98; missing: the pictures of PowerPoint for Windows, step `pictures`)
+- Status: done
 - Estimate: S
 - Depends on: T10.09.03, S36.04
 - Spec: TR-FMT-007
@@ -1053,7 +1053,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.14.04 — Level A visual tests
 
-- Status: review (the decks and tests are there; the reference pictures of PowerPoint are missing)
+- Status: done
 - Estimate: S
 - Depends on: T10.14.03, S36.04
 - Spec: TR-FMT-010
@@ -1104,7 +1104,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.15.04 — Level B visual tests
 
-- Status: in-progress (the deck and its test exist; missing are the pictures of PowerPoint)
+- Status: in-progress (compared with PowerPoint for Windows on 2026-12-29: 22 of 32 shapes reach 0.85; bevels at the back and shapes seen from behind do not)
 - Estimate: S
 - Depends on: T10.15.03, S36.04
 - Spec: TR-FMT-010
@@ -1537,7 +1537,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.23.01 — Formatting reference decks
 
-- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
+- Status: done
 - Estimate: M
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: TR-FMT-003, TR-FMT-005, TR-FMT-006, TR-FMT-008

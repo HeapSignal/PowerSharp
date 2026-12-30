@@ -9,6 +9,7 @@ using PowerSharp.Formats.Ppt.Writer;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
+using PowerSharp.Testing;
 using PowerSharp.Tests.Pictures;
 
 namespace PowerSharp.Tests.Formats.Ppt.Writer;
@@ -67,6 +68,20 @@ public sealed class ActionWriterTests
         Assert.AreEqual(Describe(link), Describe(read.HoverAction!));
     }
 
+    [TestMethod]
+    [Requirement("FR-PPT-191")]
+    public void Write_ScreenTip_HasTheRecordsThatPowerPointAccepts()
+    {
+        using Presentation presentation = Create(out Slide slide);
+        VectorShape shape = slide.Shapes.Shapes.AddGeometry(PresetShape.Rectangle, PictureDeck.Box(0, 0, 900_000, 900_000));
+        shape.ClickAction = Hyperlink.ToUrl("https://example.org/") with { Tooltip = "Tip" };
+
+        WrittenRecord link = WrittenPpt.Write(presentation).Document.Tag("___PPT9").Single(static record => record.Type == RecordType.ExternalHyperlink9);
+
+        CollectionAssert.AreEqual((RecordType[])[RecordType.ExternalHyperlinkAtom, RecordType.CString, RecordType.ExternalHyperlinkFlagsAtom], link.ChildTypes);
+        Assert.AreEqual(0, link[RecordType.CString].Instance);
+        Assert.AreEqual(0u, link[RecordType.ExternalHyperlinkFlagsAtom].Number(0));
+    }
     [TestMethod]
     [DynamicData(nameof(Names))]
     public void Write_ActionOfARun_IsReadBack(string name)

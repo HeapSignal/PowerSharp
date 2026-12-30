@@ -105,7 +105,6 @@ internal static class MasterWriter
                     }
                 }
 
-                RoundTripWriter.WriteHeaderFooterDefaults(writer, master.HeaderFooter);
                 SlideWriter.WriteNumber(writer, RecordType.RoundTripOriginalMainMasterId12Atom, (uint)page.MasterNumber);
             }
         }

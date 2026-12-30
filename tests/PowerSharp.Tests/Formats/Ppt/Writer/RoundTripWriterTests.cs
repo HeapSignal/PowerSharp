@@ -77,9 +77,11 @@ public sealed class RoundTripWriterTests
 
         var written = WrittenPpt.Write(presentation);
 
-        Assert.AreEqual(0x0A, written.MainMasters[0][RecordType.RoundTripHeaderFooterDefaults12Atom].Body.Single());
+        // PowerPoint refuses the record outside the tag.
+        Assert.IsFalse(written.MainMasters[0].Has(RecordType.RoundTripHeaderFooterDefaults12Atom));
+        Assert.AreEqual(0x0A, written.MainMasters[0].Tag("___PPT12").Single().Body.Single());
         Assert.AreEqual(flags, written.Presentation.Masters[0].HeaderFooter);
-        Assert.IsFalse(WrittenPpt.Write(presentation, new PptSaveOptions { WriteRoundTripRecords = false }).MainMasters[0].Has(RecordType.RoundTripHeaderFooterDefaults12Atom));
+        Assert.IsEmpty(WrittenPpt.Write(presentation, new PptSaveOptions { WriteRoundTripRecords = false }).MainMasters[0].Tag("___PPT12"));
     }
 
     [TestMethod]

@@ -87,7 +87,9 @@ public sealed class StrictAcceptanceTests
             string xml = reader.ReadToEnd();
             foreach (string name in new[] { "presentationml/2006/main", "drawingml/2006/main", "officeDocument/2006/relationships\"" })
             {
-                if (xml.Contains("=\"http://schemas.openxmlformats.org/" + name, StringComparison.Ordinal))
+                // PowerPoint refuses an extended chart with the Strict DrawingML namespace.
+                bool isKept = name.StartsWith("drawingml", StringComparison.Ordinal) && entry.FullName.StartsWith("ppt/charts/chartEx", StringComparison.Ordinal);
+                if (!isKept && xml.Contains("=\"http://schemas.openxmlformats.org/" + name, StringComparison.Ordinal))
                 {
                     parts.Add(entry.FullName + ": " + name);
                 }

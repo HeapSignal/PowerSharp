@@ -882,7 +882,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.15.01 — Reference render tool
 
-- Status: review (`render --pdf` ran on 90 pages; the script for macOS has not run against PowerPoint itself, and nothing ran on Windows)
+- Status: review (`render` ran with PowerPoint for Windows on 2026-12-29: 82 pages, 0 failed; `m0-smoke` has no members until the privacy reviews are done, so the dry run of the subset is missing)
 - Estimate: L
 - Depends on: T36.04.04
 - Spec: FR-TST-170, FR-TST-171, FR-TST-176

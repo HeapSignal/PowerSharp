@@ -77,6 +77,17 @@ public sealed class RoundTripStylesReaderTests
     }
 
     [TestMethod]
+    public void Load_HeaderFooterDefaultsInTheTagOfTheMaster_AreRead()
+    {
+        byte[] tag = PptRecords.Container(0x138A, 0, PptRecords.CString(0, "___PPT12"), PptRecords.Record(0x138B, 0, 0, PptRecords.Atom(0x0424, [0x0B])));
+        var deck = new PptDeck(PptRecords.Container(0x1388, 0, tag));
+
+        using Presentation presentation = deck.Load();
+
+        Assert.AreEqual(new HeaderFooterFlags(SlideNumber: true, Header: false, Footer: true, DateTime: true), presentation.Masters.Single().HeaderFooter);
+    }
+
+    [TestMethod]
     public void Load_DocumentFlagsAndTableStyles_AreRead()
     {
         const string Id = "{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}";

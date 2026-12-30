@@ -51,6 +51,24 @@ The first run found two writer defects, both fixed before the run recorded here:
 
 Not covered: Microsoft 365 and other PowerPoint versions, PowerPoint for Mac and the web, and LibreOffice (TR-PPTX-013).
 
+### 2026-12-29, PowerPoint 16.0 build 20729 (32-bit, Office Home & Business 2019 retail)
+
+| Files | Opened | Found |
+|---|---|---|
+| PPTX and its variants: 183 decks, 918 files | All that open as input | A Strict deck with an extended chart was refused; fixed |
+| PPT files of the conformance suites | 719 of 719 | 103 of 775 were refused before; the causes are below |
+| Encrypted decks saved again (Agile and Standard), with the password | 356 of 360 | The other four come from the two `placeholder-patched` decks of the run of 2026-12-22, which PowerPoint refuses as they are |
+| ODP files: 178 decks in three versions and two profiles | 1,068 of 1,068 | 24 were refused before, and PowerPoint dropped most shapes of the others without a word; fixed |
+
+Causes of the refused PPT files, all fixed: the layout of `PrintOptionsAtom`, the form of the screen tip of a link, the place of the header and footer defaults, the order of the comment authors, date
+format 13, and a restart time of a kiosk show other than 5 minutes ([spec 22](../../spec/22-ppt-binary-io.md)).
+
+ODP files that open and still lose something in PowerPoint: `legend-order` loses 12 charts with a trend line of the type `moving-average` (ODF 1.3 and later), and `table-layout-and-borders` the five tables of
+slides 2 and 10, which have merged cells. `eng/interop/open-in-powerpoint.ps1` counts the shapes and takes these two as `-AllowedLoss`.
+
+Signatures: a PPTX file signed by PowerSharp has valid content and an untrusted certificate, as expected of a test certificate. A signed PPT file opens and shows one signature, but PowerPoint calls the content
+damaged. With `?ContentType=` in the `URI` of each reference it calls it changed instead (T32.17.02).
+
 ### 2026-12-28 and 2026-12-29, PowerPoint for macOS 16.118.1 (build 16.118.26121929)
 
 Commit 260afd2e3 plus the changes that this run led to. The scripts of the procedure need Windows, so each deck was opened by a script that saves it again as PPTX or PDF, and what came back was compared with what went in: slides, shapes,
@@ -107,7 +125,7 @@ LibreOffice refused a file that was cut off and one of random bytes, so the chec
 decks that PowerPoint refuses as PPTX already, and slide shows and templates (`.pps`, `.pot`), which may start a show or a new presentation. Both programs count the same slides in all 439. A run on 2026-12-28 with 137 files of the corpus gave the same answer.
 
 One defect was found, not in opening: PowerPoint opens `sections-shows.ppt` and saves it as PPT and PDF, but writes no file when it is told to save it as PPTX. Of ten decks with one setting each, only the one with print settings does the same. For handouts with 6 slides
-and frames the library writes `08 04 00 00 00` into `PrintOptionsAtom`, and PowerPoint `04 02 00 00 01`. The reader of the library assumes the same wrong layout. Not repaired yet.
+and frames the library writes `08 04 00 00 00` into `PrintOptionsAtom`, and PowerPoint `04 02 00 00 01`. The reader of the library assumes the same wrong layout. Repaired on 2026-12-29.
 
 Not opened anywhere: the PPT files that the robustness and determinism tests make in memory and never hand out.
 

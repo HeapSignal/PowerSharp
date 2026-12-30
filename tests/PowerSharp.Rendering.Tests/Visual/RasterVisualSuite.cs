@@ -46,6 +46,7 @@ public sealed class RasterVisualSuite
         .SelectMany(static file => file.Tags)
         .Where(static tag => tag.StartsWith(FeatureTag, StringComparison.Ordinal) && tag.EndsWith(ReferenceSuffix, StringComparison.Ordinal))
         .Select(static tag => tag[FeatureTag.Length..^ReferenceSuffix.Length])
+        .Where(static feature => Cached(feature)?.Format != "unknown") // An archive of several decks, such as the calibration of charts, has tests of its own.
         .Distinct(StringComparer.Ordinal)
         .Order(StringComparer.Ordinal)];
 

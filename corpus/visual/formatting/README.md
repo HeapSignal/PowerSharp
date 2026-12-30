@@ -11,4 +11,6 @@ The decks of the comparison of chapter 10 with PowerPoint (RR-FMT-039). `Formatt
 | `lines` | Dashes with each cap, compound lines, joins and miter limits, gradient lines | SSIM 0.98 |
 | `effects` | Each effect over its parameters | SSIM 0.95 |
 
+The pictures that PowerPoint for Windows drew of a deck are an archive of the corpus store. [generated-decks.json](../generated-decks.json) says how to record them, names the archive of each deck and says which shapes do not agree yet. `FormattingReferencePictureTests` checks that a picture exists for every shape of `gradients`, `picture-fills`, `lines` and `effects`.
+
 `manifest.json` lists the decks that programs under `tools/corpus-decks` make.

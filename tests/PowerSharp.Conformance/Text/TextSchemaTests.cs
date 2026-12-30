@@ -50,7 +50,7 @@ public sealed partial class TextSchemaTests
                 return;
             }
 
-            SchemaValidationResult result = new SchemaValidator(sets).Validate(new MemoryStream(written));
+            SchemaValidationResult result = new SchemaValidator(sets).Validate(new MemoryStream(StrictChartPercentages.ToSchemaForm(written)));
             Assert.AreEqual(conformance == OoxmlConformance.Strict ? ConformanceClass.Strict : ConformanceClass.Transitional, result.Conformance);
             errors.AddRange(result.Findings.Where(finding => IsText(finding) && !known.Contains(Key(finding))).Select(finding => $"{conformance} {finding}"));
         }

@@ -123,6 +123,11 @@ internal static partial class CanonicalOdfComparer
                 : LengthPattern().Replace(attribute.Value, Length);
         }
 
+        foreach (XElement geometry in root.Descendants().Where(static element => element.Name.LocalName == "enhanced-geometry"))
+        {
+            FillEmptyViewBox(geometry);
+        }
+
         InlineStyles(root);
         foreach (XElement element in root.DescendantsAndSelf())
         {
@@ -250,6 +255,24 @@ internal static partial class CanonicalOdfComparer
             "list-style" or "page-layout" => style.Name.LocalName,
             _ => "number",
         };
+    }
+
+    // An empty view box and one with the size of the shape in hundredths of a millimetre are the same coordinates.
+    private static void FillEmptyViewBox(XElement geometry)
+    {
+        XAttribute? box = geometry.Attributes().FirstOrDefault(static attribute => attribute.Name.LocalName == "viewBox");
+        string? width = Size(geometry.Parent, "width");
+        string? height = Size(geometry.Parent, "height");
+        if (box?.Value == "0 0 0 0" && width is not null && height is not null)
+        {
+            box.Value = "0 0 " + width + " " + height;
+        }
+
+        static string? Size(XElement? shape, string name)
+        {
+            string? length = shape?.Attributes().FirstOrDefault(attribute => attribute.Name.LocalName == name)?.Value;
+            return length?.EndsWith("hmm", StringComparison.Ordinal) == true ? length[..^3] : null;
+        }
     }
 
     // A length in hundredths of a millimetre, the unit that LibreOffice counts in.

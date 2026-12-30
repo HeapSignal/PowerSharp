@@ -245,7 +245,8 @@ internal static class RoundTripWriter
     }
 
     /// <summary>Writes which header and footer items the new pages of a master get, as <c>RoundTripHeaderFooterDefaults12Atom</c>.</summary>
-    /// <param name="writer">The writer, in the master.</param>
+    /// <remarks>PowerPoint refuses a file with the record beside the other round-trip records of the master.</remarks>
+    /// <param name="writer">The writer, in the data of the <c>___PPT12</c> tag of the master.</param>
     /// <param name="flags">The settings, or <see langword="null"/> for a master without any.</param>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
     internal static void WriteHeaderFooterDefaults(RecordWriter writer, HeaderFooterFlags? flags)

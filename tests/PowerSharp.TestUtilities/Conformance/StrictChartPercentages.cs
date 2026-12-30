@@ -7,12 +7,22 @@ using System.Xml.Linq;
 namespace PowerSharp.Testing.Conformance;
 
 /// <summary>
-/// The one place where Strict output differs from the Strict schema on purpose: the whole percentages of charts. The schema has only the percent string (<c>150%</c>); PowerPoint offers to repair a
+/// The two places where Strict output differs from the Strict schema on purpose. The first are the whole percentages of charts. The schema has only the percent string (<c>150%</c>); PowerPoint offers to repair a
 /// file that has it and opens the same file with the integer (<c>150</c>), measured on 2026-12-28 (docs/testing/manual/strict-output.md).
+/// The second is the DrawingML of extended charts (<c>cx:chartSpace</c>), which stays Transitional: PowerPoint refuses it in the Strict namespace, measured on 2026-12-29.
 /// </summary>
 public static class StrictChartPercentages
 {
     private static readonly XNamespace s_chart = "http://purl.oclc.org/ooxml/drawingml/chart";
+
+    private static readonly XNamespace s_extendedChart = "http://schemas.microsoft.com/office/drawing/2014/chartex";
+    private static readonly XNamespace s_transitionalDrawing = "http://schemas.openxmlformats.org/drawingml/2006/main";
+    private static readonly HashSet<string> s_colorPercentages = new(StringComparer.Ordinal)
+    {
+        "alpha", "alphaMod", "alphaOff", "blue", "blueMod", "green", "greenMod", "lum", "lumMod", "lumOff", "red", "redMod", "sat", "satMod", "satOff", "shade", "tint",
+    };
+
+    private static readonly XNamespace s_drawing = "http://purl.oclc.org/ooxml/drawingml/main";
 
     /// <summary>Gets the elements whose <c>val</c> is an integer in the file and a percent string in the schema.</summary>
     public static IReadOnlySet<string> Elements { get; } = new HashSet<string>(StringComparer.Ordinal)
@@ -33,10 +43,19 @@ public static class StrictChartPercentages
         stream.Write(file);
         using (var package = new ZipArchive(stream, ZipArchiveMode.Update, leaveOpen: true))
         {
+            bool isStrict = IsStrict(package);
             foreach (ZipArchiveEntry entry in package.Entries.Where(IsChart).ToArray())
             {
                 using Stream part = entry.Open();
                 var document = XDocument.Load(part, System.Xml.Linq.LoadOptions.PreserveWhitespace);
+                if (isStrict && document.Root!.Name.Namespace == s_extendedChart)
+                {
+                    ToStrictDrawing(document);
+                    part.SetLength(0);
+                    document.Save(part, System.Xml.Linq.SaveOptions.DisableFormatting);
+                    continue;
+                }
+
                 XAttribute[] integers = [.. Values(document).Where(static value => int.TryParse(value.Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out _))];
                 if (integers.Length == 0)
                 {
@@ -67,10 +86,41 @@ public static class StrictChartPercentages
         foreach (ZipArchiveEntry entry in package.Entries.Where(IsChart))
         {
             using Stream part = entry.Open();
-            refused.AddRange(Values(XDocument.Load(part)).Where(static value => value.Value.EndsWith('%')).Select(value => $"{entry.FullName}: c:{value.Parent!.Name.LocalName} {value.Value}"));
+            var document = XDocument.Load(part);
+            if (document.Root!.Name.Namespace == s_extendedChart && document.Descendants().FirstOrDefault(static element => element.Name.Namespace == s_drawing) is { } drawing)
+            {
+                refused.Add($"{entry.FullName}: a:{drawing.Name.LocalName} in the Strict namespace");
+            }
+
+            refused.AddRange(Values(document).Where(static value => value.Value.EndsWith('%')).Select(value => $"{entry.FullName}: c:{value.Parent!.Name.LocalName} {value.Value}"));
         }
 
         return refused;
+    }
+
+    // The DrawingML of an extended chart in the Strict namespace, with the percentages of colors as percent strings.
+    private static void ToStrictDrawing(XDocument document)
+    {
+        foreach (XElement element in document.Descendants().Where(static element => element.Name.Namespace == s_transitionalDrawing).ToArray())
+        {
+            element.Name = s_drawing + element.Name.LocalName;
+            if (s_colorPercentages.Contains(element.Name.LocalName) && element.Attribute("val") is { } value && int.TryParse(value.Value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int thousandths))
+            {
+                value.Value = (thousandths / 1000m).ToString(CultureInfo.InvariantCulture) + "%";
+            }
+        }
+    }
+
+    // An extended chart looks the same in both classes, so the main part says which one the package has.
+    private static bool IsStrict(ZipArchive package)
+    {
+        if (package.GetEntry("ppt/presentation.xml") is not { } entry)
+        {
+            return false;
+        }
+
+        using Stream part = entry.Open();
+        return XDocument.Load(part).Root!.Name.NamespaceName == "http://purl.oclc.org/ooxml/presentationml/main";
     }
 
     private static bool IsChart(ZipArchiveEntry entry)

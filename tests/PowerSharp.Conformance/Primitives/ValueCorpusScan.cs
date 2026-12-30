@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using System.Xml;
 using PowerSharp.Primitives.Values;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Conformance;
@@ -38,7 +39,17 @@ public sealed class ValueCorpusScan
         List<string> unexplained = [];
         foreach (PowerSharp.Testing.Corpus.CorpusFile file in files)
         {
-            ValueScanResult result = scanner.Scan(file.ReadAllBytes());
+            ValueScanResult result;
+            try
+            {
+                result = scanner.Scan(file.ReadAllBytes());
+            }
+            catch (Exception exception) when (file.HasTag("malformed") && (exception is XmlException or InvalidDataException))
+            {
+                // A part that is no XML has no values.
+                continue;
+            }
+
             total.Add(result);
             if (!file.HasTag("malformed"))
             {

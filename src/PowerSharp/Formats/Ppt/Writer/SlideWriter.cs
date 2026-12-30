@@ -133,7 +133,6 @@ internal static class SlideWriter
             {
                 RoundTripWriter.WriteTheme(writer, master.ThemeForReading, master, context);
                 RoundTripWriter.WriteColorMap(writer, master.ColorMapOrNull ?? new Themes.ColorMap(), master, context);
-                RoundTripWriter.WriteHeaderFooterDefaults(writer, master.HeaderFooter);
                 var styles = new MasterTextStyles();
                 styles.Body.CopyFrom(master.NotesStyle, null);
                 RoundTripWriter.WriteTextStyles(writer, RecordType.RoundTripNotesMasterTextStyles12Atom, styles, master, context);
@@ -146,7 +145,6 @@ internal static class SlideWriter
             {
                 RoundTripWriter.WriteTheme(writer, handout.ThemeForReading, handout, context);
                 RoundTripWriter.WriteColorMap(writer, handout.ColorMapOrNull ?? new Themes.ColorMap(), handout, context);
-                RoundTripWriter.WriteHeaderFooterDefaults(writer, handout.HeaderFooter);
             }
         }
 
@@ -248,6 +246,14 @@ internal static class SlideWriter
     {
         TagMap? strings = page.Page.ExistingCustomData?.Tags;
         TextStyleLevels? styles = page.Role is PptPageRole.MainMaster or PptPageRole.ContentMaster ? context.GetStyles(page) : null;
+        HeaderFooterFlags? defaults = page.Page switch
+        {
+            SlideMaster master when page.Role == PptPageRole.MainMaster => master.HeaderFooter,
+            NotesMaster master => master.HeaderFooter,
+            HandoutMaster master => master.HeaderFooter,
+            _ => null,
+        };
+        byte[] tag12 = context.Plan.WritesRoundTripRecords ? ProgTagWriter.Capture(context.Scope.Diagnostics, writer => RoundTripWriter.WriteHeaderFooterDefaults(writer, defaults)) : [];
         byte[] tag9 = styles is null ? [] : ProgTagWriter.Capture(context.Scope.Diagnostics, writer => TextMasterStyleWriter.WriteExtensions9(writer, styles));
         byte[] tag10 = ProgTagWriter.Capture(context.Scope.Diagnostics, writer =>
         {
@@ -267,7 +273,7 @@ internal static class SlideWriter
                 context.Stage.WritePageExtensions(writer, page);
             }
         });
-        if (strings is not { Count: > 0 } && tag9.Length == 0 && tag10.Length == 0)
+        if (strings is not { Count: > 0 } && tag12.Length + tag9.Length + tag10.Length == 0)
         {
             return;
         }
@@ -278,6 +284,7 @@ internal static class SlideWriter
             ProgTagWriter.WriteStrings(writer, strings);
         }
 
+        ProgTagWriter.WriteBinary(writer, ProgTagWriter.Tag12, tag12);
         ProgTagWriter.WriteBinary(writer, ProgTagWriter.Tag9, tag9);
         ProgTagWriter.WriteBinary(writer, ProgTagWriter.Tag10, tag10);
         writer.EndContainer();

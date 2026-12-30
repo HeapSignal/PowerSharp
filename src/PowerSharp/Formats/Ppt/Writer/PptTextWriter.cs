@@ -402,7 +402,8 @@ internal sealed class PptTextWriter
                         return new MetaRecord(RecordType.GenericDateMetaCharAtom, position, null);
                     }
 
-                    return new MetaRecord(RecordType.DateTimeMetaCharAtom, position, [(byte)index, 0, 0, 0]);
+                    // PowerPoint refuses a file with the format of the figure date (13) here, and writes the first format for it.
+                    return new MetaRecord(RecordType.DateTimeMetaCharAtom, position, [(byte)(index == MetaCharacterMapper.DateFormatCount ? 0 : index), 0, 0, 0]);
                 default:
                     return null;
             }

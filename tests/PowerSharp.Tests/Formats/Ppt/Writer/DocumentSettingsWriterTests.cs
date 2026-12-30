@@ -10,6 +10,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Formats.Ppt.Writer;
 
@@ -97,7 +98,7 @@ public sealed class DocumentSettingsWriterTests
         _ = presentation.CustomShows.Add("One", [presentation.Slides[1]]);
         ShowSettings settings = presentation.SlideShow;
         settings.Mode = SlideShowMode.Kiosk;
-        settings.KioskRestart = TimeSpan.FromMinutes(2);
+        settings.KioskRestart = TimeSpan.FromMinutes(5);
         settings.Loop = true;
         settings.ShowNarration = false;
         settings.ShowAnimation = false;
@@ -111,11 +112,30 @@ public sealed class DocumentSettingsWriterTests
         WrittenRecord.AreEqual(read.CustomShows[0].Slides, read.Slides[3], read.Slides[0]);
         ShowSettings actual = read.SlideShow;
         Assert.AreEqual(SlideShowMode.Kiosk, actual.Mode);
-        Assert.AreEqual(TimeSpan.FromMinutes(2), actual.KioskRestart);
+        Assert.AreEqual(TimeSpan.FromMinutes(5), actual.KioskRestart);
         Assert.AreEqual(
             (true, false, false, false), (actual.EffectiveLoop, actual.EffectiveShowNarration, actual.EffectiveShowAnimation, actual.EffectiveUseTimings));
         Assert.AreEqual(ColorSpec.FromSrgb(1, 2, 3), actual.PenColor);
         Assert.AreSame(read.CustomShows[0], actual.Range.Show);
+    }
+
+    // PowerPoint 16.0 opens a file with the numbers 0, 300,000 and the largest one here, and refuses each other one, also in a file that it wrote itself.
+    [TestMethod]
+    [DataRow(-1, 0x7FFFFFFFu)]
+    [DataRow(0, 0u)]
+    [DataRow(15, 300_000u)]
+    [DataRow(300, 300_000u)]
+    [DataRow(3600, 300_000u)]
+    [Requirement("FR-PPT-254")]
+    public void Write_KioskRestart_IsATimeThatPowerPointAccepts(int seconds, uint expected)
+    {
+        using Presentation presentation = Create(1);
+        presentation.SlideShow.Mode = SlideShowMode.Kiosk;
+        presentation.SlideShow.KioskRestart = seconds < 0 ? null : TimeSpan.FromSeconds(seconds);
+
+        var written = WrittenPpt.Write(presentation);
+
+        Assert.AreEqual(expected, written.Document[RecordType.SlideShowDocInfoAtom].Number(4));
     }
 
     [TestMethod]
@@ -140,6 +160,52 @@ public sealed class DocumentSettingsWriterTests
         Assert.IsFalse(document.Has(RecordType.NamedShows));
         Assert.IsFalse(document.Has(RecordType.PrintOptionsAtom));
         Assert.IsFalse(document.Has(RecordType.CommentIndex10));
+    }
+
+    // The bytes are the ones that PowerPoint 16.0 for Windows writes for the same print settings of a PPTX file.
+    [TestMethod]
+    [DataRow(PrintWhat.Slides, PrintColorMode.BlackAndWhite, false, false, false, "0000000000")]
+    [DataRow(PrintWhat.Slides, PrintColorMode.Grayscale, false, false, false, "0001000000")]
+    [DataRow(PrintWhat.Slides, PrintColorMode.Color, true, false, false, "0002010000")]
+    [DataRow(PrintWhat.Slides, PrintColorMode.Color, false, true, false, "0002000100")]
+    [DataRow(PrintWhat.Slides, PrintColorMode.Color, false, false, true, "0002000001")]
+    [DataRow(PrintWhat.Handouts1, PrintColorMode.Color, false, false, false, "0902000000")]
+    [DataRow(PrintWhat.Handouts2, PrintColorMode.Color, false, false, false, "0202000000")]
+    [DataRow(PrintWhat.Handouts3, PrintColorMode.Color, false, false, false, "0302000000")]
+    [DataRow(PrintWhat.Handouts4, PrintColorMode.Color, false, false, false, "0702000000")]
+    [DataRow(PrintWhat.Handouts6, PrintColorMode.Color, false, false, false, "0402000000")]
+    [DataRow(PrintWhat.Handouts9, PrintColorMode.Color, false, false, false, "0802000000")]
+    [DataRow(PrintWhat.Notes, PrintColorMode.Color, false, false, false, "0502000000")]
+    [DataRow(PrintWhat.Outline, PrintColorMode.Color, false, false, false, "0602000000")]
+    [Requirement("FR-PPT-051")]
+    public void Write_PrintOptions_HaveTheBytesOfPowerPointAndAreReadBack(PrintWhat what, PrintColorMode color, bool hidden, bool fit, bool frame, string expected)
+    {
+        using Presentation presentation = Create(1);
+        presentation.Print.What = what;
+        presentation.Print.ColorMode = color;
+        presentation.Print.PrintHiddenSlides = hidden;
+        presentation.Print.ScaleToFitPaper = fit;
+        presentation.Print.FrameSlides = frame;
+
+        var written = WrittenPpt.Write(presentation);
+
+        Assert.AreEqual(expected, Convert.ToHexString(written.Document[RecordType.PrintOptionsAtom].Body));
+        PrintSettings read = written.Presentation.Print;
+        Assert.AreEqual((what, color, hidden, fit, frame), (read.EffectiveWhat, read.EffectiveColorMode, read.EffectivePrintHiddenSlides, read.EffectiveScaleToFitPaper, read.EffectiveFrameSlides));
+    }
+
+    [TestMethod]
+    public void Write_CommentAuthors_ComeBeforeTheFontEmbedFlags()
+    {
+        using Presentation presentation = Create(1);
+        presentation.Settings.SaveSubsetFonts = true;
+        presentation.ViewSettings.GridSpacing = new Size2D(Length.FromInches(1), Length.FromInches(1));
+        _ = presentation.Slides[0].Comments.Add(presentation.Commenters.Add("First Reviewer", "FR"), "A comment");
+
+        RecordType[] types = [.. WrittenPpt.Write(presentation).Document.Tag("___PPT10").Select(static record => record.Type)];
+
+        // PowerPoint refuses a file with another order.
+        CollectionAssert.AreEqual((RecordType[])[RecordType.GridSpacing10Atom, RecordType.CommentIndex10, RecordType.FontEmbedFlags10Atom], types);
     }
 
     [TestMethod]

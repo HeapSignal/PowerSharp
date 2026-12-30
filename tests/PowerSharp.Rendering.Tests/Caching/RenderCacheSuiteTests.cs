@@ -202,7 +202,7 @@ public sealed class RenderCacheSuiteTests
     [Requirement("FR-ENH-342")]
     public void SlidesOfTheCorpus_AreByteIdenticalFromTheCache()
     {
-        CorpusFile[] files = [.. Corpus.Query("format:pptx and not malformed").Where(static file => file.IsCached).Take(2)];
+        CorpusFile[] files = [.. Corpus.Query("format:pptx and not malformed and not hostile").Where(static file => file.IsCached).Take(2)];
         if (files.Length == 0)
         {
             Assert.Inconclusive("The corpus store has no deck.");

@@ -197,7 +197,7 @@ public sealed class AreaMapperRegistrationTests
     [Timeout(TestTimeouts.Slow)] // It reads every deck of the corpus, so it grows with it.
     public void CorpusDecks_LoadedAndWritten_AreUnchangedAndShowWhatTheirXmlHolds()
     {
-        CorpusFile[] decks = [.. Corpus.Query("format:pptx and not malformed").Where(static file => file.IsCached)];
+        CorpusFile[] decks = [.. Corpus.Query("format:pptx and not malformed and not hostile").Where(static file => file.IsCached)];
         if (decks.Length == 0)
         {
             Assert.Inconclusive("No PPTX deck is in corpus/.cache. Fill it with: " + Corpus.FetchCommand);
