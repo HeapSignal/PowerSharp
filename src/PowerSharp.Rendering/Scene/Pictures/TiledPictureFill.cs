@@ -17,7 +17,7 @@ namespace PowerSharp.Rendering.Scene;
 /// <para>
 /// Measured in PowerPoint: a tile has the natural size of the whole picture times the scale, also when the picture is cropped: the crop is
 /// stretched over it. A negative crop does not leave gaps; the tiles repeat at the size of the picture in the tile. The <c>dpi</c> of the fill is
-/// ignored and the offsets are not scaled.
+/// ignored and the offsets are not scaled. A tile with a scale of zero or below draws nothing at all.
 /// </para>
 /// <para>
 /// The first tile of an image paint is placed against the bounds of the area it fills, so an offset cannot be a part of the paint. The filled area is
@@ -37,9 +37,9 @@ internal static class TiledPictureFill
     /// <param name="area">What is filled.</param>
     internal static void Draw(DisplayListBuilder builder, ImageResource image, TileMode tile, RelativeRect crop, in PaintFrame frame, FillArea area)
     {
-        var scale = new Vector2((float)Math.Abs(tile.ScaleX.ToFraction()), (float)Math.Abs(tile.ScaleY.ToFraction()));
+        var scale = new Vector2((float)tile.ScaleX.ToFraction(), (float)tile.ScaleY.ToFraction());
         var part = new Vector2((float)PicturePlacement.GetWidth(crop), (float)PicturePlacement.GetHeight(crop));
-        if (scale.X == 0 || scale.Y == 0 || !Matrix3x2.Invert(frame.Transform, out Matrix3x2 toFrame))
+        if (!(scale.X > 0 && scale.Y > 0) || !Matrix3x2.Invert(frame.Transform, out Matrix3x2 toFrame))
         {
             return;
         }

@@ -90,6 +90,19 @@ public sealed class PictureFillTests
         Assert.AreEqual(-45f, FillBounds(page).X, 1e-3f);
     }
 
+    /// <summary>Measured with −50 % by 50 %: the shape has no fill.</summary>
+    [TestMethod]
+    [DataRow(-50, 50)]
+    [DataRow(50, -50)]
+    [DataRow(0, 50)]
+    public void Tile_WithoutAPositiveScale_DrawsNothing(int x, int y)
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        _ = AddShape(scene, new TileMode(default, default, Ratio.FromPercent(x), Ratio.FromPercent(y), TileMirroring.None, RectAlignment.TopLeft));
+
+        Assert.IsEmpty(scene.BuildSlide(0).Paints<ImagePaint>());
+    }
+
     /// <summary>A shape turned by 90° whose fill does not turn: tiles start at the corner of the upright rectangle around it.</summary>
     [TestMethod]
     public void Tile_ThatDoesNotTurn_IsAlignedOnThePage()
