@@ -1511,8 +1511,13 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 10.0.x
-      # No step fetches the corpus yet: the corpus tool can only fetch everything, and hostile files must not come to a runner with a network (FR-TST-500). Without files in
-      # corpus/.cache the test is inconclusive, and the summary fails the job because PowerPoint was not asked.
+      # The store is a folder that the account of the runner can read. Hostile files must not come to a runner with a network (FR-TST-500).
+      - name: Fetch the corpus
+        env:
+          POWERSHARP_CORPUS_STORE: ${{ vars.REFERENCE_RUNNER_CORPUS_STORE }}
+        run: |
+          if (-not $env:POWERSHARP_CORPUS_STORE) { Write-Output "::error::Set the repository variable REFERENCE_RUNNER_CORPUS_STORE to the folder of the corpus store."; exit 1 }
+          dotnet run --project tools/corpus -c Release -- fetch --exclude-group hostile
       - name: Build the reference tool
         run: dotnet build tools/reference-render/ReferenceRender.csproj -c Release
       - name: Open the outputs in PowerPoint

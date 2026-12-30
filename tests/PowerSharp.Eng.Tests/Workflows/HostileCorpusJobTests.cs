@@ -115,11 +115,29 @@ public sealed class HostileCorpusJobTests
                     run: powersharp-corpus fetch --query "format:pptx and not hostile"
                   - name: Fetch with an exclusion
                     run: powersharp-corpus fetch --group m365 --exclude-group hostile
+                  - name: Fetch everything else
+                    run: dotnet run --project tools/corpus -c Release -- fetch --exclude-group hostile
                   - name: Validate only
                     run: powersharp-corpus validate
             """;
 
         CollectionAssert.AreEqual(Array.Empty<string>(), Lint(Jobs));
+    }
+
+    [TestMethod]
+    [DataRow("--exclude-group malformed")]
+    [DataRow("--exclude-group hostile-x")]
+    public void FetchOfEverythingButAnotherGroup_IsHostile(string options)
+    {
+        string jobs = $"""
+            jobs:
+              roundtrip:
+                runs-on: ubuntu-latest
+                steps:
+                  - run: powersharp-corpus fetch {options}
+            """;
+
+        Assert.IsNotEmpty(Lint(jobs));
     }
 
     [TestMethod]

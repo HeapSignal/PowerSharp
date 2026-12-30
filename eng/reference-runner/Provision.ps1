@@ -66,6 +66,8 @@ $settings = @(
     @("$office\PowerPoint\Security", 'VBAWarnings', 4)
 )
 
+$accountAddIns = 'HKCU:\Software\Microsoft\Office\PowerPoint\Addins'
+
 function Test-Administrator {
     $principal = New-Object Security.Principal.WindowsPrincipal ([Security.Principal.WindowsIdentity]::GetCurrent())
     return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -82,15 +84,38 @@ function Get-AddIns {
     foreach ($hive in 'HKCU:\Software', 'HKLM:\Software', 'HKLM:\Software\WOW6432Node') {
         foreach ($key in @(Get-ChildItem -LiteralPath "$hive\Microsoft\Office\PowerPoint\Addins" -ErrorAction SilentlyContinue)) {
             $load = Get-Setting $key.PSPath 'LoadBehavior'
+            # The value of the account counts instead of the one for the whole computer.
+            $own = Get-Setting "$accountAddIns\$($key.PSChildName)" 'LoadBehavior'
+            if ($null -ne $own) { $load = $own }
             if ($null -ne $load -and ($load -band 3) -ne 0) {
-                [pscustomobject]@{ Name = $key.PSChildName; Path = $key.PSPath; Value = 'LoadBehavior'; OfAccount = $hive -eq 'HKCU:\Software' }
+                [pscustomobject]@{ Name = $key.PSChildName; Path = $key.PSPath; Value = 'LoadBehavior' }
             }
         }
     }
     foreach ($key in @(Get-ChildItem -LiteralPath "$office\PowerPoint\AddIns" -ErrorAction SilentlyContinue)) {
         if ((Get-Setting $key.PSPath 'AutoLoad')) {
-            [pscustomobject]@{ Name = $key.PSChildName; Path = $key.PSPath; Value = 'AutoLoad'; OfAccount = $true }
+            [pscustomobject]@{ Name = $key.PSChildName; Path = $key.PSPath; Value = 'AutoLoad' }
         }
+    }
+}
+
+function Get-ConnectedAddIns {
+    # What PowerPoint itself says, because the registry only tells what it should do. It is not asked while somebody uses it.
+    if (Get-Process -Name POWERPNT -ErrorAction SilentlyContinue) { throw 'PowerPoint is open, so that it was not asked which add-ins it loads' }
+    $application = New-Object -ComObject PowerPoint.Application
+    try {
+        foreach ($addIn in $application.COMAddIns) { if ($addIn.Connect) { $addIn.ProgId } }
+        foreach ($addIn in $application.AddIns) { if ($addIn.Loaded) { $addIn.Name } }
+    }
+    finally {
+        $application.Quit()
+        [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($application)
+        $addIn = $null
+        $application = $null
+        [GC]::Collect()
+        [GC]::WaitForPendingFinalizers()
+        # The next step of the job needs a PowerPoint that is closed.
+        for ($i = 0; $i -lt 60 -and (Get-Process -Name POWERPNT -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }
     }
 }
 
@@ -127,9 +152,12 @@ function Invoke-Profile {
             Set-ItemProperty -LiteralPath $setting[0] -Name $setting[1] -Value $setting[2] -Type DWord
         }
     }
-    foreach ($addIn in @(Get-AddIns | Where-Object OfAccount)) {
+    foreach ($addIn in @(Get-AddIns)) {
         if ($PSCmdlet.ShouldProcess($addIn.Name, 'Do not load the add-in for this account')) {
-            Set-ItemProperty -LiteralPath $addIn.Path -Name $addIn.Value -Value 0 -Type DWord
+            # An add-in of the whole computer stays on for the other accounts: this one gets a value of its own.
+            $path = if ($addIn.Value -eq 'LoadBehavior') { "$accountAddIns\$($addIn.Name)" } else { $addIn.Path }
+            if (-not (Test-Path -LiteralPath $path)) { New-Item -Path $path -Force | Out-Null }
+            Set-ItemProperty -LiteralPath $path -Name $addIn.Value -Value 0 -Type DWord
         }
     }
 
@@ -168,8 +196,17 @@ function Invoke-Verify {
         $value = Get-Setting $setting[0] $setting[1]
         if ($value -ne $setting[2]) { $problems.Add("$($setting[0])\$($setting[1]) is '$value', not $($setting[2])") }
     }
-    $addIns = @(Get-AddIns)
+    $addIns = @(Get-AddIns | Sort-Object -Property Name -Unique)
     foreach ($addIn in $addIns) { $problems.Add("PowerPoint loads the add-in $($addIn.Name)") }
+
+    if ($powerPoint) {
+        try {
+            foreach ($name in @(Get-ConnectedAddIns)) {
+                if ($addIns.Name -notcontains $name) { $problems.Add("PowerPoint loads the add-in $name although it is switched off") }
+            }
+        }
+        catch { $problems.Add("add-ins: $($_.Exception.Message)") }
+    }
 
     try { & $fontScript -VerifyOnly -Strict }
     catch { $problems.Add("fonts: $($_.Exception.Message)") }

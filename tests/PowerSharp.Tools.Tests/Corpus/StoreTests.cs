@@ -118,6 +118,30 @@ public sealed class StoreTests
         Assert.AreEqual("False True False", string.Join(' ', blobs.Select(blob => File.Exists(repo.CachePath(blob)))));
     }
 
+    // A computer with a network gets no hostile file, and none at all when the name of the group is wrong.
+    [TestMethod]
+    [Requirement("FR-TST-500")]
+    public void Fetch_ExcludeGroup_LeavesItsFilesInTheStore()
+    {
+        using var repo = new Repo();
+        Blob[] blobs = CreateBlobs(3, 500);
+        repo.WriteManifest(blobs);
+        foreach (Blob blob in blobs)
+        {
+            _ = repo.PutInLocalStore(blob);
+        }
+
+        string group = blobs[0].Id.Split('/')[0];
+        RunResult wrong = repo.Run("--store", repo.StoreDirectory, "--exclude-group", group + "x", "fetch");
+        Assert.AreEqual(Cli.ValidationFailed, wrong.ExitCode, wrong.Output);
+        Assert.Contains("CAC006", wrong.Output);
+
+        RunResult result = repo.Run("--store", repo.StoreDirectory, "--exclude-group", group, "fetch");
+        Assert.AreEqual(Cli.Success, result.ExitCode, result.Output);
+        Assert.StartsWith("corpus fetch: 0 files, 0 downloaded", result.Output);
+        Assert.IsFalse(blobs.Any(blob => File.Exists(repo.CachePath(blob))));
+    }
+
     [TestMethod]
     [Requirement("FR-TST-041")]
     public void Fetch_CachedFileWithWrongContent_IsReplaced()

@@ -892,7 +892,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.15.02 — Reference runner provisioning
 
-- Status: review (the script exists; its step `Verify` runs with `eng/windows/Run-WindowsTasks.ps1 -Only runner`; it never ran on Windows)
+- Status: review (the script exists, and its step `Verify` ran on Windows on 2026-12-30, also in Windows PowerShell; `Account` and `Profile` wait for the person who owns the computer)
 - Estimate: M
 - Depends on: T36.15.01, T36.28.04
 - Spec: FR-TST-172, FR-TST-504

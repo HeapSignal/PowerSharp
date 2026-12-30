@@ -10,7 +10,16 @@ namespace PowerSharp.CorpusTool;
 /// <param name="ManifestFile">The repository-relative manifest file.</param>
 /// <param name="Line">The line of the hash in the manifest.</param>
 /// <param name="Redistributable">Whether the file may be passed on.</param>
-internal sealed record CorpusFile(string Id, string Sha256, long? Size, string ManifestFile, int Line, bool Redistributable = false);
+internal sealed record CorpusFile(string Id, string Sha256, long? Size, string ManifestFile, int Line, bool Redistributable = false)
+{
+    /// <summary>Tells whether the file is in a source group. Its id and its manifest both name the group; one of them is enough, so that a mistake in the other lets no file through.</summary>
+    /// <param name="group">The name of the group.</param>
+    /// <returns><see langword="true"/> for a file of the group.</returns>
+    public bool IsIn(string group)
+    {
+        return Id.StartsWith(group + "/", StringComparison.OrdinalIgnoreCase) || string.Equals(Path.GetFileNameWithoutExtension(ManifestFile), group, StringComparison.OrdinalIgnoreCase);
+    }
+}
 
 /// <summary>The cache <c>corpus/.cache/</c> (ignored by git): <c>&lt;first two digits&gt;/&lt;key&gt;</c>, the layout of the store.</summary>
 /// <param name="Root">The cache directory.</param>
@@ -156,7 +165,8 @@ internal static class CorpusFiles
 /// <param name="Retries">How often a download that is interrupted is continued within one run; the files stay for the next run.</param>
 /// <param name="RetryDelay">The pause before the first retry; it doubles for each further one.</param>
 /// <param name="RedistributableOnly">Whether only the files are fetched that may be passed on. A job whose pictures and reports everybody can read uses it.</param>
-internal sealed record FetchOptions(int Jobs, int Retries, TimeSpan RetryDelay, bool RedistributableOnly = false)
+/// <param name="ExcludedGroups">The source groups whose files stay in the store, as <c>hostile</c> for a computer with a network (FR-TST-500).</param>
+internal sealed record FetchOptions(int Jobs, int Retries, TimeSpan RetryDelay, bool RedistributableOnly = false, IReadOnlyList<string>? ExcludedGroups = null)
 {
     /// <summary>The default number of parallel downloads.</summary>
     public const int DefaultJobs = 8;
@@ -211,6 +221,19 @@ internal static class Fetcher
         if (options.RedistributableOnly)
         {
             files = [.. files.Where(static file => file.Redistributable)];
+        }
+
+        foreach (string group in options.ExcludedGroups ?? [])
+        {
+            if (!CorpusFiles.Read(layout, new FindingBag()).Any(file => file.IsIn(group)))
+            {
+                // Nothing is fetched: a name with a typing error would bring what it should keep away.
+                findings.Add("CAC006", CorpusCache.RelativeDirectory, 0, FormattableString.Invariant($"no manifest has the group '{group}' of --exclude-group; nothing was fetched"));
+                files = [];
+                break;
+            }
+
+            files = [.. files.Where(file => !file.IsIn(group))];
         }
 
         var cache = CorpusCache.Of(layout);
@@ -488,6 +511,9 @@ internal sealed class StoreOptions
     /// <summary>Gets a value that tells whether <c>--redistributable-only</c> was given.</summary>
     public bool RedistributableOnly { get; private set; }
 
+    /// <summary>Gets the values of <c>--exclude-group</c>.</summary>
+    public List<string> ExcludedGroups { get; } = [];
+
     /// <summary>Takes an option of <c>fetch</c> and <c>verify</c> from the arguments.</summary>
     /// <param name="args">The arguments.</param>
     /// <param name="index">The index of the option; it is moved to the last argument that was used.</param>
@@ -516,6 +542,12 @@ internal sealed class StoreOptions
         if (option == "--store")
         {
             Store = value;
+            return null;
+        }
+
+        if (option == "--exclude-group")
+        {
+            ExcludedGroups.Add(value);
             return null;
         }
 
@@ -570,7 +602,7 @@ internal static class StoreCommands
     private static int Fetch(CorpusLayout layout, StoreOptions options, TextWriter output, int jobs, Func<string, string?> environment)
     {
         using ICorpusStore store = StoreFactory.Create(options.Store, environment);
-        FetchOptions fetchOptions = FetchOptions.Default with { Jobs = jobs, RedistributableOnly = options.RedistributableOnly };
+        FetchOptions fetchOptions = FetchOptions.Default with { Jobs = jobs, RedistributableOnly = options.RedistributableOnly, ExcludedGroups = options.ExcludedGroups };
         FetchReport report = Fetcher.RunAsync(layout, store, fetchOptions, CancellationToken.None).GetAwaiter().GetResult();
         WriteFindings(output, report.Findings);
         output.WriteLine(FormattableString.Invariant($"corpus fetch: {report.Total} files, {report.Downloaded} downloaded ({report.Resumed} resumed), {report.Cached} already in the cache, {report.Findings.Count} errors."));

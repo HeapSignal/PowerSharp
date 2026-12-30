@@ -9,11 +9,12 @@ The Windows computer on which PowerPoint makes the truth baselines and opens the
 3. Sign in with that account, start PowerPoint once, close it, and run `powershell -File eng/reference-runner/Provision.ps1 -Step Profile -ImageVersion 2026.12-1`. With `-RunnerFolder` and `-RepositoryUrl` it also registers the GitHub runner with the label `powerpoint`; GitHub's program asks for the token.
 4. Sign out and in, then `powershell -File eng/reference-runner/Provision.ps1 -Step Verify`. Put its output into the pull request. It has no names of people.
 5. Start the runner in the signed-in session (`run.cmd`). PowerPoint needs a desktop, so the runner is not a service.
-6. Set the repository variable `REFERENCE_RUNNER` to `true`. The nightly job starts then.
+6. Give the account read access to the folder of the corpus store, and set the repository variable `REFERENCE_RUNNER_CORPUS_STORE` to that folder. The job copies the files from there, without the group `hostile`, which must not come to a computer with a network (FR-TST-500).
+7. Set the repository variable `REFERENCE_RUNNER` to `true`. The nightly job starts then.
 
 Give the image a new version whenever Windows, PowerPoint, a font or a setting changes; the baselines name it. After a new build of PowerPoint run `powersharp-reference-render regenerate` ([tools/reference-render](../../tools/reference-render/README.md)).
 
-The nightly job has no corpus files yet. `powersharp-corpus fetch` downloads every file, the hostile ones too, and those must not come to a computer with a network (FR-TST-500). Before step 6 the tool needs a way to leave the group `hostile` out, and the job a step that uses it. Until then the job fails with "PowerPoint was not asked".
+`Profile` switches add-ins off for this account only, those of the whole computer too: the value of an account counts before the one of the computer. `Verify` asks PowerPoint itself which add-ins it loaded, so PowerPoint must be closed.
 
 ## Running a script in PowerPoint
 

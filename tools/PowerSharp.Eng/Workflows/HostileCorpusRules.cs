@@ -43,7 +43,7 @@ internal static partial class WorkflowLint
     /// <b>Fetching hostile files</b> is any of: a <c>powersharp-corpus</c> (or <c>tools/corpus</c>) <c>fetch</c> command that
     /// names the <c>hostile</c> group, tag or subset anywhere in its arguments (<c>--group hostile</c>, <c>--subset hostile-smoke</c>,
     /// a tag query with <c>hostile</c>; a negation such as <c>not hostile</c> or <c>--exclude-group hostile</c> does not count), or that
-    /// has no selection option at all (<c>--group</c>, <c>--subset</c>, <c>--tag</c>, <c>--query</c>, <c>--filter</c>, <c>--only</c>),
+    /// has neither <c>--exclude-group hostile</c> nor a selection option (<c>--group</c>, <c>--subset</c>, <c>--tag</c>, <c>--query</c>, <c>--filter</c>, <c>--only</c>),
     /// because <c>fetch</c> then downloads every manifest entry, the <c>hostile</c> group included; an
     /// <c>actions/download-artifact</c> step, or a <c>gh run download</c> or <c>gh release download</c> command, whose name or pattern
     /// is <c>hostile</c>, <c>fuzz-findings</c> (also <c>fuzz/findings</c>, <c>fuzz_findings</c>) or <c>minimized.bin</c> (SR-TST-006).
@@ -251,7 +251,7 @@ internal static partial class WorkflowLint
         }
 
         string text = HostileNegation().Replace(rest, string.Empty);
-        return HostileName().IsMatch(text) || !CorpusSelection().IsMatch(text);
+        return HostileName().IsMatch(text) || (!CorpusSelection().IsMatch(text) && !HostileGroupExclusion().IsMatch(rest));
     }
 
     private static bool IsFindingsDownload(List<YamlLine> lines, StepRange step, int usesIndex)
@@ -612,6 +612,10 @@ internal static partial class WorkflowLint
 
     [GeneratedRegex(@"(?<![\w-])--(?:group|subset|tag|query|filter|only)(?![\w-])", RegexOptions.CultureInvariant)]
     private static partial Regex CorpusSelection();
+
+    // Exactly what the corpus tool takes, so that a fetch of everything else is known to leave the group in the store.
+    [GeneratedRegex(@"(?<![\w-])--exclude-group\s+hostile(?=\s|$)", RegexOptions.CultureInvariant)]
+    private static partial Regex HostileGroupExclusion();
 
     [GeneratedRegex(@"(?<![\w-])not\s+(?:tag:|group:|subset:)?hostile|--exclude[\w-]*[=\s]+\S*hostile\S*|!\s*hostile", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex HostileNegation();
