@@ -953,8 +953,11 @@ With `fontAlgn` `auto` or `base`, segments share the roman baseline. With `t`, t
 3. At the end of a line the blank behind a mark is dropped when the mark fits only without it.
 4. A quarter em is added between an East Asian character and a Western letter or digit next to it.
 5. In Traditional Chinese, commas and full stops stand in the middle of their cell and are treated as middle dots.
+6. Traditional Chinese question and exclamation marks, and in vertical text these, colons and semicolons, keep their em under `Clreq` (CLREQ 6.3.2); only the blank of a bracket beside them collapses.
+7. Under `Klreq` there is no space between a Western letter or digit and Hangul that follows it directly, such as a particle (KLREQ 5.2).
+8. While `eaLnBrk` is on, no line starts with these characters behind an East Asian character: `Jlreq`: U+2010, U+2013, U+301C, U+30A0; `Klreq`: these and U+00B7; `Clreq`: U+002F, U+00B7, U+2013, U+2027, U+301C, U+FF0F, U+FF5E (its basic level). The other prohibitions are those of section 6.9.
 
-These rules were written without the text of the three documents at hand and have to be compared with them: the amount of rule 4 in `Klreq` and whether it applies there; a comma or full stop before a middle dot, where 3/4 em stays; a middle dot at the end of a line, which loses only the blank behind it; symbols in rule 4, to which it is not applied; rule 5; and the first line in rule 2, for which JLREQ has more than one method. Blanks inside a line are not shortened to fit one more character.
+The rules were compared with the three documents on 30 December 2026, from extracts of their sections and not by a full reading. Where a document allows several ways, the mode takes: the first method of JLREQ 3.1.5 for brackets at the start of a line; a full line loses the blank behind its last mark, for a middle dot only the one behind it (as JIS X 4051); consecutive Chinese marks take 1.5 em; hanging follows `hangingPunct`. Not done: blanks inside a line are not shortened to fit one more character; justification keeps the order of section 6.11.8; the em space behind a Japanese question mark that ends a sentence is left to the text; signs beside Hangul get no space.
 
 ### 6.12 Text box layout
 

@@ -31,12 +31,14 @@ internal sealed class PunctuationAdjustment
     private const float FullWidthTolerance = 0.05f;
 
     private readonly ItemizedParagraph _paragraph;
+    private readonly CjkTypography _mode;
     private readonly float _fontScale;
     private readonly CharacterClass[] _classes;
 
-    private PunctuationAdjustment(ItemizedParagraph paragraph, float fontScale, CharacterClass[] classes)
+    private PunctuationAdjustment(ItemizedParagraph paragraph, CjkTypography mode, float fontScale, CharacterClass[] classes)
     {
         _paragraph = paragraph;
+        _mode = mode;
         _fontScale = fontScale;
         _classes = classes;
     }
@@ -64,6 +66,9 @@ internal sealed class PunctuationAdjustment
 
         /// <summary>A letter of Latin, Greek or Cyrillic, or a digit.</summary>
         Western = 6,
+
+        /// <summary>A mark in the middle or at the side of its em that CLREQ does not let narrow: it stands beside marks like one in the middle.</summary>
+        Fixed = 7,
     }
 
     /// <summary>Creates the spacing of a paragraph.</summary>
@@ -88,9 +93,11 @@ internal sealed class PunctuationAdjustment
             }
 
             bool isCentered = mode == CjkTypography.Clreq && ThemeScriptMap.CodeOfEastAsianLanguage(item.Style.Language) == "Hant";
+            bool isVertical = item.Orientation != LayoutItemOrientation.Horizontal;
             for (int i = item.Start; i < item.End;)
             {
-                CharacterClass value = Classify(GraphemeEnumerator.Decode(paragraph.Text, i, out int length), mode, isCentered);
+                int codePoint = GraphemeEnumerator.Decode(paragraph.Text, i, out int length);
+                CharacterClass value = mode == CjkTypography.Clreq && IsFixedInChinese(codePoint, isVertical, isCentered) ? CharacterClass.Fixed : Classify(codePoint, mode, isCentered);
                 if (value != CharacterClass.Other)
                 {
                     classes ??= new CharacterClass[paragraph.Text.Length];
@@ -101,7 +108,24 @@ internal sealed class PunctuationAdjustment
             }
         }
 
-        return classes is null || !HasEastAsian(classes) ? null : new PunctuationAdjustment(paragraph, fontScale, classes);
+        return classes is null || !HasEastAsian(classes) ? null : new PunctuationAdjustment(paragraph, mode, fontScale, classes);
+    }
+
+    /// <summary>
+    /// Whether a mode keeps a character off the start of a line although PowerPoint breaks before it: the hyphens of JLREQ and KLREQ, the middle dot of KLREQ,
+    /// and the connector marks, interpuncts and solidi of the basic level of CLREQ.
+    /// </summary>
+    /// <param name="codePoint">The character.</param>
+    /// <param name="mode">The mode.</param>
+    internal static bool IsNotAtLineStart(int codePoint, CjkTypography mode)
+    {
+        return mode switch
+        {
+            CjkTypography.Jlreq => codePoint is 0x2010 or 0x2013 or 0x301C or 0x30A0,
+            CjkTypography.Klreq => codePoint is 0x2010 or 0x2013 or 0x301C or 0x30A0 or 0x00B7,
+            CjkTypography.Clreq => codePoint is 0x002F or 0x00B7 or 0x2013 or 0x2027 or 0x301C or 0xFF0F or 0xFF5E,
+            _ => false,
+        };
     }
 
     /// <summary>Gets what changes in the space between two clusters that stand beside each other on a line, in points; negative when they move together.</summary>
@@ -111,6 +135,13 @@ internal sealed class PunctuationAdjustment
     {
         CharacterClass first = GetClass(before);
         CharacterClass second = GetClass(after);
+
+        // A Latin word or a number and the Korean particle or counter behind it have no space between them (KLREQ 5.2).
+        if (first == CharacterClass.Western && second == CharacterClass.EastAsian && _mode == CjkTypography.Klreq && IsHangul(after))
+        {
+            return 0;
+        }
+
         if (first == CharacterClass.EastAsian && second == CharacterClass.Western)
         {
             return InterScriptEm * GetEmSize(before);
@@ -148,9 +179,29 @@ internal sealed class PunctuationAdjustment
         };
     }
 
+    /// <summary>
+    /// Whether CLREQ gives a mark its whole em: question and exclamation marks of Traditional Chinese, and in vertical text these, colons and semicolons.
+    /// </summary>
+    private static bool IsFixedInChinese(int codePoint, bool isVertical, bool isCentered)
+    {
+        return codePoint switch
+        {
+            0xFF01 or 0xFF1F => isVertical || isCentered,
+            0xFF1A or 0xFF1B => isVertical,
+            _ => false,
+        };
+    }
+
+    private bool IsHangul(in LayoutCluster cluster)
+    {
+        return CoreUnicode.GetScript(GraphemeEnumerator.Decode(_paragraph.Text, cluster.Start, out _)) == UnicodeScript.Hangul;
+    }
+
     /// <summary>Gets the part of the blanks between two marks that goes, in em.</summary>
     private static float GetRemoved(CharacterClass first, CharacterClass second)
     {
+        first = first == CharacterClass.Fixed ? CharacterClass.Middle : first;
+        second = second == CharacterClass.Fixed ? CharacterClass.Middle : second;
         return (first, second) switch
         {
             // Solid: the marks of a group follow each other without a blank.

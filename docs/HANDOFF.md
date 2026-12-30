@@ -123,7 +123,6 @@ Code for most of these exists; look for it first and finish what is named here. 
 
 | Tasks | What is missing |
 |---|---|
-| `T12.27.03` | The three modes are written and tested. They have to be compared with the texts of JLREQ, CLREQ and KLREQ, which were not at hand (D-191; spec 12 section 6.11 lists what is uncertain) |
 | `T31.26.04` | The code is there. The widths and heights of the fixtures were not compared with Excel; the default width of 64 pixels for the default font needs a measurement too |
 | `T31.26.06` | The engine is there; the suite `corpus/charts/numfmt` has more than 2,000 cases. The new ones for cells (`cells.tsv`) follow from the rules of spec 16, not from what Excel displays |
 | `T35.10.03` | Written and passed on a Mac. Missing: soaks of 30 minutes and 24 hours (`soak.yml`), the long cancellations of Html and Html5 (the deck for them was made smaller, because the converter embeds large videos in one file; not run since), the legs of the other platforms and of the browser on GitHub |

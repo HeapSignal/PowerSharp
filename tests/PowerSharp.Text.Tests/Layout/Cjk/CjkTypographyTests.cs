@@ -20,7 +20,7 @@ namespace PowerSharp.Text.Tests.Layout.Cjk;
 [Requirement("FR-LYT-213")]
 public sealed class CjkTypographyTests
 {
-    private const string Wide = "日本語文字組版中国한글ひらがなカナー々「」『』（）《》、。，．・：；！？　“”";
+    private const string Wide = "‐–〜～·／日本語文字組版中国한글ひらがなカナー々「」『』（）《》、。，．・：；！？　“”";
     private const string Narrow = "abcdefgABCDEFGW0123456789Жλ,.()-";
     private const double Tolerance = 1e-4;
 
@@ -184,6 +184,51 @@ public sealed class CjkTypographyTests
         Assert.AreEqual(25, layout.Lines[1].Bounds.Width, Tolerance);
     }
 
+    /// <summary>
+    /// Two ideographs fill the line. PowerPoint breaks before the mark; a mode that keeps it off the start of a line takes an ideograph to the next line.
+    /// JLREQ 3.1.7 names the hyphens, CLREQ 6.1.1 the connector marks, interpuncts and solidi, KLREQ 7.1.2 the hyphens and middle dots.
+    /// </summary>
+    [TestMethod]
+    [DataRow(CjkTypography.Jlreq, "ja-JP", "‐", 1)]
+    [DataRow(CjkTypography.Jlreq, "ja-JP", "〜", 1)]
+    [DataRow(CjkTypography.Jlreq, "ja-JP", "／", 2)]
+    [DataRow(CjkTypography.Clreq, "zh-CN", "·", 1)]
+    [DataRow(CjkTypography.Clreq, "zh-CN", "～", 1)]
+    [DataRow(CjkTypography.Clreq, "zh-CN", "／", 1)]
+    [DataRow(CjkTypography.Clreq, "zh-CN", "‐", 2)]
+    [DataRow(CjkTypography.Klreq, "ko-KR", "·", 1)]
+    [DataRow(CjkTypography.PowerPointCompatible, "zh-CN", "·", 2)]
+    public void HyphensDotsAndSlashes_StartALineAsTheModeSays(CjkTypography mode, string language, string mark, int firstLine)
+    {
+        using FontProvider provider = Provider(s_latin, s_wide);
+        LayoutParagraph source = Paragraph(new LayoutParagraphStyle { HangingPunctuation = false }, ("日本" + mark, Style("Latin", "Wide", language: language)));
+
+        TextLayout layout = Lay(provider, source, 20, mode);
+
+        Assert.AreEqual(firstLine, layout.Lines[0].Length);
+    }
+
+    /// <summary>CLREQ 6.3.2: in vertical text colons and question marks keep their em, so the bracket behind one does not move onto it.</summary>
+    [TestMethod]
+    public void VerticalChineseMarks_KeepTheirEm()
+    {
+        using FontProvider provider = Provider(s_latin, s_wide);
+        foreach (string mark in (string[])["：", "？"])
+        {
+            var input = new TextLayoutInput
+            {
+                TextRectangle = new SizeF(200, 200),
+                Box = NoInsets with { VerticalType = LayoutVerticalType.EastAsianVertical },
+                Paragraphs = [Paragraph(null, ("日" + mark + "」", Style("Latin", "Wide", language: "zh-CN")))],
+            };
+
+            TextLayout plain = TextLayoutEngine.Layout(input, provider, TextLayoutOptions.Default);
+            TextLayout chinese = TextLayoutEngine.Layout(input, provider, new TextLayoutOptions { CjkTypography = CjkTypography.Clreq });
+
+            Assert.AreSequenceEqual(plain.GetClusterBoxes(0), chinese.GetClusterBoxes(0));
+        }
+    }
+
     // ------------------------------------------------------------------ between scripts
 
     [TestMethod]
@@ -204,8 +249,30 @@ public sealed class CjkTypographyTests
     [TestMethod]
     public void Hangul_IsAnEastAsianLetterInKoreanOnly()
     {
-        AssertLefts(Lay("W3한", 200, CjkTypography.Klreq, "ko-KR"), 0, [0, 5, 12.5]);
-        AssertLefts(Lay("W3한", 200, CjkTypography.Jlreq, "ko-KR"), 0, [0, 5, 10]);
+        AssertLefts(Lay("한W3", 200, CjkTypography.Klreq, "ko-KR"), 0, [0, 12.5, 17.5]);
+        AssertLefts(Lay("한W3", 200, CjkTypography.Jlreq, "ko-KR"), 0, [0, 10, 15]);
+    }
+
+    /// <summary>KLREQ 5.2: no space between a Latin word and its particle; ideographs behind a Western letter keep their space.</summary>
+    [TestMethod]
+    public void HangulBehindAWesternLetterOrDigit_StaysBesideIt()
+    {
+        AssertLefts(Lay("W3한", 200, CjkTypography.Klreq, "ko-KR"), 0, [0, 5, 10]);
+        AssertLefts(Lay("a中", 200, CjkTypography.Klreq, "ko-KR"), 0, [0, 7.5]);
+    }
+
+    /// <summary>CLREQ 6.3.2: the question mark of Traditional Chinese keeps its em at the end of a full line; the one of Japanese text has nothing to give either.</summary>
+    [TestMethod]
+    [DataRow(CjkTypography.Clreq, "zh-TW")]
+    [DataRow(CjkTypography.Jlreq, "ja-JP")]
+    public void MarkThatKeepsItsEm_DoesNotNarrowAtTheEndOfALine(CjkTypography mode, string language)
+    {
+        using FontProvider provider = Provider(s_latin, s_wide);
+        LayoutParagraph source = Paragraph(new LayoutParagraphStyle { HangingPunctuation = false }, ("日本？語", Style("Latin", "Wide", language: language)));
+
+        TextLayout layout = Lay(provider, source, 28, mode);
+
+        Assert.AreEqual(1, layout.Lines[0].Length);
     }
 
     /// <summary>The space is only within a line: 20 pt hold an ideograph and two letters only without it, and a line that ends there has no space at its end.</summary>

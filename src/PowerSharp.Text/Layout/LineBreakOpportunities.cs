@@ -7,6 +7,8 @@ using PowerSharp.Text.Unicode;
 
 namespace PowerSharp.Text.Layout;
 
+#pragma warning disable PSEXP004 // The library reads its own experimental option.
+
 /// <summary>What a line may do before a character.</summary>
 internal enum LineBreakOpportunity : byte
 {
@@ -45,6 +47,41 @@ internal sealed class LineBreakOpportunities
     /// <summary>Gets what a line may do before a code unit; the length of the text stands for its end, which is mandatory after a line break.</summary>
     /// <param name="index">The index in <see cref="ItemizedParagraph.Text"/>.</param>
     internal LineBreakOpportunity this[int index] => _before[index];
+
+    /// <summary>
+    /// Takes the opportunities before the characters that a typography mode of the W3C keeps off the start of a line (section 6.11.10), behind East Asian
+    /// characters only, so that Western text stays as it is.
+    /// </summary>
+    /// <param name="paragraph">The paragraph.</param>
+    /// <param name="mode">The mode.</param>
+    /// <returns>These opportunities, or a copy without the forbidden ones.</returns>
+    internal LineBreakOpportunities ForTypography(ItemizedParagraph paragraph, CjkTypography mode)
+    {
+        LayoutParagraphStyle style = paragraph.Source.Style;
+        if (mode == CjkTypography.PowerPointCompatible || style.RightToLeft || !style.EastAsianLineBreak)
+        {
+            return this;
+        }
+
+        ReadOnlySpan<char> text = paragraph.Text;
+        LineBreakOpportunity[]? result = null;
+        for (int i = 1; i < text.Length; i++)
+        {
+            if (_before[i] != LineBreakOpportunity.Allowed || !PunctuationAdjustment.IsNotAtLineStart(text[i], mode))
+            {
+                continue;
+            }
+
+            int previous = i >= 2 && char.IsSurrogatePair(text[i - 2], text[i - 1]) ? i - 2 : i - 1;
+            if (IsEastAsian(GraphemeEnumerator.Decode(text, previous, out _)))
+            {
+                result ??= (LineBreakOpportunity[])_before.Clone();
+                result[i] = LineBreakOpportunity.None;
+            }
+        }
+
+        return result is null ? this : new LineBreakOpportunities(result);
+    }
 
     /// <summary>Finds the opportunities of a paragraph.</summary>
     /// <param name="paragraph">The paragraph.</param>

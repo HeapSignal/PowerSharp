@@ -374,7 +374,10 @@ internal sealed class BodyLayouter
             Punctuation = PunctuationAdjustment.Create(itemized, _options.CjkTypography, _fontScale),
 #pragma warning restore PSEXP004
         };
-        LineBreakOpportunities opportunities = _opportunities[index] ??= LineBreakOpportunities.Create(itemized, _input.Kinsoku, _profile.LineBreakBehavior);
+#pragma warning disable PSEXP004 // The library reads its own experimental option.
+        LineBreakOpportunities opportunities = _opportunities[index] ??=
+            LineBreakOpportunities.Create(itemized, _input.Kinsoku, _profile.LineBreakBehavior).ForTypography(itemized, _options.CjkTypography);
+#pragma warning restore PSEXP004
         return breaker.Break(_shaper.Shape(itemized, _fontScale), opportunities, settings);
     }
 

@@ -1876,7 +1876,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.27.03 — JLREQ, CLREQ and KLREQ modes
 
-- Status: review (written and tested; the rules have to be compared with the W3C documents, D-191)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-LYT-213
