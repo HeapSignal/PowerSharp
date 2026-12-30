@@ -5,63 +5,122 @@ using PowerSharp.Testing;
 namespace PowerSharp.Fuzz.Tests;
 
 /// <summary>
-/// A short campaign of every registered target (FR-TST-218). The tests of one class run one after another, and all targets take minutes of one processor, so
-/// the targets are divided among classes of the same tests, which run side by side.
+/// A short campaign of every registered target (FR-TST-218). Each target is a test with a time limit of its own, because all of them take minutes of one
+/// processor. The tests of one class run one after another, so the targets are divided among classes, which run side by side.
 /// </summary>
-public abstract class DefaultTargetsCampaignTests
+internal static class ShortCampaign
 {
-    private const int Groups = 4;
-    private const int PartsOfAGroup = 2;
+    /// <summary>The number of classes that share the targets.</summary>
+    internal const int Groups = 4;
 
-    private readonly int _group;
-
-    private protected DefaultTargetsCampaignTests(int group)
+    internal static IEnumerable<object[]> TargetsOf(int group)
     {
-        _group = group;
+        return TargetRegistry.CreateDefault().Targets.Where((_, index) => index % Groups == group).Select(static target => new object[] { target.Name });
     }
 
+    /// <summary>A small, fixed-seed version of the smoke run: the target accepts the mutated inputs of 500 steps without a finding.</summary>
+    internal static void Run(string name)
+    {
+        Assert.IsTrue(TargetRegistry.CreateDefault().TryGet(name, out IFuzzTarget? target), $"The target '{name}' is not registered.");
+
+        FuzzCampaignResult result = new Engine().Run(target, new FuzzCampaignOptions { Seed = 20261211, MaxInputs = 500, MaxDuration = TimeSpan.FromSeconds(60) });
+
+        Assert.IsEmpty(result.Findings.Select(static finding => $"{finding.Kind} {finding.Message}").ToArray());
+        Assert.IsGreaterThan(target.Seeds.Count, result.Corpus.Count, $"{name} found no new behaviour in 500 inputs.");
+    }
+}
+
+/// <summary>The four classes below have every registered target once.</summary>
+[TestClass]
+[TestCategory(TestCategories.Unit)]
+public sealed class DefaultTargetsCampaignTests
+{
     [TestMethod]
     [Requirement("FR-TST-218")]
-    [TestCategory(TestCategories.Unit)]
-    [TestCategory(TestCategories.Fuzz)]
-    [TestCategory(TestCategories.Slow)]
-    [Timeout(TestTimeouts.Slow)]
-    [DataRow(0)]
-    [DataRow(PartsOfAGroup - 1)]
-    public void DefaultTargets_ShortCampaign_FindsNothingAndGrowsTheCorpus(int row)
+    public void Classes_HaveEveryRegisteredTargetOnce()
     {
-        // All targets in one test take longer than a test may on a slow runner, so each part runs every eighth target. The classes and the rows have to be all parts.
-        Type[] classes = [.. typeof(DefaultTargetsCampaignTests).Assembly.GetTypes().Where(static type => type.IsSubclassOf(typeof(DefaultTargetsCampaignTests)))];
-        CollectionAssert.AreEquivalent(Enumerable.Range(0, Groups).ToArray(), classes.Select(static type => ((DefaultTargetsCampaignTests)Activator.CreateInstance(type)!)._group).ToArray());
-        Assert.HasCount(PartsOfAGroup, typeof(DefaultTargetsCampaignTests).GetMethod(nameof(DefaultTargets_ShortCampaign_FindsNothingAndGrowsTheCorpus))!.GetCustomAttributes(typeof(DataRowAttribute), false));
+        IEnumerable<object[]> rows = [.. DefaultTargetsCampaign1Tests.Targets, .. DefaultTargetsCampaign2Tests.Targets, .. DefaultTargetsCampaign3Tests.Targets, .. DefaultTargetsCampaign4Tests.Targets];
 
-        // A small, fixed-seed version of the smoke run: every target accepts the mutated inputs of 500 steps without a finding.
-        int part = _group + (row * Groups);
-        var engine = new Engine();
-        List<string> failures = [];
-        foreach (IFuzzTarget target in TargetRegistry.CreateDefault().Targets.Where((_, index) => index % (Groups * PartsOfAGroup) == part))
-        {
-            FuzzCampaignResult result = engine.Run(target, new FuzzCampaignOptions { Seed = 20261211, MaxInputs = 500, MaxDuration = TimeSpan.FromSeconds(60) });
-            failures.AddRange(result.Findings.Select(finding => $"{target.Name}: {finding.Kind} {finding.Message}"));
-            Assert.IsGreaterThan(target.Seeds.Count, result.Corpus.Count, $"{target.Name} found no new behaviour in 500 inputs.");
-        }
-
-        Assert.IsEmpty(failures, string.Join(Environment.NewLine, failures));
+        CollectionAssert.AreEquivalent(TargetRegistry.CreateDefault().Targets.Select(static target => target.Name).ToArray(), rows.Select(static row => (string)row[0]).ToArray());
     }
 }
 
 /// <summary>The first quarter of the targets.</summary>
 [TestClass]
-public sealed class DefaultTargetsCampaign1Tests() : DefaultTargetsCampaignTests(0);
+[TestCategory(TestCategories.Unit)]
+[TestCategory(TestCategories.Fuzz)]
+[TestCategory(TestCategories.Slow)]
+[Requirement("FR-TST-218")]
+public sealed class DefaultTargetsCampaign1Tests
+{
+    /// <summary>Gets the names of the targets.</summary>
+    public static IEnumerable<object[]> Targets => ShortCampaign.TargetsOf(0);
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    [DynamicData(nameof(Targets))]
+    public void Target_ShortCampaign_FindsNothingAndGrowsTheCorpus(string name)
+    {
+        ShortCampaign.Run(name);
+    }
+}
 
 /// <summary>The second quarter of the targets.</summary>
 [TestClass]
-public sealed class DefaultTargetsCampaign2Tests() : DefaultTargetsCampaignTests(1);
+[TestCategory(TestCategories.Unit)]
+[TestCategory(TestCategories.Fuzz)]
+[TestCategory(TestCategories.Slow)]
+[Requirement("FR-TST-218")]
+public sealed class DefaultTargetsCampaign2Tests
+{
+    /// <summary>Gets the names of the targets.</summary>
+    public static IEnumerable<object[]> Targets => ShortCampaign.TargetsOf(1);
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    [DynamicData(nameof(Targets))]
+    public void Target_ShortCampaign_FindsNothingAndGrowsTheCorpus(string name)
+    {
+        ShortCampaign.Run(name);
+    }
+}
 
 /// <summary>The third quarter of the targets.</summary>
 [TestClass]
-public sealed class DefaultTargetsCampaign3Tests() : DefaultTargetsCampaignTests(2);
+[TestCategory(TestCategories.Unit)]
+[TestCategory(TestCategories.Fuzz)]
+[TestCategory(TestCategories.Slow)]
+[Requirement("FR-TST-218")]
+public sealed class DefaultTargetsCampaign3Tests
+{
+    /// <summary>Gets the names of the targets.</summary>
+    public static IEnumerable<object[]> Targets => ShortCampaign.TargetsOf(2);
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    [DynamicData(nameof(Targets))]
+    public void Target_ShortCampaign_FindsNothingAndGrowsTheCorpus(string name)
+    {
+        ShortCampaign.Run(name);
+    }
+}
 
 /// <summary>The last quarter of the targets.</summary>
 [TestClass]
-public sealed class DefaultTargetsCampaign4Tests() : DefaultTargetsCampaignTests(3);
+[TestCategory(TestCategories.Unit)]
+[TestCategory(TestCategories.Fuzz)]
+[TestCategory(TestCategories.Slow)]
+[Requirement("FR-TST-218")]
+public sealed class DefaultTargetsCampaign4Tests
+{
+    /// <summary>Gets the names of the targets.</summary>
+    public static IEnumerable<object[]> Targets => ShortCampaign.TargetsOf(3);
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)]
+    [DynamicData(nameof(Targets))]
+    public void Target_ShortCampaign_FindsNothingAndGrowsTheCorpus(string name)
+    {
+        ShortCampaign.Run(name);
+    }
+}

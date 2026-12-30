@@ -182,6 +182,7 @@ public sealed class DetectorTargetTests
     [TestCategory(TestCategories.Fuzz)]
     [TestCategory(TestCategories.Slow)]
     [Timeout(TestTimeouts.Slow)]
+    [DoNotParallelize] // It measures time, so nothing else may run beside it.
     public void ThreeThousandSeededMutations_FindNothingAndGrowTheCorpus(string name)
     {
         IFuzzTarget target = Target(name);

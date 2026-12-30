@@ -219,6 +219,9 @@ public sealed class CfbTargetTests
 
     [TestMethod]
     [TestCategory(TestCategories.Fuzz)]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // The limit is the 20 seconds below; the default time limit of a test is shorter.
+    [DoNotParallelize] // It measures time, so nothing else may run beside it.
     public void ThreeThousandSeededMutations_FindNothingAndGrowTheCorpus()
     {
         IFuzzTarget target = Target();

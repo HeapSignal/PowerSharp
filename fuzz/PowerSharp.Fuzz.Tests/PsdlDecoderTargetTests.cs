@@ -173,6 +173,9 @@ public sealed class PsdlDecoderTargetTests
 
     [TestMethod]
     [TestCategory(TestCategories.Fuzz)]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)] // The limit is the 30 seconds below; the default time limit of a test is shorter.
+    [DoNotParallelize] // It measures time, so nothing else may run beside it.
     public void TenThousandSeededMutations_RunWithinThirtySecondsWithNoOtherExceptionType()
     {
         IFuzzTarget target = Target();

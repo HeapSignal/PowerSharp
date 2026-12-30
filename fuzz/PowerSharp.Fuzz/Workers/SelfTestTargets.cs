@@ -116,6 +116,9 @@ internal sealed class PlantedFaultTarget(PlantedFault fault) : IFuzzTarget
     private const int ChunkBytes = 4 << 20;
     private const int PageBytes = 4096;
 
+    // The memory stays in use for a while, so that a watchdog that gets no processor time for a moment still sees it.
+    private static readonly TimeSpan s_hold = TimeSpan.FromSeconds(5);
+
     /// <inheritdoc/>
     public string Name { get; } = SelfTestTargets.NameOf(fault);
 
@@ -177,7 +180,7 @@ internal sealed class PlantedFaultTarget(PlantedFault fault) : IFuzzTarget
                 Thread.Sleep(Timeout.Infinite);
                 break;
             case PlantedFault.Allocate:
-                Allocate(AllocationCapBytes);
+                Allocate(AllocationCapBytes, s_hold);
                 break;
             case PlantedFault.Recurse:
                 _ = Recurse(0);
@@ -188,7 +191,7 @@ internal sealed class PlantedFaultTarget(PlantedFault fault) : IFuzzTarget
             case PlantedFault.Litter:
                 // The collector does not take garbage of the oldest generation back by itself in this mode, as when much memory is free.
                 GCSettings.LatencyMode = GCLatencyMode.LowLatency;
-                Allocate(LitterBytes);
+                Allocate(LitterBytes, TimeSpan.Zero);
                 break;
             default:
                 break;
@@ -233,7 +236,7 @@ internal sealed class PlantedFaultTarget(PlantedFault fault) : IFuzzTarget
         }
     }
 
-    private static void Allocate(long bytes)
+    private static void Allocate(long bytes, TimeSpan hold)
     {
         // Chunks are touched page by page so that they count as memory on every platform, and kept so the collector cannot free them.
         List<byte[]> kept = [];
@@ -249,6 +252,7 @@ internal sealed class PlantedFaultTarget(PlantedFault fault) : IFuzzTarget
             Thread.Sleep(5);
         }
 
+        Thread.Sleep(hold);
         GC.KeepAlive(kept);
     }
 
