@@ -296,6 +296,36 @@ public sealed class PatternShaderTests
         }
     }
 
+    /// <summary>The cells of a pattern of 8 by 8 cells in a tile of 25 pixels, as PowerPoint draws every second one of "50%" at 300 dpi: the shares of a row of the tile.</summary>
+    [TestMethod]
+    [Requirement("FR-RAS-137")]
+    public void AHatchOfEightCellsInTwentyFivePixels_HasTheCellsOfPowerPoint()
+    {
+        int[] expected = [100, 100, 100, 0, 0, 0, 100, 100, 100, 19, 0, 0, 49, 100, 100, 83, 0, 0, 0, 100, 100, 100, 0, 0, 0];
+        using var harness = new Harness(50, 25);
+        DisplayList page = Page(50, 25, builder =>
+        {
+            DisplayListBuilder sub = builder.BeginSubList();
+            PaintId red = Solid(sub, 1f, 0f, 0f);
+            for (int cell = 0; cell < 8; cell += 2)
+            {
+                sub.FillPath(sub.AddPath(Rectangle(cell * 0.75f, 0f, (cell + 1) * 0.75f, 6f)), red);
+            }
+
+            return builder.AddPaint(PatternPaint.FromSubList(sub.EndSubList(), new RectangleF(0f, 0f, 6f, 6f), Matrix3x2.CreateScale(25f / 6f)));
+        });
+
+        new CommandExecutor().RenderToSurface(page, harness.Context);
+
+        for (int y = 0; y < 25; y++)
+        {
+            for (int x = 0; x < 50; x++)
+            {
+                Assert.AreEqual(expected[x % 25], harness.At(x, y).A * 100.0 / 255.0, 2.0, $"{x},{y}");
+            }
+        }
+    }
+
     [TestMethod]
     public void TheTileGridStartsAtTheOriginRoundedHalfUpToAWholePixel()
     {

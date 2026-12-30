@@ -420,7 +420,7 @@ impl<'a> Executor<'a, '_, '_> {
         let index = match self.caches.tiles.find(&key) {
             Some(index) => index,
             None => {
-                let Some(tile) = self.draw_tile(tile, &layout, &part)? else {
+                let Some(tile) = self.draw_tile(tile, rect, &layout, &part)? else {
                     return Ok(None);
                 };
                 self.caches.before_tile(tile.pixels.len())?;
@@ -461,6 +461,7 @@ impl<'a> Executor<'a, '_, '_> {
     fn draw_tile(
         &mut self,
         tile: Tile,
+        rect: &Rect,
         layout: &Layout,
         part: &Part,
     ) -> Result<Option<TilePixels<'a>>, ExecuteError> {
@@ -470,6 +471,29 @@ impl<'a> Executor<'a, '_, '_> {
             return Ok(None);
         };
         match tile {
+            Tile::SubList(sub_list)
+                if hatch::is_scaled(self.execution.list, sub_list, rect, [width, height]) =>
+            {
+                let mut cells = *layout;
+                (cells.width, cells.height) = (hatch::SIDE, hatch::SIDE);
+                (cells.flip_x, cells.flip_y) = (false, false);
+                let mut drawn = self
+                    .execution
+                    .budget
+                    .alloc_surface(cells.width, cells.height)?;
+                let Some(mut surface) =
+                    SurfaceMut::from_slice(&mut drawn, cells.width, cells.height)
+                else {
+                    return Ok(None);
+                };
+                self.draw_sub_list(sub_list, &cells.transform(), [0; 2], &mut surface)?;
+                let Some(image) = ImageRef::from_slice(&drawn, cells.width, cells.height) else {
+                    return Ok(None);
+                };
+                for pixels in part.boxes() {
+                    draw_image(&image, layout, &pixels, &mut target, self.execution.cancel)?;
+                }
+            }
             Tile::SubList(sub_list) => {
                 self.draw_sub_list(sub_list, &layout.transform(), [0; 2], &mut target)?;
             }

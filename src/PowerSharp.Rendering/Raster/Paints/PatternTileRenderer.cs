@@ -358,6 +358,20 @@ internal sealed class PatternTileRenderer : IDisposable
         bool done = false;
         try
         {
+            if (TileHatch.IsScaled(page, subList, paint.TileRect, width, height))
+            {
+                const int Side = TileHatch.Side;
+                using Surface? cells = RenderSubList(context, page, paint, subList, Side, Side, flipX: false, flipY: false, new LayerRect(0, 0, Side, Side));
+                if (cells is null)
+                {
+                    return null;
+                }
+
+                Resample(context, cells.Bytes, cells.StrideBytes, Side, Side, surface, flipX, flipY);
+                done = true;
+                return surface;
+            }
+
             Matrix3x2 transform = TileToSurface(paint.TileRect, width, height, flipX, flipY);
             var tileContext = new RenderContext(
                 context.Surfaces,
