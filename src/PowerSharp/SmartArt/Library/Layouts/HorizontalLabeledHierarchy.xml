@@ -1,0 +1,1468 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout HorizontalLabeledHierarchy. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-30.
+  Observations: corpus/smartart/oracle/hierarchy/HorizontalLabeledHierarchy.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/hierarchy5">
+  <dgm:title val="Horizontal Labeled Hierarchy"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="hierarchy" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="meadow">
+    <dgm:varLst>
+      <dgm:chPref val="1"/>
+      <dgm:dir/>
+      <dgm:animOne val="branch"/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles/>
+    </dgm:varLst>
+    <dgm:alg type="composite"/>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="labels">
+      <dgm:if name="labelsSome" axis="ch" ptType="node" func="cnt" op="gte" val="2">
+        <dgm:choose name="levels">
+          <dgm:if name="levels4" axis="ch ch ch ch" ptType="node node node node" st="1 1 1 1" cnt="1 0 0 0" func="cnt" op="gte" val="1">
+            <dgm:choose name="share4">
+              <dgm:if name="share4Fit" axis="ch" ptType="node" func="cnt" op="lte" val="5">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.075"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="leaf0" op="equ" fact="1.2"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:if name="share4Of5" axis="ch" ptType="node" func="cnt" op="equ" val="6">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.075"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.169415"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:if name="share4Of6" axis="ch" ptType="node" func="cnt" op="equ" val="7">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.075"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.135016"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="share4Other">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.075"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.110445"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:if name="levels3" axis="ch ch ch" ptType="node node node" st="1 1 1" cnt="1 0 0" func="cnt" op="gte" val="1">
+            <dgm:choose name="share3">
+              <dgm:if name="share3Fit" axis="ch" ptType="node" func="cnt" op="lte" val="4">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.075"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="leaf0" op="equ" fact="1.2"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:if name="share3Of4" axis="ch" ptType="node" func="cnt" op="equ" val="5">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.075"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.211058"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:if name="share3Of5" axis="ch" ptType="node" func="cnt" op="equ" val="6">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.075"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.158795"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:if name="share3Of6" axis="ch" ptType="node" func="cnt" op="equ" val="7">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.075"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.123953"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="share3Other">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.075"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.099066"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:if name="levels2" axis="ch ch" ptType="node node" st="1 1" cnt="1 0" func="cnt" op="gte" val="1">
+            <dgm:choose name="share2">
+              <dgm:if name="share2Fit" axis="ch" ptType="node" func="cnt" op="lte" val="3">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.075"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="leaf0" op="equ" fact="1.2"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:if name="share2Of3" axis="ch" ptType="node" func="cnt" op="equ" val="4">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.075"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.2794"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:if name="share2Of4" axis="ch" ptType="node" func="cnt" op="equ" val="5">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.075"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.18995"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:if name="share2Of5" axis="ch" ptType="node" func="cnt" op="equ" val="6">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.075"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.13628"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:if name="share2Of6" axis="ch" ptType="node" func="cnt" op="equ" val="7">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.075"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.1005"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="share2Other">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.075"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.4"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.075"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.074943"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:if>
+          <dgm:else name="levelsOther">
+            <dgm:choose name="share1">
+              <dgm:if name="share1Fit" axis="ch" ptType="node" func="cnt" op="lte" val="2">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.408334"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.06125"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="leaf0" op="equ" fact="1.2"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:if name="share1Of2" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.408334"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.06125"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.388333"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:if name="share1Of3" axis="ch" ptType="node" func="cnt" op="equ" val="4">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.408334"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.06125"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.204444"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:if name="share1Of4" axis="ch" ptType="node" func="cnt" op="equ" val="5">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.408334"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.06125"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.1125"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:if name="share1Of5" axis="ch" ptType="node" func="cnt" op="equ" val="6">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.408334"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.06125"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.057333"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:if name="share1Of6" axis="ch" ptType="node" func="cnt" op="equ" val="7">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.408334"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.06125"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="0.020556"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="share1Other">
+                <dgm:constrLst>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.408334"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="0.816667"/>
+                  <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.408334"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.06125"/>
+                  <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.326667"/>
+                  <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.06125"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+                  <dgm:constr type="t" for="ch" forName="bed" refType="h" fact="0.3"/>
+                  <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bed" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="des" forName="grove" refType="w" fact="0.98"/>
+                  <dgm:constr type="h" for="des" forName="grove" refType="h" fact="0.66"/>
+                  <dgm:constr type="w" for="ch" forName="bands" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="bands" refType="h"/>
+                  <dgm:constr type="h" for="des" forName="band" refType="h"/>
+                  <dgm:constr type="w" for="des" forName="lead" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.1"/>
+                  <dgm:constr type="w" for="des" forName="space" refType="w" refFor="des" refForName="leaf0" op="equ" fact="0.2"/>
+                  <dgm:constr type="primFontSz" for="des" forName="name" op="equ" val="65"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" fact="-0.005714"/>
+                  <dgm:constr type="w" for="des" forName="band" refType="w" refFor="des" refForName="lead" op="lte" fact="12"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:else name="labelsOther">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+          <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
+          <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+          <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
+          <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+          <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
+          <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+          <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
+          <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
+          <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
+          <dgm:constr type="sibSp" for="des" forName="shoots2" refType="w" fact="0.075"/>
+          <dgm:constr type="sp" for="des" forName="stem2" refType="w" fact="0.4"/>
+          <dgm:constr type="sibSp" for="des" forName="shoots3" refType="w" fact="0.075"/>
+          <dgm:constr type="sp" for="des" forName="stem3" refType="w" fact="0.4"/>
+          <dgm:constr type="sibSp" for="des" forName="shoots4" refType="w" fact="0.075"/>
+          <dgm:constr type="sp" for="des" forName="stem4" refType="w" fact="0.4"/>
+          <dgm:constr type="sibSp" for="des" forName="grove" refType="w" fact="0.075"/>
+          <dgm:constr type="primFontSz" for="des" forName="leaf0" op="equ" val="65"/>
+          <dgm:constr type="primFontSz" for="des" forName="leaf2" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+          <dgm:constr type="primFontSz" for="des" forName="leaf3" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+          <dgm:constr type="primFontSz" for="des" forName="leaf4" refType="primFontSz" refFor="des" refForName="leaf0" op="equ"/>
+          <dgm:constr type="w" for="ch" forName="bed" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="bed" refType="h"/>
+          <dgm:constr type="w" for="des" forName="grove" refType="w"/>
+          <dgm:constr type="h" for="des" forName="grove" refType="h"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:layoutNode name="bed">
+      <dgm:choose name="bedFlow">
+        <dgm:if name="bedFlowNormal" func="var" arg="dir" op="equ" val="norm">
+          <dgm:alg type="lin">
+            <dgm:param type="linDir" val="fromR"/>
+            <dgm:param type="horzAlign" val="l"/>
+          </dgm:alg>
+        </dgm:if>
+        <dgm:else name="bedFlowOther">
+          <dgm:alg type="lin">
+            <dgm:param type="linDir" val="fromL"/>
+            <dgm:param type="horzAlign" val="r"/>
+          </dgm:alg>
+        </dgm:else>
+      </dgm:choose>
+      <dgm:shape>
+        <dgm:adjLst/>
+      </dgm:shape>
+      <dgm:presOf/>
+      <dgm:constrLst/>
+      <dgm:ruleLst/>
+      <dgm:layoutNode name="grove">
+        <dgm:choose name="groveFlow">
+          <dgm:if name="groveFlowNormal" func="var" arg="dir" op="equ" val="norm">
+            <dgm:alg type="hierChild">
+              <dgm:param type="linDir" val="fromT"/>
+              <dgm:param type="chAlign" val="l"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="groveFlowOther">
+            <dgm:alg type="hierChild">
+              <dgm:param type="linDir" val="fromT"/>
+              <dgm:param type="chAlign" val="r"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+        <dgm:shape>
+          <dgm:adjLst/>
+        </dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+        <dgm:forEach name="eachSeed" axis="ch" ptType="node" cnt="1">
+          <dgm:layoutNode name="stem0">
+            <dgm:choose name="stemSide0">
+              <dgm:if name="stemSide0Normal" func="var" arg="dir" op="equ" val="norm">
+                <dgm:alg type="hierRoot">
+                  <dgm:param type="hierAlign" val="lCtrCh"/>
+                </dgm:alg>
+              </dgm:if>
+              <dgm:else name="stemSide0Other">
+                <dgm:alg type="hierRoot">
+                  <dgm:param type="hierAlign" val="rCtrCh"/>
+                </dgm:alg>
+              </dgm:else>
+            </dgm:choose>
+            <dgm:shape>
+              <dgm:adjLst/>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+            <dgm:layoutNode name="leaf0" styleLbl="node0">
+              <dgm:alg type="tx"/>
+              <dgm:shape type="roundRect">
+                <dgm:adjLst>
+                  <dgm:adj idx="1" val="0.1"/>
+                </dgm:adjLst>
+              </dgm:shape>
+              <dgm:presOf axis="self"/>
+              <dgm:constrLst>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+              </dgm:constrLst>
+              <dgm:ruleLst>
+                <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+              </dgm:ruleLst>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="shoots0">
+              <dgm:choose name="shootsFlow0">
+                <dgm:if name="shootsFlow0Normal" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:alg type="hierChild">
+                    <dgm:param type="linDir" val="fromT"/>
+                    <dgm:param type="chAlign" val="l"/>
+                  </dgm:alg>
+                </dgm:if>
+                <dgm:else name="shootsFlow0Other">
+                  <dgm:alg type="hierChild">
+                    <dgm:param type="linDir" val="fromT"/>
+                    <dgm:param type="chAlign" val="r"/>
+                  </dgm:alg>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:shape>
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst/>
+              <dgm:ruleLst/>
+              <dgm:forEach name="eachShoot" axis="ch" ptType="node">
+                <dgm:forEach name="eachShootLine" axis="precedSib" ptType="parTrans" st="-1" cnt="1">
+                  <dgm:choose name="veinLevel">
+                    <dgm:if name="veinLevel2" axis="self" func="depth" op="equ" val="2">
+                      <dgm:layoutNode name="vein2" styleLbl="parChTrans1D2">
+                        <dgm:choose name="vein2Side">
+                          <dgm:if name="vein2SideNormal" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="midL"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="vein2SideOther">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="midR"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                        <dgm:shape type="conn">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="self"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="connDist"/>
+                          <dgm:constr type="h" val="5"/>
+                          <dgm:constr type="begPad"/>
+                          <dgm:constr type="endPad"/>
+                          <dgm:constr type="w" for="ch" forName="veinText2" refType="connDist" fact="0.05"/>
+                          <dgm:constr type="h" for="ch" forName="veinText2" refType="connDist" fact="0.05"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst/>
+                        <dgm:layoutNode name="veinText2">
+                          <dgm:alg type="tx">
+                            <dgm:param type="autoTxRot" val="grav"/>
+                          </dgm:alg>
+                          <dgm:shape type="conn" hideGeom="1">
+                            <dgm:adjLst/>
+                          </dgm:shape>
+                          <dgm:presOf axis="self"/>
+                          <dgm:constrLst>
+                            <dgm:constr type="lMarg" val="1"/>
+                            <dgm:constr type="rMarg" val="1"/>
+                            <dgm:constr type="tMarg"/>
+                            <dgm:constr type="bMarg"/>
+                          </dgm:constrLst>
+                          <dgm:ruleLst>
+                            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                          </dgm:ruleLst>
+                        </dgm:layoutNode>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                    <dgm:if name="veinLevel3" axis="self" func="depth" op="equ" val="3">
+                      <dgm:layoutNode name="vein3" styleLbl="parChTrans1D3">
+                        <dgm:choose name="vein3Side">
+                          <dgm:if name="vein3SideNormal" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="midL"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="vein3SideOther">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="midR"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                        <dgm:shape type="conn">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="self"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="connDist"/>
+                          <dgm:constr type="h" val="5"/>
+                          <dgm:constr type="begPad"/>
+                          <dgm:constr type="endPad"/>
+                          <dgm:constr type="w" for="ch" forName="veinText3" refType="connDist" fact="0.05"/>
+                          <dgm:constr type="h" for="ch" forName="veinText3" refType="connDist" fact="0.05"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst/>
+                        <dgm:layoutNode name="veinText3">
+                          <dgm:alg type="tx">
+                            <dgm:param type="autoTxRot" val="grav"/>
+                          </dgm:alg>
+                          <dgm:shape type="conn" hideGeom="1">
+                            <dgm:adjLst/>
+                          </dgm:shape>
+                          <dgm:presOf axis="self"/>
+                          <dgm:constrLst>
+                            <dgm:constr type="lMarg" val="1"/>
+                            <dgm:constr type="rMarg" val="1"/>
+                            <dgm:constr type="tMarg"/>
+                            <dgm:constr type="bMarg"/>
+                          </dgm:constrLst>
+                          <dgm:ruleLst>
+                            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                          </dgm:ruleLst>
+                        </dgm:layoutNode>
+                      </dgm:layoutNode>
+                    </dgm:if>
+                    <dgm:else name="veinLevelOther">
+                      <dgm:layoutNode name="vein4" styleLbl="parChTrans1D4">
+                        <dgm:choose name="vein4Side">
+                          <dgm:if name="vein4SideNormal" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midR"/>
+                              <dgm:param type="endPts" val="midL"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="vein4SideOther">
+                            <dgm:alg type="conn">
+                              <dgm:param type="dim" val="1D"/>
+                              <dgm:param type="begSty" val="noArr"/>
+                              <dgm:param type="endSty" val="noArr"/>
+                              <dgm:param type="begPts" val="midL"/>
+                              <dgm:param type="endPts" val="midR"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                        <dgm:shape type="conn">
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf axis="self"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="connDist"/>
+                          <dgm:constr type="h" val="5"/>
+                          <dgm:constr type="begPad"/>
+                          <dgm:constr type="endPad"/>
+                          <dgm:constr type="w" for="ch" forName="veinText4" refType="connDist" fact="0.05"/>
+                          <dgm:constr type="h" for="ch" forName="veinText4" refType="connDist" fact="0.05"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst/>
+                        <dgm:layoutNode name="veinText4">
+                          <dgm:alg type="tx">
+                            <dgm:param type="autoTxRot" val="grav"/>
+                          </dgm:alg>
+                          <dgm:shape type="conn" hideGeom="1">
+                            <dgm:adjLst/>
+                          </dgm:shape>
+                          <dgm:presOf axis="self"/>
+                          <dgm:constrLst>
+                            <dgm:constr type="lMarg" val="1"/>
+                            <dgm:constr type="rMarg" val="1"/>
+                            <dgm:constr type="tMarg"/>
+                            <dgm:constr type="bMarg"/>
+                          </dgm:constrLst>
+                          <dgm:ruleLst>
+                            <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                          </dgm:ruleLst>
+                        </dgm:layoutNode>
+                      </dgm:layoutNode>
+                    </dgm:else>
+                  </dgm:choose>
+                </dgm:forEach>
+                <dgm:choose name="eachShootLevel">
+                  <dgm:if name="eachShootLevel2" axis="self" func="depth" op="equ" val="2">
+                    <dgm:layoutNode name="stem2">
+                      <dgm:choose name="stemSide2">
+                        <dgm:if name="stemSide2Normal" func="var" arg="dir" op="equ" val="norm">
+                          <dgm:alg type="hierRoot">
+                            <dgm:param type="hierAlign" val="lCtrCh"/>
+                          </dgm:alg>
+                        </dgm:if>
+                        <dgm:else name="stemSide2Other">
+                          <dgm:alg type="hierRoot">
+                            <dgm:param type="hierAlign" val="rCtrCh"/>
+                          </dgm:alg>
+                        </dgm:else>
+                      </dgm:choose>
+                      <dgm:shape>
+                        <dgm:adjLst/>
+                      </dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst/>
+                      <dgm:ruleLst/>
+                      <dgm:layoutNode name="leaf2" styleLbl="node2">
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect">
+                          <dgm:adjLst>
+                            <dgm:adj idx="1" val="0.1"/>
+                          </dgm:adjLst>
+                        </dgm:shape>
+                        <dgm:presOf axis="self"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                      <dgm:layoutNode name="shoots2">
+                        <dgm:choose name="shootsFlow2">
+                          <dgm:if name="shootsFlow2Normal" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="hierChild">
+                              <dgm:param type="linDir" val="fromT"/>
+                              <dgm:param type="chAlign" val="l"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="shootsFlow2Other">
+                            <dgm:alg type="hierChild">
+                              <dgm:param type="linDir" val="fromT"/>
+                              <dgm:param type="chAlign" val="r"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                        <dgm:shape>
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                        <dgm:forEach name="eachShootOfLevel2" ref="eachShoot"/>
+                      </dgm:layoutNode>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                  <dgm:if name="eachShootLevel3" axis="self" func="depth" op="equ" val="3">
+                    <dgm:layoutNode name="stem3">
+                      <dgm:choose name="stemSide3">
+                        <dgm:if name="stemSide3Normal" func="var" arg="dir" op="equ" val="norm">
+                          <dgm:alg type="hierRoot">
+                            <dgm:param type="hierAlign" val="lCtrCh"/>
+                          </dgm:alg>
+                        </dgm:if>
+                        <dgm:else name="stemSide3Other">
+                          <dgm:alg type="hierRoot">
+                            <dgm:param type="hierAlign" val="rCtrCh"/>
+                          </dgm:alg>
+                        </dgm:else>
+                      </dgm:choose>
+                      <dgm:shape>
+                        <dgm:adjLst/>
+                      </dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst/>
+                      <dgm:ruleLst/>
+                      <dgm:layoutNode name="leaf3" styleLbl="node3">
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect">
+                          <dgm:adjLst>
+                            <dgm:adj idx="1" val="0.1"/>
+                          </dgm:adjLst>
+                        </dgm:shape>
+                        <dgm:presOf axis="self"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                      <dgm:layoutNode name="shoots3">
+                        <dgm:choose name="shootsFlow3">
+                          <dgm:if name="shootsFlow3Normal" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="hierChild">
+                              <dgm:param type="linDir" val="fromT"/>
+                              <dgm:param type="chAlign" val="l"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="shootsFlow3Other">
+                            <dgm:alg type="hierChild">
+                              <dgm:param type="linDir" val="fromT"/>
+                              <dgm:param type="chAlign" val="r"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                        <dgm:shape>
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                        <dgm:forEach name="eachShootOfLevel3" ref="eachShoot"/>
+                      </dgm:layoutNode>
+                    </dgm:layoutNode>
+                  </dgm:if>
+                  <dgm:else name="eachShootLevelOther">
+                    <dgm:layoutNode name="stem4">
+                      <dgm:choose name="stemSide4">
+                        <dgm:if name="stemSide4Normal" func="var" arg="dir" op="equ" val="norm">
+                          <dgm:alg type="hierRoot">
+                            <dgm:param type="hierAlign" val="lCtrCh"/>
+                          </dgm:alg>
+                        </dgm:if>
+                        <dgm:else name="stemSide4Other">
+                          <dgm:alg type="hierRoot">
+                            <dgm:param type="hierAlign" val="rCtrCh"/>
+                          </dgm:alg>
+                        </dgm:else>
+                      </dgm:choose>
+                      <dgm:shape>
+                        <dgm:adjLst/>
+                      </dgm:shape>
+                      <dgm:presOf/>
+                      <dgm:constrLst/>
+                      <dgm:ruleLst/>
+                      <dgm:layoutNode name="leaf4" styleLbl="node4">
+                        <dgm:alg type="tx"/>
+                        <dgm:shape type="roundRect">
+                          <dgm:adjLst>
+                            <dgm:adj idx="1" val="0.1"/>
+                          </dgm:adjLst>
+                        </dgm:shape>
+                        <dgm:presOf axis="self"/>
+                        <dgm:constrLst>
+                          <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+                          <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+                        </dgm:constrLst>
+                        <dgm:ruleLst>
+                          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                        </dgm:ruleLst>
+                      </dgm:layoutNode>
+                      <dgm:layoutNode name="shoots4">
+                        <dgm:choose name="shootsFlow4">
+                          <dgm:if name="shootsFlow4Normal" func="var" arg="dir" op="equ" val="norm">
+                            <dgm:alg type="hierChild">
+                              <dgm:param type="linDir" val="fromT"/>
+                              <dgm:param type="chAlign" val="l"/>
+                            </dgm:alg>
+                          </dgm:if>
+                          <dgm:else name="shootsFlow4Other">
+                            <dgm:alg type="hierChild">
+                              <dgm:param type="linDir" val="fromT"/>
+                              <dgm:param type="chAlign" val="r"/>
+                            </dgm:alg>
+                          </dgm:else>
+                        </dgm:choose>
+                        <dgm:shape>
+                          <dgm:adjLst/>
+                        </dgm:shape>
+                        <dgm:presOf/>
+                        <dgm:constrLst/>
+                        <dgm:ruleLst/>
+                        <dgm:forEach name="eachShootOfLevel4" ref="eachShoot"/>
+                      </dgm:layoutNode>
+                    </dgm:layoutNode>
+                  </dgm:else>
+                </dgm:choose>
+              </dgm:forEach>
+            </dgm:layoutNode>
+          </dgm:layoutNode>
+        </dgm:forEach>
+      </dgm:layoutNode>
+      <dgm:choose name="leadAny">
+        <dgm:if name="leadAnySome" axis="ch" ptType="node" func="cnt" op="gte" val="2">
+          <dgm:layoutNode name="lead">
+            <dgm:alg type="sp"/>
+            <dgm:shape>
+              <dgm:adjLst/>
+            </dgm:shape>
+            <dgm:presOf/>
+            <dgm:constrLst/>
+            <dgm:ruleLst/>
+          </dgm:layoutNode>
+        </dgm:if>
+      </dgm:choose>
+    </dgm:layoutNode>
+    <dgm:choose name="ground">
+      <dgm:if name="groundSome" axis="ch" ptType="node" func="cnt" op="gte" val="2">
+        <dgm:layoutNode name="bands">
+          <dgm:choose name="bandsFlow">
+            <dgm:if name="bandsFlowNormal" func="var" arg="dir" op="equ" val="norm">
+              <dgm:alg type="lin">
+                <dgm:param type="linDir" val="fromL"/>
+                <dgm:param type="horzAlign" val="l"/>
+              </dgm:alg>
+            </dgm:if>
+            <dgm:else name="bandsFlowOther">
+              <dgm:alg type="lin">
+                <dgm:param type="linDir" val="fromR"/>
+                <dgm:param type="horzAlign" val="r"/>
+              </dgm:alg>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:shape>
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:constrLst/>
+          <dgm:ruleLst/>
+          <dgm:forEach name="eachBand" axis="ch" ptType="node" st="2">
+            <dgm:layoutNode name="band">
+              <dgm:alg type="composite"/>
+              <dgm:shape>
+                <dgm:adjLst/>
+              </dgm:shape>
+              <dgm:presOf/>
+              <dgm:constrLst>
+                <dgm:constr type="w" for="ch" forName="strip" refType="w"/>
+                <dgm:constr type="h" for="ch" forName="strip" refType="h"/>
+                <dgm:constr type="w" for="ch" forName="name" refType="w"/>
+                <dgm:constr type="h" for="ch" forName="name" refType="h" fact="0.3"/>
+              </dgm:constrLst>
+              <dgm:ruleLst/>
+              <dgm:layoutNode name="strip" styleLbl="bgShp">
+                <dgm:alg type="sp"/>
+                <dgm:shape type="roundRect" zOrderOff="-9999">
+                  <dgm:adjLst>
+                    <dgm:adj idx="1" val="0.1"/>
+                  </dgm:adjLst>
+                </dgm:shape>
+                <dgm:presOf axis="desOrSelf" ptType="node"/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+              <dgm:layoutNode name="name" styleLbl="bgShp">
+                <dgm:alg type="tx"/>
+                <dgm:shape type="rect" hideGeom="1" zOrderOff="-9998">
+                  <dgm:adjLst/>
+                </dgm:shape>
+                <dgm:presOf axis="desOrSelf" ptType="node"/>
+                <dgm:constrLst/>
+                <dgm:ruleLst>
+                  <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+                </dgm:ruleLst>
+              </dgm:layoutNode>
+            </dgm:layoutNode>
+            <dgm:forEach name="eachGap" axis="followSib" ptType="sibTrans" cnt="1">
+              <dgm:layoutNode name="space">
+                <dgm:alg type="sp"/>
+                <dgm:shape>
+                  <dgm:adjLst/>
+                </dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:forEach>
+          </dgm:forEach>
+        </dgm:layoutNode>
+      </dgm:if>
+    </dgm:choose>
+  </dgm:layoutNode>
+</dgm:layoutDef>

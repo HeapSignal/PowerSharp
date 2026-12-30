@@ -68,7 +68,7 @@ What `SmartArtLibrary.BuiltIn` holds. A layout or style that is not available ha
 | HierarchyList | Hierarchy List | Hierarchy | P1 | yes | ![HierarchyList](thumbnails/layout-HierarchyList.png) |
 | HorizontalBulletList | Horizontal Bullet List | List | P1 | yes | ![HorizontalBulletList](thumbnails/layout-HorizontalBulletList.png) |
 | HorizontalHierarchy | Horizontal Hierarchy | Hierarchy | P1 | yes | ![HorizontalHierarchy](thumbnails/layout-HorizontalHierarchy.png) |
-| HorizontalLabeledHierarchy | Horizontal Labeled Hierarchy | Hierarchy | P2 | no |  |
+| HorizontalLabeledHierarchy | Horizontal Labeled Hierarchy | Hierarchy | P2 | yes | ![HorizontalLabeledHierarchy](thumbnails/layout-HorizontalLabeledHierarchy.png) |
 | HorizontalMultiLevelHierarchy | Horizontal Multi-Level Hierarchy | Hierarchy | P2 | yes | ![HorizontalMultiLevelHierarchy](thumbnails/layout-HorizontalMultiLevelHierarchy.png) |
 | HorizontalOrganizationChart | Horizontal Organization Chart | Hierarchy | P2 | yes | ![HorizontalOrganizationChart](thumbnails/layout-HorizontalOrganizationChart.png) |
 | HorizontalPictureList | Horizontal Picture List | List | P2 | yes | ![HorizontalPictureList](thumbnails/layout-HorizontalPictureList.png) |

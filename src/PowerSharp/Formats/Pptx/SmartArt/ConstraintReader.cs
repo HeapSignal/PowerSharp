@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using PowerSharp.Packaging.Mce;
 using PowerSharp.SmartArt;
 
 namespace PowerSharp.Formats.Pptx.SmartArt;
@@ -103,6 +104,59 @@ internal static class ConstraintReader
     }
 
     private static Constraint ReadConstraint(DefinitionElementReader parent)
+    {
+        return TryReadPlain(parent) ?? ReadAnyConstraint(parent);
+    }
+
+    // Nearly every constraint has only attributes that the model expresses. They are read in one pass: a definition has thousands of them, and asking for eleven names
+    // looks through the attributes eleven times (NFR-SMA-005). Null when something of the constraint has to be kept as it is written.
+    private static Constraint? TryReadPlain(DefinitionElementReader parent)
+    {
+        if (!parent.Reader.IsEmptyElement || !parent.Recorder.KeepsNothingYet())
+        {
+            return null;
+        }
+
+        ConstraintType type = ConstraintType.Unknown;
+        ConstraintRelationship relationship = ConstraintRelationship.Self;
+        string? forName = null;
+        ElementTypeFilter pointType = ElementTypeFilter.All;
+        ConstraintType referenceType = ConstraintType.None;
+        ConstraintRelationship referenceFor = ConstraintRelationship.Self;
+        string? referenceForName = null;
+        ElementTypeFilter referencePointType = ElementTypeFilter.All;
+        BoolOperator comparison = BoolOperator.None;
+        double value = 0;
+        double factor = 1;
+        bool isPlain = true;
+        MceXmlReader view = parent.Reader.Mce;
+        while (isPlain && view.MoveToNextAttribute())
+        {
+            isPlain = view.NamespaceURI.Length == 0
+                && view.LocalName switch
+                {
+                    "type" => DefinitionElementReader.TryToken(view.Value, ref type),
+                    "for" => DefinitionElementReader.TryToken(view.Value, ref relationship),
+                    "forName" => parent.TryName(view.Value, ref forName),
+                    "ptType" => DefinitionElementReader.TryToken(view.Value, ref pointType),
+                    "refType" => DefinitionElementReader.TryToken(view.Value, ref referenceType),
+                    "refFor" => DefinitionElementReader.TryToken(view.Value, ref referenceFor),
+                    "refForName" => parent.TryName(view.Value, ref referenceForName),
+                    "refPtType" => DefinitionElementReader.TryToken(view.Value, ref referencePointType),
+                    "op" => DefinitionElementReader.TryToken(view.Value, ref comparison),
+                    "val" => DefinitionElementReader.TryNumber(view.Value, ref value),
+                    "fact" => DefinitionElementReader.TryNumber(view.Value, ref factor),
+                    _ => false,
+                };
+        }
+
+        _ = view.MoveToElement();
+        return isPlain
+            ? parent.Share(new Constraint(type, relationship, forName, pointType, referenceType, referenceFor, referenceForName, referencePointType, comparison, value, factor) { Preservation = DefinitionPreservation.None })
+            : null;
+    }
+
+    private static Constraint ReadAnyConstraint(DefinitionElementReader parent)
     {
         DefinitionElementReader element = parent.Child(
             "type", "for", "forName", "ptType", "refType", "refFor", "refForName", "refPtType", "op", "val", "fact");

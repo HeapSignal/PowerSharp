@@ -750,13 +750,12 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     internal bool HasNothingToKeep<TState>(TState state, Func<TState, string, string, bool> isKnown)
         where TState : allows ref struct
     {
-        CheckOnElement(_reader);
-        MceXmlReader view = _reader.Mce;
-        if (_pending.Count > 0 || view.GetPreservationScope().MustUnderstand.Count > 0)
+        if (!KeepsNothingYet())
         {
             return false;
         }
 
+        MceXmlReader view = _reader.Mce;
         bool isKept = false;
         while (!isKept && view.MoveToNextAttribute())
         {
@@ -766,6 +765,13 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
 
         _ = view.MoveToElement();
         return !isKept;
+    }
+
+    /// <summary>Tells whether nothing that stood before the attributes of the element the reader is on has to be kept with it. The attributes are not looked at.</summary>
+    internal bool KeepsNothingYet()
+    {
+        CheckOnElement(_reader);
+        return _pending.Count == 0 && _reader.Mce.GetPreservationScope().MustUnderstand.Count == 0;
     }
 
     // Gives the held attributes to the current target, in the order they arrived.

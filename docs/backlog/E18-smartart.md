@@ -1191,7 +1191,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.04 — Remaining hierarchy layouts
 
-- Status: in-progress (6 of 8 are done; HorizontalLabeledHierarchy is measured, 23 cases, but has no definition; PictureOrganizationChart needs PowerPoint for Windows)
+- Status: in-progress (7 of 8 are done; PictureOrganizationChart needs PowerPoint for Windows)
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -2123,7 +2123,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.29.03 — Library memory and resource size
 
-- Status: in-progress (on a busy Mac the first use of OrganizationChart takes 0.6 ms of 1, but TargetList, the slowest definition, 1.3 ms; missing are one pass over the attributes of a constraint and a quiet run of smartart.definition.read)
+- Status: in-progress (constraints are read in one pass; on a busy Mac the first use of OrganizationChart takes 0.6 ms of 1, but AscendingPictureAccentProcess, the slowest definition, 2.1 ms; missing are a faster read of it and a quiet run of smartart.definition.read)
 - Estimate: S
 - Depends on: none
 - Spec: NFR-SMA-005

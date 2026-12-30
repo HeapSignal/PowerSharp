@@ -34,6 +34,8 @@ public sealed class AcceptedByPowerPointTests
     [DataRow("<dgm:layoutNode name=\"a\"><dgm:alg type=\"lin\"/><dgm:choose name=\"c\"><dgm:if name=\"d\" func=\"var\" arg=\"dir\" op=\"equ\" val=\"left\"/></dgm:choose></dgm:layoutNode>", "d compares with left")]
     [DataRow("<dgm:layoutNode name=\"a\"><dgm:alg type=\"lin\"/><dgm:choose name=\"c\"><dgm:if name=\"d\" func=\"cnt\" op=\"equ\" val=\"1.5\"/></dgm:choose></dgm:layoutNode>", "d compares with 1.5")]
     [DataRow("<dgm:layoutNode name=\"a\"><dgm:choose name=\"c\"><dgm:if name=\"d\" func=\"cnt\" op=\"gte\" val=\"1\"><dgm:alg type=\"lin\"/></dgm:if><dgm:else name=\"e\"><dgm:alg type=\"sp\"/></dgm:else></dgm:choose></dgm:layoutNode>", "")]
+    [DataRow("<dgm:layoutNode name=\"a\"><dgm:alg type=\"lin\"/><dgm:constrLst/><dgm:choose name=\"c\"><dgm:if name=\"d\" func=\"cnt\" op=\"gte\" val=\"1\"><dgm:constrLst/></dgm:if></dgm:choose></dgm:layoutNode>", "a has two constraint lists")]
+    [DataRow("<dgm:layoutNode name=\"a\"><dgm:alg type=\"lin\"/><dgm:choose name=\"c\"><dgm:if name=\"d\" func=\"cnt\" op=\"gte\" val=\"1\"><dgm:constrLst/></dgm:if><dgm:else name=\"e\"><dgm:constrLst/></dgm:else></dgm:choose></dgm:layoutNode>", "")]
     public void Faults_AreFound(string root, string expected)
     {
         Assert.AreEqual(expected, Faults(DefinitionXml.Read(root)!));
@@ -57,6 +59,11 @@ public sealed class AcceptedByPowerPointTests
                         if (!HasAlgorithm(node.Children))
                         {
                             faults.Add(node.Name + " has no algorithm");
+                        }
+
+                        if (ConstraintLists(node.Children) > 1)
+                        {
+                            faults.Add(node.Name + " has two constraint lists");
                         }
 
                         Visit(node.Children);
@@ -101,6 +108,17 @@ public sealed class AcceptedByPowerPointTests
     private static bool HasAlgorithm(IReadOnlyList<LayoutElement> elements)
     {
         return elements.Any(static element => element is AlgorithmElement || (element is ChooseElement { Else: { } otherwise } choose && HasAlgorithm(otherwise.Children) && choose.Branches.All(static branch => HasAlgorithm(branch.Children))));
+    }
+
+    // How many constraint lists a layout node gets at most, whichever branches count. PowerPoint for macOS 16.118.1 refuses a second one.
+    private static int ConstraintLists(IReadOnlyList<LayoutElement> elements)
+    {
+        return elements.Sum(static element => element switch
+        {
+            ConstraintListElement => 1,
+            ChooseElement choose => choose.Branches.Select(static branch => ConstraintLists(branch.Children)).Append(ConstraintLists(choose.Else?.Children ?? [])).Max(),
+            _ => 0,
+        });
     }
 
     // ST_FunctionValue of ECMA-376 part 1 section 21.4: an integer, a boolean, or a token of the direction, branch style, animation and resize types.

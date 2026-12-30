@@ -255,6 +255,35 @@ internal sealed class DefinitionElementReader
         return value;
     }
 
+    /// <summary>Reads a token that the model expresses; an unknown one and a declared default have to be kept.</summary>
+    /// <param name="text">The token.</param>
+    /// <param name="value">The value of an absent attribute; receives the value.</param>
+    internal static bool TryToken<TEnum>(string text, ref TEnum value)
+        where TEnum : unmanaged, Enum
+    {
+        TEnum absent = value;
+        value = DiagramTokens.Parse<TEnum>(text);
+        return IsKnown(value) && !EqualityComparer<TEnum>.Default.Equals(value, absent);
+    }
+
+    /// <summary>Reads a number that the model expresses; text that is no number and a declared default have to be kept.</summary>
+    /// <param name="text">The number.</param>
+    /// <param name="value">The value of an absent attribute; receives the value.</param>
+    internal static bool TryNumber(string text, ref double value)
+    {
+        double absent = value;
+        return DiagramTokens.TryParseDouble(text, out value) && !value.Equals(absent);
+    }
+
+    /// <summary>Reads a name; an empty one has to be kept.</summary>
+    /// <param name="text">The name.</param>
+    /// <param name="value">Receives the name.</param>
+    internal bool TryName(string text, ref string? value)
+    {
+        value = text.Length > 0 ? _part.Share(text) : null;
+        return value is not null;
+    }
+
     public bool Boolean(string name, bool absent, string? key = null)
     {
         string? text = Reader.GetAttribute(name);
