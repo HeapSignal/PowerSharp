@@ -77,6 +77,21 @@ public sealed class InkEmitterTests
         Assert.AreEqual(0.5f, layer.Opacity, 0.001f);
     }
 
+    /// <summary>PowerPoint covers half with a highlighter that states no transparency, and no more than that with one that does.</summary>
+    [TestMethod]
+    [DataRow(0, 0.5f)]
+    [DataRow(80, 0.2f)]
+    public void AHighlighter_IsAtMostHalfOpaque(int transparency, float expected)
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        InkPen brush = ObjectTestScene.Brush(8, highlighter: true) with { Transparency = PowerSharp.Primitives.Ratio.FromPercent(transparency) };
+        _ = scene.Presentation.Slides[0].Shapes.Shapes.AddInk([ObjectTestScene.Trace(brush, (10, 10, null), (90, 10, null))]);
+
+        ScenePage page = scene.BuildSlide(0);
+
+        Assert.AreEqual(expected, page.Commands(Opcode.PushLayer).Single().AsPushLayer(page.DisplayList.Payloads).Parameters.Opacity, 0.001f);
+    }
+
     [TestMethod]
     public void AHighlighterAsOpacity_IsDrawnOverWhatIsBelow()
     {

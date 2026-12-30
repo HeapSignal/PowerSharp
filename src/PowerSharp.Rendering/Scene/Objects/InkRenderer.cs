@@ -28,6 +28,10 @@ internal sealed class InkRenderer : IElementPart
     private const double PressureBase = 0.244;
     private const double PressureGain = 1.511;
 
+    // A highlighter covers at most half, also when its brush states no transparency: on white #FFF020 is (255, 247, 143) without one, and #FFFF00 is (255, 255, 128) with one of 50 percent
+    // (measured with PowerPoint 16.0 builds 20729 and 20625). Other transparencies were not measured.
+    private const float MaxHighlighterOpacity = 0.5f;
+
     public void Emit(ElementContext element)
     {
         if (element.Shape is InkShape ink && element.Page.Options.Contributors.Ink is { } contributor
@@ -136,6 +140,11 @@ internal sealed class InkRenderer : IElementPart
 
         DisplayListBuilder builder = element.Builder;
         float alpha = 1f - (brush.Transparency.Units / (float)Ratio.UnitsPerWhole);
+        if (brush.IsHighlighter)
+        {
+            alpha = Math.Min(alpha, MaxHighlighterOpacity);
+        }
+
         using var layer = EmissionScope.Open(builder);
         float paintAlpha = alpha;
         if (brush.IsHighlighter && !element.Page.Options.Ink.InterpretMaskAsOpacity)
