@@ -166,7 +166,7 @@ function Get-Steps {
             $name = $one.Id.Substring($one.Id.IndexOf('/') + 1)
             $copy = Join-Path $inputs "$($one.Set)-$($file.Name).$($file.Format)"
             if (-not (Test-Path -LiteralPath $copy)) { Copy-Item -LiteralPath $file.Path -Destination $copy }
-            $jobs += [ordered]@{ id = "$($one.Set)/$name"; op = 'pictures'; file = $copy; out = (Join-Path $folder "$($one.Set)/$name"); width = $one.Width; average = 4; only = $one.Only; seconds = 300 }
+            $jobs += [ordered]@{ id = "$($one.Set)/$name"; op = 'pictures'; file = $copy; out = (Join-Path $folder "$($one.Set)/$name"); width = $one.Width; average = $(if ($one.Width -eq 1280) { 6 } else { 4 }); only = $one.Only; seconds = 300 }
         }
         # The files that PowerSharp wrote as PPT, for the comparison with the decks that they came from (RR-PPT-004).
         foreach ($file in Get-ChildItem -LiteralPath (Join-Path $c.Decks 'ppt/features') -Filter *.ppt -ErrorAction SilentlyContinue | Sort-Object Name) {
@@ -403,6 +403,7 @@ function Get-Steps {
         $folder = New-StepFolder (Join-Path $c.Out 'workbooks')
         $jobs = @()
         foreach ($file in Get-ChildItem -LiteralPath $c.Decks, $c.Pictures -Recurse -Filter *.pptx | Sort-Object FullName) {
+            if ($file.BaseName -eq 'objects-ole') { continue }   # its workbook is a ZIP file without entries, on purpose
             $zip = $null
             try { $zip = [IO.Compression.ZipFile]::OpenRead($file.FullName) } catch { continue }
             try {
