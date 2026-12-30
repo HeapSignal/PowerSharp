@@ -107,6 +107,7 @@
     <Project Path="samples/Agents/AgentLoop/AgentLoop.csproj" />
     <Project Path="samples/Agents/CustomTransport/CustomTransport.csproj" />
     <Project Path="samples/Agents/DeckAgent/DeckAgent.csproj" />
+    <Project Path="samples/Ai/AgentFramework/AgentFramework.csproj" />
     <Project Path="samples/Ai/AiFeatures/AiFeatures.csproj" />
     <Project Path="samples/Ai/FunctionCalling/FunctionCalling.csproj" />
     <Project Path="samples/Animation/BuildBullets/BuildBullets.csproj" />

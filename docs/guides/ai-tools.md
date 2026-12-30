@@ -41,6 +41,12 @@ var options = new ChatOptions { Tools = [.. PowerSharpTools.Create(toolset)] };
 
 `PowerSharpTools.Create` gives `AIFunction` objects. Every `IChatClient` that calls functions can use them, and so can an agent framework that takes `AIFunction` as a tool. `Include` and `Exclude` choose tools by name, and `ReadOnly` leaves out all that change a deck.
 
+Microsoft Agent Framework takes the same objects as the tools of an agent. [samples/Ai/AgentFramework](../../samples/Ai/AgentFramework/Program.cs) has an agent that builds, edits and lints a deck; its model is the fake chat client of the test kit, so it too runs without a network. Only that sample references the package `Microsoft.Agents.AI`; no package of PowerSharp does.
+
+```bash
+dotnet run --project samples/Ai/AgentFramework -c Release
+```
+
 A model describes a deck, sends a batch of operations and checks the result. [Working on a deck as an agent](agents.md) explains this loop, and the [skill folder](../../agents/README.md) teaches it to an agent.
 
 ## Schemas

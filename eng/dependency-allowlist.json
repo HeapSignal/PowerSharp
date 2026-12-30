@@ -200,6 +200,17 @@
     },
 
     {
+      "id": "Microsoft.Agents.AI",
+      "kind": "package",
+      "scope": "runtime",
+      "allowedIn": ["AgentFramework"],
+      "license": "MIT",
+      "approval": "02-platform-build-packaging.md#21-runtime-shipped-dependencies",
+      "decision": "D-167",
+      "notes": "Only the sample samples/Ai/AgentFramework (spec 39 TR-AIS-009); no library may reference it."
+    },
+
+    {
       "id": "Microsoft.CodeAnalysis.CSharp",
       "kind": "package",
       "scope": "build",

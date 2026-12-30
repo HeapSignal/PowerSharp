@@ -39,6 +39,11 @@
     <PackageVersion Include="System.Formats.Cbor" Version="11.0.1" />
   </ItemGroup>
 
+  <!-- Only the sample samples/Ai/AgentFramework (spec 02 section 2.1, T39.21.01, decision D-167); no project under src may reference it. -->
+  <ItemGroup Label="Samples only">
+    <PackageVersion Include="Microsoft.Agents.AI" Version="1.29.0" />
+  </ItemGroup>
+
   <!--
     Build-time analyzer reference of PowerSharp.Generators and the PowerSharp analyzers (never a runtime
     dependency). Pinned to the Roslyn of the .NET 10 SDK (5.0.x) so the generator loads in the oldest

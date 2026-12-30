@@ -1,0 +1,10 @@
+Build by agent
+Apply by agent
+called: build_from_outline
+called: apply_operations
+called: lint_presentation
+lint: PSL0701 (info)
+answer: The plan is now for summer, and the deck was checked.
+slides: Plan for summer, Goals
+Save by the program
+saved: True

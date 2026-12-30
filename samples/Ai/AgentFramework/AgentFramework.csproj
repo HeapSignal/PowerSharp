@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Sample for TR-AIS-009 and FR-AIS-103 (T39.21.01). Kind sample (Directory.Build.props). Only this project may reference Microsoft.Agents.AI
+    (D-167, spec 02 section 2.1). The model is the fake chat client of the test kit, so the sample needs no network and no key.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AgentFramework</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Agents.AI" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PowerSharp.Ai\PowerSharp.Ai.csproj" />
+    <ProjectReference Include="..\..\..\tests\PowerSharp.Ai.TestKit\PowerSharp.Ai.TestKit.csproj" />
+  </ItemGroup>
+
+</Project>
