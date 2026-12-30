@@ -39,8 +39,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="2.755"/>
                   <dgm:constr type="t" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="0.591"/>
@@ -104,8 +104,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1.632"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="2.755"/>
                   <dgm:constr type="t" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="2.221"/>
@@ -118,8 +118,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.912"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="3.667"/>
                   <dgm:constr type="t" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="1.089"/>
@@ -193,8 +193,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="2.425"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="2.755"/>
                   <dgm:constr type="t" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="3.008"/>
@@ -207,8 +207,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1.388"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1.674"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="4.143"/>
                   <dgm:constr type="t" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="2.257"/>
@@ -221,8 +221,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="2.024"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.535"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="4.779"/>
                   <dgm:constr type="t" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="1.118"/>
@@ -302,8 +302,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="3.74"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="2.755"/>
                   <dgm:constr type="t" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="4.322"/>
@@ -316,8 +316,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1.936"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="3.042"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="4.691"/>
                   <dgm:constr type="t" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="3.624"/>
@@ -330,8 +330,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="2.76"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1.941"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="5.515"/>
                   <dgm:constr type="t" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="2.523"/>
@@ -344,8 +344,8 @@
                   <dgm:constr type="h" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="3.122"/>
                   <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.63"/>
-                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes4" refType="h" refFor="ch" refForName="unit" fact="5.877"/>
                   <dgm:constr type="t" for="ch" forName="notes4" refType="h" refFor="ch" refForName="unit" fact="1.212"/>
@@ -435,8 +435,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="4.905"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="2.755"/>
                   <dgm:constr type="t" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="5.487"/>
@@ -449,8 +449,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1.894"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="4.222"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="4.649"/>
                   <dgm:constr type="t" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="4.804"/>
@@ -463,8 +463,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="2.922"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="3.234"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="5.677"/>
                   <dgm:constr type="t" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="3.816"/>
@@ -477,8 +477,8 @@
                   <dgm:constr type="h" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="3.458"/>
                   <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1.965"/>
-                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes4" refType="h" refFor="ch" refForName="unit" fact="6.213"/>
                   <dgm:constr type="t" for="ch" forName="notes4" refType="h" refFor="ch" refForName="unit" fact="2.547"/>
@@ -491,8 +491,8 @@
                   <dgm:constr type="h" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="3.757"/>
                   <dgm:constr type="t" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="0.672"/>
-                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes5" refType="h" refFor="ch" refForName="unit" fact="6.512"/>
                   <dgm:constr type="t" for="ch" forName="notes5" refType="h" refFor="ch" refForName="unit" fact="1.254"/>
@@ -592,8 +592,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="5.9"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="2.755"/>
                   <dgm:constr type="t" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="6.479"/>
@@ -606,8 +606,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="2.068"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="5.212"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="4.823"/>
                   <dgm:constr type="t" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="5.791"/>
@@ -620,8 +620,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="3.088"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="4.182"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="5.843"/>
                   <dgm:constr type="t" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="4.761"/>
@@ -634,8 +634,8 @@
                   <dgm:constr type="h" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="3.703"/>
                   <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="3.054"/>
-                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes4" refType="h" refFor="ch" refForName="unit" fact="6.458"/>
                   <dgm:constr type="t" for="ch" forName="notes4" refType="h" refFor="ch" refForName="unit" fact="3.633"/>
@@ -648,8 +648,8 @@
                   <dgm:constr type="h" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="4.1"/>
                   <dgm:constr type="t" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1.84"/>
-                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes5" refType="h" refFor="ch" refForName="unit" fact="6.855"/>
                   <dgm:constr type="t" for="ch" forName="notes5" refType="h" refFor="ch" refForName="unit" fact="2.419"/>
@@ -662,8 +662,8 @@
                   <dgm:constr type="h" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="4.316"/>
                   <dgm:constr type="t" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="0.645"/>
-                  <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes6" refType="h" refFor="ch" refForName="unit" fact="7.071"/>
                   <dgm:constr type="t" for="ch" forName="notes6" refType="h" refFor="ch" refForName="unit" fact="1.224"/>
@@ -769,8 +769,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="7.062"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="2.755"/>
                   <dgm:constr type="t" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="7.634"/>
@@ -783,8 +783,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="2.032"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="6.324"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="4.787"/>
                   <dgm:constr type="t" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="6.896"/>
@@ -797,8 +797,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="3.033"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="5.317"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="5.788"/>
                   <dgm:constr type="t" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="5.889"/>
@@ -811,8 +811,8 @@
                   <dgm:constr type="h" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="3.671"/>
                   <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="4.208"/>
-                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes4" refType="h" refFor="ch" refForName="unit" fact="6.426"/>
                   <dgm:constr type="t" for="ch" forName="notes4" refType="h" refFor="ch" refForName="unit" fact="4.78"/>
@@ -825,8 +825,8 @@
                   <dgm:constr type="h" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="4.127"/>
                   <dgm:constr type="t" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="3.034"/>
-                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes5" refType="h" refFor="ch" refForName="unit" fact="6.882"/>
                   <dgm:constr type="t" for="ch" forName="notes5" refType="h" refFor="ch" refForName="unit" fact="3.606"/>
@@ -839,8 +839,8 @@
                   <dgm:constr type="h" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="4.386"/>
                   <dgm:constr type="t" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1.868"/>
-                  <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes6" refType="h" refFor="ch" refForName="unit" fact="7.141"/>
                   <dgm:constr type="t" for="ch" forName="notes6" refType="h" refFor="ch" refForName="unit" fact="2.44"/>
@@ -853,8 +853,8 @@
                   <dgm:constr type="h" for="ch" forName="card7" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit" fact="4.527"/>
                   <dgm:constr type="t" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit" fact="0.743"/>
-                  <dgm:constr type="w" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card7" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes7" refType="h" refFor="ch" refForName="unit" fact="7.282"/>
                   <dgm:constr type="t" for="ch" forName="notes7" refType="h" refFor="ch" refForName="unit" fact="1.315"/>
@@ -894,8 +894,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="primFontSz" for="des" forName="card1" op="equ" val="65"/>
                 </dgm:constrLst>
@@ -953,8 +953,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1.632"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.51"/>
                   <dgm:constr type="t" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.067"/>
@@ -962,8 +962,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.912"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="primFontSz" for="des" forName="card1" op="equ" val="65"/>
                   <dgm:constr type="primFontSz" for="des" forName="card2" refType="primFontSz" refFor="des" refForName="card1" op="equ"/>
@@ -1030,8 +1030,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="2.425"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.986"/>
                   <dgm:constr type="t" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="2.241"/>
@@ -1039,8 +1039,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1.388"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1.674"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="2.622"/>
                   <dgm:constr type="t" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.102"/>
@@ -1048,8 +1048,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="2.024"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.535"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="primFontSz" for="des" forName="card1" op="equ" val="65"/>
                   <dgm:constr type="primFontSz" for="des" forName="card2" refType="primFontSz" refFor="des" refForName="card1" op="equ"/>
@@ -1121,8 +1121,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="3.74"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="2.534"/>
                   <dgm:constr type="t" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="3.609"/>
@@ -1130,8 +1130,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1.936"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="3.042"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="3.358"/>
                   <dgm:constr type="t" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="2.508"/>
@@ -1139,8 +1139,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="2.76"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1.941"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="3.72"/>
                   <dgm:constr type="t" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.197"/>
@@ -1148,8 +1148,8 @@
                   <dgm:constr type="h" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="3.122"/>
                   <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.63"/>
-                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="primFontSz" for="des" forName="card1" op="equ" val="65"/>
                   <dgm:constr type="primFontSz" for="des" forName="card2" refType="primFontSz" refFor="des" refForName="card1" op="equ"/>
@@ -1230,8 +1230,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="4.905"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="2.492"/>
                   <dgm:constr type="t" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="4.789"/>
@@ -1239,8 +1239,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1.894"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="4.222"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="3.52"/>
                   <dgm:constr type="t" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="3.801"/>
@@ -1248,8 +1248,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="2.922"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="3.234"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="4.056"/>
                   <dgm:constr type="t" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="2.532"/>
@@ -1257,8 +1257,8 @@
                   <dgm:constr type="h" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="3.458"/>
                   <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1.965"/>
-                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="4.355"/>
                   <dgm:constr type="t" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="1.239"/>
@@ -1266,8 +1266,8 @@
                   <dgm:constr type="h" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="3.757"/>
                   <dgm:constr type="t" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="0.672"/>
-                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="primFontSz" for="des" forName="card1" op="equ" val="65"/>
                   <dgm:constr type="primFontSz" for="des" forName="card2" refType="primFontSz" refFor="des" refForName="card1" op="equ"/>
@@ -1357,8 +1357,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="5.9"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="2.666"/>
                   <dgm:constr type="t" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="5.779"/>
@@ -1366,8 +1366,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="2.068"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="5.212"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="3.686"/>
                   <dgm:constr type="t" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="4.749"/>
@@ -1375,8 +1375,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="3.088"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="4.182"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="4.301"/>
                   <dgm:constr type="t" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="3.621"/>
@@ -1384,8 +1384,8 @@
                   <dgm:constr type="h" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="3.703"/>
                   <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="3.054"/>
-                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="4.698"/>
                   <dgm:constr type="t" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="2.407"/>
@@ -1393,8 +1393,8 @@
                   <dgm:constr type="h" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="4.1"/>
                   <dgm:constr type="t" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1.84"/>
-                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="4.914"/>
                   <dgm:constr type="t" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="1.212"/>
@@ -1402,8 +1402,8 @@
                   <dgm:constr type="h" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="4.316"/>
                   <dgm:constr type="t" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="0.645"/>
-                  <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="primFontSz" for="des" forName="card1" op="equ" val="65"/>
                   <dgm:constr type="primFontSz" for="des" forName="card2" refType="primFontSz" refFor="des" refForName="card1" op="equ"/>
@@ -1498,8 +1498,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="7.062"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="2.63"/>
                   <dgm:constr type="t" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="6.887"/>
@@ -1507,8 +1507,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="2.032"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="6.324"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="3.631"/>
                   <dgm:constr type="t" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="5.88"/>
@@ -1516,8 +1516,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="3.033"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="5.317"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="4.269"/>
                   <dgm:constr type="t" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="4.771"/>
@@ -1525,8 +1525,8 @@
                   <dgm:constr type="h" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="3.671"/>
                   <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="4.208"/>
-                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="4.725"/>
                   <dgm:constr type="t" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="3.597"/>
@@ -1534,8 +1534,8 @@
                   <dgm:constr type="h" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="4.127"/>
                   <dgm:constr type="t" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="3.034"/>
-                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="4.984"/>
                   <dgm:constr type="t" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="2.431"/>
@@ -1543,8 +1543,8 @@
                   <dgm:constr type="h" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="4.386"/>
                   <dgm:constr type="t" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1.868"/>
-                  <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card7" refType="h" refFor="ch" refForName="unit" fact="5.125"/>
                   <dgm:constr type="t" for="ch" forName="card7" refType="h" refFor="ch" refForName="unit" fact="1.306"/>
@@ -1552,8 +1552,8 @@
                   <dgm:constr type="h" for="ch" forName="card7" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit" fact="4.527"/>
                   <dgm:constr type="t" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit" fact="0.743"/>
-                  <dgm:constr type="w" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="lMarg" for="ch" forName="card7" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="primFontSz" for="des" forName="card1" op="equ" val="65"/>
                   <dgm:constr type="primFontSz" for="des" forName="card2" refType="primFontSz" refFor="des" refForName="card1" op="equ"/>
@@ -1585,8 +1585,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="2.55"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="0.591"/>
@@ -1650,8 +1650,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="3.86"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1.632"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="2.221"/>
@@ -1664,8 +1664,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="2.948"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="1.089"/>
@@ -1739,8 +1739,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="4.86"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="2.425"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="3.008"/>
@@ -1753,8 +1753,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="3.472"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1.674"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="2.257"/>
@@ -1767,8 +1767,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="2.836"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.535"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="1.118"/>
@@ -1848,8 +1848,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="5.859"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="3.74"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="4.322"/>
@@ -1862,8 +1862,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="3.923"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="3.042"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="3.624"/>
@@ -1876,8 +1876,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="3.099"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1.941"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="2.523"/>
@@ -1890,8 +1890,8 @@
                   <dgm:constr type="h" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="2.737"/>
                   <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.63"/>
-                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes4" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes4" refType="h" refFor="ch" refForName="unit" fact="1.212"/>
@@ -1981,8 +1981,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="6.592"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="4.905"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="5.487"/>
@@ -1995,8 +1995,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="4.698"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="4.222"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="4.804"/>
@@ -2009,8 +2009,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="3.67"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="3.234"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="3.816"/>
@@ -2023,8 +2023,8 @@
                   <dgm:constr type="h" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="3.134"/>
                   <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1.965"/>
-                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes4" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes4" refType="h" refFor="ch" refForName="unit" fact="2.547"/>
@@ -2037,8 +2037,8 @@
                   <dgm:constr type="h" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="2.835"/>
                   <dgm:constr type="t" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="0.672"/>
-                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes5" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes5" refType="h" refFor="ch" refForName="unit" fact="1.254"/>
@@ -2138,8 +2138,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="7.094"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="5.9"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="6.479"/>
@@ -2152,8 +2152,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="5.026"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="5.212"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="5.791"/>
@@ -2166,8 +2166,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="4.006"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="4.182"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="4.761"/>
@@ -2180,8 +2180,8 @@
                   <dgm:constr type="h" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="3.391"/>
                   <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="3.054"/>
-                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes4" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes4" refType="h" refFor="ch" refForName="unit" fact="3.633"/>
@@ -2194,8 +2194,8 @@
                   <dgm:constr type="h" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="2.994"/>
                   <dgm:constr type="t" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1.84"/>
-                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes5" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes5" refType="h" refFor="ch" refForName="unit" fact="2.419"/>
@@ -2208,8 +2208,8 @@
                   <dgm:constr type="h" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="2.778"/>
                   <dgm:constr type="t" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="0.645"/>
-                  <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes6" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes6" refType="h" refFor="ch" refForName="unit" fact="1.224"/>
@@ -2315,8 +2315,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="7.242"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="7.062"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes1" refType="h" refFor="ch" refForName="unit" fact="7.634"/>
@@ -2329,8 +2329,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="5.21"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="6.324"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes2" refType="h" refFor="ch" refForName="unit" fact="6.896"/>
@@ -2343,8 +2343,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="4.209"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="5.317"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes3" refType="h" refFor="ch" refForName="unit" fact="5.889"/>
@@ -2357,8 +2357,8 @@
                   <dgm:constr type="h" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="3.571"/>
                   <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="4.208"/>
-                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes4" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes4" refType="h" refFor="ch" refForName="unit" fact="4.78"/>
@@ -2371,8 +2371,8 @@
                   <dgm:constr type="h" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="3.115"/>
                   <dgm:constr type="t" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="3.034"/>
-                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes5" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes5" refType="h" refFor="ch" refForName="unit" fact="3.606"/>
@@ -2385,8 +2385,8 @@
                   <dgm:constr type="h" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="2.856"/>
                   <dgm:constr type="t" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1.868"/>
-                  <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes6" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes6" refType="h" refFor="ch" refForName="unit" fact="2.44"/>
@@ -2399,8 +2399,8 @@
                   <dgm:constr type="h" for="ch" forName="card7" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit" fact="2.715"/>
                   <dgm:constr type="t" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit" fact="0.743"/>
-                  <dgm:constr type="w" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card7" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="notes7" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="notes7" refType="h" refFor="ch" refForName="unit" fact="1.315"/>
@@ -2440,8 +2440,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1.755"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="0"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="primFontSz" for="des" forName="card1" op="equ" val="65"/>
                 </dgm:constrLst>
@@ -2499,8 +2499,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="2.667"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1.632"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.067"/>
@@ -2508,8 +2508,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1.755"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="0.5"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="primFontSz" for="des" forName="card1" op="equ" val="65"/>
                   <dgm:constr type="primFontSz" for="des" forName="card2" refType="primFontSz" refFor="des" refForName="card1" op="equ"/>
@@ -2576,8 +2576,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="3.779"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="2.425"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.636"/>
                   <dgm:constr type="t" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="2.241"/>
@@ -2585,8 +2585,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="2.391"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1.674"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.102"/>
@@ -2594,8 +2594,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1.755"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="0.535"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="primFontSz" for="des" forName="card1" op="equ" val="65"/>
                   <dgm:constr type="primFontSz" for="des" forName="card2" refType="primFontSz" refFor="des" refForName="card1" op="equ"/>
@@ -2667,8 +2667,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="4.877"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="3.74"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.186"/>
                   <dgm:constr type="t" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="3.609"/>
@@ -2676,8 +2676,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="2.941"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="3.042"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.362"/>
                   <dgm:constr type="t" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="2.508"/>
@@ -2685,8 +2685,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="2.117"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1.941"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.197"/>
@@ -2694,8 +2694,8 @@
                   <dgm:constr type="h" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1.755"/>
                   <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="0.63"/>
-                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="primFontSz" for="des" forName="card1" op="equ" val="65"/>
                   <dgm:constr type="primFontSz" for="des" forName="card2" refType="primFontSz" refFor="des" refForName="card1" op="equ"/>
@@ -2776,8 +2776,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="5.512"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="4.905"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.863"/>
                   <dgm:constr type="t" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="4.789"/>
@@ -2785,8 +2785,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="3.618"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="4.222"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.835"/>
                   <dgm:constr type="t" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="3.801"/>
@@ -2794,8 +2794,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="2.59"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="3.234"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.299"/>
                   <dgm:constr type="t" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="2.532"/>
@@ -2803,8 +2803,8 @@
                   <dgm:constr type="h" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="2.054"/>
                   <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1.965"/>
-                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="1.239"/>
@@ -2812,8 +2812,8 @@
                   <dgm:constr type="h" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1.755"/>
                   <dgm:constr type="t" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="0.672"/>
-                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="primFontSz" for="des" forName="card1" op="equ" val="65"/>
                   <dgm:constr type="primFontSz" for="des" forName="card2" refType="primFontSz" refFor="des" refForName="card1" op="equ"/>
@@ -2903,8 +2903,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="6.071"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="5.9"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="2.248"/>
                   <dgm:constr type="t" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="5.779"/>
@@ -2912,8 +2912,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="4.003"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="5.212"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.228"/>
                   <dgm:constr type="t" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="4.749"/>
@@ -2921,8 +2921,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="2.983"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="4.182"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.613"/>
                   <dgm:constr type="t" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="3.621"/>
@@ -2930,8 +2930,8 @@
                   <dgm:constr type="h" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="2.368"/>
                   <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="3.054"/>
-                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="0.216"/>
                   <dgm:constr type="t" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="2.407"/>
@@ -2939,8 +2939,8 @@
                   <dgm:constr type="h" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1.971"/>
                   <dgm:constr type="t" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1.84"/>
-                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="1.212"/>
@@ -2948,8 +2948,8 @@
                   <dgm:constr type="h" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1.755"/>
                   <dgm:constr type="t" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="0.645"/>
-                  <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="primFontSz" for="des" forName="card1" op="equ" val="65"/>
                   <dgm:constr type="primFontSz" for="des" forName="card2" refType="primFontSz" refFor="des" refForName="card1" op="equ"/>
@@ -3044,8 +3044,8 @@
                   <dgm:constr type="h" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="6.282"/>
                   <dgm:constr type="t" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="7.062"/>
-                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo1" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card1" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="2.495"/>
                   <dgm:constr type="t" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="6.887"/>
@@ -3053,8 +3053,8 @@
                   <dgm:constr type="h" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="4.25"/>
                   <dgm:constr type="t" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="6.324"/>
-                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo2" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card2" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.494"/>
                   <dgm:constr type="t" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="5.88"/>
@@ -3062,8 +3062,8 @@
                   <dgm:constr type="h" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="3.249"/>
                   <dgm:constr type="t" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="5.317"/>
-                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo3" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card3" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.856"/>
                   <dgm:constr type="t" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="4.771"/>
@@ -3071,8 +3071,8 @@
                   <dgm:constr type="h" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="2.611"/>
                   <dgm:constr type="t" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="4.208"/>
-                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo4" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card4" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="0.4"/>
                   <dgm:constr type="t" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="3.597"/>
@@ -3080,8 +3080,8 @@
                   <dgm:constr type="h" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="2.155"/>
                   <dgm:constr type="t" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="3.034"/>
-                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo5" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card5" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="0.141"/>
                   <dgm:constr type="t" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="2.431"/>
@@ -3089,8 +3089,8 @@
                   <dgm:constr type="h" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1.896"/>
                   <dgm:constr type="t" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1.868"/>
-                  <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo6" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card6" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="l" for="ch" forName="card7" refType="h" refFor="ch" refForName="unit" fact="0"/>
                   <dgm:constr type="t" for="ch" forName="card7" refType="h" refFor="ch" refForName="unit" fact="1.306"/>
@@ -3098,8 +3098,8 @@
                   <dgm:constr type="h" for="ch" forName="card7" refType="h" refFor="ch" refForName="unit" fact="0.5785"/>
                   <dgm:constr type="l" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit" fact="1.755"/>
                   <dgm:constr type="t" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit" fact="0.743"/>
-                  <dgm:constr type="w" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit"/>
+                  <dgm:constr type="h" for="ch" forName="photo7" refType="h" refFor="ch" refForName="unit"/>
                   <dgm:constr type="rMarg" for="ch" forName="card7" refType="h" refFor="ch" refForName="unit" fact="1.2946"/>
                   <dgm:constr type="primFontSz" for="des" forName="card1" op="equ" val="65"/>
                   <dgm:constr type="primFontSz" for="des" forName="card2" refType="primFontSz" refFor="des" refForName="card1" op="equ"/>

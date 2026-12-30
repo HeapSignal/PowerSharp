@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.SmartArt.Constraints;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
 
@@ -34,42 +35,72 @@ internal static class ConnectorAlgorithm
     /// <param name="item">The container.</param>
     /// <param name="placed">The other children; the connectors are added in the order of the presentation tree.</param>
     /// <param name="isRing">Whether the last child is a neighbor of the first.</param>
+    /// <param name="probe">Whether only the sizes matter.</param>
     /// <param name="center">The center of the circle that the children are on.</param>
-    /// <param name="sizeOf">The size that the container gives a connector, or 0 for that of its constraints.</param>
+    /// <param name="slot">The box of the container, for the sizes that it gives the connectors, or <see langword="null"/> for those of their constraints.</param>
     /// <param name="ringScale">How much the shapes on a circle shrank.</param>
     internal static void Add(
-        LayoutPass pass, LayoutItem item, List<PlacedBlock> placed, bool isRing, (double X, double Y)? center = null, Func<LayoutItem, (double Width, double Height)>? sizeOf = null, double ringScale = 1)
+        LayoutPass pass, LayoutItem item, List<PlacedBlock> placed, bool isRing, bool probe, (double X, double Y)? center = null, LayoutSlot? slot = null, double ringScale = 1)
     {
-        if (!item.Children.Any(static child => child.Algorithm == AlgorithmType.Connector))
+        if (!IsConnected(item, probe))
         {
             return;
         }
 
-        var known = placed.ToDictionary(static block => block.Block.Item);
+        List<PlacedBlock> known = pass.Pool.Placed(placed.Count);
+        known.AddRange(placed);
         placed.Clear();
         foreach (LayoutItem child in item.Children)
         {
-            if (known.TryGetValue(child, out PlacedBlock? block))
+            // The blocks are in the order of the children, except that one may be in the center.
+            int at = 0;
+            while (at < known.Count && known[at].Block.Item != child)
             {
-                placed.Add(block);
+                at++;
+            }
+
+            if (at < known.Count)
+            {
+                placed.Add(known[at]);
+                known.RemoveAt(at);
             }
             else if (child.Algorithm == AlgorithmType.Connector)
             {
-                (double width, double height) = sizeOf?.Invoke(child) ?? default;
-                placed.Add(new PlacedBlock(new LayoutBlock(child, 0, 0, width, height), 0, 0));
+                (double width, double height) = slot is { } box ? CycleAlgorithm.SizeOfConnector(pass, child, box, ringScale) : default;
+                placed.Add(new PlacedBlock(pass.Pool.Block(child, 0, 0, width, height), 0, 0));
             }
         }
 
-        Connect(pass, item, placed, isRing, center, ringScale);
+        Connect(pass, item, placed, isRing, probe, center, ringScale);
+    }
+
+    // Whether the connectors of a container have to find their ways. Where only sizes matter they do not, unless one has text of its own: they never change the size of the container.
+    private static bool IsConnected(LayoutItem item, bool probe)
+    {
+        foreach (LayoutItem child in item.Children)
+        {
+            if (child.Algorithm == AlgorithmType.Connector && (!probe || child.Children.Count > 0))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Puts the connectors, which have the places that a shape there would have, between their neighbors.</summary>
-    internal static void Connect(LayoutPass pass, LayoutItem item, List<PlacedBlock> placed, bool isRing, (double X, double Y)? center = null, double ringScale = 1)
+    internal static void Connect(LayoutPass pass, LayoutItem item, List<PlacedBlock> placed, bool isRing, bool probe, (double X, double Y)? center = null, double ringScale = 1)
     {
-        PlacedBlock[] before = [.. placed];
+        if (!IsConnected(item, probe))
+        {
+            return;
+        }
+
+        List<PlacedBlock> before = pass.Pool.Placed(placed.Count);
+        before.AddRange(placed);
         double shortest = FindShortest(pass, item, before, isRing, center);
 
-        for (int i = 0; i < before.Length; i++)
+        for (int i = 0; i < before.Count; i++)
         {
             LayoutItem connector = before[i].Block.Item;
             if (connector.Algorithm != AlgorithmType.Connector)
@@ -79,14 +110,14 @@ internal static class ConnectorAlgorithm
 
             if (FindTargets(item, before, i, isRing) is not var (from, to))
             {
-                placed[i] = Nothing(connector);
+                placed[i] = Nothing(pass, connector);
                 continue;
             }
 
             // What follows the width or height of the connector follows the size that the container left it.
             (double width, double height) = (connector.GivenWidth, connector.GivenHeight);
             pass.Solver.Give(connector, before[i].Block.Width > 0 ? before[i].Block.Width : width, before[i].Block.Height > 0 ? before[i].Block.Height : height);
-            placed[i] = Connect(pass, connector, from, to, center: center, ringScale: ringScale, longest: SharesDistance(pass, connector) ? shortest : double.PositiveInfinity);
+            placed[i] = Connect(pass, connector, from, to, center: center, ringScale: ringScale, longest: SharesDistance(pass, connector) ? shortest : double.PositiveInfinity, probe: probe);
             pass.Solver.Give(connector, width, height);
         }
     }
@@ -94,13 +125,22 @@ internal static class ConnectorAlgorithm
     // Connectors whose container declares connDist with op="equ" all get the smallest of their distances.
     private static bool SharesDistance(LayoutPass pass, LayoutItem connector)
     {
-        return pass.Solver.Groups.Any(group => group.Constraint.Type == ConstraintType.ConnectorDistance && group.Targets.Contains(connector));
+        for (int i = 0; i < pass.Solver.Groups.Count; i++)
+        {
+            ConstraintBinding group = pass.Solver.Groups[i];
+            if (group.Constraint.Type == ConstraintType.ConnectorDistance && group.Targets.Contains(connector))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    private static double FindShortest(LayoutPass pass, LayoutItem item, PlacedBlock[] placed, bool isRing, (double X, double Y)? center)
+    private static double FindShortest(LayoutPass pass, LayoutItem item, List<PlacedBlock> placed, bool isRing, (double X, double Y)? center)
     {
         double shortest = double.PositiveInfinity;
-        for (int i = 0; i < placed.Length; i++)
+        for (int i = 0; i < placed.Count; i++)
         {
             LayoutItem connector = placed[i].Block.Item;
             if (connector.Algorithm == AlgorithmType.Connector && SharesDistance(pass, connector) && FindTargets(item, placed, i, isRing) is var (from, to))
@@ -118,7 +158,7 @@ internal static class ConnectorAlgorithm
     /// <param name="placed">The children of the container.</param>
     /// <param name="index">Which of them the connector is.</param>
     /// <param name="isRing">Whether the last child is a neighbor of the first.</param>
-    internal static (ConnectorTarget From, ConnectorTarget To)? FindTargets(LayoutItem item, PlacedBlock[] placed, int index, bool isRing)
+    internal static (ConnectorTarget From, ConnectorTarget To)? FindTargets(LayoutItem item, IReadOnlyList<PlacedBlock> placed, int index, bool isRing)
     {
         // PowerPoint connects what shows data and has a shape; connectors count themselves.
         LayoutItem connector = placed[index].Block.Item;
@@ -134,16 +174,30 @@ internal static class ConnectorAlgorithm
             return null;
         }
 
-        int before = Array.FindLastIndex(placed, Math.Max(0, index - 1), Math.Max(0, index), IsStop);
-        int after = Array.FindIndex(placed, index + 1, IsStop);
-        ConnectorTarget from = Target(placed[before >= 0 ? before : isRing ? Array.FindLastIndex(placed, IsStop) : index]);
-        ConnectorTarget to = Target(placed[after >= 0 ? after : Array.FindIndex(placed, IsStop)]);
+        // The connector itself is one, so there is always a last one and a first one.
+        int before = FindStop(placed, index - 1, -1);
+        int after = FindStop(placed, index + 1, 1);
+        ConnectorTarget from = Target(placed[before >= 0 ? before : isRing ? FindStop(placed, placed.Count - 1, -1) : index]);
+        ConnectorTarget to = Target(placed[after >= 0 ? after : FindStop(placed, 0, 1)]);
         if (FindParentAndChild(item, placed, connector) is { } family)
         {
             (from, to) = family;
         }
 
         return (source ?? from, destination ?? to);
+
+        static int FindStop(IReadOnlyList<PlacedBlock> placed, int start, int step)
+        {
+            for (int i = start; i >= 0 && i < placed.Count; i += step)
+            {
+                if (IsStop(placed[i]))
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
 
         static bool IsStop(PlacedBlock block)
         {
@@ -152,7 +206,7 @@ internal static class ConnectorAlgorithm
     }
 
     // A connector for the transition from a parent goes from the shape of the parent to that of the child.
-    private static (ConnectorTarget From, ConnectorTarget To)? FindParentAndChild(LayoutItem item, PlacedBlock[] placed, LayoutItem connector)
+    private static (ConnectorTarget From, ConnectorTarget To)? FindParentAndChild(LayoutItem item, IReadOnlyList<PlacedBlock> placed, LayoutItem connector)
     {
         if (connector.Instance.PresentationOf[0] is not { Type: PointType.ParentTransition, OwningConnection.Destination: { } child } || Find(child.ModelId) is not { } to)
         {
@@ -165,8 +219,9 @@ internal static class ConnectorAlgorithm
 
         ConnectorTarget? Find(string modelId)
         {
-            foreach (PlacedBlock block in placed)
+            for (int i = 0; i < placed.Count; i++)
             {
+                PlacedBlock block = placed[i];
                 if (block.Block.Item is { Algorithm: not AlgorithmType.Connector, Instance: { HasShape: true, PresentationOf: [var first, ..] } } && first.ModelId == modelId)
                 {
                     return Target(block);
@@ -178,7 +233,7 @@ internal static class ConnectorAlgorithm
     }
 
     /// <summary>Finds the shape that a connector names in the box next to it, on a circle anywhere.</summary>
-    internal static ConnectorTarget? FindNamed(LayoutItem connector, ParameterId id, PlacedBlock[] placed, int index, int step, bool isRing)
+    internal static ConnectorTarget? FindNamed(LayoutItem connector, ParameterId id, IReadOnlyList<PlacedBlock> placed, int index, int step, bool isRing)
     {
         if (Name(connector, id) is not { } name)
         {
@@ -186,9 +241,9 @@ internal static class ConnectorAlgorithm
         }
 
         // On a circle PowerPoint begins with the first shape of that name for srcNode, and goes on from the connector for dstNode (macOS 16.118.1, Radial Cycle).
-        for (int i = 0; isRing && i < placed.Length; i++)
+        for (int i = 0; isRing && i < placed.Count; i++)
         {
-            if (Find(placed[step < 0 ? i : (index + 1 + i) % placed.Length], name) is { } found)
+            if (Find(placed[step < 0 ? i : (index + 1 + i) % placed.Count], name) is { } found)
             {
                 return found;
             }
@@ -234,9 +289,10 @@ internal static class ConnectorAlgorithm
     /// <param name="center">The center of the circle that the shapes are on.</param>
     /// <param name="ringScale">How much the shapes on a circle shrank. Constraints with <c>op="equ"</c> that follow a size shrink with them; the circle has its size already.</param>
     /// <param name="longest">The distance that connectors share: a longer connector stays in the middle between its shapes.</param>
+    /// <param name="probe">Whether only the sizes matter.</param>
     internal static PlacedBlock Connect(
         LayoutPass pass, LayoutItem connector, ConnectorTarget from, ConnectorTarget to, double scale = 1, (double X, double Y)? center = null, double ringScale = 1,
-        double longest = double.PositiveInfinity)
+        double longest = double.PositiveInfinity, bool probe = false)
     {
         (ConnectorPoint begin, ConnectorPoint end) = FindPoints(connector, from, to, center);
         double distance = ConnectorRouting.Distance(begin, end);
@@ -269,8 +325,9 @@ internal static class ConnectorAlgorithm
             pass.Solver.IsSet(connector, ConstraintType.Diameter) ? Get(ConstraintType.Diameter) : 0);
         pass.Solver.Connection = null;
         pass.Solver.Store.Forget();
-        ConnectorRoute route = ConnectorRouting.Route(look, begin, end, beginPadding, endPadding);
-        var block = new LayoutBlock(connector, 0, 0, route.Width, route.Height, pass.ArrangeInside(connector, route.Width, route.Height)) { Geometry = route.Geometry };
+        ConnectorRoute route = ConnectorRouting.Route(look, begin, end, beginPadding, endPadding, draws: false);
+        LayoutBlock block = pass.Pool.Block(connector, 0, 0, route.Width, route.Height, pass.ArrangeInside(connector, route.Width, route.Height));
+        block.Connector = probe ? null : new ConnectorPath(look, begin, end, beginPadding, endPadding);
         return new PlacedBlock(block, route.CenterX - (route.Width / 2), route.CenterY - (route.Height / 2)) { Rotation = route.Rotation };
 
         double Get(ConstraintType type, double? otherwise = null)
@@ -304,9 +361,9 @@ internal static class ConnectorAlgorithm
     }
 
     /// <summary>Makes a connector without a size, as one that connects nothing.</summary>
-    internal static PlacedBlock Nothing(LayoutItem connector, double x = 0, double y = 0)
+    internal static PlacedBlock Nothing(LayoutPass pass, LayoutItem connector)
     {
-        return new PlacedBlock(new LayoutBlock(connector, 0, 0, 0, 0), x, y);
+        return new PlacedBlock(pass.Pool.Block(connector, 0, 0, 0, 0), 0, 0);
     }
 
     internal static string? Name(LayoutItem connector, ParameterId id)
@@ -322,19 +379,17 @@ internal static class ConnectorAlgorithm
             return null;
         }
 
-        var pending = new Stack<(PlacedBlock Block, double X, double Y)>();
-        pending.Push((neighbor, 0, 0));
-        while (pending.TryPop(out (PlacedBlock Block, double X, double Y) next))
+        if (string.Equals(neighbor.Block.Item.Name, name, StringComparison.Ordinal))
         {
-            PlacedBlock block = next.Block.Move(next.X, next.Y);
-            if (string.Equals(block.Block.Item.Name, name, StringComparison.Ordinal))
-            {
-                return new ConnectorTarget(BlockBounds.Of(block), block.Block.Item);
-            }
+            return new ConnectorTarget(BlockBounds.Of(neighbor), neighbor.Block.Item);
+        }
 
-            for (int i = block.Block.Children.Count - 1; i >= 0; i--)
+        // Containers are at most as deep as LayoutPass.MaxDepth.
+        for (int i = 0; i < neighbor.Block.Children.Count; i++)
+        {
+            if (Find(neighbor.Block.Children[i].Move(neighbor.X, neighbor.Y), name) is { } found)
             {
-                pending.Push((block.Block.Children[i], block.X, block.Y));
+                return found;
             }
         }
 
@@ -346,45 +401,58 @@ internal static class ConnectorAlgorithm
     /// <param name="box">The item that is the box of the root.</param>
     internal static ConnectorTarget? FindShown(PlacedBlock placed, LayoutItem box)
     {
-        var pending = new Stack<(PlacedBlock Block, double X, double Y)>();
-        pending.Push((placed, 0, 0));
-        bool isInside = false;
-        while (pending.TryPop(out (PlacedBlock Block, double X, double Y) next))
+        return FindBox(placed, box) is { } inside ? FindShown(inside) : null;
+    }
+
+    private static PlacedBlock? FindBox(PlacedBlock placed, LayoutItem box)
+    {
+        if (placed.Block.Item == box)
         {
-            PlacedBlock block = next.Block.Move(next.X, next.Y);
-            if (!isInside && block.Block.Item == box)
-            {
-                pending.Clear();
-                isInside = true;
-            }
+            return placed;
+        }
 
-            if (isInside && block.Block.Item.Instance is { HasShape: true, PresentationOf.Count: > 0 })
+        for (int i = 0; i < placed.Block.Children.Count; i++)
+        {
+            if (FindBox(placed.Block.Children[i].Move(placed.X, placed.Y), box) is { } found)
             {
-                return new ConnectorTarget(BlockBounds.Of(block), block.Block.Item);
-            }
-
-            for (int i = block.Block.Children.Count - 1; i >= 0; i--)
-            {
-                pending.Push((block.Block.Children[i], block.X, block.Y));
+                return found;
             }
         }
 
         return null;
     }
 
-    private static PlacedBlock? Neighbor(PlacedBlock[] placed, int index, int step, bool isRing)
+    private static ConnectorTarget? FindShown(PlacedBlock placed)
     {
-        for (int i = 1; i < placed.Length; i++)
+        if (placed.Block.Item.Instance is { HasShape: true, PresentationOf.Count: > 0 })
+        {
+            return new ConnectorTarget(BlockBounds.Of(placed), placed.Block.Item);
+        }
+
+        for (int i = 0; i < placed.Block.Children.Count; i++)
+        {
+            if (FindShown(placed.Block.Children[i].Move(placed.X, placed.Y)) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+
+    private static PlacedBlock? Neighbor(IReadOnlyList<PlacedBlock> placed, int index, int step, bool isRing)
+    {
+        for (int i = 1; i < placed.Count; i++)
         {
             int at = index + (i * step);
-            if (at < 0 || at >= placed.Length)
+            if (at < 0 || at >= placed.Count)
             {
                 if (!isRing)
                 {
                     return null;
                 }
 
-                at = ((at % placed.Length) + placed.Length) % placed.Length;
+                at = ((at % placed.Count) + placed.Count) % placed.Count;
             }
 
             if (!SpaceAlgorithm.IsGap(placed[at].Block.Item))
@@ -401,8 +469,8 @@ internal static class ConnectorAlgorithm
     {
         (ConnectorPoint, ConnectorPoint) nearest = default;
         double least = double.PositiveInfinity;
-        IReadOnlyList<DiagramConnectorPoint> begins = connector.Parameters.GetConnectorPoints(ParameterId.BeginPoints);
-        IReadOnlyList<DiagramConnectorPoint> ends = connector.Parameters.GetConnectorPoints(ParameterId.EndPoints);
+        IReadOnlyList<DiagramConnectorPoint> begins = connector.BeginPoints;
+        IReadOnlyList<DiagramConnectorPoint> ends = connector.EndPoints;
         for (int i = 0; i < Math.Max(1, begins.Count); i++)
         {
             ConnectorPoint begin = begins.Count == 0 ? Facing(from.Box, to.Box).Begin : PointAt(begins[i], from, to, center, isEnd: false);

@@ -18,7 +18,13 @@ internal static class ContourBuilder
     /// <summary>Gets how far the contour reaches beyond the shape in points; 0 when it has none.</summary>
     internal static float GetReach(Shape3D? shape)
     {
-        return shape is { ContourWidth: { } width, ContourColor: not null } && width.ToPagePoints() is > 0 and var points ? points / 2 : 0;
+        return shape is { ContourWidth: { } width } && width.ToPagePoints() is > 0 and var points ? points / 2 : 0;
+    }
+
+    /// <summary>Gets the color of the contour; one that the file does not name is black (macOS 16.118.1).</summary>
+    internal static ColorF GetColor(Shape3D shape, ElementContext element)
+    {
+        return shape.ContourColor is { } color ? element.Page.Colors.Resolve(color) : new ColorF(0, 0, 0, 1);
     }
 
     /// <summary>Gets the stroke that draws the contour along the silhouette.</summary>

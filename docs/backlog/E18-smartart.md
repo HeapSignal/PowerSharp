@@ -1181,7 +1181,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.16.03 — Remaining radial, Venn, matrix and pyramid layouts
 
-- Status: in-progress (7 of 8 are done, RadialCluster with its third level as shapes; RadialList is missing: the size rule of its circles is known, but no definition of ours makes PowerPoint apply it)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-SMA-096, FR-SMA-097
@@ -2081,7 +2081,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.28.04 — Color and quick-style visual matrix
 
-- Status: todo
+- Status: review (four decks of 38 and 13 slides against PowerPoint for macOS 16.118.1: median SSIM 0.977 to 0.990, fifth percentile 0.934 to 0.987; both decks of the color styles meet all limits; the fills of four quick styles differ by 2.1 to 2.6, limit 2; missing: the pictures of Windows and Sunset Scene, T18.11.05)
 - Estimate: S
 - Depends on: T18.28.01
 - Spec: TR-SMA-006
@@ -2103,7 +2103,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.29.01 — Load, build and layout benchmarks
 
-- Status: review (BasicProcess with 50 nodes makes 14.1 MB of new objects instead of 48.1; missing is a quiet run of smartart.layout.*, the budget is 25 ms)
+- Status: review (BasicProcess with 50 nodes makes 5.9 MB of new objects instead of 14.1 and took 9 ms of 25 on a busy Mac; missing: a quiet run of smartart.layout.*)
 - Estimate: M
 - Depends on: none
 - Spec: NFR-SMA-001, NFR-SMA-002, NFR-SMA-003, TR-SMA-019
@@ -2123,7 +2123,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.29.03 — Library memory and resource size
 
-- Status: in-progress (constraints are read in one pass; on a busy Mac the first use of OrganizationChart takes 0.6 ms of 1, but AscendingPictureAccentProcess, the slowest definition, 2.1 ms; missing are a faster read of it and a quiet run of smartart.definition.read)
+- Status: review (all definitions keep 6.1 MB of 8; on a busy Mac the slowest first use is RadialCluster with 1.00 to 1.01 ms of 1; missing: a quiet run of smartart.definition.read)
 - Estimate: S
 - Depends on: none
 - Spec: NFR-SMA-005
@@ -2133,7 +2133,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.29.04 — Parallel safety and allocation profile
 
-- Status: in-progress (the test with eight threads passes; the relayout loop still allocates, and the layout benchmark has no allocation assertion)
+- Status: done
 - Estimate: M
 - Depends on: T18.29.01
 - Spec: NFR-SMA-006, NFR-SMA-007

@@ -100,7 +100,7 @@ public sealed class RuleApplierTests
     [DataRow(1000, 330)]
     public void Step_TakesTheFirstOf32StepsThatFits(double needed, double expected)
     {
-        Assert.AreEqual(expected, TextFitter.Step(10, 330, length => length >= needed));
+        Assert.AreEqual(expected, TextFitter.Step(10, 330, new Tried(length => needed - length)));
     }
 
     [TestMethod]
@@ -109,7 +109,7 @@ public sealed class RuleApplierTests
     [DataRow(10, 11, 1000, 11.09375)]
     public void Grow_HalvesBackFromTheDouble(double from, double needed, double to, double expected)
     {
-        Assert.AreEqual(expected, TextFitter.Grow(from, to, length => needed - length));
+        Assert.AreEqual(expected, TextFitter.Grow(from, to, new Tried(length => needed - length)));
     }
 
     [TestMethod]
@@ -118,7 +118,15 @@ public sealed class RuleApplierTests
     [DataRow(99, 40)]
     public void FindGreatest_StaysInItsRange(int fits, int expected)
     {
-        Assert.AreEqual(expected, TextFitter.FindGreatest(5, 40, size => size <= fits));
+        Assert.AreEqual(expected, TextFitter.FindGreatest(5, 40, new Tried(size => size - fits)));
+    }
+
+    private readonly struct Tried(Func<double, double> overflow) : ITrial
+    {
+        public double GetOverflow(double value)
+        {
+            return overflow(value);
+        }
     }
 
     private static TestDiagram Create(string rules)

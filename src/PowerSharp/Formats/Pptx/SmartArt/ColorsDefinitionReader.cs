@@ -120,9 +120,9 @@ internal static class ColorsDefinitionReader
                 return false;
             }
 
-            colors.Add(DrawingColorReader.ReadColorElement(element.Reader, values));
+            colors.Add(element.Share(DrawingColorReader.ReadColorElement(element.Reader, values)));
             return true;
         });
-        return new ColorList(method, direction, colors) { Preservation = element.Close() };
+        return element.Share(new ColorList(method, direction, colors) { Preservation = element.Close() });
     }
 }

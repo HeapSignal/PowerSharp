@@ -60,7 +60,7 @@ internal sealed class Text3DApproximator
             _turn = diagram.GetTurn(_toPage);
         }
 
-        _reach = ContourBuilder.GetReach(format);
+        _reach = format?.ContourColor is null ? 0 : ContourBuilder.GetReach(format);
     }
 
     /// <summary>Gets how far the outlines reach beyond the glyphs in points.</summary>

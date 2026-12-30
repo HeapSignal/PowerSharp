@@ -42,7 +42,9 @@ internal static class SmartArtLayoutEngine
     /// <param name="diagnostics">Receives what is wrong with the definition.</param>
     /// <param name="cancellationToken">Cancels the layout between its phases and in its loops.</param>
     /// <param name="trace">Whether to record what the layout does.</param>
-    internal static Result Run(SmartArtDiagram diagram, Length width, Length height, Func<IFontProvider> fonts, DiagnosticsReporter diagnostics, CancellationToken cancellationToken, bool trace = false)
+    /// <param name="searching">Is called before each layout of a search for a scale (<see cref="LayoutPass.Searching"/>).</param>
+    /// <param name="buffers">The buffers of an earlier layout of the diagram, which is not used any longer, or <see langword="null"/>.</param>
+    internal static Result Run(SmartArtDiagram diagram, Length width, Length height, Func<IFontProvider> fonts, DiagnosticsReporter diagnostics, CancellationToken cancellationToken, bool trace = false, Action<LayoutItem, int>? searching = null, LayoutBuffers? buffers = null)
     {
         var location = new DiagnosticLocation();
         if (diagram.Definitions?.Layout is not { } definition)
@@ -68,9 +70,9 @@ internal static class SmartArtLayoutEngine
         cancellationToken.ThrowIfCancellationRequested();
 
         // Phases 5 to 7: sizes, places, text and rules.
-        var text = new TextMeasurer(fonts, solver, cancellationToken);
+        var text = new TextMeasurer(fonts, solver, cancellationToken, buffers?.Texts);
         LayoutTraceRecorder? recorder = trace ? new LayoutTraceRecorder(definition) : null;
-        var pass = new LayoutPass(solver, text, limits.SmartArtMaxRelayouts, cancellationToken) { Trace = recorder };
+        var pass = new LayoutPass(solver, text, limits.SmartArtMaxRelayouts, cancellationToken) { Trace = recorder, Searching = searching, Pool = buffers?.TakePool() ?? new LayoutPool() };
         double frameWidth = LayoutUnits.FromEmu(Math.Max(0, width.Emu));
         double frameHeight = LayoutUnits.FromEmu(Math.Max(0, height.Emu));
         (double x, double y, double boxWidth, double boxHeight) = FrameFitter.Fit(solver, root, frameWidth, frameHeight);

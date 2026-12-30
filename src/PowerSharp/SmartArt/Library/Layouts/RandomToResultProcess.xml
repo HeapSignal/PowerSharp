@@ -36,17 +36,17 @@
       <dgm:if name="randomNoted" axis="ch ch" ptType="node node" func="cnt" op="gte" val="1">
         <dgm:constrLst>
           <dgm:constr type="w" for="ch" forName="randomStep" refType="h" fact="0.65553"/>
-          <dgm:constr type="h" for="ch" forName="randomStep" refType="h" fact="1.0"/>
+          <dgm:constr type="h" for="ch" forName="randomStep" refType="h"/>
           <dgm:constr type="w" for="ch" forName="middleStep" refType="h" fact="0.6"/>
-          <dgm:constr type="h" for="ch" forName="middleStep" refType="h" fact="1.0"/>
+          <dgm:constr type="h" for="ch" forName="middleStep" refType="h"/>
           <dgm:constr type="w" for="ch" forName="resultStepNoted" refType="h" fact="0.6"/>
-          <dgm:constr type="h" for="ch" forName="resultStepNoted" refType="h" fact="1.0"/>
+          <dgm:constr type="h" for="ch" forName="resultStepNoted" refType="h"/>
           <dgm:constr type="w" for="ch" forName="resultStep" refType="h" fact="0.558"/>
-          <dgm:constr type="h" for="ch" forName="resultStep" refType="h" fact="1.0"/>
+          <dgm:constr type="h" for="ch" forName="resultStep" refType="h"/>
           <dgm:constr type="w" for="ch" forName="changePair" refType="h" fact="0.4"/>
-          <dgm:constr type="h" for="ch" forName="changePair" refType="h" fact="1.0"/>
+          <dgm:constr type="h" for="ch" forName="changePair" refType="h"/>
           <dgm:constr type="w" for="ch" forName="changeOne" refType="h" fact="0.220002"/>
-          <dgm:constr type="h" for="ch" forName="changeOne" refType="h" fact="1.0"/>
+          <dgm:constr type="h" for="ch" forName="changeOne" refType="h"/>
           <dgm:constr type="primFontSz" for="des" forName="randomWords" op="equ" val="65"/>
           <dgm:constr type="primFontSz" for="des" forName="middleWords" refType="primFontSz" refFor="des" refForName="randomWords" op="equ"/>
           <dgm:constr type="primFontSz" for="des" forName="resultWords" refType="primFontSz" refFor="des" refForName="randomWords" op="equ"/>
@@ -374,7 +374,7 @@
                   <dgm:constr type="h" for="ch" forName="resultWordsNoted" refType="w" fact="0.85"/>
                   <dgm:constr type="l" for="ch" forName="noteLastNoted" refType="w" fact="0.0"/>
                   <dgm:constr type="t" for="ch" forName="noteLastNoted" refType="w" fact="1.05"/>
-                  <dgm:constr type="w" for="ch" forName="noteLastNoted" refType="w" fact="1.0"/>
+                  <dgm:constr type="w" for="ch" forName="noteLastNoted" refType="w"/>
                   <dgm:constr type="h" for="ch" forName="noteLastNoted" refType="w" fact="0.61667"/>
                 </dgm:constrLst>
                 <dgm:ruleLst/>
@@ -491,11 +491,11 @@
               <dgm:constr type="h" for="ch" forName="middleStepRoom" refType="h"/>
               <dgm:constr type="l" for="ch" forName="middleWords" refType="w" fact="0.0"/>
               <dgm:constr type="t" for="ch" forName="middleWords" refType="w" fact="0.167"/>
-              <dgm:constr type="w" for="ch" forName="middleWords" refType="w" fact="1.0"/>
+              <dgm:constr type="w" for="ch" forName="middleWords" refType="w"/>
               <dgm:constr type="h" for="ch" forName="middleWords" refType="w" fact="0.7"/>
               <dgm:constr type="l" for="ch" forName="noteMiddle" refType="w" fact="0.0"/>
               <dgm:constr type="t" for="ch" forName="noteMiddle" refType="w" fact="1.05"/>
-              <dgm:constr type="w" for="ch" forName="noteMiddle" refType="w" fact="1.0"/>
+              <dgm:constr type="w" for="ch" forName="noteMiddle" refType="w"/>
               <dgm:constr type="h" for="ch" forName="noteMiddle" refType="w" fact="0.61667"/>
             </dgm:constrLst>
             <dgm:ruleLst/>
@@ -642,7 +642,7 @@
                 <dgm:constr type="h" for="ch" forName="changeOneRoom" refType="h"/>
                 <dgm:constr type="l" for="ch" forName="changeC" refType="w" fact="0.0"/>
                 <dgm:constr type="t" for="ch" forName="changeC" refType="w" fact="0.45455"/>
-                <dgm:constr type="w" for="ch" forName="changeC" refType="w" fact="1.0"/>
+                <dgm:constr type="w" for="ch" forName="changeC" refType="w"/>
                 <dgm:constr type="h" for="ch" forName="changeC" refType="w" fact="1.90909"/>
               </dgm:constrLst>
               <dgm:ruleLst/>

@@ -25,7 +25,7 @@ internal static class AffineCameraProjector
     // The share of its area that the front keeps in the view; below it the sides would have to become endless in the space of the shape.
     private const float LeastShare = 0.01f;
 
-    private const float LeastDepth = 0.01f;
+    internal const float LeastDepth = 0.01f;
 
     /// <summary>Gets what the camera of a shape makes of the place of the shape.</summary>
     /// <param name="shape">The shape, whose flips count.</param>
@@ -93,8 +93,7 @@ internal static class AffineCameraProjector
         }
 
         // The face is where the format says, and the outline is behind it by the height of the bevel.
-        var height = Length.FromPoints(BackBevel.GetHeight(body.Top));
-        Length? outline = height is { Emu: not 0 } ? (body.Z ?? default) - height : body.Z;
+        Length? outline = BackBevel.GetOutline(body);
         return IsBehind(scene, body, size)
             ? body with { Z = GetExtrusion(body) is { Emu: not 0 } depth ? (outline ?? default) - depth : outline, Top = body.Bottom, Bottom = body.Top }
             : body with { Z = outline };

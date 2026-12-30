@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout RadialList. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-30.
+  Observations: corpus/smartart/oracle/relationship/RadialList.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/radial2">
+  <dgm:title val="Radial List"/>
+  <dgm:desc val=""/>
+  <dgm:catLst>
+    <dgm:cat type="relationship" pri="1"/>
+  </dgm:catLst>
+  <dgm:layoutNode name="sky">
+    <dgm:varLst>
+      <dgm:dir/>
+      <dgm:animLvl val="lvl"/>
+      <dgm:resizeHandles val="exact"/>
+    </dgm:varLst>
+    <dgm:choose name="turn">
+      <dgm:if name="turnNormal" func="var" arg="dir" op="equ" val="norm">
+        <dgm:choose name="turnOf">
+          <dgm:if name="turnOf1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="90"/>
+              <dgm:param type="spanAng" val="0"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:if name="turnOf2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="70"/>
+              <dgm:param type="spanAng" val="40"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:if name="turnOf3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="60"/>
+              <dgm:param type="spanAng" val="60"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="turnOfOther">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="45"/>
+              <dgm:param type="spanAng" val="90"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:if>
+      <dgm:else name="turnOther">
+        <dgm:choose name="backOf">
+          <dgm:if name="backOf1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="270"/>
+              <dgm:param type="spanAng" val="0"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:if name="backOf2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="290"/>
+              <dgm:param type="spanAng" val="-40"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:if name="backOf3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="300"/>
+              <dgm:param type="spanAng" val="-60"/>
+            </dgm:alg>
+          </dgm:if>
+          <dgm:else name="backOfOther">
+            <dgm:alg type="cycle">
+              <dgm:param type="ctrShpMap" val="fNode"/>
+              <dgm:param type="stAng" val="315"/>
+              <dgm:param type="spanAng" val="-90"/>
+            </dgm:alg>
+          </dgm:else>
+        </dgm:choose>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape>
+      <dgm:adjLst/>
+    </dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="room">
+      <dgm:if name="room1" axis="ch" ptType="node" func="cnt" op="equ" val="1">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="hub" refType="w"/>
+          <dgm:constr type="w" for="ch" forName="pod" refType="w" refFor="ch" refForName="hub" fact="1.5"/>
+          <dgm:constr type="h" for="ch" forName="ray" refType="w" refFor="ch" refForName="hub" fact="0.0294"/>
+          <dgm:constr type="sp" refType="w" refFor="ch" refForName="hub" fact="0.119"/>
+          <dgm:constr type="sibSp" refType="w" refFor="ch" refForName="hub" fact="0.06"/>
+          <dgm:constr type="primFontSz" for="des" forName="moon" op="equ" val="65"/>
+          <dgm:constr type="secFontSz" for="des" forName="words" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room2" axis="ch" ptType="node" func="cnt" op="equ" val="2">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="hub" refType="w"/>
+          <dgm:constr type="w" for="ch" forName="pod" refType="w" refFor="ch" refForName="hub" fact="1.5"/>
+          <dgm:constr type="h" for="ch" forName="ray" refType="w" refFor="ch" refForName="hub" fact="0.0294"/>
+          <dgm:constr type="sp" refType="w" refFor="ch" refForName="hub" fact="0.153"/>
+          <dgm:constr type="sibSp" refType="w" refFor="ch" refForName="hub" fact="0.06"/>
+          <dgm:constr type="primFontSz" for="des" forName="moon" op="equ" val="65"/>
+          <dgm:constr type="secFontSz" for="des" forName="words" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:if name="room3" axis="ch" ptType="node" func="cnt" op="equ" val="3">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="hub" refType="w"/>
+          <dgm:constr type="w" for="ch" forName="pod" refType="w" refFor="ch" refForName="hub" fact="1.5"/>
+          <dgm:constr type="h" for="ch" forName="ray" refType="w" refFor="ch" refForName="hub" fact="0.0294"/>
+          <dgm:constr type="sp" refType="w" refFor="ch" refForName="hub" fact="0.2"/>
+          <dgm:constr type="sibSp" refType="w" refFor="ch" refForName="hub" fact="0.06"/>
+          <dgm:constr type="primFontSz" for="des" forName="moon" op="equ" val="65"/>
+          <dgm:constr type="secFontSz" for="des" forName="words" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:if>
+      <dgm:else name="roomOther">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="hub" refType="w"/>
+          <dgm:constr type="w" for="ch" forName="pod" refType="w" refFor="ch" refForName="hub" fact="1.5"/>
+          <dgm:constr type="h" for="ch" forName="ray" refType="w" refFor="ch" refForName="hub" fact="0.0294"/>
+          <dgm:constr type="sp" refType="w" refFor="ch" refForName="hub" fact="0.2"/>
+          <dgm:constr type="sibSp" refType="w" refFor="ch" refForName="hub" fact="0.06"/>
+          <dgm:constr type="primFontSz" for="des" forName="moon" op="equ" val="65"/>
+          <dgm:constr type="secFontSz" for="des" forName="words" op="equ" val="65"/>
+        </dgm:constrLst>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:ruleLst/>
+    <dgm:layoutNode name="hub">
+      <dgm:alg type="composite"/>
+      <dgm:shape>
+        <dgm:adjLst/>
+      </dgm:shape>
+      <dgm:presOf/>
+      <dgm:constrLst>
+        <dgm:constr type="h" refType="w"/>
+        <dgm:constr type="w" for="ch" forName="planet" refType="w"/>
+        <dgm:constr type="h" for="ch" forName="planet" refType="w"/>
+        <dgm:constr type="l" for="ch" forName="core" refType="w" fact="0.14645"/>
+        <dgm:constr type="t" for="ch" forName="core" refType="w" fact="0.14645"/>
+        <dgm:constr type="w" for="ch" forName="core" refType="w" fact="0.7071"/>
+        <dgm:constr type="h" for="ch" forName="core" refType="w" fact="0.7071"/>
+      </dgm:constrLst>
+      <dgm:ruleLst/>
+      <dgm:layoutNode name="core">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="rect" hideGeom="1">
+          <dgm:adjLst/>
+        </dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+      <dgm:layoutNode name="planet" styleLbl="node1">
+        <dgm:alg type="sp"/>
+        <dgm:shape type="ellipse">
+          <dgm:adjLst/>
+        </dgm:shape>
+        <dgm:presOf/>
+        <dgm:constrLst/>
+        <dgm:ruleLst/>
+      </dgm:layoutNode>
+    </dgm:layoutNode>
+    <dgm:forEach name="eachChild" axis="ch">
+      <dgm:forEach name="eachRay" axis="self" ptType="parTrans">
+        <dgm:layoutNode name="ray" styleLbl="parChTrans1D1">
+          <dgm:alg type="conn">
+            <dgm:param type="dim" val="1D"/>
+            <dgm:param type="begPts" val="auto"/>
+            <dgm:param type="endPts" val="auto"/>
+            <dgm:param type="endSty" val="noArr"/>
+            <dgm:param type="srcNode" val="core"/>
+            <dgm:param type="dstNode" val="moon"/>
+          </dgm:alg>
+          <dgm:shape type="conn" zOrderOff="-99">
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf axis="self"/>
+          <dgm:constrLst>
+            <dgm:constr type="begPad"/>
+            <dgm:constr type="endPad"/>
+          </dgm:constrLst>
+          <dgm:ruleLst/>
+        </dgm:layoutNode>
+      </dgm:forEach>
+      <dgm:forEach name="eachPod" axis="self" ptType="node">
+        <dgm:layoutNode name="pod">
+          <dgm:alg type="composite"/>
+          <dgm:shape>
+            <dgm:adjLst/>
+          </dgm:shape>
+          <dgm:presOf/>
+          <dgm:choose name="podTurn">
+            <dgm:if name="podTurnNormal" func="var" arg="dir" op="equ" val="norm">
+              <dgm:constrLst>
+                <dgm:constr type="l" for="ch" forName="moon"/>
+                <dgm:constr type="t" for="ch" forName="moon"/>
+                <dgm:constr type="w" for="ch" forName="moon" refType="w" fact="0.4"/>
+                <dgm:constr type="l" for="ch" forName="words" refType="r" refFor="ch" refForName="moon" fact="1.1"/>
+                <dgm:constr type="t" for="ch" forName="words"/>
+                <dgm:constr type="w" for="ch" forName="words" refType="w" fact="0.6"/>
+                <dgm:constr type="h" for="ch" forName="words" refType="h" refFor="ch" refForName="moon"/>
+                <dgm:constr type="l" for="ch" forName="blank" refType="r" refFor="ch" refForName="moon" fact="1.1"/>
+                <dgm:constr type="t" for="ch" forName="blank"/>
+                <dgm:constr type="w" for="ch" forName="blank" refType="w" fact="0.6"/>
+                <dgm:constr type="h" for="ch" forName="blank" refType="h" refFor="ch" refForName="moon"/>
+              </dgm:constrLst>
+            </dgm:if>
+            <dgm:else name="podTurnOther">
+              <dgm:constrLst>
+                <dgm:constr type="l" for="ch" forName="words"/>
+                <dgm:constr type="t" for="ch" forName="words"/>
+                <dgm:constr type="w" for="ch" forName="words" refType="w" fact="0.6"/>
+                <dgm:constr type="h" for="ch" forName="words" refType="h" refFor="ch" refForName="moon"/>
+                <dgm:constr type="l" for="ch" forName="moon" refType="w" fact="0.6"/>
+                <dgm:constr type="t" for="ch" forName="moon"/>
+                <dgm:constr type="w" for="ch" forName="moon" refType="w" fact="0.4"/>
+                <dgm:constr type="l" for="ch" forName="blank"/>
+                <dgm:constr type="t" for="ch" forName="blank"/>
+                <dgm:constr type="w" for="ch" forName="blank" refType="w" fact="0.6"/>
+                <dgm:constr type="h" for="ch" forName="blank" refType="h" refFor="ch" refForName="moon"/>
+              </dgm:constrLst>
+            </dgm:else>
+          </dgm:choose>
+          <dgm:ruleLst/>
+          <dgm:layoutNode name="moon" styleLbl="node1">
+            <dgm:varLst>
+              <dgm:chMax val="0"/>
+              <dgm:chPref val="0"/>
+              <dgm:bulletEnabled val="1"/>
+            </dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:shape type="ellipse">
+              <dgm:adjLst/>
+            </dgm:shape>
+            <dgm:presOf axis="self"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg" refType="primFontSz" fact="0.05"/>
+              <dgm:constr type="tMarg" refType="primFontSz" fact="0.05"/>
+              <dgm:constr type="rMarg" refType="primFontSz" fact="0.05"/>
+              <dgm:constr type="bMarg" refType="primFontSz" fact="0.05"/>
+              <dgm:constr type="h" refType="w" op="equ"/>
+            </dgm:constrLst>
+            <dgm:ruleLst>
+              <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+            </dgm:ruleLst>
+          </dgm:layoutNode>
+          <dgm:choose name="wordsAny">
+            <dgm:if name="wordsAnyYes" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+              <dgm:layoutNode name="words" styleLbl="revTx">
+                <dgm:varLst>
+                  <dgm:bulletEnabled val="1"/>
+                </dgm:varLst>
+                <dgm:alg type="tx">
+                  <dgm:param type="stBulletLvl" val="1"/>
+                </dgm:alg>
+                <dgm:shape type="rect">
+                  <dgm:adjLst/>
+                </dgm:shape>
+                <dgm:presOf axis="des" ptType="node"/>
+                <dgm:constrLst>
+                  <dgm:constr type="lMarg"/>
+                  <dgm:constr type="tMarg"/>
+                  <dgm:constr type="rMarg"/>
+                  <dgm:constr type="bMarg"/>
+                </dgm:constrLst>
+                <dgm:ruleLst>
+                  <dgm:rule type="secFontSz" val="5" fact="NaN" max="NaN"/>
+                </dgm:ruleLst>
+              </dgm:layoutNode>
+            </dgm:if>
+            <dgm:else name="wordsAnyOther">
+              <dgm:layoutNode name="blank">
+                <dgm:alg type="sp"/>
+                <dgm:shape>
+                  <dgm:adjLst/>
+                </dgm:shape>
+                <dgm:presOf/>
+                <dgm:constrLst/>
+                <dgm:ruleLst/>
+              </dgm:layoutNode>
+            </dgm:else>
+          </dgm:choose>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

@@ -13,24 +13,24 @@ namespace PowerSharp.Rendering.SmartArt.Algorithms;
 /// </remarks>
 internal static class HierarchyChildAlgorithm
 {
-    // PowerPoint ends its search for a scale when no more than this part of the box is left.
-    private const double EnoughSlack = 0.001;
+    // PowerPoint ends its search for a scale when about this part of the box is left: 0.12 % to 0.17 % in the measured files.
+    private const double EnoughSlack = 0.0016;
 
     /// <summary>Lays out the outermost item of a hierarchy.</summary>
     internal static LayoutBlock Arrange(LayoutPass pass, LayoutItem item, LayoutSlot slot)
     {
-        return pass.Flow(item, slot, (scale, probe) => Place(new HierarchyScale(pass, slot, scale, probe), item));
+        return pass.Flow(item, slot, new Placer(pass, item, slot));
     }
 
     /// <summary>Lays out an item of a hierarchy: children, a unit, or anything else as a box.</summary>
     internal static HierarchyBlock ArrangePart(HierarchyScale scale, LayoutItem item)
     {
-        return item.Depth > LayoutPass.MaxDepth || scale.Pass.Solver.IsExhausted ? HierarchyBlock.Of(new LayoutBlock(item, 0, 0, 0, 0))
+        return item.Depth > LayoutPass.MaxDepth || scale.Pass.Solver.IsExhausted ? HierarchyBlock.Of(scale.Pass, scale.Pass.Pool.Block(item, 0, 0, 0, 0))
             : item.Algorithm switch
             {
                 AlgorithmType.HierarchyRoot => HierarchyRootAlgorithm.ArrangeUnit(scale, item),
                 AlgorithmType.HierarchyChild => ArrangeChildren(scale, item),
-                _ => HierarchyBlock.Of(scale.Arrange(item)),
+                _ => HierarchyBlock.Of(scale.Pass, scale.Arrange(item)),
             };
     }
 
@@ -41,14 +41,18 @@ internal static class HierarchyChildAlgorithm
         (double width, double height) = (block.Bounds.Width, block.Bounds.Height);
         double left = Alignment.Horizontal(item, slot.Width, width);
         double top = Alignment.Vertical(item, slot.Height, height);
-        List<PlacedBlock> children = [.. block.Children.ConvertAll(child => child.Move(left - block.Bounds.Left, top - block.Bounds.Top))];
-        return new LayoutBlock(item, left, top, width, height, children)
+        List<PlacedBlock> children = scale.Pass.Pool.Placed(block.Children.Count);
+        for (int i = 0; i < block.Children.Count; i++)
         {
-            Fits = width <= slot.Width + LayoutPass.FitTolerance && height <= slot.Height + LayoutPass.FitTolerance,
+            children.Add(block.Children[i].Move(left - block.Bounds.Left, top - block.Bounds.Top));
+        }
 
-            // The search compares parts of the box, not millimeters.
-            Slack = Math.Min(Part(slot.Width, width), Part(slot.Height, height)) * (LayoutPass.EnoughSlack / EnoughSlack),
-        };
+        LayoutBlock whole = scale.Pass.Pool.Block(item, left, top, width, height, children);
+        whole.Fits = width <= slot.Width + LayoutPass.FitTolerance && height <= slot.Height + LayoutPass.FitTolerance;
+
+        // The search compares parts of the box, not millimeters.
+        whole.Slack = Math.Min(Part(slot.Width, width), Part(slot.Height, height)) * (LayoutPass.EnoughSlack / EnoughSlack);
+        return whole;
 
         static double Part(double available, double size)
         {
@@ -58,7 +62,8 @@ internal static class HierarchyChildAlgorithm
 
     private static HierarchyBlock ArrangeChildren(HierarchyScale scale, LayoutItem item)
     {
-        var units = new List<HierarchyBlock>();
+        LayoutPool pool = scale.Pass.Pool;
+        List<HierarchyBlock> units = pool.Parts(item.Children.Count);
         foreach (LayoutItem child in item.Children)
         {
             if (child.Algorithm != AlgorithmType.Connector)
@@ -74,30 +79,29 @@ internal static class HierarchyChildAlgorithm
             : PlaceLine(scale, item, units, direction);
 
         // The connectors get their place from the root.
-        var children = new List<PlacedBlock>(item.Children.Count);
+        List<PlacedBlock> children = pool.Placed(item.Children.Count);
         int next = 0;
         BlockBounds bounds = default;
         foreach (LayoutItem child in item.Children)
         {
             if (child.Algorithm == AlgorithmType.Connector)
             {
-                children.Add(ConnectorAlgorithm.Nothing(child));
+                children.Add(ConnectorAlgorithm.Nothing(scale.Pass, child));
                 continue;
             }
 
             HierarchyUnit unit = placed[next];
             bounds = next++ == 0 ? unit.Bounds : HierarchyBlock.Union(bounds, unit.Bounds);
-            children.Add(new PlacedBlock(unit.Block.ToBlock(), unit.X, unit.Y));
+            children.Add(new PlacedBlock(unit.Block.ToBlock(scale.Pass), unit.X, unit.Y));
         }
 
-        return new HierarchyBlock(item, children, bounds, outline)
-        {
-            Units = placed,
-            Root = placed.Count > 0 ? placed[0].Root : default,
-            RootItem = placed.Count > 0 ? placed[0].Block.RootItem : item,
-            Axis = axis,
-            HasPairs = (second is not null && direction.IsRow, second is not null && !direction.IsRow),
-        };
+        HierarchyBlock whole = pool.Part(item, children, bounds, outline);
+        whole.Units = placed;
+        whole.Root = placed.Count > 0 ? placed[0].Root : default;
+        whole.RootItem = placed.Count > 0 ? placed[0].Block.RootItem : item;
+        whole.Axis = axis;
+        whole.HasPairs = (second is not null && direction.IsRow, second is not null && !direction.IsRow);
+        return whole;
     }
 
     private static (List<HierarchyUnit> Units, HierarchyOutline Outline, (double X, double Y) Axis) PlaceLine(
@@ -106,8 +110,8 @@ internal static class HierarchyChildAlgorithm
         double gap = scale.Get(item, ConstraintType.SiblingSpacing);
         DiagramChildAlignment alignment = item.Parameters.GetEnum(ParameterId.ChildAlignment, DiagramChildAlignment.Top);
         bool atEnd = alignment == (direction.IsRow ? DiagramChildAlignment.Bottom : DiagramChildAlignment.Right);
-        var placed = new List<HierarchyUnit>(units.Count);
-        var outline = HierarchyOutline.Create();
+        List<HierarchyUnit> placed = scale.Pass.Pool.Units(units.Count);
+        HierarchyOutline outline = scale.Pass.Pool.Outline();
         BlockBounds all = default;
         foreach (HierarchyBlock unit in units)
         {
@@ -145,16 +149,16 @@ internal static class HierarchyChildAlgorithm
         bool atEndAlong = direction.IsRow ? atRight : atBottom;
         bool atEndAcross = direction.IsRow ? atBottom : atRight;
 
-        double[] extents = [0, 0];
-        double[] depths = new double[(units.Count + 1) / 2];
+        Span<double> extents = [0, 0];
+        List<double> depths = scale.Pass.Pool.Numbers((units.Count + 1) / 2);
         for (int i = 0; i < units.Count; i++)
         {
             extents[i % 2] = Math.Max(extents[i % 2], Along(units[i].Bounds));
             depths[i / 2] = Math.Max(depths[i / 2], Across(units[i].Bounds));
         }
 
-        var placed = new List<HierarchyUnit>(units.Count);
-        var outline = HierarchyOutline.Create();
+        List<HierarchyUnit> placed = scale.Pass.Pool.Units(units.Count);
+        HierarchyOutline outline = scale.Pass.Pool.Outline();
         double start = 0;
         for (int i = 0; i < units.Count; i++)
         {
@@ -201,5 +205,13 @@ internal static class HierarchyChildAlgorithm
         BlockBounds first = units[0].Root;
         BlockBounds last = units[^1].Root;
         return ((Math.Min(first.Left, last.Left) + Math.Max(first.Right, last.Right)) / 2, (Math.Min(first.Top, last.Top) + Math.Max(first.Bottom, last.Bottom)) / 2);
+    }
+
+    private readonly struct Placer(LayoutPass pass, LayoutItem item, LayoutSlot slot) : IPlacer
+    {
+        public LayoutBlock Place(double scale, bool probe)
+        {
+            return HierarchyChildAlgorithm.Place(new HierarchyScale(pass, slot, scale, probe), item);
+        }
     }
 }

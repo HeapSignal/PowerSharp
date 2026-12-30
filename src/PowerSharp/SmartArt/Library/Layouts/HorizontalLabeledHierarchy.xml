@@ -31,13 +31,13 @@
             <dgm:choose name="share4">
               <dgm:if name="share4Fit" axis="ch" ptType="node" func="cnt" op="lte" val="5">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
                   <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
                   <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
@@ -68,13 +68,13 @@
               </dgm:if>
               <dgm:if name="share4Of5" axis="ch" ptType="node" func="cnt" op="equ" val="6">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
                   <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
                   <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
@@ -106,13 +106,13 @@
               </dgm:if>
               <dgm:if name="share4Of6" axis="ch" ptType="node" func="cnt" op="equ" val="7">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
                   <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
                   <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
@@ -144,13 +144,13 @@
               </dgm:if>
               <dgm:else name="share4Other">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
                   <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
                   <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
@@ -186,13 +186,13 @@
             <dgm:choose name="share3">
               <dgm:if name="share3Fit" axis="ch" ptType="node" func="cnt" op="lte" val="4">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
                   <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
                   <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
@@ -223,13 +223,13 @@
               </dgm:if>
               <dgm:if name="share3Of4" axis="ch" ptType="node" func="cnt" op="equ" val="5">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
                   <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
                   <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
@@ -261,13 +261,13 @@
               </dgm:if>
               <dgm:if name="share3Of5" axis="ch" ptType="node" func="cnt" op="equ" val="6">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
                   <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
                   <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
@@ -299,13 +299,13 @@
               </dgm:if>
               <dgm:if name="share3Of6" axis="ch" ptType="node" func="cnt" op="equ" val="7">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
                   <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
                   <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
@@ -337,13 +337,13 @@
               </dgm:if>
               <dgm:else name="share3Other">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
                   <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
                   <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
@@ -379,13 +379,13 @@
             <dgm:choose name="share2">
               <dgm:if name="share2Fit" axis="ch" ptType="node" func="cnt" op="lte" val="3">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
                   <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
                   <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
@@ -416,13 +416,13 @@
               </dgm:if>
               <dgm:if name="share2Of3" axis="ch" ptType="node" func="cnt" op="equ" val="4">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
                   <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
                   <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
@@ -454,13 +454,13 @@
               </dgm:if>
               <dgm:if name="share2Of4" axis="ch" ptType="node" func="cnt" op="equ" val="5">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
                   <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
                   <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
@@ -492,13 +492,13 @@
               </dgm:if>
               <dgm:if name="share2Of5" axis="ch" ptType="node" func="cnt" op="equ" val="6">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
                   <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
                   <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
@@ -530,13 +530,13 @@
               </dgm:if>
               <dgm:if name="share2Of6" axis="ch" ptType="node" func="cnt" op="equ" val="7">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
                   <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
                   <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
@@ -568,13 +568,13 @@
               </dgm:if>
               <dgm:else name="share2Other">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf0" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf2" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf3" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
-                  <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+                  <dgm:constr type="w" for="des" forName="leaf4" refType="w"/>
                   <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
                   <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
                   <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>
@@ -879,13 +879,13 @@
       </dgm:if>
       <dgm:else name="labelsOther">
         <dgm:constrLst>
-          <dgm:constr type="w" for="des" forName="leaf0" refType="w" fact="1"/>
+          <dgm:constr type="w" for="des" forName="leaf0" refType="w"/>
           <dgm:constr type="h" for="des" forName="leaf0" refType="w" fact="0.5"/>
-          <dgm:constr type="w" for="des" forName="leaf2" refType="w" fact="1"/>
+          <dgm:constr type="w" for="des" forName="leaf2" refType="w"/>
           <dgm:constr type="h" for="des" forName="leaf2" refType="w" fact="0.5"/>
-          <dgm:constr type="w" for="des" forName="leaf3" refType="w" fact="1"/>
+          <dgm:constr type="w" for="des" forName="leaf3" refType="w"/>
           <dgm:constr type="h" for="des" forName="leaf3" refType="w" fact="0.5"/>
-          <dgm:constr type="w" for="des" forName="leaf4" refType="w" fact="1"/>
+          <dgm:constr type="w" for="des" forName="leaf4" refType="w"/>
           <dgm:constr type="h" for="des" forName="leaf4" refType="w" fact="0.5"/>
           <dgm:constr type="sibSp" for="des" forName="shoots0" refType="w" fact="0.075"/>
           <dgm:constr type="sp" for="des" forName="stem0" refType="w" fact="0.4"/>

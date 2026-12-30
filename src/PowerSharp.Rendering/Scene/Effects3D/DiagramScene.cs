@@ -25,6 +25,34 @@ internal sealed class DiagramScene(ElementContext frame, Scene3D scene)
         return AffineCameraProjector.GetProjection(frame.Shape, scene, z, frame.Transform, frame.Size);
     }
 
+    /// <summary>Gets the exact view of a perspective camera, a map from the page to the page.</summary>
+    /// <param name="z">How far the shape is raised towards the viewer.</param>
+    /// <returns><see langword="null"/> when the frame has no area.</returns>
+    internal ProjectiveMap? GetView(Length? z)
+    {
+        Matrix3x2 toPage = GetUpright();
+        return Matrix3x2.Invert(toPage, out Matrix3x2 toBox) && ProjectiveMap.OfCamera(CameraTransform.Create(scene.Camera), frame.Size, z is { } raised ? (float)raised.ToPoints() : 0) is { } view
+            ? ProjectiveMap.FromAffine(toBox).Then(view).Then(ProjectiveMap.FromAffine(toPage))
+            : null;
+    }
+
+    /// <summary>Gets where a perspective camera stands, for the sides of a shape that <see cref="GetView"/> brings to the page.</summary>
+    /// <param name="z">How far the shape is raised towards the viewer.</param>
+    /// <param name="transform">The matrix from the box of the shape to the page.</param>
+    /// <returns><see langword="null"/> when the camera is no perspective one, or in the plane of the front.</returns>
+    internal Viewpoint? GetViewpoint(Length? z, Matrix3x2 transform)
+    {
+        if (!AffineCameraProjector.IsFitted(scene.Camera) || !Matrix3x2.Invert(transform, out Matrix3x2 toBox))
+        {
+            return null;
+        }
+
+        Vector3 eye = CameraTransform.Create(scene.Camera).GetEye(frame.Size);
+        float distance = Math.Abs(eye.Z - (z is { } raised ? (float)raised.ToPoints() : 0));
+        var place = new Vector2(eye.X + (frame.Size.Width / 2), eye.Y + (frame.Size.Height / 2));
+        return distance > AffineCameraProjector.LeastDepth ? Viewpoint.Perspective(Vector2.Transform(place, GetUpright() * toBox), distance) : null;
+    }
+
     /// <summary>Gets the way from the front of a shape to the back of its extrusion on the page, before the camera projects it.</summary>
     /// <param name="body">The 3D format of the shape.</param>
     /// <param name="transform">The matrix from the box of the shape to the page.</param>

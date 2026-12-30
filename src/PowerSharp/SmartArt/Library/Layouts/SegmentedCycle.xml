@@ -29,8 +29,8 @@
         <dgm:constrLst>
           <dgm:constr type="l" for="ch" forName="wheelRoom1" refType="w" fact="0.0"/>
           <dgm:constr type="t" for="ch" forName="wheelRoom1" refType="h" fact="0.0"/>
-          <dgm:constr type="w" for="ch" forName="wheelRoom1" refType="w" fact="1.0"/>
-          <dgm:constr type="h" for="ch" forName="wheelRoom1" refType="h" fact="1.0"/>
+          <dgm:constr type="w" for="ch" forName="wheelRoom1" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="wheelRoom1" refType="h"/>
           <dgm:constr type="l" for="ch" forName="sector1of1" refType="w" fact="0.08"/>
           <dgm:constr type="t" for="ch" forName="sector1of1" refType="h" fact="0.08"/>
           <dgm:constr type="w" for="ch" forName="sector1of1" refType="w" fact="0.84"/>
@@ -50,8 +50,8 @@
         <dgm:constrLst>
           <dgm:constr type="l" for="ch" forName="wheelRoom2" refType="w" fact="0.0"/>
           <dgm:constr type="t" for="ch" forName="wheelRoom2" refType="h" fact="0.0"/>
-          <dgm:constr type="w" for="ch" forName="wheelRoom2" refType="w" fact="1.0"/>
-          <dgm:constr type="h" for="ch" forName="wheelRoom2" refType="h" fact="1.0"/>
+          <dgm:constr type="w" for="ch" forName="wheelRoom2" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="wheelRoom2" refType="h"/>
           <dgm:constr type="l" for="ch" forName="sector1of2" refType="w" fact="0.1"/>
           <dgm:constr type="t" for="ch" forName="sector1of2" refType="h" fact="0.07557"/>
           <dgm:constr type="w" for="ch" forName="sector1of2" refType="w" fact="0.84"/>
@@ -84,8 +84,8 @@
         <dgm:constrLst>
           <dgm:constr type="l" for="ch" forName="wheelRoom3" refType="w" fact="0.0"/>
           <dgm:constr type="t" for="ch" forName="wheelRoom3" refType="h" fact="0.0"/>
-          <dgm:constr type="w" for="ch" forName="wheelRoom3" refType="w" fact="1.0"/>
-          <dgm:constr type="h" for="ch" forName="wheelRoom3" refType="h" fact="1.0"/>
+          <dgm:constr type="w" for="ch" forName="wheelRoom3" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="wheelRoom3" refType="h"/>
           <dgm:constr type="l" for="ch" forName="sector1of3" refType="w" fact="0.0973"/>
           <dgm:constr type="t" for="ch" forName="sector1of3" refType="h" fact="0.065"/>
           <dgm:constr type="w" for="ch" forName="sector1of3" refType="w" fact="0.84"/>
@@ -131,8 +131,8 @@
         <dgm:constrLst>
           <dgm:constr type="l" for="ch" forName="wheelRoom4" refType="w" fact="0.0"/>
           <dgm:constr type="t" for="ch" forName="wheelRoom4" refType="h" fact="0.0"/>
-          <dgm:constr type="w" for="ch" forName="wheelRoom4" refType="w" fact="1.0"/>
-          <dgm:constr type="h" for="ch" forName="wheelRoom4" refType="h" fact="1.0"/>
+          <dgm:constr type="w" for="ch" forName="wheelRoom4" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="wheelRoom4" refType="h"/>
           <dgm:constr type="l" for="ch" forName="sector1of4" refType="w" fact="0.08967"/>
           <dgm:constr type="t" for="ch" forName="sector1of4" refType="h" fact="0.06147"/>
           <dgm:constr type="w" for="ch" forName="sector1of4" refType="w" fact="0.84"/>
@@ -191,8 +191,8 @@
         <dgm:constrLst>
           <dgm:constr type="l" for="ch" forName="wheelRoom5" refType="w" fact="0.0"/>
           <dgm:constr type="t" for="ch" forName="wheelRoom5" refType="h" fact="0.0"/>
-          <dgm:constr type="w" for="ch" forName="wheelRoom5" refType="w" fact="1.0"/>
-          <dgm:constr type="h" for="ch" forName="wheelRoom5" refType="h" fact="1.0"/>
+          <dgm:constr type="w" for="ch" forName="wheelRoom5" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="wheelRoom5" refType="h"/>
           <dgm:constr type="l" for="ch" forName="sector1of5" refType="w" fact="0.0918"/>
           <dgm:constr type="t" for="ch" forName="sector1of5" refType="h" fact="0.0619"/>
           <dgm:constr type="w" for="ch" forName="sector1of5" refType="w" fact="0.84"/>
@@ -264,8 +264,8 @@
         <dgm:constrLst>
           <dgm:constr type="l" for="ch" forName="wheelRoom6" refType="w" fact="0.0"/>
           <dgm:constr type="t" for="ch" forName="wheelRoom6" refType="h" fact="0.0"/>
-          <dgm:constr type="w" for="ch" forName="wheelRoom6" refType="w" fact="1.0"/>
-          <dgm:constr type="h" for="ch" forName="wheelRoom6" refType="h" fact="1.0"/>
+          <dgm:constr type="w" for="ch" forName="wheelRoom6" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="wheelRoom6" refType="h"/>
           <dgm:constr type="l" for="ch" forName="sector1of6" refType="w" fact="0.09"/>
           <dgm:constr type="t" for="ch" forName="sector1of6" refType="h" fact="0.05827"/>
           <dgm:constr type="w" for="ch" forName="sector1of6" refType="w" fact="0.84"/>
@@ -350,8 +350,8 @@
         <dgm:constrLst>
           <dgm:constr type="l" for="ch" forName="wheelRoom7" refType="w" fact="0.0"/>
           <dgm:constr type="t" for="ch" forName="wheelRoom7" refType="h" fact="0.0"/>
-          <dgm:constr type="w" for="ch" forName="wheelRoom7" refType="w" fact="1.0"/>
-          <dgm:constr type="h" for="ch" forName="wheelRoom7" refType="h" fact="1.0"/>
+          <dgm:constr type="w" for="ch" forName="wheelRoom7" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="wheelRoom7" refType="h"/>
           <dgm:constr type="l" for="ch" forName="sector1of7" refType="w" fact="0.0887"/>
           <dgm:constr type="t" for="ch" forName="sector1of7" refType="h" fact="0.061"/>
           <dgm:constr type="w" for="ch" forName="sector1of7" refType="w" fact="0.84"/>

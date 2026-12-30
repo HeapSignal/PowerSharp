@@ -36,10 +36,9 @@ internal static class ProjectiveIslandWarp
 
     /// <summary>Draws the picture of a shape.</summary>
     /// <param name="element">The shape.</param>
-    /// <param name="draw">Draws the parts of the shape without its camera.</param>
-    /// <param name="emitter">What <paramref name="draw"/> gets.</param>
+    /// <param name="draw">Draws the parts of the shape without its camera, or the camera of its diagram.</param>
     /// <returns><see langword="false"/> when nothing was drawn and the shape needs the affine fit.</returns>
-    internal static bool TryDraw(ElementContext element, Action<ElementContext, ElementEmitter> draw, ElementEmitter emitter)
+    internal static bool TryDraw(ElementContext element, Action<ElementContext> draw)
     {
         PageBuildState page = element.Page;
         if (page.Options.Contributors.Islands is not { } renderer || !IsSeenInPerspective(element) || GetView(element) is not { } view || HasOtherText(element))
@@ -48,14 +47,17 @@ internal static class ProjectiveIslandWarp
         }
 
         PageBuildState own = page.Detach();
-        var content = new ElementContext(own, element.Shape, element.Ref, element.Transform, element.Size) { IsSeenExactly = true };
-        draw(content, emitter);
+        ElementContext content = element.Diagram is { } diagram
+            ? new(own, element.Shape, element.Ref, element.Transform, element.Size, diagram, element.DiagramHeight) { IsSeenExactly = true }
+            : new(own, element.Shape, element.Ref, element.Transform, element.Size) { IsSeenExactly = true };
+        draw(content);
         bool isIncomplete = own.Builder.IsCommandBudgetSpent;
         DisplayList list = own.Builder.Build();
         if (isIncomplete || list.CommandCount == 0 || GetBounds(content, list) is not { IsEmpty: false, IsFinite: true } bounds)
         {
             return false;
         }
+
 
         // The page can be scaled around a shape in a group.
         Matrix3x2 toPage = page.Builder.CurrentTransform;
@@ -98,6 +100,11 @@ internal static class ProjectiveIslandWarp
     /// <summary>Gets the exact view of the camera of a shape, a map from the current space to itself, or <see langword="null"/> when there is none.</summary>
     internal static ProjectiveMap? GetView(ElementContext element)
     {
+        if (element.Diagram is { } diagram)
+        {
+            return diagram.GetView(element.DiagramHeight);
+        }
+
         if (element.Format.Scene3D.Value is not { } scene || !Matrix3x2.Invert(element.Transform, out Matrix3x2 toBox))
         {
             return null;
@@ -218,8 +225,8 @@ internal static class ProjectiveIslandWarp
     private static bool IsSeenInPerspective(ElementContext element)
     {
         // The colors of the other modes are filtered on the page, which does not see those of the picture.
-        return element is { Shape: VectorShape or Connector or PictureShape, Look: null, Diagram: null, Projection: not null, Page: { Animation: null, Options.ColorMode: OutputColorMode.Color } }
-            && element.Format.Scene3D.Value is { } scene && AffineCameraProjector.IsFitted(scene.Camera);
+        return element is { Shape: VectorShape or Connector or PictureShape, Look: null, Projection: not null, Page: { Animation: null, Options.ColorMode: OutputColorMode.Color } }
+            && (element.Diagram?.Scene ?? element.Format.Scene3D.Value) is { } scene && AffineCameraProjector.IsFitted(scene.Camera);
     }
 
     private static bool HasOtherText(ElementContext element)

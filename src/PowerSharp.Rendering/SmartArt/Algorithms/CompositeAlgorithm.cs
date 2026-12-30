@@ -26,13 +26,20 @@ internal static class CompositeAlgorithm
             pass.Solver.Give(item, boxWidth, boxHeight);
         }
 
-        LayoutBlock block = pass.Flow(item, box, (scale, probe) => Place(pass, item, box, slot, scale, probe));
-        return left == 0 && top == 0 ? block : new LayoutBlock(item, block.X + left, block.Y + top, block.Width, block.Height, Move(block.Children, left, top)) { Fits = block.Fits, IsScaled = block.IsScaled, Squeeze = block.Squeeze };
+        LayoutBlock block = pass.Flow(item, box, new Placer(pass, item, box, slot));
+        if (left == 0 && top == 0)
+        {
+            return block;
+        }
+
+        LayoutBlock moved = pass.Pool.Block(item, block.X + left, block.Y + top, block.Width, block.Height, Move(pass, block.Children, left, top));
+        (moved.Fits, moved.IsScaled, moved.Squeeze) = (block.Fits, block.IsScaled, block.Squeeze);
+        return moved;
     }
 
     private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot box, LayoutSlot room, double scale, bool probe)
     {
-        var placed = new List<PlacedBlock>(item.Children.Count);
+        List<PlacedBlock> placed = pass.Pool.Placed(item.Children.Count);
         foreach (LayoutItem child in item.Children)
         {
             (child.ScaleX, child.ScaleY) = (item.ScaleX, item.ScaleY);
@@ -42,10 +49,15 @@ internal static class CompositeAlgorithm
             (double y, double height) = Solve(
                 pass, child, box.Height, ConstraintType.Top, ConstraintType.Bottom, ConstraintType.CenterY, ConstraintType.Height,
                 ConstraintType.TopOffset, ConstraintType.BottomOffset, ConstraintType.CenterYOffset, ConstraintType.HeightOffset);
+            if (item.ContentScale is { } content and not 1)
+            {
+                (x, width, y, height) = (x * content, width * content, y * content, height * content);
+            }
+
             if (child.Algorithm == AlgorithmType.Connector)
             {
                 // It takes room as if it were a shape there, until it goes to its neighbors.
-                placed.Add(new PlacedBlock(new LayoutBlock(child, 0, 0, width, height), x, y));
+                placed.Add(new PlacedBlock(pass.Pool.Block(child, 0, 0, width, height), x, y));
                 continue;
             }
 
@@ -57,9 +69,11 @@ internal static class CompositeAlgorithm
 
         var bounds = BlockBounds.Of(placed);
         // Content that is larger than the box with the aspect ratio may take the rest of the room (macOS 16.118.1, Picture Strips).
-        bool fits = bounds.Width <= room.Width + LayoutPass.FitTolerance && bounds.Height <= room.Height + LayoutPass.FitTolerance;
-        double scaleX = bounds.Width > room.Width ? room.Width / bounds.Width : 1;
-        double scaleY = bounds.Height > room.Height ? room.Height / bounds.Height : 1;
+        double roomWidth = item.ContentScale is null ? room.Width : double.PositiveInfinity;
+        double roomHeight = item.ContentScale is null || pass.Solver.IsSet(item, ConstraintType.Height) ? room.Height : double.PositiveInfinity;
+        bool fits = bounds.Width <= roomWidth + LayoutPass.FitTolerance && bounds.Height <= roomHeight + LayoutPass.FitTolerance;
+        double scaleX = bounds.Width > roomWidth ? roomWidth / bounds.Width : 1;
+        double scaleY = bounds.Height > roomHeight ? roomHeight / bounds.Height : 1;
 
         // Without an alignment the coordinates count from the corner of the box, and what is still outside after the scaling is cut off.
         double keepX = Alignment.KeepsHorizontal(item) ? Math.Max(0, bounds.Left) * scaleX : 0;
@@ -72,8 +86,8 @@ internal static class CompositeAlgorithm
                 PlacedBlock old = placed[i];
                 double x = (old.ContentLeft - bounds.Left) * scaleX;
                 double y = (old.ContentTop - bounds.Top) * scaleY;
-                double width = Math.Max(0, Math.Min(old.Block.Width * scaleX, room.Width - keepX - x));
-                double height = Math.Max(0, Math.Min(old.Block.Height * scaleY, room.Height - keepY - y));
+                double width = Math.Max(0, Math.Min(old.Block.Width * scaleX, roomWidth - keepX - x));
+                double height = Math.Max(0, Math.Min(old.Block.Height * scaleY, roomHeight - keepY - y));
                 (old.Block.Item.ScaleX, old.Block.Item.ScaleY) = (item.ScaleX * scaleX, item.ScaleY * scaleY);
                 LayoutBlock block = pass.Arrange(old.Block.Item, new LayoutSlot(width, height, width, height, probe));
                 block.GrewHigher = old.Block.GrewHigher;
@@ -95,8 +109,10 @@ internal static class CompositeAlgorithm
             placed[i] = placed[i].Move(moveX, moveY);
         }
 
-        ConnectorAlgorithm.Connect(pass, item, placed, isRing: false);
-        return new LayoutBlock(item, bounds.Left + moveX, bounds.Top + moveY, bounds.Width, bounds.Height, placed) { Fits = fits, Slack = 0, Squeeze = isSqueezed ? (scaleX, scaleY) : (1, 1) };
+        ConnectorAlgorithm.Connect(pass, item, placed, isRing: false, probe);
+        LayoutBlock whole = pass.Pool.Block(item, bounds.Left + moveX, bounds.Top + moveY, bounds.Width, bounds.Height, placed);
+        (whole.Fits, whole.Slack, whole.Squeeze) = (fits, 0, isSqueezed ? (scaleX, scaleY) : (1, 1));
+        return whole;
     }
 
     // The start and the size of a child in one direction. A start and a size win over an end; a center gives the size only together with an edge.
@@ -125,14 +141,22 @@ internal static class CompositeAlgorithm
         }
     }
 
-    private static List<PlacedBlock> Move(IReadOnlyList<PlacedBlock> blocks, double x, double y)
+    private static List<PlacedBlock> Move(LayoutPass pass, IReadOnlyList<PlacedBlock> blocks, double x, double y)
     {
-        var moved = new List<PlacedBlock>(blocks.Count);
-        foreach (PlacedBlock block in blocks)
+        List<PlacedBlock> moved = pass.Pool.Placed(blocks.Count);
+        for (int i = 0; i < blocks.Count; i++)
         {
-            moved.Add(block.Move(x, y));
+            moved.Add(blocks[i].Move(x, y));
         }
 
         return moved;
+    }
+
+    private readonly struct Placer(LayoutPass pass, LayoutItem item, LayoutSlot box, LayoutSlot room) : IPlacer
+    {
+        public LayoutBlock Place(double scale, bool probe)
+        {
+            return CompositeAlgorithm.Place(pass, item, box, room, scale, probe);
+        }
     }
 }

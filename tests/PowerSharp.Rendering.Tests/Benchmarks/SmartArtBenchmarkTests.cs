@@ -50,6 +50,31 @@ public sealed class SmartArtBenchmarkTests
         Check(IsFull ? LayoutBenchmarks.Measure(layout) : LayoutBenchmarks.Measure(layout, 1, 8), layout == SmartArtLayout.OrganizationChart ? 150 : 25);
     }
 
+    /// <summary>A search for a scale uses the buffers of its first tries again: bytes do not depend on the machine.</summary>
+    [TestMethod]
+    [Timeout(600_000)]
+    [Requirement("NFR-SMA-007")]
+    public void SearchForAScale_AllocatesNothingAfterItsFirstTries()
+    {
+        int searched = 0;
+        var found = new List<string>();
+        foreach (SmartArtLayout layout in SmartArtLibrary.BuiltIn.Layouts.Where(static info => info.IsAvailable).Select(static info => info.Layout))
+        {
+            foreach (int nodes in new[] { 3, 8, 20 })
+            {
+                (int tries, long bytes) = LayoutBenchmarks.CountSearchAllocations(layout, nodes);
+                searched += tries > 0 ? 1 : 0;
+                if (bytes > 0)
+                {
+                    found.Add($"{layout} {nodes}: {bytes} bytes in {tries} tries");
+                }
+            }
+        }
+
+        Assert.IsGreaterThan(100, searched);
+        Assert.IsEmpty(found, string.Join('\n', found));
+    }
+
     [TestMethod]
     [Timeout(600_000)]
     [Requirement("NFR-SMA-004")]

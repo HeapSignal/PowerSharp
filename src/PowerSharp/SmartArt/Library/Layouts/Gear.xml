@@ -28,8 +28,8 @@
         <dgm:constrLst>
           <dgm:constr type="l" for="ch" forName="machineRoom1" refType="w" fact="0.0"/>
           <dgm:constr type="t" for="ch" forName="machineRoom1" refType="h" fact="0.0"/>
-          <dgm:constr type="w" for="ch" forName="machineRoom1" refType="w" fact="1.0"/>
-          <dgm:constr type="h" for="ch" forName="machineRoom1" refType="h" fact="1.0"/>
+          <dgm:constr type="w" for="ch" forName="machineRoom1" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="machineRoom1" refType="h"/>
           <dgm:constr type="l" for="ch" forName="gear1of1" refType="w" fact="0.25"/>
           <dgm:constr type="t" for="ch" forName="gear1of1" refType="h" fact="0.25"/>
           <dgm:constr type="w" for="ch" forName="gear1of1" refType="w" fact="0.55"/>
@@ -58,8 +58,8 @@
         <dgm:constrLst>
           <dgm:constr type="l" for="ch" forName="machineRoom2" refType="w" fact="0.0"/>
           <dgm:constr type="t" for="ch" forName="machineRoom2" refType="h" fact="0.0"/>
-          <dgm:constr type="w" for="ch" forName="machineRoom2" refType="w" fact="1.0"/>
-          <dgm:constr type="h" for="ch" forName="machineRoom2" refType="h" fact="1.0"/>
+          <dgm:constr type="w" for="ch" forName="machineRoom2" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="machineRoom2" refType="h"/>
           <dgm:constr type="l" for="ch" forName="gear1of2" refType="w" fact="0.45"/>
           <dgm:constr type="t" for="ch" forName="gear1of2" refType="h" fact="0.35"/>
           <dgm:constr type="w" for="ch" forName="gear1of2" refType="w" fact="0.55"/>
@@ -110,8 +110,8 @@
         <dgm:constrLst>
           <dgm:constr type="l" for="ch" forName="machineRoom3" refType="w" fact="0.0"/>
           <dgm:constr type="t" for="ch" forName="machineRoom3" refType="h" fact="0.0"/>
-          <dgm:constr type="w" for="ch" forName="machineRoom3" refType="w" fact="1.0"/>
-          <dgm:constr type="h" for="ch" forName="machineRoom3" refType="h" fact="1.0"/>
+          <dgm:constr type="w" for="ch" forName="machineRoom3" refType="w"/>
+          <dgm:constr type="h" for="ch" forName="machineRoom3" refType="h"/>
           <dgm:constr type="l" for="ch" forName="gear1of3" refType="w" fact="0.45"/>
           <dgm:constr type="t" for="ch" forName="gear1of3" refType="h" fact="0.45"/>
           <dgm:constr type="w" for="ch" forName="gear1of3" refType="w" fact="0.55"/>

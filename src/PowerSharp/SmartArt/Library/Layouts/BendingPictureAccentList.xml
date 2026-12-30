@@ -143,9 +143,9 @@
           <dgm:presOf axis="self" ptType="node"/>
           <dgm:constrLst>
             <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
-            <dgm:constr type="tMarg" val="0"/>
+            <dgm:constr type="tMarg"/>
             <dgm:constr type="rMarg" refType="primFontSz" fact="0.1"/>
-            <dgm:constr type="bMarg" val="0"/>
+            <dgm:constr type="bMarg"/>
           </dgm:constrLst>
           <dgm:ruleLst>
             <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>

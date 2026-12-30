@@ -8,12 +8,13 @@ namespace PowerSharp.Rendering.SmartArt.Constraints;
 /// <summary>What is known about the values of all items: the constraints that give them, and what rules and shared sizes made of them.</summary>
 internal sealed class ValueStore
 {
-    private readonly Dictionary<(int Item, ConstraintType Type), Entry> _entries = [];
-    private readonly Dictionary<(int Item, ConstraintType Type), double> _replaced = [];
-    private readonly Dictionary<(int Item, ConstraintType Type), double> _shared = [];
-    private readonly Dictionary<(int Item, ConstraintType Type), double> _fitted = [];
-    private readonly Dictionary<(int Item, ConstraintType Type), double> _known = [];
-    private readonly Dictionary<(int Item, ConstraintType Type), double> _fixed = [];
+    private const int TypeCount = (int)ConstraintType.Unknown + 1;
+
+    // By the index of the item and the type. A layout asks for values hundreds of thousands of times, so each has a place of its own (NFR-SMA-003).
+    private readonly List<Entry?[]?> _entries = [];
+
+    // A computed value counts while its number is this one.
+    private int _version = 1;
 
     // Nobody adds to it.
     private readonly List<ConstraintBinding> _none = [];
@@ -21,12 +22,7 @@ internal sealed class ValueStore
     /// <summary>Adds a constraint to one of its targets.</summary>
     internal void Add(LayoutItem target, ConstraintBinding binding)
     {
-        (int, ConstraintType) key = (target.Index, binding.Constraint.Type);
-        if (!_entries.TryGetValue(key, out Entry? entry))
-        {
-            _entries.Add(key, entry = new Entry());
-        }
-
+        Entry entry = GetEntry(target, binding.Constraint.Type);
         Constraint constraint = binding.Constraint;
         bool hasReference = constraint.ReferenceType != ConstraintType.None;
         switch (constraint.Operator)
@@ -35,7 +31,7 @@ internal sealed class ValueStore
             case BoolOperator.GreaterThanOrEqual or BoolOperator.LessThanOrEqual:
                 if (hasReference)
                 {
-                    entry.Bounds.Add(binding);
+                    (entry.Bounds ??= []).Add(binding);
                 }
 
                 break;
@@ -64,86 +60,138 @@ internal sealed class ValueStore
     /// <summary>Gets the constraint that sets a value, or <see langword="null"/>.</summary>
     internal ConstraintBinding? FindAssignment(LayoutItem item, ConstraintType type)
     {
-        return _entries.TryGetValue((item.Index, type), out Entry? entry) ? entry.Enforced ?? entry.Assignment : null;
+        return Find(item, type) is { } entry ? entry.Enforced ?? entry.Assignment : null;
     }
 
     /// <summary>Gets the constraints that bound a value.</summary>
     internal List<ConstraintBinding> GetBounds(LayoutItem item, ConstraintType type)
     {
-        return _entries.TryGetValue((item.Index, type), out Entry? entry) ? entry.Bounds : _none;
+        return Find(item, type)?.Bounds ?? _none;
     }
 
     /// <summary>Gets the value that a rule put in the place of the constraints.</summary>
     internal bool TryGetReplaced(LayoutItem item, ConstraintType type, out double value)
     {
-        return _replaced.TryGetValue((item.Index, type), out value);
+        return TryGet(Find(item, type)?.Replaced, out value);
     }
 
     /// <summary>Replaces a value, or takes the replacement away with <see langword="null"/>.</summary>
     internal void Replace(LayoutItem item, ConstraintType type, double? value)
     {
-        Set(_replaced, item, type, value);
+        if (FindForChange(item, type, value) is { } entry && entry.Replaced != value)
+        {
+            entry.Replaced = value;
+            Forget();
+        }
     }
 
     /// <summary>Gets the value that a group shares: the least font size, or the greatest height or width.</summary>
     internal bool TryGetShared(LayoutItem item, ConstraintType type, out double value)
     {
-        return _shared.TryGetValue((item.Index, type), out value);
+        return TryGet(Find(item, type)?.Shared, out value);
     }
 
     /// <summary>Sets the value that a group shares, or takes it away with <see langword="null"/>.</summary>
     internal void Share(LayoutItem item, ConstraintType type, double? value)
     {
-        Set(_shared, item, type, value);
+        if (FindForChange(item, type, value) is { } entry && entry.Shared != value)
+        {
+            entry.Shared = value;
+            Forget();
+        }
     }
 
     /// <summary>Gets the font size at which the text of an item fits, or the length that follows a drawn one.</summary>
     internal bool TryGetFitted(LayoutItem item, ConstraintType type, out double value)
     {
-        return _fitted.TryGetValue((item.Index, type), out value);
+        return TryGet(Find(item, type)?.Fitted, out value);
     }
 
     /// <summary>Sets the font size at which the text of an item fits or the length that follows a drawn one, or takes it away with <see langword="null"/>.</summary>
     internal void Fit(LayoutItem item, ConstraintType type, double? value)
     {
-        Set(_fitted, item, type, value);
+        if (FindForChange(item, type, value) is { } entry && entry.Fitted != value)
+        {
+            entry.Fitted = value;
+            Forget();
+        }
     }
 
     /// <summary>Fixes a value whatever the constraints and their bounds say, or lets them decide again with <see langword="null"/>.</summary>
     internal void Fix(LayoutItem item, ConstraintType type, double? value)
     {
-        Set(_fixed, item, type, value);
+        if (FindForChange(item, type, value) is { } entry && entry.Fixed != value)
+        {
+            entry.Fixed = value;
+            Forget();
+        }
     }
 
     /// <summary>Gets a value that is fixed or was computed since the last change.</summary>
     internal bool TryGetKnown(LayoutItem item, ConstraintType type, out double value)
     {
-        return _fixed.TryGetValue((item.Index, type), out value) || _known.TryGetValue((item.Index, type), out value);
+        Entry? entry = Find(item, type);
+        if (entry?.Version == _version && entry.Fixed is null)
+        {
+            value = entry.Known;
+            return true;
+        }
+
+        return TryGet(entry?.Fixed, out value);
     }
 
     /// <summary>Remembers a value until the next change.</summary>
     internal void Remember(LayoutItem item, ConstraintType type, double value)
     {
-        _known[(item.Index, type)] = value;
+        Entry entry = GetEntry(item, type);
+        (entry.Known, entry.Version) = (value, _version);
+    }
+
+    /// <summary>Begins to compute a value.</summary>
+    /// <returns><see langword="false"/> when it is being computed already.</returns>
+    internal bool TryOpen(LayoutItem item, ConstraintType type)
+    {
+        Entry entry = GetEntry(item, type);
+        return !entry.IsOpen && (entry.IsOpen = true);
+    }
+
+    /// <summary>Ends what <see cref="TryOpen"/> began.</summary>
+    internal void Close(LayoutItem item, ConstraintType type)
+    {
+        GetEntry(item, type).IsOpen = false;
     }
 
     /// <summary>Forgets the computed values, because something they depend on changed.</summary>
     internal void Forget()
     {
-        _known.Clear();
+        _version++;
     }
 
-    private void Set(Dictionary<(int Item, ConstraintType Type), double> values, LayoutItem item, ConstraintType type, double? value)
+    private static bool TryGet(double? found, out double value)
     {
-        if (value is { } number)
+        value = found.GetValueOrDefault();
+        return found.HasValue;
+    }
+
+    private Entry? Find(LayoutItem item, ConstraintType type)
+    {
+        return item.Index < _entries.Count && _entries[item.Index] is { } entries ? entries[(int)type] : null;
+    }
+
+    // Nothing has to be taken away from a value that nobody knows.
+    private Entry? FindForChange(LayoutItem item, ConstraintType type, double? value)
+    {
+        return value is null ? Find(item, type) : GetEntry(item, type);
+    }
+
+    private Entry GetEntry(LayoutItem item, ConstraintType type)
+    {
+        while (_entries.Count <= item.Index)
         {
-            values[(item.Index, type)] = number;
-            _known.Clear();
+            _entries.Add(null);
         }
-        else if (values.Remove((item.Index, type)))
-        {
-            _known.Clear();
-        }
+
+        return (_entries[item.Index] ??= new Entry?[TypeCount])[(int)type] ??= new Entry();
     }
 
     private static int Rank(LayoutItem declarer, LayoutItem target)
@@ -158,6 +206,21 @@ internal sealed class ValueStore
         // op="equ" with a reference, of the item itself: PowerPoint keeps it whatever the parent says.
         internal ConstraintBinding? Enforced { get; set; }
 
-        internal List<ConstraintBinding> Bounds { get; } = [];
+        internal List<ConstraintBinding>? Bounds { get; set; }
+
+        internal double? Replaced { get; set; }
+
+        internal double? Shared { get; set; }
+
+        internal double? Fitted { get; set; }
+
+        internal double? Fixed { get; set; }
+
+        internal double Known { get; set; }
+
+        internal int Version { get; set; }
+
+        // Whether the value is being computed, so that a reference to it closes a circle.
+        internal bool IsOpen { get; set; }
     }
 }

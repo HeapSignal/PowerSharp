@@ -27,10 +27,20 @@ internal static class LayoutDefinitionReader
         return Read(context, reader, out _);
     }
 
-    private static LayoutDefinition? Read(PptxReadContext context, PptxPartReader reader, out DiagramLimit? limit)
+    /// <summary>Reads a definition of the library whose constraint lists were taken out.</summary>
+    /// <param name="context">The context.</param>
+    /// <param name="reader">A reader before the first node of the definition.</param>
+    /// <param name="lists">Has the lists.</param>
+    /// <returns>The definition, or <see langword="null"/> when it cannot be read.</returns>
+    public static LayoutDefinition? Read(PptxReadContext context, PptxPartReader reader, ConstraintListCutter lists)
+    {
+        return Read(context, reader, out _, lists);
+    }
+
+    private static LayoutDefinition? Read(PptxReadContext context, PptxPartReader reader, out DiagramLimit? limit, ConstraintListCutter? lists = null)
     {
         limit = null;
-        var element = DefinitionElementReader.Root(context, reader);
+        var element = DefinitionElementReader.Root(context, reader, lists);
         if (!element.TryStart("layoutDef"))
         {
             return null;

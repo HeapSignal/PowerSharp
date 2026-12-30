@@ -71,10 +71,10 @@
           <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
           <dgm:presOf axis="desOrSelf" ptType="node"/>
           <dgm:constrLst>
-            <dgm:constr type="lMarg" val="0"/>
+            <dgm:constr type="lMarg"/>
             <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
             <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
-            <dgm:constr type="bMarg" val="0"/>
+            <dgm:constr type="bMarg"/>
           </dgm:constrLst>
           <dgm:ruleLst>
             <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>

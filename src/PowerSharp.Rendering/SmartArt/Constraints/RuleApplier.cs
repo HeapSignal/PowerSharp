@@ -40,14 +40,16 @@ internal static class RuleApplier
     /// <summary>Takes back what the rules of an item did in an earlier layout.</summary>
     internal static void Reset(LayoutPass pass, LayoutItem item)
     {
-        foreach (Rule rule in item.Instance.Rules)
+        List<Rule> rules = item.Instance.Rules;
+        for (int i = 0; i < rules.Count; i++)
         {
-            if (IsUsable(rule) && rule.For is ConstraintRelationship.Child or ConstraintRelationship.Descendant)
+            if (IsUsable(rules[i]) && rules[i].For is ConstraintRelationship.Child or ConstraintRelationship.Descendant)
             {
-                foreach (LayoutItem target in Select(pass, item, rule))
+                IReadOnlyList<LayoutItem> targets = Select(pass, item, i);
+                for (int j = 0; j < targets.Count; j++)
                 {
-                    pass.Solver.Store.Replace(target, rule.Type, null);
-                    pass.Trace?.Forget(target, rule);
+                    pass.Solver.Store.Replace(targets[j], rules[i].Type, null);
+                    pass.Trace?.Forget(targets[j], rules[i]);
                 }
             }
         }
@@ -57,121 +59,54 @@ internal static class RuleApplier
     /// <param name="pass">The layout.</param>
     /// <param name="item">The container.</param>
     /// <param name="block">What its layout gave without the rules.</param>
-    /// <param name="arrange">Lays the content out again.</param>
+    /// <param name="place">Places the content.</param>
     /// <returns>The last layout.</returns>
-    internal static LayoutBlock Apply(LayoutPass pass, LayoutItem item, LayoutBlock block, Func<LayoutBlock> arrange)
+    internal static LayoutBlock Apply<TPlacer>(LayoutPass pass, LayoutItem item, LayoutBlock block, TPlacer place)
+        where TPlacer : struct, IPlacer
     {
-        foreach (Rule rule in item.Instance.Rules)
+        List<Rule> rules = item.Instance.Rules;
+        for (int i = 0; i < rules.Count && !block.AllFits; i++)
         {
-            if (block.AllFits)
-            {
-                break;
-            }
-
+            Rule rule = rules[i];
             if (!IsUsable(rule) || rule.For is not (ConstraintRelationship.Child or ConstraintRelationship.Descendant))
             {
                 continue;
             }
 
-            IReadOnlyList<LayoutItem> targets = Select(pass, item, rule);
-            double[] start = new double[targets.Count];
-            double[] goals = new double[targets.Count];
-            double from = 0;
-            for (int i = 0; i < start.Length; i++)
-            {
-                start[i] = pass.Solver.Get(targets[i], rule.Type);
-                from = Math.Max(from, start[i]);
-                goals[i] = GetGoal(pass.Solver, targets[i], rule) is var goal && double.IsPositiveInfinity(goal) ? Math.Max(start[i], 1) * 1024 : goal;
-            }
-
-            if (targets.Count == 0 || goals.Any(double.IsNaN))
+            var search = new Search<TPlacer>(pass, item, rule, Select(pass, item, i), place);
+            if (search.Targets.Count == 0 || !search.HasGoals)
             {
                 continue;
             }
 
             if (ConstraintSolver.IsFontSize(rule.Type))
             {
-                int least = Math.Max(1, (int)Math.Ceiling(Math.Min(goals.Max(), 4000)));
-                int most = (int)Math.Floor(from);
-                if (least >= from)
-                {
-                    continue;
-                }
-
-                int size = TextFitter.FindGreatest(least, most, size => TrySize(size) is { AllFits: true });
-                block = TrySize(size) ?? block;
-                continue;
-
-                LayoutBlock? TrySize(int size)
-                {
-                    return Try(i => Math.Min(start[i], size));
-                }
+                block = search.FindFont(block);
             }
-
-            // A length changes only as far as the content needs it. Text that does not fit is left to the rules for font sizes.
-            if (block.Fits)
+            else if (block.Fits)
             {
+                // A length changes only as far as the content needs it. Text that does not fit is left to the rules for font sizes.
                 continue;
             }
-
-            if (TryPart(1) is not { } last)
+            else if (search.TryPart(1) is { } last)
+            {
+                block = last.Fits ? search.FindLength(last) : last;
+            }
+            else
             {
                 break;
-            }
-
-            block = last;
-            if (!block.Fits)
-            {
-                continue;
-            }
-
-            (double low, double high) = (0, 1);
-            for (int i = 0; i < LengthSteps; i++)
-            {
-                double middle = (low + high) / 2;
-                if (TryPart(middle) is not { } tried)
-                {
-                    break;
-                }
-
-                (low, high) = tried.Fits ? (low, middle) : (middle, high);
-                if (tried.Fits && tried.Slack <= EnoughSlack)
-                {
-                    break;
-                }
-            }
-
-            block = TryPart(high) ?? block;
-
-            LayoutBlock? TryPart(double part)
-            {
-                return Try(i => start[i] + ((goals[i] - start[i]) * part));
-            }
-
-            LayoutBlock? Try(Func<int, double> change)
-            {
-                if (!pass.CountRelayout())
-                {
-                    return null;
-                }
-
-                for (int i = 0; i < start.Length; i++)
-                {
-                    double value = change(i);
-                    pass.Solver.Store.Replace(targets[i], rule.Type, value);
-                    pass.Trace?.Rule(targets[i], rule, start[i], value);
-                }
-
-                return arrange();
             }
         }
 
         return block;
     }
 
-    private static IReadOnlyList<LayoutItem> Select(LayoutPass pass, LayoutItem item, Rule rule)
+    // The items that a rule changes; they are the same in every layout.
+    private static IReadOnlyList<LayoutItem> Select(LayoutPass pass, LayoutItem item, int index)
     {
-        return ConstraintCollector.Select(item, rule.For, rule.ForName, rule.PointType, pass.Solver.Count);
+        List<Rule> rules = item.Instance.Rules;
+        IReadOnlyList<LayoutItem>?[] known = item.RuleTargets ??= new IReadOnlyList<LayoutItem>?[rules.Count];
+        return known[index] ??= ConstraintCollector.Select(item, rules[index].For, rules[index].ForName, rules[index].PointType, pass.Solver.Count);
     }
 
     // Where a rule leads: its value, or its factor in the place of that of the constraint. NaN stands for a rule without an effect.
@@ -184,5 +119,120 @@ internal static class RuleApplier
     internal static bool IsUsable(Rule rule)
     {
         return !(double.IsNaN(rule.Value) && double.IsNaN(rule.Factor)) && rule.Type is not (ConstraintType.None or ConstraintType.Unknown);
+    }
+
+    // The layouts that one rule asks for. Each try takes the memory of the one before it.
+    private readonly struct Search<TPlacer>
+        where TPlacer : struct, IPlacer
+    {
+        private readonly LayoutPass _pass;
+        private readonly LayoutItem _item;
+        private readonly Rule _rule;
+        private readonly TPlacer _place;
+        private readonly List<double> _start;
+        private readonly List<double> _goals;
+        private readonly double _from;
+        private readonly double _least;
+
+        internal Search(LayoutPass pass, LayoutItem item, Rule rule, IReadOnlyList<LayoutItem> targets, TPlacer place)
+        {
+            (_pass, _item, _rule, _place, Targets) = (pass, item, rule, place, targets);
+            _start = pass.Pool.Numbers(targets.Count);
+            _goals = pass.Pool.Numbers(targets.Count);
+            (HasGoals, _least) = (true, double.NegativeInfinity);
+            for (int i = 0; i < targets.Count; i++)
+            {
+                double start = pass.Solver.Get(targets[i], rule.Type);
+                double goal = GetGoal(pass.Solver, targets[i], rule);
+                goal = double.IsPositiveInfinity(goal) ? Math.Max(start, 1) * 1024 : goal;
+                (_start[i], _goals[i]) = (start, goal);
+                (_from, _least) = (Math.Max(_from, start), Math.Max(_least, goal));
+                HasGoals &= !double.IsNaN(goal);
+            }
+        }
+
+        internal IReadOnlyList<LayoutItem> Targets { get; }
+
+        internal bool HasGoals { get; }
+
+        // The largest font size at which everything fits, or the smallest that the rule allows.
+        internal LayoutBlock FindFont(LayoutBlock block)
+        {
+            int low = Math.Max(1, (int)Math.Ceiling(Math.Min(_least, 4000)));
+            if (low >= _from)
+            {
+                return block;
+            }
+
+            PoolMark mark = _pass.Pool.Mark();
+            int high = (int)Math.Floor(_from);
+            for (int count = 0; TextFitter.TryGetNext(low, high, out int size); count++)
+            {
+                (low, high) = TrySize(size, mark, count) is { AllFits: true } ? (size, high) : (low, size - 1);
+            }
+
+            return TrySize(low, mark, -1) ?? block;
+        }
+
+        // The least part of the way to the goal that is enough.
+        internal LayoutBlock FindLength(LayoutBlock whole)
+        {
+            PoolMark mark = _pass.Pool.Mark();
+            (double low, double high) = (0, 1);
+            for (int i = 0; i < LengthSteps; i++)
+            {
+                double middle = (low + high) / 2;
+                if (TryPart(middle, mark, i) is not { } tried)
+                {
+                    break;
+                }
+
+                (low, high) = tried.Fits ? (low, middle) : (middle, high);
+                if (tried.Fits && tried.Slack <= EnoughSlack)
+                {
+                    break;
+                }
+            }
+
+            return TryPart(high, mark) ?? whole;
+        }
+
+        internal LayoutBlock? TryPart(double part, PoolMark? mark = null, int number = -1)
+        {
+            return Try(part, 0, mark, number);
+        }
+
+        private LayoutBlock? TrySize(int size, PoolMark mark, int number)
+        {
+            return Try(double.NaN, size, mark, number);
+        }
+
+        // Without a part it is a font size, which is the greatest that any target may have.
+        private LayoutBlock? Try(double part, int size, PoolMark? mark, int number)
+        {
+            if (!_pass.CountRelayout())
+            {
+                return null;
+            }
+
+            if (mark is { } known)
+            {
+                _pass.Pool.Release(known);
+            }
+
+            if (number >= 0)
+            {
+                _pass.Searching?.Invoke(_item, number);
+            }
+
+            for (int i = 0; i < Targets.Count; i++)
+            {
+                double value = double.IsNaN(part) ? Math.Min(_start[i], size) : _start[i] + ((_goals[i] - _start[i]) * part);
+                _pass.Solver.Store.Replace(Targets[i], _rule.Type, value);
+                _pass.Trace?.Rule(Targets[i], _rule, _start[i], value);
+            }
+
+            return SharedSizeGroups.Arrange(_pass, _item, _place, 1, probe: false);
+        }
     }
 }

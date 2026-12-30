@@ -63,11 +63,11 @@
             <dgm:choose name="beadOne">
               <dgm:if name="beadOneNormal" func="var" arg="dir" op="equ" val="norm">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="ch" forName="room" refType="w" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="room" refType="h" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="room" refType="h"/>
                   <dgm:constr type="l" for="ch" forName="ring" refType="w" fact="0.49365807"/>
                   <dgm:constr type="w" for="ch" forName="ring" refType="w" fact="0.50634193"/>
-                  <dgm:constr type="h" for="ch" forName="ring" refType="h" fact="1"/>
+                  <dgm:constr type="h" for="ch" forName="ring" refType="h"/>
                   <dgm:constr type="t" for="ch" forName="photo" refType="h" fact="0.035"/>
                   <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.62269931"/>
                   <dgm:constr type="h" for="ch" forName="photo" refType="h" fact="0.93"/>
@@ -79,10 +79,10 @@
               </dgm:if>
               <dgm:else name="beadOneReversed">
                 <dgm:constrLst>
-                  <dgm:constr type="w" for="ch" forName="room" refType="w" fact="1"/>
-                  <dgm:constr type="h" for="ch" forName="room" refType="h" fact="1"/>
+                  <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                  <dgm:constr type="h" for="ch" forName="room" refType="h"/>
                   <dgm:constr type="w" for="ch" forName="ring" refType="w" fact="0.50634193"/>
-                  <dgm:constr type="h" for="ch" forName="ring" refType="h" fact="1"/>
+                  <dgm:constr type="h" for="ch" forName="ring" refType="h"/>
                   <dgm:constr type="l" for="ch" forName="photo" refType="w" fact="0.37730069"/>
                   <dgm:constr type="t" for="ch" forName="photo" refType="h" fact="0.035"/>
                   <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.62269931"/>
@@ -101,11 +101,11 @@
                 <dgm:choose name="beadManyLeft">
                   <dgm:if name="beadManyLeftOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
                     <dgm:constrLst>
-                      <dgm:constr type="w" for="ch" forName="room" refType="w" fact="1"/>
-                      <dgm:constr type="h" for="ch" forName="room" refType="h" fact="1"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
                       <dgm:constr type="l" for="ch" forName="ring" refType="w" fact="0.33050273"/>
                       <dgm:constr type="w" for="ch" forName="ring" refType="w" fact="0.33899454"/>
-                      <dgm:constr type="h" for="ch" forName="ring" refType="h" fact="1"/>
+                      <dgm:constr type="h" for="ch" forName="ring" refType="h"/>
                       <dgm:constr type="t" for="ch" forName="photo" refType="h" fact="0.035"/>
                       <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.41689549"/>
                       <dgm:constr type="h" for="ch" forName="photo" refType="h" fact="0.93"/>
@@ -117,11 +117,11 @@
                   </dgm:if>
                   <dgm:else name="beadManyLeftEven">
                     <dgm:constrLst>
-                      <dgm:constr type="w" for="ch" forName="room" refType="w" fact="1"/>
-                      <dgm:constr type="h" for="ch" forName="room" refType="h" fact="1"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
                       <dgm:constr type="l" for="ch" forName="ring" refType="w" fact="0.33050273"/>
                       <dgm:constr type="w" for="ch" forName="ring" refType="w" fact="0.33899454"/>
-                      <dgm:constr type="h" for="ch" forName="ring" refType="h" fact="1"/>
+                      <dgm:constr type="h" for="ch" forName="ring" refType="h"/>
                       <dgm:constr type="l" for="ch" forName="photo" refType="w" fact="0.58310451"/>
                       <dgm:constr type="t" for="ch" forName="photo" refType="h" fact="0.035"/>
                       <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.41689549"/>
@@ -138,11 +138,11 @@
                 <dgm:choose name="beadManyRight">
                   <dgm:if name="beadManyRightOdd" axis="self" ptType="node" func="posOdd" op="equ" val="1">
                     <dgm:constrLst>
-                      <dgm:constr type="w" for="ch" forName="room" refType="w" fact="1"/>
-                      <dgm:constr type="h" for="ch" forName="room" refType="h" fact="1"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
                       <dgm:constr type="l" for="ch" forName="ring" refType="w" fact="0.33050273"/>
                       <dgm:constr type="w" for="ch" forName="ring" refType="w" fact="0.33899454"/>
-                      <dgm:constr type="h" for="ch" forName="ring" refType="h" fact="1"/>
+                      <dgm:constr type="h" for="ch" forName="ring" refType="h"/>
                       <dgm:constr type="l" for="ch" forName="photo" refType="w" fact="0.58310451"/>
                       <dgm:constr type="t" for="ch" forName="photo" refType="h" fact="0.035"/>
                       <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.41689549"/>
@@ -155,11 +155,11 @@
                   </dgm:if>
                   <dgm:else name="beadManyRightEven">
                     <dgm:constrLst>
-                      <dgm:constr type="w" for="ch" forName="room" refType="w" fact="1"/>
-                      <dgm:constr type="h" for="ch" forName="room" refType="h" fact="1"/>
+                      <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+                      <dgm:constr type="h" for="ch" forName="room" refType="h"/>
                       <dgm:constr type="l" for="ch" forName="ring" refType="w" fact="0.33050273"/>
                       <dgm:constr type="w" for="ch" forName="ring" refType="w" fact="0.33899454"/>
-                      <dgm:constr type="h" for="ch" forName="ring" refType="h" fact="1"/>
+                      <dgm:constr type="h" for="ch" forName="ring" refType="h"/>
                       <dgm:constr type="t" for="ch" forName="photo" refType="h" fact="0.035"/>
                       <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.41689549"/>
                       <dgm:constr type="h" for="ch" forName="photo" refType="h" fact="0.93"/>
@@ -204,10 +204,10 @@
           <dgm:shape type="ellipse"><dgm:adjLst/></dgm:shape>
           <dgm:presOf axis="desOrSelf" ptType="node"/>
           <dgm:constrLst>
-            <dgm:constr type="lMarg" val="0"/>
-            <dgm:constr type="tMarg" val="0"/>
-            <dgm:constr type="rMarg" val="0"/>
-            <dgm:constr type="bMarg" val="0"/>
+            <dgm:constr type="lMarg"/>
+            <dgm:constr type="tMarg"/>
+            <dgm:constr type="rMarg"/>
+            <dgm:constr type="bMarg"/>
           </dgm:constrLst>
           <dgm:ruleLst>
             <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>

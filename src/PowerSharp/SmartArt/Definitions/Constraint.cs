@@ -51,4 +51,10 @@ public sealed class ConstraintListElement : LayoutElement
         get => _constraints;
         internal init => _constraints = DefinitionList.Copy(value);
     }
+
+    // A list that is a copy already and that other elements have too.
+    internal IReadOnlyList<Constraint> SharedConstraints
+    {
+        init => _constraints = value;
+    }
 }

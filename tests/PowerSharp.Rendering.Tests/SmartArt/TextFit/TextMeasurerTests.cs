@@ -36,7 +36,9 @@ public sealed class TextMeasurerTests
         for (int i = 0; i < 300; i++)
         {
             float width = (float)((random.NextDouble() * 300) + 1);
-            float size = (random.Next(3) * 7) + 10;
+
+            // Few sizes at first, whose widths meet, and then many: a text without bullets has the same lines in every size.
+            float size = i < 150 ? (random.Next(3) * 7) + 10 : random.Next(5, 66);
 
             (float height, bool broken) = many.Measure(item, width, size, size - 2);
 
@@ -44,7 +46,8 @@ public sealed class TextMeasurerTests
             Assert.AreEqual(isBroken, broken, $"width {width}, size {size}");
             if (!broken)
             {
-                Assert.AreEqual(expected, height, $"width {width}, size {size}");
+                // The sum of the lines in another size rounds in another place.
+                Assert.AreEqual(expected, height, expected * 1e-5f, $"width {width}, size {size}");
             }
         }
 

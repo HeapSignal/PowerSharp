@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.SmartArt.Constraints;
 using PowerSharp.SmartArt;
@@ -21,8 +22,10 @@ internal static class CycleAlgorithm
 {
     internal static LayoutBlock Arrange(LayoutPass pass, LayoutItem item, LayoutSlot slot)
     {
-        var widths = new Dictionary<LayoutItem, (double Width, double Asked)>();
-        return pass.Flow(item, slot, (scale, probe) => Place(pass, item, slot, scale, probe, widths));
+        // The width and what the text asked for, for each child.
+        List<double> widths = pass.Pool.Numbers(item.Children.Count * 2);
+        WideContent.Settle(pass, item, slot, item.Parameters.GetEnum(ParameterId.CenterShapeMapping, DiagramCenterShapeMapping.None) == DiagramCenterShapeMapping.FirstNode ? 1 : 0);
+        return pass.Flow(item, slot, new Placer(pass, item, slot, widths));
     }
 
     /// <summary>Gets the angle of a child in degrees, clockwise from the top.</summary>
@@ -36,7 +39,7 @@ internal static class CycleAlgorithm
         return start + (index * span / steps);
     }
 
-    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, double scale, bool probe, Dictionary<LayoutItem, (double Width, double Asked)> widths)
+    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, double scale, bool probe, List<double> widths)
     {
         bool hasCenter = item.Parameters.GetEnum(ParameterId.CenterShapeMapping, DiagramCenterShapeMapping.None) == DiagramCenterShapeMapping.FirstNode;
         bool turns = item.Parameters.GetEnum(ParameterId.RotationPath, DiagramRotationPath.None) == DiagramRotationPath.AlongPath;
@@ -44,11 +47,17 @@ internal static class CycleAlgorithm
         start = double.IsFinite(start) ? start % 360 : 0;
         double span = Reversal.OfCycle(item);
 
-        int around = item.Children.Count(static child => child.Algorithm != AlgorithmType.Connector) - (hasCenter ? 1 : 0);
-        LayoutBlock? center = null;
-        var ring = new List<LayoutBlock>();
+        int around = hasCenter ? -1 : 0;
         foreach (LayoutItem child in item.Children)
         {
+            around += child.Algorithm == AlgorithmType.Connector ? 0 : 1;
+        }
+
+        LayoutBlock? center = null;
+        List<LayoutBlock> ring = pass.Pool.Blocks(item.Children.Count);
+        for (int index = 0; index < item.Children.Count; index++)
+        {
+            LayoutItem child = item.Children[index];
             if (child.Algorithm == AlgorithmType.Connector)
             {
                 continue;
@@ -56,7 +65,7 @@ internal static class CycleAlgorithm
 
             (double width, double height) = pass.SizeOf(child, slot, scale, scale, cuts: false);
             child.PathTurn = turns && (!hasCenter || center is not null) ? GetAngle(ring.Count, around, start, span) : 0;
-            LayoutBlock block = ArrangeChild(pass, child, width, height, slot, scale, probe, widths);
+            LayoutBlock block = ArrangeChild(pass, child, width, height, slot, scale, probe, CollectionsMarshal.AsSpan(widths).Slice(index * 2, 2));
             if (hasCenter && center is null)
             {
                 center = block;
@@ -67,10 +76,10 @@ internal static class CycleAlgorithm
             }
         }
 
-        var points = new (double X, double Y)[ring.Count];
-        for (int i = 0; i < points.Length; i++)
+        List<(double X, double Y)> points = pass.Pool.Points(ring.Count + 1);
+        for (int i = 0; i < ring.Count; i++)
         {
-            points[i] = PointAt(GetAngle(i, ring.Count, start, span));
+            points.Add(PointAt(GetAngle(i, ring.Count, start, span)));
         }
 
         double radius = FindRadius(pass, slot, ring, points, center, Math.Abs(span) >= 360);
@@ -81,7 +90,7 @@ internal static class CycleAlgorithm
 
         bool fits = radius >= 0;
         radius = Math.Max(0, radius);
-        var placed = new List<PlacedBlock>(item.Children.Count);
+        List<PlacedBlock> placed = pass.Pool.Placed(item.Children.Count);
         if (center is not null)
         {
             placed.Add(CenterAt(center, 0, 0));
@@ -98,7 +107,12 @@ internal static class CycleAlgorithm
         }
 
         // Text that asked for more width than its shape got shrinks the space between the shapes, not the shapes (macOS 16.118.1, Diverging Radial).
-        double given = widths.Count == 0 ? 1 : widths.Values.Min(static width => width.Width / width.Asked);
+        double given = 1;
+        for (int i = 0; i < widths.Count; i += 2)
+        {
+            given = widths[i + 1] > 0 ? Math.Min(given, widths[i] / widths[i + 1]) : given;
+        }
+
         double spacing = given * (pass.Solver.IsSet(item, ConstraintType.SiblingSpacing) ? pass.Solver.Get(item, ConstraintType.SiblingSpacing) * scale : 0);
         double centerSpacing = given * (center is not null && pass.Solver.IsSet(item, ConstraintType.Spacing) ? pass.Solver.Get(item, ConstraintType.Spacing) * scale : 0);
 
@@ -113,23 +127,26 @@ internal static class CycleAlgorithm
         }
 
         pass.Solver.Ring = (item, radius * 2);
-        ConnectorAlgorithm.Add(pass, item, placed, isRing: true, (moveX, moveY), connector => SizeOfConnector(pass, connector, slot, scale), scale);
+        ConnectorAlgorithm.Add(pass, item, placed, isRing: true, probe, (moveX, moveY), slot, scale);
         pass.Solver.Ring = null;
-        return new LayoutBlock(item, bounds.Left + moveX, bounds.Top + moveY, bounds.Width, bounds.Height, placed) { Fits = fits };
+        LayoutBlock whole = pass.Pool.Block(item, bounds.Left + moveX, bounds.Top + moveY, bounds.Width, bounds.Height, placed);
+        whole.Fits = fits;
+        return whole;
     }
 
     // The width that a text got from its rules is that of its shape at every scale, and text does not ask for more when the circle shrinks.
-    private static LayoutBlock ArrangeChild(LayoutPass pass, LayoutItem child, double width, double height, LayoutSlot slot, double scale, bool probe, Dictionary<LayoutItem, (double Width, double Asked)> widths)
+    private static LayoutBlock ArrangeChild(LayoutPass pass, LayoutItem child, double width, double height, LayoutSlot slot, double scale, bool probe, Span<double> widths)
     {
         if (!child.GrowsWider)
         {
             return pass.ArrangeChild(child, width, height, slot, probe);
         }
 
-        bool isKnown = widths.TryGetValue(child, out (double Width, double Asked) known);
-        if (isKnown && known.Width * scale > width)
+        // Nothing is known of a child whose text asked for no width yet.
+        bool isKnown = widths[1] > 0;
+        if (isKnown && widths[0] * scale > width)
         {
-            width = known.Width * scale;
+            width = widths[0] * scale;
             height = pass.HeightAt(child, width, height);
         }
 
@@ -137,7 +154,8 @@ internal static class CycleAlgorithm
         bool hasShared = pass.Solver.Store.TryGetShared(child, ConstraintType.Width, out _);
         if (scale == 1 && (block.GrewWider || isKnown || hasShared))
         {
-            widths[child] = (Math.Max(known.Width, block.Width), Math.Max(known.Asked, Math.Max(block.AskedWidth, block.Width)));
+            widths[0] = Math.Max(widths[0], block.Width);
+            widths[1] = Math.Max(widths[1], Math.Max(block.AskedWidth, block.Width));
             block.GrewWider = true;
         }
 
@@ -145,7 +163,7 @@ internal static class CycleAlgorithm
     }
 
     // The largest radius at which the children fit the box, or a negative number when they do not fit at all.
-    private static double FindRadius(LayoutPass pass, LayoutSlot slot, List<LayoutBlock> ring, (double X, double Y)[] points, LayoutBlock? center, bool isWhole)
+    private static double FindRadius(LayoutPass pass, LayoutSlot slot, List<LayoutBlock> ring, List<(double X, double Y)> points, LayoutBlock? center, bool isWhole)
     {
         double radius = isWhole && ring.Count > 1 && center is null ? Math.Min(slot.Width, slot.Height) / 2 : double.PositiveInfinity;
         if (center is not null)
@@ -260,7 +278,7 @@ internal static class CycleAlgorithm
     }
 
     // A connector shrinks with the shapes.
-    private static (double Width, double Height) SizeOfConnector(LayoutPass pass, LayoutItem connector, LayoutSlot slot, double scale)
+    internal static (double Width, double Height) SizeOfConnector(LayoutPass pass, LayoutItem connector, LayoutSlot slot, double scale)
     {
         bool hasSize = pass.Solver.IsSet(connector, ConstraintType.Width) || pass.Solver.IsSet(connector, ConstraintType.Height);
         return hasSize ? pass.SizeOf(connector, slot, scale, scale) : default;
@@ -289,5 +307,13 @@ internal static class CycleAlgorithm
     {
         (double sine, double cosine) = DeterministicMath.SinCosDegrees(degrees);
         return (sine, -cosine);
+    }
+
+    private readonly struct Placer(LayoutPass pass, LayoutItem item, LayoutSlot slot, List<double> widths) : IPlacer
+    {
+        public LayoutBlock Place(double scale, bool probe)
+        {
+            return CycleAlgorithm.Place(pass, item, slot, scale, probe, widths);
+        }
     }
 }

@@ -12,6 +12,15 @@ using PowerSharp.SmartArt;
 
 namespace PowerSharp.Rendering.SmartArt;
 
+/// <summary>Places the children of a container; a struct, so that a layout inside of a search makes no object for it (NFR-SMA-007).</summary>
+internal interface IPlacer
+{
+    /// <summary>Places the children.</summary>
+    /// <param name="scale">The scale of the container.</param>
+    /// <param name="probe">Whether only the sizes matter.</param>
+    LayoutBlock Place(double scale, bool probe);
+}
+
 /// <summary>The size phase of a layout: every item arranges its children in the box that it gets (spec 18 section 6.8, phases 3 to 7).</summary>
 internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int maxRelayouts, CancellationToken cancellationToken)
 {
@@ -23,7 +32,10 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
 
     // PowerPoint ends its search for a scale when no more than this is left, in millimeters.
     internal const double EnoughSlack = 0.3;
+
+    // How often the scale is halved at most. In a hierarchy PowerPoint does it up to 17 times, as the shapes of an organization chart are first ten times as wide as the frame.
     private const int ScaleSteps = 12;
+    private const int HierarchyScaleSteps = 20;
 
     // What is nested deeper takes its box as it is.
     internal const int MaxDepth = 120;
@@ -33,6 +45,12 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
     internal ConstraintSolver Solver => solver;
 
     internal TextMeasurer Text => text;
+
+    /// <summary>Gets the blocks and lists that the layouts of a search share.</summary>
+    internal LayoutPool Pool { get; init; } = new();
+
+    /// <summary>Gets what is called before each layout of a search, with its container and its number from 0, or <see langword="null"/>. A benchmark counts there (TR-SMA-019).</summary>
+    internal Action<LayoutItem, int>? Searching { get; init; }
 
     /// <summary>Gets the recorder of the steps, or <see langword="null"/> when no trace was asked for.</summary>
     internal LayoutTraceRecorder? Trace { get; init; }
@@ -57,13 +75,13 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
         cancellationToken.ThrowIfCancellationRequested();
         if (solver.IsExhausted)
         {
-            return new LayoutBlock(item, 0, 0, 0, 0);
+            return Pool.Block(item, 0, 0, 0, 0);
         }
 
         if (item.Depth > MaxDepth)
         {
             Approximated = true;
-            return new LayoutBlock(item, 0, 0, slot.Width, slot.Height);
+            return Pool.Block(item, 0, 0, slot.Width, slot.Height);
         }
 
         (double width, double height) = (item.GivenWidth, item.GivenHeight);
@@ -77,7 +95,7 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
 
             if (item.Children.Count == 0)
             {
-                return new LayoutBlock(item, slot.Width / 2, slot.Height / 2, 0, 0);
+                return Pool.Block(item, slot.Width / 2, slot.Height / 2, 0, 0);
             }
 
             LayoutBlock block = ArrangeContainer(item, slot);
@@ -164,16 +182,17 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
     /// <summary>Lays children out so that they fit: first as they are, then after the rules of the container, and then at the largest scale.</summary>
     /// <param name="item">The container.</param>
     /// <param name="slot">Its box.</param>
-    /// <param name="place">Places the children at a scale; the second argument says whether only the sizes matter.</param>
-    internal LayoutBlock Flow(LayoutItem item, LayoutSlot slot, Func<double, bool, LayoutBlock> place)
+    /// <param name="place">Places the children.</param>
+    internal LayoutBlock Flow<TPlacer>(LayoutItem item, LayoutSlot slot, TPlacer place)
+        where TPlacer : struct, IPlacer
     {
+        PoolMark mark = Pool.Mark();
         RuleApplier.Reset(this, item);
         bool hasRules = RuleApplier.HasRulesForContent(item);
-        LayoutBlock block = SharedSizeGroups.Arrange(solver, item, place, 1, slot.Probe && !hasRules);
+        LayoutBlock block = SharedSizeGroups.Arrange(this, item, place, 1, slot.Probe && !hasRules);
         if (hasRules && !block.AllFits)
         {
-            // A lambda allocates what it captures, so only this branch has one.
-            block = ApplyRules(item, block, place);
+            block = RuleApplier.Apply(this, item, block, place);
         }
 
         if (block.Fits || slot.Unscaled)
@@ -184,10 +203,13 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
 
         // At least one half, so that nothing disappears when even the smallest scale does not fit.
         (double low, double high) = (0, 1);
-        for (int i = 0; i < ScaleSteps && !solver.IsExhausted; i++)
+        int steps = item.Algorithm is AlgorithmType.HierarchyRoot or AlgorithmType.HierarchyChild ? HierarchyScaleSteps : ScaleSteps;
+        for (int i = 0; i < steps && !solver.IsExhausted; i++)
         {
             double middle = (low + high) / 2;
-            block = SharedSizeGroups.Arrange(solver, item, place, middle, probe: true);
+            Pool.Release(mark);
+            Searching?.Invoke(item, i);
+            block = SharedSizeGroups.Arrange(this, item, place, middle, probe: true);
             if (!block.Fits)
             {
                 high = middle;
@@ -204,17 +226,13 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
         double scale = low > 0 ? low : high;
         if (!slot.Probe || scale != low || !block.Fits)
         {
-            block = SharedSizeGroups.Arrange(solver, item, place, scale, slot.Probe);
+            Pool.Release(mark);
+            block = SharedSizeGroups.Arrange(this, item, place, scale, slot.Probe);
         }
 
         block.IsScaled = true;
         Trace?.FrameFit(item, (double?)scale);
         return block;
-    }
-
-    private LayoutBlock ApplyRules(LayoutItem item, LayoutBlock block, Func<double, bool, LayoutBlock> place)
-    {
-        return RuleApplier.Apply(this, item, block, () => SharedSizeGroups.Arrange(solver, item, place, 1, probe: false));
     }
 
     private LayoutBlock ArrangeContainer(LayoutItem item, LayoutSlot slot)
@@ -248,21 +266,20 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
     {
         if (item.Algorithm != AlgorithmType.Text || item.Instance.PresentationOf.Count == 0 || slot.Probe)
         {
-            return new LayoutBlock(item, 0, 0, slot.Width, slot.Height, ArrangeInside(item, slot.Width, slot.Height));
+            return Pool.Block(item, 0, 0, slot.Width, slot.Height, ArrangeInside(item, slot.Width, slot.Height));
         }
 
         (double width, double height, double overflow, double greatestWidth, bool grewWider, double askedWidth) = TextFitter.Fit(this, item, slot);
-        return new LayoutBlock(item, 0, 0, width, height, ArrangeInside(item, width, height))
-        {
-            OverflowPt = overflow,
-            PrimaryPt = solver.Get(item, ConstraintType.PrimaryFontSize),
-            SecondaryPt = solver.Get(item, ConstraintType.SecondaryFontSize),
-            Margins = text.GetMargins(item),
-            GrewHigher = height > slot.Height + Tolerance,
-            GrewWider = grewWider,
-            GreatestWidth = greatestWidth,
-            AskedWidth = askedWidth,
-        };
+        LayoutBlock block = Pool.Block(item, 0, 0, width, height, ArrangeInside(item, width, height));
+        block.OverflowPt = overflow;
+        block.PrimaryPt = solver.Get(item, ConstraintType.PrimaryFontSize);
+        block.SecondaryPt = solver.Get(item, ConstraintType.SecondaryFontSize);
+        block.Margins = text.GetMargins(item);
+        block.GrewHigher = height > slot.Height + Tolerance;
+        block.GrewWider = grewWider;
+        block.GreatestWidth = greatestWidth;
+        block.AskedWidth = askedWidth;
+        return block;
     }
 
     /// <summary>Lays out what a leaf contains, such as the text of a connector: it has the box of the leaf.</summary>
@@ -273,10 +290,10 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
             return [];
         }
 
-        var inside = new PlacedBlock[item.Children.Count];
-        for (int i = 0; i < inside.Length; i++)
+        List<PlacedBlock> inside = Pool.Placed(item.Children.Count);
+        foreach (LayoutItem child in item.Children)
         {
-            inside[i] = new PlacedBlock(Arrange(item.Children[i], new LayoutSlot(width, height, width, height)), 0, 0);
+            inside.Add(new PlacedBlock(Arrange(child, new LayoutSlot(width, height, width, height)), 0, 0));
         }
 
         return inside;

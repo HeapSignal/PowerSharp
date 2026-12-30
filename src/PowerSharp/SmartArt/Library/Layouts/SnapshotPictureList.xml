@@ -43,8 +43,8 @@
         <dgm:choose name="sides">
           <dgm:if name="sidesNormal" func="var" arg="dir" op="equ" val="norm">
             <dgm:constrLst>
-              <dgm:constr type="w" for="ch" forName="room" refType="w" fact="1"/>
-              <dgm:constr type="h" for="ch" forName="room" refType="h" fact="1"/>
+              <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="room" refType="h"/>
               <dgm:constr type="l" for="ch" forName="frameSecond" refType="w" fact="0.02379987"/>
               <dgm:constr type="t" for="ch" forName="frameSecond" refType="h" fact="0.10699997"/>
               <dgm:constr type="w" for="ch" forName="frameSecond" refType="w" fact="0.619"/>
@@ -99,8 +99,8 @@
           </dgm:if>
           <dgm:else name="sidesReversed">
             <dgm:constrLst>
-              <dgm:constr type="w" for="ch" forName="room" refType="w" fact="1"/>
-              <dgm:constr type="h" for="ch" forName="room" refType="h" fact="1"/>
+              <dgm:constr type="w" for="ch" forName="room" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="room" refType="h"/>
               <dgm:constr type="l" for="ch" forName="frameSecond" refType="w" fact="0.35720013"/>
               <dgm:constr type="t" for="ch" forName="frameSecond" refType="h" fact="0.10699997"/>
               <dgm:constr type="w" for="ch" forName="frameSecond" refType="w" fact="0.619"/>
@@ -302,10 +302,10 @@
           <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
           <dgm:presOf axis="des" ptType="node"/>
           <dgm:constrLst>
-            <dgm:constr type="lMarg" val="0"/>
-            <dgm:constr type="tMarg" val="0"/>
-            <dgm:constr type="rMarg" val="0"/>
-            <dgm:constr type="bMarg" val="0"/>
+            <dgm:constr type="lMarg"/>
+            <dgm:constr type="tMarg"/>
+            <dgm:constr type="rMarg"/>
+            <dgm:constr type="bMarg"/>
           </dgm:constrLst>
           <dgm:ruleLst>
             <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>

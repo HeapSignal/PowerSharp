@@ -39,7 +39,7 @@
     <dgm:constrLst>
       <dgm:constr type="w" for="ch" forName="dialStep" refType="h" fact="0.8"/>
       <dgm:constr type="h" for="ch" forName="dialStep" refType="h"/>
-      <dgm:constr type="w" for="ch" forName="dialStep" refType="w" op="lte" fact="1"/>
+      <dgm:constr type="w" for="ch" forName="dialStep" refType="w" op="lte"/>
       <dgm:constr type="w" for="ch" forName="dialGap" refType="h" fact="0.04"/>
       <dgm:constr type="primFontSz" for="des" forName="stepHead" op="equ" val="65"/>
       <dgm:constr type="primFontSz" for="des" forName="stepBody" op="equ" val="65"/>

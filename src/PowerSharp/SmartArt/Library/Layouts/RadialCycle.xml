@@ -41,8 +41,8 @@
               <dgm:constrLst>
                 <dgm:constr type="l" for="ch" forName="soloRoom" refType="w" fact="0.0"/>
                 <dgm:constr type="t" for="ch" forName="soloRoom" refType="h" fact="0.0"/>
-                <dgm:constr type="w" for="ch" forName="soloRoom" refType="w" fact="1.0"/>
-                <dgm:constr type="h" for="ch" forName="soloRoom" refType="h" fact="1.0"/>
+                <dgm:constr type="w" for="ch" forName="soloRoom" refType="w"/>
+                <dgm:constr type="h" for="ch" forName="soloRoom" refType="h"/>
                 <dgm:constr type="l" for="ch" forName="soloCore" refType="w" fact="0.32294"/>
                 <dgm:constr type="t" for="ch" forName="soloCore" refType="h" fact="0.32294"/>
                 <dgm:constr type="w" for="ch" forName="soloCore" refType="w" fact="0.35413"/>
@@ -63,8 +63,8 @@
               <dgm:constrLst>
                 <dgm:constr type="l" for="ch" forName="soloRoom" refType="w" fact="0.0"/>
                 <dgm:constr type="t" for="ch" forName="soloRoom" refType="h" fact="0.0"/>
-                <dgm:constr type="w" for="ch" forName="soloRoom" refType="w" fact="1.0"/>
-                <dgm:constr type="h" for="ch" forName="soloRoom" refType="h" fact="1.0"/>
+                <dgm:constr type="w" for="ch" forName="soloRoom" refType="w"/>
+                <dgm:constr type="h" for="ch" forName="soloRoom" refType="h"/>
                 <dgm:constr type="l" for="ch" forName="soloCore" refType="w" fact="0.32294"/>
                 <dgm:constr type="t" for="ch" forName="soloCore" refType="h" fact="0.32294"/>
                 <dgm:constr type="w" for="ch" forName="soloCore" refType="w" fact="0.35413"/>
@@ -180,7 +180,7 @@
                     <dgm:constr type="sibSp" refType="w" refFor="ch" refForName="core" fact="0"/>
                     <dgm:constr type="w" for="ch" forName="moonGap" refType="w" refFor="ch" refForName="core" fact="0.33"/>
                     <dgm:constr type="h" for="ch" forName="moonGap" refType="w" refFor="ch" refForName="core" fact="0.33"/>
-                    <dgm:constr type="diam" for="ch" forName="ringArc" refType="diam" op="equ" fact="1"/>
+                    <dgm:constr type="diam" for="ch" forName="ringArc" refType="diam" op="equ"/>
                     <dgm:constr type="stemThick" for="ch" forName="ringArc" refType="w" refFor="ch" refForName="core" op="equ" fact="0.1008"/>
                     <dgm:constr type="primFontSz" for="ch" forName="core" val="65"/>
                     <dgm:constr type="primFontSz" for="ch" forName="moon" op="equ" val="65"/>
@@ -212,7 +212,7 @@
                     <dgm:constr type="sibSp" refType="w" refFor="ch" refForName="core" fact="0.4"/>
                     <dgm:constr type="w" for="ch" forName="moonGap" refType="w" refFor="ch" refForName="core" fact="0.33"/>
                     <dgm:constr type="h" for="ch" forName="moonGap" refType="w" refFor="ch" refForName="core" fact="0.33"/>
-                    <dgm:constr type="diam" for="ch" forName="ringArc" refType="diam" op="equ" fact="1"/>
+                    <dgm:constr type="diam" for="ch" forName="ringArc" refType="diam" op="equ"/>
                     <dgm:constr type="stemThick" for="ch" forName="ringArc" refType="w" refFor="ch" refForName="core" op="equ" fact="0.1008"/>
                     <dgm:constr type="primFontSz" for="ch" forName="core" val="65"/>
                     <dgm:constr type="primFontSz" for="ch" forName="moon" op="equ" val="65"/>

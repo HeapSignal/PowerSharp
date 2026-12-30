@@ -80,6 +80,7 @@ internal sealed class ElementContext
         : this(page, shape, elementRef, transform, size)
     {
         Diagram = diagram;
+        DiagramHeight = z;
         _projection = diagram.GetProjection(z);
     }
 
@@ -95,6 +96,9 @@ internal sealed class ElementContext
 
     /// <summary>Gets the scene in which the shape stands with the others of its diagram, or <see langword="null"/>.</summary>
     internal DiagramScene? Diagram { get; }
+
+    /// <summary>Gets how far the shape is raised in the scene of its diagram towards the viewer.</summary>
+    internal Length? DiagramHeight { get; }
 
     /// <summary>Gets or sets the picture that a picture frame shows in place of its own for a time in a video, or <see langword="null"/>.</summary>
     internal PictureFill? Picture { get => field ?? Look?.Picture; set; }

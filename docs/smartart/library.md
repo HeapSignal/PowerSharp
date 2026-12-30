@@ -101,7 +101,7 @@ What `SmartArtLibrary.BuiltIn` holds. A layout or style that is not available ha
 | PyramidList | Pyramid List | Pyramid | P2 | yes | ![PyramidList](thumbnails/layout-PyramidList.png) |
 | RadialCluster | Radial Cluster | Relationship | P2 | yes | ![RadialCluster](thumbnails/layout-RadialCluster.png) |
 | RadialCycle | Radial Cycle | Cycle | P2 | yes | ![RadialCycle](thumbnails/layout-RadialCycle.png) |
-| RadialList | Radial List | Relationship | P2 | no |  |
+| RadialList | Radial List | Relationship | P2 | yes | ![RadialList](thumbnails/layout-RadialList.png) |
 | RadialVenn | Radial Venn | Relationship | P2 | yes | ![RadialVenn](thumbnails/layout-RadialVenn.png) |
 | RandomToResultProcess | Random to Result Process | Process | P2 | yes | ![RandomToResultProcess](thumbnails/layout-RandomToResultProcess.png) |
 | RepeatingBendingProcess | Repeating Bending Process | Process | P2 | yes | ![RepeatingBendingProcess](thumbnails/layout-RepeatingBendingProcess.png) |

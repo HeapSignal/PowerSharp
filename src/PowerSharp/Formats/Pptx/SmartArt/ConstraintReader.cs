@@ -11,6 +11,7 @@ internal static class ConstraintReader
 {
     public static ConstraintListElement ReadConstraints(DefinitionElementReader parent)
     {
+        IReadOnlyList<Constraint>? cut = parent.CutConstraints();
         DefinitionElementReader element = parent.Child();
         var constraints = new List<Constraint>();
         element.Children(name =>
@@ -23,7 +24,9 @@ internal static class ConstraintReader
             constraints.Add(ReadConstraint(element));
             return true;
         });
-        return new ConstraintListElement { Constraints = constraints, Preservation = element.Close() };
+        return cut is null
+            ? new ConstraintListElement { Constraints = constraints, Preservation = element.Close() }
+            : new ConstraintListElement { SharedConstraints = cut, Preservation = element.Close() };
     }
 
     public static RuleListElement ReadRules(DefinitionElementReader parent)

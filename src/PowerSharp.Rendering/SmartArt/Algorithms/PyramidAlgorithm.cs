@@ -19,21 +19,22 @@ internal static class PyramidAlgorithm
 {
     internal static LayoutBlock Arrange(LayoutPass pass, LayoutItem item, LayoutSlot slot)
     {
-        LayoutItem[] levels = [.. item.Children.Where(static child => !SpaceAlgorithm.IsGap(child) || child is { Algorithm: AlgorithmType.Space, Instance.HasShape: true })];
-        return pass.Flow(item, slot, (_, probe) => Place(pass, item, slot, levels, probe));
+        return pass.Flow(item, slot, new Placer(pass, item, slot, item.Pyramid ??= new PyramidParts([.. item.Children.Where(static child => !SpaceAlgorithm.IsGap(child) || child is { Algorithm: AlgorithmType.Space, Instance.HasShape: true })], PyramidAccents.Of(item))));
     }
 
-    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, LayoutItem[] levels, bool probe)
+    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, PyramidParts parts, bool probe)
     {
-        double[] heights = new double[levels.Length];
-        for (int i = 0; i < heights.Length; i++)
+        LayoutItem[] levels = parts.Levels;
+        List<double> heights = pass.Pool.Numbers(levels.Length);
+        double sum = 0;
+        for (int i = 0; i < levels.Length; i++)
         {
             heights[i] = levels[i].Algorithm == AlgorithmType.Space && !pass.Solver.IsSet(levels[i], ConstraintType.Height)
                 ? ConstraintSolver.DefaultSize
                 : Math.Max(0, pass.Solver.Get(levels[i], ConstraintType.Height));
+            sum += heights[i];
         }
 
-        double sum = heights.Sum();
         double shrink = sum > slot.Height ? slot.Height / sum : 1;
         double height = sum * shrink;
         double ratio = Math.Clamp(pass.Solver.Get(item, ConstraintType.PyramidAccentRatio), 0, 1);
@@ -43,12 +44,17 @@ internal static class PyramidAlgorithm
         // The point is at the top unless the levels run down from it.
         bool pointsDown = item.Parameters.GetEnum(ParameterId.LinearDirection, DiagramLinearDirection.FromBottom) == DiagramLinearDirection.FromTop;
         bool firstAtTop = item.Parameters.GetEnum(ParameterId.TextDirection, DiagramTextDirection.FromTop) == DiagramTextDirection.FromTop;
-        var accents = Accents.Of(item);
+        PyramidAccents accents = parts.Accents;
         bool hasAccents = accents.IsUsed && ratio > 0;
         double pyramidLeft = hasAccents && accents.IsBefore ? whole - width : 0;
         double left = Alignment.Horizontal(item, slot.Width, hasAccents ? whole : width);
         double top = Alignment.Vertical(item, slot.Height, height);
-        var placed = new PlacedBlock[levels.Length];
+        List<PlacedBlock> placed = pass.Pool.Placed(levels.Length);
+        for (int i = 0; i < levels.Length; i++)
+        {
+            placed.Add(default);
+        }
+
         double from = 0;
         for (int i = 0; i < levels.Length; i++)
         {
@@ -70,10 +76,10 @@ internal static class PyramidAlgorithm
             from += size;
         }
 
-        return new LayoutBlock(item, left, top, hasAccents ? whole : width, height, placed);
+        return pass.Pool.Block(item, left, top, hasAccents ? whole : width, height, placed);
     }
 
-    private static LayoutBlock ArrangeLevel(LayoutPass pass, LayoutItem child, LayoutSlot slot, Level level, bool probe, Accents? accents, double x, double whole, double inset)
+    private static LayoutBlock ArrangeLevel(LayoutPass pass, LayoutItem child, LayoutSlot slot, Level level, bool probe, PyramidAccents? accents, double x, double whole, double inset)
     {
         if (accents is null)
         {
@@ -83,7 +89,7 @@ internal static class PyramidAlgorithm
                 : pass.ArrangeChild(child, level.Width, level.Height, slot with { Width = level.Width, Height = level.Height }, probe);
         }
 
-        var blocks = new List<PlacedBlock>();
+        List<PlacedBlock> blocks = pass.Pool.Placed(child.Children.Count);
         foreach (LayoutItem part in child.Children)
         {
             bool isBackground = part.Name == accents.Background;
@@ -96,7 +102,7 @@ internal static class PyramidAlgorithm
                 double start = accents.IsBefore ? 0 : Math.Min(edge, whole);
                 double width = accents.IsBefore ? Math.Max(0, edge) : whole - start;
                 LayoutBlock block = pass.ArrangeChild(part, width, level.Height, slot with { Width = width, Height = level.Height }, probe);
-                blocks.Add(new PlacedBlock(isBackground ? Slope(block, inset, level, accents.IsBefore) : block, start, 0) { Rotation = isBackground && IsTurned(part, level) ? 180 : 0 });
+                blocks.Add(new PlacedBlock(isBackground ? Slope(pass, block, inset, level, accents.IsBefore) : block, start, 0) { Rotation = isBackground && IsTurned(part, level) ? 180 : 0 });
             }
             else if (part.Name == accents.Level || string.IsNullOrEmpty(accents.Level))
             {
@@ -108,11 +114,11 @@ internal static class PyramidAlgorithm
             }
         }
 
-        return new LayoutBlock(child, 0, 0, whole, level.Height, blocks);
+        return pass.Pool.Block(child, 0, 0, whole, level.Height, blocks);
     }
 
     // The background of an accent lies along the slope of its level. In a pyramid whose point is at the top it is turned by half a circle.
-    private static LayoutBlock Slope(LayoutBlock block, double inset, Level level, bool isBefore)
+    private static LayoutBlock Slope(LayoutPass pass, LayoutBlock block, double inset, Level level, bool isBefore)
     {
         if (block.Item.Instance.Shape?.Type != "nonIsoscelesTrapezoid")
         {
@@ -121,7 +127,11 @@ internal static class PyramidAlgorithm
 
         double shorter = Math.Min(block.Width, block.Height);
         double slope = shorter > 0 ? inset / shorter : 0;
-        return new LayoutBlock(block.Item, block.X, block.Y, block.Width, block.Height, block.Children) { Adjustments = level.PointsDown != isBefore ? [slope, 0] : [0, slope] };
+        List<double> adjustments = pass.Pool.Numbers(2);
+        adjustments[level.PointsDown != isBefore ? 0 : 1] = slope;
+        LayoutBlock sloped = pass.Pool.Block(block.Item, block.X, block.Y, block.Width, block.Height, block.Children);
+        sloped.Adjustments = adjustments;
+        return sloped;
     }
 
     private static bool IsTurned(LayoutItem background, Level level)
@@ -133,48 +143,57 @@ internal static class PyramidAlgorithm
     private static LayoutBlock ArrangeShape(LayoutPass pass, LayoutItem item, Level level, bool probe)
     {
         LayoutBlock block = pass.Arrange(item, new LayoutSlot(level.Width, level.Height, level.Width, level.Height, probe));
-        return item.Instance.Shape?.Type == "trapezoid"
-            ? new LayoutBlock(item, 0, 0, block.Width, block.Height, block.Children)
-            {
-                OverflowPt = block.OverflowPt,
-                PrimaryPt = block.PrimaryPt,
-                SecondaryPt = block.SecondaryPt,
-                Adjustments = [level.Slope],
-            }
-            : block;
+        if (item.Instance.Shape?.Type != "trapezoid")
+        {
+            return block;
+        }
+
+        List<double> adjustments = pass.Pool.Numbers(1);
+        adjustments[0] = level.Slope;
+        LayoutBlock trapezoid = pass.Pool.Block(item, 0, 0, block.Width, block.Height, block.Children);
+        (trapezoid.OverflowPt, trapezoid.PrimaryPt, trapezoid.SecondaryPt, trapezoid.Adjustments) = (block.OverflowPt, block.PrimaryPt, block.SecondaryPt, adjustments);
+        return trapezoid;
     }
 
     private readonly record struct Level(double Width, double Height, double Slope, bool PointsDown);
 
-    private sealed record Accents(string? Level, string? Background, string? Text, bool IsBefore, bool IsStacked, bool IsUsed)
+    private readonly struct Placer(LayoutPass pass, LayoutItem item, LayoutSlot slot, PyramidParts parts) : IPlacer
     {
-        internal bool IsLevel(LayoutItem part)
+        public LayoutBlock Place(double scale, bool probe)
         {
-            return !string.IsNullOrEmpty(Level) && string.Equals(part.Name, Level, StringComparison.Ordinal);
+            return PyramidAlgorithm.Place(pass, item, slot, parts, probe);
+        }
+    }
+}
+
+/// <summary>What a pyramid consists of, which no scale changes.</summary>
+/// <param name="Levels">Its levels in the order of the presentation tree.</param>
+/// <param name="Accents">The names of the shapes beside a level.</param>
+internal sealed record PyramidParts(LayoutItem[] Levels, PyramidAccents Accents);
+
+internal sealed record PyramidAccents(string? Level, string? Background, string? Text, bool IsBefore, bool IsStacked, bool IsUsed)
+{
+    internal static PyramidAccents Of(LayoutItem item)
+    {
+        string? level = Name(ParameterId.PyramidLevelNode);
+        string? background = Name(ParameterId.PyramidAccentBackgroundNode);
+        string? text = Name(ParameterId.PyramidAccentTextNode);
+        return new PyramidAccents(
+            level,
+            background,
+            text,
+            item.Parameters.GetEnum(ParameterId.PyramidAccentPosition, DiagramPyramidAccentPosition.Before) == DiagramPyramidAccentPosition.Before,
+            item.Parameters.GetEnum(ParameterId.PyramidAccentTextMargin, DiagramPyramidAccentTextMargin.Step) == DiagramPyramidAccentTextMargin.Stack,
+            item.Children.Any(child => child.Children.Any(part => IsNamed(part, background) || IsNamed(part, text))));
+
+        string? Name(ParameterId id)
+        {
+            return item.Parameters.TryGetValue(id, out string? name) ? name : null;
         }
 
-        internal static Accents Of(LayoutItem item)
+        static bool IsNamed(LayoutItem part, string? name)
         {
-            string? level = Name(ParameterId.PyramidLevelNode);
-            string? background = Name(ParameterId.PyramidAccentBackgroundNode);
-            string? text = Name(ParameterId.PyramidAccentTextNode);
-            return new Accents(
-                level,
-                background,
-                text,
-                item.Parameters.GetEnum(ParameterId.PyramidAccentPosition, DiagramPyramidAccentPosition.Before) == DiagramPyramidAccentPosition.Before,
-                item.Parameters.GetEnum(ParameterId.PyramidAccentTextMargin, DiagramPyramidAccentTextMargin.Step) == DiagramPyramidAccentTextMargin.Stack,
-                item.Children.Any(child => child.Children.Any(part => IsNamed(part, background) || IsNamed(part, text))));
-
-            string? Name(ParameterId id)
-            {
-                return item.Parameters.TryGetValue(id, out string? name) ? name : null;
-            }
-
-            static bool IsNamed(LayoutItem part, string? name)
-            {
-                return !string.IsNullOrEmpty(name) && string.Equals(part.Name, name, StringComparison.Ordinal);
-            }
+            return !string.IsNullOrEmpty(name) && string.Equals(part.Name, name, StringComparison.Ordinal);
         }
     }
 }

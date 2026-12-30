@@ -94,7 +94,7 @@
               <dgm:shape type="rect" rot="270"><dgm:adjLst/></dgm:shape>
               <dgm:presOf axis="self" ptType="node"/>
               <dgm:constrLst>
-                <dgm:constr type="rMarg" refType="w" refFor="self" fact="2.5"/>
+                <dgm:constr type="rMarg" refType="w" fact="2.5"/>
                 <dgm:constr type="tMarg"/>
                 <dgm:constr type="lMarg"/>
                 <dgm:constr type="bMarg"/>
@@ -116,7 +116,7 @@
               <dgm:shape type="rect" rot="90"><dgm:adjLst/></dgm:shape>
               <dgm:presOf axis="self" ptType="node"/>
               <dgm:constrLst>
-                <dgm:constr type="lMarg" refType="w" refFor="self" fact="2.5"/>
+                <dgm:constr type="lMarg" refType="w" fact="2.5"/>
                 <dgm:constr type="tMarg"/>
                 <dgm:constr type="rMarg"/>
                 <dgm:constr type="bMarg"/>

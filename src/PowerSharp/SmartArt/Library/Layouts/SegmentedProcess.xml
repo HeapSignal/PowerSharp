@@ -27,8 +27,8 @@
       <dgm:constr type="w" for="ch" forName="segmentStep" refType="w"/>
       <dgm:constr type="w" for="ch" forName="aloneBase" refType="w"/>
       <dgm:constr type="w" for="ch" forName="aloneStep" refType="w"/>
-      <dgm:constr type="h" for="ch" forName="segmentBase" refType="h" fact="1"/>
-      <dgm:constr type="h" for="ch" forName="aloneBase" refType="h" fact="1"/>
+      <dgm:constr type="h" for="ch" forName="segmentBase" refType="h"/>
+      <dgm:constr type="h" for="ch" forName="aloneBase" refType="h"/>
       <dgm:constr type="h" for="ch" forName="segmentStep" refType="h" fact="1.538"/>
       <dgm:constr type="h" for="ch" forName="aloneStep" refType="h" fact="1.538"/>
       <dgm:constr type="h" for="ch" forName="segmentGap" refType="h" fact="-0.015"/>
@@ -54,11 +54,11 @@
                   <dgm:constr type="h" for="ch" forName="backBase" refType="h"/>
                   <dgm:constr type="l" for="ch" forName="headBase" refType="w" fact="0.0"/>
                   <dgm:constr type="t" for="ch" forName="headBase" refType="h" fact="0.0"/>
-                  <dgm:constr type="w" for="ch" forName="headBase" refType="w" fact="1.0"/>
+                  <dgm:constr type="w" for="ch" forName="headBase" refType="w"/>
                   <dgm:constr type="h" for="ch" forName="headBase" refType="h" fact="0.54"/>
                   <dgm:constr type="l" for="ch" forName="pointsBase" refType="w" fact="0.0"/>
                   <dgm:constr type="t" for="ch" forName="pointsBase" refType="h" fact="0.52"/>
-                  <dgm:constr type="w" for="ch" forName="pointsBase" refType="w" fact="1.0"/>
+                  <dgm:constr type="w" for="ch" forName="pointsBase" refType="w"/>
                   <dgm:constr type="h" for="ch" forName="pointsBase" refType="h" fact="0.46"/>
                 </dgm:constrLst>
                 <dgm:ruleLst/>
@@ -149,11 +149,11 @@
                   <dgm:constr type="h" for="ch" forName="backStep" refType="h"/>
                   <dgm:constr type="l" for="ch" forName="headStep" refType="w" fact="0.0"/>
                   <dgm:constr type="t" for="ch" forName="headStep" refType="h" fact="0.0"/>
-                  <dgm:constr type="w" for="ch" forName="headStep" refType="w" fact="1.0"/>
+                  <dgm:constr type="w" for="ch" forName="headStep" refType="w"/>
                   <dgm:constr type="h" for="ch" forName="headStep" refType="h" fact="0.351"/>
                   <dgm:constr type="l" for="ch" forName="pointsStep" refType="w" fact="0.0"/>
                   <dgm:constr type="t" for="ch" forName="pointsStep" refType="h" fact="0.351"/>
-                  <dgm:constr type="w" for="ch" forName="pointsStep" refType="w" fact="1.0"/>
+                  <dgm:constr type="w" for="ch" forName="pointsStep" refType="w"/>
                   <dgm:constr type="h" for="ch" forName="pointsStep" refType="h" fact="0.299"/>
                 </dgm:constrLst>
                 <dgm:ruleLst/>

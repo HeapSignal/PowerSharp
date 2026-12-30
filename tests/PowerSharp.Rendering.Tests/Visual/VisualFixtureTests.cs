@@ -28,7 +28,7 @@ public sealed class VisualFixtureTests
         .. FormattingReferenceDecks.Fixtures, EffectCompositionStudy.Fixture, RecolorVisualTests.Fixture,
         FeatureFixtureVisualTests.Warps, FeatureFixtureVisualTests.Effects, FeatureFixtureVisualTests.PresetShadows,
         .. ObjectReferenceTests.Fixtures,
-        .. PageLayoutVisualTests.Fixtures, .. BlackWhiteVisualTests.Fixtures, MathCalibrationTests.Fixture, CalibrationStudy.Fixture,
+        .. PageLayoutVisualTests.Fixtures, .. BlackWhiteVisualTests.Fixtures, MathCalibrationTests.Fixture, CalibrationStudy.Fixture, .. SmartArt.StyleMatrixVisualTests.Fixtures,
     ];
 
     [TestMethod]

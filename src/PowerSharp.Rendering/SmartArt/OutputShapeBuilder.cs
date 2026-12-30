@@ -104,7 +104,7 @@ internal static class OutputShapeBuilder
     private static OutputShape? Create(LayoutBlock block, double left, double top, double turn, TextMeasurer text)
     {
         LayoutItem item = block.Item;
-        if (!item.Instance.HasShape || (block.Geometry ?? OutputGeometry.Get(item, block.Adjustments)) is not { } geometry)
+        if (!item.Instance.HasShape || (block.Connector?.Draw() ?? OutputGeometry.Get(item, block.Adjustments)) is not { } geometry)
         {
             return null;
         }

@@ -164,13 +164,14 @@ internal sealed class EffectLayerEmitter : IElementWrapper
     }
 
     /// <summary>
-    /// Tells whether the content is the outline alone. Text and arrowheads can leave their shape and contributors draw what they want.
+    /// Tells whether the content is the outline alone. Text and arrowheads can leave their shape, the sides of an extrusion are beside it, and contributors draw what they want.
     /// </summary>
     private static bool StaysInside(ElementContext element)
     {
         return element.Shape is VectorShape or Connector or PictureShape
             && !HasArrowhead(element.Line)
             && !(ThreeDEmitter.GetContourReach(element) > 0)
+            && ThreeDEmitter.GetExtent(element) is null
             && StaysInside(element.Outline);
     }
 

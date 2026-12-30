@@ -81,12 +81,12 @@ public sealed class ContourBuilderTests
     }
 
     [TestMethod]
-    public void WithoutAWidthOrAColor_ThereIsNone()
+    public void WithoutAWidth_ThereIsNone()
     {
         Shape3D format = ThreeDScene.Format(contour: 8);
 
         Assert.AreEqual(4f, ContourBuilder.GetReach(format));
-        Assert.AreEqual(0f, ContourBuilder.GetReach(format with { ContourColor = null }));
+        Assert.AreEqual(4f, ContourBuilder.GetReach(format with { ContourColor = null }), "It is black.");
         Assert.AreEqual(0f, ContourBuilder.GetReach(format with { ContourWidth = Length.Zero }));
         Assert.AreEqual(0f, ContourBuilder.GetReach(null));
     }

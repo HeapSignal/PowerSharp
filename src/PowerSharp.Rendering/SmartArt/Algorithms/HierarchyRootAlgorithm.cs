@@ -60,16 +60,25 @@ internal static class HierarchyRootAlgorithm
     /// <summary>Lays out a root with everything below it.</summary>
     internal static HierarchyBlock ArrangeUnit(HierarchyScale scale, LayoutItem item)
     {
-        LayoutItem? rootItem = item.Children.FirstOrDefault(static child => child.Algorithm is not (AlgorithmType.HierarchyChild or AlgorithmType.Connector));
+        LayoutItem? rootItem = null;
+        foreach (LayoutItem child in item.Children)
+        {
+            if (child.Algorithm is not (AlgorithmType.HierarchyChild or AlgorithmType.Connector))
+            {
+                rootItem = child;
+                break;
+            }
+        }
+
         if (rootItem is null)
         {
             rootItem = item;
         }
 
-        HierarchyBlock root = rootItem == item ? HierarchyBlock.Of(new LayoutBlock(item, 0, 0, 0, 0)) : HierarchyChildAlgorithm.ArrangePart(scale, rootItem);
+        HierarchyBlock root = rootItem == item ? HierarchyBlock.Of(scale.Pass, scale.Pass.Pool.Block(item, 0, 0, 0, 0)) : HierarchyChildAlgorithm.ArrangePart(scale, rootItem);
         HierarchyBlock? aides = null;
         HierarchyBlock? children = null;
-        var others = new List<HierarchyBlock>();
+        List<HierarchyBlock> others = scale.Pass.Pool.Parts(item.Children.Count);
         foreach (LayoutItem child in item.Children)
         {
             if (child == rootItem || child.Algorithm == AlgorithmType.Connector)
@@ -83,7 +92,7 @@ internal static class HierarchyRootAlgorithm
                 continue;
             }
 
-            if (child.Algorithm == AlgorithmType.HierarchyChild && aides is null && child.Children.Any(static unit => unit.Instance.Context.Type == PointType.Assistant))
+            if (child.Algorithm == AlgorithmType.HierarchyChild && aides is null && HasAssistant(child))
             {
                 aides = block;
             }
@@ -106,7 +115,8 @@ internal static class HierarchyRootAlgorithm
             box = place.IsColumn ? HierarchyBlock.Move(box, at - box.Left, 0) : HierarchyBlock.Move(box, 0, at - box.Top);
         }
 
-        var parts = new List<HierarchyUnit> { new(root, box.Left - root.Bounds.Left, box.Top - root.Bounds.Top) };
+        List<HierarchyUnit> parts = scale.Pass.Pool.Units(others.Count + 3);
+        parts.Add(new HierarchyUnit(root, box.Left - root.Bounds.Left, box.Top - root.Bounds.Top));
         BlockBounds bounds = box;
         if (aides is not null)
         {
@@ -139,6 +149,19 @@ internal static class HierarchyRootAlgorithm
         }
     }
 
+    private static bool HasAssistant(LayoutItem children)
+    {
+        foreach (LayoutItem unit in children.Children)
+        {
+            if (unit.Instance.Context.Type == PointType.Assistant)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // The left or the top edge of the root.
     private static double FindPlace(HierarchyScale scale, LayoutItem item, HierarchyPlace place, BlockBounds box, HierarchyBlock children)
     {
@@ -158,23 +181,38 @@ internal static class HierarchyRootAlgorithm
     private static HierarchyBlock Join(HierarchyScale scale, LayoutItem item, List<HierarchyUnit> parts, BlockBounds bounds, BlockBounds box, HierarchyBlock root)
     {
         HierarchyUnit rootUnit = parts[0];
-        var rootBlock = new PlacedBlock(rootUnit.Block.ToBlock(), rootUnit.X, rootUnit.Y);
-        var outline = HierarchyOutline.Create();
-        var placed = new Dictionary<LayoutItem, PlacedBlock>();
-        foreach (HierarchyUnit part in parts)
+        var rootBlock = new PlacedBlock(rootUnit.Block.ToBlock(scale.Pass), rootUnit.X, rootUnit.Y);
+        HierarchyOutline outline = scale.Pass.Pool.Outline();
+        List<PlacedBlock> placed = scale.Pass.Pool.Placed(parts.Count);
+        for (int i = 0; i < parts.Count; i++)
         {
+            HierarchyUnit part = parts[i];
             outline.Add(part.Block.Outline, part.X, part.Y);
-            if (part != rootUnit && !scale.Probe)
+            if (i > 0 && !scale.Probe)
             {
                 Connect(scale, part, rootBlock, new ConnectorTarget(box, root.RootItem));
             }
 
-            placed.Add(part.Block.Item, new PlacedBlock(part.Block.ToBlock(), part.X, part.Y));
+            placed.Add(new PlacedBlock(part.Block.ToBlock(scale.Pass), part.X, part.Y));
         }
 
         // In the order of the presentation tree, which is that of the drawing.
-        List<PlacedBlock> children = [.. item.Children.Select(child => placed.GetValueOrDefault(child)).OfType<PlacedBlock>()];
-        return new HierarchyBlock(item, children, bounds, outline) { Root = box, RootItem = root.RootItem };
+        List<PlacedBlock> children = scale.Pass.Pool.Placed(parts.Count);
+        foreach (LayoutItem child in item.Children)
+        {
+            foreach (PlacedBlock part in placed)
+            {
+                if (part.Block.Item == child)
+                {
+                    children.Add(part);
+                    break;
+                }
+            }
+        }
+
+        HierarchyBlock whole = scale.Pass.Pool.Part(item, children, bounds, outline);
+        (whole.Root, whole.RootItem) = (box, root.RootItem);
+        return whole;
     }
 
     // Every connector goes from the root to the subtree that follows it.
@@ -197,7 +235,7 @@ internal static class HierarchyRootAlgorithm
             }
 
             HierarchyUnit unit = part.Block.Units[next];
-            PlacedBlock target = new PlacedBlock(unit.Block.ToBlock(), unit.X, unit.Y).Move(part.X, part.Y);
+            PlacedBlock target = new PlacedBlock(unit.Block.ToBlock(scale.Pass), unit.X, unit.Y).Move(part.X, part.Y);
             ConnectorTarget from = ConnectorAlgorithm.Find(root, ConnectorAlgorithm.Name(connector, ParameterId.SourceNode))
                 ?? ConnectorAlgorithm.FindShown(root, rootTarget.Item)
                 ?? rootTarget;

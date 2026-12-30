@@ -24,8 +24,6 @@ internal sealed class ConstraintSolver
     // Deeper chains of references count as cycles, so that a hostile definition cannot use up the stack.
     private const int MaxChain = 200;
 
-    // The values that are being computed, with how many others were before them.
-    private readonly Dictionary<(int Item, ConstraintType Type), int> _open = [];
     private readonly Dictionary<ConstraintBinding, LayoutItem?> _references = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<ConstraintBinding, (ConstraintBinding Binding, int Depth)> _declared = new(ReferenceEqualityComparer.Instance);
     private readonly List<ConstraintBinding> _groups = [];
@@ -34,7 +32,11 @@ internal sealed class ConstraintSolver
     private Dictionary<LayoutItem, List<ConstraintBinding>>? _groupsOf;
     private Dictionary<LayoutItem, List<ConstraintBinding>>? _followersOf;
     private readonly long _limit;
+
+    // Nobody adds to it.
+    private readonly List<ConstraintBinding> _none = [];
     private long _evaluations;
+    private int _open;
 
     // The outermost open value whose bound was left out, so that what lies between it and here is not the final value.
     private int _provisional = int.MaxValue;
@@ -98,16 +100,16 @@ internal sealed class ConstraintSolver
     internal ValueStore Store { get; } = new();
 
     /// <summary>Gets the constraints with <c>op="equ"</c> that apply to several items.</summary>
-    internal IReadOnlyList<ConstraintBinding> Groups => _groups;
+    internal List<ConstraintBinding> Groups => _groups;
 
     /// <summary>Gets the constraints with <c>op="equ"</c> for several items that an item declares, in their order.</summary>
-    internal IReadOnlyList<ConstraintBinding> GetGroups(LayoutItem declarer)
+    internal List<ConstraintBinding> GetGroups(LayoutItem declarer)
     {
         return Find(_groupsOf ??= Index(_groups), declarer);
     }
 
     /// <summary>Gets the constraints with <c>op="equ"</c> of an item that set a height or width from the one of another item, which they follow when that item is drawn smaller.</summary>
-    internal IReadOnlyList<ConstraintBinding> GetFollowers(LayoutItem declarer)
+    internal List<ConstraintBinding> GetFollowers(LayoutItem declarer)
     {
         return Find(_followersOf ??= Index(_followers), declarer);
     }
@@ -168,6 +170,11 @@ internal sealed class ConstraintSolver
     /// <summary>Gives an item its size while it is laid out, or takes it away with NaN.</summary>
     internal void Give(LayoutItem item, double width, double height)
     {
+        if (item.GivenWidth.Equals(width) && item.GivenHeight.Equals(height))
+        {
+            return;
+        }
+
         item.GivenWidth = width;
         item.GivenHeight = height;
         Store.Forget();
@@ -202,20 +209,22 @@ internal sealed class ConstraintSolver
             return 0;
         }
 
-        if (_open.Count >= MaxChain || !_open.TryAdd((item.Index, type), _open.Count))
+        if (_open >= MaxChain || !Store.TryOpen(item, type))
         {
             HadCycle = true;
             return GetDefault(item, type, inCycle: true);
         }
 
         double value;
+        _open++;
         try
         {
             value = Compute(item, type);
         }
         finally
         {
-            _ = _open.Remove((item.Index, type));
+            _open--;
+            Store.Close(item, type);
         }
 
         if (_provisional >= _open.Count)
@@ -416,9 +425,9 @@ internal sealed class ConstraintSolver
         return index;
     }
 
-    private static List<ConstraintBinding> Find(Dictionary<LayoutItem, List<ConstraintBinding>> index, LayoutItem declarer)
+    private List<ConstraintBinding> Find(Dictionary<LayoutItem, List<ConstraintBinding>> index, LayoutItem declarer)
     {
-        return index.TryGetValue(declarer, out List<ConstraintBinding>? found) ? found : [];
+        return index.TryGetValue(declarer, out List<ConstraintBinding>? found) ? found : _none;
     }
 
     private static bool IsLength(ConstraintType type)

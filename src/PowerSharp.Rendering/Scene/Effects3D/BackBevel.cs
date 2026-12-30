@@ -41,6 +41,13 @@ internal sealed class BackBevel
     /// <summary>Gets the parts that the camera sees, from the farthest to the nearest.</summary>
     internal IReadOnlyList<Facet> Facets => _facets;
 
+    /// <summary>Gets how far the outline of a shape is raised towards the viewer. The face is where the format says, and the outline is behind it by the height of the bevel.</summary>
+    internal static Length? GetOutline(Shape3D? body)
+    {
+        var height = Length.FromPoints(GetHeight(body?.Top));
+        return height is { Emu: not 0 } ? (body!.Z ?? default) - height : body?.Z;
+    }
+
     /// <summary>Gets how far a bevel goes behind the end of the depth in points; 0 when there is none.</summary>
     internal static float GetHeight(Bevel3D? bevel)
     {

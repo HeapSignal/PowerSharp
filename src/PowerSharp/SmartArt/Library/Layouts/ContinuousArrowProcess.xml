@@ -129,8 +129,8 @@
         <dgm:choose name="legRoom">
           <dgm:if name="legRoom1" axis="ch" ptType="node" func="cnt" op="lte" val="1">
             <dgm:constrLst>
-              <dgm:constr type="w" for="ch" forName="leg" refType="w" fact="1"/>
-              <dgm:constr type="w" for="ch" forName="soloLeg" refType="w" fact="1"/>
+              <dgm:constr type="w" for="ch" forName="leg" refType="w"/>
+              <dgm:constr type="w" for="ch" forName="soloLeg" refType="w"/>
               <dgm:constr type="w" for="ch" forName="legGap" refType="w" fact="0.2"/>
               <dgm:constr type="w" for="ch" forName="soloGap" refType="w" fact="0.2"/>
             </dgm:constrLst>

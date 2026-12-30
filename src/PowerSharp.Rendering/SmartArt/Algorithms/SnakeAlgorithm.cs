@@ -19,76 +19,82 @@ namespace PowerSharp.Rendering.SmartArt.Algorithms;
 /// </remarks>
 internal static class SnakeAlgorithm
 {
-    private static readonly ConstraintType[] s_sizes = [ConstraintType.Width, ConstraintType.Height];
-
     internal static LayoutBlock Arrange(LayoutPass pass, LayoutItem item, LayoutSlot slot)
     {
-        var tiles = new List<Tile>();
-        foreach (LayoutItem child in item.Children)
+        // Every layout of the item has the same tiles; what an earlier one left in them is forgotten here.
+        item.Tiles ??= [.. item.Children.Where(static child => child.Algorithm == AlgorithmType.Composite && child.Children.Count > 0).Select(static child => new SnakeTile(child))];
+        foreach (SnakeTile tile in item.Tiles)
         {
-            if (child.Algorithm == AlgorithmType.Composite && child.Children.Count > 0)
-            {
-                tiles.Add(new Tile(child));
-            }
+            tile.Reset(pass.Solver);
         }
 
-        // What an earlier layout of the same item left behind.
-        tiles.ForEach(tile => tile.Reset(pass.Solver));
-        double between = 0;
-        return pass.Flow(item, slot, (scale, probe) =>
+        return pass.Flow(item, slot, new Placer(pass, item, slot, item.Tiles, pass.Pool.Numbers(1)));
+    }
+
+    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, SnakeTile[] tiles, List<double> between, double scale, bool probe)
+    {
+        List<LayoutBlock> blocks = pass.Pool.Blocks(item.Children.Count);
+        foreach (SnakeTile tile in tiles)
         {
             if (scale < 1)
             {
-                tiles.ForEach(tile => tile.Shrink(pass.Solver, scale));
-                return Place(pass, item, slot, scale, probe, between, out _);
+                tile.Shrink(pass.Solver, scale);
             }
+            else
+            {
+                tile.Reset(pass.Solver);
+            }
+        }
 
-            tiles.ForEach(tile => tile.Reset(pass.Solver));
-            between = pass.Solver.Get(item, ConstraintType.Spacing);
-            LayoutBlock whole = Place(pass, item, slot, scale, probe, between, out LayoutBlock[] blocks);
-            tiles.ForEach(tile => tile.Measure(pass, slot, blocks));
-            return whole;
-        });
+        if (scale < 1)
+        {
+            return Place(pass, item, slot, scale, probe, between[0], blocks);
+        }
+
+        between[0] = pass.Solver.Get(item, ConstraintType.Spacing);
+        LayoutBlock whole = Place(pass, item, slot, scale, probe, between[0], blocks);
+        foreach (SnakeTile tile in tiles)
+        {
+            tile.Measure(pass, slot, blocks);
+        }
+
+        return whole;
     }
 
-    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, double scale, bool probe, double declared, out LayoutBlock[] blocks)
+    private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, double scale, bool probe, double declared, List<LayoutBlock> blocks)
     {
         bool isRow = item.Parameters.GetEnum(ParameterId.FlowDirection, DiagramFlowDirection.Row) == DiagramFlowDirection.Row;
         double boxLength = isRow ? slot.Width : slot.Height;
         double boxThickness = isRow ? slot.Height : slot.Width;
         int count = 0;
-        blocks = new LayoutBlock[item.Children.Count];
-        var sizes = new (double Length, double Thickness)[blocks.Length];
-        for (int i = 0; i < blocks.Length; i++)
+        List<(double Length, double Thickness)> sizes = pass.Pool.Points(item.Children.Count);
+        foreach (LayoutItem child in item.Children)
         {
-            LayoutItem child = item.Children[i];
             (double width, double height) = pass.SizeOf(child, slot, scale, scale, cuts: false);
-            LayoutBlock block = blocks[i] = pass.ArrangeChild(child, width, height, slot, probe);
+            LayoutBlock block = pass.ArrangeChild(child, width, height, slot, probe);
+            blocks.Add(block);
             bool countsBox = scale < 1 && child.Algorithm == AlgorithmType.Composite && child.Children.Count > 0;
             (width, height) = countsBox ? (Math.Max(width, block.Width), Math.Max(height, block.Height)) : (block.Width, block.Height);
-            sizes[i] = isRow ? (width, height) : (height, width);
+            sizes.Add(isRow ? (width, height) : (height, width));
             count += SpaceAlgorithm.IsGap(child) ? 0 : 1;
         }
 
-        List<Line> lines = Break(item, blocks, sizes, count, boxLength);
+        List<SnakeLine> lines = Break(pass, item, blocks, sizes, count, boxLength);
         (double boxesLength, double boxesThickness) = Measure(lines, Math.Max(0, declared) * scale);
 
         // PowerPoint keeps op="equ" up with the smaller sizes; without it the distance is that of the unscaled sizes.
         bool isKept = pass.Solver.Store.FindAssignment(item, ConstraintType.Spacing)?.Constraint.Operator == BoolOperator.Equal;
         double between = Math.Max(0, isKept ? pass.Solver.Get(item, ConstraintType.Spacing) : declared) * scale;
-        for (int i = 0; i < blocks.Length; i++)
+        for (int i = 0; i < blocks.Count; i++)
         {
             sizes[i] = isRow ? (blocks[i].Width, blocks[i].Height) : (blocks[i].Height, blocks[i].Width);
         }
 
-        foreach (Line line in lines)
-        {
-            line.Fill(sizes);
-        }
+        Fill(lines, blocks, sizes);
 
         (double length, double thickness) = Measure(lines, between);
 
-        List<PlacedBlock> placed = PlaceLines(item, blocks, lines, isRow, length, thickness, between);
+        List<PlacedBlock> placed = PlaceLines(pass, item, blocks, lines, isRow, length, thickness, between);
         double left = Alignment.Horizontal(item, slot.Width, isRow ? length : thickness);
         double top = Alignment.Vertical(item, slot.Height, isRow ? thickness : length);
         for (int i = 0; i < placed.Count; i++)
@@ -96,22 +102,27 @@ internal static class SnakeAlgorithm
             placed[i] = placed[i].Move(left, top);
         }
 
-        ConnectorAlgorithm.Connect(pass, item, placed, isRing: false);
-        return new LayoutBlock(item, left, top, isRow ? length : thickness, isRow ? thickness : length, placed)
-        {
-            Fits = boxesLength <= boxLength + LayoutPass.FitTolerance && boxesThickness <= boxThickness + LayoutPass.FitTolerance,
+        ConnectorAlgorithm.Connect(pass, item, placed, isRing: false, probe);
+        LayoutBlock whole = pass.Pool.Block(item, left, top, isRow ? length : thickness, isRow ? thickness : length, placed);
+        whole.Fits = boxesLength <= boxLength + LayoutPass.FitTolerance && boxesThickness <= boxThickness + LayoutPass.FitTolerance;
 
-            // Full lines do not end the search: with other breaks a larger scale can fit.
-            Slack = boxThickness - boxesThickness,
-        };
+        // Full lines do not end the search: with other breaks a larger scale can fit.
+        whole.Slack = boxThickness - boxesThickness;
+        return whole;
     }
 
-    private static (double Length, double Thickness) Measure(List<Line> lines, double between)
+    private static (double Length, double Thickness) Measure(List<SnakeLine> lines, double between)
     {
-        return (lines.Count == 0 ? 0 : lines.Max(static line => line.Length), (Math.Max(0, lines.Count - 1) * between) + lines.Sum(static line => line.Thickness));
+        (double length, double thickness) = (0, 0);
+        foreach (SnakeLine line in lines)
+        {
+            (length, thickness) = (Math.Max(length, line.Length), thickness + line.Thickness);
+        }
+
+        return (length, (Math.Max(0, lines.Count - 1) * between) + thickness);
     }
 
-    private static List<Line> Break(LayoutItem item, LayoutBlock[] blocks, (double Length, double Thickness)[] sizes, int count, double boxLength)
+    private static List<SnakeLine> Break(LayoutPass pass, LayoutItem item, List<LayoutBlock> blocks, List<(double Length, double Thickness)> sizes, int count, double boxLength)
     {
         int perLine = item.Parameters.GetEnum(ParameterId.Breakpoint, DiagramBreakpoint.EndOfCanvas) switch
         {
@@ -119,10 +130,9 @@ internal static class SnakeAlgorithm
             DiagramBreakpoint.Fixed => Math.Max(1, item.Parameters.GetInteger(ParameterId.BreakpointFixedValue, 2)),
             _ => 0,
         };
-        var lines = new List<Line>();
-        Line? line = null;
+        List<SnakeLine> lines = pass.Pool.Lines(blocks.Count);
         double gap = 0;
-        for (int i = 0; i < blocks.Length; i++)
+        for (int i = 0; i < blocks.Count; i++)
         {
             double size = sizes[i].Length;
             if (SpaceAlgorithm.IsGap(blocks[i].Item))
@@ -131,42 +141,73 @@ internal static class SnakeAlgorithm
                 continue;
             }
 
-            bool isFull = line is not null && (perLine > 0 ? line.Children.Count >= perLine : line.Length + gap + size > boxLength + LayoutPass.FitTolerance);
-            if (line is null || isFull)
+            if (lines.Count == 0 || (perLine > 0 ? lines[^1].Count >= perLine : lines[^1].Length + gap + size > boxLength + LayoutPass.FitTolerance))
             {
-                lines.Add(line = new Line());
+                lines.Add(new SnakeLine(i, 0, 0, 0, 0));
                 gap = 0;
             }
 
-            line.Children.Add((i, gap));
-            line.Length += gap + size;
+            SnakeLine line = lines[^1];
+            lines[^1] = line with { Last = i, Count = line.Count + 1, Length = line.Length + gap + size };
             gap = 0;
         }
 
-        foreach (Line filled in lines)
-        {
-            filled.Fill(sizes);
-        }
-
+        Fill(lines, blocks, sizes);
         return lines;
     }
 
-    private static List<PlacedBlock> PlaceLines(LayoutItem item, LayoutBlock[] blocks, List<Line> lines, bool isRow, double length, double thickness, double between)
+    // The length and the thickness of each line from the sizes of its shapes and of the space between them.
+    private static void Fill(List<SnakeLine> lines, List<LayoutBlock> blocks, List<(double Length, double Thickness)> sizes)
+    {
+        for (int i = 0; i < lines.Count; i++)
+        {
+            SnakeLine line = lines[i];
+            (double length, double thickness, double gap) = (0, double.NegativeInfinity, 0);
+            for (int j = line.First; j <= line.Last; j++)
+            {
+                if (SpaceAlgorithm.IsGap(blocks[j].Item))
+                {
+                    gap += sizes[j].Length;
+                    continue;
+                }
+
+                (length, thickness, gap) = (length + (gap + sizes[j].Length), Math.Max(thickness, sizes[j].Thickness), 0);
+            }
+
+            lines[i] = line with { Length = length, Thickness = thickness };
+        }
+    }
+
+    private static List<PlacedBlock> PlaceLines(LayoutPass pass, LayoutItem item, List<LayoutBlock> blocks, List<SnakeLine> lines, bool isRow, double length, double thickness, double between)
     {
         (bool fromRight, bool fromBottom) = Reversal.OfSnake(item);
         bool alternates = item.Parameters.GetEnum(ParameterId.ContinueDirection, DiagramContinueDirection.SameDirection) == DiagramContinueDirection.ReverseDirection;
         bool centersLast = item.Parameters.GetEnum(ParameterId.Offset, DiagramOffset.Offset) == DiagramOffset.Center;
-        var placed = new PlacedBlock?[blocks.Length];
+        List<PlacedBlock> placed = pass.Pool.Placed(blocks.Count);
+        foreach (LayoutBlock block in blocks)
+        {
+            // Space shows only through the distance of its neighbors.
+            placed.Add(SpaceAlgorithm.IsGap(block.Item) ? new PlacedBlock(pass.Pool.Block(block.Item, 0, 0, 0, isRow ? block.Height : block.Width), 0, 0) : new PlacedBlock(block, 0, 0));
+        }
+
         double start = 0;
         for (int i = 0; i < lines.Count; i++)
         {
-            Line line = lines[i];
+            SnakeLine line = lines[i];
             double indent = centersLast && i > 0 && i == lines.Count - 1 ? (length - line.Length) / 2 : 0;
             double offset = 0;
-            foreach ((int index, double gap) in line.Children)
+            double gap = 0;
+            for (int index = line.First; index <= line.Last; index++)
             {
                 LayoutBlock block = blocks[index];
+                if (SpaceAlgorithm.IsGap(block.Item))
+                {
+                    gap += isRow ? block.Width : block.Height;
+                    continue;
+                }
+
                 offset += gap;
+                gap = 0;
                 double along = indent + offset;
                 offset += isRow ? block.Width : block.Height;
                 if (alternates && i % 2 == 1)
@@ -184,104 +225,96 @@ internal static class SnakeAlgorithm
             start += line.Thickness + between;
         }
 
-        var result = new List<PlacedBlock>(blocks.Length);
-        for (int i = 0; i < blocks.Length; i++)
-        {
-            // Space shows only through the distance of its neighbors.
-            result.Add(placed[i] ?? new PlacedBlock(new LayoutBlock(blocks[i].Item, 0, 0, 0, isRow ? blocks[i].Height : blocks[i].Width), 0, 0));
-        }
-
-        return result;
+        return placed;
     }
 
-    /// <summary>
-    /// A container in the lines. When the lines have to shrink, its size becomes that of its content without a scale: the places in it follow the smaller box, and
-    /// the sizes in it keep to what they were in the declared box.
-    /// </summary>
-    private sealed class Tile(LayoutItem item)
+    private readonly struct Placer(LayoutPass pass, LayoutItem item, LayoutSlot slot, SnakeTile[] tiles, List<double> between) : IPlacer
     {
-        private readonly List<(LayoutItem Item, ConstraintType Type, double Value)> _sizes = [];
-        private (double Width, double Height)? _whole;
-        private double _squeeze = 1;
-
-        internal void Reset(ConstraintSolver solver)
+        public LayoutBlock Place(double scale, bool probe)
         {
-            solver.Store.Replace(item, ConstraintType.Width, null);
-            solver.Store.Replace(item, ConstraintType.Height, null);
-            foreach ((LayoutItem child, ConstraintType type, _) in _sizes)
-            {
-                solver.Store.Fix(child, type, null);
-            }
+            return SnakeAlgorithm.Place(pass, item, slot, tiles, between, scale, probe);
+        }
+    }
+}
 
-            _sizes.Clear();
-            _whole = null;
+/// <summary>A line of shapes with the space between them.</summary>
+/// <param name="First">The index of its first shape among the children.</param>
+/// <param name="Last">The index of its last shape.</param>
+/// <param name="Count">The number of its shapes, without the space.</param>
+/// <param name="Length">Its length.</param>
+/// <param name="Thickness">The thickness of its thickest shape.</param>
+internal readonly record struct SnakeLine(int First, int Last, int Count, double Length, double Thickness);
+
+/// <summary>
+/// A container in the lines. When the lines have to shrink, its size becomes that of its content without a scale: the places in it follow the smaller box, and
+/// the sizes in it keep to what they were in the declared box.
+/// </summary>
+internal sealed class SnakeTile(LayoutItem item)
+{
+    private readonly List<(LayoutItem Item, ConstraintType Type, double Value)> _sizes = [];
+    private (double Width, double Height)? _whole;
+    private double _squeeze = 1;
+
+    internal void Reset(ConstraintSolver solver)
+    {
+        solver.Store.Replace(item, ConstraintType.Width, null);
+        solver.Store.Replace(item, ConstraintType.Height, null);
+        foreach ((LayoutItem child, ConstraintType type, _) in _sizes)
+        {
+            solver.Store.Fix(child, type, null);
         }
 
-        internal void Measure(LayoutPass pass, LayoutSlot slot, LayoutBlock[] blocks)
+        _sizes.Clear();
+        _whole = null;
+    }
+
+    internal void Measure(LayoutPass pass, LayoutSlot slot, List<LayoutBlock> blocks)
+    {
+        LayoutBlock block = blocks[item.Parent!.Children.IndexOf(item)];
+        if (block is not { Width: > 0, Height: > 0 })
         {
-            LayoutBlock block = Array.Find(blocks, block => block.Item == item)!;
-            if (block is not { Width: > 0, Height: > 0 })
-            {
-                return;
-            }
+            return;
+        }
 
-            double ratio = item.Parameters.GetDouble(ParameterId.AspectRatio, 0);
-            _whole = (block.Width, block.Height);
-            _squeeze = 1;
-            if (ratio > 0 && Math.Min(block.Squeeze.X, block.Squeeze.Y) is > 0 and < 1 and var squeeze)
-            {
-                // The content was larger than the box with the aspect ratio. Its full size counts for the lines, and it is squeezed for the full box and again for the smaller one.
-                _whole = (block.Width / block.Squeeze.X, block.Height / block.Squeeze.Y);
-                _squeeze = squeeze * squeeze;
-            }
+        double ratio = item.Parameters.GetDouble(ParameterId.AspectRatio, 0);
+        _whole = (block.Width, block.Height);
+        _squeeze = 1;
+        if (ratio > 0 && Math.Min(block.Squeeze.X, block.Squeeze.Y) is > 0 and < 1 and var squeeze)
+        {
+            // The content was larger than the box with the aspect ratio. Its full size counts for the lines, and it is squeezed for the full box and again for the smaller one.
+            _whole = (block.Width / block.Squeeze.X, block.Height / block.Squeeze.Y);
+            _squeeze = squeeze * squeeze;
+        }
 
-            (double width, double height) = pass.SizeOf(item, slot, 1, 1, cuts: false);
-            (width, height) = FrameFitter.FitAspect(width, height, ratio);
-            pass.Solver.Give(item, width, height);
-            foreach (LayoutItem child in item.Children)
+        (double width, double height) = pass.SizeOf(item, slot, 1, 1, cuts: false);
+        (width, height) = FrameFitter.FitAspect(width, height, ratio);
+        pass.Solver.Give(item, width, height);
+        foreach (LayoutItem child in item.Children)
+        {
+            foreach (ConstraintType type in (ReadOnlySpan<ConstraintType>)[ConstraintType.Width, ConstraintType.Height])
             {
-                foreach (ConstraintType type in s_sizes)
+                if (pass.Solver.IsSet(child, type))
                 {
-                    if (pass.Solver.IsSet(child, type))
-                    {
-                        _sizes.Add((child, type, pass.Solver.Get(child, type)));
-                    }
+                    _sizes.Add((child, type, pass.Solver.Get(child, type)));
                 }
             }
-
-            pass.Solver.Give(item, double.NaN, double.NaN);
         }
 
-        internal void Shrink(ConstraintSolver solver, double scale)
-        {
-            if (_whole is not { } whole)
-            {
-                return;
-            }
-
-            solver.Store.Replace(item, ConstraintType.Width, whole.Width);
-            solver.Store.Replace(item, ConstraintType.Height, whole.Height);
-            foreach ((LayoutItem child, ConstraintType type, double value) in _sizes)
-            {
-                solver.Store.Fix(child, type, value * scale * _squeeze);
-            }
-        }
+        pass.Solver.Give(item, double.NaN, double.NaN);
     }
 
-    private sealed class Line
+    internal void Shrink(ConstraintSolver solver, double scale)
     {
-        /// <summary>Gets the children with the space before each.</summary>
-        internal List<(int Index, double Gap)> Children { get; } = [];
-
-        internal double Length { get; set; }
-
-        internal double Thickness { get; private set; }
-
-        /// <summary>Adds up the sizes of the children.</summary>
-        internal void Fill((double Length, double Thickness)[] sizes)
+        if (_whole is not { } whole)
         {
-            Length = Children.Sum(child => child.Gap + sizes[child.Index].Length);
-            Thickness = Children.Max(child => sizes[child.Index].Thickness);
+            return;
+        }
+
+        solver.Store.Replace(item, ConstraintType.Width, whole.Width);
+        solver.Store.Replace(item, ConstraintType.Height, whole.Height);
+        foreach ((LayoutItem child, ConstraintType type, double value) in _sizes)
+        {
+            solver.Store.Fix(child, type, value * scale * _squeeze);
         }
     }
 }

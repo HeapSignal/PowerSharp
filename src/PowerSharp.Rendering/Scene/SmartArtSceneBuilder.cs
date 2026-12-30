@@ -260,7 +260,7 @@ internal sealed class SmartArtSceneBuilder : IElementPart
                     shape.Format.Scene3D ??= scene.Scene;
                 }
 
-                return Place(element, shape, reference, scene: scene, z: source.Properties.Format.Shape3D?.Z);
+                return Place(element, shape, reference, scene: scene, z: BackBevel.GetOutline(source.Properties.Format.Shape3D));
             }
         }
 
@@ -359,16 +359,26 @@ internal sealed class SmartArtSceneBuilder : IElementPart
     private static void EmitShape(DrawnShape drawn, bool fillAndLine, bool text, Dictionary<DrawnShape, int>? order = null)
     {
         ElementContext element = drawn.Element;
-        SceneComponents components = element.Page.Components;
         using ColorModeFilter.ColorModeScope colors = ColorModeFilter.OpenShape(element);
+
+        // A picture has the text too, whose glyph runs are then drawn invisibly.
+        bool isPicture = ProjectiveIslandWarp.TryDraw(element, content => EmitParts(content, fillAndLine && drawn.FillAndLine, text, order: null));
         using var view = EmissionScope.Open(element.Builder);
         if (element.Projection is { } projection)
         {
             element.Builder.PushTransform(projection);
         }
 
+        element.IsTextInvisible = isPicture;
+        EmitParts(element, fillAndLine && drawn.FillAndLine && !isPicture, text, order?[drawn]);
+        element.IsTextInvisible = false;
+    }
+
+    private static void EmitParts(ElementContext element, bool fillAndLine, bool text, int? order)
+    {
+        SceneComponents components = element.Page.Components;
         using var layer = EmissionScope.Open(element.Builder);
-        if (fillAndLine && drawn.FillAndLine)
+        if (fillAndLine)
         {
             components.Effects?.Open(element);
             using var front = EmissionScope.Open(element.Builder);
@@ -384,10 +394,10 @@ internal sealed class SmartArtSceneBuilder : IElementPart
         }
 
         using var tag = EmissionScope.Open(element.Builder);
-        if (order is not null)
+        if (order is { } place)
         {
             element.Builder.BeginTag(element.Builder.AddTag(new StructureTag(
-                StructureRole.P, readingOrder: order[drawn])));
+                StructureRole.P, readingOrder: place)));
         }
 
         Run(components.Text, element);

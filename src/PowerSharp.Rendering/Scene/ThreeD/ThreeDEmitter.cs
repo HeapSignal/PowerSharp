@@ -51,7 +51,7 @@ internal sealed class ThreeDEmitter
         _shader = shader;
         Shape3D shape = element.Format.Shape3D.Value!;
         _reach = ContourBuilder.GetReach(shape);
-        _contour = _reach > 0 ? element.Page.Colors.Resolve(shape.ContourColor!) : null;
+        _contour = _reach > 0 ? ContourBuilder.GetColor(shape, element) : null;
         _plain = plain;
         _isHidden = shading.Facing.Opacity <= 0 && !shading.HasOpacityOfSides;
     }
@@ -84,7 +84,7 @@ internal sealed class ThreeDEmitter
     /// <summary>Gets the way from the outline of an element to its face, which its bevel raises towards the viewer, in the space of the shape; <see langword="null"/> when a camera does not see it from the side.</summary>
     internal static Vector2? GetRise(ElementContext element)
     {
-        return element.Diagram is null && IsLit(element) && BackBevel.GetHeight(ExtrusionApproximator.GetBody(element)!.Top) is > 0 and var height && ExtrusionApproximator.GetViewpoint(element) is { } view
+        return IsLit(element) && BackBevel.GetHeight(ExtrusionApproximator.GetBody(element)!.Top) is > 0 and var height && ExtrusionApproximator.GetViewpoint(element) is { } view
             ? -height * view.GetSlope(new Vector2(element.Size.Width / 2, element.Size.Height / 2), 0)
             : null;
     }
@@ -157,7 +157,7 @@ internal sealed class ThreeDEmitter
         if (shader.Width > 0)
         {
             emitter.DrawContour();
-            if (element.Diagram is null && view is { } turned && plain is not null && shading.Facing.Opacity >= 1 && !shader.HasCrossings && shader.LineWidth <= shader.Width)
+            if (view is { } turned && plain is not null && shading.Facing.Opacity >= 1 && !shader.HasCrossings && shader.LineWidth <= shader.Width)
             {
                 emitter._front = FrontBevel.Create(silhouette, turned, bevel, shading, flip, element.Page.CancellationToken);
             }

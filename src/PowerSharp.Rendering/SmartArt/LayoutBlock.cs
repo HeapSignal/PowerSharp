@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Rendering.SmartArt.Algorithms;
-using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Rendering.SmartArt;
 
@@ -22,53 +21,43 @@ internal readonly record struct LayoutSlot(double Width, double Height, double M
 /// <remarks>The content of a leaf is its box. The content of a container is the rectangle around its children, which is also where its own shape is drawn.</remarks>
 internal sealed class LayoutBlock
 {
-    private readonly double _overflowPt;
+    private double _overflowPt;
 
     internal LayoutBlock(LayoutItem item, double x, double y, double width, double height, IReadOnlyList<PlacedBlock>? children = null)
     {
         Item = item;
-        X = x;
-        Y = y;
-        Width = width;
-        Height = height;
-        Children = children ?? [];
-        (TextFits, ContentFits) = (true, true);
-        for (int i = 0; i < Children.Count; i++)
-        {
-            LayoutBlock child = Children[i].Block;
-            TextFits &= child.TextFits;
-            ContentFits &= child.IsWhole;
-        }
+        Children = [];
+        Set(item, x, y, width, height, children);
     }
 
-    internal LayoutItem Item { get; }
+    internal LayoutItem Item { get; private set; }
 
     /// <summary>Gets the distance of the content from the left edge of the box.</summary>
-    internal double X { get; }
+    internal double X { get; private set; }
 
     /// <summary>Gets the distance of the content from the top edge of the box.</summary>
-    internal double Y { get; }
+    internal double Y { get; private set; }
 
-    internal double Width { get; }
+    internal double Width { get; private set; }
 
-    internal double Height { get; }
+    internal double Height { get; private set; }
 
-    internal IReadOnlyList<PlacedBlock> Children { get; }
+    internal IReadOnlyList<PlacedBlock> Children { get; private set; }
 
     /// <summary>Gets a value indicating whether the content is not larger than the box.</summary>
-    internal bool Fits { get; init; } = true;
+    internal bool Fits { get; set; } = true;
 
     /// <summary>Gets a value indicating whether the content is smaller than its constraints say, because it did not fit.</summary>
     internal bool IsScaled { get; set; }
 
     /// <summary>Gets the space that is left where the children flow; a search for a scale ends when little is left.</summary>
-    internal double Slack { get; init; } = double.PositiveInfinity;
+    internal double Slack { get; set; } = double.PositiveInfinity;
 
     /// <summary>Gets a value indicating whether the text of the item and of all items in it fits.</summary>
-    internal bool TextFits { get; private init; }
+    internal bool TextFits { get; private set; }
 
     /// <summary>Gets a value indicating whether the containers in the item had room without a smaller scale.</summary>
-    internal bool ContentFits { get; }
+    internal bool ContentFits { get; private set; }
 
     /// <summary>Gets a value indicating whether the item and the containers in it had room without a smaller scale.</summary>
     internal bool IsWhole => Fits && !IsScaled && ContentFits;
@@ -80,7 +69,7 @@ internal sealed class LayoutBlock
     internal double OverflowPt
     {
         get => _overflowPt;
-        init
+        set
         {
             _overflowPt = value;
             TextFits &= value <= 0;
@@ -88,13 +77,13 @@ internal sealed class LayoutBlock
     }
 
     /// <summary>Gets the size of the text of the first level in points, or 0 without text.</summary>
-    internal double PrimaryPt { get; init; }
+    internal double PrimaryPt { get; set; }
 
     /// <summary>Gets the size of the text of the lower levels in points.</summary>
-    internal double SecondaryPt { get; init; }
+    internal double SecondaryPt { get; set; }
 
     /// <summary>Gets the margins of the text, which can depend on its size and on that of its container, or <see langword="null"/> without text that was fitted.</summary>
-    internal TextMargins? Margins { get; init; }
+    internal TextMargins? Margins { get; set; }
 
     /// <summary>Gets a value indicating whether a rule made the item higher.</summary>
     internal bool GrewHigher { get; set; }
@@ -103,19 +92,37 @@ internal sealed class LayoutBlock
     internal bool GrewWider { get; set; }
 
     /// <summary>Gets the scales that made the content of a <c>composite</c> fit into its box, each direction alone; 1 when it did fit.</summary>
-    internal (double X, double Y) Squeeze { get; init; } = (1, 1);
+    internal (double X, double Y) Squeeze { get; set; } = (1, 1);
 
     /// <summary>Gets the width that the text had asked for before it got smaller, or 0 without text that was fitted.</summary>
-    internal double GreatestWidth { get; init; }
+    internal double GreatestWidth { get; set; }
 
     /// <summary>Gets the width that the text asked for, also where the constraints did not allow it, or 0 without text that was fitted.</summary>
-    internal double AskedWidth { get; init; }
+    internal double AskedWidth { get; set; }
 
     /// <summary>Gets the values of the first adjustments of the geometry that the layout decides, as fractions, or <see langword="null"/>.</summary>
-    internal IReadOnlyList<double>? Adjustments { get; init; }
+    internal IReadOnlyList<double>? Adjustments { get; set; }
 
-    /// <summary>Gets the geometry when the layout decides all of it, as for connectors, or <see langword="null"/>.</summary>
-    internal ShapeGeometry? Geometry { get; init; }
+    /// <summary>Gets the way of a connector, which decides all of its geometry, or <see langword="null"/>.</summary>
+    /// <remarks>The geometry itself is made for the block that is drawn, and not for each one that the search for a scale tries (NFR-SMA-007).</remarks>
+    internal ConnectorPath? Connector { get; set; }
+
+    /// <summary>Makes a block new again: only what the arguments say is known of it (<see cref="LayoutPool"/>).</summary>
+    internal LayoutBlock Set(LayoutItem item, double x, double y, double width, double height, IReadOnlyList<PlacedBlock>? children)
+    {
+        (Item, X, Y, Width, Height, Children) = (item, x, y, width, height, children ?? []);
+        (Fits, IsScaled, Slack, _overflowPt, PrimaryPt, SecondaryPt, Margins) = (true, false, double.PositiveInfinity, 0, 0, 0, null);
+        (GrewHigher, GrewWider, Squeeze, GreatestWidth, AskedWidth, Adjustments, Connector) = (false, false, (1, 1), 0, 0, null, null);
+        (TextFits, ContentFits) = (true, true);
+        for (int i = 0; i < Children.Count; i++)
+        {
+            LayoutBlock child = Children[i].Block;
+            TextFits &= child.TextFits;
+            ContentFits &= child.IsWhole;
+        }
+
+        return this;
+    }
 
     /// <summary>Gets the block with other children in the same place.</summary>
     internal LayoutBlock With(IReadOnlyList<PlacedBlock> children)
@@ -135,7 +142,7 @@ internal sealed class LayoutBlock
             AskedWidth = AskedWidth,
             Squeeze = Squeeze,
             Adjustments = Adjustments,
-            Geometry = Geometry,
+            Connector = Connector,
         };
     }
 
@@ -159,7 +166,7 @@ internal sealed class LayoutBlock
 /// <param name="Block">The block.</param>
 /// <param name="X">The left edge of its box in the box of the parent.</param>
 /// <param name="Y">The top edge of its box.</param>
-internal sealed record PlacedBlock(LayoutBlock Block, double X, double Y)
+internal readonly record struct PlacedBlock(LayoutBlock Block, double X, double Y)
 {
     /// <summary>Gets how far the shape is turned clockwise around its center, in degrees.</summary>
     internal double Rotation { get; init; }

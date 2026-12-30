@@ -162,7 +162,7 @@
       <dgm:presOf/>
       <dgm:constrLst>
         <dgm:constr type="h" for="ch" forName="peakFace" refType="h"/>
-        <dgm:constr type="pyraAcctRatio" val="0"/>
+        <dgm:constr type="pyraAcctRatio"/>
       </dgm:constrLst>
       <dgm:ruleLst/>
       <dgm:forEach name="peakEachFace" axis="ch" ptType="node">
@@ -184,7 +184,7 @@
       <dgm:presOf/>
       <dgm:constrLst>
         <dgm:constr type="h" for="ch" forName="peakStep" refType="h"/>
-        <dgm:constr type="pyraAcctRatio" val="0"/>
+        <dgm:constr type="pyraAcctRatio"/>
       </dgm:constrLst>
       <dgm:ruleLst/>
       <dgm:forEach name="peakEachLevel" axis="ch" ptType="node">

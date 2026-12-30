@@ -4,8 +4,10 @@ using System.Numerics;
 using PowerSharp.AgentInterface;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Rendering.Tests.SmartArt;
@@ -53,7 +55,7 @@ public sealed class SmartArt3DTests
         {
             RectangleF box = before.Metrics.Find(ElementRef.Of(flat.Diagram.Nodes[node].Point))!.GeometryBounds;
             RectangleF seen = after.Metrics.Find(ElementRef.Of(turned.Diagram.Nodes[node].Point))!.GeometryBounds;
-            float z = (float)(turned.Draw().Shapes.First(shape => shape.Node == turned.Diagram.Nodes[node]).Properties.Format.Shape3D?.Z?.ToPoints() ?? 0);
+            float z = (float)(BackBevel.GetOutline(turned.Draw().Shapes.First(shape => shape.Node == turned.Diagram.Nodes[node]).Properties.Format.Shape3D)?.ToPoints() ?? 0);
             Matrix3x2 view = CameraTransform.Create(definition.Scene!.Camera).GetAffine(s_frame, z);
             RectangleF expected = AffineCameraProjector.Project(box, Matrix3x2.CreateTranslation(-100, -100) * view * Matrix3x2.CreateTranslation(100, 100));
 
@@ -61,6 +63,38 @@ public sealed class SmartArt3DTests
             Assert.AreEqual(expected.X + (expected.Width / 2), seen.X + (seen.Width / 2), 0.5);
             Assert.AreEqual(expected.Y + (expected.Height / 2), seen.Y + (seen.Height / 2), 0.5);
         }
+    }
+
+    /// <summary>The exact view of a perspective camera makes the shapes that are nearer to it larger, which no parallel view does; their texts are in the pictures and can be found.</summary>
+    [TestMethod]
+    public void APerspectiveCamera_IsExactInPictures()
+    {
+        using SmartArtTestDeck deck = New(SmartArtQuickStyle.FlatScene, SmartArtLayout.BasicBlockList);
+
+        ScenePage page = deck.Build(new RenderOptions { Contributors = SceneContributors.Default with { Islands = new ManagedRasterBackend() } });
+
+        Assert.IsEmpty(page.Commands(Opcode.FillPath));
+        List<DrawImageView> pictures = [.. page.Commands(Opcode.DrawImage).Select(command => command.AsDrawImage(page.DisplayList.Payloads))];
+
+        // Each node has a box and a place for its text. The second box is below the first, where the camera is nearer.
+        Assert.HasCount(4, pictures);
+        Assert.IsGreaterThan(pictures[0].Transform.M11 * 1.02f, pictures[2].Transform.M11);
+        List<DrawGlyphRunView> runs = [.. page.Commands(Opcode.DrawGlyphRun).Select(command => command.AsDrawGlyphRun(page.DisplayList.Payloads))];
+        Assert.IsGreaterThanOrEqualTo(2, runs.Count);
+        Assert.IsTrue(runs.TrueForAll(static run => run.FillPaint is null && run.StrokePaint is null));
+    }
+
+    /// <summary>The layer of the shadow has room for the sides of an extruded shape.</summary>
+    [TestMethod]
+    public void TheSidesOfAShape_AreNotCutOff()
+    {
+        using SmartArtTestDeck deck = New(SmartArtQuickStyle.BirdsEyeScene, SmartArtLayout.BasicBlockList);
+
+        ScenePage page = deck.Build();
+
+        List<LayerParams> layers = [.. page.Commands(Opcode.PushLayer).Select(command => command.AsPushLayer(page.DisplayList.Payloads).Parameters).Where(static layer => layer.Effects is not null)];
+        Assert.IsNotEmpty(layers);
+        Assert.IsTrue(layers.TrueForAll(static layer => layer.Bounds is null));
     }
 
     /// <summary>A turned shape stands under the same lights as the others: its upper side is the bright one, whatever side of the shape that is.</summary>

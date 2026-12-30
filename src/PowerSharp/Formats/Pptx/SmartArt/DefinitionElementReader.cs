@@ -7,6 +7,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.SmartArt;
 
@@ -68,10 +69,14 @@ internal sealed class DefinitionElementReader
     }
 
     /// <summary>Starts the root element; the recorder attaches to the reader, so call it before the first node is read.</summary>
-    public static DefinitionElementReader Root(PptxReadContext context, PptxPartReader reader)
+    /// <param name="context">The context.</param>
+    /// <param name="reader">The reader.</param>
+    /// <param name="lists">Has the constraint lists that were taken out of the part, or <see langword="null"/>.</param>
+    /// <returns>The reader of the root element.</returns>
+    public static DefinitionElementReader Root(PptxReadContext context, PptxPartReader reader, ConstraintListCutter? lists = null)
     {
         var holder = new Holder();
-        return new DefinitionElementReader(context, reader, new PreservedXmlRecorder(reader, holder, context.Scope), holder, new PartState(), enter: false);
+        return new DefinitionElementReader(context, reader, new PreservedXmlRecorder(reader, holder, context.Scope), holder, new PartState { Lists = lists }, enter: false);
     }
 
     /// <summary>Moves to the root element of a definition.</summary>
@@ -361,6 +366,24 @@ internal sealed class DefinitionElementReader
         return _part.Share(constraint);
     }
 
+    /// <summary>Returns the first color of the part that is equal: the lists of a color definition repeat a few colors for some fifty labels (NFR-SMA-005).</summary>
+    public ColorSpec Share(ColorSpec color)
+    {
+        return _part.Share(color);
+    }
+
+    /// <summary>Returns the first list of the part with the same colors, which <see cref="Share(ColorSpec)"/> returned; a list that keeps something of its own stays as it is.</summary>
+    public ColorList Share(ColorList list)
+    {
+        return ReferenceEquals(list.Preservation, DefinitionPreservation.None) ? _part.Share(list) : list;
+    }
+
+    /// <summary>Gets the constraints of the list that the reader is on, when they were taken out of the part; call it once for each list, in document order.</summary>
+    public IReadOnlyList<Constraint>? CutConstraints()
+    {
+        return _part.Lists?.Next();
+    }
+
     /// <summary>Gets the iteration attributes that the part had so far, by their text: axis, ptType, hideLastTrans, st, cnt and step. Equal ones share their lists (NFR-SMA-005).</summary>
     public Dictionary<(string? Axis, string? PointType, string? HideLastTransition, string? Start, string? Count, string? Step), Iteration> Iterations => _part.Iterations;
 
@@ -368,9 +391,11 @@ internal sealed class DefinitionElementReader
     public DefinitionPreservation Close()
     {
         _frame?.Dispose();
-        return _holder.HasPreserved || _raw is { Count: > 0 } || _wrapped is not null
+        return _holder.HasPreserved || _raw is { Count: > 0 }
             ? new DefinitionPreservation(_holder.HasPreserved ? _holder.Preserved : null, _raw) { Wrappers = _wrapped ?? [] }
-            : DefinitionPreservation.None;
+            : _wrapped is null ? DefinitionPreservation.None
+            : _wrapped is [var path] ? _part.ShareWrapper(path)
+            : new DefinitionPreservation { Wrappers = _wrapped };
     }
 
     private static bool IsKnown<TEnum>(TEnum value)
@@ -385,8 +410,14 @@ internal sealed class DefinitionElementReader
     {
         private readonly HashSet<string> _texts = new(StringComparer.Ordinal);
         private readonly HashSet<Constraint> _constraints = [];
+        private readonly Dictionary<string, DefinitionPreservation> _wrappers = new(StringComparer.Ordinal);
+
+        private readonly HashSet<ColorSpec> _colors = [];
+        private readonly HashSet<ColorList> _colorLists = new(new SameColors());
 
         public DiagramLimit? Broken { get; set; }
+
+        public ConstraintListCutter? Lists { get; init; }
 
         public Dictionary<(string? Axis, string? PointType, string? HideLastTransition, string? Start, string? Count, string? Step), Iteration> Iterations { get; } = [];
 
@@ -400,6 +431,27 @@ internal sealed class DefinitionElementReader
             return Share(_constraints, constraint);
         }
 
+        public ColorSpec Share(ColorSpec color)
+        {
+            return Share(_colors, color);
+        }
+
+        public ColorList Share(ColorList list)
+        {
+            return Share(_colorLists, list);
+        }
+
+        // Nearly every shape of a definition has a list of adjustments, and nothing else to keep (NFR-SMA-005).
+        public DefinitionPreservation ShareWrapper(string path)
+        {
+            if (!_wrappers.TryGetValue(path, out DefinitionPreservation? known))
+            {
+                _wrappers.Add(path, known = new DefinitionPreservation { Wrappers = [path] });
+            }
+
+            return known;
+        }
+
         private static T Share<T>(HashSet<T> known, T value)
         {
             if (known.TryGetValue(value, out T? first))
@@ -409,6 +461,41 @@ internal sealed class DefinitionElementReader
 
             _ = known.Add(value);
             return value;
+        }
+    }
+
+    // The colors are shared already, so the same object is the same color.
+    private sealed class SameColors : IEqualityComparer<ColorList>
+    {
+        public bool Equals(ColorList? x, ColorList? y)
+        {
+            if (x is null || y is null || x.Method != y.Method || x.HueDirection != y.HueDirection || x.Colors.Count != y.Colors.Count)
+            {
+                return ReferenceEquals(x, y);
+            }
+
+            for (int i = 0; i < x.Colors.Count; i++)
+            {
+                if (!ReferenceEquals(x.Colors[i], y.Colors[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        public int GetHashCode(ColorList obj)
+        {
+            var hash = new HashCode();
+            hash.Add((int)obj.Method);
+            hash.Add((int)obj.HueDirection);
+            for (int i = 0; i < obj.Colors.Count; i++)
+            {
+                hash.Add(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(obj.Colors[i]));
+            }
+
+            return hash.ToHashCode();
         }
     }
 

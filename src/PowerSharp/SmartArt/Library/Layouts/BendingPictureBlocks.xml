@@ -39,7 +39,7 @@
     <dgm:choose name="gridSpaces">
       <dgm:if name="gridSpacesOne" axis="ch" ptType="node" func="cnt" op="equ" val="1">
         <dgm:constrLst>
-          <dgm:constr type="w" for="ch" forName="tile" refType="w" fact="1"/>
+          <dgm:constr type="w" for="ch" forName="tile" refType="w"/>
           <dgm:constr type="h" for="ch" forName="tile" refType="w" fact="0.66666667"/>
           <dgm:constr type="w" for="ch" forName="tileGap" refType="w" fact="0.11847"/>
           <dgm:constr type="sp" refType="w" fact="0.1"/>

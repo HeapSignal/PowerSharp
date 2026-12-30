@@ -31,12 +31,18 @@ internal sealed class LayoutItem
 
     internal LayoutItem? Parent { get; }
 
-    internal IReadOnlyList<LayoutItem> Children => _children;
+    internal List<LayoutItem> Children => _children;
 
     /// <summary>Gets the position in the presentation tree.</summary>
     internal int Index { get; }
 
     internal int Depth { get; }
+
+    /// <summary>Gets the points that a connector may begin at, in the order of its parameter.</summary>
+    internal IReadOnlyList<DiagramConnectorPoint> BeginPoints => field ??= Parameters.GetConnectorPoints(ParameterId.BeginPoints);
+
+    /// <summary>Gets the points that a connector may end at.</summary>
+    internal IReadOnlyList<DiagramConnectorPoint> EndPoints => field ??= Parameters.GetConnectorPoints(ParameterId.EndPoints);
 
     internal string Name => Instance.LayoutNode.Name;
 
@@ -76,6 +82,18 @@ internal sealed class LayoutItem
 
     /// <summary>Gets or sets the angle by which a <c>cycle</c> with <c>rotPath</c> <c>alongPath</c> turns the item, in degrees.</summary>
     internal double PathTurn { get; set; }
+
+    /// <summary>Gets or sets the scale of the content of a <c>composite</c> that may be wider than its box, or <see langword="null"/> when the content has to fit (<see cref="Algorithms.WideContent"/>).</summary>
+    internal double? ContentScale { get; set; }
+
+    /// <summary>Gets or sets the containers in the lines of a <c>snake</c>, which every layout of it needs.</summary>
+    internal Algorithms.SnakeTile[]? Tiles { get; set; }
+
+    /// <summary>Gets or sets the levels of a pyramid, which every layout of it needs.</summary>
+    internal Algorithms.PyramidParts? Pyramid { get; set; }
+
+    /// <summary>Gets or sets the targets of each rule, which every layout of the item needs, or <see langword="null"/> before the first.</summary>
+    internal IReadOnlyList<LayoutItem>?[]? RuleTargets { get; set; }
 
     /// <summary>Gets the algorithm, or an empty one when the layout node has none.</summary>
     internal AlgorithmElement Parameters => Instance.Algorithm ?? s_none;

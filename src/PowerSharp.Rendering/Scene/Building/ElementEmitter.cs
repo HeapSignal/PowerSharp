@@ -81,7 +81,7 @@ internal sealed class ElementEmitter
         {
             EmitApart(element, background);
         }
-        else if (ProjectiveIslandWarp.TryDraw(element, static (content, emitter) => emitter.EmitParts(content, static _ => true), this))
+        else if (ProjectiveIslandWarp.TryDraw(element, content => EmitParts(content, static _ => true)))
         {
             element.IsTextInvisible = true;
             EmitText(element);

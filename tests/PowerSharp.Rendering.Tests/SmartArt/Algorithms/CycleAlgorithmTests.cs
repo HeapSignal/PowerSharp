@@ -2,6 +2,7 @@
 
 using PowerSharp.Rendering.SmartArt;
 using PowerSharp.Rendering.Tests.SmartArt.Oracle;
+using PowerSharp.SmartArt;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.SmartArt.Algorithms;
@@ -91,6 +92,32 @@ public sealed class CycleAlgorithmTests
         List<((double X, double Y) Center, double Rotation)> shapes = Run("""<param type="ctrShpMap" val="fNode"/><param type="stAng" val="90"/><param type="spanAng" val="360"/>""", 3);
         Assert.AreEqual(75, shapes[1].Center.X - shapes[0].Center.X, 0.1);
         Assert.AreEqual(-75, shapes[2].Center.X - shapes[0].Center.X, 0.1);
+    }
+
+    /// <summary>Content that its container on a circle has no room for keeps its size until a later text needs a smaller font; then what was laid out before ends at the edge (macOS 16.118.1, Radial List).</summary>
+    [TestMethod]
+    [DataRow("A", "B", 1)]
+    [DataRow("A", "Characters", 28 / 30.0)]
+    [DataRow("Characters", "B", 1)]
+    public void ContentWiderThanItsContainer_GetsSmallerWhenALaterTextDoes(string first, string second, double expected)
+    {
+        // The words begin 22 mm from the edge of a container of 50 mm and are 30 mm wide.
+        using var diagram = new TestDiagram(
+            """
+            <layoutNode name="root"><alg type="cycle"/><constrLst><constr type="w" for="ch" forName="pod" val="50"/><constr type="primFontSz" for="des" forName="disc" val="20"/></constrLst>
+            <forEach axis="ch" ptType="node"><layoutNode name="pod"><alg type="composite"/><shape/><presOf/>
+            <constrLst><constr type="w" for="ch" forName="disc" refType="w" fact="0.4"/><constr type="h" for="ch" forName="disc" refType="w" fact="0.4"/>
+            <constr type="l" for="ch" forName="words" refType="w" fact="0.44"/><constr type="w" for="ch" forName="words" refType="w" fact="0.6"/><constr type="h" for="ch" forName="words" refType="w" fact="0.4"/></constrLst>
+            <layoutNode name="disc"><alg type="tx"/><shape type="rect"/><presOf axis="self"/><ruleLst><rule type="primFontSz" val="5"/></ruleLst></layoutNode>
+            <layoutNode name="words"><alg type="sp"/><shape type="rect"/><presOf/></layoutNode></layoutNode></forEach></layoutNode>
+            """,
+            [new SmartArtNodeSpec(first), new SmartArtNodeSpec(second)]);
+
+        double[] widths = [.. diagram.Run(400, 400).Where(static shape => shape.Item.Name == "disc").Select(static shape => shape.Bounds.Width.Emu / LayoutUnits.EmuPerMillimeter)];
+
+        Assert.HasCount(2, widths);
+        Assert.AreEqual(expected, widths[0] / widths[1], 0.001);
+        Assert.AreEqual(20, widths[1], 0.01);
     }
 
     private static void AssertAngles(List<((double X, double Y) Center, double Rotation)> shapes, int nodes, double start, double step)

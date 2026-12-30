@@ -87,9 +87,9 @@
               <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
               <dgm:presOf axis="desOrSelf" ptType="node"/>
               <dgm:constrLst>
-                <dgm:constr type="lMarg" refType="w" refFor="self" fact="0.6"/>
+                <dgm:constr type="lMarg" refType="w" fact="0.6"/>
                 <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
-                <dgm:constr type="rMarg" refType="primFontSz" refFor="self" fact="0.3"/>
+                <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
                 <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
               </dgm:constrLst>
               <dgm:ruleLst>
@@ -108,9 +108,9 @@
               <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
               <dgm:presOf axis="desOrSelf" ptType="node"/>
               <dgm:constrLst>
-                <dgm:constr type="lMarg" refType="primFontSz" refFor="self" fact="0.3"/>
+                <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
                 <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
-                <dgm:constr type="rMarg" refType="w" refFor="self" fact="0.6"/>
+                <dgm:constr type="rMarg" refType="w" fact="0.6"/>
                 <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
               </dgm:constrLst>
               <dgm:ruleLst>

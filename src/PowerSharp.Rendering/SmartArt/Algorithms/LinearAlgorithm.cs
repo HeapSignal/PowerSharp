@@ -20,8 +20,8 @@ internal static class LinearAlgorithm
         FlowDirection direction = Reversal.OfLinear(item, defaultDirection);
         bool isUniform = item.Parameters.GetEnum(ParameterId.Fallback, DiagramFallbackDimension.OneDimensional) == DiagramFallbackDimension.TwoDimensional;
 
-        var lengths = new Lengths(item.Children.Count);
-        return pass.Flow(item, slot, (scale, probe) => Place(pass, item, slot, direction, isUniform, scale, probe, lengths));
+        var lengths = new Lengths(pass.Pool.Numbers(item.Children.Count), pass.Pool.Numbers(0));
+        return pass.Flow(item, slot, new Placer(pass, item, slot, direction, isUniform, lengths));
     }
 
     private static LayoutBlock Place(LayoutPass pass, LayoutItem item, LayoutSlot slot, FlowDirection direction, bool isUniform, double scale, bool probe, Lengths lengths)
@@ -29,12 +29,12 @@ internal static class LinearAlgorithm
         bool isRow = direction.IsRow;
         double scaleX = isRow || isUniform ? scale : 1;
         double scaleY = !isRow || isUniform ? scale : 1;
-        var blocks = new LayoutBlock[item.Children.Count];
+        List<LayoutBlock> blocks = pass.Pool.Blocks(item.Children.Count);
         double length = 0;
         double thickness = 0;
 
-        double[] grown = lengths.Grown;
-        for (int i = 0; i < blocks.Length; i++)
+        List<double> grown = lengths.Grown;
+        for (int i = 0; i < item.Children.Count; i++)
         {
             LayoutItem child = item.Children[i];
             (double width, double height) = pass.SizeOf(child, slot, scaleX, scaleY, cuts: !isUniform);
@@ -47,7 +47,7 @@ internal static class LinearAlgorithm
             }
 
             LayoutBlock block;
-            double place = lengths.Given.Length > 0 ? lengths.Given[i] * scale : 0;
+            double place = lengths.Given.Count > 0 ? lengths.Given[i] * scale : 0;
             bool hugs = isRow && isContainer && HugsContent(pass, child);
             if (hugs)
             {
@@ -84,7 +84,7 @@ internal static class LinearAlgorithm
                 grown[i] = !grew ? 0 : isRow ? block.Width : block.Height;
             }
 
-            blocks[i] = block;
+            blocks.Add(block);
             length += isRow ? block.Width : block.Height;
             // Space that has a shape is as thick as the shape.
             if (!SpaceAlgorithm.IsGap(child) || child is { Algorithm: AlgorithmType.Space, Instance.HasShape: true })
@@ -96,22 +96,26 @@ internal static class LinearAlgorithm
         double boxLength = isRow ? slot.Width : slot.Height;
         double boxThickness = isRow ? slot.Height : slot.Width;
 
-        if (scale == 1 && isRow && !probe && lengths.Given.Length == 0)
+        if (scale == 1 && isRow && !probe && lengths.Given.Count == 0)
         {
-            lengths.Given = FindGiven(pass, item, blocks);
+            FindGiven(pass, item, blocks, lengths.Given);
         }
 
         // Text that got smaller and gave back width still counts with all that it had.
-        double counted = lengths.Given.Length == 0 ? length : blocks.Select((block, i) => lengths.Given[i] > 0 ? lengths.Given[i] * scale : block.Width).Sum();
+        double counted = lengths.Given.Count == 0 ? length : 0;
+        for (int i = 0; i < lengths.Given.Count; i++)
+        {
+            counted += lengths.Given[i] > 0 ? lengths.Given[i] * scale : blocks[i].Width;
+        }
 
         // Shrinking the length alone cannot make the row thinner.
         bool fits = counted <= boxLength + LayoutPass.FitTolerance && (thickness <= boxThickness + LayoutPass.FitTolerance || (scale < 1 && !isUniform));
 
         // A row that shrinks in both directions does so until what is in it needs no scale of its own.
-        fits &= !isUniform || blocks.All(static block => block.IsWhole);
+        fits &= !isUniform || AreWhole(blocks);
         double left = isRow ? Alignment.Horizontal(item, slot.Width, length) : Alignment.Horizontal(item, slot.Width, thickness);
         double top = isRow ? Alignment.Vertical(item, slot.Height, thickness) : Alignment.Vertical(item, slot.Height, length);
-        var placed = new List<PlacedBlock>(blocks.Length);
+        List<PlacedBlock> placed = pass.Pool.Placed(blocks.Count);
         double position = direction.IsReversed ? (isRow ? left : top) + length : isRow ? left : top;
         foreach (LayoutBlock block in blocks)
         {
@@ -122,15 +126,43 @@ internal static class LinearAlgorithm
             position += direction.IsReversed ? 0 : size;
         }
 
-        ConnectorAlgorithm.Connect(pass, item, placed, isRing: false);
-        return new LayoutBlock(item, left, top, isRow ? length : thickness, isRow ? thickness : length, placed) { Fits = fits, Slack = boxLength - counted };
+        ConnectorAlgorithm.Connect(pass, item, placed, isRing: false, probe);
+        LayoutBlock whole = pass.Pool.Block(item, left, top, isRow ? length : thickness, isRow ? thickness : length, placed);
+        (whole.Fits, whole.Slack) = (fits, boxLength - counted);
+        return whole;
+    }
+
+    private static bool AreWhole(List<LayoutBlock> blocks)
+    {
+        foreach (LayoutBlock block in blocks)
+        {
+            if (!block.IsWhole)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // A composite without a width in a row is as wide as the rows in it, and the row around it shrinks until those rows need no scale of their own (macOS 16.118.1,
     // the probes for Table Hierarchy).
     private static bool HugsContent(LayoutPass pass, LayoutItem child)
     {
-        return child.Algorithm == AlgorithmType.Composite && !pass.Solver.IsSet(child, ConstraintType.Width) && child.Children.Any(inner => IsRowWithoutWidth(pass, inner));
+        if (child.Algorithm != AlgorithmType.Composite || pass.Solver.IsSet(child, ConstraintType.Width))
+        {
+            return false;
+        }
+
+        foreach (LayoutItem inner in child.Children)
+        {
+            if (IsRowWithoutWidth(pass, inner))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool IsRowWithoutWidth(LayoutPass pass, LayoutItem item)
@@ -141,71 +173,131 @@ internal static class LinearAlgorithm
     private static LayoutBlock Hug(LayoutPass pass, LayoutItem child, double height, LayoutSlot slot, bool probe)
     {
         LayoutBlock measured = pass.ArrangeChild(child, slot.Width, height, slot with { Unscaled = true }, probe: true);
-        double width = measured.Children.Where(inner => IsRowWithoutWidth(pass, inner.Block.Item)).Max(static inner => inner.Block.Width);
+        double width = 0;
+        for (int i = 0; i < measured.Children.Count; i++)
+        {
+            LayoutBlock inner = measured.Children[i].Block;
+            width = IsRowWithoutWidth(pass, inner.Item) ? Math.Max(width, inner.Width) : width;
+        }
+
         return (slot.Unscaled && probe) || width > slot.Width + LayoutPass.FitTolerance
-            ? new LayoutBlock(child, 0, measured.Y, width, measured.Height, measured.Children)
+            ? pass.Pool.Block(child, 0, measured.Y, width, measured.Height, measured.Children)
             : pass.ArrangeChild(child, width, height, slot, probe);
     }
 
     // The widths that children had before smaller text gave a part of them back; nothing when no text did. Where children share a font size, the text that needs the
     // smallest one asked first, and the others only grow for that size: they have the width of that text.
-    private static double[] FindGiven(LayoutPass pass, LayoutItem item, LayoutBlock[] blocks)
+    private static void FindGiven(LayoutPass pass, LayoutItem item, List<LayoutBlock> blocks, List<double> given)
     {
-        if (!blocks.Any(static block => block.GreatestWidth > block.Width + LayoutPass.Tolerance))
+        bool gaveBack = false;
+        foreach (LayoutBlock block in blocks)
         {
-            return [];
+            gaveBack |= block.GreatestWidth > block.Width + LayoutPass.Tolerance;
         }
 
-        double[] given = [.. blocks.Select(static block => block.GreatestWidth)];
-        bool sharesFont = pass.Solver.GetGroups(item).Any(group => ConstraintSolver.IsFontSize(group.Constraint.Type));
-        if (sharesFont)
+        if (!gaveBack)
         {
-            KeepFirst(pass, item, blocks, given);
+            return;
         }
 
-        foreach (ConstraintBinding group in pass.Solver.GetGroups(item).Where(group => group.Constraint.Type == ConstraintType.Width))
+        List<ConstraintBinding> groups = pass.Solver.GetGroups(item);
+        bool sharesFont = false;
+        foreach (ConstraintBinding group in groups)
         {
-            int[] members = [.. Enumerable.Range(0, blocks.Length).Where(i => given[i] > 0 && group.Targets.Contains(blocks[i].Item))];
-            if (members.Length > 0)
+            sharesFont |= ConstraintSolver.IsFontSize(group.Constraint.Type);
+        }
+
+        foreach (LayoutBlock block in blocks)
+        {
+            given.Add(block.GreatestWidth);
+        }
+
+        foreach (ConstraintBinding group in groups)
+        {
+            if (sharesFont && group.Constraint.Type == ConstraintType.PrimaryFontSize)
             {
-                double least = sharesFont ? members.Min(i => blocks[i].PrimaryPt) : double.PositiveInfinity;
-                double width = members.Where(i => blocks[i].PrimaryPt <= least).Max(i => given[i]);
-                foreach (int i in members)
-                {
-                    given[i] = width;
-                }
+                KeepFirst(pass, item, group, blocks, given);
             }
         }
 
-        return given;
+        foreach (ConstraintBinding group in groups)
+        {
+            if (group.Constraint.Type == ConstraintType.Width)
+            {
+                ShareGiven(group, blocks, given, sharesFont);
+            }
+        }
+    }
+
+    // The members of a group with equal widths all get the width of the one whose text is the smallest.
+    private static void ShareGiven(ConstraintBinding group, List<LayoutBlock> blocks, List<double> given, bool sharesFont)
+    {
+        double least = double.PositiveInfinity;
+        for (int i = 0; sharesFont && i < blocks.Count; i++)
+        {
+            least = IsMember(i) ? Math.Min(least, blocks[i].PrimaryPt) : least;
+        }
+
+        double width = 0;
+        for (int i = 0; i < blocks.Count; i++)
+        {
+            width = IsMember(i) && blocks[i].PrimaryPt <= least ? Math.Max(width, given[i]) : width;
+        }
+
+        for (int i = 0; i < blocks.Count; i++)
+        {
+            given[i] = IsMember(i) ? width : given[i];
+        }
+
+        bool IsMember(int index)
+        {
+            return given[index] > 0 && group.Targets.Contains(blocks[index].Item);
+        }
     }
 
     // Among texts that share a font size but no width, only the first one with the smallest text asks for more than it needs (macOS 16.118.1, Spiral Picture).
-    private static void KeepFirst(LayoutPass pass, LayoutItem item, LayoutBlock[] blocks, double[] given)
+    private static void KeepFirst(LayoutPass pass, LayoutItem item, ConstraintBinding group, List<LayoutBlock> blocks, List<double> given)
     {
-        foreach (ConstraintBinding group in pass.Solver.GetGroups(item).Where(group => group.Constraint.Type == ConstraintType.PrimaryFontSize))
+        int first = -1;
+        for (int i = 0; i < blocks.Count; i++)
         {
-            int[] members = [.. Enumerable.Range(0, blocks.Length).Where(i => given[i] > 0 && group.Targets.Contains(blocks[i].Item) && !HasSharedWidth(pass, item, blocks[i].Item))];
-            int first = members.Length == 0 ? -1 : members.MinBy(i => blocks[i].PrimaryPt);
-            foreach (int i in members.Where(i => i != first))
-            {
-                given[i] = 0;
-            }
+            first = IsMember(i) && (first < 0 || blocks[i].PrimaryPt < blocks[first].PrimaryPt) ? i : first;
+        }
+
+        for (int i = 0; i < blocks.Count; i++)
+        {
+            given[i] = i != first && IsMember(i) ? 0 : given[i];
+        }
+
+        bool IsMember(int index)
+        {
+            return given[index] > 0 && group.Targets.Contains(blocks[index].Item) && !HasSharedWidth(pass, item, blocks[index].Item);
         }
     }
 
     private static bool HasSharedWidth(LayoutPass pass, LayoutItem item, LayoutItem child)
     {
-        return pass.Solver.GetGroups(item).Any(group => group.Constraint.Type == ConstraintType.Width && group.Targets.Contains(child));
+        foreach (ConstraintBinding group in pass.Solver.GetGroups(item))
+        {
+            if (group.Constraint.Type == ConstraintType.Width && group.Targets.Contains(child))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    // What the text of the children did to their lengths, from one layout of the flow to the next.
-    private sealed class Lengths(int count)
-    {
-        /// <summary>Gets the lengths of children that their text made longer: a smaller scale shrinks these and does not let them grow again.</summary>
-        internal double[] Grown { get; } = new double[count];
+    /// <summary>What the text of the children did to their lengths, from one layout of the flow to the next.</summary>
+    /// <param name="Grown">The lengths of children that their text made longer: a smaller scale shrinks these and does not let them grow again.</param>
+    /// <param name="Given">The widths that the children had before smaller text gave a part of them back; it is empty when none did.</param>
+    private readonly record struct Lengths(List<double> Grown, List<double> Given);
 
-        /// <summary>Gets or sets the widths that the children had before smaller text gave a part of them back; it is empty when none did.</summary>
-        internal double[] Given { get; set; } = [];
+    private readonly struct Placer(LayoutPass pass, LayoutItem item, LayoutSlot slot, FlowDirection direction, bool isUniform, Lengths lengths) : IPlacer
+    {
+        public LayoutBlock Place(double scale, bool probe)
+        {
+            return LinearAlgorithm.Place(pass, item, slot, direction, isUniform, scale, probe, lengths);
+        }
     }
 }

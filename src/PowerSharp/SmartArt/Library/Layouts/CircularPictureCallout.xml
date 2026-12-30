@@ -900,10 +900,10 @@
         <dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape>
         <dgm:presOf axis="desOrSelf" ptType="node"/>
         <dgm:constrLst>
-          <dgm:constr type="lMarg" val="0"/>
-          <dgm:constr type="tMarg" val="0"/>
-          <dgm:constr type="rMarg" val="0"/>
-          <dgm:constr type="bMarg" val="0"/>
+          <dgm:constr type="lMarg"/>
+          <dgm:constr type="tMarg"/>
+          <dgm:constr type="rMarg"/>
+          <dgm:constr type="bMarg"/>
         </dgm:constrLst>
         <dgm:ruleLst>
           <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
@@ -961,9 +961,9 @@
             <dgm:constrLst>
               <dgm:constr type="w" refType="primFontSz" fact="0.3"/>
               <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
-              <dgm:constr type="tMarg" val="0"/>
+              <dgm:constr type="tMarg"/>
               <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
-              <dgm:constr type="bMarg" val="0"/>
+              <dgm:constr type="bMarg"/>
             </dgm:constrLst>
             <dgm:ruleLst>
               <dgm:rule type="w" val="INF" fact="NaN" max="NaN"/>

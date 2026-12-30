@@ -31,13 +31,13 @@ public sealed class DefinitionPreservation
     internal DefinitionPreservation(IEnumerable<PreservedPayload>? payloads = null, IEnumerable<KeyValuePair<string, string>>? rawValues = null)
     {
         Payloads = DefinitionList.Copy(payloads);
-        var values = new Dictionary<string, string>(StringComparer.Ordinal);
+        Dictionary<string, string>? values = null;
         foreach (KeyValuePair<string, string> pair in rawValues ?? [])
         {
-            values[pair.Key] = pair.Value;
+            (values ??= new Dictionary<string, string>(StringComparer.Ordinal))[pair.Key] = pair.Value;
         }
 
-        RawValues = new ReadOnlyDictionary<string, string>(values);
+        RawValues = values is null ? ReadOnlyDictionary<string, string>.Empty : new ReadOnlyDictionary<string, string>(values);
     }
 
     /// <summary>Gets the instance that keeps nothing.</summary>

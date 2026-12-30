@@ -37,7 +37,7 @@ public sealed partial class SmartArtLibrary
     {
         using JsonDocument layouts = OpenTable("layouts.json");
         using JsonDocument styles = OpenTable("styles.json");
-        _layouts = new(layouts.RootElement.GetProperty("layouts"), CreateLayoutInfo, static path => ReadDefinition(path, LayoutDefinitionReader.Read));
+        _layouts = new(layouts.RootElement.GetProperty("layouts"), CreateLayoutInfo, ReadLayout);
         _colorStyles = new(styles.RootElement.GetProperty("colorStyles"), static (member, row) => CreateStyleInfo(member.ToString(), row), static path => ReadDefinition(path, ColorsDefinitionReader.Read));
         _quickStyles = new(styles.RootElement.GetProperty("quickStyles"), static (member, row) => CreateStyleInfo(member.ToString(), row), static path => ReadDefinition(path, QuickStyleDefinitionReader.Read));
         _added = ImmutableDictionary.Create<string, LayoutDefinition>(StringComparer.Ordinal);
@@ -168,6 +168,25 @@ public sealed partial class SmartArtLibrary
     {
         using Stream stream = EmbeddedResources.Open(ResourcePrefix + name);
         return JsonDocument.Parse(stream);
+    }
+
+    private static LayoutDefinition ReadLayout(string path)
+    {
+        using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
+        var context = new PptxReadContext(scope);
+
+        byte[] buffer = EmbeddedXml.Rent(ResourcePrefix + path.Replace('/', '.'), out int length);
+        try
+        {
+            using var lists = new ConstraintListCutter();
+            length = lists.Cut(buffer.AsSpan(0, length));
+            using PptxPartReader reader = context.OpenStream(new MemoryStream(buffer, 0, length, writable: false), "/ppt/diagrams/library.xml", ownsStream: true);
+            return LayoutDefinitionReader.Read(context, reader, lists) ?? throw new InvalidOperationException("The embedded SmartArt definition " + path + " cannot be read.");
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
     }
 
     private static T ReadDefinition<T>(string path, Func<PptxReadContext, PptxPartReader, T?> read)

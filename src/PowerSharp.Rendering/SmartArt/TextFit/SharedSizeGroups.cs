@@ -21,18 +21,20 @@ internal static class SharedSizeGroups
     private const double RoundedPt = 0.5 + LayoutPass.Tolerance;
 
     /// <summary>Lays children out and gives those that share a size (<c>op="equ"</c>) the least font size and the greatest grown height or width of their group.</summary>
-    /// <param name="solver">The values.</param>
+    /// <param name="pass">The layout.</param>
     /// <param name="item">The container.</param>
-    /// <param name="place">Places its children at a scale; the second argument says whether only the sizes matter.</param>
+    /// <param name="place">Places its children.</param>
     /// <param name="scale">The scale.</param>
     /// <param name="probe">Whether only the sizes matter.</param>
-    internal static LayoutBlock Arrange(ConstraintSolver solver, LayoutItem item, Func<double, bool, LayoutBlock> place, double scale, bool probe)
+    internal static LayoutBlock Arrange<TPlacer>(LayoutPass pass, LayoutItem item, TPlacer place, double scale, bool probe)
+        where TPlacer : struct, IPlacer
     {
-        IReadOnlyList<ConstraintBinding> groups = solver.GetGroups(item);
-        IReadOnlyList<ConstraintBinding> followers = solver.GetFollowers(item);
-        for (int i = 0; i < groups.Count; i++)
+        ConstraintSolver solver = pass.Solver;
+        List<ConstraintBinding> groups = solver.GetGroups(item);
+        List<ConstraintBinding> followers = solver.GetFollowers(item);
+        foreach (ConstraintBinding group in groups)
         {
-            SetShared(solver, groups[i], null);
+            SetShared(solver, group, null);
         }
 
         foreach (ConstraintBinding follower in followers)
@@ -40,7 +42,8 @@ internal static class SharedSizeGroups
             SetFollowed(solver, follower, null);
         }
 
-        LayoutBlock block = place(scale, probe);
+        PoolMark mark = pass.Pool.Mark();
+        LayoutBlock block = place.Place(scale, probe);
         for (int round = 0; round < Rounds; round++)
         {
             // A size that may not be greater than the one of a text that comes later in the tree is known only now.
@@ -50,28 +53,31 @@ internal static class SharedSizeGroups
                 break;
             }
 
-            var blocks = new Dictionary<LayoutItem, LayoutBlock>();
-            foreach (LayoutBlock inner in block.SelfAndDescendants())
+            Dictionary<LayoutItem, LayoutBlock> blocks = pass.Pool.Map();
+            Collect(blocks, block);
+
+            // Font sizes come first: the smaller text needs less room than the text that made another group grow, and the next round measures it.
+            bool hasSmallerText = false;
+            foreach (ConstraintBinding group in groups)
             {
-                _ = blocks.TryAdd(inner.Item, inner);
+                hasSmallerText |= ConstraintSolver.IsFontSize(group.Constraint.Type) && Share(pass, group, blocks);
             }
 
-            bool hasSmallerText = false;
-            foreach (ConstraintBinding group in groups.OrderBy(static group => ConstraintSolver.IsFontSize(group.Constraint.Type) ? 0 : 1))
+            changed |= hasSmallerText;
+            foreach (ConstraintBinding group in groups)
             {
-                if (hasSmallerText && !ConstraintSolver.IsFontSize(group.Constraint.Type))
+                if (ConstraintSolver.IsFontSize(group.Constraint.Type))
                 {
-                    // The smaller text needs less room than the text that made this group grow. The next round measures it.
-                    SetShared(solver, group, null);
                     continue;
                 }
 
-                LayoutBlock[] members = [.. group.Targets.Select(blocks.GetValueOrDefault).OfType<LayoutBlock>()];
-                if (FindShared(group, members) is { } shared)
+                if (hasSmallerText)
                 {
-                    SetShared(solver, group, shared);
-                    changed = true;
-                    hasSmallerText |= ConstraintSolver.IsFontSize(group.Constraint.Type);
+                    SetShared(solver, group, null);
+                }
+                else
+                {
+                    changed |= Share(pass, group, blocks);
                 }
             }
 
@@ -85,10 +91,42 @@ internal static class SharedSizeGroups
                 break;
             }
 
-            block = place(scale, probe);
+            pass.Pool.Release(mark);
+            block = place.Place(scale, probe);
         }
 
         return block;
+    }
+
+    // The first block of an item counts, in the order of the tree.
+    private static void Collect(Dictionary<LayoutItem, LayoutBlock> blocks, LayoutBlock block)
+    {
+        _ = blocks.TryAdd(block.Item, block);
+        for (int i = 0; i < block.Children.Count; i++)
+        {
+            Collect(blocks, block.Children[i].Block);
+        }
+    }
+
+    // Gives the members of a group the size that their blocks ask for, and tells whether that changes one of them.
+    private static bool Share(LayoutPass pass, ConstraintBinding group, Dictionary<LayoutItem, LayoutBlock> blocks)
+    {
+        List<LayoutBlock> members = pass.Pool.Blocks(group.Targets.Count);
+        for (int i = 0; i < group.Targets.Count; i++)
+        {
+            if (blocks.TryGetValue(group.Targets[i], out LayoutBlock? member))
+            {
+                members.Add(member);
+            }
+        }
+
+        if (FindShared(group, members) is not { } shared)
+        {
+            return false;
+        }
+
+        SetShared(pass.Solver, group, shared);
+        return true;
     }
 
     private static bool HasTextAboveBound(ConstraintSolver solver, LayoutBlock block)
@@ -113,7 +151,7 @@ internal static class SharedSizeGroups
     // own container made it smaller (macOS 16.118.1, the bands of Labeled Hierarchy).
     private static bool Follow(ConstraintSolver solver, ConstraintBinding group, Dictionary<LayoutItem, LayoutBlock> blocks)
     {
-        if (solver.FindReference(group) is not { } reference || group.Targets.Any(target => !IsBefore(reference, target)) || !blocks.TryGetValue(reference, out LayoutBlock? drawn))
+        if (solver.FindReference(group) is not { } reference || !IsBeforeAll(reference, group.Targets) || !blocks.TryGetValue(reference, out LayoutBlock? drawn))
         {
             return false;
         }
@@ -147,51 +185,53 @@ internal static class SharedSizeGroups
         return true;
     }
 
-    // How much the containers around both of two items scaled them, below the item whose constraint connects the two.
-    private static double GetSharedScale(LayoutItem declarer, LayoutItem one, LayoutItem other, bool isHeight)
+    private static bool IsBeforeAll(LayoutItem one, IReadOnlyList<LayoutItem> others)
     {
-        List<LayoutItem> first = PathTo(one);
-        List<LayoutItem> second = PathTo(other);
-        int i = 1;
-        while (i < first.Count && i < second.Count && first[i] == second[i])
+        for (int i = 0; i < others.Count; i++)
         {
-            i++;
+            if (!IsBefore(one, others[i]))
+            {
+                return false;
+            }
         }
 
-        return i >= second.Count ? 1 : isHeight ? second[i].ScaleY / declarer.ScaleY : second[i].ScaleX / declarer.ScaleX;
+        return true;
     }
 
     // Whether an item comes earlier in the presentation tree than another one.
     private static bool IsBefore(LayoutItem one, LayoutItem other)
     {
-        List<LayoutItem> first = PathTo(one);
-        List<LayoutItem> second = PathTo(other);
-        int i = 0;
-        while (i < first.Count && i < second.Count && first[i] == second[i])
+        // Items are numbered with all children of an item in a row, so the ancestors that are siblings tell the order.
+        LayoutItem first = one;
+        LayoutItem second = other;
+        while (first.Depth > second.Depth)
         {
-            i++;
+            first = first.Parent!;
         }
 
-        return i == first.Count ? i < second.Count
-            : i < second.Count && first[i].Parent!.Children.TakeWhile(child => child != first[i]).All(child => child != second[i]);
-    }
-
-    private static List<LayoutItem> PathTo(LayoutItem item)
-    {
-        var path = new List<LayoutItem>();
-        for (LayoutItem? step = item; step is not null; step = step.Parent)
+        while (second.Depth > first.Depth)
         {
-            path.Insert(0, step);
+            second = second.Parent!;
         }
 
-        return path;
+        if (first == second)
+        {
+            return one.Depth < other.Depth;
+        }
+
+        while (first.Parent != second.Parent)
+        {
+            (first, second) = (first.Parent!, second.Parent!);
+        }
+
+        return first.Index < second.Index;
     }
 
     private static void SetFollowed(ConstraintSolver solver, ConstraintBinding group, double? value)
     {
-        foreach (LayoutItem target in group.Targets)
+        for (int i = 0; i < group.Targets.Count; i++)
         {
-            solver.Store.Fit(target, group.Constraint.Type, value);
+            solver.Store.Fit(group.Targets[i], group.Constraint.Type, value);
         }
     }
 
@@ -201,25 +241,56 @@ internal static class SharedSizeGroups
             && (block.PrimaryPt > solver.GetGreatest(block.Item, ConstraintType.PrimaryFontSize) + RoundedPt || block.SecondaryPt > solver.GetGreatest(block.Item, ConstraintType.SecondaryFontSize) + RoundedPt);
     }
 
-    private static double? FindShared(ConstraintBinding group, LayoutBlock[] members)
+    private static double? FindShared(ConstraintBinding group, List<LayoutBlock> members)
     {
-        ConstraintType type = group.Constraint.Type;
-        switch (type)
+        switch (group.Constraint.Type)
         {
             case ConstraintType.PrimaryFontSize or ConstraintType.SecondaryFontSize:
-                (double Size, double Part)[] sizes = [.. members.Where(static member => member.Item.Custom?.CustomText != true)
-                    .Select(member => (type == ConstraintType.PrimaryFontSize ? member.PrimaryPt : member.SecondaryPt, group.GetPart(member.Item))).Where(static size => size.Item1 > 0)];
+                return FindSharedFont(group, members);
+            case ConstraintType.Height or ConstraintType.Width:
+                bool isHeight = group.Constraint.Type == ConstraintType.Height;
+                double greatest = double.NegativeInfinity;
+                foreach (LayoutBlock member in members)
+                {
+                    greatest = (isHeight ? member.GrewHigher : member.GrewWider) ? Math.Max(greatest, isHeight ? member.Height : member.Width) : greatest;
+                }
 
-                double least = sizes.Length == 0 ? 0 : sizes.Min(size => GetWhole(size.Size, size.Part));
-                return sizes.Any(size => size.Size > Math.Round(least * size.Part, MidpointRounding.AwayFromZero) + LayoutPass.Tolerance) ? least : null;
-            case ConstraintType.Height when members.Any(static member => member.GrewHigher):
-                double highest = members.Where(static member => member.GrewHigher).Max(static member => member.Height);
-                return members.Any(member => member.Height < highest - LayoutPass.Tolerance) ? highest : null;
-            case ConstraintType.Width when members.Any(static member => member.GrewWider):
-                double widest = members.Where(static member => member.GrewWider).Max(static member => member.Width);
-                return members.Any(member => member.Width < widest - LayoutPass.Tolerance) ? widest : null;
+                foreach (LayoutBlock member in members)
+                {
+                    if ((isHeight ? member.Height : member.Width) < greatest - LayoutPass.Tolerance)
+                    {
+                        return greatest;
+                    }
+                }
+
+                return null;
             default:
                 return null;
+        }
+    }
+
+    private static double? FindSharedFont(ConstraintBinding group, List<LayoutBlock> members)
+    {
+        double least = double.PositiveInfinity;
+        foreach (LayoutBlock member in members)
+        {
+            least = GetSize(member) is > 0 and var size ? Math.Min(least, GetWhole(size, group.GetPart(member.Item))) : least;
+        }
+
+        foreach (LayoutBlock member in members)
+        {
+            if (GetSize(member) is > 0 and var size && size > Math.Round(least * group.GetPart(member.Item), MidpointRounding.AwayFromZero) + LayoutPass.Tolerance)
+            {
+                return least;
+            }
+        }
+
+        return null;
+
+        // Text whose size the user chose decides nothing.
+        double GetSize(LayoutBlock member)
+        {
+            return member.Item.Custom?.CustomText == true ? 0 : group.Constraint.Type == ConstraintType.PrimaryFontSize ? member.PrimaryPt : member.SecondaryPt;
         }
     }
 
@@ -229,7 +300,8 @@ internal static class SharedSizeGroups
         return part == 1 ? size : Math.Max(1, Math.Ceiling((size + 0.5) / part) - 1);
     }
 
-    private static void SetShared(ConstraintSolver solver, ConstraintBinding group, double? value)
+    /// <summary>Gives the members of a group the size that they share, or takes it away with <see langword="null"/>.</summary>
+    internal static void SetShared(ConstraintSolver solver, ConstraintBinding group, double? value)
     {
         for (int i = 0; i < group.Targets.Count; i++)
         {

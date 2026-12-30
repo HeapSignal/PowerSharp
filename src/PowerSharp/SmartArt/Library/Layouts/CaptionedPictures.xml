@@ -55,8 +55,8 @@
         <dgm:choose name="framedKind">
           <dgm:if name="framedWithRemarks" axis="ch" ptType="node" func="cnt" op="gte" val="1">
             <dgm:constrLst>
-              <dgm:constr type="w" for="ch" forName="card" refType="w" fact="1"/>
-              <dgm:constr type="h" for="ch" forName="card" refType="h" fact="1"/>
+              <dgm:constr type="w" for="ch" forName="card" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="card" refType="h"/>
               <dgm:constr type="l" for="ch" forName="photo" refType="w" fact="0.05"/>
               <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.9"/>
               <dgm:constr type="l" for="ch" forName="caption" refType="w" fact="0.05"/>
@@ -73,8 +73,8 @@
           </dgm:if>
           <dgm:else name="framedPlain">
             <dgm:constrLst>
-              <dgm:constr type="w" for="ch" forName="card" refType="w" fact="1"/>
-              <dgm:constr type="h" for="ch" forName="card" refType="h" fact="1"/>
+              <dgm:constr type="w" for="ch" forName="card" refType="w"/>
+              <dgm:constr type="h" for="ch" forName="card" refType="h"/>
               <dgm:constr type="l" for="ch" forName="photo" refType="w" fact="0.05"/>
               <dgm:constr type="w" for="ch" forName="photo" refType="w" fact="0.9"/>
               <dgm:constr type="l" for="ch" forName="caption" refType="w" fact="0.05"/>

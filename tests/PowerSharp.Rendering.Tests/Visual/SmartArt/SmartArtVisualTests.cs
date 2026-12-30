@@ -34,36 +34,61 @@ public sealed class SmartArtVisualTests
         using var files = ReferencePictures.Open("smartart-corpus", "smartart-corpus");
         using var run = new ReferenceRun(TestContext, engine ? "visual-smartart-engine" : "visual-smartart-drawing");
         List<string> faults = [];
-        foreach (string name in files.Names.Where(static name => name.EndsWith(".pptx", StringComparison.Ordinal)))
+        CompareDecks(files, files.Names, engine, "layout", run, faults, TestContext);
+        Finish(run, faults, TestContext);
+    }
+
+    /// <summary>Compares every slide of the decks among the files with its picture.</summary>
+    /// <param name="files">The files that the step brought.</param>
+    /// <param name="names">Those to compare; the names that do not end with <c>.pptx</c> are ignored.</param>
+    /// <param name="engine">Whether our engine lays the diagrams out, or their drawing is shown.</param>
+    /// <param name="tag">The property of a slide in the list of the deck that names what the slide shows.</param>
+    /// <param name="run">Gets the scores.</param>
+    /// <param name="faults">Gets the slides whose fills differ.</param>
+    /// <param name="context">The test.</param>
+    internal static void CompareDecks(ReferencePictures files, IEnumerable<string> names, bool engine, string tag, ReferenceRun run, List<string> faults, TestContext context)
+    {
+        foreach (string name in names.Where(static name => name.EndsWith(".pptx", StringComparison.Ordinal)))
         {
             string deckName = name[..^".pptx".Length];
             using var cases = JsonDocument.Parse(files.Read(deckName + ".json")!);
             using var deck = Presentation.Load(files.Read(name)!);
             foreach (JsonElement entry in cases.RootElement.EnumerateArray())
             {
-                TestContext.CancellationToken.ThrowIfCancellationRequested();
+                context.CancellationToken.ThrowIfCancellationRequested();
                 int number = entry.GetProperty("slide").GetInt32();
                 SmartArtDiagram diagram = deck.Slides[number - 1].Shapes.Shapes.OfType<DiagramShape>().Single().Diagram;
                 string layout = entry.GetProperty("layout").GetString()!;
                 if (engine && !TryRefresh(diagram, $"{deckName}#{number} {layout}", faults))
                 {
-                    // Without shapes the slide shows nothing, and that is what its score says.
-                    diagram.Load(new SmartArtDrawing([]));
+                    diagram.RefreshDrawing(new SmartArtLayoutService(), context.CancellationToken);
                 }
 
+                string shown = entry.GetProperty(tag).GetString()!;
                 RgbaImage expected = ExpectedPictures.Decode(files.Read($"{deckName}/slide{number}.png") ?? throw new AssertFailedException($"{deckName} has no picture of slide {number}."));
-                RgbaImage actual = run.Compare(deckName, number, [layout[(layout.LastIndexOf('/') + 1)..]], deck.Slides[number - 1], expected);
-                double fills = FillDifference(expected, actual);
-                if (fills > MostFillDifference)
-                {
-                    faults.Add($"{deckName}#{number} {layout}: the fills differ by {fills:0.0}");
-                }
+                RgbaImage actual = run.Compare(deckName, number, [shown[(shown.LastIndexOf('/') + 1)..]], deck.Slides[number - 1], expected);
+                CheckFills(faults, $"{deckName}#{number} {shown}", expected, actual);
             }
         }
+    }
 
-        TestContext.WriteLine(string.Join('\n', faults));
-        run.Finish(SceneThresholds.Load() with { Median = 0.97, FifthPercentile = 0.93 }, TestContext);
-        Assert.IsEmpty(faults, string.Join('\n', faults));
+    /// <summary>Adds a fault when the fills of two pictures differ by more than the limit.</summary>
+    internal static void CheckFills(List<string> faults, string name, RgbaImage expected, RgbaImage actual)
+    {
+        double fills = FillDifference(expected, actual);
+        if (fills > MostFillDifference)
+        {
+            faults.Add($"{name}: the fills differ by {fills:0.0}");
+        }
+    }
+
+    /// <summary>Writes the report and holds the scores and the fills against the limits of TR-SMA-006.</summary>
+    internal static void Finish(ReferenceRun run, List<string> faults, TestContext context)
+    {
+        string list = string.Join('\n', faults);
+        context.WriteLine(list);
+        run.Finish(SceneThresholds.Load() with { Median = 0.97, FifthPercentile = 0.93 }, context);
+        Assert.IsEmpty(faults, list);
     }
 
     [TestMethod]

@@ -73,7 +73,7 @@ internal static class TextFitter
             switch (rule.Type)
             {
                 case ConstraintType.Width when IsStepped(rule, slot):
-                    askedWidth = Math.Max(askedWidth, Step(width, rule.Value, tried => Overflow(tried, height) <= 0));
+                    askedWidth = Math.Max(askedWidth, Step(width, rule.Value, new Trial(pass, item, double.NaN, height)));
                     width = Math.Max(width, Math.Min(askedWidth, goal));
                     break;
                 case ConstraintType.PrimaryFontSize or ConstraintType.SecondaryFontSize when item.Custom?.CustomText != true:
@@ -81,11 +81,7 @@ internal static class TextFitter
                     int least = Math.Max(1, (int)Math.Ceiling(Math.Min(goal, 4000)));
                     if (least < current)
                     {
-                        solver.Store.Fit(item, rule.Type, FindGreatest(least, (int)Math.Floor(current), size =>
-                        {
-                            solver.Store.Fit(item, rule.Type, size);
-                            return Overflow(width, height) <= 0;
-                        }));
+                        solver.Store.Fit(item, rule.Type, FindGreatest(least, (int)Math.Floor(current), new Trial(pass, item, width, height, rule.Type)));
                         bool isPrimary = rule.Type == ConstraintType.PrimaryFontSize;
                         pass.Trace?.Rule(item, rule, isPrimary ? Math.Max(current, replaced) : current, solver.Get(item, rule.Type));
                         replaced = isPrimary ? 0 : replaced;
@@ -135,7 +131,7 @@ internal static class TextFitter
         void Limit(ConstraintType type, double greatest)
         {
             greatest = Math.Max(1, Math.Floor(greatest));
-            if (greatest < solver.Get(item, type) && item.Instance.Rules.Exists(rule => rule.Type == type && rule.For == ConstraintRelationship.Self))
+            if (greatest < solver.Get(item, type) && HasOwnRule(item, type))
             {
                 solver.Store.Fit(item, type, greatest);
             }
@@ -143,19 +139,31 @@ internal static class TextFitter
 
         double GrowHeight(double to)
         {
-            return Grow(slot.Height, to, tried => Overflow(width, tried) / LayoutUnits.PointsPerMillimeter);
+            return Grow(slot.Height, to, new Trial(pass, item, width, double.NaN));
         }
 
         double GrowWidth(double to)
         {
-            return Grow(startWidth, to, tried => Overflow(tried, height) / LayoutUnits.PointsPerMillimeter, isWidth: true);
+            return Grow(startWidth, to, new Trial(pass, item, double.NaN, height), isWidth: true);
         }
 
         double Overflow(double width, double height)
         {
-            solver.Give(item, width, height);
-            return pass.Text.GetOverflow(item, width, height);
+            return new Trial(pass, item, width, height).GetOverflow();
         }
+    }
+
+    private static bool HasOwnRule(LayoutItem item, ConstraintType type)
+    {
+        foreach (Rule rule in item.Instance.Rules)
+        {
+            if (rule.Type == type && rule.For == ConstraintRelationship.Self)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // A width that goes to a value in millimeters in a container that shrinks what is too large for it.
@@ -165,13 +173,14 @@ internal static class TextFitter
     }
 
     /// <summary>Finds the first of 32 equal steps to a length at which the text fits, or the length itself when it never does.</summary>
-    internal static double Step(double from, double to, Func<double, bool> fits)
+    internal static double Step<TTrial>(double from, double to, TTrial trial)
+        where TTrial : struct, ITrial
     {
         (double low, double high) = (0, 1);
         for (int i = 0; i < ValueSteps; i++)
         {
             double middle = (low + high) / 2;
-            (low, high) = fits(from + ((to - from) * middle)) ? (low, middle) : (middle, high);
+            (low, high) = trial.GetOverflow(from + ((to - from) * middle)) <= 0 ? (low, middle) : (middle, high);
         }
 
         return from + ((to - from) * high);
@@ -191,27 +200,28 @@ internal static class TextFitter
     /// <summary>Finds a length that fits with little to spare, or the greatest one when none does.</summary>
     /// <param name="from">The length that does not fit.</param>
     /// <param name="to">The greatest length.</param>
-    /// <param name="overflow">How much too high the text is at a length: 0 or less when it fits, and infinity when a word is broken.</param>
+    /// <param name="trial">Tells how much too high the text is at a length: 0 or less when it fits, and infinity when a word is broken.</param>
     /// <param name="isWidth">Whether the length is a width. What is left of the height says nothing about it then.</param>
-    internal static double Grow(double from, double to, Func<double, double> overflow, bool isWidth = false)
+    internal static double Grow<TTrial>(double from, double to, TTrial trial, bool isWidth = false)
+        where TTrial : struct, ITrial
     {
         // Text rectangles of rounded shapes get narrower with the height, so a length can be too great for a word.
-        bool isBroken = double.IsPositiveInfinity(overflow(from));
+        bool isBroken = double.IsPositiveInfinity(trial.GetOverflow(from));
         double low = from;
         double high = Math.Min(to, from <= 0 ? 1 : from * 2);
-        double rest = overflow(high);
+        double rest = trial.GetOverflow(high);
         while (rest > 0 && high < to && (isBroken || !double.IsPositiveInfinity(rest)))
         {
             low = high;
             high = Math.Min(to, high * 2);
-            rest = overflow(high);
+            rest = trial.GetOverflow(high);
         }
 
         bool found = rest <= 0;
         if (!found && (isBroken || !double.IsPositiveInfinity(rest)))
         {
             // Where no line can be saved any more, the width goes back to the least one that is as good. A text that would take fewer lines gets all the room.
-            return isWidth && !double.IsPositiveInfinity(rest) && overflow(to * UnboundedWidth) >= rest - LayoutPass.Tolerance
+            return isWidth && !double.IsPositiveInfinity(rest) && trial.GetOverflow(to * UnboundedWidth) >= rest - LayoutPass.Tolerance
                 ? FindUseful(rest + LayoutPass.Tolerance)
                 : to;
         }
@@ -219,7 +229,7 @@ internal static class TextFitter
         for (int i = 0; i < GrowthSteps && !(found && IsEnough()); i++)
         {
             double middle = (low + high) / 2;
-            double tried = overflow(middle);
+            double tried = trial.GetOverflow(middle);
             if (tried <= 0 || (!found && double.IsPositiveInfinity(tried)))
             {
                 found |= tried <= 0;
@@ -239,7 +249,7 @@ internal static class TextFitter
             for (int i = 0; i < GrowthSteps && most - least > most * EnoughGrowth; i++)
             {
                 double middle = (least + most) / 2;
-                (least, most) = overflow(middle) <= goal ? (least, middle) : (middle, most);
+                (least, most) = trial.GetOverflow(middle) <= goal ? (least, middle) : (middle, most);
             }
 
             return most;
@@ -248,26 +258,54 @@ internal static class TextFitter
         bool IsEnough()
         {
             double least = high * (1 - EnoughGrowth);
-            return isWidth ? least <= low || overflow(least) > 0 : -rest <= high * EnoughGrowth;
+            return isWidth ? least <= low || trial.GetOverflow(least) > 0 : -rest <= high * EnoughGrowth;
         }
     }
 
     /// <summary>Finds the greatest whole number for which a test holds, which holds for all smaller ones; the least number when it never does.</summary>
-    internal static int FindGreatest(int least, int most, Func<int, bool> test)
+    internal static int FindGreatest<TTrial>(int least, int most, TTrial trial)
+        where TTrial : struct, ITrial
     {
-        while (least < most)
+        while (TryGetNext(least, most, out int middle))
         {
-            int middle = least + ((most - least + 1) / 2);
-            if (test(middle))
-            {
-                least = middle;
-            }
-            else
-            {
-                most = middle - 1;
-            }
+            (least, most) = trial.GetOverflow(middle) <= 0 ? (middle, most) : (least, middle - 1);
         }
 
         return least;
     }
+
+    /// <summary>Gets the number to test next in the search for the greatest one; there is none when only the least is left.</summary>
+    internal static bool TryGetNext(int least, int most, out int middle)
+    {
+        middle = least + ((most - least + 1) / 2);
+        return least < most;
+    }
+
+    /// <summary>A text in a box of which one thing is tried: the length that is not a number, or the size of a font.</summary>
+    private readonly struct Trial(LayoutPass pass, LayoutItem item, double width, double height, ConstraintType font = ConstraintType.None) : ITrial
+    {
+        public double GetOverflow(double value)
+        {
+            if (font == ConstraintType.None)
+            {
+                return new Trial(pass, item, double.IsNaN(width) ? value : width, double.IsNaN(height) ? value : height).GetOverflow() / LayoutUnits.PointsPerMillimeter;
+            }
+
+            pass.Solver.Store.Fit(item, font, value);
+            return GetOverflow();
+        }
+
+        internal double GetOverflow()
+        {
+            pass.Solver.Give(item, width, height);
+            return pass.Text.GetOverflow(item, width, height);
+        }
+    }
+}
+
+/// <summary>What a search in <see cref="TextFitter"/> tries; a struct, so that a search makes no object for it (NFR-SMA-007).</summary>
+internal interface ITrial
+{
+    /// <summary>Gets how much too large the text is with a value: 0 or less when it fits, and infinity when a word is broken.</summary>
+    double GetOverflow(double value);
 }

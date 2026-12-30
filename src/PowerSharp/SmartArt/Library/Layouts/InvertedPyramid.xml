@@ -162,7 +162,7 @@
       <dgm:presOf/>
       <dgm:constrLst>
         <dgm:constr type="h" for="ch" forName="tipFace" refType="h"/>
-        <dgm:constr type="pyraAcctRatio" val="0"/>
+        <dgm:constr type="pyraAcctRatio"/>
       </dgm:constrLst>
       <dgm:ruleLst/>
       <dgm:forEach name="tipEachFace" axis="ch" ptType="node">
@@ -184,7 +184,7 @@
       <dgm:presOf/>
       <dgm:constrLst>
         <dgm:constr type="h" for="ch" forName="tipStep" refType="h"/>
-        <dgm:constr type="pyraAcctRatio" val="0"/>
+        <dgm:constr type="pyraAcctRatio"/>
       </dgm:constrLst>
       <dgm:ruleLst/>
       <dgm:forEach name="tipEachLevel" axis="ch" ptType="node">

@@ -151,7 +151,8 @@ internal static class ExtrusionApproximator
     {
         if (element.Diagram is not null)
         {
-            return GetDepth(element) is { } depth ? Viewpoint.Parallel(depth, (float)GetBody(element)!.ExtrusionHeight!.Value.ToPoints()) : null;
+            return element.IsSeenExactly && GetBody(element)?.ExtrusionHeight is { Emu: > 0 } && element.Diagram.GetViewpoint(element.DiagramHeight, element.Transform) is { } eye ? eye
+                : GetDepth(element) is { } depth ? Viewpoint.Parallel(depth, (float)GetBody(element)!.ExtrusionHeight!.Value.ToPoints()) : null;
         }
 
         return element.Shape is VectorShape or Connector or PictureShape ? AffineCameraProjector.GetViewpoint(element.Shape, element.Format, element.Size, element.IsSeenExactly) : null;
