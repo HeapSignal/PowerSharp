@@ -11,11 +11,14 @@ namespace PowerSharp.Rendering.Scene;
 
 /// <summary>
 /// The line of a shape without width or height (RR-SHP-007). Its outline runs over itself, so the pixels at the sides of its stroke would be covered twice, which draws the line too wide. The stroke of the
-/// parts that the outline covers, each once, is the same area.
+/// parts that the outline covers, each once, is the same area. How far it reaches at its ends was measured in pictures that PowerPoint 16.0 build 20729 exported; its PDF files cut most pointed ends off.
 /// </summary>
 internal static class FlatOutline
 {
     private const float Tolerance = 0.05f;
+
+    /// <summary>The part of a line that is drawn twice for a round end, in points; too short to be seen.</summary>
+    private const float Turn = 1e-3f;
 
     /// <summary>Joins the outlines of a shape into one when they lie over each other on one upright or level line, as the frame and the bar of a callout without width do.</summary>
     /// <param name="paths">The outlines in points.</param>
@@ -54,9 +57,9 @@ internal static class FlatOutline
         var points = new ArrayBufferWriter<Vector2>();
         var figures = new ArrayBufferWriter<FlatSubpath>();
         Flattener.Flatten(path, Tolerance, points, figures);
-        var parts = new List<(float From, float To)>();
+        HashSet<float> corners = GetCorners(path, isUpright);
+        var parts = new List<Part>();
         float length = 0;
-        bool turnsBack = false;
         foreach (FlatSubpath figure in figures.WrittenSpan)
         {
             ReadOnlySpan<Vector2> line = points.WrittenSpan.Slice(figure.Start, figure.Count);
@@ -72,37 +75,62 @@ internal static class FlatOutline
 
             if (high > low)
             {
-                parts.Add((low, high));
-                turnsBack |= figure.IsClosed || TurnsBack(line, low, high);
+                parts.Add(new Part(low, high, GetEnd(line, figure.IsClosed, low), GetEnd(line, figure.IsClosed, high)));
             }
         }
 
         Unite(parts);
         float covered = 0;
-        var builder = new PathBuilder();
-        foreach ((float from, float to) in parts)
+        bool isOwn = true;
+        bool isRound = true;
+        foreach (Part part in parts)
         {
-            covered += to - from;
-            _ = builder.MoveTo(At(from)).LineTo(At(to));
+            covered += part.To - part.From;
+            isOwn &= part.Start == style.Cap && part.End == style.Cap;
+            isRound &= part.Start == StrokeCap.Round && part.End == StrokeCap.Round;
         }
 
         // A connector whose parts follow each other keeps its corners.
-        return parts.Count == 0 || length <= covered * 1.001f
-            ? (path, style)
-            : (builder.ToPath(), new StrokeStyle(style.Width, turnsBack ? GetCap(path, style.Join) : style.Cap, style.Join, style.MiterLimit));
-
-        // An open figure ends there with its cap, unless it goes that far on its way.
-        bool TurnsBack(ReadOnlySpan<Vector2> line, float low, float high)
+        if (parts.Count == 0 || (isOwn && length <= covered * 1.001f))
         {
-            foreach (Vector2 point in line[1..^1])
+            return (path, style);
+        }
+
+        var builder = new PathBuilder();
+        foreach (Part part in parts)
+        {
+            float from = part.Start == StrokeCap.Square ? part.From - (style.Width / 2) : part.From;
+            float to = part.End == StrokeCap.Square ? part.To + (style.Width / 2) : part.To;
+            bool turnsAtStart = !isRound && part.Start == StrokeCap.Round;
+            _ = builder.MoveTo(At(turnsAtStart ? from + Turn : from));
+            if (turnsAtStart)
             {
-                if (Place(point) == low || Place(point) == high)
-                {
-                    return true;
-                }
+                _ = builder.LineTo(At(from));
             }
 
-            return false;
+            _ = builder.LineTo(At(to));
+            if (!isRound && part.End == StrokeCap.Round)
+            {
+                _ = builder.LineTo(At(to - Turn));
+            }
+        }
+
+        return (builder.ToPath(), new StrokeStyle(style.Width, isRound ? StrokeCap.Round : StrokeCap.Flat, StrokeJoin.Round));
+
+        // The outline turns back at its ends. A round join is half a disk there. A pointed one is over every limit and is cut off, unless an edge lies there, whose corners are right angles.
+        // Where an open line only ends, it has its cap.
+        StrokeCap GetEnd(ReadOnlySpan<Vector2> line, bool isClosed, float place)
+        {
+            bool turns = isClosed || corners.Contains(place);
+            foreach (Vector2 point in line[1..^1])
+            {
+                turns |= Place(point) == place;
+            }
+
+            return !turns ? style.Cap
+                : style.Join == StrokeJoin.Round ? StrokeCap.Round
+                : style.Join == StrokeJoin.Miter && corners.Contains(place) ? StrokeCap.Square
+                : StrokeCap.Flat;
         }
 
         float Place(Vector2 point)
@@ -116,20 +144,47 @@ internal static class FlatOutline
         }
     }
 
-    private static void Unite(List<(float From, float To)> parts)
+    /// <summary>Gets the places where an edge of the outline is pressed to a point.</summary>
+    private static HashSet<float> GetCorners(Path path, bool isUpright)
     {
-        parts.Sort();
+        var corners = new HashSet<float>();
+        ReadOnlySpan<Vector2> points = path.Points;
+        Vector2 current = default;
+        foreach (PathVerb verb in path.Verbs)
+        {
+            int count = verb.PointCount();
+            if (verb == PathVerb.LineTo && points[0] == current)
+            {
+                _ = corners.Add(isUpright ? current.Y : current.X);
+            }
+
+            current = count == 0 ? current : points[count - 1];
+            points = points[count..];
+        }
+
+        return corners;
+    }
+
+    private static void Unite(List<Part> parts)
+    {
+        parts.Sort(static (a, b) => (a.From, a.To).CompareTo((b.From, b.To)));
         int last = 0;
         for (int i = 1; i < parts.Count; i++)
         {
-            if (parts[i].From <= parts[last].To)
+            Part part = parts[i];
+            Part whole = parts[last];
+            if (part.From > whole.To)
             {
-                parts[last] = (parts[last].From, Math.Max(parts[last].To, parts[i].To));
+                parts[++last] = part;
+                continue;
             }
-            else
-            {
-                parts[++last] = parts[i];
-            }
+
+            // Where two parts end at one place, the end that reaches farther is seen.
+            parts[last] = new Part(
+                whole.From,
+                Math.Max(whole.To, part.To),
+                part.From == whole.From ? Farther(whole.Start, part.Start) : whole.Start,
+                part.To == whole.To ? Farther(whole.End, part.End) : part.To > whole.To ? part.End : whole.End);
         }
 
         if (parts.Count > 0)
@@ -138,23 +193,13 @@ internal static class FlatOutline
         }
     }
 
-    // The outline turns back at its ends. A round join is half a disk there; a pointed one is over every limit, so it is cut off at the end. Only a box, the one of mathMinus for example, keeps
-    // its pointed corners. Measured in PowerPoint 16.0 build 20729.
-    private static StrokeCap GetCap(Path path, StrokeJoin join)
+    private static StrokeCap Farther(StrokeCap a, StrokeCap b)
     {
-        return join switch
-        {
-            StrokeJoin.Round => StrokeCap.Round,
-            StrokeJoin.Miter when IsBox(path) => StrokeCap.Square,
-            _ => StrokeCap.Flat,
-        };
+        return a == StrokeCap.Square || b == StrokeCap.Square ? StrokeCap.Square
+            : a == StrokeCap.Round || b == StrokeCap.Round ? StrokeCap.Round
+            : StrokeCap.Flat;
     }
 
-    // Two of the four sides of a box have no length when it is pressed flat.
-    private static bool IsBox(Path path)
-    {
-        ReadOnlySpan<Vector2> points = path.Points;
-        return path.Verbs.SequenceEqual([PathVerb.MoveTo, PathVerb.LineTo, PathVerb.LineTo, PathVerb.LineTo, PathVerb.Close])
-            && ((points[0] == points[1] && points[2] == points[3]) || (points[1] == points[2] && points[3] == points[0]));
-    }
+    /// <summary>A part of the line and how its ends look.</summary>
+    private readonly record struct Part(float From, float To, StrokeCap Start, StrokeCap End);
 }

@@ -9,7 +9,7 @@ BeginElement "slide:256/shape:4"
     FillPath path1 paint1 EvenOdd
   PopTransform
   PushTransform [1 0 0 1 10 20]
-    stroke1 = width 2 join Round miterLimit 8
+    stroke1 = width 2 miterLimit 8
     paint2 = Solid rgba(0 0 0 1)
     StrokePath path1 stroke1 paint2
   PopTransform
