@@ -40,6 +40,7 @@ fn content_at_every_row_offset_is_the_same_on_one_and_on_four_threads() {
     let mut pool = Pool::new(4);
     let threads = Eager(Threads::new(&mut pool, Kernels::best()));
     let mut scratch = Scratch::new();
+    let size = [if cfg!(miri) { 40 } else { 96 }, 160];
     for name in [
         "composite-clip-nested",
         "paint-solid-alpha",
@@ -50,10 +51,13 @@ fn content_at_every_row_offset_is_the_same_on_one_and_on_four_threads() {
         "effects-outer-shadow",
     ] {
         let list = golden(name);
-        for offset in 0..BAND_ROWS {
+        // Miri takes a thousand times as long: a boundary in the first and in the last row, and between, and the left part of the
+        // pages, which has pixels of each and as many rows.
+        let offsets = (0..BAND_ROWS).filter(|offset| !cfg!(miri) || [0, 33, 63].contains(offset));
+        for offset in offsets {
             let transform = Matrix([1.0, 0.0, 0.0, 1.0, 0.0, offset as f32]);
             let mut draw = |crew: &dyn Crew| {
-                draw_with(crew, &list, transform, [96, 160], &mut scratch, image, None).unwrap()
+                draw_with(crew, &list, transform, size, &mut scratch, image, None).unwrap()
             };
             let alone = draw(&Alone);
             assert!(alone.iter().any(|&value| value != 0), "{name} is empty");
@@ -132,21 +136,25 @@ fn a_cancelled_step_ends_after_the_band() {
     assert!(rows.load(Ordering::Relaxed) <= 3 * 64);
 }
 
+/// The teeth and the rows of the sawtooth. Miri takes a thousand times as long: a smaller one, still of several bands.
+const COMB: (i32, i32) = if cfg!(miri) { (40, 140) } else { (100, 300) };
+
 /// Draws a sawtooth with the given memory; the rows that were drawn, or the refusal.
 fn comb(crew: &dyn Crew, limit: u64) -> Result<Vec<i32>, RasterError> {
     let budget = Budget::new(limit);
     let mut coverage = PathCoverage::new();
     let point = |x: i32, y: i32| -> Point { [x as f32, y as f32] };
     let mut add = |from, to| coverage.add_edge(Edge { from, to }, &budget);
-    for x in 0..100 {
-        add(point(4 * x, 0), point(4 * x + 2, 300))?;
-        add(point(4 * x + 2, 300), point(4 * x + 4, 0))?;
+    let (teeth, height) = COMB;
+    for x in 0..teeth {
+        add(point(4 * x, 0), point(4 * x + 2, height))?;
+        add(point(4 * x + 2, height), point(4 * x + 4, 0))?;
     }
     let clip = PixelBox {
         left: 0,
         top: 0,
-        right: 400,
-        bottom: 300,
+        right: 4 * teeth,
+        bottom: height,
     };
     let options = FillOptions {
         clip,
@@ -175,14 +183,18 @@ fn the_refusal_of_memory_does_not_depend_on_the_threads() {
     let mut pool = Pool::new(8);
     let threads = Eager(Threads::new(&mut pool, Kernels::best()));
     let (mut done, mut refused) = (0, 0);
-    // Miri takes a thousand times as long, so it tries fewer of them.
-    let every = if cfg!(miri) { 40 } else { 1 };
-    for limit in (0..200).step_by(every).map(|step| step * 20_480) {
+    let limits: Vec<u64> = if cfg!(miri) {
+        // Too little for the edges, for the last buffer of the drawing, and enough.
+        vec![4_096, 300_000, 600_000]
+    } else {
+        (0..200).map(|step| step * 20_480).collect()
+    };
+    for limit in limits {
         let alone = comb(&Alone, limit);
         assert_eq!(comb(&threads, limit), alone, "{limit} bytes");
         match alone {
             Ok(rows) => {
-                assert_eq!(rows, (0..300).collect::<Vec<_>>());
+                assert_eq!(rows, (0..COMB.1).collect::<Vec<_>>());
                 done += 1;
             }
             Err(_) => refused += 1,

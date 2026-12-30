@@ -1178,11 +1178,11 @@ jobs:
             dotnet PowerSharp.Rendering.Native.Tests.dll --filter 'FullyQualifiedName~.Interop.|FullyQualifiedName~.Loading.|FullyQualifiedName~.Rendering.|FullyQualifiedName~.Imaging.|FullyQualifiedName~AbiVersionTests|FullyQualifiedName~SmokeTests' --progress off
 
   # T26.14.05, T26.14.07: the crates with `unsafe` code under Miri, which stands for UndefinedBehaviorSanitizer: rustc has none.
-  # All tests together take more than three hours, so each job runs an eighth of the test files (native/xtask/src/miri.rs).
+  # Each test runs in a process of its own, four at the same time, and each job has an eighth of the work (native/xtask/src/miri.rs).
   miri:
     name: miri (${{ matrix.part }})
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

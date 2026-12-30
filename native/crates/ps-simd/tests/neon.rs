@@ -8,54 +8,58 @@
 
 mod support;
 
-use ps_simd::Level;
+use ps_simd::{Level, detect};
+
+fn on_neon(test: fn(Level)) {
+    support::on(Level::Neon, detect::NEON, test);
+}
 
 #[test]
 fn compositing() {
-    support::compositing(Level::Neon);
+    on_neon(support::compositing);
 }
 
 #[test]
 fn the_shortest_slice_ends_a_row() {
-    support::the_shortest_slice_ends_a_row(Level::Neon);
+    on_neon(support::the_shortest_slice_ends_a_row);
 }
 
 #[test]
 fn every_product_of_two_bytes() {
-    support::every_product_of_two_bytes(Level::Neon);
+    on_neon(support::every_product_of_two_bytes);
 }
 
 #[test]
 fn linear_gradients() {
-    support::linear_gradients(Level::Neon);
+    on_neon(support::linear_gradients);
 }
 
 #[test]
 fn sampling() {
-    support::sampling(Level::Neon);
+    on_neon(support::sampling);
 }
 
 #[test]
 fn every_phase_at_the_extremes_of_the_texels() {
-    support::every_phase_at_the_extremes_of_the_texels(Level::Neon);
+    on_neon(support::every_phase_at_the_extremes_of_the_texels);
 }
 
 #[test]
 fn convolutions() {
-    support::convolutions(Level::Neon);
+    on_neon(support::convolutions);
 }
 
 #[test]
 fn levels_of_a_blur() {
-    support::levels_of_a_blur(Level::Neon);
+    on_neon(support::levels_of_a_blur);
 }
 
 #[test]
 fn blending() {
-    support::blending(Level::Neon);
+    on_neon(support::blending);
 }
 
 #[test]
 fn every_place_and_length() {
-    support::every_place_and_length(Level::Neon);
+    on_neon(support::every_place_and_length);
 }

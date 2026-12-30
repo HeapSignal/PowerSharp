@@ -12,7 +12,8 @@ mod golden;
 use golden::{Context, golden, options};
 use powersharp_render::abi_types::PS_OK;
 
-const THREADS: [u32; 4] = [1, 2, 3, 8];
+/// The first is what the others are compared with.
+const THREADS: &[u32] = if cfg!(miri) { &[1, 3] } else { &[1, 2, 3, 8] };
 
 /// The longer side of a page in pixels: many bands, and enough pixels for several threads also in the steps that are light.
 const PAGE_SIDE: f32 = if cfg!(miri) { 80.0 } else { 1_500.0 };
@@ -31,17 +32,23 @@ fn first_difference(a: &[u8], b: &[u8], width: u32) -> Option<[usize; 2]> {
 
 #[test]
 fn golden_pages_and_islands_are_the_same_for_every_number_of_threads() {
-    let contexts = THREADS.map(|threads| Context::new(&options(threads)));
+    let contexts: Vec<_> = THREADS
+        .iter()
+        .map(|&threads| Context::new(&options(threads)))
+        .collect();
     let mut islands = 0;
     for page in golden().into_iter().step_by(PAGE_STEP) {
         let side = page.list.page.width.max(page.list.page.height);
         let (scale, island_scale) = (PAGE_SIDE / side, ISLAND_SIDE / side);
         let (size, island_size) = (page.size(scale), page.size(island_scale));
-        let lists = [0, 1, 2, 3].map(|index: usize| contexts[index].load(&page.bytes));
+        let lists: Vec<_> = contexts
+            .iter()
+            .map(|context| context.load(&page.bytes))
+            .collect();
         let same = |what: &str, width: u32, draw: &dyn Fn(usize) -> (i32, Vec<u8>)| {
             let (status, expected) = draw(0);
             assert_eq!(status, PS_OK, "{} {what}", page.name);
-            for (index, threads) in THREADS.into_iter().enumerate().skip(1) {
+            for (index, threads) in THREADS.iter().enumerate().skip(1) {
                 let (status, pixels) = draw(index);
                 assert_eq!(status, PS_OK, "{} {what}", page.name);
                 let difference = first_difference(&expected, &pixels, width);

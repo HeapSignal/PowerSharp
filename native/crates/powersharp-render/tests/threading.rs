@@ -104,6 +104,9 @@ unsafe extern "C" fn get_pixel(
 
 #[test]
 fn eight_contexts_on_eight_threads_share_a_list() {
+    // Miri takes a thousand times as long. It sees a race in the order of the accesses, not by luck, and changes threads at random
+    // places of every call, so a few calls of each thread are enough.
+    let calls = if cfg!(miri) { 10 } else { 1000 };
     let shared = one_image();
     let list = Handles::of(&shared);
     std::thread::scope(|scope| {
@@ -119,7 +122,7 @@ fn eight_contexts_on_eight_threads_share_a_list() {
                     get_image: Some(get_pixel),
                     ..calls::callbacks()
                 };
-                for _ in 0..1000 {
+                for _ in 0..calls {
                     assert_eq!(own.render(&callbacks), PS_OK);
                 }
                 // SAFETY: the context is live and destroyed once.

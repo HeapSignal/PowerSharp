@@ -48,8 +48,8 @@ use crate::error::Error;
 use crate::limits::{self, Degraded, LayerScan, ResolvedLimits};
 
 /// The most commands one walk visits; the points of a clip path, and the glyphs of a run in a list
-/// that does not embed every outline, count as an eighth of a command each.
-pub const MAX_WORK: u64 = 1 << 22;
+/// that does not embed every outline, count as an eighth of a command each. Miri, which would walk them for a day, stops earlier.
+pub const MAX_WORK: u64 = if cfg!(miri) { 1 << 12 } else { 1 << 22 };
 
 /// An image at a size: one `get_image` call.
 pub use ps_compose::ImageKey as ImageRequest;

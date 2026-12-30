@@ -41,8 +41,12 @@ RUSTUP_TOOLCHAIN=nightly-2026-12-01 cargo xtask test --miri
   what does not fit there.
 - Miri runs the scalar kernels: `ps_simd::detect` finds no instruction set there. Its list of crates is checked against the sources, so a crate
   that gets its first `unsafe` has to be added to `xtask/src/miri.rs`.
-- Miri takes hours for all tests, so each job of the workflow runs one share of the test files with `--part 1/8` to `--part 8/8`. The log has
-  the time of each file.
+- Miri takes hours for all tests, so each job of the workflow runs one share of them with `--part 1/8` to `--part 8/8`. The shares are divided
+  by the seconds in `xtask/src/miri.rs`. The log has the time of each test; a new one that takes much longer than the others gets a line there.
+- Each test runs in a process of its own, because Miri keeps records of all the memory that a process uses: whole test files in one process
+  used up the memory of a runner. As many run at the same time as there are processors, four at most; `--jobs 1` runs one after the other.
+- Tests with large pictures or thousands of rounds are smaller under Miri (`cfg!(miri)`), with a comment that says why the same code still
+  runs. No test is left out.
 - Miri skips `ps-abi-tests`, which calls the C harness.
 
 ## Where the kernels are checked

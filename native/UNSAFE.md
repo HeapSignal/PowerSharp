@@ -165,8 +165,8 @@ function is its `# Safety` section: what the caller has to guarantee. Review a n
 
 | Where | What | Why it is sound |
 |---|---|---|
-| [crates/ps-raster/src/cancel.rs](crates/ps-raster/src/cancel.rs#L41):41 | function | `flag` must be null, or aligned and readable for `'a`. While `'a` lasts, other threads may write it only with stores that do not tear, such as a store to a `volatile int32_t`. |
-| [crates/ps-raster/src/cancel.rs](crates/ps-raster/src/cancel.rs#L47):47 | block | not null, and aligned and readable for `'a` by the contract; `AtomicI32` has the layout of `i32`, and only relaxed loads are made through the reference. |
+| [crates/ps-raster/src/cancel.rs](crates/ps-raster/src/cancel.rs#L42):42 | function | `flag` must be null, or aligned and readable for `'a`. While `'a` lasts, other threads may write it only with stores that do not tear, such as a store to a `volatile int32_t`. The pointer must be one that may also write the flag (`&raw mut`, not `&`), because the flag is read as an atomic; nothing is written through it. |
+| [crates/ps-raster/src/cancel.rs](crates/ps-raster/src/cancel.rs#L48):48 | block | not null, and aligned, readable and not from a shared reference by the contract; `AtomicI32` has the layout of `i32`, and only relaxed loads are made through the reference. |
 | [crates/ps-raster/src/surface.rs](crates/ps-raster/src/surface.rs#L164):164 | function | Unless the surface is empty, `pixels` must be valid for reads and writes of [`SurfaceGeometry::extent`] bytes for `'a`, and no other reference may access those bytes during `'a`. |
 | [crates/ps-raster/src/surface.rs](crates/ps-raster/src/surface.rs#L183):183 | block | `pixels` is not null, `extent <= isize::MAX` (checked by the geometry), u8 has alignment 1, and the caller guarantees `extent` valid, exclusively borrowed bytes for `'a`. This is the only place a target pointer becomes a slice. |
 | [crates/ps-raster/src/surface.rs](crates/ps-raster/src/surface.rs#L322):322 | function | Unless the image is empty, `pixels` must be valid for reads of [`SurfaceGeometry::extent`] bytes for `'a`, and nothing may write to those bytes during `'a`. |

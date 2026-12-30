@@ -103,9 +103,12 @@ fn a_flag_set_before_the_call_ends_it_without_a_callback() {
 
 #[test]
 fn a_flag_set_by_another_thread_ends_the_call_within_10_ms() {
-    let scene = many_images(10_000);
+    // Miri takes a thousand times as long, and its time says nothing: there the call has to end before it asks for all images, with the
+    // race between the two threads that the other runs have.
+    let (images, calls) = if cfg!(miri) { (100, 2) } else { (10_000, 10) };
+    let scene = many_images(images);
     // The time includes whatever else the machine does, so the best of a few calls counts.
-    let best = (0..10)
+    let best = (0..calls)
         .map(|_| {
             let host = Host::default();
             let (status, stored, returned) = std::thread::scope(|scope| {
@@ -123,12 +126,12 @@ fn a_flag_set_by_another_thread_ends_the_call_within_10_ms() {
             });
             assert_eq!(status, PS_ERR_CANCELLED);
             let got = host.got.load(Ordering::Relaxed);
-            assert!((5..10_000).contains(&got), "{got}");
+            assert!((5..images).contains(&got), "{got}");
             assert_eq!(host.released.load(Ordering::Relaxed), got);
             returned.duration_since(stored)
         })
         .min()
         .unwrap();
 
-    assert!(best < Duration::from_millis(10), "{best:?}");
+    assert!(cfg!(miri) || best < Duration::from_millis(10), "{best:?}");
 }

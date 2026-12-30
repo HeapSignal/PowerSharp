@@ -103,7 +103,8 @@ unsafe extern "C" fn get_image(
     // SAFETY: `out` is the valid out pointer of `get_image` (the ABI contract).
     unsafe {
         out.write(PsImageDesc {
-            pixels: pixels.as_ptr(),
+            // Taken from the unique reference, because `release_image` frees the pixels through this pointer.
+            pixels: pixels.as_mut_ptr().cast_const(),
             width,
             height,
             stride: width as usize * 4,

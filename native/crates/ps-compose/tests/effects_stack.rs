@@ -13,26 +13,26 @@ use fixture::check;
 
 #[test]
 fn shadows_have_the_managed_pixels() {
-    assert_eq!(check("effects.txt", "stack.outer"), 7);
-    assert_eq!(check("effects.txt", "stack.inner"), 7);
+    assert_eq!(check("effects.txt", "stack.outer", usize::MAX), 7);
+    assert_eq!(check("effects.txt", "stack.inner", usize::MAX), 7);
 }
 
 #[test]
 fn reflections_have_the_managed_pixels() {
-    assert_eq!(check("effects.txt", "stack.mirror"), 7);
+    assert_eq!(check("effects.txt", "stack.mirror", usize::MAX), 7);
 }
 
 #[test]
 fn effects_with_extreme_parameters_have_the_managed_pixels() {
-    assert_eq!(check("effects.txt", "stack.extreme"), 14);
+    assert_eq!(check("effects.txt", "stack.extreme", usize::MAX), 14);
 }
 
 #[test]
 fn a_fill_overlay_of_each_mode_has_the_managed_pixels() {
-    assert_eq!(check("effects.txt", "stack.overlay"), 16);
+    assert_eq!(check("effects.txt", "stack.overlay", usize::MAX), 16);
 }
 
 #[test]
 fn full_stacks_have_the_managed_pixels() {
-    assert_eq!(check("effects.txt", "stack.full"), 12);
+    assert_eq!(check("effects.txt", "stack.full", usize::MAX), 12);
 }

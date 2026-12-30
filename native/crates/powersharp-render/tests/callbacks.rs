@@ -24,7 +24,7 @@ use powersharp_render::abi_types::{
     PsContextOptions, PsImageDesc, PsIslandParams, PsRenderParams, PsStatus,
 };
 use powersharp_render::callbacks::{Callbacks, ImageTable};
-use powersharp_render::prefetch::ImageRequest;
+use powersharp_render::prefetch::{ImageRequest, MAX_WORK};
 use scene::{OPTIONS, Scene, on_target, table};
 use support::*;
 
@@ -592,7 +592,8 @@ fn a_render_call_charges_the_display_list_while_it_runs() {
 
 #[test]
 fn sub_lists_that_double_the_work_at_each_level_are_refused_quickly() {
-    // 2^24 images from 25 short streams.
+    // 2^24 images from 25 short streams, more than the limit in every build.
+    const { assert!(MAX_WORK < 1 << 24) };
     let streams: Vec<Vec<Bytes>> = (1..=24)
         .map(|next| vec![draw_list(next), draw_list(next)])
         .chain([vec![draw_image(0)]])
@@ -605,7 +606,7 @@ fn sub_lists_that_double_the_work_at_each_level_are_refused_quickly() {
         &file,
         &OPTIONS,
         PS_ERR_UNSUPPORTED,
-        "the page executes more than 4194304",
+        &format!("the page executes more than {MAX_WORK}"),
     );
 }
 

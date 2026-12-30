@@ -480,7 +480,15 @@ fn a_display_list_above_the_budget_is_refused_before_it_is_copied() {
 fn a_refusing_allocator_gives_out_of_memory_for_a_layer() {
     let ctx = Ctx::new(&ZERO);
 
-    let error = refusing(1 << 20, || ctx.get().alloc_surface(1024, 1024)).unwrap_err();
+    // Miri keeps many times the size of a surface in memory, so its surface has 256 KB in place of 4 MB; it is as many times as large as
+    // the blocks that are refused, so the same allocation fails.
+    let (side, from) = if cfg!(miri) {
+        (256, 1 << 16)
+    } else {
+        (1024, 1 << 20)
+    };
+
+    let error = refusing(from, || ctx.get().alloc_surface(side, side)).unwrap_err();
 
     assert_eq!(error.code(), PS_ERR_OUT_OF_MEMORY);
     assert_eq!(
@@ -488,7 +496,7 @@ fn a_refusing_allocator_gives_out_of_memory_for_a_layer() {
         0,
         "the payment is returned when the allocation fails"
     );
-    assert!(ctx.get().alloc_surface(1024, 1024).is_ok());
+    assert!(ctx.get().alloc_surface(side, side).is_ok());
 }
 
 #[test]

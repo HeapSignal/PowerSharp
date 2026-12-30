@@ -36,13 +36,14 @@ impl<'a> Cancel<'a> {
     /// # Safety
     ///
     /// `flag` must be null, or aligned and readable for `'a`. While `'a` lasts, other threads may write it only with
-    /// stores that do not tear, such as a store to a `volatile int32_t`.
+    /// stores that do not tear, such as a store to a `volatile int32_t`. The pointer must be one that may also write the
+    /// flag (`&raw mut`, not `&`), because the flag is read as an atomic; nothing is written through it.
     #[must_use]
     pub const unsafe fn from_ptr(flag: *const i32) -> Self {
         if flag.is_null() {
             return Self::NEVER;
         }
-        // SAFETY: not null, and aligned and readable for `'a` by the contract; `AtomicI32` has the layout of `i32`, and
+        // SAFETY: not null, and aligned, readable and not from a shared reference by the contract; `AtomicI32` has the layout of `i32`, and
         // only relaxed loads are made through the reference.
         Self(Some(unsafe { &*flag.cast::<AtomicI32>() }))
     }

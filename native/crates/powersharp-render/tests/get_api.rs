@@ -214,6 +214,11 @@ fn last_error_with_a_null_context_reports_the_fixed_text_and_a_null_buffer_only_
 fn cpu_features_reports_the_baseline_bits_of_the_target() {
     let bits = (table().cpu_features)();
 
+    // Miri has no instruction set (`ps_simd::detect`).
+    if cfg!(miri) {
+        assert_eq!(bits, 0);
+        return;
+    }
     #[cfg(target_arch = "x86_64")]
     assert_ne!(
         bits & powersharp_render::abi_types::PS_CPU_SSE2,

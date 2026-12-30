@@ -34,8 +34,12 @@ const OPERATORS: [CompositeOperator; 13] = [
 fn every_operator_after_every_mode_has_the_managed_results() {
     let text = fixture("operators.txt");
     let mut count = 0;
+    // Miri takes a thousand times as long. The mode and the operator are applied one after the other, so it tries each operator and
+    // each mode once or twice instead of every pair of them.
+    let is_run = |operator: usize, mode: usize| !cfg!(miri) || (operator + mode).is_multiple_of(12);
     for (operator_number, operator) in OPERATORS.into_iter().enumerate().skip(1) {
-        for (mode_number, mode) in MODES.into_iter().enumerate() {
+        let modes = MODES.into_iter().enumerate();
+        for (mode_number, mode) in modes.filter(|&(mode, _)| is_run(operator_number, mode)) {
             let id = format!("operator.{operator_number}.{mode_number} ");
             let found = cases(&text, &id);
             let [(_, expected)] = found.as_slice() else {
@@ -59,7 +63,7 @@ fn every_operator_after_every_mode_has_the_managed_results() {
             count += 1;
         }
     }
-    assert_eq!(count, 12 * 16);
+    assert_eq!(count, if cfg!(miri) { 16 } else { 12 * 16 });
 }
 
 #[test]

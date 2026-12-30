@@ -96,7 +96,7 @@ Run it anywhere in `native/`. It downloads and installs nothing; when something 
 | `cargo xtask test --rid <rid>` | The same for another system. linux-arm needs `qemu-arm` and the cross compiler, Android an emulator that `adb` sees (with the repository below `/data/local/tmp`), and a simulator of iOS or tvOS has to be booted |
 | `cargo xtask test --bless` | Writes the snapshots anew |
 | `cargo xtask test --sanitize address` | The tests under AddressSanitizer and LeakSanitizer, on linux-x64 |
-| `cargo xtask test --miri` | The crates with unsafe code under Miri. `--part 3/8` runs one of eight parts, as the workflow does |
+| `cargo xtask test --miri` | The crates with unsafe code under Miri, each test in a process of its own. `--part 3/8` runs one of eight parts, as the workflow does, and `--jobs 2` two tests at a time |
 | `cargo xtask fuzz --target <name> --seconds <n>` | A fuzz target for n seconds of the processor |
 | `cargo xtask build --rid <rid>` | The library that ships, its symbol file and its size in `target/dist/<rid>`. It checks the exports, what the library needs from the system and the size budget of `size-budget.json` |
 | `cargo xtask pack --artifacts <dir> --out <dir>` | The files of the package: the libraries, the notices and the SBOM. `dotnet pack -p:PowerSharpNativeAssets=<dir>` takes them |

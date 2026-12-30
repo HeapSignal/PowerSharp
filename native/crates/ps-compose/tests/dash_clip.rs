@@ -29,6 +29,14 @@ use support::{Bytes, DASHES, File, PATH_POINTS, PATH_VERBS, PATHS, STROKES, op};
 
 const SIDE: u32 = 100;
 
+/// The lengths of a dash and of the gap after it, and what the path then has more of than this. Miri takes a thousand times as long,
+/// so its dashes are longer; there are still far more than the picture shows.
+const DASH: ([f32; 2], usize) = if cfg!(miri) {
+    ([17.0, 9.0], 300)
+} else {
+    ([1.7, 0.9], 3000)
+};
+
 /// The path of the tests of the stroker, 9,600 points long, under a style.
 fn list(width: f32, join_and_cap: [u8; 2], offset: f32, is_closed: bool) -> DisplayList {
     let mut points = vec![-20.0, 3.0];
@@ -46,7 +54,7 @@ fn list(width: f32, join_and_cap: [u8; 2], offset: f32, is_closed: bool) -> Disp
     file.put(PATH_VERBS, 1, Bytes(verbs));
     file.put(PATH_POINTS, 8, Bytes::new().f32(&points));
     file.put(support::GLYPH_OUTLINES, 24, Bytes::new().zeros(24));
-    file.put(DASHES, 4, Bytes::new().f32(&[1.7, 0.9]));
+    file.put(DASHES, 4, Bytes::new().f32(&DASH.0));
     let [join, cap] = join_and_cap;
     let stroke = Bytes::new().f32(&[width, 10.0, offset]).u32(0).u32(2);
     file.put(STROKES, 24, stroke.u8(cap).u8(join).u8(1).u8(0));
@@ -101,7 +109,7 @@ fn every_dash(list: &DisplayList, transform: [f32; 6]) -> (DisplayList, [f32; 6]
     };
     assert!(!has_left_out.unwrap());
     assert!(
-        outline.contours().len() > 3000,
+        outline.contours().len() > DASH.1,
         "{}",
         outline.contours().len()
     );
@@ -142,20 +150,31 @@ fn the_pixels_are_those_of_every_dash() {
     // The same scratch: a part must not take the outline of another part.
     let mut scratch = Scratch::new();
     let mut inked = 0;
-    for (width, join_and_cap, offset, is_closed) in [
+    for (index, (width, join_and_cap, offset, is_closed)) in [
         (2.0, [0, 0], 0.0, false),
         (2.0, [1, 1], 1.25, true),
         (3.0, [0, 2], -0.5, true),
         (1.5, [2, 2], 100.3, false),
         (0.4, [1, 1], 0.0, false),
         (0.0, [0, 0], 0.75, true),
-    ] {
+    ]
+    .into_iter()
+    .enumerate()
+    {
         let list = list(width, join_and_cap, offset, is_closed);
-        for transform in [
+        for (step, transform) in [
             [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
             [1.1, 0.06, -0.4, 0.9, 43.3, -7.7],
             [1.0, 0.0, 0.0, 1.0, -611.7, 0.3],
-        ] {
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            // Miri takes a thousand times as long: every style at one place, and every place with two styles.
+            // The outlines that a path takes to another place are those of the next test.
+            if cfg!(miri) && step != index % 3 {
+                continue;
+            }
             let part = draw(&list, transform, &mut scratch);
             let (whole, place) = every_dash(&list, transform);
             let whole = draw(&whole, place, &mut Scratch::new());

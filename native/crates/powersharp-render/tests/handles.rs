@@ -194,16 +194,20 @@ fn every_handle_starts_with_its_own_64_bit_tag() {
     }
 }
 
+/// How many handles are made. Each takes the same way through the library, and Miri sees the first use of freed memory. It takes a
+/// thousand times as long, so it makes as many as the loop needs for its failure in every hundredth round to come back.
+const HANDLES: usize = if cfg!(miri) { 201 } else { 10_000 };
+
 #[test]
 fn ten_thousand_contexts_and_lists_return_the_allocator_to_zero() {
     let api = table();
     let bytes = list_bytes();
     let before = live_bytes();
-    let mut contexts: Vec<*mut PsContext> = Vec::with_capacity(10_000);
-    let mut lists: Vec<*mut PsDisplayList> = Vec::with_capacity(10_000);
+    let mut contexts: Vec<*mut PsContext> = Vec::with_capacity(HANDLES);
+    let mut lists: Vec<*mut PsDisplayList> = Vec::with_capacity(HANDLES);
     let context_reserve = live_bytes();
 
-    for _ in 0..10_000 {
+    for _ in 0..HANDLES {
         let ctx = create_context();
         let (status, list) = load_list(ctx, &bytes);
         assert_eq!(status, PS_OK);
@@ -233,7 +237,7 @@ fn create_and_destroy_in_a_loop_returns_the_allocator_to_zero() {
     let bytes = list_bytes();
     let before = live_bytes();
 
-    for round in 0..10_000 {
+    for round in 0..HANDLES {
         let ctx = create_context();
         let (status, list) = load_list(ctx, &bytes);
         assert_eq!(status, PS_OK);

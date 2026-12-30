@@ -30,24 +30,31 @@ fn the_cache_does_not_change_a_pixel_of_the_scenes() {
         env!("CARGO_MANIFEST_DIR"),
         "/../../../tests/fixtures/psdl/glyph-"
     );
+    // Miri takes a thousand times as long: a quarter of the size, and one scale for each scene. Every scene still draws all of its
+    // glyphs without a cache, with one that is too small for them and with one that keeps them.
+    let (side, part) = if cfg!(miri) { (100, 0.25) } else { (400, 1.0) };
     let mut kept = 0;
-    for scene in SCENES {
+    for (index, scene) in SCENES.into_iter().enumerate() {
         let bytes = std::fs::read(format!("{folder}{scene}.psdl")).unwrap();
         let list = ps_dl::decode(&bytes, &DecodeLimits::default()).unwrap();
-        for scale in [0.8, 1.0, 1.7] {
+        for (step, scale) in [0.8, 1.0, 1.7].into_iter().enumerate() {
+            if cfg!(miri) && step != index % 3 {
+                continue;
+            }
+            let scale = scale * part;
             let transform = Matrix([scale, 0.0, 0.0, scale, 0.3, 0.1]);
             let mut without = Scratch::with_glyph_cache(0);
-            let expected = page::draw(&list, transform, 400, &mut without, None, None).unwrap();
+            let expected = page::draw(&list, transform, side, &mut without, None, None).unwrap();
             assert!(expected.iter().any(|&byte| byte != 0), "{scene}");
             for bytes in [3_000, 4 << 20] {
                 let mut scratch = Scratch::with_glyph_cache(bytes);
-                let actual = page::draw(&list, transform, 400, &mut scratch, None, None);
+                let actual = page::draw(&list, transform, side, &mut scratch, None, None);
                 assert!(actual.unwrap() == expected, "{scene} {scale} {bytes}");
             }
             kept += 1;
         }
     }
-    assert_eq!(kept, 21);
+    assert_eq!(kept, if cfg!(miri) { 7 } else { 21 });
 }
 
 /// Outline numbers of one list are other outlines in the next, so a mask that is found by its number alone shows here.

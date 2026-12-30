@@ -20,6 +20,9 @@ fn every_mode_has_the_managed_results() {
         assert!(has_function(mode));
         let mut sequence = Sequence(mode as u64 + 2500);
         let blocks = cases(&text, &format!("blend.{}.", mode as u8));
+        assert_eq!(blocks.len() * 256, PAIRS);
+        // Miri takes a thousand times as long: one block of 256 pairs, which has colors and alphas on every side of the conditions.
+        let blocks = blocks.into_iter().take(if cfg!(miri) { 1 } else { PAIRS });
         let mut count = 0;
         for (fields, expected) in blocks {
             assert_eq!(numbers(&fields[1..]), [mode as u32]);
@@ -37,7 +40,7 @@ fn every_mode_has_the_managed_results() {
             }
             assert_eq!(sum_pixels(&results), expected, "{mode:?}");
         }
-        assert_eq!(count, PAIRS);
+        assert_eq!(count, if cfg!(miri) { 256 } else { PAIRS });
     }
     // Normal, the sixteenth, is the source-over of its own.
     assert!(!has_function(BlendMode::Normal));

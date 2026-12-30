@@ -26,7 +26,9 @@ commands:
   test --sanitize address                the tests of every crate, the C harness and the seeds of the fuzz targets under
                                          AddressSanitizer and LeakSanitizer (linux-x64, nightly toolchain with rust-src)
   test --miri [--part <n>/<count>]       the tests of the crates with `unsafe` code under Miri (nightly toolchain with
-                                         miri and rust-src); with --part only one of <count> shares of the test files
+       [--jobs <n>]                      miri and rust-src), each in a process of its own; with --part only one of
+                                         <count> shares; --jobs is how many run at a time (default: the processors, 4
+                                         at most)
   fuzz --target <name> --seconds <n>     run a fuzz target for n seconds of the processor and reduce its corpus in
        [--seed <n>]                      fuzz/corpus/<name>; a finding goes to the store <dir>/native-<name>/<signature>
        [--findings <dir>]                (default: target/fuzz/findings), the numbers of the run to <dir>/<name>.json
@@ -62,8 +64,13 @@ pub enum Command {
     },
     /// `test --sanitize address`.
     Sanitize,
-    /// `test --miri [--part <n>/<count>]`.
-    Miri(Part),
+    /// `test --miri [--part <n>/<count>] [--jobs <n>]`.
+    Miri {
+        /// The share of the tests.
+        part: Part,
+        /// How many run at the same time; `None` goes by the processors.
+        jobs: Option<usize>,
+    },
     /// `fuzz --target <name> --seconds <n> [--seed <n>] [--findings <dir>] [--report <dir>]`.
     Fuzz(fuzz::Options),
     /// `run-on android <program> [arguments]`: what cargo starts for each test program of Android. It is not in the usage text.
@@ -194,6 +201,15 @@ fn parse_rid(text: &str) -> Result<Rid, UsageError> {
     })
 }
 
+fn parse_jobs(text: &str) -> Result<usize, UsageError> {
+    match text.parse() {
+        Ok(jobs) if jobs > 0 => Ok(jobs),
+        _ => Err(UsageError(format!(
+            "--jobs needs a number from 1, not `{text}`"
+        ))),
+    }
+}
+
 /// Parses the arguments after the program name.
 ///
 /// # Errors
@@ -220,26 +236,28 @@ pub fn parse<S: AsRef<str>>(args: &[S]) -> Result<Command, UsageError> {
             let options = collect(
                 "test",
                 rest,
-                &["--rid", "--sanitize", "--part"],
+                &["--rid", "--sanitize", "--part", "--jobs"],
                 &["--bless", "--miri"],
             )?;
             let sanitizer = options.value("--sanitize");
-            let part = options.value("--part");
-            if part.is_some() && !options.flag("--miri") {
-                return Err(UsageError::new("--part of `test` needs --miri"));
+            let (part, jobs) = (options.value("--part"), options.value("--jobs"));
+            if !options.flag("--miri")
+                && let Some(name) = part.map(|_| "--part").or(jobs.map(|_| "--jobs"))
+            {
+                return Err(UsageError(format!("{name} of `test` needs --miri")));
             }
             if sanitizer.is_some() || options.flag("--miri") {
                 let given = options.values.len() + options.flags.len();
-                if given > 1 + usize::from(part.is_some()) {
+                if given > 1 + usize::from(part.is_some()) + usize::from(jobs.is_some()) {
                     return Err(UsageError::new(
-                        "--sanitize and --miri of `test` go with no other option, except --part with --miri",
+                        "--sanitize and --miri of `test` go with no other option, except --part and --jobs with --miri",
                     ));
                 }
                 return match sanitizer {
-                    None => part
-                        .map_or(Ok(Part::ALL), str::parse)
-                        .map(Command::Miri)
-                        .map_err(UsageError),
+                    None => Ok(Command::Miri {
+                        part: part.map_or(Ok(Part::ALL), str::parse).map_err(UsageError)?,
+                        jobs: jobs.map(parse_jobs).transpose()?,
+                    }),
                     Some("address") => Ok(Command::Sanitize),
                     Some(other) => Err(UsageError::new(format!(
                         "unknown sanitizer `{other}`; there is `address`, which finds leaks too"
@@ -391,12 +409,22 @@ mod tests {
         for line in ["test --sanitize address", "test --sanitize=address"] {
             assert_eq!(parse_line(line).unwrap(), Command::Sanitize);
         }
-        assert_eq!(parse_line("test --miri").unwrap(), Command::Miri(Part::ALL));
-        assert_eq!(
-            parse_line("test --miri --part 2/8").unwrap(),
-            Command::Miri("2/8".parse().unwrap())
-        );
-        assert!(usage_message("test --part 1/2").contains("needs --miri"));
+        let miri = |part, jobs| Command::Miri { part, jobs };
+        let part: Part = "2/8".parse().unwrap();
+        for (line, expected) in [
+            ("test --miri", miri(Part::ALL, None)),
+            ("test --miri --part 2/8", miri(part, None)),
+            ("test --miri --jobs=2", miri(Part::ALL, Some(2))),
+            ("test --jobs 3 --part 2/8 --miri", miri(part, Some(3))),
+        ] {
+            assert_eq!(parse_line(line).unwrap(), expected, "{line}");
+        }
+        assert!(usage_message("test --part 1/2").contains("--part of `test` needs --miri"));
+        assert!(usage_message("test --jobs 2").contains("--jobs of `test` needs --miri"));
+        for jobs in ["0", "-1", "two"] {
+            let line = format!("test --miri --jobs {jobs}");
+            assert!(usage_message(&line).contains(jobs), "{line}");
+        }
         for part in ["0/8", "9/8", "2", "/", "1/0", "a/b"] {
             let line = format!("test --miri --part {part}");
             assert!(usage_message(&line).contains(part), "{line}");
@@ -407,6 +435,7 @@ mod tests {
             "test --miri --sanitize address",
             "test --miri --bless",
             "test --miri --part 1/2 --bless",
+            "test --miri --jobs 2 --rid linux-x64",
             "test --sanitize address --bless",
             "test --rid linux-x64 --sanitize=address",
         ] {

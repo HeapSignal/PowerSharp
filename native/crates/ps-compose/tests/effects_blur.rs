@@ -13,16 +13,16 @@ use fixture::check;
 
 #[test]
 fn blurs_have_the_managed_pixels() {
-    assert_eq!(check("effects.txt", "blur.grow"), 7);
-    assert_eq!(check("effects.txt", "blur.keep"), 7);
+    assert_eq!(check("effects.txt", "blur.grow", usize::MAX), 7);
+    assert_eq!(check("effects.txt", "blur.keep", usize::MAX), 7);
 }
 
 #[test]
 fn soft_edges_have_the_managed_pixels() {
-    assert_eq!(check("effects.txt", "blur.edge"), 7);
+    assert_eq!(check("effects.txt", "blur.edge", usize::MAX), 7);
 }
 
 #[test]
 fn glows_have_the_managed_pixels() {
-    assert_eq!(check("effects.txt", "blur.glow"), 7);
+    assert_eq!(check("effects.txt", "blur.glow", usize::MAX), 7);
 }

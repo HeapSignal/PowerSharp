@@ -13,11 +13,12 @@ use fixture::check;
 
 #[test]
 fn nested_groups_have_the_managed_pixels() {
-    assert_eq!(check("layers.txt", "layer."), 32);
+    // The first six have up to seven layers, isolated or not, with and without each of the others.
+    assert_eq!(check("layers.txt", "layer.", 6), 32);
 }
 
 /// `page::draw` also checks that all memory is given back.
 #[test]
 fn a_layer_outside_the_page_changes_nothing_and_leaves_the_state_as_it_was() {
-    assert_eq!(check("layers.txt", "empty."), 3);
+    assert_eq!(check("layers.txt", "empty.", usize::MAX), 3);
 }

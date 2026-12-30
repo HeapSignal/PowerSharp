@@ -233,7 +233,9 @@ fn coordinates_far_beyond_the_fixed_point_range_do_not_overflow() {
 
 #[test]
 fn an_edge_of_a_million_rows_is_exact() {
-    const ROWS: i32 = 1_000_000;
+    // Miri takes a thousand times as long. Its rows take the same steps; that nothing overflows in a million is a question of the
+    // numbers, which the other runs answer, as rustc checks every sum there too.
+    const ROWS: i32 = if cfg!(miri) { 5_000 } else { 1_000_000 };
     let bounds = PixelBox {
         right: 9,
         bottom: ROWS,
@@ -251,10 +253,11 @@ fn an_edge_of_a_million_rows_is_exact() {
             .map(|cell| i64::from(cell.column) * 512 * i64::from(cell.cover) + i64::from(cell.area))
             .sum::<i64>();
     }
-    // The area left of the edge is half of 2048 x 256,000,000 units; the sum counts it twice. Each of the 1,000,001 rounded
+    // The area left of the edge is half of 2048 x 256 ROWS units; the sum counts it twice. Each of the ROWS + 1 rounded
     // positions is off by at most half a unit.
-    let exact = 2048_i64 * 256_000_000;
-    assert!((total - exact).abs() <= 256 * 1_000_001, "{total}");
+    let rows = i64::from(ROWS);
+    let exact = 2048 * 256 * rows;
+    assert!((total - exact).abs() <= 256 * (rows + 1), "{total}");
 }
 
 #[test]
@@ -350,6 +353,9 @@ fn a_full_buffer_with_a_table_has_the_sums_of_every_addition() {
         right: 108,
         bottom: 8,
     };
+    // The table comes when the lists cost more than its 384 pixels four times over, which takes some hundred additions. Miri takes
+    // a thousand times as long and makes 2,000, most of which use the table.
+    let additions = if cfg!(miri) { 2_000 } else { 20_000 };
     let budget = budget();
     let mut cells = CellBuffer::new();
     // The second path finds nothing of the first.
@@ -357,7 +363,7 @@ fn a_full_buffer_with_a_table_has_the_sums_of_every_addition() {
         cells.reset(Some(bounds), &budget).unwrap();
         let mut expected = std::collections::BTreeMap::<(i32, i32), (i32, i32)>::new();
         let mut state = 7_u32 + round;
-        for _ in 0..20_000 {
+        for _ in 0..additions {
             state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
             let draw =
                 |shift: u32, count: i32| i32::try_from(state >> shift & 0xff).unwrap() % count;

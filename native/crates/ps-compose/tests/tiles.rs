@@ -26,8 +26,10 @@ fn golden(name: &str) -> DisplayList {
 #[test]
 fn large_layers_with_effects_are_the_same_on_one_three_and_eight_threads() {
     // More than two tiles of 256 pixels each way, and radii that reach over a boundary of bands from most rows.
-    // Miri takes a thousand times as long, so it draws small ones.
+    // Miri takes a thousand times as long, so it draws small ones, of which the left part has all rows and with them two bands.
     const SIDE: u32 = if cfg!(miri) { 80 } else { 640 };
+    const WIDTH: u32 = if cfg!(miri) { 40 } else { SIDE };
+    const THREADS: &[u32] = if cfg!(miri) { &[3] } else { &[1, 3, 8] };
     let texture = [128; 4 * 4 * 4];
     let image = ImageRef::from_slice(&texture, 4, 4);
     let mut scratch = Scratch::new();
@@ -53,7 +55,7 @@ fn large_layers_with_effects_are_the_same_on_one_three_and_eight_threads() {
                 crew,
                 &list,
                 transform,
-                [SIDE, SIDE],
+                [WIDTH, SIDE],
                 &mut scratch,
                 image,
                 None,
@@ -62,7 +64,7 @@ fn large_layers_with_effects_are_the_same_on_one_three_and_eight_threads() {
         };
         let whole = draw(&Alone);
         assert!(whole.iter().any(|&value| value != 0), "{name} is empty");
-        for count in [1, 3, 8] {
+        for &count in THREADS {
             let mut pool = Pool::new(count);
             let threads = Eager(Threads::new(&mut pool, Kernels::best()));
             assert!(draw(&threads) == whole, "{name} with {count} threads");

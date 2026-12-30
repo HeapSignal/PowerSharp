@@ -13,5 +13,6 @@ use fixture::check;
 
 #[test]
 fn masks_have_the_managed_pixels() {
-    assert_eq!(check("softmask.txt", "mask."), 24);
+    // The first eight have each kind of mask with and without what is optional, with and without bounds, and one has an effect.
+    assert_eq!(check("softmask.txt", "mask.", 8), 24);
 }

@@ -38,7 +38,9 @@ fn every_image_is_bit_exact() {
     let cases = cases(&text, "draw.");
     // Three scales, three transforms, two parts, four modes, and four more scales in high quality.
     assert_eq!(cases.len(), 72 + 4);
-    for (fields, expected) in cases {
+    // Miri takes a thousand times as long. In steps of seven, which divides none of these numbers, it comes to each mode, part and
+    // transform with several of the others.
+    for (fields, expected) in cases.into_iter().step_by(if cfg!(miri) { 7 } else { 1 }) {
         let mode = match fields[1] {
             "Bilinear" => 0,
             "Nearest" => 1,

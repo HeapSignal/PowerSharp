@@ -1,10 +1,8 @@
 //! What every SIMD path has to do as the scalar one does (FR-NAT-151): random rows of every length up to 257 at every place, and
 //! all values where there are few. Each test file runs these for its instruction sets.
 
-#[cfg(target_arch = "x86_64")]
-use ps_simd::detect;
 use ps_simd::kernels::{Extend, LinearRow, Pixel, Separable, TABLE_SIZE};
-use ps_simd::{Kernels, Level};
+use ps_simd::{Kernels, Level, detect};
 
 /// `xorshift64*`.
 struct Random(u64);
@@ -80,17 +78,21 @@ fn same<T: Copy + PartialEq + core::fmt::Debug>(
     );
 }
 
-/// Runs a test for SSE4.1 and for AVX2. A CPU without a level has no kernels for it, which the output of the test says.
+/// Runs a test for SSE4.1 and for AVX2.
 #[cfg(target_arch = "x86_64")]
 pub fn on_x86(test: fn(Level)) {
-    for (level, bit) in [(Level::Sse41, detect::SSE41), (Level::Avx2, detect::AVX2)] {
-        let is_there = detect::features() & bit != 0;
-        assert_eq!(Kernels::of(level).is_some(), is_there, "{level:?}");
-        if is_there {
-            test(level);
-        } else {
-            println!("Not run: this CPU has no {level:?}.");
-        }
+    on(Level::Sse41, detect::SSE41, test);
+    on(Level::Avx2, detect::AVX2, test);
+}
+
+/// Runs a test for a level. A CPU without it, such as that of Miri, has no kernels for it, which the output of the test says.
+pub fn on(level: Level, bit: u64, test: fn(Level)) {
+    let is_there = detect::features() & bit != 0;
+    assert_eq!(Kernels::of(level).is_some(), is_there, "{level:?}");
+    if is_there {
+        test(level);
+    } else {
+        println!("Not run: this CPU has no {level:?}.");
     }
 }
 

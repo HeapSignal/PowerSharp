@@ -217,7 +217,10 @@ fn every_random_polygon_is_bit_exact() {
     let mut expected = sums.lines();
     let mut renderer = Renderer::new();
     let mut sequence = Sequence(21);
-    for block in 0..100 {
+    // Miri takes a thousand times as long: the first 40 of the 500 polygons, which are of each kind, on and off the grid, whole
+    // and clipped, some with a second contour or far beyond the picture.
+    let blocks = if cfg!(miri) { 8 } else { 100 };
+    for block in 0..blocks {
         let mut inputs = FNV_OFFSET;
         let mut outputs = [FNV_OFFSET; 4];
         for kind in 0..5 {
@@ -241,7 +244,7 @@ fn every_random_polygon_is_bit_exact() {
         let actual = format!("coverage.{block} {inputs:016x} => {results}");
         assert_eq!(Some(actual.as_str()), expected.next());
     }
-    assert_eq!(expected.next(), None);
+    assert_eq!(expected.count(), 100 - blocks);
 }
 
 #[test]

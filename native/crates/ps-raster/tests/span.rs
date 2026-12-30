@@ -34,8 +34,13 @@ fn div255_rounds_to_the_nearest_integer() {
 #[test]
 fn source_over_is_the_formula_for_every_premultiplied_byte_pair() {
     let every: Vec<u8> = (0..=u8::MAX).flat_map(|value| [value; 4]).collect();
+    // Miri takes a thousand times as long. What the code does with the memory depends on nothing but the short cuts for the alphas 0
+    // and 255, so these, their neighbors and one between them are enough; the arithmetic of every byte is for the other runs.
+    let is_run = |alpha, source| {
+        !cfg!(miri) || ([0, 1, 100, 254, 255].contains(&alpha) && [0, 1, alpha].contains(&source))
+    };
     for alpha in 0..=u8::MAX {
-        for source in 0..=alpha {
+        for source in (0..=alpha).filter(|&source| is_run(alpha, source)) {
             let color = color(source, alpha).unwrap();
             let mut blended = every.clone();
             (KERNELS.color_over)(blended.as_chunks_mut().0, color.bytes());

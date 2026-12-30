@@ -144,7 +144,8 @@ fn scenes() -> Vec<(String, Vec<u8>, DisplayList)> {
 
 #[test]
 fn a_scene_is_refused_before_anything_happens_exactly_when_it_uses_what_the_core_does_not_draw() {
-    for (name, bytes, list) in scenes() {
+    // Miri takes a thousand times as long: some of the scenes. The tests of threads and bands draw others there.
+    for (name, bytes, list) in scenes().into_iter().step_by(if cfg!(miri) { 5 } else { 1 }) {
         let missing = first_unsupported(&list.features);
 
         let outcome = render(

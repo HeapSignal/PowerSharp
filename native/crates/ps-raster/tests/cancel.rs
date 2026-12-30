@@ -19,9 +19,9 @@ fn a_null_flag_never_cancels() {
 #[test]
 fn a_flag_that_is_set_before_the_call_cancels_at_the_first_poll() {
     for value in [1, -1, i32::MIN] {
-        let flag = value;
-        // SAFETY: the flag is a live local that nothing writes.
-        let cancel = unsafe { Cancel::from_ptr(&flag) };
+        let mut flag = value;
+        // SAFETY: the flag is a live local that nothing writes while `cancel` lives, and the pointer may write it.
+        let cancel = unsafe { Cancel::from_ptr(&raw mut flag) };
 
         assert_eq!(cancel.check(), Err(Cancelled));
         assert_eq!(cancel.check_row(0), Err(Cancelled));

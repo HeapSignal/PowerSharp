@@ -97,10 +97,13 @@ fn one_thread_or_no_number_starts_no_worker() {
 
 #[test]
 fn every_number_is_done_once_and_the_result_is_that_of_one_thread() {
+    // Miri takes a thousand times as long. It sees a race in the order of the accesses, not by luck, and changes threads at random
+    // places of all 300 tasks of a call, so a few calls are enough.
+    let rounds = if cfg!(miri) { 5 } else { 50 };
     let expected = render(&mut Pool::new(1));
     for max_threads in [2, 3, 8] {
         let mut pool = Pool::new(max_threads);
-        for _ in 0..50 {
+        for _ in 0..rounds {
             assert!(render(&mut pool) == expected, "{max_threads} threads");
         }
     }

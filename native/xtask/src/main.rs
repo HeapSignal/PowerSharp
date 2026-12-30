@@ -7,7 +7,7 @@
 //! | `build --rid <rid> [--out <dir>]` | the release library of a RID (spec 26 section 6.5), its symbol file and its size in `<dir>/<rid>/`, with the checks of `build.rs` |
 //! | `test [--rid <rid>] [--bless]` | policy checks, `cargo test --workspace --locked`, and the export check of the release library |
 //! | `test --sanitize address` | the tests of every crate, the C harness and the inputs of the fuzz targets under AddressSanitizer and LeakSanitizer; linux-x64 with a nightly toolchain |
-//! | `test --miri` | the tests of the crates with `unsafe` code under Miri; a nightly toolchain |
+//! | `test --miri` | the tests of the crates with `unsafe` code under Miri, each in a process of its own; a nightly toolchain |
 //! | `fuzz --target <name> --seconds <n>` | a campaign of one fuzz target (`native/fuzz`) with the counters of the compiler |
 //! | `pack --artifacts <dir> --out <dir>` | puts the libraries, the notices and the SBOM together for the .NET package |
 //! | `gate --rid <rid> [--parity <file>]` | times both backends with the render suite of the benchmarks and decides whether the core is on by default (spec 26 section 6.4) |
@@ -57,7 +57,7 @@ fn run(command: Command) -> Outcome {
         Command::Build { rid, out } => build::run(rid, out),
         Command::Test { rid, bless } => test::run(rid, bless),
         Command::Sanitize => sanitize::run(),
-        Command::Miri(part) => miri::run(part),
+        Command::Miri { part, jobs } => miri::run(part, jobs),
         Command::Fuzz(options) => fuzz::run(&options),
         Command::RunOnAndroid { program, arguments } => android::run_program(&program, &arguments),
         Command::Pack {
