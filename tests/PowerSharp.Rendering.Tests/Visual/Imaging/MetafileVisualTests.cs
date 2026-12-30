@@ -6,6 +6,7 @@ using System.Text.Json;
 using PowerSharp.Graphics.Debug;
 using PowerSharp.Imaging;
 using PowerSharp.Imaging.Metafiles;
+using PowerSharp.Imaging.Processing;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Raster;
@@ -145,7 +146,8 @@ public sealed class MetafileVisualTests
     {
         var backend = new ManagedRasterBackend(RasterBackendOptions.ForImagesOf(blobs));
         using RasterImage raster = backend.Rasterize(image.Content, size, CancellationToken.None);
-        return ManagedRasterVisualRenderer.Copy(raster);
+        using RasterImage? straight = raster.PixelFormat == PixelFormat.Rgba32 ? null : PixelConverter.Convert(raster, PixelFormat.Rgba32);
+        return ManagedRasterVisualRenderer.Copy(straight ?? raster);
     }
 
     private static byte[] Read(FileEntry file)

@@ -36,7 +36,8 @@ public static class MetafilePlayer
                 using (var file = new Metafile(path))
                 {
                     kind = file.GetMetafileHeader().Type.ToString();
-                    bool old = kind.StartsWith("Wmf", StringComparison.Ordinal);
+                    // GDI+ turns a WMF without the placeable header into an EMF in memory and calls it one, but the file stays a WMF.
+                    bool old = kind.StartsWith("Wmf", StringComparison.Ordinal) || path.EndsWith(".wmf", StringComparison.OrdinalIgnoreCase);
                     if (old || (!plainRecords && kind != "Emf")) { graphics.DrawImage(file, new Rectangle(0, 0, picture.Width, picture.Height)); }
                     else { plainRecords = true; }
                     if (old) { plainRecords = false; }

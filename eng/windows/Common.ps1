@@ -54,7 +54,8 @@ function Protect-Text([string] $Text, $Pairs) {
 
 function Protect-Folder([string] $Folder, $Pairs) {
     foreach ($file in Get-ChildItem -LiteralPath $Folder -Recurse -File | Where-Object { '.json', '.jsonl', '.md', '.txt', '.tsv', '.log' -contains $_.Extension }) {
-        $old = [IO.File]::ReadAllText($file.FullName)
+        # A program that was ended lets go of its log a moment later.
+        for ($i = 0; ; $i++) { try { $old = [IO.File]::ReadAllText($file.FullName); break } catch { if ($i -ge 20) { throw }; Start-Sleep -Milliseconds 500 } }
         $new = Protect-Text $old $Pairs
         if ($new -cne $old) { Write-TextFile $file.FullName $new }
     }
@@ -171,7 +172,7 @@ function Invoke-OfficeJobs([string] $Program, [object[]] $Jobs, [string] $Folder
             $failedStarts++
             if ($failedStarts -ge 2) {
                 $message = ''
-                foreach ($name in 'worker-output.txt', 'worker-errors.txt') { $path = Join-Path $Folder $name; if (Test-Path -LiteralPath $path) { $message += [IO.File]::ReadAllText($path).Trim() + ' ' } }
+                foreach ($name in 'worker-output.txt', 'worker-errors.txt') { $path = Join-Path $Folder $name; if (Test-Path -LiteralPath $path) { try { $message += [IO.File]::ReadAllText($path).Trim() + ' ' } catch { } } }
                 throw "$Program did not start. $($message.Trim())"
             }
         }
@@ -180,6 +181,22 @@ function Invoke-OfficeJobs([string] $Program, [object[]] $Jobs, [string] $Folder
     $wanted = @{}
     foreach ($job in $Jobs) { $wanted[[string] $job.id] = $true }
     Read-JsonLines $log | Where-Object { $wanted.ContainsKey([string] $_.id) }
+}
+
+# Writes a value into a cell of Excel. Windows PowerShell keeps the type of the first value that a line assigns to a COM property, and then refuses a number where a text was ("Unable to cast object of type
+# System.Int32 to type System.String"), so the property is set by its name.
+function Set-CellValue($Cell, $Value) { $null = [__ComObject].InvokeMember('Value2', [Reflection.BindingFlags]::SetProperty, $null, $Cell, @(, $Value)) }
+
+# Closes the workbook that PowerPoint opened in Excel for a chart. Excel ends with its last workbook, with an access violation when nobody holds the program any more, and sometimes PowerPoint ends with it
+# (16.0 build 20729: 4 of 4 times, and never when the program is held for a second).
+function Close-ChartBook($Chart) {
+    $book = $Chart.ChartData.Workbook
+    $excel = $book.Application
+    $book.Close()
+    $book = $null
+    Start-Sleep -Seconds 1
+    $excel = $null
+    [GC]::Collect(); [GC]::WaitForPendingFinalizers()
 }
 
 # The number of results with each outcome.

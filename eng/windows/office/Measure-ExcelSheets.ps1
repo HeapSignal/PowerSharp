@@ -10,16 +10,16 @@ foreach ($font in @(@('Calibri', 11), @('Arial', 10), @('Aptos Narrow', 11), @('
     $book = $app.Workbooks.Add(-4167)
     $sheet = $book.Worksheets.Item(1)
     $normal = $book.Styles.Item('Normal').Font
-    $normal.Name = $font[0]; $normal.Size = $font[1]
+    $normal.Name = $font[0]; $normal.Size = [double] $font[1]
     $widths = @()
     foreach ($characters in 0.5, 1, 2, 5, 8, 8.43, 9.14, 10, 12.5, 20, 50, 100, 255) {
-        $sheet.Columns.Item(2).ColumnWidth = $characters
+        $sheet.Columns.Item(2).ColumnWidth = [double] $characters
         $widths += [ordered]@{ asked = $characters; characters = $sheet.Columns.Item(2).ColumnWidth; points = $sheet.Columns.Item(2).Width }
     }
     $heights = @()
     foreach ($size in 6, 8, 9, 10, 11, 12, 14, 18, 24, 36, 72) {
         $cell = $sheet.Cells.Item(1, 4)
-        $cell.Value2 = 'Ag'; $cell.Font.Size = $size
+        Set-CellValue ($cell) ('Ag'); $cell.Font.Size = [double] $size
         $null = $sheet.Rows.Item(1).AutoFit()
         $heights += [ordered]@{ size = $size; points = $sheet.Rows.Item(1).RowHeight }
     }

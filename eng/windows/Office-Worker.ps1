@@ -37,7 +37,7 @@ function Set-State([string] $Id, [int] $Seconds) {
 function Open-Deck([string] $Path, [int] $ReadOnly) { $app.Presentations.Open2007($Path, $ReadOnly, 0, 0, 0) }
 
 function Close-Deck($Deck) {
-    $Deck.Saved = -1
+    try { $Deck.Saved = -1 } catch { }   # a deck that is marked as final refuses it
     $Deck.Close()
 }
 
@@ -92,8 +92,9 @@ function Invoke-Job($Job) {
             try {
                 $handout = [int] (Get-Member2 $Job 'handout' 1)
                 $order = [int] (Get-Member2 $Job 'order' 2)
-                # Path, PDF, for print, no frame, the order of a handout (1: down, 2: across), what is printed, no hidden slides, no range, all, no name of a show, no document properties: they name the account.
-                $deck.ExportAsFixedFormat($Job.out, 2, 2, 0, $order, $handout, 0, $null, 1, '', $false, $true, $true, $true, $false)
+                # Path, PDF, for print, no frame, the order of a handout (1: down, 2: across), what is printed, no hidden slides, the range, all, no name of a show, no document properties: they name the account.
+                $range = $deck.PrintOptions.Ranges.Add(1, $deck.Slides.Count)   # the call fails without a range, although it prints all
+                $deck.ExportAsFixedFormat($Job.out, 2, 2, 0, $order, $handout, 0, $range, 1, '', $false, $true, $true, $true, $false)
                 $result.bytes = (Get-Item -LiteralPath $Job.out).Length
             }
             finally { Close-Deck $deck }
@@ -147,6 +148,9 @@ $done = @{}
 foreach ($entry in Read-JsonLines $log) { $done[[string] $entry.id] = $true }
 
 if ($Program -ne 'None') {
+    # The PowerPoint of the step before can need some seconds to end.
+    $end = [DateTime]::UtcNow.AddSeconds(30)
+    while ($Program -eq 'PowerPoint' -and [DateTime]::UtcNow -lt $end -and (Get-Process -Name $names[$Program] -ErrorAction SilentlyContinue)) { Start-Sleep -Milliseconds 500 }
     $running = @(Get-Process -Name $names[$Program] -ErrorAction SilentlyContinue)
     # A second PowerPoint does not start: the automation would take the one that a person has open.
     if ($Program -eq 'PowerPoint' -and $running.Count -gt 0) { 'PowerPoint runs already. Close it and start again.'; exit 3 }

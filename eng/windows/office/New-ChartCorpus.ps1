@@ -13,13 +13,13 @@ function Save-Deck($deck, [string] $name) {
     "$name $slides slides"
 }
 
-$deck = $app.Presentations.Add(0)
+$deck = $app.Presentations.Add(-1)   # with a window: without one, PowerPoint makes no chart
 foreach ($type in @('column', 51), @('line', 4), @('pie', 5), @('scatter', -4169), @('area', 1), @('radar', -4151)) {
     $slide = $deck.Slides.Add($deck.Slides.Count + 1, 12)
     $shape = $slide.Shapes.AddChart2(-1, $type[1], 60, 40, 640, 420, $true)
     $shape.Name = $type[0]
     $chart = $shape.Chart
-    try { $chart.ChartData.Workbook.Close() } catch { }
+    try { Close-ChartBook $chart } catch { }
     try {
         $box = $chart.Shapes.AddShape(1, 40, 40, 120, 50); $box.TextFrame2.TextRange.Text = 'A note'; $box.Fill.ForeColor.RGB = 0x2878D0
         $null = $chart.Shapes.AddLine(160, 65, 300, 200)
@@ -39,7 +39,7 @@ try {
     $sheet = $book.Worksheets.Item(1)
     $row = 1
     foreach ($line in @('', 'First', 'Second'), @('North', 4, 2), @('South', 3, 5), @('East', 6, 1), @('West', 2, 4)) {
-        for ($i = 0; $i -lt 3; $i++) { $sheet.Cells.Item($row, $i + 1).Value2 = $line[$i] }
+        for ($i = 0; $i -lt 3; $i++) { Set-CellValue $sheet.Cells.Item($row, $i + 1) $line[$i] }
         $row++
     }
     $path = Join-Path $sources 'linked.xlsx'

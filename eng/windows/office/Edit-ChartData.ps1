@@ -10,7 +10,7 @@ function Set-Cells($sheet, $cells) {
         $cell = $sheet.Range($address)
         if ($null -eq $value) { $null = $cell.ClearContents() }
         elseif ($value -is [string] -and $value.StartsWith('=')) { $cell.Formula = $value }
-        else { $cell.Value2 = $value }
+        else { Set-CellValue $cell $value }
     }
 }
 # The table of the worksheet and the range of the chart grow and shrink together.
@@ -55,7 +55,10 @@ try {
             default { throw "Unknown scenario $scenario." }
         }
     }
-    finally { $book.Close() }
+    finally {
+        $sheet = $null; $book = $null
+        Close-ChartBook $chart
+    }
     $deck.RemovePersonalInformation = -1
     $deck.SaveAs($after, 24)
     "$scenario saved"

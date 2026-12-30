@@ -66,7 +66,7 @@ try {
     Save-Deck $deck 'powerpoint-picture-kinds'
 
     $deck = New-Deck
-    foreach ($effect in 2..29) {
+    foreach ($effect in 2..27) {   # 28 and 29 end PowerPoint 16.0 build 20729 with an access violation
         $slide = $deck.Slides.Add($deck.Slides.Count + 1, 12)
         $shape = $slide.Shapes.AddPicture($jpeg, 0, -1, 180, 70, 600, 400); $shape.Name = "effect $effect"
         try { $null = $shape.Fill.PictureEffects.Insert($effect) } catch { "effect ${effect}: $($_.Exception.Message)"; $slide.Delete() }

@@ -2,7 +2,7 @@
 
 What is left of the backlog for Windows, PowerPoint for Windows, Excel and WPF. One script does everything that needs no person; this page lists what the PC needs, the command, and the clicks for the rest.
 
-**State: the script has never run on Windows.** The self test passes in PowerShell 7 on a Mac, which checks the syntax of all scripts and the supervision, but nothing that calls Office. Run the self test first (below); it needs no Office and takes about a minute.
+**State:** the first run on Windows was on 2026-12-30, with PowerPoint and Excel 16.0 build 20729. The self test passes there and in PowerShell 7 on a Mac; it calls nothing of Office. Run the self test first (below); it needs no Office and takes about a minute.
 
 ## What the PC needs besides the Git source
 

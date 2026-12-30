@@ -32,7 +32,7 @@ function ConvertTo-Isf($points, [bool] $compress) {
     $list = New-Object System.Windows.Input.StylusPointCollection
     foreach ($point in $points) { $list.Add((New-Object System.Windows.Input.StylusPoint ($point[0] * 96.0 / 2540.0), ($point[1] * 96.0 / 2540.0), ([single] ($point[2] / 1023.0)))) }
     $strokes = New-Object System.Windows.Ink.StrokeCollection
-    $strokes.Add((New-Object System.Windows.Ink.Stroke $list))
+    $strokes.Add([System.Windows.Ink.Stroke]::new($list))
     $stream = New-Object IO.MemoryStream
     try { $strokes.Save($stream, $compress); [Convert]::ToBase64String($stream.ToArray()) } finally { $stream.Dispose() }
 }

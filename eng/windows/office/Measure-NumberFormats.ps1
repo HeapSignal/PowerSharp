@@ -21,9 +21,9 @@ try {
         $book.Date1904 = $fields[2] -eq '1904'
         $null = $cell.Clear()
         try {
-            if ($value -match '^t:(.*)$') { $cell.NumberFormat = '@'; $cell.Value2 = $Matches[1] }
-            elseif ($value -match '^b:(.*)$') { $cell.Value2 = $Matches[1] -eq 'TRUE' }
-            elseif ($value -match '^(?:n:)?(-?[0-9.].*)$') { $cell.Value2 = [double]::Parse($Matches[1], [Globalization.CultureInfo]::InvariantCulture) }
+            if ($value -match '^t:(.*)$') { $cell.NumberFormat = '@'; Set-CellValue ($cell) ($Matches[1]) }
+            elseif ($value -match '^b:(.*)$') { Set-CellValue ($cell) ($Matches[1] -eq 'TRUE') }
+            elseif ($value -match '^(?:n:)?(-?[0-9.].*)$') { Set-CellValue ($cell) ([double]::Parse($Matches[1], [Globalization.CultureInfo]::InvariantCulture)) }
             else { continue }
             $cell.NumberFormat = $code
         }

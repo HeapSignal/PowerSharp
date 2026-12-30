@@ -22,7 +22,8 @@ foreach ($format in @(@('pptx', 24), @('ppt', 1))) {
             else { & $cases[$name] $deck; $deck.SaveAs($path, $format[1]) }
         }
         catch { $problem = $_.Exception.Message }
-        $deck.Saved = -1; $deck.Close()
+        try { $deck.Saved = -1 } catch { }   # a deck that is marked as final refuses it, and has nothing to save
+        $deck.Close()
         $report += [ordered]@{ file = "$name.$($format[0])"; problem = $problem }
         "$name.$($format[0]) $problem"
     }
