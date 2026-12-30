@@ -187,6 +187,27 @@ public sealed class PathGradientMapperTests
         GradientScene.AssertBox(focusX, focusY, 0, 0, paint.Focus);
     }
 
+    // Measured in PowerPoint (Windows, 16.0 build 20729) with every preset that follows its outline: the colors with a focus of half the box are those of a focus in its center, moved out of it.
+    [TestMethod]
+    [DataRow(25, 25, 25, 25, 100.0, 50.0, 0.5f)]
+    [DataRow(10, 50, 60, 20, 28.571428, 71.428571, 0.3f)]
+    public void Shape_FocusWithArea_IsAPointWithMovedStops(int left, int top, int right, int bottom, double x, double y, float first)
+    {
+        ShapeGradientPaint shape = MapTriangle(left, top, right, bottom);
+        GradientScene.AssertBox(x, y, 0, 0, shape.Focus);
+        Assert.AreEqual(first, shape.Stops[0].Offset, 1e-5f);
+        Assert.AreEqual(1f, shape.Stops[^1].Offset);
+    }
+
+    // The bands of a focus with other proportions than the box have no point in common.
+    [TestMethod]
+    public void Shape_FocusWithOtherProportions_IsKept()
+    {
+        ShapeGradientPaint shape = MapTriangle(25, 40, 25, 40);
+        Assert.AreNotEqual(0f, shape.Focus.Width);
+        Assert.AreEqual(0f, shape.Stops[0].Offset);
+    }
+
     /// <summary>A shape of 200 × 100 at (10, 20) turned by 45°: its center is (110, 70) and the upright rectangle around it has the side 300 ÷ √2.</summary>
     [TestMethod]
     [DataRow(true)]
@@ -249,6 +270,12 @@ public sealed class PathGradientMapperTests
         var shading = new PathShading(kind, rectangles.Focus);
         var fill = new GradientFill([], shading, rectangles.Tile, TileMirroring.None, rotates);
         return PathGradientMapper.Map(fill, shading, GradientScene.Stops, place, form, static _ => new PathId(7));
+    }
+
+    private static ShapeGradientPaint MapTriangle(int left, int top, int right, int bottom)
+    {
+        var focus = new RelativeRect(new Ratio(left * 1000), new Ratio(top * 1000), new Ratio(right * 1000), new Ratio(bottom * 1000));
+        return (ShapeGradientPaint)Map(PathShadeKind.Shape, (focus, RelativeRect.None), null, GradientScene.Place(10, 20, 200, 100) with { Outline = Triangle(0, 0, 200, 100) });
     }
 
     private static Path Triangle(float left, float top, float right, float bottom)

@@ -89,8 +89,34 @@ internal static class PathGradientMapper
             return ellipse;
         }
 
+        if (ShrinkFocus(frame.Box, focus, stops) is { } point)
+        {
+            (focus, stops) = point;
+        }
+
         // Without a transform of its own the frame lies in the space of the command, where the outline is drawn.
         return new ShapeGradientPaint(addPath(placed), focus, stops, transform: frame.Transform);
+    }
+
+    // A focus with an area is a smaller copy of the outline, and the bands run from that copy to the outline. They are those of the point that the copy
+    // and the outline have in common, with the stops moved out of the copy. This needs a focus with the proportions of the box.
+    private static (RectangleF Focus, GradientStops Stops)? ShrinkFocus(RectangleF box, RectangleF focus, GradientStops stops)
+    {
+        const float Tolerance = 1e-3f;
+        float scale = focus.Width / box.Width;
+        if (!(box.Width > 0 && box.Height > 0) || !(scale > 0 && scale < 1 - Tolerance) || Math.Abs(scale - (focus.Height / box.Height)) > Tolerance)
+        {
+            return null;
+        }
+
+        var moved = new Graphics.Paints.GradientStop[stops.Count];
+        for (int i = 0; i < moved.Length; i++)
+        {
+            moved[i] = new(scale + ((1 - scale) * stops[i].Offset), stops[i].Color);
+        }
+
+        var point = new RectangleF((focus.X - (scale * box.X)) / (1 - scale), (focus.Y - (scale * box.Y)) / (1 - scale), 0, 0);
+        return (point, GradientStops.Create(moved));
     }
 
     // A circle that is stretched to the box; the focus is a smaller copy of it, which must keep its proportions.
