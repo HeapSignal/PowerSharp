@@ -56,6 +56,23 @@ fn files(folder: &Path) -> Result<BTreeSet<String>, Failure> {
     Ok(found)
 }
 
+/// The bytes around a place as text, so that a path or a name shows itself; a byte that is no printable character is a dot.
+fn around(bytes: &[u8], offset: usize) -> String {
+    let start = offset.saturating_sub(40);
+    bytes
+        .iter()
+        .skip(start)
+        .take(offset - start + 40)
+        .map(|&byte| {
+            if byte == b' ' || byte.is_ascii_graphic() {
+                char::from(byte)
+            } else {
+                '.'
+            }
+        })
+        .collect()
+}
+
 /// What differs between two files, or `None`.
 fn difference(first: &[u8], second: &[u8]) -> Option<String> {
     if first == second {
@@ -63,11 +80,13 @@ fn difference(first: &[u8], second: &[u8]) -> Option<String> {
     }
     let offset = first.iter().zip(second).take_while(|(a, b)| a == b).count();
     Some(format!(
-        "the first different byte is at offset {offset} ({offset:#x}); {} bytes with SHA-256 {}, and {} bytes with SHA-256 {}",
+        "the first different byte is at offset {offset} ({offset:#x}); {} bytes with SHA-256 {}, and {} bytes with SHA-256 {}; around it \"{}\" and \"{}\"",
         first.len(),
         sha256::hex(first),
         second.len(),
-        sha256::hex(second)
+        sha256::hex(second),
+        around(first, offset),
+        around(second, offset)
     ))
 }
 
@@ -103,7 +122,12 @@ fn compare(first: &Path, second: &Path) -> Result<Vec<String>, Failure> {
     } else {
         Err(Failure::new(format!(
             "the two builds differ:\n{}",
-            problems.join("\n")
+            problems
+                .iter()
+                // eng/ci/annotate.sh shows the lines that begin like this outside of the log too.
+                .map(|problem| format!("error: {problem}"))
+                .collect::<Vec<_>>()
+                .join("\n")
         )))
     }
 }

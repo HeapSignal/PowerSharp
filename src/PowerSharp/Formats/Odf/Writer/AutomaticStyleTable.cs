@@ -287,7 +287,7 @@ internal sealed class AutomaticStyleSpec
 
     /// <summary>
     /// Reads the content of a <c>style:style</c> that was loaded: its parent, the attributes of its element other than name and family, and the
-    /// attributes and structured children of its own property elements. Attributes of namespaces outside the table are not part of the content.
+    /// attributes and structured children of its own property elements. Attributes of the <c>xml</c> namespace and of those outside the table are not part of the content.
     /// </summary>
     /// <param name="style">The loaded style.</param>
     /// <returns>The content, in the form that the table compares.</returns>
@@ -298,7 +298,7 @@ internal sealed class AutomaticStyleSpec
         var attributes = new List<AutomaticStyleAttribute>();
         foreach (OdfStyleAttribute attribute in style.Element.Attributes)
         {
-            if (attribute.Namespace == OdfNamespace.Unknown || IsStyleIdentity(attribute))
+            if (!IsWritten(attribute.Namespace) || IsStyleIdentity(attribute))
             {
                 continue;
             }
@@ -312,7 +312,7 @@ internal sealed class AutomaticStyleSpec
         {
             foreach (OdfStyleAttribute attribute in set.Element.Attributes)
             {
-                if (attribute.Namespace == OdfNamespace.Unknown)
+                if (!IsWritten(attribute.Namespace))
                 {
                     continue;
                 }
@@ -325,7 +325,7 @@ internal sealed class AutomaticStyleSpec
 
             foreach (OdfStyleElement child in set.Element.Children)
             {
-                if (child.Namespace != OdfNamespace.Unknown)
+                if (IsWritten(child.Namespace))
                 {
                     _ = properties.TryAdd((set.Group, child.Namespace, child.LocalName, true), AutomaticStyleProperty.FromElement(set.Group, child));
                     _ = order.TryAdd(child, order.Count);
@@ -346,7 +346,7 @@ internal sealed class AutomaticStyleSpec
         var attributes = new List<AutomaticStyleAttribute>();
         foreach (OdfStyleAttribute attribute in listStyle.Attributes)
         {
-            if (attribute.Namespace != OdfNamespace.Unknown && !(attribute.Namespace == OdfNamespace.Style && attribute.LocalName == "name"))
+            if (IsWritten(attribute.Namespace) && !(attribute.Namespace == OdfNamespace.Style && attribute.LocalName == "name"))
             {
                 attributes.Add(new AutomaticStyleAttribute(attribute.Namespace, attribute.LocalName, attribute.Value));
             }
@@ -355,7 +355,7 @@ internal sealed class AutomaticStyleSpec
         var children = new List<OdfStyleElement>();
         foreach (OdfStyleElement child in listStyle.Children)
         {
-            if (child.Namespace != OdfNamespace.Unknown)
+            if (IsWritten(child.Namespace))
             {
                 children.Add(child);
             }
@@ -399,9 +399,15 @@ internal sealed class AutomaticStyleSpec
             && attribute.LocalName is "name" or "family" or "parent-style-name";
     }
 
+    // An attribute such as xml:id is not part of what a style says, and the table does not write it.
+    private static bool IsWritten(OdfNamespace ns)
+    {
+        return ns is not (OdfNamespace.Unknown or OdfNamespace.Xml) && OdfNamespaces.UriOf(ns) is not null;
+    }
+
     private static void CheckName(OdfNamespace ns, string localName, string parameter)
     {
-        if (ns == OdfNamespace.Unknown || OdfNamespaces.UriOf(ns) is null || ns == OdfNamespace.Xml)
+        if (!IsWritten(ns))
         {
             throw new ArgumentException("A property or attribute is in a namespace of the table.", parameter);
         }

@@ -58,7 +58,9 @@ public sealed class SmartRoutingVisualTests
     public void TheDiagrams_NeedARouteAroundTheirShapes()
     {
         int crossed = 0;
-        for (int number = 0; number < Diagrams; number++)
+
+        // More than half of them are enough, so the rest is not drawn.
+        for (int number = 0; number < Diagrams && crossed <= Diagrams / 2; number++)
         {
             using var deck = Presentation.Create();
             List<Rect2D> boxes = Draw(deck, number, out Shape first, out Shape last);

@@ -158,6 +158,8 @@ public sealed class CorpusRobustnessTests
     [DataRow("minimal.pptx", 1366)]
     [DataRow("minimal.pptx", 570)]
     [DataRow("minimal.pptx", 1172)]
+    [DataRow("multilingual.odp", 698)]
+    [DataRow("minimal.odp", 1180)]
     [Timeout(TestTimeouts.Slow)]
     public void DamagedDecks_ThatFailedBefore_EndOnlyInDocumentedExceptions(string seed, int number)
     {
