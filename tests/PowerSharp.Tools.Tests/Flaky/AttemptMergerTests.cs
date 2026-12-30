@@ -50,6 +50,31 @@ public sealed class AttemptMergerTests
 
     [TestMethod]
     [Requirement("FR-TST-460")]
+    [DataRow("Test 'T' timed out after 10000ms", true)]
+    [DataRow("Assert.AreEqual failed. Expected:<1>. Actual:<2>.", false)]
+    [DataRow("Assert.Fail failed. Test 'T' timed out after 10000ms", false)]
+    [DataRow(null, false)]
+    public void Merge_FailedAndThenSkipped_IsFlakyOnlyWhenTheTimeRanOut(string? message, bool isFlaky)
+    {
+        TestRecord record = AttemptMerger.Merge([[Result("T", TestOutcome.Failed, message: message)], [Result("T", TestOutcome.Skipped)]]).Single();
+
+        Assert.AreEqual(isFlaky ? TestOutcome.Flaky : TestOutcome.Failed, record.Outcome);
+        CollectionAssert.AreEqual(new[] { TestOutcome.Failed, TestOutcome.Skipped }, record.Attempts.ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-460")]
+    public void Merge_TimeRanOutAndAnotherFailureOfTheSameTest_ThenSkipped_IsFailed()
+    {
+        TrxResult late = Result("T", TestOutcome.Failed, message: "Test 'T' timed out after 10000ms");
+        TrxResult wrong = Result("T", TestOutcome.Failed, message: "Assert.Fail failed.");
+
+        Assert.AreEqual(TestOutcome.Failed, AttemptMerger.Merge([[late, wrong], [Result("T", TestOutcome.Skipped)]]).Single().Outcome);
+        Assert.AreEqual(TestOutcome.Failed, AttemptMerger.Merge([[wrong, late], [Result("T", TestOutcome.Skipped)]]).Single().Outcome);
+    }
+
+    [TestMethod]
+    [Requirement("FR-TST-460")]
     public void Merge_PassedAndSkippedFirstAttempt_KeepTheirOutcomeAndAreNotRetried()
     {
         TestRecord passed = Merge("P", TestOutcome.Passed, TestOutcome.Failed);

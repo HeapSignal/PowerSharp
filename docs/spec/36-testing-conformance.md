@@ -405,7 +405,7 @@ public static class AgentTaskSuite { public static AgentSuiteReport Run(IEnumera
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-TST-460 | CI MUST retry each failed test once; a test that fails and then passes MUST be recorded as flaky and reported separately. | P0 | M0 | C |
+| FR-TST-460 | CI MUST retry each failed test once; a test that fails and then passes MUST be recorded as flaky and reported separately. So MUST a test whose only failure is that its time ran out and that skips itself in the retry, because it ran to its end and has no result there; after any other failure a skip leaves the test failed. | P0 | M0 | C |
 | FR-TST-461 | A test flaky in 2 of its last 20 runs MUST be quarantined automatically: listed in `tests/quarantine.json`, excluded from gating, run in a separate job, and tracked by an automatically opened issue. | P0 | M0 | C |
 | FR-TST-462 | Quarantined tests MUST be fixed or removed within 14 days; older quarantines MUST fail the nightly report. | P1 | M0 | C |
 | FR-TST-463 | A test that fails on both attempts MUST fail the run; retries MUST NOT hide deterministic failures. | P0 | M0 | C |

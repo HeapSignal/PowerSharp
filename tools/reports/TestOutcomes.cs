@@ -267,13 +267,15 @@ internal sealed record TestRecord(
 }
 
 /// <summary>Merges the attempts of one test run (FR-TST-460, FR-TST-463).</summary>
-internal static class AttemptMerger
+internal static partial class AttemptMerger
 {
     /// <summary>
     /// Merges the results of the attempts of a run. The first attempt is the full run and defines the tests; a later
     /// attempt is a retry of the tests that failed. A test that passed or was skipped in the first attempt keeps that
     /// outcome. A test that failed in the first attempt is flaky when it passed in a later attempt, and failed when it
     /// failed in all attempts or was missing from them: a retry that did not run a test never hides its failure.
+    /// A test whose only failure is that its time ran out is also flaky when it skips itself in a later attempt: it ran to its
+    /// end in time and has no result on this computer. After any other failure a skip proves nothing, and the test stays failed.
     /// </summary>
     /// <param name="attempts">The results of each attempt, in order.</param>
     /// <returns>One record per test of the first attempt, ordered by suite, class and name (ordinal).</returns>
@@ -298,7 +300,7 @@ internal static class AttemptMerger
                 if (perAttempt[i].TryGetValue(first.Key, out Aggregate? later))
                 {
                     outcomes.Add(later.Outcome);
-                    laterPassed |= later.Outcome == TestOutcome.Passed;
+                    laterPassed |= later.Outcome == TestOutcome.Passed || (later.Outcome == TestOutcome.Skipped && head.OnlyTimedOut);
                     if (message is null && later.Message is not null)
                     {
                         message = later.Message;
@@ -330,6 +332,15 @@ internal static class AttemptMerger
         return records;
     }
 
+    private static bool HasTimedOut(TrxResult result)
+    {
+        return result.Outcome == TestOutcome.Failed && result.Message is { } message && TimedOut().IsMatch(message);
+    }
+
+    // The words of MSTest.
+    [GeneratedRegex(@"^Test '[^']*' timed out after [0-9]+ms\s*$", RegexOptions.CultureInvariant)]
+    private static partial Regex TimedOut();
+
     private sealed class Aggregate
     {
         public Aggregate(TrxResult sample)
@@ -339,6 +350,7 @@ internal static class AttemptMerger
             Duration = sample.Duration;
             Message = sample.Outcome == TestOutcome.Failed ? sample.Message : null;
             StackTrace = sample.Outcome == TestOutcome.Failed ? sample.StackTrace : null;
+            OnlyTimedOut = HasTimedOut(sample);
         }
 
         public TrxResult Sample { get; }
@@ -350,6 +362,9 @@ internal static class AttemptMerger
         public string? Message { get; private set; }
 
         public string? StackTrace { get; private set; }
+
+        /// <summary>Gets whether the test failed and every failure is that its time ran out.</summary>
+        public bool OnlyTimedOut { get; private set; }
 
         /// <summary>Groups the results of one attempt by suite and test; a test that appears twice counts as failed when either result failed.</summary>
         public static Dictionary<(string Suite, string Key), Aggregate> Group(IReadOnlyList<TrxResult> results)
@@ -375,6 +390,7 @@ internal static class AttemptMerger
             Duration += result.Duration;
             if (result.Outcome == TestOutcome.Failed)
             {
+                OnlyTimedOut = HasTimedOut(result) && (OnlyTimedOut || Outcome != TestOutcome.Failed);
                 if (Outcome != TestOutcome.Failed)
                 {
                     Message = result.Message;
