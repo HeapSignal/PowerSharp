@@ -5,7 +5,7 @@
 |---|---|---|---|---|---|---|---|
 | [E00](E00-program-setup.md) | Program setup and governance | 6 | 13 | 10 | 0 | 1 | 17 |
 | [E01](E01-architecture-skeleton.md) | Architecture skeleton and API conventions | 9 | 30 | 30 | 0 | 0 | 39.5 |
-| [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 38 | 5 | 0 | 97 |
+| [E02](E02-build-packaging-ci.md) | Build, packaging and CI | 11 | 74 | 39 | 5 | 0 | 97 |
 | [E03](E03-display-list.md) | Display list and rendering contract | 15 | 93 | 93 | 0 | 0 | 135.3 |
 | [E04](E04-core-primitives.md) | Core primitives | 15 | 75 | 74 | 0 | 0 | 109.3 |
 | [E05](E05-diagnostics-limits-resources.md) | Diagnostics, limits, cancellation, resource loading | 16 | 72 | 72 | 0 | 0 | 101.5 |
@@ -44,7 +44,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 105 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 220 | 214 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 0 | 253 |
-| **Total** | | 929 | 4885 | 4541 | 74 | 1 | 7162.5 |
+| **Total** | | 929 | 4885 | 4542 | 74 | 1 | 7162.5 |
 
 Requirements defined in the spec: 8866.
 

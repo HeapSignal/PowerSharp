@@ -598,7 +598,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.07.04 — Desktop and server cross-compile matrix
 
-- Status: review (the RID table, the matrix, the glibc 2.17 check and the symbol files are there; missing: a run on GitHub that produces every artifact, and the objdump output of linux-x64. The artifacts are named native-assets-<rid>)
+- Status: review (the RID table, the matrix, the glibc 2.17 check and the symbol files are there; native run 52658546487 of 2026-12-30 produced every artifact, and its build of linux-x64 passed the check of the symbol versions; missing: the recorded objdump output of linux-x64)
 - Estimate: M
 - Depends on: T02.07.01
 - Spec: FR-PLT-034
@@ -608,7 +608,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.07.05 — Mobile and WebAssembly native builds
 
-- Status: review (jobs for Android, Apple systems and browser-wasm are there; the libraries of browser-wasm, ios-arm64, maccatalyst-arm64 and android-x64 were built on a Mac without Xcode; missing: a run on GitHub that produces every artifact, and the llvm-readelf output of android-arm64)
+- Status: done (native run 52658546487 of 2026-12-30 produced native-assets-android, native-assets-apple and native-assets-browser-wasm; llvm-readobj on android-arm64, built with NDK 27.1.12297006: all four LOAD segments have the alignment 0x4000)
 - Estimate: M
 - Depends on: T02.07.04
 - Spec: FR-PLT-034
