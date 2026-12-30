@@ -2354,7 +2354,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.30.03 — HTML and workbook benchmarks
 
-- Status: in-progress (NFR-IMP-006: the HTML import of 100 KB takes 14.5 ms of 15 and makes 12.7 MB of new objects instead of 14.5; missing is a quiet run, also for the workbook of 10 MB)
+- Status: in-progress (NFR-IMP-006: the HTML import of 100 KB takes 11.0 ms of 15 under load and makes 10.4 MB of new objects, 20.1 at first; missing: a quiet run, also for the workbook of 10 MB)
 - Estimate: S
 - Depends on: T35.02.03, T35.02.05, T35.02.06, T35.02.07, T31.25.07
 - Spec: NFR-IMP-006, NFR-IMP-007, NFR-IMP-008

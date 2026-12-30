@@ -17,8 +17,10 @@ internal static class InlineTables
         HtmlNode? foot = null;
         var captions = new List<HtmlNode>();
         var others = new List<HtmlNode>(table.Children.Count);
-        foreach (HtmlNode child in table.Children)
+        IReadOnlyList<HtmlNode> children = table.Children;
+        for (int i = 0; i < children.Count; i++)
         {
+            HtmlNode child = children[i];
             switch (child.Name)
             {
                 case "caption":

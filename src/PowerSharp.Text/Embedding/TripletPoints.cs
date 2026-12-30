@@ -4,6 +4,7 @@ using System;
 using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 using PowerSharp.Text.Fonts.OpenType;
 
 namespace PowerSharp.Text.Embedding;
@@ -83,12 +84,11 @@ internal sealed class TripletPoints
         int position = 0;
         int xPosition = 0;
         int yPosition = 0;
-        int x = 0;
-        int y = 0;
-        int xMin = int.MaxValue;
-        int yMin = int.MaxValue;
-        int xMax = int.MinValue;
-        int yMax = int.MinValue;
+
+        // The point and its bounds as vectors of x and y: the smallest and the largest of two numbers are branches in the loop otherwise.
+        Vector128<int> point = Vector128<int>.Zero;
+        var min = Vector128.Create(int.MaxValue);
+        var max = Vector128.Create(int.MinValue);
         for (int p = 0; p < flags.Length; p++)
         {
             int flag = flags[p];
@@ -97,24 +97,24 @@ internal sealed class TripletPoints
             position += encoding.Bytes;
             if (position > rest.Length)
             {
-                return TripletFault.Truncated;
+                return IsInRange(min, max) ? TripletFault.Truncated : TripletFault.OutOfRange;
             }
 
-            int dx = ((((int)(word >> encoding.XShift) & encoding.XMask) + encoding.XBase) ^ encoding.XSign) - encoding.XSign;
-            int dy = ((((int)(word >> encoding.YShift) & encoding.YMask) + encoding.YBase) ^ encoding.YSign) - encoding.YSign;
-            x += dx;
-            y += dy;
-            if ((x - short.MinValue | y - short.MinValue) is < 0 or > ushort.MaxValue)
-            {
-                return TripletFault.OutOfRange;
-            }
-
-            xMin = Math.Min(xMin, x);
-            yMin = Math.Min(yMin, y);
-            xMax = Math.Max(xMax, x);
-            yMax = Math.Max(yMax, y);
-            int bits = Write(ref xs, ref xPosition, dx) | (Write(ref ys, ref yPosition, dy) << 1);
+            int width = ((int)(word >> encoding.XShift) & encoding.XMask) + encoding.XBase;
+            int height = ((int)(word >> encoding.YShift) & encoding.YMask) + encoding.YBase;
+            int dx = (width ^ encoding.XSign) - encoding.XSign;
+            int dy = (height ^ encoding.YSign) - encoding.YSign;
+            point += Vector128.Create(dx, dy, 0, 0);
+            min = Vector128.Min(min, point);
+            max = Vector128.Max(max, point);
+            int bits = Write(ref xs, ref xPosition, dx, width) | (Write(ref ys, ref yPosition, dy, height) << 1);
             Unsafe.Add(ref output, p) = (byte)(bits | (OnCurvePoint ^ (flag >> 7)));
+        }
+
+        // No step is longer than the range, so the points cannot go around it unseen: the first one outside is already in the bounds.
+        if (!IsInRange(min, max))
+        {
+            return TripletFault.OutOfRange;
         }
 
         if (overlaps && count > 0)
@@ -123,7 +123,7 @@ internal sealed class TripletPoints
         }
 
         (_count, _xLength, _yLength) = (count, xPosition, yPosition);
-        (XMin, YMin, XMax, YMax) = (xMin, yMin, xMax, yMax);
+        (XMin, YMin, XMax, YMax) = (min[0], min[1], max[0], max[1]);
         data.Skip(position);
         return TripletFault.None;
     }
@@ -164,17 +164,24 @@ internal sealed class TripletPoints
         return position + _yLength;
     }
 
+    // Without points the bounds are the ends of the numbers, the smallest above the largest. The numbers behind x and y are 0.
+    private static bool IsInRange(Vector128<int> min, Vector128<int> max)
+    {
+        return !Vector128.LessThanAny(min, Vector128.Create((int)short.MinValue)) && !Vector128.GreaterThanAny(max, Vector128.Create((int)short.MaxValue));
+    }
+
     // Writes a delta: nothing for 0, one byte for its size up to 255, else an int16. Returns the bits for x of the flag; those for y are one place higher.
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static int Write(ref byte output, ref int position, int delta)
+    private static int Write(ref byte output, ref int position, int delta, int size)
     {
-        int size = Math.Abs(delta);
         int isZero = (size - 1) >>> 31;
         int isShort = (size - 256) >>> 31;
         int isPositive = -delta >>> 31;
-        int value = delta + (((size << 8) - delta) & -isShort);
-        ushort bytes = BitConverter.IsLittleEndian ? BinaryPrimitives.ReverseEndianness(unchecked((ushort)value)) : unchecked((ushort)value);
-        Unsafe.WriteUnaligned(ref Unsafe.Add(ref output, position), bytes);
+
+        // The byte of a short one is the first of the two. Chosen with a mask: a branch could not be predicted.
+        int swapped = BinaryPrimitives.ReverseEndianness(unchecked((ushort)delta));
+        int bytes = swapped ^ ((swapped ^ size) & -isShort);
+        BinaryPrimitives.WriteUInt16LittleEndian(MemoryMarshal.CreateSpan(ref Unsafe.Add(ref output, position), sizeof(ushort)), unchecked((ushort)bytes));
         position += 2 - isShort - isZero;
         return ((isShort - isZero) << 1) | ((isZero | (isShort & isPositive)) << 4);
     }

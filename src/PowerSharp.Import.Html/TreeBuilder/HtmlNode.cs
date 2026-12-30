@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 
@@ -30,11 +31,14 @@ internal enum HtmlNodeKind
 /// The tree builder creates and links the nodes; after <see cref="HtmlTreeBuilder.Build"/> returns the tree does not change. The members that walk the tree
 /// (<see cref="Descendants"/>, <see cref="TextContent"/>) iterate with an explicit stack, so a deep tree cannot exhaust the call stack.
 /// </remarks>
-internal sealed class HtmlNode
+internal sealed class HtmlNode : IReadOnlyList<HtmlNode>
 {
-    private readonly List<HtmlNode>? _children;
-    private string _text;
-    private StringBuilder? _pendingText;
+    // The children: null, the only one, or an array with room for more. Most nodes have none or one, and a document has thousands of nodes.
+    private object? _children;
+    private int _childCount;
+
+    // The text, or a builder while more of it can come.
+    private object _text;
 
     private HtmlNode(HtmlNodeKind kind, string? name, HtmlAttribute[] attributes, string text, int level)
     {
@@ -43,10 +47,6 @@ internal sealed class HtmlNode
         Attributes = attributes;
         _text = text;
         Level = level;
-        if (kind is HtmlNodeKind.Document or HtmlNodeKind.Element)
-        {
-            _children = [];
-        }
     }
 
     /// <summary>Gets the kind of the node.</summary>
@@ -62,20 +62,19 @@ internal sealed class HtmlNode
     public HtmlNode? Parent { get; private set; }
 
     /// <summary>Gets the child nodes in document order; empty for text and comments.</summary>
-    public IReadOnlyList<HtmlNode> Children => _children ?? (IReadOnlyList<HtmlNode>)[];
+    public IReadOnlyList<HtmlNode> Children => this;
 
     /// <summary>Gets the characters of a text node or the data of a comment; empty for the other kinds.</summary>
     public string Text
     {
         get
         {
-            if (_pendingText is not null)
+            if (_text is StringBuilder)
             {
-                _text = _pendingText.ToString();
-                _pendingText = null;
+                _text = _text.ToString()!;
             }
 
-            return _text;
+            return (string)_text;
         }
     }
 
@@ -98,10 +97,14 @@ internal sealed class HtmlNode
     internal int Path { get; set; }
 
     /// <summary>Gets the first child, or <see langword="null"/> when there is none.</summary>
-    public HtmlNode? FirstChild => _children is { Count: > 0 } children ? children[0] : null;
+    public HtmlNode? FirstChild => _childCount > 0 ? ChildAt(0) : null;
 
     /// <summary>Gets the last child, or <see langword="null"/> when there is none.</summary>
-    public HtmlNode? LastChild => _children is { Count: > 0 } children ? children[^1] : null;
+    public HtmlNode? LastChild => _childCount > 0 ? ChildAt(_childCount - 1) : null;
+
+    int IReadOnlyCollection<HtmlNode>.Count => _childCount;
+
+    HtmlNode IReadOnlyList<HtmlNode>.this[int index] => (uint)index < (uint)_childCount ? ChildAt(index) : throw new ArgumentOutOfRangeException(nameof(index), index, "The node has no such child.");
 
     /// <summary>Gets the concatenated text of all text nodes below this node in document order (comments are not text).</summary>
     public string TextContent
@@ -155,7 +158,7 @@ internal sealed class HtmlNode
     /// <returns>The descendants.</returns>
     public IEnumerable<HtmlNode> Descendants()
     {
-        if (_children is null || _children.Count == 0)
+        if (_childCount == 0)
         {
             yield break;
         }
@@ -165,16 +168,15 @@ internal sealed class HtmlNode
         while (stack.Count > 0)
         {
             (HtmlNode node, int index) = stack.Pop();
-            List<HtmlNode> children = node._children!;
-            if (index >= children.Count)
+            if (index >= node._childCount)
             {
                 continue;
             }
 
             stack.Push((node, index + 1));
-            HtmlNode child = children[index];
+            HtmlNode child = node.ChildAt(index);
             yield return child;
-            if (child._children is { Count: > 0 })
+            if (child._childCount > 0)
             {
                 stack.Push((child, 0));
             }
@@ -211,17 +213,9 @@ internal sealed class HtmlNode
     // Appends a child, or inserts it before a child of this node.
     internal void Insert(HtmlNode child, HtmlNode? before)
     {
-        List<HtmlNode> children = _children!;
         child.Parent = this;
-        int index = before is null ? -1 : children.LastIndexOf(before);
-        if (index < 0)
-        {
-            children.Add(child);
-        }
-        else
-        {
-            children.Insert(index, child);
-        }
+        int index = before is null ? -1 : LastIndexOf(before);
+        InsertAt(index < 0 ? _childCount : index, child);
     }
 
     // "Insert a character": text goes into the text node just before the insertion point when there is one, else into a new text node.
@@ -233,27 +227,20 @@ internal sealed class HtmlNode
             return;
         }
 
-        List<HtmlNode> children = _children!;
-        int index = before is null ? children.Count : children.LastIndexOf(before);
+        int index = before is null ? _childCount : LastIndexOf(before);
         if (index < 0)
         {
-            index = children.Count;
+            index = _childCount;
         }
 
-        if (index > 0 && children[index - 1] is { Kind: HtmlNodeKind.Text } previous)
+        if (index > 0 && ChildAt(index - 1) is { Kind: HtmlNodeKind.Text } previous)
         {
             previous.AppendText(text);
             return;
         }
 
         var node = new HtmlNode(HtmlNodeKind.Text, null, [], whole ?? text.ToString(), Level) { Parent = this };
-        if (children.Capacity == 0)
-        {
-            // Most elements with text have nothing else.
-            children.Capacity = 1;
-        }
-
-        children.Insert(index, node);
+        InsertAt(index, node);
     }
 
     // Adds the attributes that the element does not have yet (a repeated <html> or <body> start tag), at most up to a total count.
@@ -300,13 +287,73 @@ internal sealed class HtmlNode
     // Gets the child just before a child of this node, or null.
     internal HtmlNode? ChildBefore(HtmlNode child)
     {
-        int index = _children is null ? -1 : _children.LastIndexOf(child);
-        return index > 0 ? _children![index - 1] : null;
+        int index = LastIndexOf(child);
+        return index > 0 ? ChildAt(index - 1) : null;
+    }
+
+    IEnumerator<HtmlNode> IEnumerable<HtmlNode>.GetEnumerator()
+    {
+        for (int i = 0; i < _childCount; i++)
+        {
+            yield return ChildAt(i);
+        }
+    }
+
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return ((IEnumerable<HtmlNode>)this).GetEnumerator();
+    }
+
+    private HtmlNode ChildAt(int index)
+    {
+        return _children is HtmlNode[] children ? children[index] : (HtmlNode)_children!;
+    }
+
+    // Searches from the end, where the insertion points are.
+    private int LastIndexOf(HtmlNode child)
+    {
+        int index = _childCount - 1;
+        while (index >= 0 && !ReferenceEquals(ChildAt(index), child))
+        {
+            index--;
+        }
+
+        return index;
+    }
+
+    private void InsertAt(int index, HtmlNode child)
+    {
+        if (_childCount == 0)
+        {
+            _children = child;
+            _childCount = 1;
+            return;
+        }
+
+        if (_children is not HtmlNode[] children)
+        {
+            children = new HtmlNode[4];
+            children[0] = (HtmlNode)_children!;
+            _children = children;
+        }
+        else if (_childCount == children.Length)
+        {
+            Array.Resize(ref children, 2 * _childCount);
+            _children = children;
+        }
+
+        Array.Copy(children, index, children, index + 1, _childCount - index);
+        children[index] = child;
+        _childCount++;
     }
 
     private void AppendText(ReadOnlySpan<char> text)
     {
-        _pendingText ??= new StringBuilder(_text);
-        _pendingText.Append(text);
+        if (_text is not StringBuilder builder)
+        {
+            _text = builder = new StringBuilder((string)_text);
+        }
+
+        builder.Append(text);
     }
 }

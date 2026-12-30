@@ -507,6 +507,9 @@ internal ref struct HtmlTokenizer
     /// <summary>Gets or sets the state that reads the next character; a tree builder sets RCDATA, RAWTEXT or PLAINTEXT after a start tag.</summary>
     public HtmlTokenizerState State { get; set; }
 
+    /// <summary>Gets the token that holds the text each time, for a caller that is done with a character token when it asks for the next one; <see langword="null"/> makes a new one each time.</summary>
+    internal HtmlToken? ReusedCharacters { get; init; }
+
     /// <summary>Gets or sets a value indicating whether start tags switch the content state by element (FR-IMP-345); on by default.</summary>
     public bool SwitchesContentStates { get; set; }
 
@@ -717,7 +720,16 @@ internal ref struct HtmlTokenizer
     {
         if (_text.Length > 0)
         {
-            _pending.Enqueue(HtmlToken.Characters(_text.ToString()));
+            if (ReusedCharacters is { } reused && _pending.Count == 0)
+            {
+                reused.Reuse(_text.ToString());
+                _pending.Enqueue(reused);
+            }
+            else
+            {
+                _pending.Enqueue(HtmlToken.Characters(_text.ToString()));
+            }
+
             _text.Clear();
         }
     }

@@ -25,6 +25,9 @@ internal sealed class WhiteSpace
     private readonly List<HtmlInline> _items = [];
     private readonly StringBuilder _text = new();
     private InlineFormat? _format;
+
+    // The text that came last: most texts have no white space to take out, and then it is that of the item too.
+    private string _source = string.Empty;
     private InlineFormat? _space;
     private bool _atLineStart = true;
 
@@ -36,6 +39,7 @@ internal sealed class WhiteSpace
     /// <param name="format">The formatting, with the <c>white-space</c> value.</param>
     internal void Append(string text, InlineFormat format)
     {
+        _source = text;
         WhiteSpaceKind kind = format.Style.WhiteSpace;
         bool keepsSpaces = kind is WhiteSpaceKind.Pre or WhiteSpaceKind.PreWrap or WhiteSpaceKind.BreakSpaces;
         bool keepsBreaks = keepsSpaces || kind == WhiteSpaceKind.PreLine;
@@ -161,7 +165,7 @@ internal sealed class WhiteSpace
     {
         if (_text.Length > 0)
         {
-            _items.Add(new HtmlInline(_format!, _text.ToString()));
+            _items.Add(new HtmlInline(_format!, _text.Equals(_source.AsSpan()) ? _source : _text.ToString()));
             _text.Clear();
         }
     }

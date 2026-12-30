@@ -81,18 +81,17 @@ internal sealed class HtmlTableBuilder
     /// <returns>The table.</returns>
     internal Table AddTo(ShapeList shapes, double left, double top)
     {
-        Length[] widths = [.. _widths.Select(Length.FromPoints)];
-        Length[] heights = [.. _heights.Select(Length.FromPoints)];
+        Length[] widths = ToLengths(_widths, out Length width);
+        Length[] heights = ToLengths(_heights, out Length height);
         var bounds = new Rect2D(
             Length.FromPoints(left),
             Length.FromPoints(top),
-            new Length(widths.Sum(static width => width.Emu)),
-            new Length(heights.Sum(static height => height.Emu)));
-        bool hasHeader = _grid.Cells.TakeWhile(static cell => cell.Row == 0).All(static cell => cell.Node.IsElement("th"));
+            width,
+            height);
         Table table = shapes.AddTable(_grid.RowCount, widths.Length, bounds, new AddTableOptions
         {
             Style = _writesAll ? new NoTableStyle() : null,
-            Options = new TableOptions(hasHeader, false, false, false, !_writesAll, false, false),
+            Options = new TableOptions(HasHeader(), false, false, false, !_writesAll, false, false),
             ColumnWidths = widths,
             Fit = TableFitMode.None,
             TextOf = MapText,
@@ -134,6 +133,34 @@ internal sealed class HtmlTableBuilder
         {
             body.RemoveParagraphAt(i);
         }
+    }
+
+    private static Length[] ToLengths(double[] points, out Length sum)
+    {
+        var lengths = new Length[points.Length];
+        long whole = 0;
+        for (int i = 0; i < points.Length; i++)
+        {
+            lengths[i] = Length.FromPoints(points[i]);
+            whole += lengths[i].Emu;
+        }
+
+        sum = new Length(whole);
+        return lengths;
+    }
+
+    // Whether all cells of the first row are headers.
+    private bool HasHeader()
+    {
+        for (int i = 0; i < _grid.Cells.Count && _grid.Cells[i].Row == 0; i++)
+        {
+            if (!_grid.Cells[i].Node.IsElement("th"))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static bool IsMerged(in GridCell cell)
@@ -256,18 +283,39 @@ internal sealed class HtmlTableBuilder
             }
         }
 
-        double fixedWidth = declared.Sum(static width => width ?? 0);
-        double weights = Enumerable.Range(0, count).Where(column => declared[column] is null).Sum(Weight);
-        double rest = weights > 0 ? Math.Max(whole - fixedWidth, whole * weights / (weights + (MaxCharacters * declared.Count(static width => width is not null)))) : 0;
-        double[] widths = [.. Enumerable.Range(0, count).Select(column => Math.Max(MinColumnPoints, declared[column] ?? (rest * Weight(column) / weights)))];
-        double sum = widths.Sum();
-        double target = declaredTable is not null || weights > 0 ? whole : Math.Min(whole, sum);
-        return [.. widths.Select(width => Math.Max(1, width * target / sum))];
-
-        double Weight(int column)
+        double fixedWidth = 0;
+        double weights = 0;
+        int declaredCount = 0;
+        for (int column = 0; column < count; column++)
         {
-            return Math.Clamp(characters[column], MinCharacters, MaxCharacters);
+            characters[column] = Math.Clamp(characters[column], MinCharacters, MaxCharacters);
+            if (declared[column] is { } width)
+            {
+                fixedWidth += width;
+                declaredCount++;
+            }
+            else
+            {
+                weights += characters[column];
+            }
         }
+
+        double rest = weights > 0 ? Math.Max(whole - fixedWidth, whole * weights / (weights + (MaxCharacters * declaredCount))) : 0;
+        double[] widths = new double[count];
+        double sum = 0;
+        for (int column = 0; column < count; column++)
+        {
+            widths[column] = Math.Max(MinColumnPoints, declared[column] ?? (rest * characters[column] / weights));
+            sum += widths[column];
+        }
+
+        double target = declaredTable is not null || weights > 0 ? whole : Math.Min(whole, sum);
+        for (int column = 0; column < count; column++)
+        {
+            widths[column] = Math.Max(1, widths[column] * target / sum);
+        }
+
+        return widths;
     }
 
     // In characters.
@@ -302,7 +350,13 @@ internal sealed class HtmlTableBuilder
                 }
 
                 CellContent content = _contents[i];
-                double width = _widths.AsSpan(cell.Column, cell.ColumnSpan).ToArray().Sum() - MarginOf(content, BoxSide.Left) - MarginOf(content, BoxSide.Right);
+                double width = 0;
+                foreach (double part in _widths.AsSpan(cell.Column, cell.ColumnSpan))
+                {
+                    width += part;
+                }
+
+                width = width - MarginOf(content, BoxSide.Left) - MarginOf(content, BoxSide.Right);
                 double height = TextRoom.Estimate(content.Blocks, width, _textSize) + MarginOf(content, BoxSide.Top) + MarginOf(content, BoxSide.Bottom);
                 if (content.Format.Style.Height is { Kind: CssSizeKind.Points } own)
                 {

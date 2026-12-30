@@ -93,6 +93,20 @@ public sealed class TripletPointsTests
         Assert.AreEqual(TripletFault.Truncated, new TripletPoints().Read([0, 0, 0, 0, 0, (byte)code], ref reader));
     }
 
+    /// <summary>What comes first is the fault, also when later points come back into the range.</summary>
+    [TestMethod]
+    public void PointsOutOfRange_AreTheFault_WhateverFollows()
+    {
+        byte[] there = [0xFF, 0xFF, 0, 0];
+        foreach (byte[] data in (byte[][])[[.. there], [.. there, .. there], [.. there, 0]])
+        {
+            byte[] flags = data.Length == 4 ? [127] : [127, 124];
+            var reader = new FontDataReader(data);
+
+            Assert.AreEqual(TripletFault.OutOfRange, new TripletPoints().Read(flags, ref reader), $"{data.Length} bytes");
+        }
+    }
+
     [TestMethod]
     public void NoPoints_WriteNothing()
     {

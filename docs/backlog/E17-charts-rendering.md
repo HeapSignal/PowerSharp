@@ -1820,7 +1820,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.29.02 — Deck-level chart cost
 
-- Status: todo
+- Status: review (chart.deck.50 gives the share of the chart layout, 9.6 % of 15 under load, NFR-CHR-011; perf-nightly.yml takes a profile when a budget of the charts is missed; missing: a quiet run)
 - Estimate: S
 - Depends on: T17.29.01
 - Spec: NFR-CHR-011

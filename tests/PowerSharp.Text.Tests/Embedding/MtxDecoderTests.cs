@@ -319,15 +319,17 @@ public sealed class MtxDecoderTests
     [DataRow(323)]
     public void AdaptiveHuffmanTree_StaysTheTreeOfTheSampleCode(int range)
     {
-        CompareWithTheSampleCode<Lzcomp.SymbolTable>(range);
-        CompareWithTheSampleCode<Lzcomp.ChunkTable>(range);
+        CompareWithTheSampleCode(range, () => new Lzcomp.SymbolTree(range).Read);
+        if (range == 8)
+        {
+            CompareWithTheSampleCode(range, static () => new Lzcomp.ChunkTree().Read);
+        }
     }
 
-    private static void CompareWithTheSampleCode<TSize>(int range)
-        where TSize : struct, Lzcomp.ITableSize
+    private delegate int SymbolReader(ref Lzcomp.BitInput bits);
+
+    private static void CompareWithTheSampleCode(int range, Func<SymbolReader> createTree)
     {
-        // Only the larger table has every code of a small tree.
-        bool isChunkTree = TSize.Bits == Lzcomp.ChunkTable.Bits && range <= Lzcomp.AdaptiveHuffmanTree<TSize>.MaxChunkRange;
         var random = new Random(range);
         for (int spread = 1; spread <= 4; spread++)
         {
@@ -347,12 +349,10 @@ public sealed class MtxDecoderTests
             }
 
             var bits = new Lzcomp.BitInput(writer.ToArray());
-            var tree = new Lzcomp.AdaptiveHuffmanTree<TSize>(range);
+            SymbolReader read = createTree();
             for (int i = 0; i < symbols.Count; i++)
             {
-                // Both ways to read share the tree; the one for small trees sees only the table.
-                int actual = isChunkTree && (i & 1) == 0 ? tree.ReadChunk(ref bits) : tree.Read(ref bits);
-                Assert.AreEqual(symbols[i], actual, $"spread {spread}, symbol {i}");
+                Assert.AreEqual(symbols[i], read(ref bits), $"spread {spread}, symbol {i}");
             }
 
             Assert.IsFalse(bits.IsFaulted);
@@ -410,10 +410,13 @@ public sealed class MtxDecoderTests
     public void AdaptiveHuffmanTree_OfEightSymbols_StartsAsAPerfectTree(byte[] bits, int expected)
     {
         // After the two initial passes every leaf weighs 3 and no node was swapped: leaf 8 + s is reached by the three bits of s.
-        var tree = new Lzcomp.AdaptiveHuffmanTree<Lzcomp.ChunkTable>(8);
+        var tree = new Lzcomp.SymbolTree(8);
+        var chunks = new Lzcomp.ChunkTree();
         var input = new Lzcomp.BitInput(bits);
+        var same = new Lzcomp.BitInput(bits);
 
         Assert.AreEqual(expected, tree.Read(ref input));
+        Assert.AreEqual(expected, chunks.Read(ref same));
         Assert.IsFalse(input.IsFaulted);
     }
 

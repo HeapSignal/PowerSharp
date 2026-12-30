@@ -3,6 +3,8 @@
 using System;
 using System.Buffers.Binary;
 using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Text.Fonts.OpenType;
@@ -317,9 +319,24 @@ internal sealed class SfntDirectory
     {
         uint sum = 0;
         int whole = data.Length & ~3;
-        for (int i = 0; i < whole; i += 4)
+        int next = 0;
+        if (BitConverter.IsLittleEndian && Vector128.IsHardwareAccelerated && whole >= 4 * Vector128<byte>.Count)
         {
-            sum = unchecked(sum + BinaryPrimitives.ReadUInt32BigEndian(data.Slice(i)));
+            // Four sums side by side, of words whose bytes are turned around; their order does not matter for the sum.
+            var order = Vector128.Create((byte)3, 2, 1, 0, 7, 6, 5, 4, 11, 10, 9, 8, 15, 14, 13, 12);
+            Vector128<uint> sums = Vector128<uint>.Zero;
+            ref byte bytes = ref MemoryMarshal.GetReference(data);
+            for (; next <= whole - Vector128<byte>.Count; next += Vector128<byte>.Count)
+            {
+                sums += Vector128.Shuffle(Vector128.LoadUnsafe(ref bytes, (nuint)next), order).AsUInt32();
+            }
+
+            sum = Vector128.Sum(sums);
+        }
+
+        for (; next < whole; next += 4)
+        {
+            sum = unchecked(sum + BinaryPrimitives.ReadUInt32BigEndian(data.Slice(next)));
         }
 
         uint tail = 0;

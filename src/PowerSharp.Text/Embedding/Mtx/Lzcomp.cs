@@ -65,12 +65,15 @@ internal static class Lzcomp
 
         var bits = new BitInput(block);
         bool runLength = hasRunLengthFlag && bits.ReadBit();
-        var distances = new AdaptiveHuffmanTree<ChunkTable>(1 << ChunkBits);
-        var lengths = new AdaptiveHuffmanTree<ChunkTable>(1 << ChunkBits);
         int length = (int)bits.ReadBits(24);
         if (bits.IsFaulted)
         {
             context.Fail(blockOffset, "An LZCOMP block of the MicroType Express data ends inside its header.");
+        }
+
+        if (length == 0)
+        {
+            return ReadOnlyMemory<byte>.Empty;
         }
 
         // SetDistRange: the fewest 3-bit distance chunks whose range (8, 64, 512, ...) reaches the length; at most 8 for 24 bits.
@@ -81,12 +84,14 @@ internal static class Lzcomp
         }
 
         int dup2 = LiteralCount + ((1 << ChunkBits) * ranges);
-        int dup4 = dup2 + 1;
-        int dup6 = dup2 + 2;
         context.Produce(length);
-        byte[] window = new byte[PreloadLength + length + CopyBlock];
+        var distances = new ChunkTree();
+        var lengths = new ChunkTree();
+
+        // Each byte is written before a copy or the caller reads it.
+        byte[] window = GC.AllocateUninitializedArray<byte>(PreloadLength + length + CopyBlock);
         Preload(window);
-        var symbols = new AdaptiveHuffmanTree<SymbolTable>(dup6 + 1);
+        var symbols = new SymbolTree(dup2 + 3);
         int position = PreloadLength;
         int end = PreloadLength + length;
 
@@ -104,10 +109,9 @@ internal static class Lzcomp
             {
                 Unsafe.Add(ref history, position++) = (byte)symbol;
             }
-            else if (symbol == dup2 || symbol == dup4 || symbol == dup6)
+            else if (symbol >= dup2)
             {
-                // The preload makes two to six bytes back valid even at the first output byte.
-                window[position] = window[position - (2 * (symbol - dup2 + 1))];
+                Unsafe.Add(ref history, position) = Unsafe.Add(ref history, position - (2 * (symbol - dup2 + 1)));
                 position++;
             }
             else
@@ -178,7 +182,7 @@ internal static class Lzcomp
     // DecodeLength: the copy symbol gives the number of distance chunks and the first 3-bit length chunk; further chunks come from the
     // length tree while the continue bit is set. Two bits of each chunk are length bits; the minimum length 2 is added at the end.
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static long DecodeLength(int symbol, ref BitInput bits, AdaptiveHuffmanTree<ChunkTable> lengths, int remaining, out int distanceRanges)
+    private static long DecodeLength(int symbol, ref BitInput bits, ChunkTree lengths, int remaining, out int distanceRanges)
     {
         int first = symbol - LiteralCount;
         distanceRanges = (first >> ChunkBits) + 1;
@@ -198,19 +202,19 @@ internal static class Lzcomp
                 break;
             }
 
-            chunk = lengths.ReadChunk(ref bits);
+            chunk = lengths.Read(ref bits);
         }
 
         return value + MinLength;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static long DecodeDistance(ref BitInput bits, AdaptiveHuffmanTree<ChunkTable> distances, int ranges)
+    private static long DecodeDistance(ref BitInput bits, ChunkTree distances, int ranges)
     {
         long value = 0;
         for (int i = 0; i < ranges; i++)
         {
-            value = (value << ChunkBits) | (uint)distances.ReadChunk(ref bits);
+            value = (value << ChunkBits) | (uint)distances.Read(ref bits);
         }
 
         return value + 1;
@@ -390,25 +394,158 @@ internal static class Lzcomp
         }
     }
 
-    /// <summary>The number of bits that a tree looks up at once.</summary>
-    internal interface ITableSize
+    /// <summary>The adaptive Huffman tree of a 3-bit chunk: the same tree as <see cref="SymbolTree"/> with 8 symbols, held in another way.</summary>
+    /// <remarks>
+    /// Its codes have 7 bits at most, so one look into a table gives the symbol. Of the weights only the leads are kept: how much heavier the node before a node is. A symbol raises the nodes on
+    /// its path, which lowers their leads by 1 and raises those of the nodes behind them: one addition of vectors, the same for each symbol. A lead below 0 afterwards says that a node weighed as
+    /// much as the one before it, so that the sample code swaps nodes. That is rare; then the addition is taken back, the path is raised step by step and the table is made again.
+    /// </remarks>
+    internal sealed class ChunkTree
     {
-        /// <summary>Gets the number of bits, at most 7.</summary>
-        static abstract int Bits { get; }
-    }
+        private const int Range = 1 << ChunkBits;
+        private const int TableBits = Range - 1;
+        private const int LengthMask = 7;
+        private const int Root = 1;
+        private const int FirstChildOfRoot = 2;
+        private const int NodeCount = 2 * Range;
 
-    /// <summary>The table of a tree of at most <see cref="AdaptiveHuffmanTree{TSize}.MaxChunkRange"/> symbols, which has all their codes.</summary>
-    internal readonly struct ChunkTable : ITableSize
-    {
-        /// <inheritdoc/>
-        public static int Bits => 7;
-    }
+        // A lead that no text uses up: that of a child of the root, which is before all others.
+        private const int Endless = 1 << 30;
 
-    /// <summary>The table of the tree of the symbols.</summary>
-    internal readonly struct SymbolTable : ITableSize
-    {
-        /// <inheritdoc/>
-        public static int Bits => 6;
+        private readonly int[] _leads = new int[NodeCount];
+
+        // For each symbol what it adds to the leads.
+        private readonly int[] _changes = new int[Range * NodeCount];
+
+        // The symbol above the lowest three bits, the length of its code in them.
+        private readonly byte[] _table = new byte[1 << TableBits];
+
+        // Inner nodes have the first of their children, leaves the complement of their symbol.
+        private readonly int[] _children = new int[NodeCount];
+        private readonly int[] _parents = new int[Range];
+        private readonly int[] _leaves = new int[Range];
+
+        public ChunkTree()
+        {
+            for (int a = NodeCount - 1; a >= Root; a--)
+            {
+                SetChild(a, a < Range ? 2 * a : ~(a - Range));
+            }
+
+            // The leaves weigh 1 and the nodes above them 2 and 4, so the leads are 0 but for the first of each kind.
+            (_leads[2], _leads[4], _leads[8]) = (Endless, 2, 1);
+            for (int i = 0; i < 2 * Range; i++)
+            {
+                Raise(i % Range);
+            }
+
+            FillTables(FirstChildOfRoot, 1, 0);
+            FillTables(FirstChildOfRoot + 1, 1, 1);
+        }
+
+        /// <summary>Reads one symbol.</summary>
+        /// <param name="bits">The bit input.</param>
+        /// <returns>The symbol.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public int Read(ref BitInput bits)
+        {
+            // The index has 7 bits as the table has, and the entries have the 8 symbols, for each of which there are the changes of all leads.
+            int entry = Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_table), (int)(bits.Peek(TableBits) >> (64 - TableBits)));
+            bits.Skip(entry & LengthMask);
+            int symbol = entry >> ChunkBits;
+            ref int leads = ref MemoryMarshal.GetArrayDataReference(_leads);
+            ref int changes = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_changes), symbol * NodeCount);
+            Vector256<int> first = Vector256.LoadUnsafe(ref leads) + Vector256.LoadUnsafe(ref changes);
+            Vector256<int> second = Vector256.LoadUnsafe(ref leads, NodeCount / 2) + Vector256.LoadUnsafe(ref changes, NodeCount / 2);
+            first.StoreUnsafe(ref leads);
+            second.StoreUnsafe(ref leads, NodeCount / 2);
+            Vector256<int> any = first | second;
+            if (Vector128.LessThanAny(any.GetLower() | any.GetUpper(), Vector128<int>.Zero))
+            {
+                Move(symbol);
+            }
+
+            return symbol;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
+        private void Move(int symbol)
+        {
+            ReadOnlySpan<int> changes = _changes.AsSpan(symbol * NodeCount, NodeCount);
+            for (int a = 0; a < NodeCount; a++)
+            {
+                _leads[a] -= changes[a];
+            }
+
+            Raise(symbol);
+            FillTables(FirstChildOfRoot, 1, 0);
+            FillTables(FirstChildOfRoot + 1, 1, 1);
+        }
+
+        // UpdateWeight of the sample code: a node changes places with the first of its weight and gets heavier.
+        private void Raise(int symbol)
+        {
+            for (int a = _leaves[symbol]; a != Root; a = _parents[a >> 1])
+            {
+                int first = a;
+                while (_leads[first] == 0)
+                {
+                    first--;
+                }
+
+                if (first != a)
+                {
+                    int child = _children[a];
+                    SetChild(a, _children[first]);
+                    SetChild(first, child);
+                    a = first;
+                }
+
+                _leads[a]--;
+                if (a + 1 < NodeCount)
+                {
+                    _leads[a + 1]++;
+                }
+            }
+        }
+
+        private void FillTables(int a, int length, int code)
+        {
+            int child = _children[a];
+            if (child >= 0)
+            {
+                FillTables(child, length + 1, 2 * code);
+                FillTables(child + 1, length + 1, (2 * code) + 1);
+                return;
+            }
+
+            int symbol = ~child;
+            int free = TableBits - length;
+            _table.AsSpan(code << free, 1 << free).Fill((byte)((symbol << ChunkBits) | length));
+            Span<int> changes = _changes.AsSpan(symbol * NodeCount, NodeCount);
+            changes.Clear();
+            for (; a != Root; a = _parents[a >> 1])
+            {
+                changes[a]--;
+                if (a + 1 < NodeCount)
+                {
+                    changes[a + 1]++;
+                }
+            }
+        }
+
+        private void SetChild(int a, int child)
+        {
+            _children[a] = child;
+            if (child < 0)
+            {
+                _leaves[~child] = a;
+            }
+            else
+            {
+                _parents[child >> 1] = a;
+            }
+        }
     }
 
     /// <summary>
@@ -423,77 +560,87 @@ internal static class Lzcomp
     /// </para>
     /// <para>
     /// The sample code reads bit by bit and then raises the weights from the leaf up. That makes each step wait for the one before, up and down. But the nodes near
-    /// the root are heavy and seldom change places, so the first bits of a code (<c>TSize.Bits</c>) are looked up: a table has the node or symbol that they lead to
-    /// and the nodes on the way there, whose weights are raised independently of each other. A tree of 8 symbols, whose codes have 7 bits at most, is all in its table.
+    /// the root are heavy and seldom change places, so the first bits of a code (<see cref="TableBits"/>) are looked up: a table has the node or symbol that they lead to
+    /// and the nodes on the way there, whose weights are raised independently of each other. Without a swap the order does not matter: a node is lighter than each node
+    /// above it, so the check of a node never sees a weight that the same symbol raised. When a node weighs as much as the one before it, the way is raised again step by step.
     /// </para>
     /// <para>
-    /// Without a swap the order in which the weights are raised does not matter: a node is lighter than each node above it, so the check of a node never sees a weight
-    /// that the same symbol raised. When a node weighs as much as the one before it, the path from the lowest such node up is raised step by step as in the sample code.
-    /// </para>
-    /// <para>
-    /// The table of the symbols is a little smaller than that of the chunks: its nodes change places more often the deeper they are, and each time a part of the table is filled again.
+    /// A larger table would be filled again too often, since nodes change places more often the deeper they are. Below the table each step looks for the first node of the same weight and
+    /// changes places with it, mostly with itself: whether they differ cannot be predicted, and a wrong guess costs more than the exchange. The two nodes weigh the same, so only their
+    /// children change, and the next step needs nothing but the parent.
     /// </para>
     /// <para>
     /// The arrays are read and written by reference, without the check of each index. The indices do not come from the data: they are the first bits of the code, which the table has an
-    /// entry for, and what the tree itself keeps in its nodes, parents and ways, each of which is made for the size of the arrays. A path has at most <c>MaxCodeBits</c> nodes.
+    /// entry for, and what the tree itself keeps in its nodes, parents and ways, each of which is made for the size of the arrays.
     /// </para>
     /// <para>
     /// What runs for each symbol is optimized at the first call: a process that decodes one font would be done with it before the runtime replaces the first, slow code.
     /// </para>
     /// </remarks>
-    /// <typeparam name="TSize">The size of the table, a constant for the compiler.</typeparam>
-    internal sealed class AdaptiveHuffmanTree<TSize>
-        where TSize : struct, ITableSize
+    internal sealed class SymbolTree
     {
-        /// <summary>The most symbols of a tree whose codes are all in its table.</summary>
-        internal const int MaxChunkRange = 8;
-
         // A path of n nodes needs a weight of the n-th Fibonacci number, and the 47th is above 2^31: no code has more bits.
         private const int MaxCodeBits = 47;
 
+        /// <summary>The number of bits that are looked up at once.</summary>
+        private const int TableBits = 6;
         private const int LengthBits = 3;
         private const int LengthMask = (1 << LengthBits) - 1;
+
+        // The way without nodes, behind those of the table.
+        private const int NoWay = 1 << (TableBits + LengthBits);
 
         private const int Root = 1;
         private const int FirstChild = 2;
 
-        private const int WeightShift = 32;
-        private const ulong One = 1UL << WeightShift;
+        // Above every weight: a block has at most 2^24 symbols.
+        private const int MaxWeight = int.MaxValue;
 
-        // The weight in the upper half; in the lower one the first child of an inner node, which is even, or the complement of the symbol of a leaf.
-        private readonly ulong[] _nodes;
-        private readonly int[] _parent;
+        private readonly int[] _weights;
+
+        // The first child of an inner node, which is even, or the complement of the symbol of a leaf.
+        private readonly int[] _children;
+        private readonly int[] _parents;
 
         // The table. A way is the first of the entries that it leads to and, in the lowest three bits, its length; its nodes are in the list from the way without these bits on.
-        // An entry has the lower half of the node at the end of its way in the upper 16 bits and the way in the lower ones.
-        private readonly int[] _entries = new int[1 << TSize.Bits];
-        private readonly ushort[] _wayNodes = new ushort[1 << (TSize.Bits + LengthBits)];
+        // An entry has the child or the symbol of the node at the end of its way in the upper 16 bits and the way in the lower ones.
+        private readonly int[] _entries = new int[1 << TableBits];
+        private readonly ushort[] _wayNodes = new ushort[NoWay + (1 << LengthBits)];
 
         // For each node in the table the way to it, for the others 0.
         private readonly ushort[] _wayOf;
-        private readonly ushort[] _path = new ushort[MaxCodeBits + 1];
+
+        // A node that is in no tree, after one that is heavier than it ever gets. It fills the ways, so that all of them have the same length.
+        private readonly ushort _nothing;
 
         /// <summary>Initializes the tree for the symbols 0 to <paramref name="range"/> - 1 as <c>MTX_AHUFF_Create</c> does.</summary>
         /// <param name="range">The number of symbols, at least 2 and below 512.</param>
-        public AdaptiveHuffmanTree(int range)
+        public SymbolTree(int range)
         {
-            _nodes = new ulong[2 * range];
-            _parent = new int[range];
-            _wayOf = new ushort[2 * range];
+            int count = 2 * range;
+            _weights = new int[count + 2];
+            _children = new int[count];
+            _parents = new int[range];
+            _wayOf = new ushort[count];
+            _nothing = (ushort)(count + 1);
+            _weights[count] = MaxWeight;
+            _wayNodes.AsSpan().Fill(_nothing);
             for (int i = 0; i < range; i++)
             {
-                _nodes[range + i] = One | (uint)~i;
+                _weights[range + i] = 1;
+                _children[range + i] = ~i;
             }
 
             // init_weight: every internal node weighs what its children weigh; children have higher indices than their parent.
             for (int i = range - 1; i >= Root; i--)
             {
-                _nodes[i] = (((_nodes[2 * i] >> WeightShift) + (_nodes[(2 * i) + 1] >> WeightShift)) << WeightShift) | (uint)(2 * i);
-                _parent[i] = i;
+                _weights[i] = _weights[2 * i] + _weights[(2 * i) + 1];
+                _children[i] = 2 * i;
+                _parents[i] = i;
             }
 
             // The weight of the root is the sum of all, which nothing needs: it only has to be above every other, which ends the searches.
-            _nodes[Root] = ((ulong)uint.MaxValue << WeightShift) | FirstChild;
+            _weights[Root] = MaxWeight;
             FillTable(FirstChild, 1, 0);
             FillTable(FirstChild + 1, 1, 1);
 
@@ -528,82 +675,88 @@ internal static class Lzcomp
             return (int)(result >> 32);
         }
 
-        /// <summary>Reads one symbol of a tree of at most <see cref="MaxChunkRange"/> symbols.</summary>
-        /// <param name="bits">The bit input.</param>
-        /// <returns>The symbol.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int ReadChunk(ref BitInput bits)
-        {
-            int entry = Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_entries), (int)(bits.Peek(TSize.Bits) >> (64 - TSize.Bits)));
-            bits.Skip(entry & LengthMask);
-            RaiseWay(ref MemoryMarshal.GetArrayDataReference(_nodes), entry & ushort.MaxValue);
-            return ~(entry >> 16);
-        }
-
         // Returns the symbol in the upper half and the length of its code in the lower one.
         [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
         private long Read(ulong buffer)
         {
-            ref ulong nodes = ref MemoryMarshal.GetArrayDataReference(_nodes);
-            int entry = Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_entries), (int)(buffer >> (64 - TSize.Bits)));
+            int entry = Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_entries), (int)(buffer >> (64 - TableBits)));
             int way = entry & ushort.MaxValue;
             int length = way & LengthMask;
             int next = entry >> 16;
             if (next >= 0)
             {
-                ref ushort path = ref MemoryMarshal.GetArrayDataReference(_path);
-                int first = length;
+                ref int children = ref MemoryMarshal.GetArrayDataReference(_children);
+                int a;
                 buffer <<= length;
-
-                // A bit for each node below the table, the last one lowest: set when the node weighs as much as the one before it.
-                ulong swaps = 0;
                 do
                 {
-                    int a = next + (int)(buffer >> 63);
+                    a = next + (int)(buffer >> 63);
                     buffer <<= 1;
-                    Unsafe.Add(ref path, length++) = (ushort)a;
-                    ulong node = Unsafe.Add(ref nodes, a);
-                    swaps = (swaps << 1) | IsSameWeight(node, Unsafe.Add(ref nodes, a - 1));
-                    next = (int)node;
+                    length++;
+                    next = Unsafe.Add(ref children, a);
                 }
                 while (next >= 0);
-
-                if (swaps != 0)
-                {
-                    first = length - BitOperations.TrailingZeroCount(swaps);
-                    way = Raise(Unsafe.Add(ref path, first - 1));
-                }
-
-                for (int i = first; i < length; i++)
-                {
-                    Unsafe.Add(ref nodes, Unsafe.Add(ref path, i)) += One;
-                }
+                way = Raise(ref children, a);
             }
 
-            RaiseWay(ref nodes, way);
+            RaiseWay(way);
             return ((long)~next << 32) | (uint)length;
+        }
+
+        // UpdateWeight from a leaf below the table up to the table. Returns the way that is left to raise.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private int Raise(ref int children, int a)
+        {
+            ref int weights = ref MemoryMarshal.GetArrayDataReference(_weights);
+            ref int parents = ref MemoryMarshal.GetArrayDataReference(_parents);
+            ref ushort wayOf = ref MemoryMarshal.GetArrayDataReference(_wayOf);
+            int way;
+            do
+            {
+                int weight = Unsafe.Add(ref weights, a);
+                int first = FindFirst(ref weights, a, weight);
+                if (Unsafe.Add(ref wayOf, first) != 0)
+                {
+                    RaiseTable(a);
+                    return NoWay;
+                }
+
+                // A leaf has no children: what is written for it goes to the place of the root, which has no parent.
+                int child = Unsafe.Add(ref children, a);
+                int other = Unsafe.Add(ref children, first);
+                Unsafe.Add(ref children, a) = other;
+                Unsafe.Add(ref children, first) = child;
+                Unsafe.Add(ref parents, GetInner(other) >> 1) = a;
+                Unsafe.Add(ref parents, GetInner(child) >> 1) = first;
+                Unsafe.Add(ref weights, first) = weight + 1;
+                a = Unsafe.Add(ref parents, first >> 1);
+                way = Unsafe.Add(ref wayOf, a);
+            }
+            while (way == 0);
+            return way;
         }
 
         // Raises the weights on a way of the table.
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void RaiseWay(ref ulong nodes, int way)
+        private void RaiseWay(int way)
         {
-            ref ushort wayNodes = ref MemoryMarshal.GetArrayDataReference(_wayNodes);
-            ulong swaps = 0;
-            int end = way & LengthMask;
-            int first = way - end;
-            for (int i = 0; i < end; i++)
-            {
-                int a = Unsafe.Add(ref wayNodes, first + i);
-                ulong node = Unsafe.Add(ref nodes, a);
-                swaps |= IsSameWeight(node, Unsafe.Add(ref nodes, a - 1));
-                Unsafe.Add(ref nodes, a) = node + One;
-            }
-
+            ref int weights = ref MemoryMarshal.GetArrayDataReference(_weights);
+            ref ushort nodes = ref Unsafe.Add(ref MemoryMarshal.GetArrayDataReference(_wayNodes), way & ~LengthMask);
+            int swaps = RaiseNode(ref weights, nodes) | RaiseNode(ref weights, Unsafe.Add(ref nodes, 1)) | RaiseNode(ref weights, Unsafe.Add(ref nodes, 2))
+                | RaiseNode(ref weights, Unsafe.Add(ref nodes, 3)) | RaiseNode(ref weights, Unsafe.Add(ref nodes, 4)) | RaiseNode(ref weights, Unsafe.Add(ref nodes, TableBits - 1));
             if (swaps != 0)
             {
                 RedoWay(way);
             }
+        }
+
+        // Gets 1 when the node weighed as much as the one before it.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static int RaiseNode(ref int weights, int a)
+        {
+            int weight = Unsafe.Add(ref weights, a);
+            Unsafe.Add(ref weights, a) = weight + 1;
+            return IsSame(weight, Unsafe.Add(ref weights, a - 1));
         }
 
         // Takes the weights of a way back, and raises them again with the swaps.
@@ -613,50 +766,10 @@ internal static class Lzcomp
             ReadOnlySpan<ushort> nodes = _wayNodes.AsSpan(way & ~LengthMask, way & LengthMask);
             foreach (ushort a in nodes)
             {
-                _nodes[a] -= One;
+                _weights[a]--;
             }
 
             RaiseTable(nodes[^1]);
-        }
-
-        // UpdateWeight from a node that has to be swapped up to the table. Returns the way that is left to raise.
-        [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
-        private int Raise(int a)
-        {
-            ref ulong nodes = ref MemoryMarshal.GetArrayDataReference(_nodes);
-            ref int parents = ref MemoryMarshal.GetArrayDataReference(_parent);
-            ref ushort wayOf = ref MemoryMarshal.GetArrayDataReference(_wayOf);
-            ulong node = Unsafe.Add(ref nodes, a);
-            while (true)
-            {
-                int first = FindFirst(ref nodes, a, node);
-                if (Unsafe.Add(ref wayOf, first) != 0)
-                {
-                    RaiseTable(a);
-                    return 0;
-                }
-
-                Swap(a, first);
-                Unsafe.Add(ref nodes, first) = node + One;
-                a = Unsafe.Add(ref parents, first >> 1);
-                while (true)
-                {
-                    int way = Unsafe.Add(ref wayOf, a);
-                    if (way != 0)
-                    {
-                        return way;
-                    }
-
-                    node = Unsafe.Add(ref nodes, a);
-                    if (IsSameWeight(node, Unsafe.Add(ref nodes, a - 1)) != 0)
-                    {
-                        break;
-                    }
-
-                    Unsafe.Add(ref nodes, a) = node + One;
-                    a = Unsafe.Add(ref parents, a >> 1);
-                }
-            }
         }
 
         // UpdateWeight: raises the weights from a node up to the children of the root, keeping the nodes in order of non-increasing weight, and the table with them.
@@ -665,21 +778,24 @@ internal static class Lzcomp
         {
             while (a != Root)
             {
-                ulong node = _nodes[a];
-                int first = FindFirst(ref MemoryMarshal.GetArrayDataReference(_nodes), a, node);
+                int first = FindFirst(ref MemoryMarshal.GetArrayDataReference(_weights), a, _weights[a]);
                 if (first != a)
                 {
                     int way = _wayOf[a];
                     int firstWay = _wayOf[first];
                     ClearTable(a, way);
                     ClearTable(first, firstWay);
-                    Swap(a, first);
+
+                    // SwapNodes: two nodes exchange what they hold but keep their parents.
+                    (_children[a], _children[first]) = (_children[first], _children[a]);
+                    _parents[GetInner(_children[a]) >> 1] = a;
+                    _parents[GetInner(_children[first]) >> 1] = first;
                     FillTable(a, way);
                     FillTable(first, firstWay);
                 }
 
-                _nodes[first] = node + One;
-                a = _parent[first >> 1];
+                _weights[first]++;
+                a = _parents[first >> 1];
             }
         }
 
@@ -687,31 +803,33 @@ internal static class Lzcomp
         {
             for (int i = 0; i < times; i++)
             {
-                int a = _nodes.Length - 1;
-                while ((int)_nodes[a] != ~symbol)
-                {
-                    a--;
-                }
-
-                RaiseTable(a);
+                RaiseTable(_children.IndexOf(~symbol));
             }
         }
 
-        // Gets 1 for nodes of the same weight and else 0, without a branch that could not be predicted.
+        // Gets 1 for the same weight and else 0, without a branch that could not be predicted. No weight is negative.
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static ulong IsSameWeight(ulong node, ulong other)
+        private static int IsSame(int weight, int other)
         {
-            return (((node ^ other) >> WeightShift) - 1) >> 63;
+            return ((weight ^ other) - 1) >>> 31;
+        }
+
+        // Gets the first child of a node, or 0 for a leaf.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static int GetInner(int child)
+        {
+            return child & ~(child >> 31);
         }
 
         // Finds the first node of the weight of a node. The nodes of one weight follow each other, so those among the four before are counted without a branch.
         // The root is heavier than all others, which ends the search.
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static int FindFirst(ref ulong nodes, int a, ulong node)
+        private static int FindFirst(ref int weights, int a, int weight)
         {
             while (a > 4)
             {
-                int same = (int)(IsSameWeight(node, Unsafe.Add(ref nodes, a - 1)) + IsSameWeight(node, Unsafe.Add(ref nodes, a - 2)) + IsSameWeight(node, Unsafe.Add(ref nodes, a - 3)) + IsSameWeight(node, Unsafe.Add(ref nodes, a - 4)));
+                int same = IsSame(weight, Unsafe.Add(ref weights, a - 1)) + IsSame(weight, Unsafe.Add(ref weights, a - 2))
+                    + (IsSame(weight, Unsafe.Add(ref weights, a - 3)) + IsSame(weight, Unsafe.Add(ref weights, a - 4)));
                 a -= same;
                 if (same < 4)
                 {
@@ -719,7 +837,7 @@ internal static class Lzcomp
                 }
             }
 
-            while (IsSameWeight(node, Unsafe.Add(ref nodes, a - 1)) != 0)
+            while (Unsafe.Add(ref weights, a - 1) == weight)
             {
                 a--;
             }
@@ -727,27 +845,13 @@ internal static class Lzcomp
             return a;
         }
 
-        // SwapNodes: two nodes exchange what they hold but keep their parents.
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void Swap(int a, int b)
-        {
-            ulong node = _nodes[a];
-            ulong other = _nodes[b];
-            _nodes[a] = other;
-            _nodes[b] = node;
-
-            // A leaf has no children: what is written for it goes to the place of the root, which has no parent.
-            _parent[Math.Max((int)other, 0) >> 1] = a;
-            _parent[Math.Max((int)node, 0) >> 1] = b;
-        }
-
         // Takes the nodes below a node out of the table. The way of a node that is not in the table is 0.
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         private void ClearTable(int a, int way)
         {
             int length = way & LengthMask;
-            int next = (int)_nodes[a];
-            if (next >= 0 && length > 0 && length < TSize.Bits)
+            int next = _children[a];
+            if (next >= 0 && length is > 0 and < TableBits)
             {
                 ClearTable(next, way + 1);
                 ClearTable(next + 1, way + 1);
@@ -763,20 +867,21 @@ internal static class Lzcomp
             int length = way & LengthMask;
             if (length > 0)
             {
-                FillTable(a, length, way >> (LengthBits + TSize.Bits - length));
+                FillTable(a, length, way >> (LengthBits + TableBits - length));
             }
         }
 
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         private void FillTable(int a, int length, int code)
         {
-            int free = TSize.Bits - length;
+            int free = TableBits - length;
             int entry = code << free;
             int first = entry << LengthBits;
             int way = first | length;
             _wayNodes[first + length - 1] = (ushort)a;
+            _wayNodes.AsSpan(first + length, free).Fill(_nothing);
             _wayOf[a] = (ushort)way;
-            int next = (int)_nodes[a];
+            int next = _children[a];
             if (next < 0 || free == 0)
             {
                 _entries.AsSpan(entry, 1 << free).Fill((next << 16) | way);

@@ -1719,7 +1719,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.24.06 — Text budgets that are missed
 
-- Status: in-progress (the decoder takes 6.6 ms instead of 7.4 for 194,700 bytes on the Mac; the limit is 5.571. What remains is one step of a Huffman tree after the other, which waits for the step before; nightly still fails)
+- Status: in-progress (MicroType Express takes 5.46 ms under load for 194,700 bytes, 5.571 are allowed; missing: a quiet run of `FontPipeline_IsMeasured`)
 - Priority: P1
 - Estimate: L
 - Depends on: T12.24.01

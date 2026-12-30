@@ -13,7 +13,7 @@ using PowerSharp.Testing;
 
 namespace PowerSharp.Benchmarks.Harness;
 
-/// <summary>The benchmarks of chart parts, workbooks, formulas and number formats on the harness (T16.29.06, T16.29.07, NFR-CHM-001 to 010, TR-CHM-023).</summary>
+/// <summary>The benchmarks of chart parts, workbooks, formulas and number formats on the harness (T16.29.06, T16.29.07, NFR-CHM-001 to 010, TR-CHM-023), and what the layout of the charts takes of a rendered deck (T17.29.02, NFR-CHR-011).</summary>
 /// <remarks>The budgets of NFR-CHM-001 and NFR-CHM-007 are for the difference between a benchmark and the one that ends in <c>.without</c>.</remarks>
 internal static class ChartModelBenchmarks
 {
@@ -48,6 +48,15 @@ internal static class ChartModelBenchmarks
             before: static deck => deck.Chart.RoundedCorners = !deck.Chart.RoundedCorners);
         yield return Micro.Of("chart.deckview.50", "chart", static () => new Deck(50, 3, 4), static deck => _ = deck.Presentation.Describe(new DescribeOptions(DetailLevel.Content)), "NFR-CHM-010");
         yield return new PointMemory();
+
+        // One typical chart on each slide. The share of the layout is measured apart, slide by slide, as in the nightly run on GitHub.
+        yield return new Case<Presentation>(
+            static () => Micro.Describe("chart.deck.50", "chart", "NFR-CHR-011"),
+            static () => ChartBenchmarkDeck.Create(ChartBenchmarkCase.Typical, 50),
+            static deck => ChartDeckBenchmarks.Render(deck))
+        {
+            Figures = static _ => new Dictionary<string, double>(StringComparer.Ordinal) { ["layoutPercent"] = ChartDeckBenchmarks.Measure().LayoutShare * 100 },
+        };
 
         yield return new Case<Deck>(
             static () => Micro.Describe("workbook.load.10000", "chart", "NFR-CHM-003"),

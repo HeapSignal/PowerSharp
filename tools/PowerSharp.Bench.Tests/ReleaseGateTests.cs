@@ -155,8 +155,8 @@ public sealed class ReleaseGateTests
         var budgets = PerfBudgets.Parse(File.ReadAllText(Repository("eng", "chart-perf-budgets.json")));
 
         CollectionAssert.AreEqual(
-            Enumerable.Range(1, 10).Select(static number => string.Create(CultureInfo.InvariantCulture, $"NFR-CHM-{number:000}")).ToArray(), budgets.Budgets.Select(static budget => budget.Id).ToArray());
-        string spec = File.ReadAllText(Repository("docs", "spec", "16-charts-model-data.md"));
+            Enumerable.Range(1, 10).Select(static number => string.Create(CultureInfo.InvariantCulture, $"NFR-CHM-{number:000}")).Append("NFR-CHR-011").ToArray(), budgets.Budgets.Select(static budget => budget.Id).ToArray());
+        string spec = File.ReadAllText(Repository("docs", "spec", "16-charts-model-data.md")) + File.ReadAllText(Repository("docs", "spec", "17-charts-rendering.md"));
         Assert.IsTrue(budgets.Budgets.All(budget => spec.Contains($"| {budget.Id} |", StringComparison.Ordinal)));
         Assert.IsTrue(budgets.Budgets.All(static budget => budget.Checks.Count > 0 && budget.Open is null && budget.HeldBy is null));
         Assert.Contains("eng/chart-perf-budgets.json", File.ReadAllText(Repository(".github", "workflows", "perf-nightly.yml")), StringComparison.Ordinal);

@@ -31,6 +31,9 @@ internal sealed class StyleMapper
     private readonly bool _isTargetItalic;
     private readonly Dictionary<(InlineFormat Format, ComputedStyle? Title), RunFormat> _formats = new(new FormatComparer());
 
+    // By reference: the values of a format are many to compare.
+    private readonly Dictionary<RunFormat, RunProperties> _properties = new(ReferenceEqualityComparer.Instance);
+
     // The texts of the run that Map collects; empty between two calls.
     private readonly List<string> _texts = [];
 
@@ -70,9 +73,7 @@ internal sealed class StyleMapper
             if (item.Text is null)
             {
                 AppendRuns(paragraph, current, texts);
-                RunProperties properties = new();
-                Apply(format, properties, string.Empty);
-                paragraph.AppendLineBreak(properties);
+                paragraph.AppendLineBreak(PropertiesOf(format));
                 current = null;
                 continue;
             }
@@ -89,7 +90,7 @@ internal sealed class StyleMapper
         AppendRuns(paragraph, current, texts);
         if (block.Items.Count == 0)
         {
-            Apply(FormatOf(block.Format, title), paragraph.EndProperties, string.Empty);
+            Apply(FormatOf(block.Format, title), paragraph.EndProperties);
         }
 
         return paragraph;
@@ -115,7 +116,7 @@ internal sealed class StyleMapper
         return Length.FromPoints(Math.Round(Math.Clamp(points, 0, most), 2, MidpointRounding.AwayFromZero));
     }
 
-    private static void AppendRuns(Paragraph paragraph, RunFormat? format, List<string> texts)
+    private void AppendRuns(Paragraph paragraph, RunFormat? format, List<string> texts)
     {
         if (texts.Count == 0)
         {
@@ -134,14 +135,33 @@ internal sealed class StyleMapper
             }
 
             string part = start == 0 && end == text.Length ? text : text[start..end];
-            RunProperties properties = new();
-            Apply(format!, properties, part);
-            paragraph.AppendRun(part, properties);
+            RunProperties common = PropertiesOf(format!);
+            Run run = paragraph.AppendRun(part, common);
+            if (format!.Font is { } font)
+            {
+                (bool hasEastAsian, bool hasComplex) = ScriptsOf(part);
+                run.Properties.EastAsian = hasEastAsian ? font.EastAsian : null;
+                run.Properties.ComplexScript = hasComplex ? font.ComplexScript : null;
+            }
+
             start = end;
         }
     }
 
-    private static void Apply(RunFormat format, RunProperties properties, string text)
+    // What each run of the format declares. A run copies it, and the copies share the values.
+    private RunProperties PropertiesOf(RunFormat format)
+    {
+        if (!_properties.TryGetValue(format, out RunProperties? properties))
+        {
+            properties = new RunProperties();
+            Apply(format, properties);
+            _properties.Add(format, properties);
+        }
+
+        return properties;
+    }
+
+    private static void Apply(RunFormat format, RunProperties properties)
     {
         if (ReferenceEquals(format, s_nothing))
         {
@@ -163,9 +183,6 @@ internal sealed class StyleMapper
         if (format.Font is { } font)
         {
             properties.Latin = font.Latin;
-            (bool hasEastAsian, bool hasComplex) = ScriptsOf(text);
-            properties.EastAsian = hasEastAsian ? font.EastAsian : null;
-            properties.ComplexScript = hasComplex ? font.ComplexScript : null;
         }
     }
 

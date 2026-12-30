@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using PowerSharp.AgentInterface.Builder;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
@@ -21,6 +20,9 @@ internal sealed class TextRoom
 
     // What a paragraph of each level inherits. Nothing that an import writes changes it, but each change makes the presentation look all of it up again.
     private readonly EffectiveParagraphProperties?[] _levels = new EffectiveParagraphProperties?[StyleMapper.MaxLevel + 1];
+
+    // The text of a paragraph with several runs, while its lines are counted.
+    private char[] _text = [];
 
     /// <summary>Initializes the space of a shape.</summary>
     /// <param name="shape">The shape with the text.</param>
@@ -69,8 +71,7 @@ internal sealed class TextRoom
         double single = size * LineHeight;
         double line = lineSpacing.Unit == TextSpacingUnit.Percent ? single * Math.Max(0.1, lineSpacing.Percent.ToFraction()) : lineSpacing.Points.ToPoints();
         double room = Math.Max(1, _width - (own.MarginLeft ?? inherited.MarginLeft).ToPoints() - (own.MarginRight ?? inherited.MarginRight).ToPoints());
-        string text = paragraph.Items is [Run only] ? only.Text : string.Concat(paragraph.Items.Select(static item => item is Run run ? run.Text : "\n"));
-        int lines = CountLines(text, room, size);
+        int lines = CountLines(TextOf(paragraph), room, size);
         return (isFirst ? 0 : Space(own.SpaceBefore ?? inherited.SpaceBefore)) + (lines * line) + Space(own.SpaceAfter ?? inherited.SpaceAfter);
 
         double Space(TextSpacing spacing)
@@ -97,8 +98,9 @@ internal sealed class TextRoom
     internal static double Estimate(IReadOnlyList<HtmlTextBlock> blocks, double widthPoints, double sizePoints)
     {
         double height = 0;
-        foreach (HtmlTextBlock block in blocks)
+        for (int i = 0; i < blocks.Count; i++)
         {
+            HtmlTextBlock block = blocks[i];
             InlineFormat format = block.Items.Count > 0 ? block.Items[0].Format : block.Format;
             double size = format.IsSizeDeclared ? format.FontSizePoints : sizePoints;
             double room = Math.Max(1, widthPoints - Math.Max(0, block.MarginLeft ?? 0));
@@ -108,7 +110,7 @@ internal sealed class TextRoom
         return height;
     }
 
-    private static int CountLines(string text, double widthPoints, double sizePoints)
+    private static int CountLines(ReadOnlySpan<char> text, double widthPoints, double sizePoints)
     {
         double perLine = widthPoints / (CharacterWidth * sizePoints);
         int lines = 0;
@@ -120,6 +122,31 @@ internal sealed class TextRoom
         }
 
         return lines + TextFiller.CountLines(rest, perLine);
+    }
+
+    // A line break is a line feed.
+    private ReadOnlySpan<char> TextOf(Paragraph paragraph)
+    {
+        IReadOnlyList<InlineItem> items = paragraph.Items;
+        if (items is [Run only])
+        {
+            return only.Text;
+        }
+
+        int length = 0;
+        for (int i = 0; i < items.Count; i++)
+        {
+            string text = items[i] is Run run ? run.Text : "\n";
+            if (_text.Length - length < text.Length)
+            {
+                Array.Resize(ref _text, Math.Max(2 * _text.Length, length + text.Length));
+            }
+
+            text.CopyTo(_text.AsSpan(length));
+            length += text.Length;
+        }
+
+        return _text.AsSpan(0, length);
     }
 
     // The properties of a paragraph that has none of its own.

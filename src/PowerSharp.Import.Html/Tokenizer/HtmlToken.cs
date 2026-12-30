@@ -74,7 +74,7 @@ internal sealed class HtmlToken
     public string? Name { get; }
 
     /// <summary>Gets the characters of a character token, the data of a comment or of a processing instruction; empty for the other kinds.</summary>
-    public string Data { get; }
+    public string Data { get; private set; }
 
     /// <summary>Gets the attributes of a start tag in source order, without duplicates (the first one wins) and at most <c>MaxAttributesPerElement</c>; empty for the other kinds.</summary>
     public IReadOnlyList<HtmlAttribute> Attributes { get; }
@@ -150,5 +150,12 @@ internal sealed class HtmlToken
     internal static HtmlToken ProcessingInstruction(string target, string data)
     {
         return new HtmlToken(HtmlTokenKind.ProcessingInstruction, target, data, [], false, null, null, false);
+    }
+
+    /// <summary>Gives a character token other text.</summary>
+    /// <param name="data">The text.</param>
+    internal void Reuse(string data)
+    {
+        Data = data;
     }
 }

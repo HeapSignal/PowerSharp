@@ -263,7 +263,7 @@ internal sealed class HtmlTreeBuilder
     {
         ArgumentNullException.ThrowIfNull(limits);
         ArgumentNullException.ThrowIfNull(guard);
-        var tokenizer = new HtmlTokenizer(input, limits, guard, errors) { SwitchesContentStates = false };
+        var tokenizer = new HtmlTokenizer(input, limits, guard, errors) { SwitchesContentStates = false, ReusedCharacters = HtmlToken.Characters(string.Empty) };
         var builder = new HtmlTreeBuilder(limits, guard, diagnostics, input.Length);
         while (true)
         {
@@ -2214,8 +2214,12 @@ internal sealed class HtmlTreeBuilder
         {
             Element = element;
             Token = token;
-            _sortedAttributes = [.. token.Attributes];
-            Array.Sort(_sortedAttributes, static (x, y) => string.CompareOrdinal(x.Name, y.Name));
+            _sortedAttributes = AttributesOf(token);
+            if (_sortedAttributes.Length > 1)
+            {
+                _sortedAttributes = [.. _sortedAttributes];
+                Array.Sort(_sortedAttributes, static (x, y) => string.CompareOrdinal(x.Name, y.Name));
+            }
         }
 
         private FormattingEntry(HtmlNode element, HtmlToken token, HtmlAttribute[] sortedAttributes)

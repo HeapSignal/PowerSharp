@@ -54,9 +54,10 @@ internal static class TextImport
             return;
         }
 
-        foreach (InlineItem item in paragraph.Items)
+        IReadOnlyList<InlineItem> items = paragraph.Items;
+        for (int i = 0; i < items.Count; i++)
         {
-            Adopt(item, destination);
+            Adopt(items[i], destination);
         }
 
         Adopt(paragraph.EndProperties, destination);
@@ -72,9 +73,10 @@ internal static class TextImport
             return;
         }
 
-        foreach (Paragraph paragraph in body.Paragraphs)
+        IReadOnlyList<Paragraph> paragraphs = body.Paragraphs;
+        for (int i = 0; i < paragraphs.Count; i++)
         {
-            Adopt(paragraph, destination);
+            Adopt(paragraphs[i], destination);
         }
 
         Adopt(body.ListStyle.DefaultLevel, destination);

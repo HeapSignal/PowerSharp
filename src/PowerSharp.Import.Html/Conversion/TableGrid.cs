@@ -57,8 +57,10 @@ internal sealed class TableGrid
         var captions = new List<HtmlNode>();
         var columns = new List<HtmlNode?>();
         int rowCount = 0;
-        foreach (HtmlNode child in InlineTables.InDisplayOrder(table))
+        IReadOnlyList<HtmlNode> children = InlineTables.InDisplayOrder(table);
+        for (int i = 0; i < children.Count; i++)
         {
+            HtmlNode child = children[i];
             if (child.Kind != HtmlNodeKind.Element || !conversion.Contains(child))
             {
                 continue;
@@ -98,8 +100,10 @@ internal sealed class TableGrid
     private static bool ReadGroup(HtmlNode group, ComputedStyle groupStyle, HtmlConversion conversion, List<GridCell> cells, ref int rowCount)
     {
         var rows = new List<(HtmlNode Node, ComputedStyle Style)>();
-        foreach (HtmlNode row in group.Children)
+        IReadOnlyList<HtmlNode> children = group.Children;
+        for (int i = 0; i < children.Count; i++)
         {
+            HtmlNode row = children[i];
             if (row.IsElement("tr") && conversion.Contains(row) && conversion.Cascade.Compute(row, groupStyle) is { Display: not DisplayKind.None } style)
             {
                 rows.Add((row, style));
@@ -112,8 +116,10 @@ internal sealed class TableGrid
         foreach ((HtmlNode row, ComputedStyle style) in rows)
         {
             int column = 0;
-            foreach (HtmlNode cell in row.Children)
+            IReadOnlyList<HtmlNode> own = row.Children;
+            for (int i = 0; i < own.Count; i++)
             {
+                HtmlNode cell = own[i];
                 if (!InlineTables.IsCell(cell) || !conversion.Contains(cell) || conversion.Cascade.Compute(cell, style).Display == DisplayKind.None)
                 {
                     continue;
@@ -160,9 +166,23 @@ internal sealed class TableGrid
 
     private static TableGrid? Compress(List<GridCell> cells, int rowCount, List<HtmlNode?> columns, List<HtmlNode> captions)
     {
-        int[] rowsBefore = CountStarts(cells.Select(static cell => cell.Row), rowCount);
-        int width = cells.Max(static cell => cell.Column + cell.ColumnSpan);
-        int[] columnsBefore = CountStarts(cells.Select(static cell => cell.Column), width);
+        int width = 0;
+        foreach (GridCell cell in cells)
+        {
+            width = Math.Max(width, cell.Column + cell.ColumnSpan);
+        }
+
+        // For each row or column how many before it have a cell that starts there; the last entry counts all.
+        int[] rowsBefore = new int[rowCount + 1];
+        int[] columnsBefore = new int[width + 1];
+        foreach (GridCell cell in cells)
+        {
+            rowsBefore[cell.Row + 1] = 1;
+            columnsBefore[cell.Column + 1] = 1;
+        }
+
+        Accumulate(rowsBefore);
+        Accumulate(columnsBefore);
         int newRows = rowsBefore[^1];
         int newColumns = columnsBefore[^1];
         if (TableLimits.Exceeded(newRows, newColumns) is not null)
@@ -196,20 +216,11 @@ internal sealed class TableGrid
         return new TableGrid(cells, newRows, kept, captions);
     }
 
-    // For each row or column how many before it have a cell that starts there; the last entry counts all.
-    private static int[] CountStarts(IEnumerable<int> starts, int count)
+    private static void Accumulate(int[] counts)
     {
-        int[] before = new int[count + 1];
-        foreach (int start in starts)
+        for (int i = 1; i < counts.Length; i++)
         {
-            before[start + 1] = 1;
+            counts[i] += counts[i - 1];
         }
-
-        for (int i = 1; i <= count; i++)
-        {
-            before[i] += before[i - 1];
-        }
-
-        return before;
     }
 }

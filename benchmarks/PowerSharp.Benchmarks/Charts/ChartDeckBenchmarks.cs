@@ -46,11 +46,7 @@ public static class ChartDeckBenchmarks
         for (int run = 0; run <= runs; run++)
         {
             long start = Stopwatch.GetTimestamp();
-            foreach (Slide slide in presentation.Slides)
-            {
-                _ = Draw(slide);
-            }
-
+            Render(presentation);
             double rendered = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
             start = Stopwatch.GetTimestamp();
             foreach (Slide slide in presentation.Slides)
@@ -68,6 +64,17 @@ public static class ChartDeckBenchmarks
         }
 
         return new ChartDeckResult(render, layout);
+    }
+
+    /// <summary>Draws every slide.</summary>
+    /// <param name="presentation">The deck.</param>
+    public static void Render(Presentation presentation)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        foreach (Slide slide in presentation.Slides)
+        {
+            _ = Draw(slide);
+        }
     }
 
     private static int Draw(Slide slide)

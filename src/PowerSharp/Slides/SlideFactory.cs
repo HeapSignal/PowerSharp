@@ -1,7 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 
@@ -85,13 +85,22 @@ internal static class SlideFactory
     // The copied items hold the text of their source, whose fields show no number and an old date.
     internal static void FillFields(SlideBase page, FieldContext context)
     {
-        foreach (ITextBodyOwner owner in page.Shapes.Descendants().OfType<ITextBodyOwner>())
+        foreach (Shape shape in page.Shapes.Descendants())
         {
-            foreach (TextField field in owner.TextBody?.Paragraphs.SelectMany(static paragraph => paragraph.Items).OfType<TextField>() ?? [])
+            if (shape is not ITextBodyOwner { TextBody.Paragraphs: { } paragraphs })
             {
-                if (field.Type.Kind is FieldKind.SlideNumber or FieldKind.DateTime)
+                continue;
+            }
+
+            for (int p = 0; p < paragraphs.Count; p++)
+            {
+                IReadOnlyList<InlineItem> items = paragraphs[p].Items;
+                for (int i = 0; i < items.Count; i++)
                 {
-                    field.CachedText = field.Evaluate(context);
+                    if (items[i] is TextField { Type.Kind: FieldKind.SlideNumber or FieldKind.DateTime } field)
+                    {
+                        field.CachedText = field.Evaluate(context);
+                    }
                 }
             }
         }
