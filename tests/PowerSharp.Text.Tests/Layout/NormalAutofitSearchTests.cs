@@ -16,17 +16,16 @@ namespace PowerSharp.Text.Tests.Layout;
 public sealed class NormalAutofitSearchTests
 {
     private static readonly byte[] s_font = Font("Latin", null, ("ab", 500), (" ", 250));
-    private static readonly float[] s_scales = [1, 0.925f, 0.85f, 0.775f, 0.7f, 0.625f, 0.55f, 0.475f, 0.4f, 0.325f, 0.25f];
 
     [TestMethod]
     [Requirement("FR-LYT-262")]
     public void Find_ReturnsTheFirstStepThatFits()
     {
-        var steps = new List<(float, float)> { (1, 0) };
-        foreach (float scale in s_scales[1..])
-        {
-            steps.AddRange([(scale, 0), (scale, 0.1f), (scale, 0.2f)]);
-        }
+        List<(float, float)> steps =
+        [
+            (1, 0), (1, 0.1f), (0.925f, 0.1f), (0.925f, 0.2f), (0.85f, 0.2f), (0.775f, 0.2f), (0.7f, 0.2f), (0.625f, 0.2f), (0.55f, 0.2f), (0.475f, 0.2f), (0.4f, 0.2f), (0.325f, 0.2f),
+            (0.25f, 0.2f),
+        ];
 
         for (int i = 0; i < steps.Count; i++)
         {
@@ -49,16 +48,16 @@ public sealed class NormalAutofitSearchTests
     [Requirement("FR-LYT-261")]
     [DataRow(48f, 1f, 0f, 20f)]
     [DataRow(47.995f, 1f, 0f, 20f)]
-    [DataRow(47.98f, 0.925f, 0f, 19f)]
-    [DataRow(45.6f, 0.925f, 0f, 19f)]
-    [DataRow(45.5f, 0.925f, 0.1f, 19f)]
+    [DataRow(47.98f, 1f, 0.1f, 20f)]
+    [DataRow(43.2f, 1f, 0.1f, 20f)]
+    [DataRow(43.1f, 0.925f, 0.1f, 19f)]
     [DataRow(41.04f, 0.925f, 0.1f, 19f)]
     [DataRow(41f, 0.925f, 0.2f, 19f)]
     [DataRow(36.4f, 0.85f, 0.2f, 17f)]
     [DataRow(9.6f, 0.25f, 0.2f, 5f)]
     public void ChangedText_IsShrunkUntilItFits(float height, float scale, float reduction, float size)
     {
-        // Two lines at 20 pt are 48 pt high; at 92.5 % the size is 19 pt and the height 45.6 pt, 41.04 pt or 36.48 pt.
+        // Two lines at 20 pt are 48 pt high, and 43.2 pt with nine tenths of the line spacing; at 92.5 % the size is 19 pt and the height 41.04 pt or 36.48 pt.
         TextLayout layout = Lay(height, new LayoutAutofit(LayoutAutofitKind.Normal, 0.4f, 0.1f, IsStale: true), out CollectingDiagnosticsSink sink);
 
         Assert.AreEqual(new AutofitResult(LayoutAutofitKind.Normal, scale, reduction), layout.Autofit);
@@ -96,7 +95,7 @@ public sealed class NormalAutofitSearchTests
         TextBoxSettings two = NoInsets with { ColumnCount = 2 };
 
         Assert.AreEqual(1f, Lay(24, new LayoutAutofit(LayoutAutofitKind.Normal, IsStale: true), out _, box: two).Autofit!.FontScale);
-        Assert.AreEqual(0.925f, Lay(23, new LayoutAutofit(LayoutAutofitKind.Normal, IsStale: true), out _, box: two).Autofit!.FontScale);
+        Assert.AreEqual(0.925f, Lay(21, new LayoutAutofit(LayoutAutofitKind.Normal, IsStale: true), out _, box: two).Autofit!.FontScale);
     }
 
     private static TextLayout Lay(float height, LayoutAutofit autofit, out CollectingDiagnosticsSink sink, bool recompute = true, TextBoxSettings? box = null)

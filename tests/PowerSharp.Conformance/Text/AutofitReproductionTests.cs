@@ -10,8 +10,8 @@ using PowerSharp.Text.Layout;
 namespace PowerSharp.Conformance.Text;
 
 /// <summary>
-/// Shrunk text as PowerPoint for macOS draws it (T12.25.04): <c>AutofitSizeRounding</c> and <c>AutofitScalesSpacing</c> for 12 pairs of stored values. That the search
-/// finds the stored values (<c>AutofitSteps</c>, TR-LYT-007) is not tested: docs/research/layout-calibration/autofit.md says what is missing.
+/// Shrunk text as PowerPoint draws and stores it (T12.25.04, docs/research/layout-calibration/autofit.md): <c>AutofitSizeRounding</c> and <c>AutofitScalesSpacing</c> for 12 pairs of stored values in
+/// PowerPoint for macOS, and <c>AutofitSteps</c> with the values that PowerPoint for Windows stored in 120 bodies (TR-LYT-007).
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Parity)]
@@ -21,6 +21,13 @@ public sealed class AutofitReproductionTests
     // spacing does not. The three others that were tried are 0.5 to 2.4 pt off on average.
     private const double Grid = 0.97;
     private const double MeanTolerance = 0.1;
+
+    // The stored values for a line spacing of 100 and of 90 %.
+    private const string S100 =
+        "100/0 100/0 100/0 100/0 100/0 100/0 100/0 100/0 100/10 92.5/10 92.5/20 85/20 77.5/20 70/20 70/20 62.5/20 55/20 55/20 55/20 55/20 47.5/20 47.5/20 47.5/20 40/20 40/20 40/20 40/20 32.5/20 32.5/20 32.5/20";
+
+    private const string S90 =
+        "100/0 100/0 100/0 100/0 100/0 100/0 100/0 100/0 100/0 100/10 92.5/10 92.5/20 92.5/20 85/20 77.5/20 70/20 70/20 62.5/20 62.5/20 55/20 55/20 55/20 55/20 47.5/20 47.5/20 47.5/20 40/20 40/20 40/20 40/20";
 
     private static readonly string[] s_text = ["Hxgaa", "Hxgbb", "Hxgcc"];
 
@@ -71,6 +78,44 @@ public sealed class AutofitReproductionTests
 
         Assert.HasCount(324, differences);
         Assert.AreEqual(0, differences.Average(), MeanTolerance);
+    }
+
+    /// <summary>
+    /// The values that PowerPoint 16.0 build 20729 for Windows stored while one line of 28 pt after the other came into a text box of 600 by 300 pt with its usual insets. Each item is the font scale and
+    /// the reduction in percent; a body has as many lines as its place in the list says. Arial and Times New Roman have the same values.
+    /// </summary>
+    [TestMethod]
+    [Requirement("FR-LYT-262")]
+    [Requirement("TR-LYT-007")]
+    [DataRow("Arial", 1f, S100)]
+    [DataRow("Times New Roman", 1f, S100)]
+    [DataRow("Arial", 0.9f, S90)]
+    [DataRow("Times New Roman", 0.9f, S90)]
+    public void TheSearch_FindsTheStoredValues(string font, float spacing, string stored)
+    {
+        JsonElement[] fonts = [.. CalibrationData.Root.GetProperty("lines").EnumerateArray().Where(item => item.GetProperty("font").GetString() == font)];
+        using FontProvider provider = CalibrationData.OpenFonts(fonts, " Line0123456789");
+        LayoutRunStyle style = CalibrationData.Style(font, 28);
+        var format = new LayoutParagraphStyle { LineSpacing = new LayoutSpacing(IsPoints: false, spacing) };
+        string[] expected = stored.Split(' ');
+        Assert.HasCount(30, expected);
+        var actual = new List<string>();
+        for (int lines = 1; lines <= expected.Length; lines++)
+        {
+            TextLayout layout = TextLayoutEngine.Layout(
+                new TextLayoutInput
+                {
+                    TextRectangle = new SizeF(600, 300),
+                    Box = new TextBoxSettings { InsetLeftPt = 7.2f, InsetTopPt = 3.6f, InsetRightPt = 7.2f, InsetBottomPt = 3.6f, Autofit = new LayoutAutofit(LayoutAutofitKind.Normal, IsStale: true) },
+                    Paragraphs = [.. Enumerable.Range(1, lines).Select(line => CalibrationData.Paragraph(FormattableString.Invariant($"Line {line}"), style, format, index: line - 1))],
+                },
+                provider,
+                new TextLayoutOptions { RecomputeDirtyAutofit = true });
+            Assert.HasCount(lines, layout.Lines);
+            actual.Add(FormattableString.Invariant($"{Math.Round(100.0 * layout.Autofit!.FontScale, 1)}/{Math.Round(100.0 * layout.Autofit.LineSpacingReduction)}"));
+        }
+
+        CollectionAssert.AreEqual(expected, actual, string.Join(' ', actual));
     }
 
     // From the top of the box to the first baseline, and from each baseline to the next.

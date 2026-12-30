@@ -24,15 +24,15 @@ public sealed class TextFitServiceTests
     public void Apply_WritesNormalAutofitOfEditedBodies()
     {
         using var deck = new FitTestDeck();
-        TextBody body = deck.AddTextBox("a\nb", height: 45.6, autofit: new Autofit.Normal());
+        TextBody body = deck.AddTextBox("a\nb", height: 41.1, autofit: new Autofit.Normal());
         TextBody fits = deck.AddTextBox("a", autofit: new Autofit.Normal(Ratio.FromPercent(40), Ratio.FromPercent(20)));
         TextBody none = deck.AddTextBox("a\nb", autofit: new Autofit.None());
 
         TextFitReport report = Apply(deck);
 
-        // Two lines at 92.5 % have the size 19 pt and are 45.6 pt high.
+        // Two lines at 92.5 % have the size 19 pt and are 41.04 pt high with nine tenths of the line spacing.
         Assert.AreEqual(new TextFitReport(2, 2), report);
-        Assert.AreEqual(new Autofit.Normal(Ratio.FromPercent(92.5)), body.Properties.Autofit);
+        Assert.AreEqual(new Autofit.Normal(Ratio.FromPercent(92.5), Ratio.FromPercent(10)), body.Properties.Autofit);
         Assert.AreEqual(new Autofit.Normal(), fits.Properties.Autofit);
         Assert.IsFalse(body.IsLayoutDirty || fits.IsLayoutDirty);
         Assert.IsTrue(none.IsLayoutDirty);
@@ -44,7 +44,7 @@ public sealed class TextFitServiceTests
     public void Apply_DoesNotCountAsAnEditButIsSeenByEffectiveValues()
     {
         using var deck = new FitTestDeck();
-        TextBody body = deck.AddTextBox("a\nb", height: 45.6, autofit: new Autofit.Normal());
+        TextBody body = deck.AddTextBox("a\nb", height: 41.1, autofit: new Autofit.Normal());
         _ = deck.Presentation.EnableHistory(HistoryOptions.Default);
         _ = body.AddParagraph("c");
         long version = deck.Presentation.Version;
@@ -99,25 +99,25 @@ public sealed class TextFitServiceTests
     public void SavedDecks_KeepUneditedBodiesUnlessAllAreRecomputed()
     {
         using var deck = new FitTestDeck();
-        _ = deck.AddTextBox("a\nb", height: 45.6, autofit: new Autofit.Normal(Ratio.FromPercent(55)));
-        _ = deck.AddTextBox("a\nb", height: 45.6, autofit: new Autofit.Normal(Ratio.FromPercent(55)));
+        _ = deck.AddTextBox("a\nb", height: 41.1, autofit: new Autofit.Normal(Ratio.FromPercent(55)));
+        _ = deck.AddTextBox("a\nb", height: 41.1, autofit: new Autofit.Normal(Ratio.FromPercent(55)));
         LayoutServices services = RenderingLayoutServices.Create(deck.Fonts);
         byte[] file = Save(deck.Presentation);
 
         using Presentation unedited = Open(file);
         Assert.AreEqual(new TextFitReport(0, 0), services.TextFit!.Apply(unedited, AutofitRecompute.Dirty, CancellationToken.None));
-        CheckScales(unedited, 55, 55);
+        CheckScales(unedited, (55, null), (55, null));
 
         using Presentation edited = Open(file);
         BodyOf(edited, 1).Paragraphs[0].Items.OfType<Run>().Single().Text = "c";
         Assert.AreEqual(new TextFitReport(1, 1), services.TextFit.Apply(edited, AutofitRecompute.Dirty, CancellationToken.None));
-        CheckScales(edited, 55, 92.5);
+        CheckScales(edited, (55, null), (92.5, 10));
 
         // The slide was not edited, so only the new values make the save write it.
         using Presentation always = Open(file);
         TextFitReport report = services.TextFit.Apply(always, AutofitRecompute.Always, CancellationToken.None);
         Assert.IsTrue(report.BodiesUpdated >= 2);
-        CheckScales(always, 92.5, 92.5);
+        CheckScales(always, (92.5, 10), (92.5, 10));
     }
 
     [TestMethod]
@@ -126,14 +126,14 @@ public sealed class TextFitServiceTests
     {
         using var deck = new FitTestDeck();
         var options = new MeasureOptions { Fonts = deck.Fonts };
-        TextBody normal = deck.AddTextBox("a\nb", height: 45.6, autofit: new Autofit.Normal());
+        TextBody normal = deck.AddTextBox("a\nb", height: 41.1, autofit: new Autofit.Normal());
         TextBody shape = deck.AddTextBox("a\nb");
         TextBody none = deck.AddTextBox("a\nb", autofit: new Autofit.None());
         long version = deck.Presentation.Version;
 
         normal.RecomputeAutofit(options);
         Assert.AreEqual(version + 1, deck.Presentation.Version);
-        Assert.AreEqual(new Autofit.Normal(Ratio.FromPercent(92.5)), normal.GetEffective().Autofit);
+        Assert.AreEqual(new Autofit.Normal(Ratio.FromPercent(92.5), Ratio.FromPercent(10)), normal.GetEffective().Autofit);
 
         shape.RecomputeAutofit(options);
         Assert.AreEqual(version + 2, deck.Presentation.Version);
@@ -154,10 +154,10 @@ public sealed class TextFitServiceTests
     {
         using var deck = new FitTestDeck();
         ITextFitService service = RenderingLayoutServices.Create(deck.Fonts).TextFit!;
-        TextBody body = deck.AddTextBox("a\nb", height: 45.6, autofit: new Autofit.None());
+        TextBody body = deck.AddTextBox("a\nb", height: 41.1, autofit: new Autofit.None());
         long version = deck.Presentation.Version;
 
-        Assert.AreEqual(new TextFitMeasurement(true, Ratio.FromPercent(92.5), Ratio.Zero, Length.FromPoints(48)), service.Measure(body.Owner!, CancellationToken.None));
+        Assert.AreEqual(new TextFitMeasurement(true, Ratio.FromPercent(92.5), Ratio.FromPercent(10), Length.FromPoints(48)), service.Measure(body.Owner!, CancellationToken.None));
         Assert.AreEqual(new TextFitMeasurement(false, Ratio.One, Ratio.Zero, Length.FromPoints(24)), service.Measure(deck.AddTextBox("a").Owner!, CancellationToken.None));
         Assert.IsTrue(deck.Presentation.Version > version);
 
@@ -213,12 +213,12 @@ public sealed class TextFitServiceTests
     }
 
     // Saves the deck and reads the file again.
-    private static void CheckScales(Presentation presentation, params double[] percent)
+    private static void CheckScales(Presentation presentation, params (double FontScale, double? Reduction)[] percent)
     {
         using Presentation saved = Open(Save(presentation));
         for (int i = 0; i < percent.Length; i++)
         {
-            Assert.AreEqual(new Autofit.Normal(Ratio.FromPercent(percent[i])), BodyOf(saved, i).Properties.Autofit);
+            Assert.AreEqual(new Autofit.Normal(Ratio.FromPercent(percent[i].FontScale), percent[i].Reduction is { } reduction ? Ratio.FromPercent(reduction) : null), BodyOf(saved, i).Properties.Autofit);
         }
     }
 

@@ -72,7 +72,7 @@ public sealed class ExplainTextLayoutTests
         LayoutExplanation result = body.ExplainTextLayout(new MeasureOptions { Fonts = deck.Fonts });
 
         Assert.AreEqual("minimumReached", result.Autofit.Reason);
-        Assert.HasCount(31, result.Autofit.Tried);
+        Assert.HasCount(13, result.Autofit.Tried);
         CollectionAssert.Contains(result.Warnings.ToArray(), new ExplainedWarning("PS1204", $"{text}/para:1/run:0", "no available font has the character U+4E2D"));
         Assert.IsTrue(result.Warnings.Any(w => w.Code == "PS1207" && w.Ref == $"{text}/para:2/run:0"));
         Assert.AreEqual("PS1214", result.Warnings[0].Code);
