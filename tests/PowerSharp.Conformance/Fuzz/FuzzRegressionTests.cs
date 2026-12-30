@@ -21,18 +21,20 @@ public sealed class FuzzRegressionTests
         return new RegressionCorpus(root);
     }
 
-    /// <summary>The targets that have inputs, one test each, so that the time limit is that of one target. The other test finds a folder that is no target.</summary>
-    public static IEnumerable<string> Targets => OpenCorpus().Scan().Inputs.Select(static input => input.Target).Distinct(StringComparer.Ordinal);
+    /// <summary>The inputs, one test each, so that the time limit is that of one input. The other test finds a folder that is no target and what is no input.</summary>
+    public static IEnumerable<string> Inputs => OpenCorpus().Scan().Inputs.Select(static input => input.Id);
 
     [TestMethod]
-    [DynamicData(nameof(Targets))]
+    [DynamicData(nameof(Inputs))]
     [Requirement("FR-TST-215")]
-    public void RegressionInputs_EveryInputPassesTheOracleForItsTarget(string target)
+    public void RegressionInputs_EveryInputPassesTheOracleForItsTarget(string id)
     {
-        RegressionReport report = OpenCorpus().Run(TargetRegistry.CreateDefault(), target);
+        RegressionInput input = OpenCorpus().Scan().Inputs.Single(input => string.Equals(input.Id, id, StringComparison.Ordinal));
+        Assert.IsTrue(TargetRegistry.CreateDefault().TryGet(input.Target, out IFuzzTarget? target), id + ": no target has the name of the folder.");
 
-        Assert.IsNotEmpty(report.Results);
-        Assert.IsTrue(report.Succeeded, "A fixed fuzz finding came back, or fuzz/regressions does not follow its layout (fuzz/regressions/README.md):\n" + report.Describe());
+        var result = new RegressionResult(input, Engine.RunInput(target, input.Content.Span, new Oracle()));
+
+        Assert.IsTrue(result.Passed, "A fixed fuzz finding came back: " + id + ": " + result.Failure);
     }
 
     [TestMethod]
