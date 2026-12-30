@@ -2,6 +2,7 @@
 
 using System.Diagnostics;
 using System.Globalization;
+using System.Reflection;
 using PowerSharp.Benchmarks.Harness;
 using PowerSharp.Benchmarks.Rendering;
 using PowerSharp.CorpusGen;
@@ -49,9 +50,19 @@ internal static class NativeProbe
     /// <summary>Starts a process with a probe and returns its number.</summary>
     public static double Start(params string[] arguments)
     {
-        // The program is either run by dotnet or is its own executable.
+        // The program is either run by dotnet or is its own executable. A test program, which does not know the probes, has the executable beside it.
         string self = Environment.ProcessPath ?? throw new InvalidOperationException("The path of the process is unknown.");
-        string[] program = Path.GetFileNameWithoutExtension(self) == "dotnet" ? [typeof(NativeProbe).Assembly.Location] : [];
+        Assembly benchmarks = typeof(NativeProbe).Assembly;
+        string[] program = [];
+        if (Path.GetFileNameWithoutExtension(self) == "dotnet")
+        {
+            program = [benchmarks.Location];
+        }
+        else if (Assembly.GetEntryAssembly() != benchmarks)
+        {
+            self = Path.Combine(AppContext.BaseDirectory, benchmarks.GetName().Name + (OperatingSystem.IsWindows() ? ".exe" : ""));
+        }
+
         using Process process = Process.Start(new ProcessStartInfo(self, [.. program, .. arguments]) { RedirectStandardOutput = true })!;
         string text = process.StandardOutput.ReadToEnd();
         process.WaitForExit();
