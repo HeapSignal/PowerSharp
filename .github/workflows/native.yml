@@ -89,16 +89,24 @@ defaults:
     shell: bash
 
 jobs:
-  # Format, clippy with the lint set of native/Cargo.toml and native/clippy.toml, and the tests of every crate. One
-  # runner per host RID of the reproducibility check, so the code is checked on all three operating systems and both
-  # architectures that the first native assets ship for.
-  checks:
-    name: checks (${{ matrix.rid }})
+  # What each host RID needs a runner of its own for, on all three operating systems and both architectures that the first native assets ship for:
+  #   checks           format, clippy with the lint set of native/Cargo.toml and native/clippy.toml, and the tests of every crate
+  #   reproducibility  FR-PLT-033: the library is built twice from different checkout paths, and the SHA-256 of the native assets is compared. The tool
+  #                    prints the hashes, writes them next to the asset and exits 1 when the builds differ
+  #   parity           T36.07.04, RR-TST-004, FR-TST-262: the managed rasterizer and the native core on the conformance scenes at 1x and 2x. Each RID
+  #                    reports on its own: the SARIF files and the pictures of failing scenes are the artifact parity-<rid>
+  # GitHub has few arm64 Macs and cancels a job that gets none within about 50 minutes, so one of them does all three, and the parity tests take the
+  # library that the checks built (docs/dev/ci.md). A part that fails does not keep the next one from running. This job and `build-apple` need nothing
+  # from another job, so they ask for their Macs at once.
+  host:
+    name: host (${{ matrix.rid }}, ${{ matrix.part }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.rid == 'osx-arm64' && 105 || 45 }}
     strategy:
       fail-fast: false
       matrix:
+        rid: [linux-x64, linux-arm64, win-x64]
+        part: [checks, reproducibility, parity]
         include:
           - rid: linux-x64
             os: ubuntu-latest
@@ -109,11 +117,27 @@ jobs:
             os: windows-latest
           - rid: osx-arm64
             os: macos-latest
+            part: checks+reproducibility+parity
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install the .NET SDK
+        if: matrix.part != 'checks'
+        # global.json pins the SDK (11, D-112); the tool targets net10.0, so the 10 runtime is needed to run it.
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        if: matrix.part != 'checks'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
       - name: Install the pinned Rust toolchain
         run: |
           channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
@@ -125,28 +149,86 @@ jobs:
           rustc -vV
           cargo --version
       - name: Format
+        if: ${{ !cancelled() && contains(matrix.part, 'checks') }}
         working-directory: native
         run: bash ../eng/ci/annotate.sh cargo fmt --all --check
       - name: Clippy
+        if: ${{ !cancelled() && contains(matrix.part, 'checks') }}
         working-directory: native
         run: bash ../eng/ci/annotate.sh cargo clippy --workspace --all-targets --locked -- -D warnings
       # `cargo xtask test` checks the toolchain pin, edition 2024 and the disallowed-lint allows, runs
       # `cargo test --workspace --locked`, builds the release library and checks that it exports only ps_get_api
       # (T26.01.06, FR-NAT-003, FR-NAT-006).
       - name: Test
+        if: ${{ !cancelled() && contains(matrix.part, 'checks') }}
         working-directory: native
         run: bash ../eng/ci/annotate.sh cargo xtask test --rid "${{ matrix.rid }}"
       # T26.14.02: a workspace of its own, so none of the steps above sees it. The targets compare the SIMD kernels of the runner with
       # the scalar ones, on 100,000 inputs each. The nightly campaign is the job `fuzz`.
       - name: Test the fuzz targets
+        if: ${{ !cancelled() && contains(matrix.part, 'checks') }}
         working-directory: native/fuzz
         run: |
           bash ../../eng/ci/annotate.sh cargo fmt --all --check
           bash ../../eng/ci/annotate.sh cargo clippy --all-targets --locked --target-dir ../target/fuzz-test -- -D warnings
           bash ../../eng/ci/annotate.sh cargo test --locked --target-dir ../target/fuzz-test
+      - name: Build twice and compare
+        if: ${{ !cancelled() && contains(matrix.part, 'reproducibility') }}
+        run: bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.Eng/PowerSharp.Eng.csproj --configuration Release -- native-double-build --rid "${{ matrix.rid }}" --out artifacts/native
+      # T35.08.05, NFR-NFR-142: at most 8 MB.
+      - name: Gate the size of the library
+        if: ${{ !cancelled() && contains(matrix.part, 'reproducibility') }}
+        run: bash eng/ci/annotate.sh dotnet run tools/SizeCheck/SizeCheck.cs -- --check native-core
+      - name: Upload the native asset and its hash
+        if: ${{ always() && contains(matrix.part, 'reproducibility') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.rid }}
+          path: artifacts/native
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Build the native core
+        if: ${{ !cancelled() && contains(matrix.part, 'parity') }}
+        working-directory: native
+        run: bash ../eng/ci/annotate.sh cargo build --release --locked
+      # The libraries of the fallback tests and of the negative parity test (T26.09.06, T26.13.01, T26.17.04): without some
+      # features, with another ABI version, and with one wrong pixel in a thousand. Without them those tests are inconclusive.
+      - name: Build the libraries that the tests expect to fail
+        if: ${{ !cancelled() && contains(matrix.part, 'parity') }}
+        working-directory: native
+        run: |
+          build() { bash ../eng/ci/annotate.sh cargo build --release --locked -p powersharp-render --target-dir "target/$1" --features "$2"; }
+          build unsupported test-disable-sweep,test-disable-operators,test-disable-blur
+          build abi2 test-abi-major-2
+          build perturb parity-perturb
+      # Every test of the binding, because this is the only workflow that has the library: parity, the equivalence of the
+      # threads and SIMD paths (T26.17.06) and the fallbacks.
+      # Without a font a page has no text to compare.
+      - name: Install fonts
+        if: ${{ !cancelled() && contains(matrix.part, 'parity') && runner.os == 'Linux' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-liberation
+      - name: Compare the rasterizers
+        if: ${{ !cancelled() && contains(matrix.part, 'parity') }}
+        env:
+          POWERSHARP_PARITY_OUTPUT: ${{ github.workspace }}/artifacts/parity
+        run: bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Rendering.Native.Tests -c Release
+      # T35.10.06, NFR-NFR-156: this workflow has the library and the one of another interface, which the cases of the fallback need.
+      - name: Test the fallback to the managed backend
+        if: ${{ !cancelled() && contains(matrix.part, 'parity') }}
+        run: bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Integration.Tests -c Release -- --filter FullyQualifiedName~NativeFallbackTests
+      - name: Upload the parity report
+        if: ${{ always() && contains(matrix.part, 'parity') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parity-${{ matrix.rid }}
+          path: artifacts/parity
+          if-no-files-found: ignore
+          retention-days: 14
 
   # T26.12.01, T26.12.02: the library of each desktop and server RID, with its symbol file and its size, and the checks of
-  # `cargo xtask build`. The RIDs that the job `checks` does not test are tested here: linux-arm under QEMU, and win-x86 by the system,
+  # `cargo xtask build`. The RIDs that the job `host` does not test are tested here: linux-arm under QEMU, and win-x86 by the system,
   # which runs programs of this processor too. The libraries for macOS are in the job `build-apple`.
   build:
     name: build (${{ matrix.rid }})
@@ -318,9 +400,6 @@ jobs:
   # with a job for each, the last ones waited for more than an hour and were cancelled before they had a runner.
   build-apple:
     name: build (osx, ios, tvos, maccatalyst)
-    # Last of the jobs with macOS, whatever the others say, so that this workflow never waits for more than two of these runners.
-    needs: [parity, reproducibility]
-    if: ${{ !cancelled() }}
     runs-on: macos-latest
     timeout-minutes: 150
     steps:
@@ -336,7 +415,7 @@ jobs:
             --target aarch64-apple-darwin --target x86_64-apple-darwin --target aarch64-apple-ios --target aarch64-apple-ios-sim --target x86_64-apple-ios --target aarch64-apple-tvos \
             --target aarch64-apple-tvos-sim --target aarch64-apple-ios-macabi --target x86_64-apple-ios-macabi
           echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
-      # The system runs programs of this processor too; the job `checks` tests osx-arm64.
+      # The system runs programs of this processor too; the job `host` tests osx-arm64.
       - name: Test osx-x64
         working-directory: native
         run: bash ../eng/ci/annotate.sh cargo xtask test --rid osx-x64
@@ -770,139 +849,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
-  # FR-PLT-033: each host RID is built twice from different checkout paths and the SHA-256 of the native assets is
-  # compared. The tool prints the hashes, writes them next to the asset and exits 1 when the builds differ.
-  reproducibility:
-    name: reproducibility (${{ matrix.rid }})
-    # After the job `checks`, whatever it says, so that fewer jobs wait for a runner with macOS at the same time.
-    needs: checks
-    if: ${{ !cancelled() }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - rid: linux-x64
-            os: ubuntu-latest
-          - rid: linux-arm64
-            os: ubuntu-24.04-arm
-          - rid: win-x64
-            os: windows-latest
-          - rid: osx-arm64
-            os: macos-latest
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install the .NET SDK
-        # global.json pins the SDK (11, D-112); the tool targets net10.0, so the 10 runtime is needed to run it.
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-          dotnet-version: 10.0.x
-      - name: Restore the NuGet package cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
-          restore-keys: |
-            nuget-${{ runner.os }}-${{ runner.arch }}-
-      - name: Install the pinned Rust toolchain
-        run: |
-          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
-          test -n "$channel"
-          rustup toolchain install "$channel" --profile minimal --no-self-update
-          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
-      - name: Build twice and compare
-        run: bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.Eng/PowerSharp.Eng.csproj --configuration Release -- native-double-build --rid "${{ matrix.rid }}" --out artifacts/native
-      # T35.08.05, NFR-NFR-142: at most 8 MB.
-      - name: Gate the size of the library
-        run: bash eng/ci/annotate.sh dotnet run tools/SizeCheck/SizeCheck.cs -- --check native-core
-      - name: Upload the native asset and its hash
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: native-${{ matrix.rid }}
-          path: artifacts/native
-          if-no-files-found: warn
-          retention-days: 14
-
-  # T36.07.04, RR-TST-004, FR-TST-262: the managed rasterizer and the native core on the conformance scenes at 1x and 2x. Each
-  # RID reports on its own: the SARIF files and the pictures of failing scenes are the artifact parity-<rid>.
-  parity:
-    name: parity (${{ matrix.rid }})
-    # Like `reproducibility`.
-    needs: checks
-    if: ${{ !cancelled() }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - rid: linux-x64
-            os: ubuntu-latest
-          - rid: linux-arm64
-            os: ubuntu-24.04-arm
-          - rid: win-x64
-            os: windows-latest
-          - rid: osx-arm64
-            os: macos-latest
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install the .NET SDK
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-          dotnet-version: 10.0.x
-      - name: Install the pinned Rust toolchain
-        run: |
-          channel="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' native/rust-toolchain.toml)"
-          test -n "$channel"
-          rustup toolchain install "$channel" --profile minimal --no-self-update
-          echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
-      - name: Build the native core
-        working-directory: native
-        run: bash ../eng/ci/annotate.sh cargo build --release --locked
-      # The libraries of the fallback tests and of the negative parity test (T26.09.06, T26.13.01, T26.17.04): without some
-      # features, with another ABI version, and with one wrong pixel in a thousand. Without them those tests are inconclusive.
-      - name: Build the libraries that the tests expect to fail
-        working-directory: native
-        run: |
-          build() { bash ../eng/ci/annotate.sh cargo build --release --locked -p powersharp-render --target-dir "target/$1" --features "$2"; }
-          build unsupported test-disable-sweep,test-disable-operators,test-disable-blur
-          build abi2 test-abi-major-2
-          build perturb parity-perturb
-      # Every test of the binding, because this is the only workflow that has the library: parity, the equivalence of the
-      # threads and SIMD paths (T26.17.06) and the fallbacks.
-      # Without a font a page has no text to compare.
-      - name: Install fonts
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends fonts-liberation
-      - name: Compare the rasterizers
-        env:
-          POWERSHARP_PARITY_OUTPUT: ${{ github.workspace }}/artifacts/parity
-        run: bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Rendering.Native.Tests -c Release
-      # T35.10.06, NFR-NFR-156: this workflow has the library and the one of another interface, which the cases of the fallback need.
-      - name: Test the fallback to the managed backend
-        run: bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Integration.Tests -c Release -- --filter FullyQualifiedName~NativeFallbackTests
-      - name: Upload the parity report
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: parity-${{ matrix.rid }}
-          path: artifacts/parity
-          if-no-files-found: ignore
-          retention-days: 14
-
-  # T26.13.02, TR-NAT-004: every night, the comparison of the job `parity` on the other systems that can run a test, with the library that the package has. Android and the simulators draw with the
+  # T26.13.02, TR-NAT-004: every night, the comparison of the part `parity` of the job `host` on the other systems that can run a test, with the library that the package has. Android and the simulators draw with the
   # library in weekly.yml. The runners are those of nightly.yml, which says why each of them is needed.
   parity-more:
     name: parity of tier 2 (${{ matrix.rid }})
@@ -1020,10 +967,10 @@ jobs:
           retention-days: 14
 
   # T26.17.06, RR-NAT-004: the pixels of every conformance scene are the same on the four platforms, whatever their kernels are. The tests of
-  # the job `parity` write a line with the SHA-256 of each scene; a platform whose file is missing fails here too.
+  # its part `parity` write a line with the SHA-256 of each scene; a platform whose file is missing fails here too.
   surface-hashes:
     name: surface hashes
-    needs: parity
+    needs: host
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -1059,8 +1006,8 @@ jobs:
   # one may write issues, and it runs no code of the repository.
   parity-issues:
     name: parity issues
-    needs: [parity, parity-more]
-    if: ${{ failure() && (needs.parity.result == 'failure' || needs.parity-more.result == 'failure') && github.event_name == 'schedule' }}
+    needs: [host, parity-more]
+    if: ${{ failure() && (needs.host.result == 'failure' || needs.parity-more.result == 'failure') && github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -1081,7 +1028,8 @@ jobs:
         run: |
           work="$RUNNER_TEMP/parity"
           mkdir -p "$work"
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'parity-*' --dir "$work/reports"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'parity-*' --dir "$work/reports" || echo "No comparison left a report."
+          mkdir -p "$work/reports"
           gh issue list --repo "$GITHUB_REPOSITORY" --state open --search '"[Native parity]" in:title' --limit 1000 --json title > "$work/open.json"
           # One issue for a page, whatever the resolution and the RID; the entries of all of them are in it. At most ten in a night.
           find "$work/reports" -name parity-report.json -exec cat {} + | jq --slurp --slurpfile open "$work/open.json" \
@@ -1122,7 +1070,7 @@ jobs:
       - name: Draw with several threads
         working-directory: native
         env:
-          # The job `checks` denies the warnings of the pinned toolchain; the nightly one has other lints, which must not stop this job.
+          # The job `host` denies the warnings of the pinned toolchain; the nightly one has other lints, which must not stop this job.
           RUSTFLAGS: -Zsanitizer=thread --cap-lints=warn
           TSAN_OPTIONS: halt_on_error=1
           # Tests unwind anyway, and the standard library that -Zbuild-std compiles has to do the same as they do.
@@ -1294,7 +1242,7 @@ jobs:
   # T02.07.07, T02.05.08, FR-PLT-055: one issue for each job that fails in a scheduled run; the next one that passes closes it.
   report-failures:
     name: report failures
-    needs: [checks, build, build-android, build-apple, build-wasm, build-emulated, package, smoke, test-android, test-ios, fuzz, reproducibility, parity, parity-more, surface-hashes, parity-issues, thread-sanitizer, address-sanitizer, miri, abi-32-bit, supply-chain]
+    needs: [host, build, build-android, build-apple, build-wasm, build-emulated, package, smoke, test-android, test-ios, fuzz, parity-more, surface-hashes, parity-issues, thread-sanitizer, address-sanitizer, miri, abi-32-bit, supply-chain]
     if: ${{ !cancelled() && github.event_name == 'schedule' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

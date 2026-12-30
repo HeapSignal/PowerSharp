@@ -73,7 +73,7 @@ jobs:
       fail-fast: false
       matrix:
         rid: [win-x86, win-arm64, osx-x64]
-        part: [conformance, core, export, fuzz, rendering, tools]
+        part: [conformance, core, export, rendering, tools]
         include:
           # The compiler and MSBuild need more memory than a 32-bit process has.
           - rid: win-x86
@@ -257,7 +257,7 @@ jobs:
       fail-fast: false
       matrix:
         rid: [linux-musl-x64, linux-musl-arm64]
-        part: [conformance, core, export, fuzz, rendering, tools]
+        part: [conformance, core, export, rendering, tools]
         include:
           - rid: linux-musl-x64
             os: ubuntu-latest
@@ -1842,6 +1842,8 @@ jobs:
     timeout-minutes: 45
     env:
       POWERSHARP_BENCH_MACHINE: R2
+      # Like every build of ci.yml: the compiler does not count calls to make hot code faster, which took a quarter of the time of the processors.
+      DOTNET_TieredPGO: "0"
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1870,7 +1872,7 @@ jobs:
         run: |
           mkdir -p artifacts/clean-build
           start=$(date +%s.%N)
-          bash eng/ci/annotate.sh dotnet build PowerSharp.slnx -c Release -bl:artifacts/clean-build/clean-build.binlog
+          bash eng/ci/annotate.sh dotnet build PowerSharp.slnx -c Release -graph -bl:artifacts/clean-build/clean-build.binlog
           end=$(date +%s.%N)
           awk -v a="$start" -v b="$end" 'BEGIN { printf "%.1f\n", b - a }' > artifacts/clean-build/seconds.txt
       - name: Judge the time
@@ -1890,7 +1892,7 @@ jobs:
           eng="dotnet tools/PowerSharp.Eng/bin/Release/net10.0/powersharp-eng.dll"
           mkdir -p artifacts/clean-build/no-op
           start=$(date +%s.%N)
-          bash eng/ci/annotate.sh dotnet build PowerSharp.slnx -c Release -bl:artifacts/clean-build/no-op.binlog
+          bash eng/ci/annotate.sh dotnet build PowerSharp.slnx -c Release -graph -bl:artifacts/clean-build/no-op.binlog
           end=$(date +%s.%N)
           result=0
           $eng measure build.no-op --seconds "$(awk -v a="$start" -v b="$end" 'BEGIN { printf "%.1f", b - a }')" \

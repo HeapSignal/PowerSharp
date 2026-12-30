@@ -2,6 +2,7 @@
   "solution": {
     "path": "..\\..\\PowerSharp.slnx",
     "projects": [
+      "fuzz\\PowerSharp.Fuzz.Tests\\PowerSharp.Fuzz.Tests.csproj",
       "tests\\PowerSharp.Graphics.Tests\\PowerSharp.Graphics.Tests.csproj",
       "tests\\PowerSharp.Imaging.Tests\\PowerSharp.Imaging.Tests.csproj",
       "tests\\PowerSharp.Import.Html.Tests\\PowerSharp.Import.Html.Tests.csproj",

@@ -77,7 +77,7 @@ jobs:
           test -n "$channel"
           rustup toolchain install "$channel" --profile minimal --no-self-update
           echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
-      # The library, and those that the tests of the fallback expect to fail (native.yml, job `parity`).
+      # The library, and those that the tests of the fallback expect to fail (native.yml, job `host`).
       - name: Build the native core
         working-directory: native
         run: |

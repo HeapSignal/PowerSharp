@@ -65,51 +65,32 @@ jobs:
     name: changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      # Read only: gh run list finds that run.
+      actions: read
     outputs:
-      web: ${{ steps.paths.outputs.web }}
+      web: ${{ steps.paths.outputs.code }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The history of the base branch (or of the push) for the diff below.
+          # The commit of the run to compare with is somewhere in the history.
           fetch-depth: 0
           persist-credentials: false
+      # Compared with the last push to the default branch whose run of this workflow passed: after a run that failed, a push that does not touch these files has the
+      # jobs too, so a green web-success never hides the failure (docs/dev/ci.md).
       - name: Decide whether the web jobs run
         id: paths
         env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           EVENT: ${{ github.event_name }}
-          BASE_REF: ${{ github.base_ref }}
-          BEFORE: ${{ github.event.before }}
-        run: |
-          pattern='^(apps/|src/PowerSharp\.Agents(\.AgUi|\.A2A)?/|tests/PowerSharp\.(Agents|AgentServer)[^/]*/|src/PowerSharp\.Mcp/|\.github/workflows/web\.yml$)'
-          web=true
-          case "$EVENT" in
-            pull_request)
-              changed=$(git diff --name-only "origin/$BASE_REF...HEAD")
-              ;;
-            push)
-              if [ -n "$BEFORE" ] && ! printf '%s' "$BEFORE" | grep -Eq '^0+$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-                changed=$(git diff --name-only "$BEFORE" HEAD)
-              else
-                changed=""
-                echo "No usable base commit for this push; the web jobs run."
-              fi
-              ;;
-            *)
-              changed=""
-              echo "A $EVENT run always runs the web jobs."
-              ;;
-          esac
-          if [ -n "$changed" ]; then
-            if printf '%s\n' "$changed" | grep -Eq "$pattern"; then
-              echo "A changed path belongs to the web app or the agent packages:"
-              printf '%s\n' "$changed" | grep -E "$pattern" | head -n 20
-            else
-              web=false
-              echo "No changed path belongs to the web app or the agent packages; the web jobs are skipped."
-            fi
-          fi
-          echo "web=$web" >> "$GITHUB_OUTPUT"
+          REF: ${{ github.ref }}
+          WORKFLOW: web.yml
+          NEEDED: '^(apps/|src/PowerSharp\.Agents(\.AgUi|\.A2A)?/|tests/PowerSharp\.(Agents|AgentServer)[^/]*/|src/PowerSharp\.Mcp/|\.github/workflows/web\.yml$|eng/ci/changed-scope\.sh$)'
+        run: bash eng/ci/changed-scope.sh
 
   # The npm policy, the type check, lint, the unit tests and the build of apps/web (FR-PLT-081, FR-PLT-082, FR-PLT-083).
   check:

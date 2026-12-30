@@ -55,12 +55,43 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
   DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+  # The runtime does not count calls to make hot code faster: a build with all analyzers needs a quarter less time of the processors, and the tests 10 to 30 % less (nightly.yml has it too).
+  DOTNET_TieredPGO: "0"
 
 defaults:
   run:
     shell: bash
 
 jobs:
+  # A change of documentation or npm packages alone has no job on another system than linux-x64, which runs every test and check then too. It is compared with the last push to the default
+  # branch whose run passed, so a run that is green says that the code of its commit passed on every system, in this run or in that one (eng/ci/changed-scope.sh, docs/dev/ci.md).
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # Read only: gh run list finds that run.
+      actions: read
+    outputs:
+      code: ${{ steps.scope.outputs.code }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit of that run is somewhere in the history.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare with the last push that passed
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        run: bash eng/ci/changed-scope.sh
+
   # dotnet format --verify-no-changes, powersharp-eng check-sources and powersharp-eng lint-workflows (Build.cs: restore,
   # format, check-sources, lint-workflows). The workflow lint (T02.03.03) checks permissions and pinned actions of every
   # file in .github/workflows, including this one.
@@ -90,11 +121,16 @@ jobs:
       - name: Format, source policy and workflow lint
         run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- format --ci
 
-  # Release build with locked restore and warnings as errors (RS0016/RS0017 public API errors, banned APIs, trim and AOT analyzers).
+  # Everything that needs the whole solution, on one runner, because the build is most of the work: three jobs built the same.
+  #   - the Release build with locked restore and warnings as errors (RS0016/RS0017 public API errors, banned APIs, trim and AOT analyzers), and the samples
+  #   - the architecture tests: project layering, banned APIs (Build.cs layering: restore, build, tests/PowerSharp.Architecture.Tests)
+  #   - every package twice, compared, verified, with its SBOM, and every .NET tool package installed (Build.cs package: restore, build, pack, pack-again,
+  #     compare-packages, verify-packages, sbom, verify-tools; T02.06.07)
+  # The builds of the last two find nothing to compile. A step that fails does not keep the later ones from running, as long as the build passed.
   build:
     name: build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -114,12 +150,9 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
       - name: Build
+        id: build
         run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- build --ci
-      # Every samples/**/*.csproj (built by the step above) runs with `dotnet run --no-build`; its standard output must equal
-      # the <Name>.expected.txt next to the project, apart from line endings and whitespace at the end of the text
-      # (powersharp-eng run-samples, docs/dev/building.md). A sample that differs, crashes or has no expected file fails the job.
-      - name: Run the samples and check their output
-        run: bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.Eng -c Release -- run-samples --configuration Release --no-build
+      # Before a later step writes the log of a build that compiles nothing.
       - name: Upload the build log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -128,37 +161,87 @@ jobs:
           path: artifacts/logs/build.binlog
           if-no-files-found: warn
           retention-days: 7
+      # Every samples/**/*.csproj (built by the step `Build`) runs with `dotnet run --no-build`; its standard output must equal
+      # the <Name>.expected.txt next to the project, apart from line endings and whitespace at the end of the text
+      # (powersharp-eng run-samples, docs/dev/building.md). A sample that differs, crashes or has no expected file fails the job.
+      - name: Run the samples and check their output
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.Eng -c Release -- run-samples --configuration Release --no-build
+      - name: Layering tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- layering --ci
+      - name: Upload the test results (TRX)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-layering
+          path: "**/TestResults/**/*.trx"
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Pack, compare, verify and install the tools
+        id: pack
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          # This workflow has no native libraries. MSBuild takes the property from the environment; without it the pack of PowerSharp.Rendering.Native would fail, as it does in a release (T02.07.06).
+          AllowManagedOnlyNativePackage: "true"
+        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- package --ci
+      # The libraries in a tool package went through the linker (eng/ToolPackage.props), so the packed tools have to do what the built ones do.
+      - name: Compare the packed tools with the built ones
+        if: ${{ !cancelled() && steps.pack.outcome != 'skipped' }}
+        run: bash eng/ci/annotate.sh bash eng/ci/check-tool-packages.sh artifacts/packages artifacts/tool-packages
+      # T35.08.05, NFR-NFR-143, NFR-NFR-144: the embedded data of all libraries and the packages against eng/size-budgets.json.
+      - name: Gate the sizes of the assemblies and packages
+        if: ${{ !cancelled() && steps.pack.outcome != 'skipped' }}
+        run: |
+          bash eng/ci/annotate.sh dotnet run tools/SizeCheck/SizeCheck.cs -- --check embedded-data,package,native-package --out artifacts/size-budgets.md
+          cat artifacts/size-budgets.md >> "$GITHUB_STEP_SUMMARY"
+      # The core assembly is above its budget (D-182), which stands. The step shows the size on each run and becomes a gate when the budget holds (T35.08.05).
+      - name: Show the size of the core assembly
+        if: ${{ !cancelled() && steps.pack.outcome != 'skipped' }}
+        continue-on-error: true
+        run: |
+          code=0
+          dotnet run tools/SizeCheck/SizeCheck.cs -- --check core-assembly --out artifacts/core-size.md || code=$?
+          cat artifacts/core-size.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+      - name: Upload packages and SBOMs
+        if: ${{ !cancelled() && steps.pack.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: |
+            artifacts/packages
+            artifacts/sbom
+          if-no-files-found: error
+          retention-days: 7
 
   # Every unit and integration test project on the Tier 1 RIDs (FR-PLT-011). Each leg runs on a runner of its own
   # RID: windows-latest (x64), ubuntu-latest (x64), ubuntu-24.04-arm (arm64) and macos-latest (arm64). One runner needs more than 40 minutes
   # for all test projects, so each RID has a leg for each part of them (osx-arm64 one for three parts): the solution filters eng/test-parts/<part>.slnf, which hold every test
-  # project once (TestPartsTests of tests/PowerSharp.Eng.Tests). A leg builds only its part; the jobs `build` and `layering` build all of it.
+  # project once (TestPartsTests of tests/PowerSharp.Eng.Tests). A leg builds only its part; the job `build` builds all of it.
   test:
     name: test (${{ matrix.rid }}, ${{ matrix.part }})
+    needs: changes
     runs-on: ${{ matrix.os }}
     # More than the 40 minutes of the test step, so that a step that runs out of time still gets its summary.
     timeout-minutes: ${{ matrix.rid == 'osx-arm64' && 100 || 50 }}
     strategy:
       fail-fast: false
       matrix:
-        rid: [win-x64, linux-x64, linux-arm64]
-        part: [conformance, core, export, fuzz, rendering, tools]
-        include:
-          - rid: win-x64
-            os: windows-latest
-          - rid: linux-x64
-            os: ubuntu-latest
-          - rid: linux-arm64
-            os: ubuntu-24.04-arm
-          # GitHub has few arm64 Macs and cancels a job that gets none within about 50 minutes, so a push starts only three jobs on them (the third
-          # is aot-smoke). Each of these two runs its parts one after the other. `conformance` and `export` are not together: tests of both write
-          # to the file of the hashes below.
-          - rid: osx-arm64
-            os: macos-latest
-            part: core+conformance+fuzz
-          - rid: osx-arm64
-            os: macos-latest
-            part: export+rendering+tools
+        # A change without code has linux-x64 only (the job `changes`).
+        rid: ${{ fromJSON(needs.changes.outputs.code == 'false' && '["linux-x64"]' || '["win-x64","linux-x64","linux-arm64"]') }}
+        part: [conformance, core, export, rendering, tools]
+        # GitHub has few arm64 Macs and cancels a job that gets none within about 50 minutes, so a push starts only three jobs on them (the third
+        # is aot-smoke). Each of these two runs its parts one after the other. `conformance` and `export` are not together: tests of both write
+        # to the file of the hashes below.
+        include: >-
+          ${{ fromJSON(needs.changes.outputs.code == 'false' && '[{"rid":"linux-x64","os":"ubuntu-latest"}]' || '[
+          {"rid":"win-x64","os":"windows-latest"},
+          {"rid":"linux-x64","os":"ubuntu-latest"},
+          {"rid":"linux-arm64","os":"ubuntu-24.04-arm"},
+          {"rid":"osx-arm64","os":"macos-latest","part":"core+conformance"},
+          {"rid":"osx-arm64","os":"macos-latest","part":"export+rendering+tools"}
+          ]') }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -256,11 +339,13 @@ jobs:
         env:
           RID: ${{ matrix.rid }}
           PART: ${{ matrix.part }}
+          # The engine of the coverage cannot look into programs for arm64 (docs/HANDOFF.md): its reports were empty there, and it takes time.
+          COVERAGE: ${{ endsWith(matrix.rid, '-arm64') && '--no-coverage' || '' }}
         run: |
           # A part that fails does not keep the next one from running. On a runner of several parts the results of each go into a folder of its name.
           status=0
           for part in ${PART//+/ }; do
-            bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- test --ci --rid "$RID" --part "$part" || status=1
+            bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- test --ci --rid "$RID" --part "$part" $COVERAGE || status=1
             if [ "$part" != "$PART" ]; then
               mkdir -p "artifacts/test-results/$part"
               for result in attempt1 attempt2 outcomes.json flaky.md; do
@@ -319,7 +404,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - name: Upload the code coverage (Cobertura)
-        if: always()
+        if: always() && !endsWith(matrix.rid, '-arm64')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-${{ matrix.rid }}-${{ matrix.part }}
@@ -340,9 +425,9 @@ jobs:
   # line "(unpacked)" does not, only the deflater of the runtime differs; the subject "deflate" is the deflater alone. The weekly job of the same name has other time zones and the agent run too.
   determinism:
     name: determinism (compare RIDs)
-    needs: test
-    # A leg that failed still leaves the others to compare; the missing RID is then reported.
-    if: ${{ !cancelled() }}
+    needs: [changes, test]
+    # A leg that failed or got no runner still leaves the others to compare; the missing RID is then an error. Without code in the change there is nothing to compare.
+    if: ${{ !cancelled() && needs.changes.outputs.code == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -467,40 +552,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # The architecture tests: project layering, banned APIs (Build.cs layering: restore, build, tests/PowerSharp.Architecture.Tests).
-  layering:
-    name: layering
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install the .NET SDK
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-          dotnet-version: 10.0.x
-      - name: Restore the NuGet package cache
-        if: env.COLD_CACHE != 'true'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
-          restore-keys: |
-            nuget-${{ runner.os }}-${{ runner.arch }}-
-      - name: Layering tests
-        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- layering --ci
-      - name: Upload the test results (TRX)
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-results-layering
-          path: "**/TestResults/**/*.trx"
-          if-no-files-found: warn
-          retention-days: 14
-
   # An undeclared or removed public member (RS0016, RS0017) is an error of the `build` job. This job adds the review
   # gate of the public API (T01.03): a pull request that changes any PublicAPI.Unshipped.txt needs the `api-approved`
   # label. It needs no SDK and no secrets: the labels come from the event payload.
@@ -542,6 +593,8 @@ jobs:
   #   pdf-size  what the PDF export adds to the size of an app
   aot-smoke:
     name: aot-smoke (${{ matrix.rid }}, ${{ matrix.part }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ matrix.rid == 'osx-arm64' && 100 || 45 }}
     strategy:
@@ -861,81 +914,23 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-  # Packs every package twice and compares the runs, verifies the contents, validates the SBOMs and installs every .NET tool
-  # package (Build.cs: restore, build, pack, pack-again, compare-packages, verify-packages, sbom, verify-tools; T02.06.07).
-  pack:
-    name: pack
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      # This workflow has no native libraries. MSBuild takes the property from the environment; without it the pack of PowerSharp.Rendering.Native would fail, as it does in a release (T02.07.06).
-      AllowManagedOnlyNativePackage: "true"
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install the .NET SDK
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-          dotnet-version: 10.0.x
-      - name: Restore the NuGet package cache
-        if: env.COLD_CACHE != 'true'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/packages.lock.json') }}
-          restore-keys: |
-            nuget-${{ runner.os }}-${{ runner.arch }}-
-      - name: Pack, compare, verify and install the tools
-        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- package --ci
-      # The libraries in a tool package went through the linker (eng/ToolPackage.props), so the packed tools have to do what the built ones do.
-      - name: Compare the packed tools with the built ones
-        if: ${{ !cancelled() }}
-        run: bash eng/ci/annotate.sh bash eng/ci/check-tool-packages.sh artifacts/packages artifacts/tool-packages
-      # T35.08.05, NFR-NFR-143, NFR-NFR-144: the embedded data of all libraries and the packages against eng/size-budgets.json.
-      - name: Gate the sizes of the assemblies and packages
-        if: ${{ !cancelled() }}
-        run: |
-          bash eng/ci/annotate.sh dotnet run tools/SizeCheck/SizeCheck.cs -- --check embedded-data,package,native-package --out artifacts/size-budgets.md
-          cat artifacts/size-budgets.md >> "$GITHUB_STEP_SUMMARY"
-      # The core assembly is above its budget (D-182), which stands. The step shows the size on each run and becomes a gate when the budget holds (T35.08.05).
-      - name: Show the size of the core assembly
-        continue-on-error: true
-        run: |
-          code=0
-          dotnet run tools/SizeCheck/SizeCheck.cs -- --check core-assembly --out artifacts/core-size.md || code=$?
-          cat artifacts/core-size.md >> "$GITHUB_STEP_SUMMARY"
-          exit "$code"
-      - name: Upload packages and SBOMs
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: packages
-          path: |
-            artifacts/packages
-            artifacts/sbom
-          if-no-files-found: error
-          retention-days: 7
-
   # The one check that branch protection requires. A skipped job (public-api and pr-reports outside pull requests) is fine; a failed
   # or cancelled one is not.
   ci-success:
     name: ci-success
     if: always()
     needs:
+      - changes
       - format
       - build
       - test
       - determinism
       - pr-reports
-      - layering
       - public-api
       - aot-smoke
       - spec
       - generated
       - dependency-audit
-      - pack
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

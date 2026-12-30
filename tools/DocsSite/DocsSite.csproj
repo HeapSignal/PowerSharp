@@ -11,6 +11,8 @@
     <AssemblyName>powersharp-docs-site</AssemblyName>
     <RootNamespace>PowerSharp.DocsSite</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- The reference is made from the XML documentation beside the assemblies, which Directory.Build.props copies to no other program. -->
+    <AllowedReferenceRelatedFileExtensions>.pdb;.xml;.dll.config;.exe.config</AllowedReferenceRelatedFileExtensions>
   </PropertyGroup>
 
   <ItemGroup>

@@ -116,7 +116,7 @@ public sealed class BuildPlan
 
     private const string StopServers = "stop-servers";
 
-    private static readonly string[] s_testParts = ["conformance", "core", "export", "fuzz", "rendering", "tools"];
+    private static readonly string[] s_testParts = ["conformance", "core", "export", "rendering", "tools"];
 
     private static readonly string[] s_allSteps =
     [
@@ -335,7 +335,9 @@ public sealed class BuildPlan
             Step(options, "lint-workflows", "check the GitHub workflows for permissions and pinned actions (powersharp-eng lint-workflows)", "dotnet", EngineRun(configuration, "lint-workflows", ".github/workflows")),
             Step(options, "spec-validate", "validate the specification (powersharp-spec spec validate)", "dotnet", SpecRun(configuration, "spec", "validate")),
             Step(options, "backlog-validate", "validate the backlog (powersharp-spec backlog validate)", "dotnet", SpecRun(configuration, "backlog", "validate")),
-            Step(options, "build", buildTitle, "dotnet", ["build", testSolution, "-c", configuration, "--no-restore", "-bl:artifacts/logs/build.binlog"]),
+            // "-graph" starts a project when those that it refers to are built. Without it a project waits inside the process that began it, and while that one compiled
+            // PowerSharp, nothing else did for a minute and a half (NFR-PLT-001).
+            Step(options, "build", buildTitle, "dotnet", ["build", testSolution, "-c", configuration, "--no-restore", "-graph", "-bl:artifacts/logs/build.binlog"]),
             // They live for ten minutes and more after the last build, the one of the compiler with gigabytes of what it compiled. A Mac runner has 7 GB, and one that has none left is lost with its results.
             Step(options, StopServers, "stop the build servers, whose memory the tests need", "dotnet", ["build-server", "shutdown"]) with { MayFail = true },
             Step(options, "test", testTitle, "dotnet", test),

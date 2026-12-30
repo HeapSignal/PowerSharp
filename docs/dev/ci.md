@@ -8,7 +8,7 @@ Every job calls `tools/Build/Build.cs` ([building.md](building.md)), so each job
 
 | Workflow | When | What | Reproduce with |
 |---|---|---|---|
-| `ci` | Pull requests, pushes to `main`, weekly without the package cache | `format`, `build` (and the samples), `test`, `layering`, `public-api`, `pack`, `aot-smoke`, `spec`, `generated`, `dependency-audit` | `Build.cs format`, `build`, `test`, `layering`, `package`, `aot`, `spec`, `audit`; the other steps are single commands in `ci.yml` |
+| `ci` | Pull requests, pushes to `main`, weekly without the package cache | `changes`, `format`, `build` (with the samples, the layering tests and the packages), `test`, `public-api`, `aot-smoke`, `spec`, `generated`, `dependency-audit` | `Build.cs format`, `build`, `test`, `layering`, `package`, `aot`, `spec`, `audit`; the other steps are single commands in `ci.yml` |
 | `perf-pr` | Pull requests | The speed gate: [quick benchmarks](../perf/methodology.md#the-gate-of-pull-requests) of the changed areas, before and after the change on the same runner | `bash eng/ci/perf-gate.sh` |
 | `web` | Pull requests, pushes to `main`, nightly | The web app: checks, unit tests, end-to-end tests in three browsers, protocol clients | The `npm` scripts of `apps/web` |
 | `docs` | Pull requests, pushes to `main` | The XML documentation gate with the guides of each feature area, one page per code, and the C# blocks of the guides compiled | `dotnet run --project tools/DocChecks -c Release -- xml-docs`, `code-pages` and `snippets`, then `dotnet build artifacts/docs/snippets` |
@@ -33,17 +33,34 @@ One runner needs too long for all test projects, so the `test` jobs run them in 
 dotnet run tools/Build/Build.cs -- test --part core
 ```
 
-A leg builds only its part and what that refers to; the jobs `build` and `layering` build the whole solution. A test that starts another program of the repository therefore needs a `ProjectReference` to it, with `ReferenceOutputAssembly="false"` when it does not use its types. Without one the program is not there.
+A leg builds only its part and what that refers to; the job `build` builds the whole solution. A test that starts another program of the repository therefore needs a `ProjectReference` to it, with `ReferenceOutputAssembly="false"` when it does not use its types. Without one the program is not there.
 
 No part should need more than about 20 minutes on Windows, the slowest system. The artifact `test-summary-<rid>-<part>` lists the slowest tests. Split a part that has grown: add the filter, its name in `BuildPlan.TestParts` and in the `part` list of `ci.yml` and `nightly.yml`; tests compare all of them.
 
-GitHub has few arm64 Macs, and it cancels a job that gets none within about 50 minutes. So a push starts only three jobs on them: two of `test`, which run three parts one after the other, and one of `aot-smoke`, which does all its parts. They run everything that the legs of the other systems run. Give a new part to one of them in the `include` list of `ci.yml`.
+GitHub has few arm64 Macs, and it cancels a job that gets none within about 50 minutes. So a push starts only three jobs on them: two of `test`, which run two and three parts one after the other, and one of `aot-smoke`, which does all its parts. They run everything that the legs of the other systems run. Give a new part to one of them in the `include` list of `ci.yml`.
 
 Such a Mac has 3 processors and 7 GB of memory. A job that uses all of it ends with "The hosted runner lost communication with the server", without results or annotations. So `Build.cs test --ci` stops the build servers before the tests, and on a Mac `DOTNET_GCHighMemPercent` makes the garbage collector give memory back earlier. When the job is lost again, look for the test project that takes the most memory first.
 
 The tests of the leg `win-x86` run in a 32-bit process, which has 4 GB of addresses. There the same variable counts them, so the collector gives memory back from 2 GB on; `DOTNET_GCHeapHardLimit` does nothing in such a process.
 
 The job `determinism` compares the RIDs that left hashes and fails for one that left none. Its first line tells the two apart: `not compared, because the test job of the RID left no hashes: osx-arm64; the outputs of linux-arm64, linux-x64, win-x64 are the same` means that only the job `test` of that RID needs a look.
+
+## Changes of documentation and npm packages
+
+When a change has no code, `ci` runs on linux-x64 only: every test, every check and the packages, but no job on Windows, macOS or linux-arm64 and no NativeAOT program. The job `changes` decides it with [eng/ci/changed-scope.sh](../../eng/ci/changed-scope.sh). Without code is a change of `docs/`, `apps/web`, `apps/docs` and of the Markdown files at the root that are in no package, and nothing else.
+
+It compares with the last push to `main` whose run passed, not with the commit before. After a run that failed or was stopped, the next one therefore has everything, even when its own commit only corrects a sentence: a green run always means that the code of its commit passed on every system. Without such a run, and for a release, a scheduled and a manual run, everything runs too. `web` decides with the same script whether its jobs run, for the files that it names.
+
+## The time of a build
+
+More than half of the work of a clean build are analyzers. Four things keep it short:
+
+- `DOTNET_TieredPGO=0` in `ci.yml` and in the job `clean build`. The runtime then does not count the calls inside the compiler to optimize it a second time. Set it on your computer too when you often build everything; it has to be set before the compiler server starts.
+- `-graph` in `Build.cs build`. MSBuild then starts a project when those that it refers to are built, instead of letting it wait inside a process that compiles another one.
+- Programs and tests have no XML documentation of the libraries beside them (`Directory.Build.props`). A program that reads it sets `AllowedReferenceRelatedFileExtensions`, as `tools/DocsSite` does.
+- Jobs that need the whole solution share one build.
+
+To see where the time goes, build with `-bl -p:ReportAnalyzer=true` and open the log.
 
 ## Why a run failed
 
@@ -57,7 +74,7 @@ The steps of the fuzzing jobs do not do this, because a finding is private until
 
 ## Artifacts and retention
 
-- `ci` publishes test results (TRX), Cobertura coverage and crash or hang dumps as artifacts, and a run summary that lists the failed tests (FR-PLT-053). The `build` job uploads the binlog at `artifacts/logs/build.binlog`. The `aot-smoke` job uploads the sizes of its programs on each RID. The `pack` job uploads the packages and their SBOMs for 7 days.
+- `ci` publishes test results (TRX), Cobertura coverage (not from arm64, where the coverage engine sees nothing) and crash or hang dumps as artifacts, and a run summary that lists the failed tests (FR-PLT-053). The `build` job uploads the binlog at `artifacts/logs/build.binlog`, and the packages and their SBOMs for 7 days. The `aot-smoke` job uploads the sizes of its programs on each RID.
 - `retention-days` of each upload step says how long an artifact is kept.
 
 ## NativeAOT programs
@@ -70,7 +87,7 @@ The steps of the fuzzing jobs do not do this, because a finding is private until
 | `servers` | The agent server and `powersharp-mcp`, each started and asked by a client | The commands below, for `powersharp-mcp` |
 | `pdf-size` | What the PDF export adds to the size of an app | `dotnet run tools/aot/PdfSize.cs` |
 
-The libraries inside the two tool packages are linked: [eng/ToolPackage.props](../../eng/ToolPackage.props) takes out what the tool cannot reach, to keep a package below 15 MB. The `pack` job therefore runs `powersharp` from its package and from the build over the same generated decks and compares every file, message and exit code, and runs the smoke client against the packed `powersharp-mcp`:
+The libraries inside the two tool packages are linked: [eng/ToolPackage.props](../../eng/ToolPackage.props) takes out what the tool cannot reach, to keep a package below 15 MB. The `build` job therefore runs `powersharp` from its package and from the build over the same generated decks and compares every file, message and exit code, and runs the smoke client against the packed `powersharp-mcp`:
 
 ```bash
 bash eng/ci/check-tool-packages.sh artifacts/packages artifacts/tool-packages
@@ -137,7 +154,7 @@ GitHub starts no checks for a pull request of a workflow: close and reopen it to
 
 A job that GitHub cancelled before it had a runner has no steps and the annotation "The job was not acquired by Runner of type hosted even after multiple attempts". This happens to jobs on macOS when GitHub has too few Macs. It says nothing about the code. GitHub knows of it since November 2026 ([runner-images 15291](https://github.com/actions/runner-images/issues/15291)): it affects the arm64 labels `macos-15` and `macos-26`, and `macos-latest` is `macos-26`, so another label does not help.
 
-Two things keep it rare: `ci` starts three jobs on a Mac for each push, and `native` at most two at a time, one after the other where that is possible. When it happens on `main`, the workflow `retry-lost-jobs` starts the failed jobs of the run again after the run has ended, up to the fifth attempt. It starts every failed job, because GitHub cannot start some of them. A run that a person cancelled is left alone, and so is one that has a newer run of its workflow, because that one would wait for it. On a pull request, use the button "Re-run failed jobs".
+Few jobs on a Mac keep it rare. For each push `ci` starts three, and `native`, when the Rust core changed, two and a last one for the package: `host` does the checks, the reproducible build and the parity tests on one Mac, one after the other, and `build-apple` builds every library for Apple systems. None of these waits for another job on a Mac. Without the hashes of osx-arm64 the jobs `determinism` and `surface hashes` fail and say so. When it happens on `main`, the workflow `retry-lost-jobs` starts the failed jobs of the run again after the run has ended, up to the fifth attempt. It starts every failed job, because GitHub cannot start some of them. A run that a person cancelled is left alone, and so is one that has a newer run of its workflow, because that one would wait for it. On a pull request, use the button "Re-run failed jobs".
 
 ## Re-running and dispatching
 

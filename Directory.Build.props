@@ -172,6 +172,14 @@
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
   </PropertyGroup>
 
+  <!--
+    A program needs the symbols of the libraries next to it, and not their XML documentation: more than 150 projects copied 27 MB of it each, 4.5 GB in a
+    build of the solution (NFR-PLT-001). A library keeps its own beside its assembly, which is what the packages and the documentation read.
+  -->
+  <PropertyGroup Condition="'$(PowerSharpProjectKind)' != 'library' and '$(PowerSharpProjectKind)' != 'analyzer' and '$(AllowedReferenceRelatedFileExtensions)' == ''">
+    <AllowedReferenceRelatedFileExtensions>.pdb;.dll.config;.exe.config</AllowedReferenceRelatedFileExtensions>
+  </PropertyGroup>
+
   <!-- Everything that is not a library or analyzer may use implicit usings; test and smoke projects prove culture independence. -->
   <PropertyGroup Condition="'$(PowerSharpProjectKind)' != 'library' and '$(PowerSharpProjectKind)' != 'analyzer'">
     <ImplicitUsings>enable</ImplicitUsings>

@@ -51,7 +51,7 @@ public sealed class BuildPlanTests
              7. backlog-validate: validate the backlog (powersharp-spec backlog validate)
                   dotnet run --project tools/PowerSharp.SpecTool -c Release -- backlog validate
              8. build: build the solution with warnings as errors
-                  dotnet build PowerSharp.slnx -c Release --no-restore -bl:artifacts/logs/build.binlog
+                  dotnet build PowerSharp.slnx -c Release --no-restore -graph -bl:artifacts/logs/build.binlog
              9. test: run every test project (TRX report, crash and hang dumps)
                   dotnet test --solution PowerSharp.slnx -c Release --no-build
             10. audit-deps: audit the runtime dependency closure (powersharp-eng audit-deps)
@@ -316,7 +316,7 @@ public sealed class BuildPlanTests
     {
         var line = BuildCommandLine.Parse(["test", "--part", "none"], "linux-x64", BuildHostOs.Linux, ciFromEnvironment: false);
 
-        Assert.AreEqual("'none' is not a part of the test run (conformance, core, export, fuzz, rendering, tools)", line.Error);
+        Assert.AreEqual("'none' is not a part of the test run (conformance, core, export, rendering, tools)", line.Error);
     }
 
     [TestMethod]
@@ -370,7 +370,7 @@ public sealed class BuildPlanTests
         var plan = BuildPlan.Create("build", Options());
 
         BuildStep build = plan.Steps.Single(static step => step.Id == "build");
-        Assert.AreEqual("dotnet build PowerSharp.slnx -c Release --no-restore -bl:artifacts/logs/build.binlog", build.CommandLine);
+        Assert.AreEqual("dotnet build PowerSharp.slnx -c Release --no-restore -graph -bl:artifacts/logs/build.binlog", build.CommandLine);
     }
 
     [TestMethod]

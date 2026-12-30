@@ -17,10 +17,10 @@ public sealed class ParityIssuesJobTests
     {
         string job = Job("parity-issues");
 
-        StringAssert.Contains(job, "needs: [parity, parity-more]\n", StringComparison.Ordinal);
-        StringAssert.Contains(job, "if: ${{ failure() && (needs.parity.result == 'failure' || needs.parity-more.result == 'failure') && github.event_name == 'schedule' }}", StringComparison.Ordinal);
+        StringAssert.Contains(job, "needs: [host, parity-more]\n", StringComparison.Ordinal);
+        StringAssert.Contains(job, "if: ${{ failure() && (needs.host.result == 'failure' || needs.parity-more.result == 'failure') && github.event_name == 'schedule' }}", StringComparison.Ordinal);
         StringAssert.Contains(job, "issues: write", StringComparison.Ordinal);
-        foreach (string runsCode in new[] { "parity", "parity-more" })
+        foreach (string runsCode in new[] { "host", "parity-more" })
         {
             Assert.DoesNotContain("issues: write", Job(runsCode), "the job that runs the code of the repository writes no issues");
         }

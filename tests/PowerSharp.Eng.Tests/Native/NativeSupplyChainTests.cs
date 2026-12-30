@@ -196,7 +196,23 @@ public sealed class NativeSupplyChainTests
             int built = Regex.Count(workflow, @"for rid in [^;\n]*\b" + Regex.Escape(rid) + @"\b[^;\n]*; do\n[^\n]*\n?[^\n]*xtask build --rid ""\$rid""");
             int listed = Regex.Count(workflow, "rid: " + Regex.Escape(rid) + @"\n");
             Assert.AreEqual(rid == "osx-arm64" ? 1 : 0, built, rid);
-            Assert.AreEqual(rid == "linux-arm64" ? 4 : 5, built + listed, rid + " must be in the checks, a build, the reproducibility and the parity matrix, and the systems of T26.17.05 in the smoke matrix");
+            Assert.AreEqual(rid == "linux-arm64" ? 2 : 3, built + listed, rid + " must be in the job host and a build, and the systems of T26.17.05 in the smoke matrix");
+        }
+
+        // Every host RID has the checks, the reproducible build and the parity tests: a runner for each, and one arm64 Mac for all three.
+        StringAssert.Contains(workflow, "        rid: [linux-x64, linux-arm64, win-x64]\n        part: [checks, reproducibility, parity]\n", StringComparison.Ordinal);
+        StringAssert.Contains(workflow, "          - rid: osx-arm64\n            os: macos-latest\n            part: checks+reproducibility+parity\n", StringComparison.Ordinal);
+        foreach ((string part, string command) in new[]
+        {
+            ("checks", "cargo fmt --all --check"),
+            ("checks", "cargo clippy --workspace --all-targets --locked -- -D warnings"),
+            ("checks", "cargo xtask test --rid \"${{ matrix.rid }}\""),
+            ("reproducibility", "native-double-build --rid \"${{ matrix.rid }}\""),
+            ("reproducibility", "SizeCheck.cs -- --check native-core"),
+        })
+        {
+            string step = workflow.Split("\n      - name: ").First(text => text.Contains(command, StringComparison.Ordinal));
+            StringAssert.Contains(step, "\n        if: ${{ !cancelled() && contains(matrix.part, '" + part + "') }}\n", StringComparison.Ordinal);
         }
 
         Assert.IsTrue(Regex.IsMatch(workflow, @"(?m)^permissions:\s*\n  contents: read\s*$"));
