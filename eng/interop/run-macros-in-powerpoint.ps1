@@ -11,7 +11,7 @@
 param($app, [string]$jobsPath, [string]$reportPath)
 $ErrorActionPreference = 'Stop'
 
-$results = foreach ($job in @(Get-Content -LiteralPath $jobsPath -Raw -Encoding UTF8 | ConvertFrom-Json)) {
+$results = foreach ($job in @(Get-Content -LiteralPath $jobsPath -Raw -Encoding UTF8 | ConvertFrom-Json | ForEach-Object { $_ })) {
     $result = [ordered]@{ file = $job.file; opened = $false; hasProject = $false; ran = $false; error = '' }
     $presentation = $null
     try {

@@ -12,7 +12,7 @@
 param($app, $jobsPath, $reportPath)
 $ErrorActionPreference = 'Continue'
 
-$jobs = @(Get-Content -Raw -Encoding UTF8 -LiteralPath $jobsPath | ConvertFrom-Json)
+$jobs = @(Get-Content -Raw -Encoding UTF8 -LiteralPath $jobsPath | ConvertFrom-Json | ForEach-Object { $_ })   # Windows PowerShell passes the array on as one object
 $results = @()
 foreach ($job in $jobs) {
     $result = [ordered]@{ file = $job.file; opened = $false; method = ''; slides = 0; title = ''; error = '' }
