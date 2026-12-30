@@ -45,9 +45,9 @@ internal static class OpenChecker
     private static string? Exclusion(OpenCheckItem item, Dictionary<string, CorpusFile> corpus, IPowerPointSession session)
     {
         return item.Name.Length == 0 || item.Name != Path.GetFileName(item.Name) || item.Name.Contains('\\', StringComparison.Ordinal) ? "the name is no plain file name"
-            : !corpus.TryGetValue(item.Corpus, out CorpusFile? source) ? "the corpus has no such file"
-            : source.HasTag("hostile") || source.HasTag("malformed") ? "a hostile or malformed file (FR-TST-500)"
-            : !source.OpensWithoutRepair ? "the manifest expects that PowerPoint repairs the original too"
+            : !corpus.TryGetValue(item.Corpus, out CorpusFile? source) && !item.IsGenerated ? "the corpus has no such file"
+            : source is not null && (source.HasTag("hostile") || source.HasTag("malformed")) ? "a hostile or malformed file (FR-TST-500)"
+            : source is { OpensWithoutRepair: false } ? "the manifest expects that PowerPoint repairs the original too"
             : !session.Formats.Contains(item.Format) ? $"PowerPoint on {session.Platform} does not open the format {item.Format} without a question"
             : item.IsControl && session.AsksBeforeRepair ? $"PowerPoint on {session.Platform} asks a person about a damaged file"
             : null;

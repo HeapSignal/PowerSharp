@@ -54,7 +54,7 @@ public sealed class NoServiceSaveTests
         }
 
         using var folder = new TestTempDirectory();
-        _ = PowerPointOpenCheck.Write([.. Layouts.Select(static layout => new RoundTripOutput("no-service-" + layout, "pptx", Save(layout).Package, 1))], folder.Path);
+        _ = PowerPointOpenCheck.Write([.. Layouts.Select(static layout => new RoundTripOutput("no-service-" + layout, "pptx", Save(layout).Package, 1, IsGenerated: true))], folder.Path);
 
         RoundTripReport report = PowerPointOpenCheck.Judge(PowerPointOpenCheck.Run(tool, CorpusApi.Default.RepositoryRoot, folder.Path));
 

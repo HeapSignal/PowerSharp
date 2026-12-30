@@ -28,12 +28,13 @@ public enum OpenOutcome
 
 /// <summary>A file for the open check of the reference tool.</summary>
 /// <param name="Name">The name of the file in the folder of the list.</param>
-/// <param name="Corpus">The ID of the corpus file that it was made of.</param>
+/// <param name="Corpus">The ID of the corpus file that it was made of, or the name of a case when a test made it in code.</param>
 /// <param name="Format">The format, as the corpus manifest names it.</param>
 /// <param name="Sha256">The SHA-256 of the file.</param>
 /// <param name="Slides">The number of slides that PowerPoint has to find.</param>
 /// <param name="IsControl">Whether the file is damaged on purpose, so that PowerPoint has to refuse it.</param>
-public sealed record OpenCheckItem(string Name, string Corpus, string Format, string Sha256, int Slides, bool IsControl);
+/// <param name="IsGenerated">Whether a test made the file in code, so that the corpus has no file of this ID.</param>
+public sealed record OpenCheckItem(string Name, string Corpus, string Format, string Sha256, int Slides, bool IsControl, bool IsGenerated = false);
 
 /// <summary>The files for the open check: <c>open-check.json</c> in the folder of the files (FR-TST-097).</summary>
 /// <param name="Items">The files.</param>

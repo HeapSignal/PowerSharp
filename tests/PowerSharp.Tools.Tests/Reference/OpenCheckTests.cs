@@ -81,6 +81,22 @@ public sealed class OpenCheckTests
         Assert.AreEqual(OpenOutcome.Skipped, Read(folder).Results[0].Outcome);
     }
 
+    // A deck that a test made in code has no file in the corpus. Its name still does not open the door to a hostile one.
+    [TestMethod]
+    [DataRow("merge-1", OpenOutcome.Opened)]
+    [DataRow("team/bad", OpenOutcome.Skipped)]
+    public void GeneratedFile_NeedsNoCorpusFile(string corpus, OpenOutcome expected)
+    {
+        using ReferenceFixture fixture = new ReferenceFixture().With("bad", "source", tags: ["malformed"]);
+        string folder = Write(fixture, ("1.pptx", "slides=2", 2, false));
+        var list = OpenCheckList.Parse(File.ReadAllText(Path.Combine(folder, OpenCheckList.FileName)));
+        File.WriteAllText(Path.Combine(folder, OpenCheckList.FileName), new OpenCheckList([list.Items[0] with { Corpus = corpus, IsGenerated = true }]).ToJson());
+
+        _ = fixture.Tool(new FakePowerPoint(), "open-check", "--folder", folder);
+
+        Assert.AreEqual(expected, Read(folder).Results[0].Outcome);
+    }
+
     private static string Write(ReferenceFixture fixture, params (string Name, string Text, int Slides, bool IsControl)[] files)
     {
         string folder = Path.Combine(fixture.Root, "check");

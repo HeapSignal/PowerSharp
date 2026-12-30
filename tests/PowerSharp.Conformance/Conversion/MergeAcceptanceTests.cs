@@ -137,7 +137,7 @@ public sealed class MergeAcceptanceTests
                 [.. paths.Select(static path => new MergeSource(path))], output,
                 new MergeOptions { Formatting = formatting, Scaling = scaling, SectionPerSource = sections, TemplatePath = formatting == MergeFormatting.UseTemplate ? paths[0] : null }, TestContext.CancellationToken);
             using var merged = Presentation.Load(output.ToArray());
-            outputs.Add(new RoundTripOutput($"merge-{formatting}-{scaling}-{sections}", "pptx", output.ToArray(), merged.Slides.Count));
+            outputs.Add(new RoundTripOutput($"merge-{formatting}-{scaling}-{sections}", "pptx", output.ToArray(), merged.Slides.Count, IsGenerated: true));
         }
 
         string checks = Path.Combine(folder.Path, "check");

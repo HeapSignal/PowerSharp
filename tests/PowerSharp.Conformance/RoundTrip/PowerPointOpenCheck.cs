@@ -10,11 +10,12 @@ using PowerSharp.Testing.Visual;
 namespace PowerSharp.Conformance.RoundTrip;
 
 /// <summary>An output of the round trip for the open check.</summary>
-/// <param name="Corpus">The ID of the corpus file that was loaded.</param>
+/// <param name="Corpus">The ID of the corpus file that was loaded, or the name of the case when the test made the deck in code.</param>
 /// <param name="Format">The format, as the corpus manifest names it.</param>
 /// <param name="Content">The saved file.</param>
 /// <param name="Slides">The number of its slides.</param>
-public sealed record RoundTripOutput(string Corpus, string Format, byte[] Content, int Slides);
+/// <param name="IsGenerated">Whether the test made the deck in code. Without it, the tool opens only what was made of a file of the corpus that is neither hostile nor malformed.</param>
+public sealed record RoundTripOutput(string Corpus, string Format, byte[] Content, int Slides, bool IsGenerated = false);
 
 /// <summary>
 /// Sends outputs of the round trip to the open check of <c>tools/reference-render</c>, which opens them in PowerPoint, and turns its answer into results of the round-trip
@@ -40,7 +41,7 @@ public static class PowerPointOpenCheck
         void Add(string name, RoundTripOutput output, byte[] content, bool isControl)
         {
             File.WriteAllBytes(Path.Combine(folder, name), content);
-            items.Add(new OpenCheckItem(name, output.Corpus, output.Format, Convert.ToHexStringLower(SHA256.HashData(content)), output.Slides, isControl));
+            items.Add(new OpenCheckItem(name, output.Corpus, output.Format, Convert.ToHexStringLower(SHA256.HashData(content)), output.Slides, isControl, output.IsGenerated));
         }
 
         foreach (RoundTripOutput output in outputs)
