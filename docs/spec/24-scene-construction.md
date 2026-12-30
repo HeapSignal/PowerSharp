@@ -276,7 +276,7 @@ public enum GrayscaleMode { Color, Automatic, Gray, LightGray, InverseGray, Gray
 | FR-SCN-041 | Master content MUST be shown on a slide only when neither the slide nor its layout has `showMasterSp="0"`; layout content MUST be shown only when the slide does not have `showMasterSp="0"`; absent attributes mean true. | P0 | M2 | U |
 | FR-SCN-042 | Master and layout content MUST consist of their non-placeholder shapes in `p:spTree` order; placeholders of masters and layouts MUST NOT be drawn on slide pages. | P0 | M2 | U, V |
 | FR-SCN-043 | Slide content MUST include every slide shape in `p:spTree` order, placeholders included; header, footer, date and slide-number content MUST appear only where the slide itself has those placeholder shapes. | P0 | M2 | U |
-| FR-SCN-044 | Placeholders without content (no text, no picture, no graphic) MUST NOT be drawn at all unless `RenderEmptyPlaceholders` is true, in which case their fill, outline and prompt text (custom prompt, else the layout placeholder's text) MUST be drawn. | P0 | M2 | U, V |
+| FR-SCN-044 | Placeholders without content (no text, no picture, no graphic) MUST be drawn with their effective fill and outline and without prompt text, as PowerPoint 16.0 build 20729 exports them; one that has neither MUST NOT be drawn. With `RenderEmptyPlaceholders` they MUST also show their prompt text (custom prompt, else the layout placeholder's text). | P0 | M2 | U, V |
 | FR-SCN-045 | Layout and master pages MUST draw their own placeholders, with their prompt text only when `ShowPlaceholderPrompts` is set (RR-DOM-010; dates, footers, headers and slide numbers always show their text), and a layout page MUST draw the master content when the layout does not hide it. | P1 | M2 | V |
 | FR-SCN-046 | Shapes with `cNvPr@hidden="1"` MUST NOT be drawn unless `RenderHiddenShapes` is true; hidden groups MUST hide their children. | P0 | M2 | U |
 | FR-SCN-047 | Groups MUST be emitted as their children in order inside the marker of the group, each child placed directly on the page (section 6.2); a group MUST become a layer only when it has effects, opacity overrides or a `bwMode` that changes its children. | P0 | M2 | U |
@@ -634,7 +634,7 @@ A path with a closed subpath has no heads. `headEnd` goes on every subpath of th
 
 **6.5.5 Hairlines.** Width 0 emits a stroke with width 0 (03 §6.3).
 
-**6.5.6 Sketch styles.** Read from the coordinates that PowerPoint 16.0 for Windows writes into PDF files for 1,000 outlines; ours have every point within 0.06 pt for all but 3 of them. The outline is bent before it is filled and stroked, whatever the width of the line is. A path that is both filled and stroked becomes two: the line takes the first random numbers and the fill the next ones, so that gaps show between them. Corners and ends stay, and the joints of a side lie on it.
+**6.5.6 Sketch styles.** `Slide.Export` of PowerPoint 16.0 build 20729 draws sketched lines plain, its PDF files have the bends, and PowerSharp follows the PDF files. Read from the coordinates that PowerPoint 16.0 for Windows writes into PDF files for 1,000 outlines; ours have every point within 0.06 pt for all but 3 of them. The outline is bent before it is filled and stroked, whatever the width of the line is. A path that is both filled and stroked becomes two: the line takes the first random numbers and the fill the next ones, so that gaps show between them. Corners and ends stay, and the joints of a side lie on it.
 
 The random numbers are those of MT19937 (32 bits) seeded with `sd`, otherwise with the ID of the shape, and one sequence goes through all sides of all figures of a path. rem(m) is the remainder of the next number divided by m, where m need not be whole. Everything is computed in EMU from control points that are rounded to whole EMU, because another m gives another remainder. L is the length of a side, x a place along it and y one across it (positive to the right in the direction of the side, on a page whose y goes down).
 
@@ -935,7 +935,7 @@ Area-specific error codes: PSA2401 measurement unavailable (a measuring request 
 
 ## 13. Open questions
 
-1. Does PowerPoint hide the fill and outline of empty placeholders in slide show and export? Proposed: yes (FR-SCN-044). E24 verifies by observation.
+1. Does PowerPoint hide the fill and outline of empty placeholders in slide show and export? Resolved (T24.26.06): an export of PowerPoint 16.0 build 20729 draws them and leaves only the prompt text out (FR-SCN-044).
 2. Shade and tint amounts for `darken`, `darkenLess`, `lighten`, `lightenLess` path fills. Proposed values in section 6.4; E24 calibrates.
 3. Compound-line ratios. Proposed in section 6.5; E24 calibrates. The arrowhead sizes are measured (T24.02.08).
 4. Should thin waves follow the pixel rounding of PowerPoint, which makes their period depend on the resolution? Proposed: no (T24.02.08).

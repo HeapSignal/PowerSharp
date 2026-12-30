@@ -1031,7 +1031,7 @@ Parsing compares the scheme, host and parameter names ignoring case and percent-
 |---|---|---|---|---|
 | RR-DOM-001 | A slide MUST be composed bottom to top from the effective background, the master's non-placeholder shapes (only when both the slide's and the layout's `DrawsMasterShapes` are true), the layout's non-placeholder shapes (only when the slide's `DrawsMasterShapes` is true) and the slide's shapes in z-order. | P0 | M2 | V |
 | RR-DOM-002 | Layouts and masters rendered as pages MUST compose the same way one level up (master shapes under layout shapes when the layout's `DrawsMasterShapes` is true). | P1 | M2 | V |
-| RR-DOM-003 | Placeholders of layouts and masters MUST NOT be drawn on slides, and empty slide placeholders MUST NOT draw prompt text or outlines in any export. | P0 | M2 | V |
+| RR-DOM-003 | Placeholders of layouts and masters MUST NOT be drawn on slides, and empty slide placeholders MUST NOT draw prompt text or the frame of an editor in any export; their own fill and outline are drawn (FR-SCN-044). | P0 | M2 | V |
 | RR-DOM-004 | Multi-page exports MUST skip hidden slides unless the export options include them; numbering MUST still count hidden slides. | P0 | M2 | U, V |
 | RR-DOM-005 | `slidenum` fields MUST render `Slide.Number` (notes pages: the parent slide's number); date fields are evaluated with the `TimeProvider` of the render options, and MUST render the field text stored in the file when the options ask for cached fields (RR-TXT-010, FR-SCN-142). | P0 | M2 | V |
 | RR-DOM-006 | Slide header/footer items MUST render only when their placeholder is present on the slide. | P0 | M2 | V |

@@ -668,7 +668,7 @@ Each preset is an 8×8 bit mask (1 = foreground). The tile is 8 × 8 cells of 1/
 
   Each line band becomes the fill of an offset-outline region ([03](03-display-list.md) §4.4); dashes apply to every band identically.
 - Inset alignment on closed subpaths: stroke 2·w centred and clip to the fill area. An open subpath moves by w/2 to the right of its direction.
-- Joins map to `Round`, `Bevel` or `Miter` with limit = `lim` ÷ 100,000 (default 8). PowerPoint draws the round joins of 30 presets (most stars, some block arrows and arrow callouts, `cube`, `plus`, the ellipse ribbons and math signs) as miter joins (measured; the list is `PresetJoins`); a bevel is kept, and a custom geometry obeys its line.
+- Joins map to `Round`, `Bevel` or `Miter` with limit = `lim` ÷ 100,000 (default 8). PowerPoint draws the round joins of 31 presets (most stars, some block arrows and arrow callouts, `cube`, `moon`, `plus`, the ellipse ribbons and math signs) as miter joins (measured; the list is `PresetJoins`); a bevel is kept, and a custom geometry obeys its line.
 - Line fills: solid → `SolidPaint`; gradient → the paint computed over the outside bounds of the stroke; pattern → the page-aligned pattern paint.
 
 ### 6.11 Arrowheads
