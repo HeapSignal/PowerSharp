@@ -4,14 +4,12 @@ A container adds a border around the server: it sees only the directory that you
 
 ## What was tested
 
-**The image was not built and the container was not run.** No container engine was available when this page was written, and no CI job builds it yet. These parts were checked without one:
+The workflow `_containers.yml`, which the release runs, builds the image from the text of this page and asks the container over `stdio` what it serves, with the options of the example below. The same was done by hand with Podman on Linux for arm64. Two parts are checked in another way:
 
 | Checked | How |
 |---|---|
 | The arguments and the settings file | `ClientDocumentationTests` gives them to the program |
-| The program itself over `stdio` and HTTP | `ProcessTests`, outside a container |
-
-Names and tags of the base images were not checked against the registry. Treat the recipe as a draft until a job builds it.
+| The program over HTTP | `ProcessTests`, outside a container |
 
 ## The image
 
@@ -19,6 +17,8 @@ Save this as `Dockerfile` outside of the source or in a folder of your own, and 
 
 ```dockerfile
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+# Generators that run during the build target .NET 10, whose runtime the SDK 11 does not have.
+COPY --from=mcr.microsoft.com/dotnet/aspnet:10.0 /usr/share/dotnet/shared /usr/share/dotnet/shared
 WORKDIR /source
 COPY . .
 RUN dotnet publish src/PowerSharp.Mcp.Tool -c Release -o /app -p:UseAppHost=false
@@ -34,9 +34,9 @@ ENTRYPOINT ["dotnet", "/app/PowerSharp.Mcp.Tool.dll"]
 docker build -f Dockerfile -t powersharp-mcp .
 ```
 
-- The SDK of the first stage must satisfy `global.json`. The program targets .NET 10, so the second stage has the ASP.NET Core runtime of that version.
+- The SDK of the first stage must satisfy `global.json`. The program targets .NET 10, so the second stage has the ASP.NET Core runtime of that version, and the first stage takes it from there for the generators of the build.
 - For a release, name the base images by digest.
-- The copy takes everything in the directory. Build from a clean checkout, or leave out local files with a `.dockerignore`.
+- The copy takes everything in the directory except what `.dockerignore` names: the output of builds on your computer, caches and the Git history.
 - Text is measured and drawn with the fonts that the server finds. The image installs none, so add those of your decks if pictures and PDF files have to look the same.
 
 ## For a client on the same computer

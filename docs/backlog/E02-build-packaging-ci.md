@@ -926,7 +926,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 
 #### T02.11.04 — Development container
 
-- Status: review (container not yet run: Build.cs test inside it unverified)
+- Status: review (in the container: the build passed, and of 119,840 tests as CI runs them 102,350 passed, 17,485 were skipped, 3 passed only at the second try and 2 lacked tools that post-create.sh installs now; missing: one whole green run)
 - Estimate: S
 - Depends on: none
 - Spec: FR-PLT-028

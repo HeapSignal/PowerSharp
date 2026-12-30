@@ -65,12 +65,67 @@ public sealed class HtmlValidationTests
             foreach ((string name, string page) in WebCorpus.PagesOf(WebCorpus.Export(deck, export)))
             {
                 string file = FormattableString.Invariant($"{++count:D5}-{id}-{name}");
-                File.WriteAllText(Path.Combine(folder.Path, string.Concat(file.Select(static c => char.IsAsciiLetterOrDigit(c) || c is '-' or '.' ? c : '_'))), page, new UTF8Encoding(false));
+                File.WriteAllText(Path.Combine(folder.Path, string.Concat(file.Select(static c => char.IsAsciiLetterOrDigit(c) || c is '-' or '.' ? c : '_'))), NuHtmlChecker.WithoutUnknownForms(page), new UTF8Encoding(false));
             }
         }
 
         string errors = NuHtmlChecker.Check(command, folder.Path);
         Assert.AreEqual(string.Empty, errors.Length > 4000 ? errors[..4000] : errors);
+    }
+
+    // The deck that the tests build, so that a computer without the corpus validates exports too.
+    [TestMethod]
+    [TestCategory(TestCategories.External)]
+    [DynamicData(nameof(WebCorpus.Exports), typeof(WebCorpus))]
+    [Timeout(300_000, CooperativeCancellation = true)]
+    public void TheDeckWithEverything_PassesTheNuHtmlChecker(string export)
+    {
+        if (NuHtmlChecker.Command is not { } command)
+        {
+            Assert.Inconclusive("The Nu Html Checker is not installed. Set " + NuHtmlChecker.Variable + " to its command vnu, or put it on PATH.");
+            return;
+        }
+
+        using var folder = new TestTempDirectory();
+        using Presentation deck = AccessibleDeck.Create();
+        foreach ((string name, string page) in WebCorpus.PagesOf(WebCorpus.Export(deck, export)))
+        {
+            File.WriteAllText(Path.Combine(folder.Path, name), NuHtmlChecker.WithoutUnknownForms(page), new UTF8Encoding(false));
+        }
+
+        Assert.IsNotEmpty(Directory.GetFiles(folder.Path));
+        Assert.AreEqual(string.Empty, NuHtmlChecker.Check(command, folder.Path));
+    }
+
+    // The control: the checker reports what is wrong, also in the two forms that are taken out when they are right.
+    [TestMethod]
+    [TestCategory(TestCategories.External)]
+    [DataRow("<style>p{clip-path:path(\"M0 0L1.5 0L1 -1Z\") view-box}</style>", "<audio controls><source src=\"data:audio/wav;base64,UklGRg==#t=1.5,3\" type=\"audio/wav\"></audio>", null)]
+    [DataRow("<style>p{clip-path:path(\"M0 0L1.5\") view-box}</style>", "", "clip-path")]
+    [DataRow("<style>p{clip-path:nonsense}</style>", "", "clip-path")]
+    [DataRow("", "<audio controls><source src=\"data:audio/wav;base64,UklGRg==#start\" type=\"audio/wav\"></audio>", "Fragment")]
+    [DataRow("", "<table><tr><td rowspan=\"2\">a</td></tr><tr></tr></table>", "no cells beginning")]
+    public void TheNuHtmlChecker_FindsWhatIsWrong(string head, string body, string? expected)
+    {
+        if (NuHtmlChecker.Command is not { } command)
+        {
+            Assert.Inconclusive("The Nu Html Checker is not installed. Set " + NuHtmlChecker.Variable + " to its command vnu, or put it on PATH.");
+            return;
+        }
+
+        using var folder = new TestTempDirectory();
+        string page = "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>x</title>" + head + "</head><body><p>a</p>" + body + "</body></html>";
+        File.WriteAllText(Path.Combine(folder.Path, "page.html"), NuHtmlChecker.WithoutUnknownForms(page), new UTF8Encoding(false));
+        string errors = NuHtmlChecker.Check(command, folder.Path);
+
+        if (expected is null)
+        {
+            Assert.AreEqual(string.Empty, errors);
+        }
+        else
+        {
+            Assert.Contains(expected, errors);
+        }
     }
 
     [TestMethod]
@@ -109,6 +164,8 @@ public sealed class HtmlValidationTests
     [DataRow("<div><li>a</li></div>", "stands in <div>")]
     [DataRow("<table><tr><td>a</td><td rowspan=\"2\">b</td></tr></table>", "spans more rows")]
     [DataRow("<table><tr><td rowspan=\"2\">a</td><td>b</td></tr><tr><td>c</td></tr></table><table><tr>x<td>a</td></tr></table>", "has a text beside")]
+    [DataRow("<table><tr><td rowspan=\"2\">a</td><td rowspan=\"2\">b</td></tr><tr></tr></table>", "in which no cell begins")]
+    [DataRow("<table><tr><td colspan=\"2\">a</td></tr><tr><td colspan=\"2\">b</td></tr></table>", "has a column in which no cell begins")]
     [DataRow("<a href=\"#a\" id=\"a\"><button type=\"button\">a</button></a>", "can be used and stands in")]
     [DataRow("<img src=\"a.png\">", "has no alt")]
     [DataRow("<img src=\"a b.png\" alt=\"\">", "has the address")]

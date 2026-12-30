@@ -291,9 +291,11 @@ internal static class HtmlConformance
         }
     }
 
-    // Cells that overlap, and rows that end past the others.
+    // Cells that overlap, rows that end past the others, and rows and columns in which no cell begins.
     private static void CheckTable(HtmlNode table, List<string> errors)
     {
+        var begun = new HashSet<int>();
+        int columns = 0;
         foreach (IGrouping<HtmlNode?, HtmlNode> group in table.Descendants().Where(row => row.Name == "tr" && row.Ancestors().First(static outer => outer.Name == "table") == table).GroupBy(static row => row.Parent))
         {
             var taken = new HashSet<(int Row, int Column)>();
@@ -308,6 +310,7 @@ internal static class HtmlConformance
                         column++;
                     }
 
+                    _ = begun.Add(column);
                     int width = ReadSpan(cell, "colspan", errors);
                     int height = ReadSpan(cell, "rowspan", errors);
                     if (row + height > rows.Length)
@@ -327,8 +330,19 @@ internal static class HtmlConformance
                     }
 
                     column += width;
+                    columns = Math.Max(columns, column);
+                }
+
+                if (!rows[row].Elements.Any(static cell => cell.Name is "td" or "th"))
+                {
+                    errors.Add(rows[row] + " is a row in which no cell begins.");
                 }
             }
+        }
+
+        if (begun.Count < columns)
+        {
+            errors.Add(table + " has a column in which no cell begins.");
         }
     }
 

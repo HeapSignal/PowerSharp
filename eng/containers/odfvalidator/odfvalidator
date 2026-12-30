@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+#
+# Validates OpenDocument files of one edition with the ODF Validator of the ODF Toolkit (T36.25.02, FR-TST-196).
+#
+#   odfvalidator [--extended] <1.2|1.3|1.4> <file>...
+#
+# The program of the toolkit reads packages only. A flat document (FODP) goes to its schema engine with the same schema. The schemas are always named: version 0.13.0 ends with an exception when it has to find
+# the one of MathML by itself. --extended allows foreign elements and attributes in packages (extended conformance, ODF 1.3 Part 3 section 2.2.2); a flat document must not have any.
+# The exit code is 0 when all files are valid, 2 when one is not, and 1 when the validation itself failed.
+# Outside of the container ODFVALIDATOR_JAR names odfvalidator-<version>-jar-with-dependencies.jar, and java has to be on PATH. Written for bash 3.2, which macOS has.
+set -uo pipefail
+
+jar="${ODFVALIDATOR_JAR:-/opt/odfvalidator.jar}"
+mode=-c
+if [ "${1:-}" = --extended ]; then
+  mode=-e
+  shift
+fi
+case "${1:-}" in
+  1.2) name=OpenDocument-v1.2-os ;;
+  1.3) name=OpenDocument-v1.3 ;;
+  1.4) name=OpenDocument-v1.4 ;;
+  *) echo "usage: odfvalidator [--extended] <1.2|1.3|1.4> <file>..." >&2; exit 1 ;;
+esac
+folder="schema/odf$1"
+shift
+if [ $# -eq 0 ]; then echo "odfvalidator: no files" >&2; exit 1; fi
+if [ ! -r "$jar" ]; then echo "odfvalidator: $jar is not there" >&2; exit 1; fi
+
+packages=()
+flat=()
+for file in "$@"; do
+  if [ ! -r "$file" ]; then echo "odfvalidator: $file cannot be read" >&2; exit 1; fi
+  if [ "$(head -c 2 "$file" | tr -d '\0')" = PK ]; then packages+=("$file"); else flat+=("$file"); fi
+done
+
+status=0
+if [ ${#packages[@]} -gt 0 ]; then
+  code=0
+  schemas="internal:/$folder/$name"
+  java -jar "$jar" $mode -O "$schemas-schema.rng" -M "$schemas-manifest-schema.rng" -D "$schemas-dsig-schema.rng" -m internal:/schema/mathml3/mathml3.rng "${packages[@]}" 2>&1 || code=$?
+  case $code in 0) ;; 2) status=2 ;; *) exit 1 ;; esac
+fi
+if [ ${#flat[@]} -gt 0 ]; then
+  code=0
+  java -cp "$jar" com.sun.msv.driver.textui.Driver "jar:file:$jar!/$folder/$name-schema.rng" "${flat[@]}" 2>&1 || code=$?
+  case $code in 0) ;; 255) status=2 ;; *) exit 1 ;; esac
+fi
+exit $status

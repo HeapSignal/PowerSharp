@@ -50,8 +50,9 @@ internal sealed class SemanticTableWriter
         }
 
         int headerRows = CountHeaderRows(table);
-        WriteRows(writer, table, "thead", 0, headerRows, pageIndex);
-        WriteRows(writer, table, "tbody", headerRows, table.Rows.Count, pageIndex);
+        var grid = TableGrid.Create(table);
+        WriteRows(writer, table, grid, "thead", 0, headerRows, pageIndex);
+        WriteRows(writer, table, grid, "tbody", headerRows, table.Rows.Count, pageIndex);
         _ = writer.EndElement().EndElement().NewLine();
     }
 
@@ -77,7 +78,7 @@ internal sealed class SemanticTableWriter
         return cell.IsHorizontalContinuation || cell.IsVerticalContinuation;
     }
 
-    private void WriteRows(HtmlWriter writer, Table table, string group, int first, int end, int pageIndex)
+    private void WriteRows(HtmlWriter writer, Table table, TableGrid grid, string group, int first, int end, int pageIndex)
     {
         if (first >= end)
         {
@@ -87,12 +88,17 @@ internal sealed class SemanticTableWriter
         _ = writer.StartElement(group).NewLine();
         for (int row = first; row < end; row++)
         {
+            if (!grid.HasRow(row))
+            {
+                continue;
+            }
+
             _ = writer.StartElement("tr");
             foreach (TableCell cell in table.Rows[row].Cells)
             {
                 if (!IsContinuation(cell))
                 {
-                    WriteCell(writer, table, cell, isHeaderRow: group == "thead", pageIndex);
+                    WriteCell(writer, table, grid, cell, isHeaderRow: group == "thead", pageIndex);
                 }
             }
 
@@ -102,7 +108,7 @@ internal sealed class SemanticTableWriter
         _ = writer.EndElement().NewLine();
     }
 
-    private void WriteCell(HtmlWriter writer, Table table, TableCell cell, bool isHeaderRow, int pageIndex)
+    private void WriteCell(HtmlWriter writer, Table table, TableGrid grid, TableCell cell, bool isHeaderRow, int pageIndex)
     {
         Paragraph[] paragraphs = cell.TextBody is { } body ? [.. body.Paragraphs.Where(SemanticTextWriter.HasContent)] : [];
 
@@ -114,8 +120,8 @@ internal sealed class SemanticTableWriter
             _ = writer.Attribute("scope", scope);
         }
 
-        WriteSpan(writer, "colspan", cell.ColumnSpan);
-        WriteSpan(writer, "rowspan", cell.RowSpan);
+        WriteSpan(writer, "colspan", grid.ColumnSpan(cell));
+        WriteSpan(writer, "rowspan", grid.RowSpan(cell));
         if (ElementRef.TryOf(cell, out ElementRef? reference))
         {
             _ = writer.Attribute("data-ref", reference.ToString());
@@ -139,6 +145,69 @@ internal sealed class SemanticTableWriter
         if (count > 1)
         {
             _ = writer.Attribute(name, count.ToString(CultureInfo.InvariantCulture));
+        }
+    }
+
+    // The rows and columns in which a cell begins. One in which none does, because cells above or before cover it, is an error in the table model of HTML; it is left out, and the spans over it get smaller.
+    private sealed class TableGrid
+    {
+        private readonly int[] _rows;
+        private readonly int[] _columns;
+
+        private TableGrid(int rows, int columns)
+        {
+            _rows = new int[rows + 1];
+            _columns = new int[columns + 1];
+        }
+
+        public static TableGrid Create(Table table)
+        {
+            var grid = new TableGrid(table.Rows.Count, table.Rows.Select(static row => row.Cells.Count).DefaultIfEmpty().Max());
+            for (int row = 0; row < table.Rows.Count; row++)
+            {
+                TableRow cells = table.Rows[row];
+                for (int column = 0; column < cells.Cells.Count; column++)
+                {
+                    if (!IsContinuation(cells.Cells[column]))
+                    {
+                        grid._rows[row + 1] = 1;
+                        grid._columns[column + 1] = 1;
+                    }
+                }
+            }
+
+            // From here on each place has the number of the rows or columns before it.
+            Sum(grid._rows);
+            Sum(grid._columns);
+            return grid;
+        }
+
+        public bool HasRow(int row)
+        {
+            return _rows[row + 1] > _rows[row];
+        }
+
+        public int RowSpan(TableCell cell)
+        {
+            return Count(_rows, cell.RowIndex, cell.RowSpan);
+        }
+
+        public int ColumnSpan(TableCell cell)
+        {
+            return Count(_columns, cell.ColumnIndex, cell.ColumnSpan);
+        }
+
+        private static int Count(int[] before, int first, int span)
+        {
+            return before[Math.Min(first + span, before.Length - 1)] - before[first];
+        }
+
+        private static void Sum(int[] values)
+        {
+            for (int i = 1; i < values.Length; i++)
+            {
+                values[i] += values[i - 1];
+            }
         }
     }
 }

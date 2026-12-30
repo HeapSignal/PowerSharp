@@ -1,12 +1,12 @@
-# The container recipes of the documentation (T39.08.04, T41.17.05, FR-AIS-142, FR-AGT-367): builds the image of docs/mcp/container.md from the sources and that of
-# apps/agent-server/Containerfile from the archive of the release, and runs both. The images stay on the runner; nothing is pushed.
+# The container recipes of the documentation (T39.08.04, T40.33.02, T41.17.05, FR-AIS-142, FR-ENH-321, FR-AGT-367): builds the images of docs/mcp/container.md and
+# samples/PowerSharp.Samples.Serverless/Dockerfile from the sources and that of apps/agent-server/Containerfile from the archive of the release, and runs them. The images stay on the runner; nothing is pushed.
 name: containers
 
 on:
   workflow_call:
     inputs:
       version:
-        description: The version of the agent server archive (the artifact release-agent-server of this run); without it only the MCP image is built
+        description: The version of the agent server archive (the artifact release-agent-server of this run); without it the image of the agent server is not built
         type: string
         default: ""
   workflow_dispatch:
@@ -56,6 +56,23 @@ jobs:
           chmod +x "$RUNNER_TEMP/server.sh"
           dotnet run --project tests/PowerSharp.Mcp.Smoke -c Release -- --binary "$RUNNER_TEMP/server.sh" | tee smoke.log
           grep -qx 'SMOKE DONE PASS' smoke.log
+
+  # T40.33.02, FR-ENH-321: the NativeAOT program in the chiseled image. Without arguments it converts a deck of its own; a warning of the NativeAOT compiler fails the build of the image.
+  serverless:
+    name: serverless image
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image of the sample
+        run: docker build -f samples/PowerSharp.Samples.Serverless/Dockerfile -t powersharp-serverless .
+      - name: Convert a deck in the container
+        run: |
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint /app/PowerSharp.Samples.Serverless powersharp-serverless \
+            | diff samples/PowerSharp.Samples.Serverless/PowerSharp.Samples.Serverless.expected.txt -
 
   agent-server:
     name: agent server image

@@ -1238,7 +1238,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.27.01 — HTML validation and snapshots
 
-- Status: in-progress (snapshots and the own checks of HTML pass over the corpus; the Nu Html Checker is not on this computer)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: TR-WEB-001..003
@@ -1258,7 +1258,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.27.03 — Markdown reference parsing
 
-- Status: in-progress (the structure check passes with the parser of the repository; cmark-gfm is not on this computer)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: TR-WEB-008

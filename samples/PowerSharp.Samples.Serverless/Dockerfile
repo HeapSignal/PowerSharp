@@ -7,18 +7,20 @@
 #   docker run --rm --network none -v "$PWD/work:/work" powersharp-serverless /work/deck.pptx /work/deck.pdf
 #
 # The container runs as the user 1654, who has to be able to write into a mounted folder.
-# The two stages use the same Ubuntu release (noble): a program built against a newer C library does not start in an older one.
-# The SDK has to satisfy global.json. The names and tags of the base images have not been checked against the registry.
+# The two stages use the same Ubuntu release (resolute): a program built against a newer C library does not start in an older one.
+# The SDK has to satisfy global.json; its images with the ending -aot have the linker that NativeAOT needs. For a deployment name the base images by digest.
 
-FROM mcr.microsoft.com/dotnet/sdk:11.0-noble AS build
-# clang and zlib are what the NativeAOT compiler links with; the fonts are metric-compatible with common office fonts (SIL Open Font License).
-RUN apt-get update && apt-get install -y --no-install-recommends clang zlib1g-dev fonts-liberation
+FROM mcr.microsoft.com/dotnet/sdk:11.0-resolute-aot AS build
+# The fonts are metric-compatible with common office fonts (SIL Open Font License).
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-liberation
+# Generators that run during the build target .NET 10, whose runtime the SDK 11 does not have.
+COPY --from=mcr.microsoft.com/dotnet/runtime:10.0-resolute /usr/share/dotnet/shared /usr/share/dotnet/shared
 WORKDIR /source
 COPY . .
 RUN case "$(uname -m)" in aarch64) rid=linux-arm64 ;; *) rid=linux-x64 ;; esac \
     && dotnet publish samples/PowerSharp.Samples.Serverless -c Release -r "$rid" -p:PowerSharpSampleAot=true -o /app
 
-FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-noble-chiseled
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-resolute-chiseled
 # The image has no fonts of its own. Add those of your decks to /usr/share/fonts if the PDF has to look like the deck.
 COPY --from=build /usr/share/fonts/truetype /usr/share/fonts/truetype
 COPY --from=build /app/PowerSharp.Samples.Serverless /app/

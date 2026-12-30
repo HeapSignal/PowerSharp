@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Conformance.Pdf;
@@ -50,11 +51,22 @@ internal static class WebTool
 }
 
 /// <summary>The Nu Html Checker, the validator of the W3C (TR-WEB-003).</summary>
-internal static class NuHtmlChecker
+/// <remarks>
+/// Two forms that our pages use are right and unknown to it (measured with 26.12.22): a fragment behind a data URL, which the URL Standard allows on every URL and which FR-WEB-095 asks for on
+/// trimmed media, and <c>path()</c> in <c>clip-path</c> (CSS Shapes Level 1). Chromium knows both: such a player starts at the time of the fragment, and <c>CSS.supports</c> says yes to the path.
+/// <see cref="WithoutUnknownForms"/> takes them out before the check, each only when it is written exactly as it has to be, so that a wrong one is still reported.
+/// </remarks>
+internal static partial class NuHtmlChecker
 {
     public const string Variable = "POWERSHARP_VNU";
 
     public static string? Command => WebTool.Find(Variable, "vnu");
+
+    /// <summary>Takes out of a page the two forms that the checker does not know.</summary>
+    public static string WithoutUnknownForms(string page)
+    {
+        return ClipPathPattern().Replace(DataFragmentPattern().Replace(page, "$1"), "clip-path:none");
+    }
 
     /// <summary>Validates the pages of a folder.</summary>
     /// <returns>The errors that it wrote, or an empty text.</returns>
@@ -63,6 +75,12 @@ internal static class NuHtmlChecker
         (int code, string output, string error) = WebTool.Run(command, ["--errors-only", "--skip-non-html", folder]);
         return code == 0 ? string.Empty : output + error;
     }
+
+    [GeneratedRegex("(\"data:(?:audio|video)/[a-z0-9-]+;base64,[A-Za-z0-9+/]*={0,2})#t=[0-9]+(?:\\.[0-9]+)?(?:,[0-9]+(?:\\.[0-9]+)?)?(?=\")", RegexOptions.CultureInvariant)]
+    private static partial Regex DataFragmentPattern();
+
+    [GeneratedRegex("clip-path:path\\(\"(?:M-?[0-9.]+ -?[0-9.]+(?:L-?[0-9.]+ -?[0-9.]+)+Z)+\"\\) view-box(?=\\})", RegexOptions.CultureInvariant)]
+    private static partial Regex ClipPathPattern();
 }
 
 /// <summary>cmark-gfm, the reference implementation of CommonMark with the extensions of GitHub (TR-WEB-008).</summary>

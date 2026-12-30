@@ -109,6 +109,19 @@ public static class OdfSchemaValidation
         return errors;
     }
 
+    /// <summary>Takes the elements and attributes of other namespaces out of a flat document, as ODF 1.3 Part 3 sections 2.2.2 and 3.17 say for an extended one.</summary>
+    /// <param name="file">The bytes of the document.</param>
+    /// <returns>The document without them.</returns>
+    internal static byte[] WithoutForeignContent(byte[] file)
+    {
+        using var reader = XmlReader.Create(new MemoryStream(file, writable: false), new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
+        var root = XElement.Load(reader, LoadOptions.PreserveWhitespace);
+        RemoveForeign(root, isInParagraph: false, new SortedSet<string>(StringComparer.Ordinal));
+        using var output = new MemoryStream();
+        root.Save(output, SaveOptions.DisableFormatting);
+        return output.ToArray();
+    }
+
     private static HashSet<string> Encrypted(ZipArchive archive)
     {
         if (archive.GetEntry("META-INF/manifest.xml") is not { } entry)

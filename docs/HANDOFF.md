@@ -179,7 +179,6 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T24.06.07` | Deck and tests are there; compare the state with `corpus/visual/generated-decks.json` |
 | `T21.07.05` | The automated part is done. A new PowerPoint run is open, because the Strict and first-edition output changed after the run of 2026-12-22: [strict-output.md](testing/manual/strict-output.md) |
 | S36.25 | The report of the chains is done (`T36.25.03`). A plain deck still has 548 differences through PPT and 138 through ODP that no rule names: text styles that the writers state explicitly, statistics of the document, view and show settings |
-| `T36.25.02` | Not started: it needs a validator for ODF of a third party, pinned by its digest, and the permission to download it |
 | `T21.16.05` | Done but for the losses that `PartKindPreservationTests` still lists: marks and alternate content inside some frames, and the place of kept content among its siblings in some lists |
 | `T21.16.06` | The Microsoft 365 fixtures are made by hand; parts that only PowerPoint makes (Loop, cameo, live feed) are missing |
 | `T26.14.04`, `T26.14.05`, `T26.14.07` | The commands `cargo xtask test --sanitize address` and `--miri`, the jobs of `native.yml` and `_native-gate.yml` are written. AddressSanitizer is green on GitHub since native run 12; Miri needed too long and now runs each test in a process of its own, in eight parts of about 30 minutes by estimate; all tests passed on a Mac. Missing: a green run of the eight parts on GitHub, and runs with a planted leak and a planted read past the end |
@@ -197,13 +196,11 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T28.10.03` | XPS schemas; publishing with NativeAOT |
 | `NFR-RAS-010` | The typical slide takes about 1.7 s in Chrome on an Apple M2 Max without ahead-of-time compilation; the goal is 0.4 s. Not measured with `RunAOTCompilation`, which needs the workload `wasm-tools-net10` |
 | `T30.19.03` | Escaping compared with a reference implementation |
-| `T30.27.01`, `T30.27.03` | The tests against the Nu Html Checker (4) and cmark-gfm (2) are written and inconclusive, because neither program is on the Mac (D-075). They have never run, so their command lines are untested |
 | `T41.09.05` | `.github/dependabot.yml` is there; the first npm pull request that passes `web` can only be seen on GitHub |
 | `T33.11.01` | The signer is there and our reader accepts it. Needs a macro project that Office signed: [MS-OSHARED] 2.3.2.4.3.2 asks for the DER encoding of `SigDataV1Serialized` but gives it the sizes of a packed structure, [MS-OVBA] 2.4.2.6 does not say whether the quotation marks of `PROJECT` values are hashed, and [MS-XLSB] names another relationship type for the agile part (2006) than our code (2014) |
 | `T41.14.03` | Done as an option of the host. `apps/agent-server` has no setting for the redactor yet, its MCP door has no model and so no feature tools, and pictures are not redacted |
 | `T32.17.03` | The tests of both directions and the script are written and never ran: they need PowerPoint on Windows, Microsoft's DocRecrypt and an escrow certificate (`corpus/security/certificate-encryption/manifest.json` says how to prepare the computer) |
 | `T31.24.08` | The html5lib suite passes. Missing: texts that real programs put on the clipboard, captured by a person |
-| `T40.33.02` | The sample is there and publishes for osx-arm64 without IL warnings. Its container image was never built, because this Mac has no Docker; the names of the base images are not checked |
 | Budgets of the chapters outside spec 35 | 107 of them are measured by benchmarks and not compared by the nightly job: `eng/perf-budgets.json` holds the IDs of spec 35 only |
 | `T22.28.03` | Strokes that are bit-packed or stored as second differences are read (`IsfReader`, `InkMapper`). Ink with Huffman coding, the default for points and so probably most real files, stays a picture, is kept and reported (`ink.strokes`): the published description leaves out the eight default tables and the code words. Missing: the samples of the step `ink` on the Windows PC, from which the tables can be found (D-200), and a deck of PowerPoint 2003 |
 | `T32.06.07` | No signature made by PowerPoint; PowerPoint accepts only XAdES `SigningCertificate` version 1 |
@@ -231,7 +228,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T14.27.04`, `T41.16.05` | The fuzz job for EMF had a finding on 29 December. The secret `FUZZ_SECURITY_TOKEN` is not set, which only the owner can do. Then a planted crash that opens an issue is missing |
 | `T02.04.04`, `T02.09.04`, `T24.27.06`, `T38.14.03`, `T40.33.04` | A green `aot-smoke` of `ci` on all platforms; `T40.33.04` compares its sizes with the guide |
 | `T04.11.02`, `T12.24.05`, `T19.21.04`, `T35.13.01`, `T35.15.03`, `T36.13.01`, `T36.13.03`, `T36.14.01`, `T36.14.02`, `T36.14.04`, `T36.26.02` | The next night: their steps are newer than the commit of 29 December, or (`T36.26.02`) need two nights. `T04.11.02` also needs osx-arm64 |
-| `T02.05.01`, `T02.11.04` | A green musl leg and its planted failure; `Build.cs test` inside the container |
+| `T02.05.01`, `T02.11.04` | A green musl leg and its planted failure; one whole green run of `Build.cs test` inside the container (it built and passed but for 2 tests, whose tools `post-create.sh` installs now) |
 | `T02.09.05`, `T02.09.06` | A run of `ci` with the duration step; two runs of `ci` a day apart with the artifact `aot-mstat-linux-x64` (without them the job is green and compares nothing) |
 | `T02.03.05`, `T14.28.03`, `T16.02.06`, `T25.11.03`, `T25.11.04`, `T25.20.03`, `T40.33.03`, `T40.33.05` | The next weekly run. `T25.11.03` also needs the build without vectors |
 | `T02.07.04`, `T02.07.06`, `T02.07.07`, `T26.11.07`, `T26.12.05`, `T26.12.06`, `T26.13.02`, `T26.15.03`, `T26.16.03`, `T26.16.04`, `T26.17.05` | Written; what a Mac can show is in each status. Missing: start `native` by hand (it runs the weekly and nightly jobs too), then `weekly`, then a dry run of `release`. Look first at `build-wasm` (the workload on Linux has no Python pack, so it uses python3 of the system), `emulated (linux-loongarch64)` (gcc-14 of Ubuntu 24.04) and `parity of tier 2 (linux-arm)` (needs a processor that runs 32-bit programs). `cargo xtask pack` never ran as a whole, because cargo-about is not on the Mac. A pack of PowerSharp.Rendering.Native needs `-p:PowerSharpNativeAssets=<folder>` or `-p:AllowManagedOnlyNativePackage=true` |
@@ -250,7 +247,7 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T15.15.06` | Pictures of Microsoft 365: PowerPoint 2019 draws no textures |
 | `T16.16.06` | Region maps and the reference runner |
 | `T22.26.02`, `T23.25.02` | No difference is left in the corpus that is there: both `open-differences.json` are empty for PPT and ODP. PowerPoint did not open links, ole, media, animation-legacy-text and the whole animation-legacy yet. The corpora of `T22.26.01` and `T23.25.01` are not there |
-| `T02.03.07`, `T39.08.04` | A green pull request of the update service; a container build, which needs Docker |
+| `T02.03.07` | A green pull request of the update service |
 | `T39.19.01`, `T39.19.02`, `T39.19.03`, `T39.19.04` | Recordings of a hosted and a small local model |
 
 Other follow-ups without a task: 58 number formats, `POWER(-8,1/3)` and `COUNTIF` with text differ from Excel; `setZoomOptions.refreshImage` does nothing; some media limits are constants and not in `eng/limits/limits.json`; six corpus files show PowerPoint's own icons (`ole-embedded` and five with the audio icon).

@@ -122,6 +122,26 @@ public sealed class SemanticTableWriterTests
         Assert.Contains("<thead>\n<tr><th rowspan=\"2\" scope=\"col\">A</th><th scope=\"col\">B</th></tr>\n<tr><th scope=\"col\">C</th></tr>\n</thead>\n<tbody>\n<tr><td colspan=\"2\">D</td></tr>\n</tbody>", text);
     }
 
+    // The table model of HTML has no row or column in which no cell begins.
+    [TestMethod]
+    public void RowsAndColumnsThatMergedCellsCover_AreLeftOut()
+    {
+        string text = Write(
+            static table =>
+            {
+                table.Options = table.Options with { FirstRow = false, FirstColumn = false };
+                _ = table.MergeCells(new TableRange(0, 0, 3, 2));
+                _ = table.MergeCells(new TableRange(0, 2, 2, 1));
+                _ = table.MergeCells(new TableRange(3, 0, 1, 2));
+            },
+            ["A", "", "B"],
+            ["", "", ""],
+            ["", "", "C"],
+            ["D", "", "E"]);
+
+        Assert.Contains("<tbody>\n<tr><td rowspan=\"2\">A</td><td>B</td></tr>\n<tr><td>C</td></tr>\n<tr><td>D</td><td>E</td></tr>\n</tbody>", text);
+    }
+
     [TestMethod]
     public void WithoutHeaderRow_ThereIsNoHead()
     {

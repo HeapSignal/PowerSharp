@@ -1059,6 +1059,50 @@ jobs:
           path: artifacts/verapdf/reports
           if-no-files-found: ignore
 
+  # The reference validators of the open formats: the Nu Html Checker over the HTML exports (T30.27.01, TR-WEB-003), cmark-gfm over the Markdown exports (T30.27.03, TR-WEB-008) and the ODF Validator
+  # of the ODF Toolkit over the ODP, OTP and FODP files (T36.25.02, FR-TST-196). The first two are pinned by their hashes in eng/ci/install-web-validators.sh, the third is the container of
+  # eng/containers/odfvalidator and runs without a network. The decks that the tests build need no corpus; the decks of the corpus are checked where their files are.
+  format-validators:
+    name: HTML, Markdown and OpenDocument validators
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-nightly-format-validators-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-nightly-format-validators-
+      - name: Install the validators
+        run: |
+          bash eng/ci/install-web-validators.sh artifacts/validators
+          docker build -t powersharp-odfvalidator eng/containers/odfvalidator
+          cat > artifacts/validators/odfvalidator <<'SCRIPT'
+          #!/usr/bin/env bash
+          # The files are in the temporary folder, which is mounted at the same place.
+          exec docker run --rm --network none --user "$(id -u):$(id -g)" -v /tmp:/tmp:ro powersharp-odfvalidator "$@"
+          SCRIPT
+          chmod +x artifacts/validators/odfvalidator
+      - name: Validate the exports
+        run: |
+          export POWERSHARP_VNU="$PWD/artifacts/validators/vnu"
+          export POWERSHARP_CMARK="$PWD/artifacts/validators/cmark-gfm"
+          export POWERSHARP_ODFVALIDATOR="$PWD/artifacts/validators/odfvalidator"
+          status=0
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.TestUtilities.Tests -c Release --filter "FullyQualifiedName~PowerSharp.Testing.Tests.OdfValidationTests" || status=1
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.Web.HtmlValidationTests|FullyQualifiedName~PowerSharp.Conformance.Web.MarkdownReferenceTests|FullyQualifiedName~PowerSharp.Conformance.Odf.OdfToolkitValidationTests" || status=1
+          exit "$status"
+
   # T40.22.06 (TR-ENH-007): the pictures, the PDF and the sidecar that C2paToolTests signs, read by the reference tool of C2PA, which is pinned by its hash and runs without a network. A file that
   # the tool does not call trusted, or whose ingredient it finds a failure in, fails the job.
   c2pa:
@@ -2386,7 +2430,7 @@ jobs:
   # (ScheduledFailureWorkflowTests).
   report-failures:
     name: report failures
-    needs: [test, test-musl, test-arm, fuzz-pptx-reader, fuzz-imaging, visual, conformance, verapdf, c2pa, libreoffice, svg-browsers, web-browsers, player-performance, export-viewers, powerpoint, reliability, benchmarks, harness-benchmarks, startup-benchmarks, clean-build, aot-size, performance, trend-store, dashboard, quarantined-tests, quarantine, quarantine-proposal]
+    needs: [test, test-musl, test-arm, fuzz-pptx-reader, fuzz-imaging, visual, conformance, verapdf, format-validators, c2pa, libreoffice, svg-browsers, web-browsers, player-performance, export-viewers, powerpoint, reliability, benchmarks, harness-benchmarks, startup-benchmarks, clean-build, aot-size, performance, trend-store, dashboard, quarantined-tests, quarantine, quarantine-proposal]
     if: ${{ !cancelled() && github.event_name == 'schedule' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

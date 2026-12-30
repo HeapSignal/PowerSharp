@@ -1730,7 +1730,7 @@ Out of scope: the operations engine, history, lint, views and vision renders (E3
 
 #### T41.17.05 — Release archive, SBOMs and container recipe
 
-- Status: review (archive, SBOMs and checksums made for osx-arm64; needs a dry run on GitHub and a container build)
+- Status: review (the image was built and showed its first page with Podman on linux-arm64, from the portable archive; missing: a dry run of release.yml on GitHub)
 - Estimate: M
 - Depends on: T41.17.04, T41.09.04, T02.08.01
 - Spec: FR-AGT-367, FR-PLT-086

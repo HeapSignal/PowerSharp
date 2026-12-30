@@ -668,7 +668,7 @@
 
 #### T39.08.04 — Client configuration docs and container recipe
 
-- Status: review (documents and examples are tested; the container recipe was never built, which needs Docker)
+- Status: done
 - Estimate: S
 - Depends on: T39.08.02
 - Spec: FR-AIS-142

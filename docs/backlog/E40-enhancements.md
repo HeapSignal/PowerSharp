@@ -2273,7 +2273,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.33.02 — Serverless NativeAOT container sample
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-321

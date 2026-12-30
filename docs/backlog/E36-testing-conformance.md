@@ -1383,7 +1383,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.25.02 — ODF Toolkit validator integration
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.01.01
 - Spec: FR-TST-196

@@ -287,7 +287,7 @@ public static class AgentTaskSuite { public static AgentSuiteReport Run(IEnumera
 | FR-TST-193 | Enhancement: when the extension schemas published with [MS-PPTX] and [MS-ODRAWXML] are in the cache, the harness MUST validate extension content in a second pass with those namespaces understood. The schemas are read from the published documents, which are downloaded and never committed. | P2 | M2 | C |
 | FR-TST-194 | Every file PowerSharp writes in round-trip, generation and operation tests MUST pass schema validation; schema errors in input files MUST be recorded as expectations in their manifest entries. | P0 | M1 | C |
 | FR-TST-195 | Schema files MUST be fetched from the standards cache with verified SHA-256 (FR-GEN-005) and committed only when their license allows redistribution. | P0 | M0 | C |
-| FR-TST-196 | ODF output MUST be validated nightly with the ODF Toolkit validator against the ODF 1.3 schemas, and flat XML outputs (flat OPC, FODP) as standalone documents. | P1 | M5 | C |
+| FR-TST-196 | ODF output MUST be validated nightly with the ODF Toolkit validator against the ODF 1.3 schemas, and flat XML outputs (flat OPC, FODP) as standalone documents. The ODF Validator reads packages only; a flat document is validated by the schema engine inside the same program with the same schema. Its messages about `first`, `last`, `all` and `media` as references without a target are left out: they are listed values of `smil:endsync`, whose schema allows a value or a reference. In extended packages the validator passes over animations; the strict variant of each deck covers them. | P1 | M5 | C |
 
 ### 4.10 Fuzzing harness
 
