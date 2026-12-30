@@ -181,6 +181,7 @@ function Invoke-Job($Job) {
                     $stream.Dispose()
                     if ($result.bytes -gt 0) { break }
                 }
+                Clear-PdfAuthor $Job.out
             }
             finally { Close-Deck $deck }
         }

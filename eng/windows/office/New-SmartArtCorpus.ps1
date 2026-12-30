@@ -1,6 +1,6 @@
 # Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 # Makes a slide of every SmartArt layout that this PowerPoint has with 1, 3, 7 and 12 nodes (T18.27.01, T18.28.01): <name>.pptx with eight layouts each, <name>/slide<n>.png, and <name>.json, which
-# says what each slide has. 1 and 3 nodes are on one level; 7 are three nodes with 2, 1 and 1 below them; 12 are four with two each. Pictures go into the layouts of the category Picture.
+# says what each slide has. 1 and 3 nodes are on one level; 7 are three nodes with 2, 1 and 1 below them; 12 are four with two each. A layout that takes one node on the first level has the others below it. Pictures go into the layouts of the category Picture.
 # PowerPoint writes its own definitions into these decks: they never go into Git (docs/smartart/authoring.md). A deck whose <name>.json is there is not made again.
 param($app, [string] $out)
 $ErrorActionPreference = 'Stop'
@@ -25,7 +25,13 @@ function Set-Nodes($smart, [int] $count) {
         "1 Node $number"
         for ($i = 1; $i -le $below; $i++) { "2 Child $number.$i" }
     })
-    Set-SmartArtOutline $smart $outline
+    try { Set-SmartArtOutline $smart $outline }
+    catch {
+        # Layouts around a center and trees with one root have a single node on the first level: the others go below it.
+        if ($count -eq 1) { throw }
+        $below = @('1 Node 1') + @(2..$count | ForEach-Object { "2 Node $_" })
+        Set-SmartArtOutline $smart $below
+    }
 }
 
 function Set-Pictures($smart) {

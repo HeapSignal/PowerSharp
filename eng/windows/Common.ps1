@@ -201,6 +201,14 @@ function Invoke-OfficeJobs([string] $Program, [object[]] $Jobs, [string] $Folder
 
 # Writes a value into a cell of Excel. Windows PowerShell keeps the type of the first value that a line assigns to a COM property, and then refuses a number where a text was ("Unable to cast object of type
 # System.Int32 to type System.String"), so the property is set by its name.
+# Some layouts, such as the timelines with bullets, give each new node an empty one below it.
+function Remove-EmptyNode($SmartArt) {
+    for ($i = $SmartArt.AllNodes.Count; $i -gt 1; $i--) {
+        $node = $SmartArt.AllNodes.Item($i)
+        if ($node.TextFrame2.TextRange.Text -eq '') { $node.Delete() }
+    }
+}
+
 # Gives a SmartArt graphic the nodes of an outline: '1 Root', '2 Child', '3 Grandchild', '2 Other child', each with its level. Hierarchies add a node below (5) or after (2) another one. Layouts of lists
 # refuse 5; there each node is added at the end and demoted, which hierarchies refuse. The object of a node is of no use after it was demoted, so it is asked for again.
 function Set-SmartArtOutline($SmartArt, [string[]] $Outline) {
@@ -219,9 +227,10 @@ function Set-SmartArtOutline($SmartArt, [string[]] $Outline) {
         if ($isList) {
             $node = $SmartArt.AllNodes.Add()
             $node.TextFrame2.TextRange.Text = $line.Substring(2)
+            Remove-EmptyNode $SmartArt
             for ($i = $SmartArt.AllNodes.Item($SmartArt.AllNodes.Count).Level; $i -lt $level; $i++) { $SmartArt.AllNodes.Item($SmartArt.AllNodes.Count).Demote() }
         }
-        else { $node.TextFrame2.TextRange.Text = $line.Substring(2) }
+        else { $node.TextFrame2.TextRange.Text = $line.Substring(2); Remove-EmptyNode $SmartArt }
         $last[$level] = $node
     }
     $is = @(foreach ($node in $SmartArt.AllNodes) { "$($node.Level) $($node.TextFrame2.TextRange.Text)" }) -join ', '
@@ -269,6 +278,14 @@ function Invoke-Program([string] $File, [string[]] $Arguments, [string] $Log, [i
 }
 
 # Writes a PDF file of a deck: slides, notes pages or handouts.
+# The printer of Windows writes the name of the account as the author. Spaces take its place, so that nothing in the file moves.
+function Clear-PdfAuthor([string] $Path) {
+    $latin = [Text.Encoding]::GetEncoding(28591)   # a byte for each character
+    $text = $latin.GetString([IO.File]::ReadAllBytes($Path))
+    $clear = [regex]::Replace($text, '(?s)/Author\s*\((?:\\.|[^\\)])*\)', { param($m) '/Author ()'.PadRight($m.Value.Length) })
+    if ($clear -ne $text) { [IO.File]::WriteAllBytes($Path, $latin.GetBytes($clear)) }
+}
+
 function Export-DeckPdf($Deck, [string] $Path, [int] $Handout, [int] $Order) {
     # Path, PDF, for print, no frame, the order of a handout (1: down, 2: across), what is printed, no hidden slides, the range, all, no name of a show, no document properties: they name the account.
     $range = $Deck.PrintOptions.Ranges.Add(1, $Deck.Slides.Count)   # the call fails without a range, although it prints all
