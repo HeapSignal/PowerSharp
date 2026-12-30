@@ -63,7 +63,9 @@ internal sealed class LegacyDiagramRenderer : IElementPart
             }
 
             Matrix3x2 transform = page.Components.Transforms.GetShapeTransform(shape, out SizeF size);
-            var element = new ElementContext(page, shape, frame.Ref, transform, size);
+
+            // PowerPoint draws the line of these shapes outside of their fill (measured with PowerPoint 16.0 build 20729).
+            var element = new ElementContext(page, shape, frame.Ref, transform, size) { HasOuterLine = true };
             SceneComponents components = page.Components;
             using var layer = EmissionScope.Open(page.Builder);
             components.Effects?.Open(element);

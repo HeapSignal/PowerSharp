@@ -19,7 +19,7 @@ internal sealed class LineEmitter : IElementPart
     public void Emit(ElementContext element)
     {
         // The line of a picture has no alignment.
-        LineProperties line = element.Shape is PictureShape ? element.Line with { Alignment = PenAlignment.Center } : element.Line;
+        LineProperties line = element.HasOuterLine ? element.Line with { Alignment = PenAlignment.Center } : element.Line;
         if (!element.Format.Line.IsVisible || !element.Outline.HasLine)
         {
             return;

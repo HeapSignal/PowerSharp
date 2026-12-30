@@ -103,7 +103,8 @@ internal sealed class ZoomRenderer : IElementPart
 
             if (format?.Line is not null)
             {
-                DrawLine(frame, format.Line, zoom, transform, size);
+                // The line lies outside of the image, as that of a picture does (measured with PowerPoint 16.0 build 20729).
+                Run(components.Line, new ElementContext(page, shape, frame.Ref, transform, size) { HasOuterLine = true });
             }
         }
 
@@ -112,17 +113,6 @@ internal sealed class ZoomRenderer : IElementPart
             using BuilderScope place = page.Builder.Transform(transform);
             LinkRegionEmitter.Emit(page.Builder, LinkRegionEmitter.GetPath([new RectangleF(0, 0, size.Width, size.Height)]), LinkTarget.ToPage(index, null));
         }
-    }
-
-    // The line lies outside of the image, as that of a picture does (measured with PowerPoint 16.0 build 20729): the outline that it follows is half its width larger on each side.
-    private static void DrawLine(ElementContext frame, LineProperties line, ElementContext zoom, Matrix3x2 transform, SizeF size)
-    {
-        float width = zoom.Stroke.IsHairline ? 0 : zoom.Stroke.Width;
-        var outline = new VectorShape();
-        outline.Format.Line = line with { Alignment = PenAlignment.Center };
-        Run(
-            frame.Page.Components.Line,
-            ObjectPlaceholders.Detached(frame, outline, Matrix3x2.CreateTranslation(-width / 2, -width / 2) * transform, new SizeF(size.Width + width, size.Height + width)));
     }
 
     private static void Run(IElementPart? part, ElementContext element)

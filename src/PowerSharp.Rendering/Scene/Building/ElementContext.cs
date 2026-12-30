@@ -111,6 +111,9 @@ internal sealed class ElementContext
     /// <summary>Gets a value indicating whether the exact map of a perspective camera brings what is drawn to the page, and not the parallel view that is closest to it.</summary>
     internal bool IsSeenExactly { get; init; }
 
+    /// <summary>Gets a value that tells whether the line lies wholly outside of the outline, as that of a picture does: also that of a zoom and of the shapes of a legacy diagram.</summary>
+    internal bool HasOuterLine { get => field || Shape is PictureShape; init; }
+
     /// <summary>Gets or sets what texts without markers and tags share, see <see cref="TextFlow.Of"/>.</summary>
     internal TextFlow? PlainText { get; set; }
 

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Tests.Formats.Pptx.Objects;
 
@@ -26,6 +27,20 @@ public sealed class LegacyDiagramRendererTests
         Assert.Contains("Text", TestSceneEnvironment.Text(page));
         Assert.IsGreaterThan(0, ObjectTestScene.Count(page, Opcode.FillPath) + ObjectTestScene.Count(page, Opcode.StrokePath));
         Assert.AreEqual((version, count), (presentation.Version, presentation.Slides[0].Shapes.Shapes.Count));
+    }
+
+    [TestMethod]
+    public void TheLineOfAShape_LiesOutsideOfIt()
+    {
+        using Presentation presentation = ObjectDecks.Load(Deck("<v:group id=\"_x0000_s1026\" editas=\"venn\" coordsize=\"4000,2000\"><v:rect style=\"left:0;top:0;width:4000;height:2000\" strokeweight=\"4pt\"/></v:group>"));
+
+        using var session = RenderSession.Create(presentation);
+        ScenePage page = session.BuildPage(session.GetPages(PageSelection.AllSlides)[0]);
+
+        // The frame has 4,000,000 by 2,000,000 EMU, and the middle of the line is 2 points away on each side.
+        RectangleF bounds = page.DisplayList.Resources.Paths[page.Commands(Opcode.StrokePath).Single().AsStrokePath().Path].Bounds;
+        Assert.AreEqual((4000000 / 12700f) + 4, bounds.Width, 0.01f);
+        Assert.AreEqual((2000000 / 12700f) + 4, bounds.Height, 0.01f);
     }
 
     [TestMethod]
