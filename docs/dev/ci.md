@@ -135,7 +135,7 @@ GitHub starts no checks for a pull request of a workflow: close and reopen it to
 
 A job that GitHub cancelled before it had a runner has no steps and the annotation "The job was not acquired by Runner of type hosted even after multiple attempts". This happens to jobs on macOS when GitHub has too few Macs. It says nothing about the code. GitHub knows of it since November 2026 ([runner-images 15291](https://github.com/actions/runner-images/issues/15291)): it affects the arm64 labels `macos-15` and `macos-26`, and `macos-latest` is `macos-26`, so another label does not help.
 
-Two things keep it rare: `ci` starts three jobs on a Mac for each push, and `native` at most two at a time, one after the other where that is possible. When it happens on `main`, the workflow `retry-lost-jobs` starts the failed jobs of the run again after the run has ended, up to the fifth attempt. It starts every failed job, because GitHub cannot start some of them. A run that a person cancelled is left alone. On a pull request, use the button "Re-run failed jobs".
+Two things keep it rare: `ci` starts three jobs on a Mac for each push, and `native` at most two at a time, one after the other where that is possible. When it happens on `main`, the workflow `retry-lost-jobs` starts the failed jobs of the run again after the run has ended, up to the fifth attempt. It starts every failed job, because GitHub cannot start some of them. A run that a person cancelled is left alone, and so is one that has a newer run of its workflow, because that one would wait for it. On a pull request, use the button "Re-run failed jobs".
 
 ## Re-running and dispatching
 

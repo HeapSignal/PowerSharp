@@ -18,6 +18,7 @@ public sealed class RetryLostJobsTests
           case "$1" in
             --jq) filter="$2"; shift ;;
             --method) post="$2 "; shift ;;
+            repos/*/workflows/9/runs*) file="newest.json" ;;
             repos/*) url="$1"; case "$1" in */check-runs/*) id="${1#*/check-runs/}"; file="notes-${id%%/*}.json" ;; esac ;;
           esac
           shift
@@ -52,6 +53,16 @@ public sealed class RetryLostJobsTests
     }
 
     [TestMethod]
+    public void Run_ThatHasANewerOne_IsLeftAlone()
+    {
+        using TempFolder folder = new();
+        _ = folder.Write("jobs.json", Jobs);
+        _ = folder.Write("notes-4.json", NoRunner);
+
+        Assert.IsEmpty(Run(folder, "77", "1", exitCode: 0, newest: "78"));
+    }
+
+    [TestMethod]
     public void Run_WithoutACancelledJob_IsLeftAlone()
     {
         using TempFolder folder = new();
@@ -80,7 +91,7 @@ public sealed class RetryLostJobsTests
         Assert.DoesNotContain("download-artifact", text);
     }
 
-    private static string[] Run(TempFolder folder, string run, string attempt, int exitCode)
+    private static string[] Run(TempFolder folder, string run, string attempt, int exitCode, string newest = "77")
     {
         string gh = folder.Write("bin/gh", Gh.Replace("\r\n", "\n", StringComparison.Ordinal));
         if (!OperatingSystem.IsWindows())
@@ -89,6 +100,7 @@ public sealed class RetryLostJobsTests
         }
 
         string calls = folder.Write("calls.txt", string.Empty);
+        _ = folder.Write("newest.json", $$"""{"workflow_runs":[{"id":{{newest}}}]}""");
         Dictionary<string, string?> environment = new()
         {
             ["PATH"] = folder.Combine("bin") + Path.PathSeparator + Environment.GetEnvironmentVariable("PATH"),
@@ -96,6 +108,7 @@ public sealed class RetryLostJobsTests
             ["GITHUB_REPOSITORY"] = "o/r",
             ["RUN_ID"] = run,
             ["RUN_ATTEMPT"] = attempt,
+            ["WORKFLOW_ID"] = "9",
         };
         ProcessResult result = ProcessRunner.Run("bash", [RepoPaths.Combine("eng", "ci", "retry-lost-jobs.sh")], folder.Path, environment, timeoutSeconds: 60);
         Assert.AreEqual(exitCode, result.ExitCode, result.AllOutput);
