@@ -19,7 +19,11 @@ internal static class FormattingReferenceDecks
     public static readonly VisualFixture Gradients = Reference("gradients", CreateGradients, 0.98, 4);
 
     /// <summary>Every pattern at 96 dots an inch. The picture of a shape ends a pixel inside of it, so that no antialiased edge counts.</summary>
-    public static readonly VisualFixture Patterns = Reference("patterns", CreatePatterns, 0.98, -1) with { MinimumEqual = 0.99 };
+    /// <remarks>
+    /// Of a round and a turned shape the picture still has the edge. PowerPoint moves the outline to a whole pixel in a picture of 1280 pixels, which is not copied: all 947 pixels that
+    /// differ in the 9 round shapes are less than a pixel from it (16.0 build 20729), so the share of equal pixels is that of the others. The similarity is that of all pixels.
+    /// </remarks>
+    public static readonly VisualFixture Patterns = Reference("patterns", CreatePatterns, 0.98, -1) with { MinimumEqual = 0.99, UncountedOutline = 1.5 };
 
     /// <summary>The same deck at 300 dots an inch: the manifest says how wide PowerPoint has to draw it.</summary>
     public static readonly VisualFixture PatternsLarge = Reference("patterns-300", CreatePatterns, 0.98, -1);

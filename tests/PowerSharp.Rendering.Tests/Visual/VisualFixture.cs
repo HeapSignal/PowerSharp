@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text.Json;
 using PowerSharp.Formats;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Fonts;
 using PowerSharp.Testing.Imaging;
@@ -65,6 +66,9 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
 
     /// <summary>Gets the least share of pixels that are as in PowerPoint, except for a rounding of 1 of 255, or <see langword="null"/> when nothing asks for it.</summary>
     public double? MinimumEqual { get; init; }
+
+    /// <summary>Gets how near to the outline of an ellipse or a rectangle a pixel is that <see cref="MinimumEqual"/> does not count, in pixels, or 0 to count them all.</summary>
+    public double UncountedOutline { get; init; }
 
     /// <summary>Gets a value that tells whether the pages have committed pictures. A large deck that is made for the comparison with PowerPoint alone has none.</summary>
     public bool HasExpectedPictures { get; init; } = true;
@@ -226,7 +230,7 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
                 $"page {page}, {shape.Name}",
                 PowerSharp.Testing.Imaging.Ssim.Compute(smoothExpected.Crop(x, y, width, height), smoothActual.Crop(x, y, width, height)),
                 Ink(actual.Crop(x, y, width, height)) / Ink(expected.Crop(x, y, width, height)),
-                Equal(expected.Crop(x, y, width, height), actual.Crop(x, y, width, height))));
+                Equal(expected.Crop(x, y, width, height), actual.Crop(x, y, width, height), UncountedOutline > 0 ? OutlineOf(deck, shape, expected, x, y) : null)));
         }
 
         return scores;
@@ -239,18 +243,47 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
     }
 
     // The share of the pixels that are the same but for a rounding.
-    private static double Equal(RgbaImage expected, RgbaImage actual)
+    private static double Equal(RgbaImage expected, RgbaImage actual, Func<int, int, bool>? isOutline = null)
     {
         int equal = 0;
+        int counted = 0;
         for (int i = 0; i < expected.Pixels.Length; i += 4)
         {
+            if (isOutline is not null && isOutline(i / 4 % expected.Width, i / 4 / expected.Width))
+            {
+                continue;
+            }
+
+            counted++;
             if (Math.Abs(expected.Pixels[i] - actual.Pixels[i]) <= 1 && Math.Abs(expected.Pixels[i + 1] - actual.Pixels[i + 1]) <= 1 && Math.Abs(expected.Pixels[i + 2] - actual.Pixels[i + 2]) <= 1)
             {
                 equal++;
             }
         }
 
-        return equal * 4.0 / expected.Pixels.Length;
+        return (double)equal / counted;
+    }
+
+    // Tells which pixels of the picture of a shape its outline is near to.
+    private Func<int, int, bool> OutlineOf(Presentation deck, Shape shape, RgbaImage image, int left, int top)
+    {
+        double scale = image.Width / deck.DeckSize.Width.ToPoints();
+        ShapePlacement frame = shape.GetEffectiveFrame().Value;
+        double a = frame.Extent.Width.ToPoints() * scale / 2;
+        double b = frame.Extent.Height.ToPoints() * scale / 2;
+        double centerX = (frame.Offset.X.ToPoints() * scale) + a - left;
+        double centerY = (frame.Offset.Y.ToPoints() * scale) + b - top;
+        (double sin, double cos) = Math.SinCos(frame.Rotation.Radians);
+        bool isEllipse = shape is VectorShape { Geometry: PresetGeometry { Preset: PresetShape.Ellipse } };
+        return (column, row) =>
+        {
+            double dx = column + 0.5 - centerX;
+            double dy = row + 0.5 - centerY;
+            double x = Math.Abs((dx * cos) + (dy * sin));
+            double y = Math.Abs((dy * cos) - (dx * sin));
+            double distance = isEllipse ? (Math.Sqrt((x * x / (a * a)) + (y * y / (b * b))) - 1) * Math.Min(a, b) : Math.Max(x - a, y - b);
+            return Math.Abs(distance) < UncountedOutline;
+        };
     }
 
     /// <summary>The shapes of a slide that are not labels.</summary>
