@@ -84,7 +84,7 @@ internal sealed class DrawingGenerator
         SmartArtPoint? node = instance.PresentationOf.FirstOrDefault(static point => point.IsNode);
         SmartArtPoint data = node ?? instance.Context;
         SmartArtPoint styled = CreateStyledPoint(instance);
-        EffectiveShapeFormat format = SmartArtShapeStyleResolver.Resolve(_sources, styled, _primary.GetValueOrDefault(data) == shape.Item ? data : null);
+        EffectiveShapeFormat format = SmartArtShapeStyleResolver.Resolve(_sources, styled, _primary.GetValueOrDefault(data) == shape.Item ? data : null, shape.HidesGeometry);
         var properties = new SmartArtShapeProperties
         {
             Transform = new DeclaredTransform(

@@ -45,11 +45,20 @@ internal sealed class StyleLabeler(DataNavigator navigator)
     // The label of a layout node that declares none follows from the first point that it shows.
     private string DefaultFor(PresentationInstance instance)
     {
+        // The text of a connector is in the family of the connector (Windows 16.0.20729, Repeating Bending Process and Diverging Radial).
+        if (instance.Parent is { Algorithm.Type: AlgorithmType.Connector, StyleLabel: { } connector })
+        {
+            return connector;
+        }
+
+        // A connector of lines (dim="1D") has the labels of lines.
+        bool isLine = instance.Algorithm is { Type: AlgorithmType.Connector } algorithm
+            && algorithm.GetEnum(ParameterId.ConnectorDimension, DiagramConnectorDimension.TwoDimensional) == DiagramConnectorDimension.OneDimensional;
         SmartArtPoint shown = instance.PresentationOf.Count > 0 ? instance.PresentationOf[0] : instance.Context;
         return shown.Type switch
         {
-            PointType.ParentTransition => Name("parChTrans2D", navigator.LevelOf(shown)),
-            PointType.SiblingTransition => Name("sibTrans2D", navigator.LevelOf(shown)),
+            PointType.ParentTransition => Name(isLine ? "parChTrans1D" : "parChTrans2D", navigator.LevelOf(shown)),
+            PointType.SiblingTransition => Name(isLine ? "sibTrans1D" : "sibTrans2D", navigator.LevelOf(shown)),
             PointType.Assistant => Name("asst", LevelOfManager(shown)),
             _ => Name("node", Math.Max(1, navigator.LevelOf(shown))),
         };

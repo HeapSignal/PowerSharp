@@ -17,8 +17,9 @@ internal static class SmartArtShapeStyleResolver
     /// <param name="sources">The definitions and the theme.</param>
     /// <param name="point">The presentation point.</param>
     /// <param name="data">The data point whose declared formatting the shape takes, or <see langword="null"/> when it is not the primary shape of a node.</param>
+    /// <param name="hidesGeometry">Whether the shape hides its geometry; <see langword="null"/> to look it up by the name of the layout node, which can have a shape of each kind.</param>
     /// <returns>The effective formatting.</returns>
-    internal static EffectiveShapeFormat Resolve(SmartArtStyleSources sources, SmartArtPoint point, SmartArtPoint? data)
+    internal static EffectiveShapeFormat Resolve(SmartArtStyleSources sources, SmartArtPoint point, SmartArtPoint? data, bool? hidesGeometry = null)
     {
         PointPropertySet? properties = point.PropertySet;
         string? name = properties?.StyleLabel;
@@ -50,7 +51,7 @@ internal static class SmartArtShapeStyleResolver
             line = lineColor is null ? null : new LineProperties(fill: new SolidFill(lineColor));
         }
 
-        if (sources.HidesGeometry(point))
+        if (hidesGeometry ?? sources.HidesGeometry(point))
         {
             (fill, line, effect, fillColor, lineColor) = (null, null, null, null, null);
         }

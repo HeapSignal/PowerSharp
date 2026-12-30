@@ -1,6 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Formatting;
+using PowerSharp.Rendering.SmartArt;
 using PowerSharp.Rendering.Tests.SmartArt.Oracle;
+using PowerSharp.SmartArt;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.SmartArt.Algorithms;
@@ -180,5 +183,48 @@ public sealed class WindowsObservationTests
             2);
 
         Assert.AreEqual("level 40 0 80 50|level 0 50 160 50", string.Join('|', shapes));
+    }
+
+    /// <summary>Organization charts, Repeating Bending Process and Diverging Radial: connectors of lines have the labels of lines, and the text of a connector has the label of the connector.</summary>
+    [TestMethod]
+    [Requirement("FR-SMA-140")]
+    [DataRow("<param type=\"dim\" val=\"1D\"/>", "", "sibTrans1D1 sibTrans1D1")]
+    [DataRow("", "", "sibTrans2D1 sibTrans2D1")]
+    [DataRow("", "styleLbl=\"bgSibTrans2D1\"", "bgSibTrans2D1 bgSibTrans2D1")]
+    public void Connector_HasTheLabelOfItsDimension(string dimension, string label, string expected)
+    {
+        using var diagram = new TestDiagram(
+            $"""
+            <layoutNode name="root"><alg type="lin"/><constrLst><constr type="w" for="ch" val="30"/><constr type="h" for="ch" val="20"/></constrLst><forEach axis="ch" ptType="node">
+            <layoutNode name="a"><alg type="sp"/><shape type="rect"/><presOf axis="self"/></layoutNode>
+            <forEach axis="followSib" ptType="sibTrans" cnt="1"><layoutNode name="line" {label}><alg type="conn">{dimension}</alg><shape type="conn"/><presOf axis="self"/>
+            <layoutNode name="words"><alg type="tx"/><shape type="rect" hideGeom="1"/><presOf axis="self"/></layoutNode></layoutNode></forEach></forEach></layoutNode>
+            """,
+            TestDiagram.Nodes(2));
+
+        LayoutItem line = diagram.Run().First(static shape => shape.Item.Name == "line").Item;
+        Assert.AreEqual(expected, $"{line.Instance.StyleLabel} {line.Children[0].Instance.StyleLabel}");
+    }
+
+    /// <summary>Upward Arrow Process: a layout node that hides its geometry only in one branch of a condition is filled in the other one.</summary>
+    [TestMethod]
+    [Requirement("FR-SMA-113")]
+    [DataRow("0", false)]
+    [DataRow("1", true)]
+    public void ShapeOfTheOtherBranch_IsFilled(string count, bool isHidden)
+    {
+        using var deck = new SmartArtTestDeck();
+        using var diagram = new TestDiagram(
+            $"""
+            <layoutNode name="root"><alg type="composite"/><forEach axis="ch" ptType="node"><layoutNode name="a" styleLbl="node1"><alg type="tx"/><choose><if axis="self" ptType="node" func="cnt" op="equ" val="{count}">
+            <shape type="rect" hideGeom="1"/></if><else><shape type="rect"/></else></choose><presOf axis="self"/></layoutNode></forEach></layoutNode>
+            """,
+            TestDiagram.Nodes(1));
+        SmartArtDefinitions own = diagram.Diagram.Definitions!;
+        SmartArtDefinitions styled = deck.Diagram.Definitions!;
+        diagram.Diagram.Definitions = new SmartArtDefinitions(() => own.Layout, () => styled.QuickStyle, () => styled.Colors);
+
+        Assert.IsTrue(diagram.Diagram.TryRefreshDrawing(new SmartArtLayoutService(), out _, CancellationToken.None));
+        Assert.AreEqual(isHidden, diagram.Diagram.Drawing!.Shapes.Single().Properties.Fill is NoFill);
     }
 }
