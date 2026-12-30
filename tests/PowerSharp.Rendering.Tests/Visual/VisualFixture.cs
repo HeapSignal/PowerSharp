@@ -154,7 +154,7 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
         List<(int Page, RgbaImage Expected, RgbaImage Actual)> pages = [];
         foreach (int page in drawable)
         {
-            RgbaImage expected = ExpectedPictures.Decode(given is null ? PowerPointRenders.ReferencePng(reference!, page) : ReadGiven(given, page));
+            RgbaImage expected = ExpectedPictures.Decode(given is null ? PowerPointRenders.ReferencePng(entry.PageReferences?.GetValueOrDefault(page) ?? reference!, page) : ReadGiven(given, page));
             RgbaImage actual = Render(deck, page, expected.Width, Options);
             if (Environment.GetEnvironmentVariable("POWERSHARP_VISUAL_OUT") is { Length: > 0 } output)
             {
@@ -321,7 +321,8 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
             .. json.RootElement.GetProperty("decks").EnumerateArray().Select(static deck => new Entry(
                 deck.GetProperty("name").GetString()!, deck.GetProperty("test").GetString()!, deck.GetProperty("pages").GetInt32(), deck.GetProperty("minimumSsim").GetDouble(), deck.GetProperty("reference").GetString(),
                 deck.TryGetProperty("recorded", out JsonElement recorded) ? recorded.GetString() : null, deck.TryGetProperty("open", out JsonElement open) ? open.GetString() : null,
-                deck.TryGetProperty("windows", out JsonElement windows) ? windows.GetString()! : "slides")),
+                deck.TryGetProperty("windows", out JsonElement windows) ? windows.GetString()! : "slides",
+                deck.TryGetProperty("pageReferences", out JsonElement single) ? single.EnumerateObject().ToDictionary(static page => int.Parse(page.Name, NumberStyles.None, CultureInfo.InvariantCulture), static page => page.Value.GetString()!) : null)),
         ];
     }
 
@@ -348,5 +349,6 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
     /// <param name="Recorded">The tag of pictures that are in the corpus while our pages do not agree with them, written as that of the reference, or <see langword="null"/>.</param>
     /// <param name="Open">What does not agree with the recorded pictures, or <see langword="null"/>.</param>
     /// <param name="Windows">How PowerPoint for Windows gives the pages: <c>slides</c>, <c>notes</c>, <c>pdf</c>, <c>handout</c>, <c>print</c> or <c>none</c>.</param>
-    public sealed record Entry(string Name, string Test, int Pages, double MinimumSsim, string? Reference, string? Recorded = null, string? Open = null, string Windows = "slides");
+    /// <param name="PageReferences">The references of single pages that are not in <paramref name="Reference"/>, by the number of the page, or <see langword="null"/>.</param>
+    public sealed record Entry(string Name, string Test, int Pages, double MinimumSsim, string? Reference, string? Recorded = null, string? Open = null, string Windows = "slides", IReadOnlyDictionary<int, string>? PageReferences = null);
 }

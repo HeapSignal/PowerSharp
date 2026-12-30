@@ -936,9 +936,9 @@ Area-specific error codes: PSA2401 measurement unavailable (a measuring request 
 ## 13. Open questions
 
 1. Does PowerPoint hide the fill and outline of empty placeholders in slide show and export? Resolved (T24.26.06): an export of PowerPoint 16.0 build 20729 draws them and leaves only the prompt text out (FR-SCN-044).
-2. Shade and tint amounts for `darken`, `darkenLess`, `lighten`, `lightenLess` path fills. Proposed values in section 6.4; E24 calibrates.
-3. Compound-line ratios. Proposed in section 6.5; E24 calibrates. The arrowhead sizes are measured (T24.02.08).
-4. Should thin waves follow the pixel rounding of PowerPoint, which makes their period depend on the resolution? Proposed: no (T24.02.08).
+2. Shade and tint amounts for `darken`, `darkenLess`, `lighten`, `lightenLess` path fills. Resolved (T24.26.06): the values of section 6.4 give PowerPoint's colors to the last digit ([report](../rendering/calibration-report.md)).
+3. Compound-line ratios. Resolved (T24.26.06): those of section 6.5.2 are within a quarter of a point at three widths ([report](../rendering/calibration-report.md)). The arrowhead sizes are measured (T24.02.08).
+4. Should thin waves follow the pixel rounding of PowerPoint, which makes their period depend on the resolution? Resolved: no (T24.02.08, T24.26.06). The other lines of text agree with PowerPoint within half a point ([report](../rendering/calibration-report.md)).
 5. The black-and-white mapping table (section 6.15) was team-defined. Resolved (T24.13.03): it is measured in PowerPoint 16.0 build 20625. Charts in the mode `Automatic` stay gray, which is an estimate.
 6. Default of an absent `rotWithShape` on gradient and picture fills. Proposed: true. E10 and E24 decide together.
 7. The display list (03 §4.8) has no `Link` structure role, which PDF/UA-2 needs for links. Resolved: both roles exist. The scene emits `Link` commands and no `Link` elements; the PDF export adds these for its annotations.

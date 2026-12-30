@@ -1882,7 +1882,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.26.05 — Black-and-white and tagged-output fixtures
 
-- Status: in-progress (approved pictures of every `bwMode` in both modes and structure dumps of the accessible deck; the step `pictures` prints the deck on the Windows PC; missing: the run, and a script that cuts the PDF into pictures)
+- Status: done
 - Milestone: M3
 - Estimate: M
 - Depends on: T24.26.02, T24.13.04, T24.15.06, T24.15.07
@@ -1893,7 +1893,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.26.06 — Calibration study for open questions 1–4
 
-- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
+- Status: in-progress (all four questions are answered from an export, docs/rendering/calibration-report.md; missing: empty placeholders in a slide show)
 - Estimate: L
 - Depends on: T24.26.02, T24.01.05, T24.02.02, T24.02.07, T24.02.08, T24.03.04
 - Spec: TR-SCN-002, TR-SCN-006, TR-SCN-007

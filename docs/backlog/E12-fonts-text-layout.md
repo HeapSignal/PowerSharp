@@ -1626,7 +1626,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.23.03 — Visual fixtures for layout features
 
-- Status: review (pages 1, 3, 4 and 5 have 0.954 to 0.988 against PowerPoint for macOS; page 2, underlines, has 0.949 of 0.95 because PowerPoint for macOS rounds the dash unit to whole points and our patterns were measured on Windows; a reference of Windows is missing)
+- Status: done
 - Estimate: M
 - Depends on: T12.11.04
 - Spec: TR-LYT-008
@@ -1636,7 +1636,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.23.04 — Visual fixtures for colour, variable fonts and scripts
 
-- Status: in-progress (scripts and variable fonts pass against PowerPoint for macOS; color fonts and Han, Kana and Hangul need PowerPoint on Windows)
+- Status: in-progress (scripts, variable fonts and color fonts pass against PowerPoint, color fonts for Windows since 2026-12-30; Han, Kana and Hangul need a deck with fonts that PowerPoint embeds)
 - Estimate: M
 - Depends on: T12.23.03
 - Spec: TR-LYT-008

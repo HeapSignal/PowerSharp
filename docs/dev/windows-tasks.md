@@ -109,23 +109,23 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T09.23.04` | `pictures` |  |
 | `T10.09.05` | `pictures` |  |
 | `T10.10.06` | `pictures` |  |
-| `T10.12.03` | `pictures` |  |
-| `T10.13.01` | `corrections` | An agent fits the formulas to the pictures |
+| `T10.12.03` | `pictures` | Done 2026-12-30 |
+| `T10.13.01` | `corrections` | Done 2026-12-30 |
 | `T10.13.03` | `pictures` |  |
 | `T10.14.04` | `pictures` |  |
 | `T10.15.04` | `pictures` |  |
 | `T10.23.01` | `pictures` |  |
-| `T10.23.02` | `pictures` |  |
-| `T10.23.03` | `pictures` |  |
-| `T10.23.04` | `pictures` |  |
-| `T12.23.03` | `pictures` |  |
+| `T10.23.02` | `pictures` | Done 2026-12-30 |
+| `T10.23.03` | `pictures` | Done 2026-12-30 |
+| `T10.23.04` | `pictures` | Done 2026-12-30 |
+| `T12.23.03` | `pictures` | Done 2026-12-30 |
 | `T12.23.04` | `pictures` | The PC needs the fonts of the decks; the test names those that are missing |
-| `T12.25.04` | `autofit` | By hand when the step says that no text shrank |
+| `T12.25.04` | `autofit` | Done 2026-12-30 |
 | `T14.25.01` | `resave` | An agent enters the files into `corpus/pictures/manifest.json`; decks of LibreOffice are made on any computer |
 | `T14.26.02` | `metafiles` | An agent looks at the files below the limit |
-| `T14.26.05` | `pictures` |  |
+| `T14.26.05` | `pictures` | Done 2026-12-30 |
 | `T15.15.06` | `pictures` | The textures of pens need Microsoft 365 |
-| `T15.22.01` | `pictures` |  |
+| `T15.22.01` | `pictures` | Done 2026-12-30 |
 | `T16.02.01` | `resave`, `chart-corpus` | An agent enters the files into the manifest; files of other producers |
 | `T16.02.03` | `open`, `open-tests` |  |
 | `T16.03.01` | `chart-edits` | An agent enters the archives into the manifest and judges the differences |
@@ -133,7 +133,7 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T16.16.06` | `axes` | By hand: region maps, which ask a map service |
 | `T16.17.08` | `chart-edits` | `literal-only` cannot be done: PowerPoint does not edit a chart without a workbook |
 | `T17.07.01` | `axes` |  |
-| `T17.09.04` | `pictures` |  |
+| `T17.09.04` | `pictures` | Done 2026-12-30 |
 | `T18.01.05` | `open`, `open-tests` |  |
 | `T18.16.03` | `smartart` |  |
 | `T18.16.04` | `smartart` |  |
@@ -142,7 +142,7 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T18.28.01` | `smartart-corpus` |  |
 | `T18.28.04` | `smartart` | An agent writes the comparison |
 | `T19.21.01` | `visual-corpus` | The PC needs Cambria Math, which comes with Office |
-| `T19.21.02` | `pictures` | An agent writes `docs/research/math/calibration.md` from the table of the test |
+| `T19.21.02` | `pictures` | Done 2026-12-30 |
 | `T21.14.04` | `protection`, `security-tests` | Standard encryption needs PowerPoint 2007 |
 | `T22.26.01` | `conversions` | Only 22 PPT files are there; 400 are asked for |
 | `T22.26.03` | `open`, `animations` |  |
@@ -156,8 +156,8 @@ An agent then takes the files into the corpus (`powersharp-corpus add`), compare
 | `T24.26.01` | `visual-corpus` | An agent enters the archive into the corpus |
 | `T24.26.03` | `pictures` |  |
 | `T24.26.04` | `pictures` | PowerPoint has only the handouts of these pages. The other layouts are those of PowerSharp and have nothing to compare with |
-| `T24.26.05` | `pictures` | The pictures come as PDF from the printer; `pdftoppm` on the Mac makes the pictures, cut to the frame of the slide |
-| `T24.26.06` | `pictures` | An agent chooses the values from the table of `CalibrationStudy` and writes the report |
+| `T24.26.05` | `pictures` | Done 2026-12-30 |
+| `T24.26.06` | `pictures` | The report is written; empty placeholders in a slide show are left |
 | `T27.25.02` | `pdf-sizes` |  |
 | `T30.24.03` | `xaml` |  |
 | `T31.26.04` | `excel` |  |

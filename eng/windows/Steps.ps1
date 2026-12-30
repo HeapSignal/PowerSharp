@@ -146,7 +146,7 @@ function Get-Steps {
             if (Test-Path -LiteralPath $pictures) { New-ZipFile $pictures (Join-Path $c.Additions "visual/$($result.id)-reference.zip") }
             else { $null = New-StepFolder (Join-Path $c.Additions 'visual'); Copy-Item -LiteralPath (Join-Path $c.Out "$($result.id).pdf") -Destination (Join-Path $c.Additions 'visual') }
         }
-        $compare = Invoke-Tests $c 'tests/PowerSharp.Rendering.Tests' 'FullyQualifiedName~InPowerPoint' @{ POWERSHARP_VISUAL_REFERENCE = $folder }
+        $compare = Invoke-Tests $c 'tests/PowerSharp.Rendering.Tests' 'FullyQualifiedName~InPowerPoint|FullyQualifiedName~OfPowerPoint' @{ POWERSHARP_VISUAL_REFERENCE = $folder }
         Get-StepOutcome $results 'decks drawn' $compare
     }
 

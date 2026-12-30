@@ -806,7 +806,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.10.06 — Composition-order calibration
 
-- Status: review (all 36 combinations pass 0.95 with the order of section 6.12; no other order was drawn and scored)
+- Status: review (all 36 combinations pass 0.95 with the order of section 6.12 against PowerPoint for Windows, the lowest 0.9907; no other order was drawn and scored)
 - Estimate: L
 - Depends on: T10.10.05, S36.04
 - Spec: RR-FMT-032, FR-FMT-133, TR-FMT-008
@@ -949,7 +949,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.12.03 — Recolor visual comparison
 
-- Status: review (54 of 54 at SSIM 0.97 or more against PowerPoint for macOS; the reference pictures of PowerPoint for Windows are missing, D-195)
+- Status: done
 - Estimate: S
 - Depends on: T10.12.01, S36.04
 - Spec: FR-FMT-171
@@ -1547,7 +1547,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.23.02 — Gradient and pattern suite
 
-- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
+- Status: done
 - Estimate: S
 - Depends on: T10.23.01, T10.07.06
 - Spec: TR-FMT-003, TR-FMT-004, RR-FMT-039
@@ -1557,7 +1557,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.23.03 — Picture fill and line suite
 
-- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
+- Status: done
 - Estimate: S
 - Depends on: T10.23.01
 - Spec: TR-FMT-005, TR-FMT-006
@@ -1567,7 +1567,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.23.04 — Effects suite
 
-- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
+- Status: done
 - Estimate: S
 - Depends on: T10.23.01, T10.10.06
 - Spec: TR-FMT-008
