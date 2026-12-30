@@ -154,9 +154,10 @@ public sealed class WorkerLimitTests
     {
         RequireEnforcement();
 
-        // The default limit lies above the oracle's budget, so the watchdog (budget 200 MiB) ends the run first and records it as before.
+        // The limit lies far above the oracle's budget, so the watchdog (budget 200 MiB) ends the run first and records it as before. With the default limit the runtime's heap ends 28 MiB after the budget
+        // (ResolvedWorkerLimits.HeapBytes), which the allocation passes in 35 ms: on a busy computer the worker then reports the same finding before the watchdog looks.
         var oracle = new OracleOptions { MemoryBudgetBytes = 200L << 20 };
-        using var host = new WorkerHost(new PlantedFaultTarget(PlantedFault.Allocate), oracle, Options());
+        using var host = new WorkerHost(new PlantedFaultTarget(PlantedFault.Allocate), oracle, Options(new WorkerLimits { MemoryBytes = 1L << 30 }));
 
         FuzzExecution run = host.Run(s_trigger);
 
