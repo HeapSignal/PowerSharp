@@ -140,4 +140,66 @@ describe('ChatSession', () => {
     expect(api.cancelRun).toHaveBeenCalledWith('r1');
     expect(chat.isStopping).toBe(false);
   });
+
+  describe('before the run of the message is known', () => {
+    /** A chat whose request goes on until the test ends it or the chat gives it up. */
+    const streaming = async (before: AgentUiState['run'] = null) => {
+      let send: (event: AgentEvent) => void = () => {};
+      let end: () => void = () => {};
+      const { api, store } = setUp([]);
+      store.current = stateOf(1, { run: before });
+      const chat = new ChatSession(
+        'w',
+        api,
+        store,
+        () =>
+          Promise.resolve({
+            run: (_, onEvent, signal) =>
+              new Promise<void>((resolve, reject) => {
+                send = onEvent;
+                end = resolve;
+                signal.addEventListener('abort', () => reject(new DOMException('Stopped.', 'AbortError')));
+              }),
+          }),
+        () => ({ selection: [] }),
+      );
+      const asked = chat.ask('Go');
+      await vi.waitFor(() => expect(api.createThread).toHaveBeenCalled());
+      await Promise.resolve();
+      return { chat, api, store, asked, send: (event: AgentEvent) => send(event), end: () => end() };
+    };
+
+    it.each([null, { id: 'r0', state: 'completed' } as AgentUiState['run']])('a stop waits for it and then ends that one (before: %j)', async (before) => {
+      const { chat, api, store, asked, send, end } = await streaming(before);
+      await chat.stop();
+      expect(api.cancelRun).not.toHaveBeenCalled();
+      expect(chat.isStopping).toBe(true);
+      send({ type: 'started' });
+      expect(api.cancelRun).not.toHaveBeenCalled();
+      store.current = stateOf(2, { run: { id: 'r1', state: 'running' } as AgentUiState['run'] });
+      send({ type: 'state', state: store.current });
+      send({ type: 'state', state: store.current });
+      expect(api.cancelRun).toHaveBeenCalledExactlyOnceWith('r1');
+      expect(chat.isStopping).toBe(true);
+      end();
+      expect(await asked).toBe(true);
+      expect(chat.isStopping).toBe(false);
+    });
+
+    it('a stop ends the request when the server does not answer', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      try {
+        const { chat, api, asked } = await streaming();
+        await chat.stop();
+        await vi.advanceTimersByTimeAsync(2900);
+        expect(chat.isStreaming).toBe(true);
+        await vi.advanceTimersByTimeAsync(200);
+        expect(await asked).toBe(false);
+        expect(api.cancelRun).not.toHaveBeenCalled();
+        expect(chat).toMatchObject({ isStreaming: false, isStopping: false });
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
 });

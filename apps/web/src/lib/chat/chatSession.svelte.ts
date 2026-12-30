@@ -95,6 +95,9 @@ function answerInWords(message: ThreadMessage & { role: 'interaction' }): string
   }
 }
 
+/** How long a stop waits for the run that it is for, before it ends the request. */
+const STOP_WAIT_MS = 3000;
+
 /** One conversation with the agent (FR-AGT-404). The server keeps it; this shows it and adds what streams in until the server has the whole of it. */
 export class ChatSession {
   items = $state<ChatItem[]>([]);
@@ -114,6 +117,10 @@ export class ChatSession {
   /** Whether the server may have messages that are not in `history`. */
   private isBehind = false;
   private request: AbortController | null = null;
+  /** The run that the state had when the request began. */
+  private runBefore: string | null = null;
+  /** Set while a stop waits for the run that it is for. */
+  private stopWait: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private readonly workspace: string,
@@ -194,10 +201,15 @@ export class ChatSession {
   }
 
   async stop(): Promise<void> {
-    const run = this.store.current?.run;
+    const run = this.store.current?.run ?? null;
     this.isStopping = true;
+    // The run of the message that was just sent is not known yet: it is stopped as soon as it is, and without an answer the request ends.
+    if (this.isStreaming && !this.isRunKnown()) {
+      this.stopWait ??= setTimeout(() => this.request?.abort(), STOP_WAIT_MS);
+      return;
+    }
     try {
-      if (run === null || run === undefined) this.request?.abort();
+      if (run === null) this.request?.abort();
       else await this.api.cancelRun(run.id);
     } catch (error) {
       // The server ends a run whose reader is gone.
@@ -213,6 +225,7 @@ export class ChatSession {
     const request = new AbortController();
     this.request = request;
     this.isStreaming = true;
+    this.runBefore = this.store.current?.run?.id ?? null;
     let isTaken = false;
     try {
       if (this.isBehind && this.thread !== null) this.history = toHistory((await this.api.thread(this.workspace, this.thread)).messages);
@@ -230,12 +243,14 @@ export class ChatSession {
         (event) => {
           if (event.type !== 'failed') isTaken = true;
           this.take(event);
+          this.stopWhenKnown();
         },
         request.signal,
       );
     } catch (error) {
       if (!isAbort(error)) this.fail(toApiError(error));
     } finally {
+      this.endStopWait();
       this.isStreaming = false;
       this.isStopping = false;
       this.request = null;
@@ -248,6 +263,23 @@ export class ChatSession {
       });
     }
     return isTaken;
+  }
+
+  /** Whether the state has the run of this request, and not the one before it. A run that goes on after an answer keeps its ID. */
+  private isRunKnown(): boolean {
+    const run = this.store.current?.run ?? null;
+    return run !== null && (run.id !== this.runBefore || run.state === 'running');
+  }
+
+  private stopWhenKnown(): void {
+    if (this.stopWait === null || !this.isRunKnown()) return;
+    this.endStopWait();
+    this.stop().catch((error: unknown) => this.fail(toApiError(error)));
+  }
+
+  private endStopWait(): void {
+    if (this.stopWait !== null) clearTimeout(this.stopWait);
+    this.stopWait = null;
   }
 
   private fail(error: ApiError): void {

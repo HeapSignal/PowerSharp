@@ -176,3 +176,14 @@ test('a command waits for the agent, and a refused one keeps what was written', 
   await dialog(page).getByRole('button', { name: 'Ask about the deck' }).click();
   await expect(dialog(page).getByLabel('Question')).toHaveValue('What now?');
 });
+
+test('a stop before the server has answered ends the run as soon as it is known', async ({ app, page }) => {
+  await app.open('Early');
+  await page.route('**/agui', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.continue();
+  });
+  await app.say('A long answer, please');
+  await app.status.getByRole('button', { name: 'Stop' }).click();
+  await expect(app.status).toContainText('Stopped');
+});
