@@ -47,11 +47,13 @@ internal static class Soak
     /// <param name="sampled">Is told each sample.</param>
     /// <param name="measure">Measures the process; a test gives its own.</param>
     /// <param name="idlePool">Counts the workers that the thread pool keeps without work (<see cref="FewestPoolThreads"/>), before the work and after it, or <see langword="null"/> not to judge them.</param>
+    /// <param name="clock">Tells how long the run has lasted; a test gives its own, so that the number of samples does not depend on the computer.</param>
     /// <returns>The samples and the judgement.</returns>
-    public static SoakResult Run(IReadOnlyList<string> decks, Func<string, string> work, SoakSettings settings, Action<SoakSample>? sampled = null, Func<TimeSpan, long, SoakSample>? measure = null, Func<int>? idlePool = null)
+    public static SoakResult Run(IReadOnlyList<string> decks, Func<string, string> work, SoakSettings settings, Action<SoakSample>? sampled = null, Func<TimeSpan, long, SoakSample>? measure = null, Func<int>? idlePool = null, TimeProvider? clock = null)
     {
         ArgumentOutOfRangeException.ThrowIfZero(decks.Count);
         measure ??= Measure;
+        clock ??= TimeProvider.System;
         var failures = new ConcurrentQueue<string>();
         var hashes = new ConcurrentDictionary<string, string>(StringComparer.Ordinal);
         var samples = new List<SoakSample>();
@@ -70,10 +72,10 @@ internal static class Soak
             WorkOn(deck);
         }
 
-        long started = Stopwatch.GetTimestamp();
+        long started = clock.GetTimestamp();
         Thread[] workers = [.. Enumerable.Range(0, settings.Workers).Select(_ => new Thread(Work) { IsBackground = true })];
         Array.ForEach(workers, static worker => worker.Start());
-        while (Stopwatch.GetElapsedTime(started) is var elapsed && elapsed < settings.Duration && failures.Count < MaxFailures)
+        while (clock.GetElapsedTime(started) is var elapsed && elapsed < settings.Duration && failures.Count < MaxFailures)
         {
             TimeSpan rest = settings.Duration - elapsed;
             Thread.Sleep(rest < settings.Interval ? rest : settings.Interval);
@@ -82,7 +84,7 @@ internal static class Soak
             SoakSample sample;
             try
             {
-                sample = measure(Stopwatch.GetElapsedTime(started), Interlocked.Read(ref rounds)) with { AtWork = atWork };
+                sample = measure(clock.GetElapsedTime(started), Interlocked.Read(ref rounds)) with { AtWork = atWork };
             }
             finally
             {

@@ -20,7 +20,7 @@ public sealed class SoakRunTests
     [TestMethod]
     public void FlatRun_Passes()
     {
-        SoakResult result = Soak.Run(["a", "b"], static deck => deck, s_short with { Duration = TimeSpan.FromSeconds(2) }, measure: Flat);
+        SoakResult result = Soak.Run(["a", "b"], static deck => deck, s_short with { Duration = TimeSpan.FromSeconds(2) }, measure: Flat, clock: new SteppingClock());
 
         Assert.IsTrue(result.Passed, string.Join('\n', result.Verdict.Problems.Concat(result.Failures)));
         Assert.IsGreaterThan(10, result.Samples.Count);
@@ -52,7 +52,7 @@ public sealed class SoakRunTests
     [TestMethod]
     public void Leak_IsReported()
     {
-        SoakResult result = Soak.Run(["a"], static deck => deck, s_short, measure: static (elapsed, rounds) => Flat(elapsed, rounds) with { Handles = (int)elapsed.TotalMilliseconds });
+        SoakResult result = Soak.Run(["a"], static deck => deck, s_short, measure: static (elapsed, rounds) => Flat(elapsed, rounds) with { Handles = (int)elapsed.TotalMilliseconds }, clock: new SteppingClock());
 
         Assert.IsFalse(result.Passed);
         StringAssert.Contains(result.Verdict.Problems.Single(), "handles", StringComparison.Ordinal);
@@ -176,5 +176,18 @@ public sealed class SoakRunTests
     private static SoakSample Flat(TimeSpan elapsed, long rounds)
     {
         return new SoakSample(elapsed, 1_000_000, 1_000, 10, 10, rounds);
+    }
+
+    /// <summary>A clock that goes on by half an interval each time it is read. A sample reads it twice, so a run has the same number of samples on a slow computer.</summary>
+    private sealed class SteppingClock : TimeProvider
+    {
+        private long _now;
+
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        public override long GetTimestamp()
+        {
+            return Interlocked.Add(ref _now, s_short.Interval.Ticks / 2);
+        }
     }
 }
