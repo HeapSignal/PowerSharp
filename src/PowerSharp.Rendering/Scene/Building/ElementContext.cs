@@ -99,6 +99,9 @@ internal sealed class ElementContext
     /// <summary>Gets or sets the picture that a picture frame shows in place of its own for a time in a video, or <see langword="null"/>.</summary>
     internal PictureFill? Picture { get => field ?? Look?.Picture; set; }
 
+    /// <summary>Gets or sets the pass of a graph of effects that is drawn, or <see langword="null"/> when the element is drawn once.</summary>
+    internal EffectDagPass? EffectPass { get; set; }
+
     /// <summary>Gets or sets a value indicating whether an equation of the text could not be drawn by its renderer.</summary>
     internal bool HasMissingEquation { get; set; }
 

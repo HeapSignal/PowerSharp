@@ -87,9 +87,17 @@ internal static class AffineCameraProjector
     internal static Shape3D? GetSeen(EffectiveShapeFormat format, SizeF size)
     {
         Shape3D? body = format.Shape3D.Value;
-        return body is not null && format.Scene3D.Value is { } scene && IsBehind(scene, body, size)
-            ? body with { Z = GetExtrusion(body) is { Emu: not 0 } depth ? (body.Z ?? default) - depth : body.Z, Top = body.Bottom, Bottom = body.Top }
-            : body;
+        if (body is null || format.Scene3D.Value is not { } scene || IsPlain(scene.Camera))
+        {
+            return body;
+        }
+
+        // The face is where the format says, and the outline is behind it by the height of the bevel.
+        var height = Length.FromPoints(BackBevel.GetHeight(body.Top));
+        Length? outline = height is { Emu: not 0 } ? (body.Z ?? default) - height : body.Z;
+        return IsBehind(scene, body, size)
+            ? body with { Z = GetExtrusion(body) is { Emu: not 0 } depth ? (outline ?? default) - depth : outline, Top = body.Bottom, Bottom = body.Top }
+            : body with { Z = outline };
     }
 
     /// <summary>
@@ -182,7 +190,7 @@ internal static class AffineCameraProjector
         return depth.Length() > LeastDepth ? depth : null;
     }
 
-    private static bool IsBehind(Scene3D scene, Shape3D body, SizeF size)
+    internal static bool IsBehind(Scene3D scene, Shape3D body, SizeF size)
     {
         return !IsPlain(scene.Camera) && CameraTransform.Create(scene.Camera).GetAffine(size, body.Z is { } z ? (float)z.ToPoints() : 0).GetDeterminant() < 0;
     }

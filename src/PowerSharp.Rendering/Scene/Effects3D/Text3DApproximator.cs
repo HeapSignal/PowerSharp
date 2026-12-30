@@ -106,6 +106,42 @@ internal sealed class Text3DApproximator
         return isLit ? new Text3DApproximator(element, scene, format!, diagram) : null;
     }
 
+    /// <summary>
+    /// Moves the point that the camera of a text turns around to the middle of its glyphs. Measured in PowerPoint 16.0 build 20729 with a text at the left edge of its box: it is that middle, within a
+    /// point, and not the one of the box.
+    /// </summary>
+    /// <param name="element">The shape.</param>
+    /// <param name="projection">What the camera makes of the place of the text when it turns around the middle of the box, or <see langword="null"/>.</param>
+    /// <param name="ink">The bounds of the glyphs on the page, or <see langword="null"/> when there are none.</param>
+    internal static Matrix3x2? Center(ElementContext element, Matrix3x2? projection, RectangleF? ink)
+    {
+        if (projection is not { } view || ink is not { } bounds)
+        {
+            return projection;
+        }
+
+        Vector2 way = Vector2.Transform(new Vector2(element.Size.Width / 2, element.Size.Height / 2), element.Transform) - new Vector2(bounds.X + (bounds.Width / 2), bounds.Y + (bounds.Height / 2));
+        return Matrix3x2.CreateTranslation(way) * view * Matrix3x2.CreateTranslation(-way);
+    }
+
+    /// <summary>Gets the bounds of the glyphs of a layout on the page, or <see langword="null"/> when it shows none.</summary>
+    /// <param name="layout">The layout.</param>
+    /// <param name="toPage">The matrix from the frame of the layout to the page.</param>
+    internal static RectangleF? GetInk(TextLayout layout, Matrix3x2 toPage)
+    {
+        RectangleF? ink = null;
+        foreach (PositionedGlyphRun run in layout.GlyphRuns)
+        {
+            if (GetOutline(run) is { IsEmpty: false } outline)
+            {
+                RectangleF bounds = AffineCameraProjector.Project(outline.Bounds, toPage);
+                ink = ink is { } before ? VisualBounds.Unite(before, bounds) : bounds;
+            }
+        }
+
+        return ink;
+    }
+
     /// <summary>Gets the bounds of the text with its depth and contour, without the camera.</summary>
     /// <param name="bounds">The bounds of the glyphs on the page.</param>
     internal RectangleF Extend(RectangleF bounds)

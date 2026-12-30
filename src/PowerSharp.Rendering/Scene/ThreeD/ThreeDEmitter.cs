@@ -36,6 +36,7 @@ internal sealed class ThreeDEmitter
     private readonly ElementContext _element;
     private readonly Silhouette _silhouette;
     private readonly MaterialShading _shading;
+    private FrontBevel? _front;
     private readonly BevelShader _shader;
     private readonly ColorF? _contour;
     private readonly float _reach;
@@ -78,6 +79,14 @@ internal sealed class ThreeDEmitter
     internal static Vector2? GetExtent(ElementContext element)
     {
         return IsLit(element) ? ExtrusionApproximator.GetExtent(element) : null;
+    }
+
+    /// <summary>Gets the way from the outline of an element to its face, which its bevel raises towards the viewer, in the space of the shape; <see langword="null"/> when a camera does not see it from the side.</summary>
+    internal static Vector2? GetRise(ElementContext element)
+    {
+        return element.Diagram is null && IsLit(element) && BackBevel.GetHeight(ExtrusionApproximator.GetBody(element)!.Top) is > 0 and var height && ExtrusionApproximator.GetViewpoint(element) is { } view
+            ? -height * view.GetSlope(new Vector2(element.Size.Width / 2, element.Size.Height / 2), 0)
+            : null;
     }
 
     /// <summary>Tells whether an element has a bevel, along whose edges its line has pointed corners; that of a picture then lies on its edge and not outside.</summary>
@@ -124,9 +133,14 @@ internal sealed class ThreeDEmitter
         }
 
         (ColorF Face, ColorF? Line)? plain = isMultiPart ? null : GetPlainColors(element);
-        var shading = new MaterialShading(shape.Material ?? PresetMaterial.WarmMatte, scene.LightRig, plain?.Face.A ?? 1, element.Diagram?.GetTurn(AffineCameraProjector.GetMirror(element.Shape, element.Size) * element.Transform) ?? 0);
+        Viewpoint? view = ExtrusionApproximator.GetViewpoint(element);
+        Vector2 flip = GetFlip(element);
+        var shading = new MaterialShading(
+            shape.Material ?? PresetMaterial.WarmMatte, scene.LightRig, plain?.Face.A ?? 1, element.Diagram?.GetTurn(AffineCameraProjector.GetMirror(element.Shape, element.Size) * element.Transform) ?? 0,
+            (view?.GetSlope(new Vector2(element.Size.Width / 2, element.Size.Height / 2), 0) ?? default) * flip,
+            element.Diagram is null && !AffineCameraProjector.IsPlain(scene.Camera) && AffineCameraProjector.IsBehind(scene, element.Format.Shape3D.Value!, element.Size));
         bool hasFront = isFilled || isLined;
-        var shader = new BevelShader(silhouette, shading, hasFront ? bevel : null, GetFlip(element), isFilled && isLined ? line.Width : 0, element.Page.CancellationToken);
+        var shader = new BevelShader(silhouette, shading, hasFront ? bevel : null, flip, isFilled && isLined ? line.Width : 0, element.Page.CancellationToken);
         var emitter = new ThreeDEmitter(element, silhouette, shading, shader, plain);
         if (shape.ExtrusionHeight is { Emu: > 0 } || (!isMultiPart && BackBevel.GetHeight(shape.Bottom) > 0))
         {
@@ -143,6 +157,10 @@ internal sealed class ThreeDEmitter
         if (shader.Width > 0)
         {
             emitter.DrawContour();
+            if (element.Diagram is null && view is { } turned && plain is not null && shading.Facing.Opacity >= 1 && !shader.HasCrossings && shader.LineWidth <= shader.Width)
+            {
+                emitter._front = FrontBevel.Create(silhouette, turned, bevel, shading, flip, element.Page.CancellationToken);
+            }
         }
 
         if (hasFront && (plain is null || LightPasses.IsTranslucent(shading)))
@@ -161,7 +179,11 @@ internal sealed class ThreeDEmitter
         if (IsFilled(_element) || _element.Format.Line.IsVisible)
         {
             using BuilderScope transform = builder.Transform(_element.Transform);
-            if (_plain is { } plain)
+            if (_plain is { } color && _front is not null)
+            {
+                _front.Draw(builder, light => light.Apply(color.Face), color.Line is { } line ? light => light.Apply(line) : null, _shader.LineWidth);
+            }
+            else if (_plain is { } plain)
             {
                 using BuilderScope clip = builder.Layer(new LayerParams(1, isolated: true, clipPathId: builder.AddPath(_silhouette.ToPath())));
                 _shader.Draw(builder, light => light.Apply(plain.Face), plain.Line is { } line ? light => light.Apply(line) : null);
@@ -207,7 +229,8 @@ internal sealed class ThreeDEmitter
         return shape is VectorShape or Connector or PictureShape && format.Scene3D.Value is not null && format.Shape3D.Value is not null;
     }
 
-    private static bool IsLit(ElementContext element)
+    /// <summary>Tells whether an element is drawn with light and depth.</summary>
+    internal static bool IsLit(ElementContext element)
     {
         return HasThreeD(element.Shape, element.Format)
             && ColorModeFilter.Of(element.Builder) is null or { DrawsEffects: true };

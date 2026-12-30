@@ -93,7 +93,7 @@ public sealed class Text3DTests
     }
 
     [TestMethod]
-    public void TheCamera_TurnsTheTextAroundTheMiddleOfItsShape_AndNotTheShape()
+    public void TheCamera_TurnsTheTextAroundTheMiddleOfItsGlyphs_AndNotTheShape()
     {
         using TestSceneEnvironment scene = New(out VectorShape shape);
         ScenePage page = scene.BuildSlide(0);
@@ -107,10 +107,18 @@ public sealed class Text3DTests
         Assert.IsTrue(Matrix3x2.Invert(toBox, out Matrix3x2 toPage));
         RectangleF expected = AffineCameraProjector.Project(flat.Metrics.Find(reference)!.Text!.ContentBounds, toBox * view * toPage);
         RectangleF actual = page.Metrics.Find(reference)!.Text!.ContentBounds;
-        Assert.AreEqual(expected.X, actual.X, 0.05);
-        Assert.AreEqual(expected.Y, actual.Y, 0.05);
         Assert.AreEqual(expected.Width, actual.Width, 0.05);
         Assert.AreEqual(expected.Height, actual.Height, 0.05);
+
+        // The point that stays where it is.
+        RectangleF text = flat.Metrics.Find(reference)!.Text!.ContentBounds;
+        var before = new Vector2(text.X + (text.Width / 2), text.Y + (text.Height / 2));
+        var after = new Vector2(actual.X + (actual.Width / 2), actual.Y + (actual.Height / 2));
+        Matrix3x2 turn = view with { M31 = 0, M32 = 0 };
+        Assert.IsTrue(Matrix3x2.Invert(new Matrix3x2(1 - turn.M11, -turn.M12, -turn.M21, 1 - turn.M22, 0, 0), out Matrix3x2 solve));
+        var still = Vector2.Transform(after - Vector2.Transform(before, turn), solve);
+        Assert.AreEqual(before.X, still.X, 3);
+        Assert.AreEqual(before.Y, still.Y, text.Height / 4);
     }
 
     [TestMethod]

@@ -147,7 +147,7 @@ internal static class ExtrusionApproximator
         return element.Diagram is null ? AffineCameraProjector.GetSeen(element.Format, element.Size) : element.Format.Shape3D.Value;
     }
 
-    private static Viewpoint? GetViewpoint(ElementContext element)
+    internal static Viewpoint? GetViewpoint(ElementContext element)
     {
         if (element.Diagram is not null)
         {

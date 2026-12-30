@@ -106,6 +106,43 @@ public sealed class EffectDagLinearizerTests
         Assert.Contains("SoftEdge", drawn);
     }
 
+    /// <summary>Siblings are drawn in the order of the file, and an effect without the shape after it hides the shape (T24.24.03).</summary>
+    [TestMethod]
+    public void OrderedSiblings_AndAShadowAtTheEnd_AreDrawnInPasses()
+    {
+        string siblings = Draw(Graph(EffectContainerType.Sibling, Of(s_glow), Of(s_shadow), s_shape));
+        // One for the glow and one for the shadow; the shape itself has none.
+        Assert.AreEqual(2, Count(siblings, "PushLayer"));
+        Assert.IsLessThan(siblings.IndexOf("FillOverlay", StringComparison.Ordinal), siblings.IndexOf("Glow", StringComparison.Ordinal));
+        Assert.DoesNotContain("OuterShadow", siblings);
+
+        string chain = Draw(Graph(EffectContainerType.Tree, Of(s_softEdge), Of(s_shadow)));
+        Assert.Contains("SoftEdge", chain);
+        Assert.Contains("FillOverlay", chain);
+        Assert.DoesNotContain("OuterShadow", chain);
+
+        static int Count(string text, string part)
+        {
+            return text.Split(part).Length - 1;
+        }
+    }
+
+    [TestMethod]
+    [DynamicData(nameof(GraphsWithoutPasses))]
+    public void AGraphThatIsAList_OrThatNoPassDraws_HasNoPasses(string name, EffectDag graph)
+    {
+        Assert.IsNull(EffectDagPasses.Find(graph), name);
+    }
+
+    private static IEnumerable<(string Name, EffectDag Graph)> GraphsWithoutPasses()
+    {
+        yield return ("a shadow below the shape", Graph(EffectContainerType.Sibling, Of(s_shadow), s_shape));
+        yield return ("a chain that ends with a blur", Graph(EffectContainerType.Tree, Of(s_softEdge), Of(s_blur)));
+        yield return ("a glow in a chain", Graph(EffectContainerType.Tree, Of(s_glow), Of(s_shadow)));
+        yield return ("a blur before a soft edge", Graph(EffectContainerType.Tree, Of(s_blur), Of(s_softEdge), Of(s_shadow)));
+        yield return ("a scaled shadow", Graph(EffectContainerType.Tree, Of(new EffectList(OuterShadow: s_shadow.OuterShadow! with { ScaleX = Ratio.FromPercent(50) }))));
+    }
+
     [TestMethod]
     public void ABlend_IsReportedOncePerElement_AndLeavesTheOtherEffects()
     {

@@ -39,11 +39,6 @@ internal sealed class TextBodyEmitter : IElementPart
         TextLayoutInput input = page.TextInputs.Build(body, placement.Size, placement.RotationDegrees);
         var threeD = Text3DApproximator.Of(element, body, out Matrix3x2? projection);
         using var view = EmissionScope.Open(element.Builder);
-        if (projection is { } camera)
-        {
-            element.Builder.PushTransform(camera);
-        }
-
         if (input.Box.Warp is not null)
         {
             // The glyphs of warped text are bent together, so ranges of it are not told apart: it shows until all of them are hidden.
@@ -62,6 +57,11 @@ internal sealed class TextBodyEmitter : IElementPart
         {
             if (NotesContinuation.Create(element, input) is { } flow)
             {
+                if (projection is { } fixedView)
+                {
+                    element.Builder.PushTransform(fixedView);
+                }
+
                 Matrix3x2 place = flow.First.FrameTransform * placement.RectangleTransform;
                 var shown = new SceneText(element.Ref, body, flow.First, place, TextMetricsBuilder.GetAvailable(input.TextRectangle, input.Box), GetLinks(body, flow.First)) { Lines = new LineRange(0, flow.FirstLines) };
                 Emit(element, shown, isStacked: false, clip: null);
@@ -74,6 +74,12 @@ internal sealed class TextBodyEmitter : IElementPart
         TextLayoutOptions options = SessionFonts.LayoutOptions(page.Options);
         TextLayout layout = page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, options, page.CancellationToken);
         Matrix3x2 transform = layout.FrameTransform * placement.RectangleTransform;
+        if (projection is not null)
+        {
+            projection = Text3DApproximator.Center(element, projection, Text3DApproximator.GetInk(layout, transform));
+            element.Builder.PushTransform(projection!.Value);
+        }
+
         var text = new SceneText(element.Ref, body, layout, transform, TextMetricsBuilder.GetAvailable(input.TextRectangle, input.Box), GetLinks(body, layout)) { ThreeD = threeD, Projection = projection };
         Emit(element, text, IsStacked(input.Box.VerticalType), isNotes ? NotesBodyEmitter.GetClip(element, layout) : layout.Overflow.ClipRectangle);
     }
@@ -92,6 +98,7 @@ internal sealed class TextBodyEmitter : IElementPart
         TextLayout layout = page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, SessionFonts.LayoutOptions(page.Options), page.CancellationToken);
         RectangleF bounds = PathTransform.Transform(ShapeOutline.OfBox(new SizeF(layout.ContentBounds.Width, layout.ContentBounds.Height)).Boundary, Matrix3x2.CreateTranslation(layout.ContentBounds.X, layout.ContentBounds.Y) * layout.FrameTransform * placement.RectangleTransform).Bounds;
         bounds = Text3DApproximator.Of(element, element.TextBody!, out Matrix3x2? projection)?.Extend(bounds) ?? bounds;
+        projection = projection is null ? null : Text3DApproximator.Center(element, projection, Text3DApproximator.GetInk(layout, layout.FrameTransform * placement.RectangleTransform));
         return projection is { } camera ? AffineCameraProjector.Project(bounds, camera) : bounds;
     }
 

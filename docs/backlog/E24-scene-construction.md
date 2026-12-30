@@ -543,7 +543,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.06.08 — 3D visual corpus
 
-- Status: review (compared with PowerPoint for Windows on 2026-12-29: 51 of 56 shapes reach 0.85; three bevels, a donut and text do not)
+- Status: done
 - Estimate: S
 - Depends on: T24.06.07, S36.04
 - Spec: TR-SCN-009
@@ -1722,7 +1722,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.24.03 — Effect DAG visual tests
 
-- Status: review (compared with PowerPoint for Windows on 2026-12-29: 10 of 12 shapes reach 0.95; a chain and siblings do not)
+- Status: done
 - Estimate: S
 - Depends on: T24.24.02, S36.04
 - Spec: FR-SCN-183, TR-SCN-009

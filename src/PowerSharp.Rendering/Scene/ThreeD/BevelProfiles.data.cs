@@ -81,6 +81,15 @@ internal static class BevelProfiles
          29, 27.5, 26, 24, 22.5, 21, 19.5, 18, 16, 15, 14, 12, 11, 9, 7.5, 6, 4.5, 3, 2, 0],
     ];
 
+    /// <summary>
+    /// Gets the upright step that a profile has and that nobody sees from the front, as a part of the height of the bevel, and where it is, as a part of the width. Seen from the side in PowerPoint 16.0 build
+    /// 20729, <c>cross</c> rises by its whole height, of which its angles give 0.285; the other profiles have no such step.
+    /// </summary>
+    internal static (double Height, double Place) GetStep(BevelPreset preset)
+    {
+        return preset == BevelPreset.Cross ? (0.715, 0.5) : default;
+    }
+
     /// <summary>Gets the profile of a preset; <see cref="BevelPreset.Unknown"/> is drawn as the default, a circle.</summary>
     internal static ReadOnlySpan<double> Get(BevelPreset preset)
     {

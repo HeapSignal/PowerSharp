@@ -114,7 +114,7 @@ public sealed class BackBevelTests
         beveled.Environment.Sink.AssertCodes("PS1005", "PS2403");
     }
 
-    /// <summary>From behind, the far end is nearer to the viewer by the depth, and its bevel is the one that is seen.</summary>
+    /// <summary>From behind, the far end is nearer to the viewer by the depth, and its bevel is the one that is seen. The bevel of the front raises the face, which is at 0, above the outline.</summary>
     [TestMethod]
     public void AShapeFromBehind_ShowsItsBack()
     {
@@ -127,14 +127,15 @@ public sealed class BackBevelTests
         Shape3D seen = AffineCameraProjector.GetSeen(format, s_size)!;
 
         Assert.AreEqual((bottom, top), (seen.Top, seen.Bottom));
-        Assert.AreEqual(-Depth, seen.Z!.Value.ToPoints(), 1e-6);
+        float height = BackBevel.GetHeight(top);
+        Assert.AreEqual(-Depth - height, seen.Z!.Value.ToPoints(), 1e-3);
 
         // The plane that is drawn is where the camera shows the back, and the way to the front leads there.
         var camera = CameraTransform.Create(format.Scene3D.Value!.Camera);
-        Matrix3x2 view = camera.GetAffine(s_size, -Depth);
+        Matrix3x2 view = camera.GetAffine(s_size, -Depth - height);
         Vector2 way = AffineCameraProjector.GetDepth(scene.Shape, format, s_size)!.Value;
         var middle = new Vector2(50, 30);
-        Vector2 front = camera.Project(new Vector3(new Vector2(0, 60) - middle, 0), s_size) + middle;
+        Vector2 front = camera.Project(new Vector3(new Vector2(0, 60) - middle, -height), s_size) + middle;
         Assert.IsLessThan(0.01f, Vector2.Distance(front, Vector2.Transform(new Vector2(0, 60) + way, view)));
 
         ScenePage page = scene.Build();

@@ -95,6 +95,12 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
             visual = Unite(visual, geometry.Inflate(outset, outset).Offset(depth.X, depth.Y));
         }
 
+        if (ThreeDEmitter.GetRise(element) is { } rise)
+        {
+            rise = Vector2.TransformNormal(rise, element.Transform);
+            visual = Unite(visual, geometry.Inflate(outset, outset).Offset(rise.X, rise.Y));
+        }
+
         return visual;
     }
 

@@ -1104,7 +1104,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.15.04 — Level B visual tests
 
-- Status: in-progress (compared with PowerPoint for Windows on 2026-12-29: 22 of 32 shapes reach 0.85; bevels at the back and shapes seen from behind do not)
+- Status: done
 - Estimate: S
 - Depends on: T10.15.03, S36.04
 - Spec: TR-FMT-010

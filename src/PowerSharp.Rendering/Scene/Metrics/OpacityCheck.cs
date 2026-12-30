@@ -21,6 +21,17 @@ internal static class OpacityCheck
             return false;
         }
 
+        return HasOpaqueFill(element);
+    }
+
+    /// <summary>Tells whether the fill of a shape hides what is behind its outline, whatever effects the shape has.</summary>
+    internal static bool HasOpaqueLook(ElementContext element)
+    {
+        return CoversOutline(element) && HasOpaqueFill(element);
+    }
+
+    private static bool HasOpaqueFill(ElementContext element)
+    {
         return IsOpaque(element, element.Format.Fill.Value) || (element.Shape is PictureShape picture && IsOpaque(element, picture.Fill));
     }
 

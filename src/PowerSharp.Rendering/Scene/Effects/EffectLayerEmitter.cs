@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Pictures;
@@ -22,6 +23,12 @@ internal sealed class EffectLayerEmitter : IElementWrapper
         if (element.Shape is Table)
         {
             // The text of cells is outside of the layer, so the part that draws the table opens the scope.
+            return;
+        }
+
+        if (element.EffectPass is { } pass)
+        {
+            OpenPass(element, pass);
             return;
         }
 
@@ -64,6 +71,39 @@ internal sealed class EffectLayerEmitter : IElementWrapper
                 Push(element, GetLayers(element, list)[0]);
             }
         }
+    }
+
+    /// <summary>
+    /// Gets the times that a shape is drawn for a graph of effects that no list draws (<see cref="EffectDagPasses"/>), or <see langword="null"/>. A shape with text or depth has the list, and so has
+    /// one that lets through what a glow does not hide.
+    /// </summary>
+    /// <param name="element">The element.</param>
+    internal static IReadOnlyList<EffectDagPass>? GetPasses(ElementContext element)
+    {
+        return element.Shape is VectorShape or Connector or PictureShape
+            && !HasText(element)
+            && !ThreeDEmitter.IsLit(element)
+            && EffectDagPasses.Find(element.Format.Effects.Value) is { } passes
+            && (!passes.Any(static pass => pass.Effects.Glow is not null) || (EffectDagPasses.IsCovered(passes) && OpacityCheck.HasOpaqueLook(element)))
+            ? passes
+            : null;
+    }
+
+    private static void OpenPass(ElementContext element, EffectDagPass pass)
+    {
+        if (pass.Effects.IsEmpty)
+        {
+            return;
+        }
+
+        EffectScope scope = GetScope(element, () => GetArea(element));
+        if (pass.ShowsShape)
+        {
+            _ = scope.Open(pass.Effects, StaysInside(element));
+            return;
+        }
+
+        scope.OpenShadowOnly(pass.Effects, StaysInside(element));
     }
 
     private static void Push(ElementContext element, LayerParams? layer)

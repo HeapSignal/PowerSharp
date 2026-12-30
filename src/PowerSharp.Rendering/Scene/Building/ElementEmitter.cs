@@ -141,6 +141,23 @@ internal sealed class ElementEmitter
 
     private void EmitParts(ElementContext element, Func<Slot, bool> isDrawn)
     {
+        if (_components.Effects is null || EffectLayerEmitter.GetPasses(element) is not { } passes)
+        {
+            EmitOnce(element, isDrawn);
+            return;
+        }
+
+        foreach (EffectDagPass pass in passes)
+        {
+            element.EffectPass = pass;
+            EmitOnce(element, isDrawn);
+        }
+
+        element.EffectPass = null;
+    }
+
+    private void EmitOnce(ElementContext element, Func<Slot, bool> isDrawn)
+    {
         using var view = EmissionScope.Open(element.Builder);
         OpenView(element);
         using var layer = EmissionScope.Open(element.Builder);

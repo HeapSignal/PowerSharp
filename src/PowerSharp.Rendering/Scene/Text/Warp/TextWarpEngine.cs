@@ -76,6 +76,13 @@ internal static class TextWarpEngine
             return true;
         }
 
+        projection = Text3DApproximator.Center(element, projection, AffineCameraProjector.Project(box, toPage));
+        using var view = EmissionScope.Open(element.Builder);
+        if (projection is { } camera)
+        {
+            element.Builder.PushTransform(camera);
+        }
+
         Matrix3x2 toBox = GetBoxTransform(layout.ContentBounds, box);
         var text = new SceneText(element.Ref, body, layout, toBox * toPage, layout.ContentBounds, TextBodyEmitter.GetLinks(body, layout));
         page.Texts.Add((text with { Projection = projection }).SeenIn(element));

@@ -11,10 +11,12 @@ using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.Themes;
 using CoreDiagnostics = PowerSharp.Diagnostics.DiagnosticDescriptors;
+using LayerBlend = PowerSharp.Graphics.Layers.BlendMode;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -85,6 +87,33 @@ internal readonly record struct EffectScope(PageBuildState Page, EffectPlacement
         }
 
         return isOpened;
+    }
+
+    /// <summary>
+    /// Opens the layers of an outer shadow without what casts it: the content in the color of the shadow, blurred and moved as the shadow is. A shadow that is scaled or skewed is not drawn so.
+    /// </summary>
+    /// <param name="effects">The shadow and the effects that change what casts it.</param>
+    /// <param name="hasBounds">Whether the placement bounds the content.</param>
+    internal void OpenShadowOnly(EffectList effects, bool hasBounds)
+    {
+        EffectList caster = effects with { OuterShadow = null };
+        EffectStack shadows = EffectStackMapper.Map(new EffectList(OuterShadow: effects.OuterShadow), Page.Colors.Theme, Placement, static _ => null);
+        if (shadows is not [OuterShadowEffect shadow])
+        {
+            // Without color, or exactly where the content is.
+            Page.Builder.PushLayer(new LayerParams(0, isolated: true));
+            return;
+        }
+
+        (double sin, double cos) = DeterministicMath.SinCos(shadow.Direction);
+        Page.Builder.PushTransform(Matrix3x2.CreateTranslation(shadow.Distance * (float)cos, shadow.Distance * (float)sin));
+        var color = new FillOverlayEffect(Page.Builder.AddPaint(new SolidPaint(new ColorF(shadow.Color.R, shadow.Color.G, shadow.Color.B, 1))), LayerBlend.Normal);
+        EffectStack stack = shadow.BlurRadius > 0 ? EffectStack.Create(new BlurEffect(shadow.BlurRadius, true), color) : EffectStack.Create(color);
+        Page.Builder.PushLayer(new LayerParams(shadow.Color.A, isolated: true, effects: stack, bounds: hasBounds ? Placement.GetBounds() : null));
+        if (!caster.IsEmpty)
+        {
+            _ = Open(caster, hasBounds);
+        }
     }
 
     /// <summary>Gets the effects as a list and reports a graph that a list does not draw exactly (FR-FMT-130), and one of which the list is only a part (FR-SCN-183).</summary>

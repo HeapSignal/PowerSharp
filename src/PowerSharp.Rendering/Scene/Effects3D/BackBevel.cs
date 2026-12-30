@@ -49,7 +49,7 @@ internal sealed class BackBevel
             return 0;
         }
 
-        double sum = 0;
+        double sum = BevelProfiles.GetStep(bevel.Preset ?? BevelPreset.Circle).Height * BevelProfiles.SampleCount;
         double most = 0;
         foreach (double tilt in BevelProfiles.Get(bevel.Preset ?? BevelPreset.Circle))
         {
@@ -76,7 +76,7 @@ internal sealed class BackBevel
             return null;
         }
 
-        (float Inset, float Depth, double Rise, double Run)[] steps = GetSteps(BevelProfiles.Get(bevel.Preset ?? BevelPreset.Circle), width, height, silhouette.SideCount > ManySides);
+        (float Inset, float Depth, double Rise, double Run)[] steps = GetSteps(bevel.Preset ?? BevelPreset.Circle, width, height, silhouette.SideCount > ManySides);
         float reach = Math.Min(width, silhouette.GetInradius(cancellationToken));
         var facets = new List<Facet>();
         foreach (Vector2[] loop in silhouette.Loops)
@@ -185,15 +185,23 @@ internal sealed class BackBevel
         }
     }
 
+    /// <summary>Gets the profile of a bevel in few steps, or <see langword="null"/> when there is no bevel.</summary>
+    internal static (float Inset, float Depth, double Rise, double Run)[]? GetSteps(Bevel3D? bevel, int sides)
+    {
+        return bevel is not null && TryGetSize(bevel, out float width, out float height) ? GetSteps(bevel.Preset ?? BevelPreset.Circle, width, height, sides > ManySides) : null;
+    }
+
     /// <summary>Gets the profile in few steps: where each ends, and how far its surface rises and runs.</summary>
-    private static (float Inset, float Depth, double Rise, double Run)[] GetSteps(ReadOnlySpan<double> profile, float width, float height, bool isCoarse)
+    private static (float Inset, float Depth, double Rise, double Run)[] GetSteps(BevelPreset preset, float width, float height, bool isCoarse)
     {
         // Steps of a point or less, in numbers that divide the samples.
         float size = isCoarse ? 0 : Math.Max(width, height);
         int count = size <= 5 ? 5 : size <= 10 ? 10 : size <= 15 ? 15 : 20;
+        ReadOnlySpan<double> profile = BevelProfiles.Get(preset);
+        (double upright, double place) = BevelProfiles.GetStep(preset);
         int samples = profile.Length / count;
         double run = (double)width / count;
-        var steps = new (float Inset, float Depth, double Rise, double Run)[count];
+        var steps = new List<(float Inset, float Depth, double Rise, double Run)>(count + 1);
         double total = 0;
         for (int i = 0; i < count; i++)
         {
@@ -204,10 +212,16 @@ internal sealed class BackBevel
             }
 
             total += rise;
-            steps[i] = ((float)(width * (i + 1) / count), (float)total, rise, run);
+            steps.Add(((float)(width * (i + 1) / count), (float)total, rise, run));
+            if (upright > 0 && (i + 1) >= place * count)
+            {
+                total += upright * height;
+                steps.Add((steps[^1].Inset, (float)total, upright * height, 0));
+                upright = 0;
+            }
         }
 
-        return steps;
+        return [.. steps];
     }
 
     private static bool TryGetSize(Bevel3D bevel, out float width, out float height)

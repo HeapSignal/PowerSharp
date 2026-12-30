@@ -95,7 +95,7 @@ internal static class EffectDagLinearizer
     }
 
     /// <summary>Gets the node that gives the output of a node: goes through trees, references and siblings with one child. The graph has no cycle.</summary>
-    private static int Unwrap(EffectDagGraph graph, int node)
+    internal static int Unwrap(EffectDagGraph graph, int node)
     {
         while (graph.Nodes[node] is { Kind: EffectDagNodeKind.Tree or EffectDagNodeKind.Reference or EffectDagNodeKind.Siblings, Inputs: [var input] })
         {
@@ -105,7 +105,8 @@ internal static class EffectDagLinearizer
         return node;
     }
 
-    private static bool IsShape(EffectDagNode node)
+    /// <summary>Tells whether a node is the shape with its fill and its line.</summary>
+    internal static bool IsShape(EffectDagNode node)
     {
         return node.Kind == EffectDagNodeKind.Source && node.Effect is null or DagEffectReference { Reference: "fillLine" };
     }

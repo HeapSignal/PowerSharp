@@ -102,6 +102,12 @@ internal sealed class BevelShader
         FindCrossings(cancellationToken);
     }
 
+    /// <summary>Gets a value indicating whether bands lie over each other.</summary>
+    internal bool HasCrossings => _sides.Exists(static side => side.IsCrossed);
+
+    /// <summary>Gets the width of the line inside of the silhouette, or 0.</summary>
+    internal float LineWidth => _lineWidth;
+
     /// <summary>Gets the width of the bevel in points; 0 for a flat front.</summary>
     internal float Width { get; }
 
