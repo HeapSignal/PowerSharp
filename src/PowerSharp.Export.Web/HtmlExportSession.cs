@@ -67,7 +67,7 @@ internal sealed class HtmlExportSession : IDisposable
         {
             Reporter = Svg.Reporter;
             Fonts = new PageFontCollector(this, hook);
-            _pages = Svg.Scene.GetPages(options.Pages);
+            _pages = Svg.Scene.GetPages(options.Pages, ct);
             if (_pages.Count == 0)
             {
                 WebExportException.Throw(Reporter, DiagnosticDescriptors.SelectionProducesNoPages4, "The presentation has no slide to export.");

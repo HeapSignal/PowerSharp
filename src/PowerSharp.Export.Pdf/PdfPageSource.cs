@@ -41,13 +41,14 @@ internal sealed class PdfPageSource
     /// <param name="scene">The pages, made with the layout of the options.</param>
     /// <param name="options">The effective options.</param>
     /// <param name="reporter">The reporter.</param>
+    /// <param name="ct">A token that cancels finding the pages.</param>
     /// <exception cref="PdfExportException">There is no page to export (<c>PS2704</c>).</exception>
-    public PdfPageSource(ExportPageSource scene, PdfExportOptions options, DiagnosticsReporter reporter)
+    public PdfPageSource(ExportPageSource scene, PdfExportOptions options, DiagnosticsReporter reporter, CancellationToken ct)
     {
         _scene = scene;
         _options = options;
         _reporter = reporter;
-        Pages = scene.GetPages(options.Pages);
+        Pages = scene.GetPages(options.Pages, ct);
         if (options is { ExpandBuildSteps: { } expand, Layout: SlidePageLayout })
         {
             Pages = expand(scene.Presentation, Pages);

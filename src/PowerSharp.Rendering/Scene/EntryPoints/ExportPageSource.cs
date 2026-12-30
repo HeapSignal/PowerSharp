@@ -45,7 +45,8 @@ internal sealed class ExportPageSource : IDisposable
 
     /// <summary>Lists the pages of a selection; it is empty when the selection has no slide.</summary>
     /// <param name="selection">The slides, by their positions from 1.</param>
-    internal IReadOnlyList<PageRef> GetPages(ExportPageSelection selection)
+    /// <param name="ct">A token that cancels the call.</param>
+    internal IReadOnlyList<PageRef> GetPages(ExportPageSelection selection, CancellationToken ct = default)
     {
         bool withHidden = Session.Options.IncludeHiddenSlides;
         IReadOnlyList<int> positions = (withHidden ? selection with { IncludeHidden = true } : selection).Resolve(_presentation);
@@ -60,7 +61,7 @@ internal sealed class ExportPageSource : IDisposable
             indexes[i] = positions[i] - 1;
         }
 
-        return Session.GetPages(PageSelection.Slides(indexes) with { IncludeHidden = true });
+        return Session.GetPages(PageSelection.Slides(indexes) with { IncludeHidden = true }, ct);
     }
 
     /// <summary>Builds pages in the order of the list, up to a number of them ahead on other threads.</summary>

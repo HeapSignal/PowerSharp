@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.ComponentModel;
 using System.Numerics;
 using System.Threading;
 using PowerSharp.AgentInterface;
@@ -19,6 +20,7 @@ namespace PowerSharp.Rendering;
 public sealed record SubElementMetrics(ElementRef Ref, RectangleF GeometryBounds);
 
 /// <summary>What a contributor gets for one frame (spec 24 section 6.10, FR-SCN-238). One thread uses it, and only during the call.</summary>
+[EditorBrowsable(EditorBrowsableState.Advanced)]
 public sealed class SceneContext
 {
     private readonly PageBuildState _page;

@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.ComponentModel;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Shapes;
 
@@ -7,6 +8,7 @@ namespace PowerSharp.Rendering;
 
 /// <summary>Draws the content of a graphic frame: a table, a chart or a SmartArt diagram (spec 24 section 6.10, FR-SCN-230, FR-SCN-238).</summary>
 /// <remarks>One instance serves all pages on several threads, so it keeps no state between calls and only reads the model.</remarks>
+[EditorBrowsable(EditorBrowsableState.Advanced)]
 public interface IGraphicFrameRenderer
 {
     /// <summary>Tells whether the renderer draws a frame.</summary>

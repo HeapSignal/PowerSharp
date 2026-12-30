@@ -1105,7 +1105,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.14.08 — SIMD equivalence tests
 
-- Status: todo
+- Status: review (the test exists and skips each width that the processor lacks, with the reason; ci.yml says what the processor has; missing: a run on x64 with AVX-512)
 - Estimate: S
 - Depends on: T25.13.02
 - Spec: TR-RAS-011, RR-RAS-012

@@ -67,6 +67,13 @@ jobs:
         run: |
           bash ../../eng/ci/annotate.sh npm run check:policy
           bash ../../eng/ci/annotate.sh npm test
+      # A release was measured on the reference computer before (_perf-gate.yml). Without a result the pages about speed show the runs of docs/perf/runs.
+      - name: Download the numbers of the reference computer
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "release-perf"
+          merge-multiple: true
+          path: artifacts/perf
       - name: Write the site and check its links
         run: bash eng/ci/annotate.sh bash eng/ci/docs-site.sh artifacts/docs-site "$(cut -d. -f1,2 <<< "$VERSION")"
       - name: List the paths that must exist

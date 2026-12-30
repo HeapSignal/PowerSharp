@@ -132,4 +132,5 @@ public sealed record EvalDataset(string Format, int Version, IReadOnlyList<EvalT
 [JsonSerializable(typeof(EvalDataset))]
 [JsonSerializable(typeof(EvalProfile))]
 [JsonSerializable(typeof(EvalReport))]
+[JsonSerializable(typeof(EvalRelease))]
 internal sealed partial class EvalJsonContext : JsonSerializerContext;

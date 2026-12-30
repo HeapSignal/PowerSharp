@@ -77,7 +77,7 @@ internal sealed class EmfDocumentWriter : IDisposable
         return writer.Guard(() =>
         {
             ExportPageSource scene = writer._scene!;
-            IReadOnlyList<PageRef> pages = scene.GetPages(ExportPageSelection.FromRefs([ElementRef.Of(slide)]) with { IncludeHidden = true });
+            IReadOnlyList<PageRef> pages = scene.GetPages(ExportPageSelection.FromRefs([ElementRef.Of(slide)]) with { IncludeHidden = true }, ct);
             return writer.WriteAlone(scene.Session.BuildPage(pages[0], ct).DisplayList, output, slide.GetTitle(), ct);
         });
     }
@@ -113,7 +113,7 @@ internal sealed class EmfDocumentWriter : IDisposable
         return writer.Guard(() =>
         {
             ExportPageSource scene = writer._scene!;
-            IReadOnlyList<PageRef> pages = scene.GetPages(options.Pages);
+            IReadOnlyList<PageRef> pages = scene.GetPages(options.Pages, ct);
             if (pages.Count == 0)
             {
                 SvgExportException.Throw(writer._reporter, DiagnosticDescriptors.SelectionProducesNoPages3, "The presentation has no slide to export.");

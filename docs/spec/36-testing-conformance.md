@@ -395,7 +395,7 @@ public static class AgentTaskSuite { public static AgentSuiteReport Run(IEnumera
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-TST-440 | Line and branch coverage MUST be collected for every CI test run with Microsoft code coverage and published per assembly. | P0 | M0 | C |
+| FR-TST-440 | Line and branch coverage MUST be collected for every CI test run with Microsoft code coverage and published per assembly. On Arm64 it is not collected, because the coverage engine cannot instrument programs there and its reports are empty (D-207). | P0 | M0 | C |
 | FR-TST-441 | Coverage targets at 1.0 MUST be: `PowerSharp.Primitives` and `PowerSharp.Packaging` ≥ 90% lines and ≥ 80% branches; `PowerSharp`, `PowerSharp.Graphics`, `PowerSharp.Text`, `PowerSharp.Imaging` and `PowerSharp.Rendering` ≥ 85% lines and ≥ 75% branches; exporters and importers ≥ 80% lines; overall ≥ 85% lines. | P0 | M7 | C |
 | FR-TST-442 | A pull request MUST NOT lower the line coverage of an assembly it touches by more than 0.5 percentage points unless its description states why. | P1 | M1 | C |
 | FR-TST-443 | Requirement coverage MUST be reported from `[Requirement]` attributes: each spec requirement ID with the tests that verify it, and P0 requirements without tests listed in the nightly report. | P0 | M1 | C |

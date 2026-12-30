@@ -1,1 +1,11 @@
 #nullable enable
+PowerSharp.Ai.Tokenizers.BpeTokenEstimator
+PowerSharp.Ai.Tokenizers.BpeTokenEstimator.BpeTokenEstimator(Microsoft.ML.Tokenizers.Tokenizer! tokenizer) -> void
+PowerSharp.Ai.Tokenizers.BpeTokenEstimator.Count(System.ReadOnlySpan<char> text) -> int
+static PowerSharp.Ai.Tokenizers.BpeTokenEstimator.Load(PowerSharp.Ai.Tokenizers.TokenEncoding encoding, System.IO.Stream! vocabulary) -> PowerSharp.Ai.Tokenizers.BpeTokenEstimator!
+static PowerSharp.Ai.Tokenizers.BpeTokenEstimator.Load(PowerSharp.Ai.Tokenizers.TokenEncoding encoding, System.ReadOnlyMemory<byte> vocabulary) -> PowerSharp.Ai.Tokenizers.BpeTokenEstimator!
+static PowerSharp.Ai.Tokenizers.BpeTokenEstimator.Load(PowerSharp.Ai.Tokenizers.TokenEncoding encoding, string! path) -> PowerSharp.Ai.Tokenizers.BpeTokenEstimator!
+PowerSharp.Ai.Tokenizers.TokenEncoding
+PowerSharp.Ai.Tokenizers.TokenEncoding.Cl100kBase = 1 -> PowerSharp.Ai.Tokenizers.TokenEncoding
+PowerSharp.Ai.Tokenizers.TokenEncoding.O200kBase = 2 -> PowerSharp.Ai.Tokenizers.TokenEncoding
+PowerSharp.Ai.Tokenizers.TokenEncoding.R50kBase = 0 -> PowerSharp.Ai.Tokenizers.TokenEncoding

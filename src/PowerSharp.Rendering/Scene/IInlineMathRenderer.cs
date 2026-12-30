@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.ComponentModel;
 using PowerSharp.Equations;
 using PowerSharp.Graphics.Building;
 
@@ -7,6 +8,7 @@ namespace PowerSharp.Rendering;
 
 /// <summary>Draws an equation that stands in a text (FR-SCN-148).</summary>
 /// <remarks>The rules of <see cref="IGraphicFrameRenderer"/> apply.</remarks>
+[EditorBrowsable(EditorBrowsableState.Advanced)]
 public interface IInlineMathRenderer
 {
     /// <summary>Tells whether the renderer draws an equation.</summary>

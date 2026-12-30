@@ -153,10 +153,17 @@
           "System.Security.Cryptography.Xml": "[11.0.1, )"
         }
       },
+      "powersharp-bench": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Rendering.Native": "[0.1.0-dev, )"
+        }
+      },
       "powersharp-docs-site": {
         "type": "Project",
         "dependencies": {
-          "PowerSharp.All": "[0.1.0-dev, )"
+          "PowerSharp.All": "[0.1.0-dev, )",
+          "powersharp-bench": "[0.1.0-dev, )"
         }
       },
       "powersharp.agents": {
@@ -178,6 +185,7 @@
       "powersharp.ai.tokenizers": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.ML.Tokenizers": "[3.0.0, )",
           "PowerSharp.Ai": "[0.1.0-dev, )"
         }
       },
@@ -344,6 +352,12 @@
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16"
         }
+      },
+      "Microsoft.ML.Tokenizers": {
+        "type": "CentralTransitive",
+        "requested": "[3.0.0, )",
+        "resolved": "3.0.0",
+        "contentHash": "0fee9Ydsd6zmq2ofM5cKeV/CzvEjzPbgwuqWyU3+imlDgbGA6DjnxTK13Gb0IyS9PPYdGphq+mILBcQvF+Z95A=="
       },
       "System.Formats.Cbor": {
         "type": "CentralTransitive",

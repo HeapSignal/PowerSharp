@@ -29,7 +29,7 @@
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 124 | 118 | 1 | 0 | 200.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 163 | 155 | 3 | 0 | 251.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 115 | 2 | 0 | 172 |
-| [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 87 | 3 | 0 | 180 |
+| [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 87 | 6 | 0 | 180 |
 | [E27](E27-pdf-export.md) | PDF export | 26 | 146 | 142 | 0 | 0 | 210.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 45 | 0 | 0 | 58.5 |
 | [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 61 | 0 | 0 | 83.5 |
@@ -38,25 +38,25 @@
 | [E32](E32-security.md) | Security: encryption, protection, signatures, labels | 18 | 88 | 80 | 1 | 0 | 106 |
 | [E33](E33-vba.md) | VBA projects | 11 | 35 | 32 | 0 | 0 | 49.8 |
 | [E34](E34-convenience-apis.md) | Convenience APIs and utilities | 14 | 69 | 64 | 1 | 0 | 86.3 |
-| [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 101 | 68 | 4 | 0 | 131.3 |
+| [E35](E35-nfr-performance.md) | Non-functional requirements and performance | 19 | 101 | 69 | 3 | 0 | 131.3 |
 | [E36](E36-testing-conformance.md) | Testing and conformance infrastructure | 28 | 117 | 102 | 0 | 0 | 179 |
 | [E38](E38-ai-agent-interface.md) | AI-first agent interface | 16 | 98 | 98 | 0 | 0 | 144.3 |
-| [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 106 | 4 | 0 | 150.5 |
+| [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 108 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 220 | 215 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 0 | 253 |
-| **Total** | | 929 | 4885 | 4590 | 67 | 1 | 7162.5 |
+| **Total** | | 929 | 4885 | 4594 | 69 | 1 | 7162.5 |
 
 Requirements defined in the spec: 8867.
 
 ## Next ready tasks
 
 - T21.16.06 (M1, P0, M) — Microsoft 365 content fixtures
-- T25.14.08 (M2, P0, S) — SIMD equivalence tests
 - T35.01.03 (M2, P0, S) — R1 runner provisioning
 - T35.03.03 (M2, P0, S) — Input registration
 - T25.19.03 (M2, P1, S) — XML documentation review and API baseline
 - T41.03.09 (M3, P0, S) — Determinism of runs
-- T39.20.01 (M3, P2, S) — Package and estimator adapters
+- T39.21.01 (M3, P1, M) — Agent Framework sample
 - T15.21.01 (M4, P0, M) — Media and objects corpus
 - T18.01.05 (M4, P0, M) — PowerPoint-open check for created files
 - T17.32.06 (M4, P1, S) — Reviewer-ranked readability corpus and overhead benchmark
+- T18.11.05 (M4, P1, M) — Author the 14 quick styles

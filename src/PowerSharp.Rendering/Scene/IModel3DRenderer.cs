@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.ComponentModel;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Shapes;
 
@@ -7,6 +8,7 @@ namespace PowerSharp.Rendering;
 
 /// <summary>Draws a view of a 3D model (FR-SCN-236).</summary>
 /// <remarks>The rules of <see cref="IGraphicFrameRenderer"/> apply.</remarks>
+[EditorBrowsable(EditorBrowsableState.Advanced)]
 public interface IModel3DRenderer
 {
     /// <summary>Tells whether the renderer draws a 3D model.</summary>

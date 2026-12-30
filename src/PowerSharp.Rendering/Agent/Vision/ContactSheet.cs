@@ -181,7 +181,7 @@ internal static class ContactSheetRenderer
         var clock = new ClockProbe(options.Render.Time);
         RenderOptions scene = store is null ? options.Render : CachingRenderer.SceneOptions(options.Render) with { Time = clock };
         using var dispatch = new RasterDispatch(presentation, VisionRenderer.RasterOf(options.Format, options.JpegQuality, options.Simulation, options.RasterBackend), scene, fonts);
-        IReadOnlyList<PageRef> pages = dispatch.Session.ListPages(options.Slides, ct);
+        IReadOnlyList<PageRef> pages = dispatch.Session.GetPages(options.Slides, ct);
         if (pages.Count == 0)
         {
             throw new ArgumentException("The selection has no slide.", nameof(options));

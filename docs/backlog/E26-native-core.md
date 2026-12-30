@@ -646,7 +646,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.08.06 — Native image decoding decision
 
-- Status: todo
+- Status: in-progress (the benchmark, the method and a recommendation are there, docs/native/image-decoding-decision.md; missing: the numbers, and the owner's decision, D-063)
 - Milestone: M7
 - Priority: P3
 - Estimate: S
@@ -868,7 +868,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.11.06 — AVX-512 kernels and evaluation
 
-- Status: todo
+- Status: in-progress (the kernels, their selection by force and the comparisons are there; under Miri they give the bytes of the scalar ones, as SSE4.1 and AVX2 do; missing: comparison and times on two generations of processors with AVX-512, which the job `AVX-512` of native.yml collects)
 - Milestone: M7
 - Priority: P2
 - Estimate: M
@@ -1169,7 +1169,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.15.06 — Gate runs for every native RID
 
-- Status: todo
+- Status: in-progress (propose-native-gate.yml measures, decides and opens the pull request; missing: a dispatched run)
 - Estimate: S
 - Depends on: T26.15.04, T26.15.05, T26.13.02
 - Spec: TR-NAT-012, FR-NAT-191

@@ -5,19 +5,20 @@ using System.Text.Json;
 
 namespace PowerSharp.Bench;
 
-/// <summary>The commands of the harness for the nightly report and for a release: <c>regressions</c>, <c>release-gate</c>, <c>release-report</c> and <c>native-gate</c>.</summary>
+/// <summary>The commands of the harness for the nightly report and for a release: <c>regressions</c>, <c>release-gate</c>, <c>release-report</c>, <c>publish-run</c> and <c>native-gate</c>.</summary>
 internal static class ReleaseCommands
 {
     public const string Usage =
         "  regressions         --store folder --out issues.json\n"
         + "  release-gate <results.json>...   --commit sha [--budgets eng/perf-budgets.json] [--exceptions docs/perf/exceptions.md] [--date yyyy-mm-dd] [--out notes.md]\n"
         + "  release-report <results.json>... --version v --out folder [--store folder] [--budgets eng/perf-budgets.json]\n"
+        + "  publish-run <results.json>...    --branch main [--store docs/perf/runs]\n"
         + "  native-gate <folder with <rid>/results.json> --evidence folder --version v --commit sha --rid r... [--report docs/perf/native-gate.md] [--defaults NativeDefaults.g.cs] [--repository folder]\n";
 
     /// <summary>The options of these commands, each with a value.</summary>
     public static readonly IReadOnlySet<string> Options = new HashSet<string>(StringComparer.Ordinal) { "--commit", "--budgets", "--exceptions", "--date", "--version", "--evidence", "--rid", "--report", "--defaults", "--repository" };
 
-    private static readonly string[] s_names = ["regressions", "release-gate", "release-report", "native-gate"];
+    private static readonly string[] s_names = ["regressions", "release-gate", "release-report", "publish-run", "native-gate"];
 
     public static bool Has(string command)
     {
@@ -42,6 +43,7 @@ internal static class ReleaseCommands
             {
                 "regressions" => Regressions(Need("--store"), Need("--out"), output),
                 "release-gate" => Gate(words, Need("--commit"), Value, output),
+                "publish-run" => Publish(words, Need("--branch"), Value("--store") ?? PublishedRuns.DefaultFolder, output),
                 "release-report" => Report(words, Need("--version"), Need("--out"), Value, output),
                 _ => Native(words, Need("--evidence"), Need("--version"), Need("--commit"), options.TryGetValue("--rid", out List<string>? rids) ? rids : throw new ArgumentException("native-gate needs --rid"), Value, output),
             };
@@ -133,6 +135,12 @@ internal static class ReleaseCommands
         }
 
         output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"wrote {outcomes.Count} budgets and {charts} charts to {folder}"));
+        return 0;
+    }
+
+    private static int Publish(IReadOnlyList<string> words, string branch, string folder, TextWriter output)
+    {
+        output.WriteLine("wrote " + PublishedRuns.Add(folder, new BenchmarkRun(BenchmarkRun.CurrentSchemaVersion, Results(words)), branch));
         return 0;
     }
 

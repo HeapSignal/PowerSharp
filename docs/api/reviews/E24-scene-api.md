@@ -10,11 +10,11 @@ Scope: the public types of scene construction in `PowerSharp.Rendering` (spec 24
 | API3 | Met. Every class and record is `sealed` or static, except `PageLayoutOptions`: it is abstract with a constructor that only the library can call, so its three layouts are all there are. `PageRef`, the only small value, is a `readonly record struct`. |
 | API4 | Met. `RenderSession.GetPages` and `SceneMetrics.Elements` are `IReadOnlyList`, `SceneOverrides.Elements` is an `IReadOnlyDictionary`. The results have no mutation methods, because they are not edited. `BuildPages` and `RenderPages` are `IEnumerable`, so that pages are built while they are read. |
 | API5 | Met for lengths that a caller sets: `CommentsAreaOptions.Width` is a `Length` and `HandoutPageLayout.PageSize` a `Size2D`. Results are in points of the page, see point 1. Opacities and shares are fractions from 0 to 1. |
-| API6 | Met, except for `RenderSession.GetPages`, see point 2. The calls that build pages take a `CancellationToken`, and `BuildPages` reports to `RenderOptions.Progress`. |
+| API6 | Met. `RenderSession.GetPages` and the calls that build pages take a `CancellationToken`, and `BuildPages` reports to `RenderOptions.Progress`. |
 | API7 | Does not apply: the scene types read and write no files. `IVideoFrameSource` gives a `ReadOnlyMemory<byte>`. |
 | API8 | Options are records with init-only properties that check their values. The entry points that draw pixels take two of them, see point 3. |
 | API9 | Met. The build fails on a public member without documentation (CS1591), and all 45 types of the scope have a summary for the type and for each member. |
-| API11 | Open, see point 4. |
+| API11 | Met. The types and members for those who extend the renderer carry `EditorBrowsable(Advanced)`, see point 4. |
 | API12 | Met. No type of `System.Drawing` is in the baseline. |
 | FR-SCN-494, namespace | Met. All types of the sketch are in `PowerSharp.Rendering`, whatever folder their file is in, and the entry points are extension methods of `RenderingExtensions`. `GrayscaleMode` belongs to the model and is in `PowerSharp.Shapes` of the core assembly. |
 | Backend neutrality | Met. No member of `RenderOptions` belongs to one output format. |
@@ -41,12 +41,12 @@ Three enumerations tell the kind of a page:
 
 ## Points to decide
 
-Points 1 to 4 deviate from API5, API6, API8 and API11. The [review guide](../review-guide.md) asks for a change of the spec and a decision entry for each one that is kept.
+Points 1 and 3 deviate from API5 and API8. The [review guide](../review-guide.md) asks for a change of the spec and a decision entry for each one that is kept; D-164 is the entry. Points 2 and 4 were changed on 2026-12-30, as the default of D-164 says.
 
 1. `ElementMetrics`, `TextMetrics`, `SubElementMetrics` and `SceneContext` give places and sizes as `float` points, `RectangleF` and `Matrix3x2`, not as `Length`. They describe the display list, which has the same unit. Default: keep them.
-2. `RenderSession.GetPages` takes no token, although it lays out long notes and comments to count their pages. `BuildPages` and the exporters cancel that work through an internal method. Default: add `CancellationToken ct = default` before 1.0.
+2. Done: `RenderSession.GetPages` lays out long notes and comments to count their pages, and takes `CancellationToken ct = default` as its last parameter. `BuildPages` and the exporters pass their token on.
 3. `RenderToImage` and `RenderPages` take `RasterOptions` and `RenderOptions`, and the shape forms of `BuildScene` and `BuildDisplayList` take `ShapePageOptions` and `RenderOptions`; API8 allows one. `TiffExportOptions.Render` shows the other way, one record inside the other. Default: keep the sketch, because the first record is about the output and the second about the content, and state the exception in API8.
-4. `ISceneOverlay`, `SceneContext`, the renderer interfaces of `SceneContributors` and `RenderSession.ImageMaterializer` are for those who extend the renderer, but do not carry `EditorBrowsable(Advanced)`. Default: add it before 1.0 to all of them but `ISceneOverlay`.
+4. Done: `SceneContext`, the renderer interfaces of `SceneContributors` (`IGraphicFrameRenderer`, `IInlineMathRenderer`, `IInkRenderer`, `IModel3DRenderer` and `IRasterIslandRenderer`) and `RenderSession.ImageMaterializer` are for those who extend the renderer, and carry `EditorBrowsable(Advanced)`. `ISceneOverlay` does not, because a watermark needs it, and neither does `IVideoFrameSource`, which every application with videos implements.
 5. `SceneOverrides` keeps the dictionary of the caller and does not copy it. A caller that changes it while pages are built changes the result. Done: the documentation says so (T24.29.04).
 
 ## Documentation review (T24.29.04)

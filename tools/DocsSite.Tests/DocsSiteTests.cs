@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text.RegularExpressions;
+using PowerSharp.Bench;
 using PowerSharp.DocsSite.Slides;
 
 namespace PowerSharp.DocsSite.Tests;
@@ -130,6 +131,110 @@ public sealed partial class DocsSiteTests
         {
             Assert.Contains($"data-shape=\"{name}\"", svg);
         }
+    }
+
+    [TestMethod]
+    [TestCategory("FR-NFR-073")]
+    [TestCategory("NFR-NFR-266")]
+    public void ThePagesAboutSpeed_ShowEachBudgetBesideItsValue_AndDrawTheTrend()
+    {
+        using TempRepository repository = SmallRepository();
+        DateTimeOffset day = new(2026, 6, 1, 0, 0, 0, TimeSpan.Zero);
+        string runs = Path.Combine(repository.Root, PublishedRuns.DefaultFolder);
+        _ = PublishedRuns.Add(runs, Run("R3", "aaaaaaaaaaaa", day, ("load.S", 12), ("save.S", 30)), "main");
+        _ = PublishedRuns.Add(runs, Run("R3", "bbbbbbbbbbbb", day.AddDays(1), ("load.S", 10)), "main");
+
+        PageData[] pages = [.. new PerformancePages(repository.Root, repository.Root, static text => text ?? "").Write()];
+
+        const string Rows = """
+            <tr id="NFR-NFR-001"><td>Loading an S deck must take at most 15 ms.</td><td>load.S at most 15 ms</td><td>10 ms, 95th percentile 10 ms</td><td>within the limit</td></tr>
+            <tr id="NFR-NFR-002"><td>Saving must take at most 20 ms.</td><td>save.S at most 20 ms</td><td>30 ms, 95th percentile 30 ms</td><td><span class="tag error">over the limit</span></td></tr>
+            <tr id="NFR-NFR-003"><td>Rendering is fast.</td><td>render.S at most 5 ms</td><td>render.S was not measured</td><td>not measured completely</td></tr>
+            <tr id="NFR-NFR-004"><td>A package is small.</td><td>see the specification</td><td>held by the size check</td><td>checked by another test</td></tr>
+
+            """;
+        Assert.AreEqual("performance/", pages[0].Path);
+        Assert.Contains(Rows.ReplaceLineEndings("\n"), pages[0].Html);
+        Assert.Contains("These are not numbers of the reference computer.", pages[0].Html);
+        Assert.Contains("a &lt;cpu&gt;, 8 logical cores, 32 GB of memory, an OS, .NET 10.0.0, in 2 runs from 2026-06-01 to 2026-06-02, the last of commit <code>bbbbbbbbb</code>", pages[0].Html);
+        Assert.AreEqual("performance/benchmarks/", pages[1].Path);
+        Assert.Contains("alt=\"Median time of load.S in 2 runs: 12.0 ms on 2026-06-01, 10.0 ms on 2026-06-02\"", pages[1].Html);
+        Assert.DoesNotContain("save.S.svg", pages[1].Html, "one run is no trend");
+        string chart = Assert.ContainsSingle(Directory.GetFiles(Path.Combine(repository.Root, "performance", "charts")));
+        Assert.Contains("2 runs from 2026-06-01 to 2026-06-02", File.ReadAllText(chart));
+    }
+
+    [TestMethod]
+    [TestCategory("NFR-NFR-266")]
+    public void ThePagesAboutSpeed_PreferTheReferenceComputer_AndSayWhenThereIsNoRun()
+    {
+        using TempRepository repository = SmallRepository();
+        DateTimeOffset day = new(2026, 6, 1, 0, 0, 0, TimeSpan.Zero);
+        string runs = Path.Combine(repository.Root, PublishedRuns.DefaultFolder);
+
+        Assert.Contains("Nothing was measured yet.", First());
+        _ = PublishedRuns.Add(runs, Run("R1", "aaaaaaaaaaaa", day, ("load.S", 14)), "main");
+        _ = PublishedRuns.Add(runs, Run("unregistered", "bbbbbbbbbbbb", day.AddDays(1), ("load.S", 10)), "main");
+
+        string page = First();
+
+        Assert.Contains("The numbers are of the reference computer", page);
+        Assert.Contains("14 ms, 95th percentile 14 ms", page);
+        Assert.DoesNotContain("not numbers of the reference computer", page);
+
+        string First()
+        {
+            return new PerformancePages(repository.Root, repository.Root, static text => text ?? "").Write()[0].Html;
+        }
+    }
+
+    // The runs that are in the repository, as the site shows them.
+    [TestMethod]
+    [TestCategory("NFR-NFR-266")]
+    public void ThePublishedRuns_GiveTheNumbersOfThePages()
+    {
+        IReadOnlyList<TrendRecord> runs = PublishedRuns.Read(Path.Combine(Repository.Root, PublishedRuns.DefaultFolder));
+
+        Assert.IsNotEmpty(runs);
+        Assert.IsGreaterThan(200, PublishedRuns.Newest(runs).Count);
+        Assert.IsTrue(runs.SelectMany(static run => run.Run.Results).All(static result => result.SampleMs.Count == 0), "published runs have no samples");
+        string output = Directory.CreateTempSubdirectory("docs-site").FullName;
+        try
+        {
+            string page = new PerformancePages(Repository.Root, output, static text => text ?? "").Write()[0].Html;
+            Assert.AreEqual(PublishedRuns.IsReference(runs[^1]), !page.Contains("These are not numbers of the reference computer.", StringComparison.Ordinal));
+            Assert.AreEqual(PerfBudgets.Parse(Repository.Read(PerfBudgets.DefaultPath)).Budgets.Count, page.Split("<tr id=").Length - 1);
+            Assert.DoesNotContain("(NFR-", page);
+        }
+        finally
+        {
+            Directory.Delete(output, recursive: true);
+        }
+    }
+
+    private static TempRepository SmallRepository()
+    {
+        return new TempRepository()
+            .Write("docs/spec/35-nfr-performance.md", """
+                | NFR-NFR-001 | Loading an S deck MUST take at most 15 ms (NFR-ARC-002). | P1 | M7 | B |
+                | NFR-NFR-002 | Saving MUST take at most 20 ms. | P1 | M7 | B |
+                | NFR-NFR-003 | Rendering is fast. | P1 | M7 | B |
+                | NFR-NFR-004 | A package is small. | P1 | M7 | B |
+                """)
+            .Write(PerfBudgets.DefaultPath, """
+                { "version": 1, "budgets": [
+                  { "id": "NFR-NFR-001", "checks": [{ "benchmark": "load.S", "maxMs": 15 }] },
+                  { "id": "NFR-NFR-002", "checks": [{ "benchmark": "save.S", "maxMs": 20 }] },
+                  { "id": "NFR-NFR-003", "checks": [{ "benchmark": "render.S", "maxMs": 5 }] },
+                  { "id": "NFR-NFR-004", "heldBy": "the size check" }] }
+                """);
+    }
+
+    private static BenchmarkRun Run(string machine, string commit, DateTimeOffset time, params (string Id, double Milliseconds)[] results)
+    {
+        EnvironmentInfo computer = new(machine, "a <cpu>", 8, 8, 32L << 30, "an OS", "linux-x64", "10.0.0", "concurrent", false, true, false, true);
+        return new BenchmarkRun(BenchmarkRun.CurrentSchemaVersion, [.. results.Select(result => new BenchmarkResult(
+            result.Id, [], "load", "S", "input", "hash", computer, result.Milliseconds, result.Milliseconds, result.Milliseconds, 15, 2048, 1, 1, 0, 0, 0, "managed", commit, time) { SampleMs = [result.Milliseconds] })]);
     }
 
     [GeneratedRegex("//@(\\w+)")]

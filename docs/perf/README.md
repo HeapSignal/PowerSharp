@@ -13,12 +13,20 @@ The budgets are in [spec 35 section 9](../spec/35-nfr-performance.md#9-non-funct
 
 ## Published numbers
 
-Every release has a page with each budget beside the measured value, and a chart for each benchmark of the last runs:
+The documentation site has two pages that are made from the runs in `docs/perf/runs`: every budget beside the measured value (`performance/`), and every benchmark with a chart of its median from the second run on (`performance/benchmarks/`). They say which computer was measured. The numbers of the reference computer R1 come first; as long as there are none, the pages show those of another computer and say that these do not decide whether a budget is met.
+
+To publish a run, measure on a computer that does nothing else, add the results, and commit the new file. Its samples are left out:
+
+```bash
+dotnet run --project tools/PowerSharp.Bench -c Release -- publish-run results.json --branch main
+```
+
+Compare only runs of one computer. The folder of a computer has its profile ([machines.md](machines.md)), system, processor and number of cores in its name.
+
+For a release, `release.yml` measures on R1. The site of the release then has these numbers, and `powersharp-bench release-gate` refuses the release when a budget is missed without an exception. The same tables as Markdown:
 
 ```bash
 dotnet run --project tools/PowerSharp.Bench -c Release -- release-report results.json --version 1.0.0 --out artifacts/perf-pages --store artifacts/perf-trend
 ```
-
-`release.yml` writes them on R1, and `powersharp-bench release-gate` refuses the release when a budget is missed without an exception. Without R1 there are no numbers, and none are published: those of another computer say nothing about the budgets.
 
 A budget that nothing measures yet has `open` in `eng/perf-budgets.json` with the reason. It counts as missed.

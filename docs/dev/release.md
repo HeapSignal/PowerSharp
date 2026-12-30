@@ -8,7 +8,7 @@ person has agreed. The logic is in `powersharp-eng` and in `eng/release`; both c
 
 ## Procedure
 
-1. Go through the [reliability checklist](../release/reliability-checklist.md) and [audit the documentation site](../accessibility/site-audit.md). Commit both records.
+1. Go through the [reliability checklist](../release/reliability-checklist.md) and [audit the documentation site](../accessibility/site-audit.md). Commit both records. Measure the AI features (`dotnet run --project eval/PowerSharp.Eval -c Release -- measure 1.2.3`) and commit the two files that it writes: [quality.md](../ai/quality.md) compares the release with the one before.
 2. Start the workflow by hand on `main` with the tag and `dry-run` (the default). It makes every file, needs no secret and publishes nothing. Read the summary: a line `Skipped` names what
    was not done, such as signing.
 3. When the gate of the native core says that a default changes, commit the two files of the artifact `native-gate` and start again. It measures the commit that is released, and counts no result from before the last change of `native/`.

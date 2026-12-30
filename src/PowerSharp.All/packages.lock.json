@@ -59,6 +59,7 @@
       "powersharp.ai.tokenizers": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.ML.Tokenizers": "[3.0.0, )",
           "PowerSharp.Ai": "[0.1.0-dev, )"
         }
       },
@@ -191,6 +192,12 @@
         "requested": "[11.1.0, )",
         "resolved": "11.1.0",
         "contentHash": "LM+MEQoOk7r+QPXSWPePg6WY9qYKLa2kDyzsV6lkpoMCSifrrO5+XlqFmOPKRnqRQKjssVznBtRc2KkAC9U23A=="
+      },
+      "Microsoft.ML.Tokenizers": {
+        "type": "CentralTransitive",
+        "requested": "[3.0.0, )",
+        "resolved": "3.0.0",
+        "contentHash": "0fee9Ydsd6zmq2ofM5cKeV/CzvEjzPbgwuqWyU3+imlDgbGA6DjnxTK13Gb0IyS9PPYdGphq+mILBcQvF+Z95A=="
       },
       "System.Formats.Cbor": {
         "type": "CentralTransitive",

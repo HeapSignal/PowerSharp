@@ -50,7 +50,7 @@ public static class RasterExportExtensions
         raster.Validate();
         ct.ThrowIfCancellationRequested();
         using var export = new RasterDispatch(presentation, raster, render ?? new RenderOptions());
-        IReadOnlyList<PageRef> selected = export.Session.ListPages(pages ?? PageSelection.AllSlides, ct);
+        IReadOnlyList<PageRef> selected = export.Session.GetPages(pages ?? PageSelection.AllSlides, ct);
         export.ShareThreads(selected.Count);
 
         // Pages that render at the same time are also encoded at the same time: the file of a PNG takes longer than its pixels.
@@ -127,7 +127,7 @@ public static class RasterExportExtensions
         var raster = tiff.ToRasterOptions();
         ct.ThrowIfCancellationRequested();
         using var export = new RasterDispatch(presentation, raster, tiff.Render);
-        IReadOnlyList<PageRef> selected = export.Session.ListPages(pages ?? PageSelection.AllSlides, ct);
+        IReadOnlyList<PageRef> selected = export.Session.GetPages(pages ?? PageSelection.AllSlides, ct);
         if (selected.Count == 0)
         {
             throw new InvalidOperationException("The selection has no page, and a TIFF file needs one.");

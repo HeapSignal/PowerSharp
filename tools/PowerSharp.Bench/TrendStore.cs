@@ -47,6 +47,12 @@ public sealed class TrendStore(string folder)
             throw new ArgumentException($"the results name no computer; set {EnvironmentProbe.MachineVariable} to its profile (docs/perf/machines.md)", nameof(environment));
         }
 
+        return NameOf(environment);
+    }
+
+    /// <summary>The name of <see cref="ComputerOf"/>, also of a computer without a profile.</summary>
+    internal static string NameOf(EnvironmentInfo environment)
+    {
         StringBuilder name = new();
         foreach (char c in string.Create(CultureInfo.InvariantCulture, $"{environment.Machine} {environment.Rid} {environment.Cpu} {environment.LogicalCores}"))
         {
@@ -70,10 +76,15 @@ public sealed class TrendStore(string folder)
     /// <exception cref="IOException">The store has another run of this commit, computer and time: a run is never replaced.</exception>
     public string Append(BenchmarkRun run, string branch)
     {
+        return Append(run, branch, ComputerOf);
+    }
+
+    internal string Append(BenchmarkRun run, string branch, Func<EnvironmentInfo, string> nameOf)
+    {
         ArgumentNullException.ThrowIfNull(run);
         ArgumentException.ThrowIfNullOrWhiteSpace(branch);
         string[] commits = [.. run.Results.Select(static result => result.CommitSha).Distinct(StringComparer.Ordinal)];
-        string[] computers = [.. run.Results.Select(static result => ComputerOf(result.Environment)).Distinct(StringComparer.Ordinal)];
+        string[] computers = [.. run.Results.Select(result => nameOf(result.Environment)).Distinct(StringComparer.Ordinal)];
         if (commits is not [var commit] || computers is not [var computer])
         {
             throw new ArgumentException("a run in the store has results, all of one commit and one computer", nameof(run));

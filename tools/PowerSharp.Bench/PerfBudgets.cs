@@ -115,7 +115,11 @@ public enum BudgetState
 /// <param name="State">How it fares.</param>
 /// <param name="Limits">The limits, one for each check.</param>
 /// <param name="Measured">The measured values, or why there is none.</param>
-public sealed record BudgetOutcome(string Id, BudgetState State, IReadOnlyList<string> Limits, IReadOnlyList<string> Measured);
+public sealed record BudgetOutcome(string Id, BudgetState State, IReadOnlyList<string> Limits, IReadOnlyList<string> Measured)
+{
+    /// <summary>Whether a figure was measured and is outside its limit. A budget can also be unmet because a figure is missing.</summary>
+    public bool IsExceeded { get; init; }
+}
 
 /// <summary>Compares results with the budgets.</summary>
 public static class BudgetJudge
@@ -137,10 +141,12 @@ public static class BudgetJudge
             List<string> limits = [];
             List<string> measured = [];
             bool met = budget.Open is null;
+            bool exceeded = false;
             foreach (BudgetCheck check in budget.Checks)
             {
-                (bool holds, string limit, string value) = Judge(check, byId);
+                (bool holds, bool outside, string limit, string value) = Judge(check, byId);
                 met &= holds;
+                exceeded |= outside;
                 limits.Add(limit);
                 measured.Add(value);
             }
@@ -157,17 +163,18 @@ public static class BudgetJudge
                 measured.Add("not measured: " + budget.Open);
             }
 
-            outcomes.Add(new BudgetOutcome(budget.Id, !met ? BudgetState.Unmet : budget.Checks.Count == 0 ? BudgetState.HeldElsewhere : BudgetState.Met, limits, measured));
+            outcomes.Add(new BudgetOutcome(budget.Id, !met ? BudgetState.Unmet : budget.Checks.Count == 0 ? BudgetState.HeldElsewhere : BudgetState.Met, limits, measured) { IsExceeded = exceeded });
         }
 
         return outcomes;
     }
 
-    private static (bool Holds, string Limit, string Measured) Judge(BudgetCheck check, Dictionary<string, BenchmarkResult> results)
+    private static (bool Holds, bool IsOutside, string Limit, string Measured) Judge(BudgetCheck check, Dictionary<string, BenchmarkResult> results)
     {
         List<string> limits = [];
         List<string> values = [];
         bool holds = true;
+        bool outside = false;
         BenchmarkResult? result = results.GetValueOrDefault(check.Benchmark);
         BenchmarkResult? over = check.Over is null ? null : results.GetValueOrDefault(check.Over);
         string? missing = result is null ? $"{check.Benchmark} was not measured" : check.Over is not null && over is null ? $"{check.Over} was not measured" : null;
@@ -184,6 +191,7 @@ public static class BudgetJudge
             if (judge() is { } judged)
             {
                 holds &= judged.Holds;
+                outside |= !judged.Holds;
                 values.Add(judged.Value);
             }
             else
@@ -250,7 +258,7 @@ public static class BudgetJudge
                 Figure(result!, check.Measurement) is { } count ? (count / result!.MedianMs * 1000 >= minPerSecond, $"{Number(count / result.MedianMs * 1000)} per second") : null);
         }
 
-        return (holds, string.Join("; ", limits), missing ?? string.Join("; ", values));
+        return (holds, outside, string.Join("; ", limits), missing ?? string.Join("; ", values));
 
         double? Ratio()
         {

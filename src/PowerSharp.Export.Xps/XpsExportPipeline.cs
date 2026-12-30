@@ -46,7 +46,7 @@ internal static class XpsExportPipeline
         var reporter = new DiagnosticsReporter(sink);
         using var scene = new ExportPageSource(presentation, options.Rendering.WithoutChartDataTables() with { Diagnostics = sink, MetafilesAsImages = options.Images.MetafilesAsPng }, options.Layout, options.Runtime.Limits);
         RenderSession session = scene.Session;
-        IReadOnlyList<PageRef> pages = scene.GetPages(options.Pages);
+        IReadOnlyList<PageRef> pages = scene.GetPages(options.Pages, ct);
         if (pages.Count == 0)
         {
             XpsDiagnostics.ThrowNoPages(reporter);

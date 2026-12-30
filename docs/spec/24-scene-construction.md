@@ -65,7 +65,7 @@ public sealed class RenderSession : IDisposable
     public static RenderSession Create(Presentation presentation, RenderOptions? options = null);
     public long PresentationVersion { get; }                 // version captured at creation
     public RenderOptions Options { get; }
-    public IReadOnlyList<PageRef> GetPages(PageSelection selection);
+    public IReadOnlyList<PageRef> GetPages(PageSelection selection, CancellationToken ct = default);
     public ScenePage BuildPage(PageRef page, CancellationToken ct = default);
     public IEnumerable<ScenePage> BuildPages(PageSelection selection, CancellationToken ct = default); // ordered, parallel inside
     public ScenePage BuildShapePage(ElementRef shape, ShapePageOptions? options = null, CancellationToken ct = default); // vector page of one shape

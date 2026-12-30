@@ -25,7 +25,7 @@ import { Shell, folderOf } from './shell';
         </nav>
       }
       <nav aria-label="More">
-        <a [href]="site.repository">Source</a><a href="llms.txt">llms.txt</a><a href="schemas/">Schemas</a><a [href]="site.repository + '/issues'">Report a problem</a>
+        <a [href]="site.repository">Source</a><a href="llms.txt">llms.txt</a><a href="schemas/">Schemas</a><a href="performance/">Speed</a><a [href]="site.repository + '/issues'">Report a problem</a>
       </nav>
     </footer>
     <docs-search />

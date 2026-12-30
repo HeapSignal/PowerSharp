@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.Animation;
@@ -69,6 +70,7 @@ public sealed class RenderSession : IDisposable
     /// Gets the source of the pixels of the pictures on the pages of the session. Pass it to the backend that draws them, for example as
     /// <see cref="Raster.RasterBackendOptions.ImageMaterializer"/>. It keeps what it decoded and works until the session or the presentation is disposed.
     /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
     public IImageMaterializer ImageMaterializer => _images;
 
     // The file of a picture, which the PDF export embeds unchanged when it can (FR-PDF-142).
@@ -114,18 +116,14 @@ public sealed class RenderSession : IDisposable
     /// more room follow on pages with a <see cref="PageRef.SubPage"/> above 0. Layouts and masters are never listed; address them with a <see cref="PageRef"/> of their kind.
     /// </remarks>
     /// <param name="selection">The slides.</param>
+    /// <param name="ct">A token that cancels the call. Long notes and comments are laid out to count their pages, which can take a while.</param>
     /// <returns>The pages in the order of the selection; empty when every selected slide is hidden.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="selection"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="selection"/> names a slide that does not exist.</exception>
     /// <exception cref="InvalidOperationException">The presentation changed after the session was created.</exception>
     /// <exception cref="ObjectDisposedException">The session or the presentation was disposed.</exception>
-    public IReadOnlyList<PageRef> GetPages(PageSelection selection)
-    {
-        return ListPages(selection, CancellationToken.None);
-    }
-
-    /// <summary>Lists the pages; long notes and comments are laid out for it, which the token cancels.</summary>
-    internal IReadOnlyList<PageRef> ListPages(PageSelection selection, CancellationToken ct)
+    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
+    public IReadOnlyList<PageRef> GetPages(PageSelection selection, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(selection);
         State? state = Volatile.Read(ref _state);
@@ -269,7 +267,7 @@ public sealed class RenderSession : IDisposable
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled; mostly thrown while the pages are enumerated.</exception>
     public IEnumerable<ScenePage> BuildPages(PageSelection selection, CancellationToken ct = default)
     {
-        IReadOnlyList<PageRef> pages = ListPages(selection, ct);
+        IReadOnlyList<PageRef> pages = GetPages(selection, ct);
         return BuildPages(pages, Options.MaxDegreeOfParallelism, ct);
     }
 

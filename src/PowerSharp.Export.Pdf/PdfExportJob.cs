@@ -102,7 +102,7 @@ internal sealed class PdfExportJob : IDisposable
             _options.Layout,
             _options.Runtime.Limits);
         _session = _scene.Session;
-        _source = new PdfPageSource(_scene, _options, _reporter);
+        _source = new PdfPageSource(_scene, _options, _reporter, _ct);
         int[] slides = [.. (_options.Rendering.IncludeHiddenSlides ? _options.Pages with { IncludeHidden = true } : _options.Pages).Resolve(_presentation).Select(static position => position - 1)];
         PdfMediaPolicy.Report(_presentation, slides, _reporter);
         _pipeline = new PdfExportPipeline(_source, _options, new PdfPageExtras(_presentation, _source.Pages, slides, _options), _ct);

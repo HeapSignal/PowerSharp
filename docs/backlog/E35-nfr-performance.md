@@ -555,7 +555,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.09.05 — Trend charts and published budgets
 
-- Status: in-progress (trend report and docs/perf/README.md exist; the build of the documentation site waits for D-020)
+- Status: done
 - Estimate: S
 - Depends on: T35.09.06
 - Spec: FR-NFR-073, NFR-NFR-266

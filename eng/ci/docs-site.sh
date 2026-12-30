@@ -7,6 +7,10 @@ cd "$(dirname "$0")/../.."
 site="$1"
 version="${2:-next}"
 if [[ "$version" == next ]]; then folder=next; else folder="v$version"; fi
+# The results of a release on the reference computer, for the pages about speed. They are published with the site and not committed.
+if [[ "$version" != next && -s artifacts/perf/results.json ]]; then
+  dotnet run --project tools/PowerSharp.Bench -c Release -- publish-run artifacts/perf/results.json --branch main
+fi
 dotnet run --project tools/DocsSite -c Release -- content . "$site" "$version"
 DOCS_CONTENT="$(cd "$site/$folder/content" && pwd)"
 export DOCS_CONTENT NG_CLI_ANALYTICS=false

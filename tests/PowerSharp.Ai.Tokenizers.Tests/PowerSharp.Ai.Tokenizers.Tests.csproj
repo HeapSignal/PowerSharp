@@ -5,6 +5,11 @@
     <RootNamespace>PowerSharp.Ai.Tokenizers.Tests</RootNamespace>
   </PropertyGroup>
 
+  <!-- The reference tokenizer of the token corpus, which does not use the package under test. -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\tokens\BytePairTokenizer.cs" Link="Sources\BytePairTokenizer.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Ai.Tokenizers\PowerSharp.Ai.Tokenizers.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />

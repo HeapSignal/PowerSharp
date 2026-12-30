@@ -1504,7 +1504,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.20.05 — Public API baseline and API review
 
-- Status: review (the record is written; a person has to sign it off, D-164)
+- Status: review (the default of D-164 is in the code since 2026-12-30; a person has to sign the record off)
 - Estimate: S
 - Depends on: T24.20.02, T24.20.03, T24.20.04
 - Spec: FR-SCN-494, IR-ARC-004, IR-ARC-003

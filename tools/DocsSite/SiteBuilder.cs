@@ -34,6 +34,7 @@ internal sealed partial class SiteBuilder(string repository, string output, stri
         Api();
         Guides();
         Schemas();
+        Performance();
         var front = new FrontPage(Path.Combine(repository, "docs", "site", "assets"), output, source => _pages[source]);
         WriteJson("front.json", front.Write());
         _written.Add("");
@@ -191,12 +192,17 @@ internal sealed partial class SiteBuilder(string repository, string output, stri
 
     private static string Inline(string? markdown)
     {
+        return Inline(markdown, static target => target);
+    }
+
+    private static string Inline(string? markdown, Func<string, string> link)
+    {
         if (string.IsNullOrEmpty(markdown))
         {
             return "";
         }
 
-        string html = MarkdownHtml.Convert(markdown, static target => target).Html.Trim();
+        string html = MarkdownHtml.Convert(markdown, link).Html.Trim();
         return html.StartsWith("<p>", StringComparison.Ordinal) && html.IndexOf("</p>", StringComparison.Ordinal) == html.Length - 4 ? html[3..^4] : html;
     }
 
@@ -210,7 +216,8 @@ internal sealed partial class SiteBuilder(string repository, string output, stri
     private void Api()
     {
         string folder = AppContext.BaseDirectory;
-        var api = new ApiReference(Directory.EnumerateFiles(folder, "PowerSharp*.dll").Order(StringComparer.Ordinal).Select(Assembly.LoadFrom));
+        var api = new ApiReference(Directory.EnumerateFiles(folder, "PowerSharp*.dll")
+            .Where(static file => Path.GetFileName(file).StartsWith("PowerSharp", StringComparison.Ordinal)).Order(StringComparer.Ordinal).Select(Assembly.LoadFrom));
         ApiPage[] pages = [.. api.Pages()];
         foreach (IGrouping<string, ApiPage> same in pages.GroupBy(static p => p.Name).Where(static g => g.Count() == 1 && g.Key.Length > 3))
         {
@@ -264,6 +271,16 @@ internal sealed partial class SiteBuilder(string repository, string output, stri
         }
 
         Write(new PageData("schemas/", "Schemas", "The JSON schemas of PowerSharp.", "", "Schemas", html.Append("</tbody></table></div>").ToString()));
+    }
+
+    private void Performance()
+    {
+        var pages = new PerformancePages(repository, output, text => Inline(text, target => Link(PerformancePages.BudgetSource, target)));
+        foreach (PageData page in pages.Write())
+        {
+            Write(page);
+            Find(page.Heading, page.Path, "Page", page.Description, "speed budget benchmark memory");
+        }
     }
 
     // An entry of the search: title, address, what it is, a sentence, further words.

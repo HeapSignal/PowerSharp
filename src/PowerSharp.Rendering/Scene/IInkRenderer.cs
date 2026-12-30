@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.ComponentModel;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Objects;
 
@@ -7,6 +8,7 @@ namespace PowerSharp.Rendering;
 
 /// <summary>Draws ink (FR-SCN-234).</summary>
 /// <remarks>The rules of <see cref="IGraphicFrameRenderer"/> apply.</remarks>
+[EditorBrowsable(EditorBrowsableState.Advanced)]
 public interface IInkRenderer
 {
     /// <summary>Tells whether the renderer draws an ink object.</summary>

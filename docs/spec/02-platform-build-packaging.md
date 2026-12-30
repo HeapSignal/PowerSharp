@@ -220,7 +220,7 @@ CI results that gate merge: everything in `ci`. Nightly regressions open issues 
 | FR-PLT-001 | Library packages MUST depend only on the shared framework and the allow-list in section 2.1. | P0 | M0 | C |
 | FR-PLT-002 | CI MUST fail if a library's resolved runtime dependency closure contains a package outside the allow-list. | P0 | M0 | C |
 | FR-PLT-010 | All library code MUST run on every RID in section 3 using the managed backend only. | P0 | M0–M7 | C |
-| FR-PLT-011 | Tier 1 RIDs MUST run the full test suite on every PR; Tier 2 nightly; Tier 3 weekly smoke. | P0 | M0 | C |
+| FR-PLT-011 | Tier 1 RIDs MUST run the full test suite on every PR; Tier 2 nightly; Tier 3 weekly smoke. When only documentation and npm projects differ from the last push to `main` whose `ci` passed, linux-x64 alone runs the full suite (D-206). | P0 | M0 | C |
 | FR-PLT-012 | Library code MUST NOT assume multithreading is available (browser-wasm). | P0 | M2 | U |
 | FR-PLT-020 | Every project MUST use the settings in section 5. | P0 | M0 | C |
 | FR-PLT-021 | An AOT smoke app MUST publish with `PublishAot=true` and run load → edit → save → render → PDF on each Tier 1 RID with zero AOT warnings. | P0 | M3 | C |

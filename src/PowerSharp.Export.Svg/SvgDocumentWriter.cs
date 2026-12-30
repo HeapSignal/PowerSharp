@@ -89,7 +89,7 @@ internal sealed class SvgDocumentWriter : IDisposable
         return writer.Guard(() =>
         {
             var selection = ExportPageSelection.FromRefs([ElementRef.Of(slide)]);
-            IReadOnlyList<PageRef> pages = writer.Scene.GetPages(selection with { IncludeHidden = true });
+            IReadOnlyList<PageRef> pages = writer.Scene.GetPages(selection with { IncludeHidden = true }, ct);
             ScenePage page = writer.Session.BuildPage(pages[0], ct);
             using var document = new MemoryStream();
             SvgExportStatistics statistics = writer.WritePage(page, document, slide.GetTitle(), slide.Number, declaration, ct, links: new SvgDeckLinkResolver(null, writer.Reporter));

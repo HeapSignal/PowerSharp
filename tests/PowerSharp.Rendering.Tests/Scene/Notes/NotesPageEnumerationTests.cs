@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Linq;
+using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene;
@@ -28,6 +30,22 @@ public sealed class NotesPageEnumerationTests
 
         PageRef[] expected = [.. scene.Presentation.Slides.Select(static slide => new PageRef(ScenePageKind.NotesPage, slide.Index, ElementRef.Of(slide)))];
         CollectionAssert.AreEqual(expected, session.GetPages(PageSelection.AllSlides).ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-SCN-003")]
+    public void GetPages_CanceledToken_EndsTheCall()
+    {
+        using var scene = new TestSceneEnvironment(slides: 2) { Fonts = TestFonts.Provider };
+        scene.Presentation.Slides[1].EnsureNotes().Text = string.Join('\n', Enumerable.Repeat("Line", 150));
+        using RenderSession notes = scene.NewSession(s_below);
+        using RenderSession slides = scene.NewSession(new RenderOptions());
+
+        Assert.ThrowsExactly<OperationCanceledException>(() => notes.GetPages(PageSelection.AllSlides, new CancellationToken(canceled: true)));
+        Assert.ThrowsExactly<OperationCanceledException>(() => slides.GetPages(PageSelection.AllSlides, new CancellationToken(canceled: true)));
+
+        // A canceled call leaves the session as it was.
+        Assert.HasCount(3, notes.GetPages(PageSelection.AllSlides, CancellationToken.None));
     }
 
     [TestMethod]

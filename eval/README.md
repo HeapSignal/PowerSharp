@@ -7,7 +7,8 @@ The features of `PowerSharp.Ai` run on recorded answers of models, and the resul
 | `datasets/manifest.json` | The tasks (generation, alternative texts, translation) with their inputs, their rubrics and licenses, and the list of the recordings |
 | `recordings/` | One file for each answer, in the format of [RecordingFormat.md](../tests/PowerSharp.Ai.TestKit/Recordings/RecordingFormat.md) |
 | `profiles/` | A prompt profile with its thresholds: `hosted.json` and `local-small.json` |
-| `PowerSharp.Eval/` | The runner and the metrics |
+| `results/` | One file for each release that was measured, `<version>.json`. There is none yet |
+| `PowerSharp.Eval/` | The runner, the metrics and the report of a release |
 | `PowerSharp.Eval.Tests/` | The tests, and the evaluation run |
 
 **The recordings that are here are scripted.** A person wrote them to test the runner; no model gave them. Their files are in `recordings/scripted/`, their provider and their model ID start with `scripted`, and the
@@ -32,3 +33,13 @@ The metrics are computed here. The package Microsoft.Extensions.AI.Evaluation th
 2. Read the answers: no names, addresses or keys of people.
 3. Add the file to `recordings` in the manifest with its profile and its license, which has to allow to publish the answers.
 4. Run `PowerSharp.Eval.Tests`.
+
+## The report of a release
+
+[docs/ai/quality.md](../docs/ai/quality.md) shows the numbers of the newest release beside those of the release before. Before you tag a release, run this and commit the two files that it writes:
+
+```bash
+dotnet run --project eval/PowerSharp.Eval -c Release -- measure 1.0.0
+```
+
+The exit code is 1 when a number misses its threshold. A change can come from PowerSharp or from new recordings; the page says when the recordings are not the same. `page` instead of `measure 1.0.0` only writes the page again.

@@ -65,7 +65,7 @@ public static class XamlExport
             used.Rendering.WithoutChartDataTables() with { Diagnostics = sink, IncludeHiddenSlides = used.IncludeHiddenSlides || used.Rendering.IncludeHiddenSlides },
             SlidePageLayout.Default,
             used.Runtime.Limits);
-        IReadOnlyList<PageRef> pages = scene.GetPages(used.Pages);
+        IReadOnlyList<PageRef> pages = scene.GetPages(used.Pages, ct);
         if (pages.Count == 0)
         {
             WebExportException.Throw(reporter, DiagnosticDescriptors.SelectionProducesNoPages4, "The presentation has no slide to export.");

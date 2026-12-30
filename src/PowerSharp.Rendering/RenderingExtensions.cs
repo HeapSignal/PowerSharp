@@ -245,7 +245,7 @@ public static class RenderingExtensions
     {
         using var dispatch = new RasterDispatch(presentation, raster, render);
         RenderSession session = dispatch.Session;
-        IReadOnlyList<PageRef> pages = session.ListPages(selection, ct);
+        IReadOnlyList<PageRef> pages = session.GetPages(selection, ct);
         dispatch.ShareThreads(pages.Count);
         foreach (ScenePage page in session.BuildPages(pages, session.Options.MaxDegreeOfParallelism, ct))
         {

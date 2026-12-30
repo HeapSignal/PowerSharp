@@ -358,7 +358,7 @@ PowerSharp.Rendering.PageSelection.IncludeHidden.get -> bool
 PowerSharp.Rendering.PageSelection.IncludeHidden.init -> void
 PowerSharp.Rendering.RenderOptions.PageLayout.get -> PowerSharp.Rendering.PageLayoutOptions!
 PowerSharp.Rendering.RenderOptions.PageLayout.init -> void
-PowerSharp.Rendering.RenderSession.GetPages(PowerSharp.Rendering.PageSelection! selection) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.PageRef>!
+PowerSharp.Rendering.RenderSession.GetPages(PowerSharp.Rendering.PageSelection! selection, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.PageRef>!
 PowerSharp.Rendering.SlidePageLayout
 PowerSharp.Rendering.SlidePageLayout.Comments.get -> PowerSharp.Rendering.CommentsPlacement
 PowerSharp.Rendering.SlidePageLayout.Comments.init -> void

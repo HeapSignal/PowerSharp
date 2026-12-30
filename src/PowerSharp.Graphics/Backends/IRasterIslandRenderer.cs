@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.ComponentModel;
 using System.Threading;
 
 namespace PowerSharp.Graphics.Backends;
@@ -20,6 +21,7 @@ namespace PowerSharp.Graphics.Backends;
 /// for concurrent use says so in its own documentation; the contract does not require it.
 /// </para>
 /// </remarks>
+[EditorBrowsable(EditorBrowsableState.Advanced)]
 public interface IRasterIslandRenderer
 {
     /// <summary>Rasterizes the commands that a request names within its bounds.</summary>

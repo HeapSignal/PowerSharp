@@ -42,6 +42,27 @@ public sealed class TrendStoreTests
     }
 
     [TestMethod]
+    public void PublishRun_LeavesOutTheSamples_AndTakesAComputerWithoutAProfile()
+    {
+        BenchmarkRun run = Run(1, "abc123", ("a", 10));
+        BenchmarkRun unknown = run with { Results = [.. run.Results.Select(static result => result with { Environment = result.Environment with { Machine = "unregistered" }, SampleMs = [9, 10, 11] })] };
+        string results = Path.Combine(_folder, "results.json");
+        string published = Path.Combine(_folder, "runs");
+        File.WriteAllText(results, ResultWriter.ToJson(unknown));
+        using StringWriter output = new();
+
+        Assert.AreEqual(0, BenchmarkCli.Run(["publish-run", results, "--branch", "main", "--store", published], new BenchmarkCatalog([]), output, output), output.ToString());
+        Assert.AreEqual(2, BenchmarkCli.Run(["publish-run", results, "--store", published], new BenchmarkCatalog([]), output, output), "without a branch");
+
+        TrendRecord record = PublishedRuns.Read(published).Single();
+        Assert.AreEqual("unregistered-linux-x64-cpu-4", record.Computer);
+        Assert.IsFalse(PublishedRuns.IsReference(record));
+        Assert.IsEmpty(record.Run.Results[0].SampleMs);
+        Assert.AreEqual(10, record.Run.Results[0].MedianMs);
+        Assert.IsEmpty(PublishedRuns.Read(Path.Combine(_folder, "none")));
+    }
+
+    [TestMethod]
     public void Append_OnlyAdds()
     {
         string first = Store.Append(Run(1, "aa", ("a", 10)), "main");

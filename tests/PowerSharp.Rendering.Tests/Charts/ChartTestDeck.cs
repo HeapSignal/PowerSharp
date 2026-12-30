@@ -153,7 +153,7 @@ internal sealed class ChartTestDeck : IDisposable
     {
         var builder = new Rendering.Scene.SceneBuilder(Rendering.Scene.SceneComponents.Default with { Chart = part });
         using var session = RenderSession.Create(Presentation, (options ?? new RenderOptions()) with { Diagnostics = Sink }, _deck.Fonts, builder);
-        return session.BuildPage(session.GetPages(PageSelection.AllSlides)[0], ct);
+        return session.BuildPage(session.GetPages(PageSelection.AllSlides, ct)[0], ct);
     }
 
     /// <summary>Draws the slide with fake chart kinds: <paramref name="change"/> gets the input that was read from the model.</summary>

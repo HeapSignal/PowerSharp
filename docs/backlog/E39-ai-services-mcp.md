@@ -1245,7 +1245,7 @@
 - Spec: TR-AIS-004, TR-AIS-008
 - Story: As the project owner, I want feature quality tracked release to release on recorded model outputs, including small local models, so that prompt changes do not silently degrade results.
 - Acceptance criteria:
-  1. The evaluation runs offline from recordings with `Microsoft.Extensions.AI.Evaluation`.
+  1. The evaluation runs offline from recordings (D-192).
   2. Each release has a report with the metrics of TR-AIS-008.
 
 #### T39.19.01 — Dataset and recordings
@@ -1280,7 +1280,7 @@
 
 #### T39.19.04 — Release report
 
-- Status: todo
+- Status: in-progress (the report, its command and its page are there and tested; no release was measured, and the recordings of models are missing)
 - Estimate: S
 - Depends on: T39.19.02
 - Spec: TR-AIS-004
@@ -1302,7 +1302,7 @@
 
 #### T39.20.01 — Package and estimator adapters
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.02.07
 - Spec: FR-AIS-154
@@ -1312,7 +1312,7 @@
 
 #### T39.20.02 — Accuracy comparison
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T39.20.01, T36.08.02
 - Spec: FR-AIS-154, FR-AIX-013
@@ -1322,7 +1322,7 @@
 
 #### T39.20.03 — Documentation
 
-- Status: in-progress (the guide shows the built-in estimate and one of your own; the exact estimator waits for T39.20.01)
+- Status: done
 - Estimate: XS
 - Depends on: T39.20.01
 - Spec: FR-AIS-154

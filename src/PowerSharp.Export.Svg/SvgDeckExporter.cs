@@ -28,7 +28,7 @@ internal static class SvgDeckExporter
         using var writer = SvgDocumentWriter.Start(presentation, svg, options.Layout, options.SharedResources);
         return writer.Guard(() =>
         {
-            IReadOnlyList<PageRef> pages = writer.Scene.GetPages(options.Pages);
+            IReadOnlyList<PageRef> pages = writer.Scene.GetPages(options.Pages, ct);
             if (pages.Count == 0)
             {
                 SvgExportException.Throw(writer.Reporter, DiagnosticDescriptors.SelectionProducesNoPages3, "The presentation has no slide to export.");
