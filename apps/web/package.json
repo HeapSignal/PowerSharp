@@ -29,7 +29,7 @@
     "check": "npm run check:policy && npm run check:imports && npm run check:messages"
   },
   "dependencies": {
-    "@ag-ui/client": "1.0.8",
+    "@ag-ui/client": "1.0.9",
     "svelte": "5.63.0"
   },
   "devDependencies": {
@@ -42,7 +42,7 @@
     "eslint-plugin-svelte": "3.24.1",
     "svelte-check": "4.8.2",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.77.0",
+    "typescript-eslint": "8.79.0",
     "vite": "8.4.6",
     "vitest": "5.1.2"
   }
