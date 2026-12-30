@@ -360,9 +360,9 @@ public sealed class HtmlTokenizerTests
     }
 
     [TestMethod]
-    public void Rawtext_Script_IsNotScriptData()
+    public void Script_InACommentOfAScript_DoesNotEndIt()
     {
-        AssertTokens("<script><!--<script></script>--></script>", "<script>|\"<!--<script>\"|</script>|\"-->\"|</script>");
+        AssertTokens("<script><!--<script></script>--></script>", "<script>|\"<!--<script></script>-->\"|</script>");
     }
 
     [TestMethod]

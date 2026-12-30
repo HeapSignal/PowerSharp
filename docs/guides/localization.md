@@ -43,7 +43,7 @@ The import sets the language of the texts, and the direction for a language that
 | `UnitNotInDeck` | The deck has no text for the unit |
 | `UnitNotInDocument` | A text of the deck is not in the document |
 | `DuplicateUnit` | Two files of the document have the unit |
-| `SourceChanged` | The text of the deck is not the one that was translated |
+| `SourceChanged` | The deck does not have the text or the formatting that was translated, or the source lacks the inline codes of the export; the message names the missing ones |
 | `MalformedUnit` | The inline codes of the target are not right |
 | `NotTranslatable` | The document says that the unit is not to be translated |
 

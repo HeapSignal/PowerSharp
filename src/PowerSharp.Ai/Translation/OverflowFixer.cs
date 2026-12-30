@@ -11,6 +11,7 @@ using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Slides;
 using PowerSharp.AgentInterface.Operations.Text;
+using PowerSharp.Formats;
 using PowerSharp.Rendering.Lint;
 using PowerSharp.Shapes;
 
@@ -19,9 +20,10 @@ namespace PowerSharp.Ai.Translation;
 /// <summary>Checks the slides of a translation for text that does not fit any more (PSL3820) and takes the steps of the overflow policy (FR-AIS-181, T39.11.04).</summary>
 /// <param name="presentation">The translated presentation.</param>
 /// <param name="policy">The policy.</param>
+/// <param name="layout">The layout services that the operations are applied with, so that the text is measured with their fonts.</param>
 /// <param name="apply">Applies operations.</param>
 /// <param name="cancellationToken">Cancels the work.</param>
-internal sealed class OverflowFixer(Presentation presentation, OverflowPolicy policy, Action<IReadOnlyList<DeckOperation>> apply, CancellationToken cancellationToken)
+internal sealed class OverflowFixer(Presentation presentation, OverflowPolicy policy, LayoutServices layout, Action<IReadOnlyList<DeckOperation>> apply, CancellationToken cancellationToken)
 {
     private const string RuleId = "PSL3820";
 
@@ -42,7 +44,7 @@ internal sealed class OverflowFixer(Presentation presentation, OverflowPolicy po
             return [];
         }
 
-        using var measurement = new LayoutMeasurement();
+        using var measurement = LayoutMeasurement.Create(layout);
         var linter = new DeckLinter(new LintRuleRegistryBuilder().AddCore().Add(new RenderingLintModule(measurement)).Build());
         IReadOnlyList<LintFinding> findings = Check(linter, shapes, policy.MinFontSizePoints);
         foreach (OverflowStep step in policy.Steps)

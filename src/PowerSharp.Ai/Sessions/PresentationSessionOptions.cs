@@ -37,7 +37,7 @@ public sealed record PresentationSessionOptions : OptionsBase
     /// <summary>Gets lint rules in addition to the built-in ones.</summary>
     public IReadOnlyList<ILintRuleModule> LintRules { get; init; } = [];
 
-    /// <summary>Gets the layout services that operations and saves use; those of the rendering package by default.</summary>
+    /// <summary>Gets the layout services that operations, saves, lint rules and features use; those of the rendering package by default.</summary>
     public LayoutServices Layout { get; init; } = RenderingLayoutServices.Default;
 
     /// <summary>Gets what reads the files that operations and outlines name, or <see langword="null"/>, the default, which refuses them all.</summary>

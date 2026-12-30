@@ -75,7 +75,7 @@ internal sealed class OpenDeck : IDisposable
     /// <summary>Gets how long nobody has used the deck. Waiting for the deck is a use as well.</summary>
     internal TimeSpan IdleTime => _clock.GetElapsedTime(Interlocked.Read(ref _lastUsed));
 
-    internal LayoutMeasurement Measurement => _measurement ??= new LayoutMeasurement();
+    internal LayoutMeasurement Measurement => _measurement ??= LayoutMeasurement.Create(_options.Layout);
 
     internal DeckLinter Linter
     {

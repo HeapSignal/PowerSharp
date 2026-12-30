@@ -43,7 +43,7 @@ internal static class ApprovalPolicy
             DeckVersion = version,
             DestructiveOperations = [.. operations.Select(registry.GetDescriptor).Where(static descriptor => descriptor.IsDestructive).Select(static descriptor => descriptor.Name).Distinct(StringComparer.Ordinal)],
             Arguments = Describe(operations, registry),
-            DryRun = OperationGate.RequireSuccess(OperationGate.Try(presentation, operations, version, cancellationToken), cancellationToken),
+            DryRun = OperationGate.RequireSuccess(OperationGate.Try(presentation, operations, options.Layout, version, cancellationToken), cancellationToken),
         };
         ApprovalDecision decision = await run.Meter.WaitAsync(() => handler.RequestApprovalAsync(request, cancellationToken)).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();

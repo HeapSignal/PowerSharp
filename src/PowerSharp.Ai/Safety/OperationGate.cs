@@ -7,6 +7,7 @@ using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Disclosure;
+using PowerSharp.Formats;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering;
 using PowerSharp.Shapes;
@@ -43,7 +44,7 @@ internal static class OperationGate
         IReadOnlyList<AiChangeRecord> records = [];
         var apply = new ApplyOptions(Atomic: true, DryRun: false, IfMatchVersion: version, ReturnDiff: false, Lint: false)
         {
-            Layout = RenderingLayoutServices.Default,
+            Layout = options.Layout,
             Committing = (deck, results) => records = DisclosureDispatcher.Tell(deck, feature, modelId, options, changesOf(deck, results)),
         };
         ApplyResult result = RequireSuccess(presentation.Apply(operations, apply, cancellationToken), cancellationToken);
@@ -53,12 +54,13 @@ internal static class OperationGate
     /// <summary>Tries operations and takes them back.</summary>
     /// <param name="presentation">The presentation, which is as before afterwards.</param>
     /// <param name="operations">The operations.</param>
+    /// <param name="layout">The layout services.</param>
     /// <param name="version">The version that the presentation must have, or <see langword="null"/> for any.</param>
     /// <param name="cancellationToken">Cancels the batch.</param>
     /// <returns>The result, which says whether the engine takes them.</returns>
-    internal static ApplyResult Try(Presentation presentation, IReadOnlyList<DeckOperation> operations, long? version, CancellationToken cancellationToken)
+    internal static ApplyResult Try(Presentation presentation, IReadOnlyList<DeckOperation> operations, LayoutServices layout, long? version, CancellationToken cancellationToken)
     {
-        var trial = new ApplyOptions(Atomic: true, DryRun: true, IfMatchVersion: version, ReturnDiff: false, Lint: false) { Layout = RenderingLayoutServices.Default };
+        var trial = new ApplyOptions(Atomic: true, DryRun: true, IfMatchVersion: version, ReturnDiff: false, Lint: false) { Layout = layout };
         ApplyResult result = presentation.Apply(operations, trial, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
         return result;

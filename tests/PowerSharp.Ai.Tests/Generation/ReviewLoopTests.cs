@@ -10,6 +10,7 @@ using PowerSharp.Ai.TestKit;
 using PowerSharp.Ai.Tests.Features;
 using PowerSharp.Disclosure;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Rendering;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Ai.Tests.Generation;
@@ -121,7 +122,7 @@ public sealed class ReviewLoopTests
     {
         using Presentation deck = FakeModel.Deck();
         Shapes.Shape chart = Accessibility.AltTextDecks.AddChart(deck.Slides[0]);
-        IReadOnlyList<LintFinding> findings = ReviewInput.Lint(deck, CancellationToken.None);
+        IReadOnlyList<LintFinding> findings = ReviewInput.Lint(deck, RenderingLayoutServices.Default, CancellationToken.None);
         int number = findings.Select(static (finding, i) => (finding, Number: i + 1)).Single(static item => item.finding.RuleId == "PSL3810").Number;
         using ScriptedChatClient client = new ChatScript().Turn(turn => turn
             .ExpectMessageContains(1, number + " (has a solution) PSL3810 ")

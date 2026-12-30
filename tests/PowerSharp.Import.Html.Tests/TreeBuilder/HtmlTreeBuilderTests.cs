@@ -199,6 +199,23 @@ public sealed class HtmlTreeBuilderTests
     }
 
     [TestMethod]
+    [DataRow("<p>a</p><script><!--<script></script>x--></script>z")]
+    [DataRow("<head><script><!--<script></script>x--></script></head><p>a</p>z")]
+    [DataRow("<svg><script><!--<script></script>x--></script></svg><p>a</p>z")]
+    [Requirement("FR-IMP-345")]
+    public void Script_WithAScriptInAComment_LeavesNoTextBehind(string html)
+    {
+        HtmlDocument document = Build(html);
+
+        Assert.AreEqual("az", TextOf(document.Body));
+
+        static string TextOf(HtmlNode node)
+        {
+            return node.Kind == HtmlNodeKind.Text ? node.Text : string.Concat(node.Children.Select(TextOf));
+        }
+    }
+
+    [TestMethod]
     public void Build_ScriptContent_IsRawText()
     {
         HtmlDocument document = Build("<script>if (a<b) x = '</p>';</script>z");

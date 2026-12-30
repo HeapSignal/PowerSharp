@@ -883,3 +883,5 @@ PowerSharp.Ai.Export.ExportHostServices.RasterBackend.get -> PowerSharp.Renderin
 PowerSharp.Ai.Export.ExportHostServices.RasterBackend.init -> void
 PowerSharp.Ai.ToolsetOptions.RasterBackend.get -> PowerSharp.Rendering.Raster.RasterBackendOptions?
 PowerSharp.Ai.ToolsetOptions.RasterBackend.init -> void
+PowerSharp.Ai.AiFeatureOptions.Layout.get -> PowerSharp.Formats.LayoutServices!
+PowerSharp.Ai.AiFeatureOptions.Layout.init -> void

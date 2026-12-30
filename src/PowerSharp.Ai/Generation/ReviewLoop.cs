@@ -71,7 +71,7 @@ internal static class ReviewLoop
                 run.Meter,
                 CreateMessages(presentation, findings, options, cancellationToken),
                 s_responses,
-                value => Check(value, presentation, findings, out operations, cancellationToken),
+                value => Check(value, presentation, findings, options, out operations, cancellationToken),
                 cancellationToken).ConfigureAwait(false));
 
             IReadOnlyList<AiChangeRecord> records = operations.Count == 0
@@ -85,7 +85,7 @@ internal static class ReviewLoop
                     static (deck, results) => OperationGate.Elements(deck, results, AiChangeKind.Edited),
                     presentation.Version,
                     cancellationToken).Records;
-            findings = operations.Count == 0 ? findings : ReviewInput.Lint(presentation, cancellationToken);
+            findings = operations.Count == 0 ? findings : ReviewInput.Lint(presentation, options.Layout, cancellationToken);
             applied(findings, records);
 
             // The first round is for the eye, also when the linter has nothing to say. A further one needs a reason.
@@ -110,7 +110,7 @@ internal static class ReviewLoop
     }
 
     private static IReadOnlyList<string> Check(
-        JsonElement answer, Presentation presentation, IReadOnlyList<LintFinding> findings, out IReadOnlyList<DeckOperation> operations, CancellationToken cancellationToken)
+        JsonElement answer, Presentation presentation, IReadOnlyList<LintFinding> findings, GenerateOptions options, out IReadOnlyList<DeckOperation> operations, CancellationToken cancellationToken)
     {
         operations = [];
         var made = new List<DeckOperation>();
@@ -130,7 +130,7 @@ internal static class ReviewLoop
             return [];
         }
 
-        ApplyResult tried = OperationGate.Try(presentation, made, presentation.Version, cancellationToken);
+        ApplyResult tried = OperationGate.Try(presentation, made, options.Layout, presentation.Version, cancellationToken);
         if (!tried.Succeeded)
         {
             return [.. tried.Errors.Select(static error => (string.IsNullOrEmpty(error.JsonPointer) ? "/operations" : error.JsonPointer) + ": " + error.Code + " " + error.Message)];

@@ -167,6 +167,9 @@ internal sealed class RenderContext
     /// </summary>
     internal long StrokeOutlineCacheBytes { get; init; } = StrokeOutlineCache.DefaultCapacityBytes;
 
+    /// <summary>Gets a value indicating whether strokes thinner than one pixel keep their width (<see cref="RasterBackendOptions.KeepsStrokeWidths"/>).</summary>
+    internal bool KeepsStrokeWidths { get; init; }
+
     /// <summary>
     /// Gets whether the dashes of a long path that cannot reach the drawn pixels are outlined all the same (T25.15.05); the default is <see langword="false"/>. The pixels are the same, which the tests
     /// show with it.

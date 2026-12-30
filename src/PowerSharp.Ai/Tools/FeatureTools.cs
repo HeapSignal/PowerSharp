@@ -164,6 +164,7 @@ internal abstract class FeatureTool<TArguments>(ToolDefinition definition, Tools
             Budget = settings.Budget,
             Redactor = settings.Redactor,
             Tokens = Options.Tokens,
+            Layout = Session.Options.Layout,
             TimeProvider = Session.Clock,
         };
     }

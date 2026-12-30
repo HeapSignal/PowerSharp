@@ -531,8 +531,24 @@ public sealed class XliffImporterTests
 
         XliffImportResult result = Import(deck, xliff);
 
-        _ = SingleIssue(result, XliffImportIssueKind.SourceChanged, UnitId(shape));
+        XliffImportIssue issue = SingleIssue(result, XliffImportIssueKind.SourceChanged, UnitId(shape));
+        Assert.Contains("other formatting", issue.Message);
         Assert.AreEqual(before, Show(shape));
+    }
+
+    [TestMethod]
+    public void Import_SourceWithoutTheCodesOfTheExport_NamesThem()
+    {
+        (Presentation deck, TextShape shape) = TwoSpans();
+        string before = Show(shape);
+        string text = string.Concat(shape.TextBody!.Paragraphs[0].Runs.Select(static run => run.Text));
+
+        XliffImportIssue all = SingleIssue(Import(deck, Document(Unit(UnitId(shape), text, "Neu"))), XliffImportIssueKind.SourceChanged, UnitId(shape));
+        Assert.Contains("the inline codes with the IDs 1, 2,", all.Message);
+        Assert.AreEqual(before, Show(shape), "Without the codes the formatting would be lost.");
+
+        XliffImportIssue other = SingleIssue(Import(deck, Document(Unit(UnitId(shape), "Another text", "Neu"))), XliffImportIssueKind.SourceChanged, UnitId(shape));
+        Assert.DoesNotContain("inline codes", other.Message);
     }
 
     [TestMethod]

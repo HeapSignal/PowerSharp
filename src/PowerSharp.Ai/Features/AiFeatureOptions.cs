@@ -3,7 +3,9 @@
 using System;
 using Microsoft.Extensions.AI;
 using PowerSharp.AgentInterface.Views;
+using PowerSharp.Formats;
 using PowerSharp.Primitives;
+using PowerSharp.Rendering;
 
 namespace PowerSharp.Ai;
 
@@ -48,6 +50,12 @@ public abstract record AiFeatureOptions : OptionsBase
 
     /// <summary>Gets what estimates tokens when the client does not report them.</summary>
     public ITokenEstimator Tokens { get; init; } = HeuristicTokenEstimator.Default;
+
+    /// <summary>
+    /// Gets the layout services that the feature changes and measures the presentation with; those of the rendering package by default, with the fonts that the presentation was loaded with.
+    /// Give <see cref="RenderingLayoutServices.Create"/> with fonts of your own for results that do not depend on the fonts of the computer.
+    /// </summary>
+    public LayoutServices Layout { get; init; } = RenderingLayoutServices.Default;
 
     /// <summary>Gets the clock.</summary>
     public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
@@ -102,6 +110,7 @@ public abstract record AiFeatureOptions : OptionsBase
         RequireAtLeast(MaxRepairs, 0, nameof(MaxRepairs));
         RequireNotNull(Profile, nameof(Profile));
         RequireNotNull(Tokens, nameof(Tokens));
+        RequireNotNull(Layout, nameof(Layout));
         RequireNotNull(TimeProvider, nameof(TimeProvider));
     }
 

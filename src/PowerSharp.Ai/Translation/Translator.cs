@@ -172,7 +172,7 @@ internal static class Translator
         if (operations.Count > 0)
         {
             Apply(operations, applier.Version, applier.RequireAll);
-            findings = new OverflowFixer(target, options.Overflow, fixes => Apply(fixes, null, null), cancellationToken).Fix([.. changes.Select(static change => change.Ref)]);
+            findings = new OverflowFixer(target, options.Overflow, options.Layout, fixes => Apply(fixes, null, null), cancellationToken).Fix([.. changes.Select(static change => change.Ref)]);
         }
 
         return new TranslationResult(target, !options.InPlace, language)

@@ -1110,7 +1110,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.19.04 — Strict and flat XML variants
 
-- Status: todo
+- Status: in-progress (three Strict and two flat forms saved by PowerPoint are tagged and linked to their originals; missing: variants of the M1 round-trip subset, which has no member yet)
 - Estimate: S
 - Depends on: T36.19.02, T36.02.08
 - Spec: FR-TST-045

@@ -55,6 +55,23 @@ public sealed class InitialCorpusTests
         }
     }
 
+    // The forms were saved by PowerPoint from one open presentation, so that the tests of chapters 06 and 21 can compare them (T36.19.04).
+    [TestMethod]
+    [Requirement("FR-TST-043")]
+    [DataRow("strict", "conformance-pair:", "conformance-form:transitional")]
+    [DataRow("flat", "flat-opc-pair:", "flat-opc-form:zip")]
+    public void Variants_AreLinkedToTheirOriginals(string variant, string pair, string original)
+    {
+        IReadOnlyList<CorpusFile> files = [.. CorpusApi.Query("variant:" + variant)];
+
+        Assert.IsNotEmpty(files);
+        foreach (CorpusFile file in files)
+        {
+            string key = file.ManualTags.Single(tag => tag.StartsWith(pair, StringComparison.Ordinal));
+            Assert.HasCount(1, CorpusApi.Query(key + " and " + original).ToArray(), file.Id);
+        }
+    }
+
     [TestMethod]
     [Requirement("FR-TST-042")]
     [Requirement("SR-TST-001")]

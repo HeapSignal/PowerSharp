@@ -61,9 +61,9 @@ internal static class DeckGenerator
         string[] missing = MissingImages(outline, images);
         outline = missing.Length == 0 ? outline : OutlineImages.Only(outline, source => !missing.Contains(source, StringComparer.Ordinal));
         DeckBuildResult built;
-        using (var measurement = new LayoutMeasurement())
+        using (var measurement = LayoutMeasurement.Create(options.Layout))
         {
-            BuildOptions build = OutlinePlanner.CreateBuildOptions(template) with { ResolveImage = images.Read, Linter = ReviewInput.CreateLinter(measurement) };
+            BuildOptions build = OutlinePlanner.CreateBuildOptions(template, options) with { ResolveImage = images.Read, Linter = ReviewInput.CreateLinter(measurement) };
             built = DeckBuilder.Build(outline, build, cancellationToken);
         }
 

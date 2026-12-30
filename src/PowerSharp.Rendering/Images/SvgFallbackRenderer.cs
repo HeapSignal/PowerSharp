@@ -60,7 +60,7 @@ internal static class SvgFallbackRenderer
     {
         SvgDocument document = Load(data, cancellationToken);
         using var blobs = new BlobStore();
-        var backend = new ManagedRasterBackend(RasterBackendOptions.ForImagesOf(blobs));
+        var backend = new ManagedRasterBackend(RasterBackendOptions.ForImagesOf(blobs) with { KeepsStrokeWidths = true });
         VectorImage vector = document.Interpret(new SvgInterpretOptions { Fonts = fonts ?? PowerSharpTextDefaults.FontProvider, Blobs = blobs, Rasterizer = backend }, cancellationToken);
         return backend.Rasterize(vector.Content, new PixelSize(pixelWidth, pixelHeight), cancellationToken);
     }

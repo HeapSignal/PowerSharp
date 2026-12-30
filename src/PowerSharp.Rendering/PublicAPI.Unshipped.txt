@@ -3092,3 +3092,4 @@ PowerSharp.Rendering.Vision.VisionRenderOptions.RasterBackend.get -> PowerSharp.
 PowerSharp.Rendering.Vision.VisionRenderOptions.RasterBackend.init -> void
 PowerSharp.Rendering.Images.PictureCorrectionExtensions
 static PowerSharp.Rendering.Images.PictureCorrectionExtensions.SetPictureCorrections(this PowerSharp.Pictures.PictureShape! frame, PowerSharp.Formatting.PictureCorrectionValues! corrections, PowerSharp.Formats.LayoutServices? services = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+static PowerSharp.Rendering.Lint.LayoutMeasurement.Create(PowerSharp.Formats.LayoutServices! layout, PowerSharp.Rendering.RenderOptions? options = null) -> PowerSharp.Rendering.Lint.LayoutMeasurement!

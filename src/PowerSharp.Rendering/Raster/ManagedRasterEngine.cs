@@ -76,6 +76,7 @@ internal sealed class ManagedRasterEngine : IRasterEngine
             GlyphMasks = GlyphMasks,
             ImageMaterializer = _options.ImageMaterializer,
             StrokeOutlineCacheBytes = _options.StrokeOutlineCacheBytes,
+            KeepsStrokeWidths = _options.KeepsStrokeWidths,
             SkipBackgroundArtifacts = parameters.SkipBackgroundArtifacts,
             SkipGlyphs = parameters.SkipGlyphs,
         };

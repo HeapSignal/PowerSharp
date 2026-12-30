@@ -6,6 +6,7 @@ using System.Threading;
 using Microsoft.Extensions.AI;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Views;
+using PowerSharp.Formats;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Lint;
 using PowerSharp.Rendering.Vision;
@@ -56,9 +57,9 @@ internal static class ReviewInput
     private const int MaxSheets = 3;
 
     /// <summary>Runs the linter with the rules that need text layout.</summary>
-    internal static IReadOnlyList<LintFinding> Lint(Presentation presentation, CancellationToken cancellationToken)
+    internal static IReadOnlyList<LintFinding> Lint(Presentation presentation, LayoutServices layout, CancellationToken cancellationToken)
     {
-        using var measurement = new LayoutMeasurement();
+        using var measurement = LayoutMeasurement.Create(layout);
         return CreateLinter(measurement).Lint(presentation, null, cancellationToken).Findings;
     }
 

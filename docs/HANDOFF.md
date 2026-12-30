@@ -44,7 +44,7 @@ Everything builds. Two tests fail now and then, and the rest pass:
 
 ## Known open points
 
-- `T39.03.05`: exports, contact sheets and outline builds run as tasks; the server has no import tool yet. The converter writes every format, PPT, PPS and POT included. `T27.22.01`: only the `pdf` slot of an export request has a contract. `T27.22.05`: `preflight` is empty until S27.23.
+- `T39.03.05`: exports, contact sheets and outline builds run as tasks; the server has no import tool yet. The converter writes every format, PPT, PPS and POT included.
 - Command line program: `T34.09.05` (`validate --schema`) waits for D-087. The overflow fixer of `translate_presentation` measures with the fonts of the system and not with the layout of the session, so its result can differ between computers; `importXliff` leaves a unit alone, with a warning only, when its source lacks the codes of the export. The number of hidden slides of a PPTX is known only after loading. Ctrl+C, SIGTERM and `--timeout` were tried on macOS only.
 - Tasks that need an idle computer: those whose status is `review` with "quiet run" or "quiet computer".
 - Waiting for a decision or another story: `T31.15.06` (D-123), `T31.18.05` (S36.02), `T27.16.07` (veraPDF).

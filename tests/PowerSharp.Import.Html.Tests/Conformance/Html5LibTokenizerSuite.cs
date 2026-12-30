@@ -19,10 +19,9 @@ namespace PowerSharp.Import.Html.Tests.Conformance;
 internal sealed record Html5LibTokenizerTest(string Name, string Description, string Input, HtmlTokenizerState State, string? LastStartTag, string Expected, IReadOnlyList<string> ExpectedErrors);
 
 /// <summary>What a run of the suite gave.</summary>
-/// <param name="Cases">The number of cases in states that the tokenizer implements.</param>
-/// <param name="Skipped">The number of cases in the script data states, which it does not (FR-IMP-345).</param>
+/// <param name="Cases">The number of cases.</param>
 /// <param name="Failures">The cases that fail, by name, with what is expected and what came.</param>
-internal sealed record Html5LibTokenizerReport(int Cases, int Skipped, IReadOnlyDictionary<string, string> Failures);
+internal sealed record Html5LibTokenizerReport(int Cases, IReadOnlyDictionary<string, string> Failures);
 
 /// <summary>
 /// Reads and runs tests in the format of the tokenizer tests of html5lib-tests (T31.24.08, TR-IMP-011): JSON files with a list <c>tests</c>, each with <c>description</c>,
@@ -37,12 +36,10 @@ internal static class Html5LibTokenizerSuite
     /// <summary>Reads a file.</summary>
     /// <param name="fileName">The name of the file, for the names of its cases.</param>
     /// <param name="content">Its content.</param>
-    /// <param name="skipped">Receives the number of cases in states that the tokenizer does not implement.</param>
     /// <returns>The cases, one for each initial state of a test.</returns>
     /// <exception cref="FormatException">The file does not have the format.</exception>
-    internal static IReadOnlyList<Html5LibTokenizerTest> Read(string fileName, ReadOnlyMemory<byte> content, out int skipped)
+    internal static IReadOnlyList<Html5LibTokenizerTest> Read(string fileName, ReadOnlyMemory<byte> content)
     {
-        skipped = 0;
         List<Html5LibTokenizerTest> tests = [];
         using var document = JsonDocument.Parse(content);
 
@@ -64,12 +61,6 @@ internal static class Html5LibTokenizerSuite
             string[] states = test.TryGetProperty("initialStates", out JsonElement initial) ? [.. initial.EnumerateArray().Select(static state => state.GetString()!)] : ["Data state"];
             foreach (string state in states)
             {
-                if (state == "Script data state")
-                {
-                    skipped++;
-                    continue;
-                }
-
                 tests.Add(new Html5LibTokenizerTest(
                     string.Create(CultureInfo.InvariantCulture, $"{fileName}#{number} {state}"), test.GetProperty("description").GetString()!, input, State(state), lastStartTag, expected, errors));
             }
@@ -79,7 +70,7 @@ internal static class Html5LibTokenizerSuite
     }
 
     /// <summary>Runs cases.</summary>
-    internal static Html5LibTokenizerReport Run(IReadOnlyList<Html5LibTokenizerTest> tests, int skipped)
+    internal static Html5LibTokenizerReport Run(IReadOnlyList<Html5LibTokenizerTest> tests)
     {
         SortedDictionary<string, string> failures = new(StringComparer.Ordinal);
         foreach (Html5LibTokenizerTest test in tests)
@@ -95,7 +86,7 @@ internal static class Html5LibTokenizerSuite
             }
         }
 
-        return new Html5LibTokenizerReport(tests.Count, skipped, failures);
+        return new Html5LibTokenizerReport(tests.Count, failures);
     }
 
     private static (string Tokens, IReadOnlyList<string> Errors) Tokenize(Html5LibTokenizerTest test)
@@ -199,6 +190,7 @@ internal static class Html5LibTokenizerSuite
             "Data state" => HtmlTokenizerState.Data,
             "PLAINTEXT state" => HtmlTokenizerState.Plaintext,
             "RCDATA state" => HtmlTokenizerState.Rcdata,
+            "Script data state" => HtmlTokenizerState.ScriptData,
             "RAWTEXT state" => HtmlTokenizerState.Rawtext,
             "CDATA section state" => HtmlTokenizerState.CdataSection,
             _ => throw new FormatException($"'{name}' is no initial state of the format."),

@@ -8,7 +8,11 @@ using PowerSharp.Ai.Tests;
 using PowerSharp.Ai.Tests.Features;
 using PowerSharp.Mcp.Client;
 using PowerSharp.Mcp.Hosting;
+using PowerSharp.Primitives.Fonts;
+using PowerSharp.Rendering;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Fonts;
+using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Mcp.Tests.Server;
 
@@ -245,6 +249,28 @@ public sealed class FeatureToolTests
         Assert.IsTrue(result.GetProperty("isComplete").GetBoolean());
         Assert.Contains("DE Goals", (await client.UseAsync("describe_slide", "{\"deck\":\"" + translated + "\",\"slide\":\"slide#2\"}")).ToString());
         Assert.DoesNotContain("DE Goals", (await client.UseAsync("describe_slide", "{\"deck\":\"" + deck + "\",\"slide\":\"slide#2\"}")).ToString());
+    }
+
+    // The fonts of the session decide what fits; those of the computer do not matter.
+    [TestMethod]
+    [Requirement("FR-AIS-181")]
+    [DataRow((ushort)10, false, DisplayName = "Narrow characters")]
+    [DataRow((ushort)20_000, true, DisplayName = "Wide characters")]
+    public async Task Translate_MeasuresWithTheFontsOfTheSession(ushort advance, bool overflows)
+    {
+        var fonts = new FontOptions();
+        using var provider = FontProvider.Create(fonts with { Sources = fonts.Sources with { MemoryFonts = [MetricTestFont.Create("Arial", advance)], IncludeSystemFonts = false } });
+        using ScriptedChatClient model = FakeModel.Translator(static text => "DE " + text);
+        await using TestClient client = Create(model, options => options with { Session = options.Session with { Layout = RenderingLayoutServices.Create(provider) } });
+        string deck = await client.BuildAsync();
+        _ = await client.UseAsync("apply_operations", "{\"deck\":\"" + deck + "\",\"ops\":[{\"op\":\"setAutofit\",\"target\":\"slide:257/shape:2/text\",\"mode\":\"none\"}]}");
+
+        JsonElement result = await UseAsync(client, "translate_presentation", "{\"deck\":\"" + deck + "\",\"language\":\"de-DE\"}");
+
+        // The first step of the policy is autofit, for text that does not fit.
+        JsonElement slide = await client.UseAsync("describe_slide", "{\"deck\":\"" + result.GetProperty("deck").GetString() + "\",\"slide\":\"slide#2\",\"detail\":\"full\"}");
+        JsonElement title = slide.GetProperty("deck").GetProperty("slides")[0].GetProperty("shapes")[0].GetProperty("text");
+        Assert.AreEqual(overflows, title.TryGetProperty("autofit", out JsonElement autofit) && autofit.GetProperty("mode").ValueEquals("normal"), title.ToString());
     }
 
     [TestMethod]

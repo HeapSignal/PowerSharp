@@ -39,7 +39,7 @@ internal static class MediaObjectDecks
         ScanPackage = ScanPackage,
     }
         .With("objects-controls", Controls)
-        .With("objects-ink", InkDeck)
+        .With("objects-ink", static () => InkDeck())
         .With("objects-legacy-diagrams", LegacyDiagrams)
         .With("objects-ole", OleObjects)
         .With("objects-zooms", Zooms);
@@ -232,7 +232,9 @@ internal static class MediaObjectDecks
     }
 
     // The InkML that Microsoft 365 writes: centimeters with 1000 units, brushes with one property each, and an ink part without traces for the actions.
-    private static byte[] InkDeck()
+    /// <summary>Makes a slide with three ink shapes, whose shape IDs are 2, 3 and 4.</summary>
+    /// <param name="timing">The timing of the slide.</param>
+    internal static byte[] InkDeck(string timing = "")
     {
         const string Channels = "<inkml:channel name=\"X\" type=\"integer\" min=\"-2147483648\" max=\"2147483647\" units=\"cm\"/><inkml:channel name=\"Y\" type=\"integer\" min=\"-2147483648\" max=\"2147483647\" units=\"cm\"/>";
         const string Resolution = "<inkml:channelProperty channel=\"X\" name=\"resolution\" value=\"1000\" units=\"1/cm\"/><inkml:channelProperty channel=\"Y\" name=\"resolution\" value=\"1000\" units=\"1/cm\"/>";
@@ -272,7 +274,7 @@ internal static class MediaObjectDecks
             "<p:contentPart p14:bwMode=\"auto\" r:id=\"rIdInk" + FixtureDeck.Text(i) + "\"><p14:nvContentPartPr><p14:cNvPr id=\"" + FixtureDeck.Text(2 + i) + "\" name=\"Ink " + FixtureDeck.Text(2 + i) + "\"/><p14:cNvContentPartPr/><p14:nvPr/></p14:nvContentPartPr>" + FixtureDeck.Transform(2 + i).Replace("a:xfrm", "p14:xfrm", StringComparison.Ordinal) + "</p:contentPart>",
             PictureDecks.Picture(2 + i, Poster).Replace("Picture ", "Ink ", StringComparison.Ordinal))));
         var deck = new FixtureDeck();
-        OpcPart slide = deck.Slide(shapes);
+        OpcPart slide = deck.Slide(shapes, timing: timing);
         for (int i = 0; i < parts.Length; i++)
         {
             deck.Attach(slide, "rIdInk" + FixtureDeck.Text(i), FixtureDeck.OfficeRelationship + "customXml", "/ppt/ink/ink" + FixtureDeck.Text(i + 1) + ".xml", "application/inkml+xml", parts[i]);

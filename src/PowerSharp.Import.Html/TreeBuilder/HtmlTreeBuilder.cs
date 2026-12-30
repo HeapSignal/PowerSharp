@@ -307,7 +307,8 @@ internal sealed class HtmlTreeBuilder
         return name switch
         {
             "title" or "textarea" => HtmlTokenizerState.Rcdata,
-            "style" or "xmp" or "iframe" or "noembed" or "noframes" or "script" => HtmlTokenizerState.Rawtext,
+            "style" or "xmp" or "iframe" or "noembed" or "noframes" => HtmlTokenizerState.Rawtext,
+            "script" => HtmlTokenizerState.ScriptData,
             "plaintext" => HtmlTokenizerState.Plaintext,
             _ => null,
         };
@@ -691,7 +692,7 @@ internal sealed class HtmlTreeBuilder
 
                         return false;
                     case "noframes" or "style" or "script":
-                        GenericTextElement(token, HtmlTokenizerState.Rawtext);
+                        GenericTextElement(token, name == "script" ? HtmlTokenizerState.ScriptData : HtmlTokenizerState.Rawtext);
                         return false;
                     case "template":
                         BeginSkip(token);

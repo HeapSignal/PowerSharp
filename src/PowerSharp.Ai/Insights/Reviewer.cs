@@ -54,7 +54,7 @@ internal static class Reviewer
 
     private static async Task<ReviewResult> ReviewAsync(FeatureRun run, Presentation presentation, ReviewOptions options, CancellationToken cancellationToken)
     {
-        IReadOnlyList<LintFinding> lint = ReviewInput.Lint(presentation, cancellationToken);
+        IReadOnlyList<LintFinding> lint = ReviewInput.Lint(presentation, options.Layout, cancellationToken);
         List<ReviewFinding> findings = [.. lint.Select(static finding => new ReviewFinding(finding.Message)
         {
             RuleId = finding.RuleId,
@@ -81,7 +81,7 @@ internal static class Reviewer
             using Presentation? copy = opinions.Any(static opinion => opinion.GetProperty("operations").GetArrayLength() > 0)
                 ? await PresentationAssistant.CopyAsync(presentation, cancellationToken).ConfigureAwait(false)
                 : null;
-            findings.AddRange(opinions.Select(opinion => Read(opinion, presentation, copy, cancellationToken)));
+            findings.AddRange(opinions.Select(opinion => Read(opinion, presentation, copy, options, cancellationToken)));
         }
 
         run.MakePartialResult = null;
@@ -93,7 +93,7 @@ internal static class Reviewer
         }
     }
 
-    private static ReviewFinding Read(JsonElement opinion, Presentation presentation, Presentation? copy, CancellationToken cancellationToken)
+    private static ReviewFinding Read(JsonElement opinion, Presentation presentation, Presentation? copy, ReviewOptions options, CancellationToken cancellationToken)
     {
         string text = opinion.GetProperty("ref").GetString()!;
         ElementRef? reference = ElementRef.TryParse(text.Trim(), out ElementRef? parsed) && parsed.Resolve(presentation).Node is not null ? parsed : null;
@@ -103,7 +103,7 @@ internal static class Reviewer
         if (copy is not null && opinion.GetProperty("operations") is var proposed && proposed.GetArrayLength() > 0)
         {
             operations.AddRange(proposed.EnumerateArray().Select(static item => item.Deserialize(OperationRegistry.Core.OperationTypeInfo)!));
-            ApplyResult result = OperationGate.Try(copy, operations, null, cancellationToken);
+            ApplyResult result = OperationGate.Try(copy, operations, options.Layout, null, cancellationToken);
             if (!result.Succeeded)
             {
                 // They belong together, so a part of them could do harm.

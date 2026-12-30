@@ -4,9 +4,13 @@ using PowerSharp.AgentInterface.Builder;
 using PowerSharp.Ai.TestKit;
 using PowerSharp.Ai.Tests.Features;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Fonts;
+using PowerSharp.Rendering;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Fonts;
+using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Ai.Tests.Translation;
 
@@ -84,6 +88,28 @@ public sealed class OverflowFixerTests
             deck, "de-DE", new TranslateOptions { Client = client, InPlace = true, Overflow = new OverflowPolicy { Steps = [OverflowStep.Error] } }));
         Assert.AreEqual(AiFailureCause.Feature, failure.Cause);
         Assert.AreEqual(version, deck.Version);
+    }
+
+    // The text is measured with the fonts of the layout services, and never with those of the computer.
+    [TestMethod]
+    [DataRow((ushort)10, 0, DisplayName = "Narrow characters")]
+    [DataRow((ushort)20_000, 1, DisplayName = "Wide characters")]
+    public async Task Layout_DecidesWhatFits(ushort advance, int findings)
+    {
+        using Presentation deck = Deck(2);
+        using FontProvider fonts = FontsOf(deck, advance);
+        using ScriptedChatClient client = FakeModel.Translator(Longer);
+        TranslationResult result = await PresentationAssistant.TranslateAsync(
+            deck, "de-DE", new TranslateOptions { Client = client, Overflow = new OverflowPolicy { Steps = [] }, Layout = RenderingLayoutServices.Create(fonts) });
+        using Presentation translated = result.Presentation;
+        Assert.HasCount(findings, result.Findings);
+    }
+
+    private static FontProvider FontsOf(Presentation deck, ushort advance)
+    {
+        var options = new FontOptions();
+        string family = BodyOf(deck).Paragraphs[0].GetEffectiveEndProperties().Latin.Typeface;
+        return FontProvider.Create(options with { Sources = options.Sources with { MemoryFonts = [MetricTestFont.Create(family, advance)], IncludeSystemFonts = false } });
     }
 
     private static async Task<TranslationResult> TranslateAsync(int paragraphs, IReadOnlyList<OverflowStep> steps)

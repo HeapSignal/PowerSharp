@@ -99,6 +99,12 @@ public sealed record RasterBackendOptions
     /// </summary>
     internal int? ForcedSimdWidth { get; init; } = RasterSimd.ReadForcedWidthSwitch();
 
+    /// <summary>
+    /// Gets a value indicating whether a stroke thinner than one pixel covers only its share of the pixels, as the renderers of SVG draw it (SVG 1.1 section 11.4, FR-IMG-509). The default is
+    /// one pixel in the full color, as PowerPoint draws the lines of shapes (FR-RAS-112). Hairlines are one pixel wide either way.
+    /// </summary>
+    internal bool KeepsStrokeWidths { get; init; }
+
     /// <summary>Gets the most threads that decode the pictures of one page, that of the caller included. The default is 1: one after the other. Only the native core uses more than one (D-199).</summary>
     internal int PictureThreads { get; init; } = 1;
 

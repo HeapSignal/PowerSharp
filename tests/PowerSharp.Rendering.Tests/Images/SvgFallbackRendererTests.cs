@@ -64,6 +64,26 @@ public sealed class SvgFallbackRendererTests
         }
     }
 
+    // PowerPoint draws a thin line of a shape a whole pixel wide (FR-RAS-112); SVG gives it the part of the pixel that it covers.
+    [TestMethod]
+    [Requirement("FR-IMG-509")]
+    [DataRow("0.125", 64)]
+    [DataRow("0.25", 128)]
+    [DataRow("0.5", 255)]
+    public void RenderSvgFallback_AStrokeUnderAPixel_CoversItsShareOfThePixel(string width, int alpha)
+    {
+        using var deck = new CompressionDeck();
+        SvgImagePair pair = Add(deck, SvgPicture.FromBytes(Encoding.UTF8.GetBytes(
+            "<svg xmlns='http://www.w3.org/2000/svg' width='40' height='30'><path d='M5 10.25H35' stroke='#000000' stroke-width='" + width + "'/></svg>")));
+
+        using var fallback = RasterImage.Decode(pair.Fallback.ReadAllBytes().Span);
+
+        // The picture has two pixels for a unit, so the middle of the line is that of row 20.
+        Assert.AreEqual(alpha, fallback.GetRowSpan(20)[(40 * 4) + 3], 2);
+        Assert.AreEqual(0, fallback.GetRowSpan(19)[(40 * 4) + 3]);
+        Assert.AreEqual(0, fallback.GetRowSpan(21)[(40 * 4) + 3]);
+    }
+
     [TestMethod]
     public void ReplaceEverywhere_TakesTheFallbackOfTheNewSvg()
     {

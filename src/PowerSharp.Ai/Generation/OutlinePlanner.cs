@@ -104,7 +104,7 @@ internal static partial class OutlinePlanner
         if (errors.Count == 0)
         {
             // Pictures are read after somebody has approved the outline, and not here.
-            DeckBuildResult tried = DeckBuilder.Build(OutlineImages.Only(read, static _ => false), CreateBuildOptions(template), cancellationToken);
+            DeckBuildResult tried = DeckBuilder.Build(OutlineImages.Only(read, static _ => false), CreateBuildOptions(template, options), cancellationToken);
             tried.Presentation?.Dispose();
             if (tried.Presentation is null)
             {
@@ -121,9 +121,9 @@ internal static partial class OutlinePlanner
     }
 
     /// <summary>Makes the options of the builder that all builds of a generation share.</summary>
-    internal static BuildOptions CreateBuildOptions(Presentation? template)
+    internal static BuildOptions CreateBuildOptions(Presentation? template, GenerateOptions options)
     {
-        return new BuildOptions { Template = template, Layout = RenderingLayoutServices.Default, Capacity = new LayoutCapacityEstimator() };
+        return new BuildOptions { Template = template, Layout = options.Layout, Capacity = new LayoutCapacityEstimator() };
     }
 
     private static int CountOf(OutlineColumn? column)

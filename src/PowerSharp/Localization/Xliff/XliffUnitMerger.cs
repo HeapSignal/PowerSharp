@@ -72,6 +72,7 @@ internal static class XliffUnitMerger
 {
     private const string FieldEntry = "fld;";
     private const string CachedTextKey = ";text=";
+    private const int MaxNamedCodes = 10;
 
     private enum TokenKind
     {
@@ -132,9 +133,10 @@ internal static class XliffUnitMerger
             documentData[data.Id] = data.Value;
         }
 
-        if (!SourceMatches(deck, SourceTokens(read), documentData))
+        List<Token> source = SourceTokens(read);
+        if (!SourceMatches(deck, source, documentData))
         {
-            return XliffMerge.Problem(XliffImportIssueKind.SourceChanged, "its source is not the present content of the deck");
+            return XliffMerge.Problem(XliffImportIssueKind.SourceChanged, DescribeDifference(deck, source));
         }
 
         if (TargetTokens(read) is not { } target)
@@ -341,6 +343,57 @@ internal static class XliffUnitMerger
         }
 
         return true;
+    }
+
+    // Says how the source differs. A tool or a model that writes the source again as plain text gives the right text without the codes; the unit is not applied then, because its formatting
+    // would be lost, and who made the document has to know which codes are missing.
+    private static string DescribeDifference(DeckContent deck, List<Token> source)
+    {
+        if (!string.Equals(TextOf(deck.Tokens), TextOf(source), StringComparison.Ordinal))
+        {
+            return "its source is not the present content of the deck";
+        }
+
+        var present = new HashSet<string>(StringComparer.Ordinal);
+        foreach (Token token in source)
+        {
+            if (token.Kind != TokenKind.Text)
+            {
+                _ = present.Add(token.Value);
+            }
+        }
+
+        var missing = new List<string>();
+        foreach (InlineCode code in deck.OrderedCodes)
+        {
+            if (!present.Contains(code.Id))
+            {
+                missing.Add(code.Id);
+            }
+        }
+
+        if (missing.Count == 0)
+        {
+            return "its source has the text of the deck, but other formatting, links or fields than the deck has now";
+        }
+
+        string more = missing.Count > MaxNamedCodes ? " and more" : string.Empty;
+        return "its source has the text of the deck, but not the inline codes with the IDs " + string.Join(", ", missing.GetRange(0, Math.Min(missing.Count, MaxNamedCodes))) + more
+            + ", which stand for formatting, links, fields and breaks. Keep the source as the export wrote it and put the codes into the target too, or export the deck again";
+    }
+
+    private static string TextOf(List<Token> tokens)
+    {
+        var text = new StringBuilder();
+        foreach (Token token in tokens)
+        {
+            if (token.Kind == TokenKind.Text)
+            {
+                _ = text.Append(token.Value);
+            }
+        }
+
+        return text.ToString();
     }
 
     // What a code of the document stands for; a reference to an entry that the unit does not have gives a text that no entry has.

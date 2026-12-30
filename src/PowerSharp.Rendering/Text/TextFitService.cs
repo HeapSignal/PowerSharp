@@ -29,6 +29,9 @@ internal sealed class TextFitService : ITextFitService, ITextOverflowProbe, ITex
         _fonts = fonts;
     }
 
+    /// <summary>Gets the fonts that the service was made with, or <see langword="null"/> when it uses those of each presentation.</summary>
+    internal IFontProvider? Fonts => _fonts;
+
     /// <inheritdoc/>
     public IReadOnlyList<ContrastProposal>? Propose(Slide slide, RefScopeSet? scope, CancellationToken cancellationToken)
     {

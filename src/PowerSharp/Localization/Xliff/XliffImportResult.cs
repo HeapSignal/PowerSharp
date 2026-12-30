@@ -21,7 +21,7 @@ public enum XliffImportIssueKind
     /// <summary>The same unit ID occurs in more than one file of the document, so it is not clear which translation is meant.</summary>
     DuplicateUnit = 3,
 
-    /// <summary>The source of the unit is no longer what the deck holds: its text, formatting, links or fields changed after the export.</summary>
+    /// <summary>The source of the unit is no longer what the deck holds: its text, formatting, links or fields changed after the export, or the document lacks the inline codes that the export wrote.</summary>
     SourceChanged = 4,
 
     /// <summary>

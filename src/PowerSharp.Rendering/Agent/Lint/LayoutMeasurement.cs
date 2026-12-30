@@ -8,6 +8,7 @@ using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.Charts;
+using PowerSharp.Formats;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics;
 using PowerSharp.Imaging;
@@ -21,6 +22,7 @@ using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Text.Fonts;
 using PowerSharp.Themes;
+using TextFitService = PowerSharp.Rendering.Text.TextFitService;
 
 namespace PowerSharp.Rendering.Lint;
 
@@ -55,6 +57,17 @@ public sealed class LayoutMeasurement(RenderOptions? options = null) : ILayoutMe
     {
         _fonts = fonts;
         Scenes = new SceneLintContext(options, fonts);
+    }
+
+    /// <summary>Creates a measurement with the fonts of layout services, so that what is measured here agrees with what operations and saves with these services compute.</summary>
+    /// <param name="layout">The services, for example those of <see cref="RenderingLayoutServices.Create"/>. The fonts of <see cref="RenderingLayoutServices.Default"/> are those that each presentation was loaded with, and so are those of a set without a service of this package that measures text.</param>
+    /// <param name="options">The render options, or <see langword="null"/> for the defaults.</param>
+    /// <returns>The measurement, which the caller disposes. The fonts stay those of the caller.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="layout"/> is <see langword="null"/>.</exception>
+    public static LayoutMeasurement Create(LayoutServices layout, RenderOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        return layout.TextFit is TextFitService { Fonts: { } fonts } ? new LayoutMeasurement(options, fonts) : new LayoutMeasurement(options);
     }
 
     /// <summary>Gets the scenes that everything here is measured from.</summary>

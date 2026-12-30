@@ -134,6 +134,7 @@ internal sealed class RasterIslandRenderer
             GlyphMasks = _glyphMasks,
             ImageMaterializer = _options.ImageMaterializer,
             StrokeOutlineCacheBytes = _options.StrokeOutlineCacheBytes,
+            KeepsStrokeWidths = _options.KeepsStrokeWidths,
             GridOrigin = (unchecked((int)grid.Left), unchecked((int)grid.Top)),
         };
 

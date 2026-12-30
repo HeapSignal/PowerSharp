@@ -15472,7 +15472,7 @@
         "rel:http://purl.oclc.org/ooxml/officeDocument/relationships/viewProps",
         "rel:http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties"
       ],
-      "manualTags": ["conformance-form:strict", "conformance-pair:drawing"],
+      "manualTags": ["conformance-form:strict", "conformance-pair:drawing", "variant:strict"],
       "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },
@@ -16045,7 +16045,7 @@
         "rel:http://purl.oclc.org/ooxml/officeDocument/relationships/viewProps",
         "rel:http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties"
       ],
-      "manualTags": ["conformance-form:strict", "conformance-pair:guides"],
+      "manualTags": ["conformance-form:strict", "conformance-pair:guides", "variant:strict"],
       "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },
@@ -16600,7 +16600,7 @@
         "rel:http://purl.oclc.org/ooxml/officeDocument/relationships/viewProps",
         "rel:http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties"
       ],
-      "manualTags": ["conformance-form:strict", "conformance-pair:text"],
+      "manualTags": ["conformance-form:strict", "conformance-pair:text", "variant:strict"],
       "expectations": { "opensWithoutRepair": true, "schemaValid": true, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },
@@ -18848,7 +18848,7 @@
         "ns:http://schemas.openxmlformats.org/presentationml/2006/main",
         "ns:http://www.w3.org/2001/XMLSchema-instance"
       ],
-      "manualTags": ["flat-opc-form:xml", "flat-opc-pair:basic"],
+      "manualTags": ["flat-opc-form:xml", "flat-opc-pair:basic", "variant:flat"],
       "expectations": { "opensWithoutRepair": true, "schemaValid": false, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },
@@ -19386,7 +19386,7 @@
         "ns:http://schemas.openxmlformats.org/presentationml/2006/main",
         "ns:http://www.w3.org/2001/XMLSchema-instance"
       ],
-      "manualTags": ["flat-opc-form:xml", "flat-opc-pair:rich"],
+      "manualTags": ["flat-opc-form:xml", "flat-opc-pair:rich", "variant:flat"],
       "expectations": { "opensWithoutRepair": true, "schemaValid": false, "knownIssues": [] },
       "redistributable": false,
       "privacyReview": { "reviewer": null, "date": null },

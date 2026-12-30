@@ -1169,7 +1169,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.15.08 — Ink replay and rewind effects
 
-- Status: todo
+- Status: blocked (needs decks of current PowerPoint with ink replay and rewind; InkEffectTests shows that unknown effects on ink keep their markup, made up for the test; the catalog has no ink preset until there is a deck)
 - Estimate: S
 - Depends on: T20.15.07
 - Spec: FR-ANI-184, SR-ANI-218

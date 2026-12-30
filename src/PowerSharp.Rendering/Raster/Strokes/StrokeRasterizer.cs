@@ -143,7 +143,7 @@ internal sealed class StrokeRasterizer : IDisposable
         }
 
         StrokeStyle outlineStyle = style;
-        if (!style.IsHairline && ThinStrokePolicy.IsThin(style.Width, transform, out float thinWidth, out byte alphaFactor))
+        if (!style.IsHairline && !context.KeepsStrokeWidths && ThinStrokePolicy.IsThin(style.Width, transform, out float thinWidth, out byte alphaFactor))
         {
             if (alphaFactor == 0)
             {

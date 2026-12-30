@@ -164,14 +164,14 @@ internal static class HandlerGuards
         }
 
         Matrix3x2 transform = context.State.Transform;
-        double pad = Math.Min(StrokeReach(stroke, transform) + 1.0, MaxPad);
+        double pad = Math.Min(StrokeReach(stroke, transform, context.KeepsStrokeWidths) + 1.0, MaxPad);
         return TryGetBox(context, Opcode.StrokePath, path.Bounds, transform, double.IsNaN(pad) ? MaxPad : pad, out box);
     }
 
     // How far, in device pixels, the outline of a stroke reaches from its centreline: half its width times the larger of the miter limit
     // and 1.5, scaled by the largest stretch of the transform. A hairline is a band one device pixel wide built in device space
     // (T25.02.02); a stroke thinner than one device pixel is outlined with the user-space width of one pixel (T25.02.03).
-    private static double StrokeReach(StrokeStyle stroke, Matrix3x2 transform)
+    private static double StrokeReach(StrokeStyle stroke, Matrix3x2 transform, bool keepsWidth)
     {
         double factor = Math.Max(stroke.MiterLimit, 1.5f);
         if (stroke.IsHairline)
@@ -179,7 +179,7 @@ internal static class HandlerGuards
             return 0.5 * Hairline.DeviceWidth * factor;
         }
 
-        float width = ThinStrokePolicy.IsThin(stroke.Width, transform, out float thinWidth, out _) ? thinWidth : stroke.Width;
+        float width = !keepsWidth && ThinStrokePolicy.IsThin(stroke.Width, transform, out float thinWidth, out _) ? thinWidth : stroke.Width;
         return 0.5 * width * factor * LargestStretch(transform);
     }
 

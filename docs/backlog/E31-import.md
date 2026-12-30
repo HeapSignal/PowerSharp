@@ -1882,7 +1882,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.24.08 — Clipboard fragments and conformance run
 
-- Status: in-progress (the html5lib suite: 6,957 cases pass, 89 of the script data state are left out; missing: texts that real programs put on the clipboard, captured by a person)
+- Status: in-progress (the html5lib suite passes, the script data states included; missing: texts that real programs put on the clipboard, captured by a person)
 - Estimate: S
 - Depends on: T31.24.07, T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: FR-IMP-349, TR-IMP-011

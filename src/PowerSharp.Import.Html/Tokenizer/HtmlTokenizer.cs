@@ -12,7 +12,7 @@ namespace PowerSharp.Import.Html;
 
 /// <summary>
 /// The states of the HTML tokenizer: those of WHATWG HTML 13.2.5 that spec 31 FR-IMP-342 lists, the DOCTYPE, CDATA section and processing instruction
-/// states, and the character reference states. The script data states are not implemented, because <c>script</c> is read as RAWTEXT (FR-IMP-345).
+/// states, the script data states, and the character reference states.
 /// </summary>
 internal enum HtmlTokenizerState
 {
@@ -24,6 +24,9 @@ internal enum HtmlTokenizerState
 
     /// <summary>13.2.5.3 RAWTEXT state.</summary>
     Rawtext,
+
+    /// <summary>13.2.5.4 Script data state.</summary>
+    ScriptData,
 
     /// <summary>13.2.5.5 PLAINTEXT state.</summary>
     Plaintext,
@@ -54,6 +57,57 @@ internal enum HtmlTokenizerState
 
     /// <summary>13.2.5.14 RAWTEXT end tag name state.</summary>
     RawtextEndTagName,
+
+    /// <summary>13.2.5.15 Script data less-than sign state.</summary>
+    ScriptDataLessThanSign,
+
+    /// <summary>13.2.5.16 Script data end tag open state.</summary>
+    ScriptDataEndTagOpen,
+
+    /// <summary>13.2.5.17 Script data end tag name state.</summary>
+    ScriptDataEndTagName,
+
+    /// <summary>13.2.5.18 Script data escape start state.</summary>
+    ScriptDataEscapeStart,
+
+    /// <summary>13.2.5.19 Script data escape start dash state.</summary>
+    ScriptDataEscapeStartDash,
+
+    /// <summary>13.2.5.20 Script data escaped state.</summary>
+    ScriptDataEscaped,
+
+    /// <summary>13.2.5.21 Script data escaped dash state.</summary>
+    ScriptDataEscapedDash,
+
+    /// <summary>13.2.5.22 Script data escaped dash dash state.</summary>
+    ScriptDataEscapedDashDash,
+
+    /// <summary>13.2.5.23 Script data escaped less-than sign state.</summary>
+    ScriptDataEscapedLessThanSign,
+
+    /// <summary>13.2.5.24 Script data escaped end tag open state.</summary>
+    ScriptDataEscapedEndTagOpen,
+
+    /// <summary>13.2.5.25 Script data escaped end tag name state.</summary>
+    ScriptDataEscapedEndTagName,
+
+    /// <summary>13.2.5.26 Script data double escape start state.</summary>
+    ScriptDataDoubleEscapeStart,
+
+    /// <summary>13.2.5.27 Script data double escaped state.</summary>
+    ScriptDataDoubleEscaped,
+
+    /// <summary>13.2.5.28 Script data double escaped dash state.</summary>
+    ScriptDataDoubleEscapedDash,
+
+    /// <summary>13.2.5.29 Script data double escaped dash dash state.</summary>
+    ScriptDataDoubleEscapedDashDash,
+
+    /// <summary>13.2.5.30 Script data double escaped less-than sign state.</summary>
+    ScriptDataDoubleEscapedLessThanSign,
+
+    /// <summary>13.2.5.31 Script data double escape end state.</summary>
+    ScriptDataDoubleEscapeEnd,
 
     /// <summary>13.2.5.32 Before attribute name state.</summary>
     BeforeAttributeName,
@@ -275,6 +329,9 @@ internal enum HtmlParseError
     /// <summary>eof-in-processing-instruction.</summary>
     EofInProcessingInstruction,
 
+    /// <summary>eof-in-script-html-comment-like-text.</summary>
+    EofInScriptHtmlCommentLikeText,
+
     /// <summary>eof-in-tag.</summary>
     EofInTag,
 
@@ -409,7 +466,7 @@ internal readonly record struct HtmlParseErrorEntry(HtmlParseError Error, int Of
 /// list, recorded (at most <see cref="MaxRecordedErrors"/>).
 /// </para>
 /// </remarks>
-internal ref struct HtmlTokenizer
+internal ref partial struct HtmlTokenizer
 {
     /// <summary>The most parse errors that the tokenizer records in the caller's list; later ones are only counted.</summary>
     internal const int MaxRecordedErrors = 65_536;
@@ -827,7 +884,8 @@ internal ref struct HtmlTokenizer
         return name switch
         {
             "title" or "textarea" => HtmlTokenizerState.Rcdata,
-            "style" or "xmp" or "iframe" or "noembed" or "noframes" or "script" => HtmlTokenizerState.Rawtext,
+            "style" or "xmp" or "iframe" or "noembed" or "noframes" => HtmlTokenizerState.Rawtext,
+            "script" => HtmlTokenizerState.ScriptData,
             "plaintext" => HtmlTokenizerState.Plaintext,
             _ => HtmlTokenizerState.Data,
         };
@@ -951,6 +1009,9 @@ internal ref struct HtmlTokenizer
                 break;
             case HtmlTokenizerState.RcdataEndTagName:
                 TextEndTagNameState(HtmlTokenizerState.Rcdata);
+                break;
+            case >= HtmlTokenizerState.ScriptDataLessThanSign and <= HtmlTokenizerState.ScriptDataDoubleEscapeEnd or HtmlTokenizerState.ScriptData:
+                ScriptDataStep();
                 break;
             case HtmlTokenizerState.RawtextLessThanSign:
                 TextLessThanSignState(HtmlTokenizerState.Rawtext, HtmlTokenizerState.RawtextEndTagOpen);

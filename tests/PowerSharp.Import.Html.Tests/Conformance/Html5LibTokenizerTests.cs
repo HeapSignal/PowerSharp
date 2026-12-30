@@ -31,6 +31,11 @@ public sealed class Html5LibTokenizerTests
           "errors": [{"code": "missing-doctype-name", "line": 1, "col": 25}]},
         {"description": "End tag in two states", "input": "<b></title>", "initialStates": ["RCDATA state", "RAWTEXT state"], "lastStartTag": "xmp", "output": [["Character", "<b></title>"]]},
         {"description": "End tag of the element", "input": "a</xmp>", "initialStates": ["RCDATA state", "RAWTEXT state", "Script data state"], "lastStartTag": "xmp", "output": [["Character", "a"], ["EndTag", "xmp"]]},
+        {"description": "Script in a comment", "input": "<!--<script></SCRIPT>--></script>", "initialStates": ["Script data state"], "lastStartTag": "script", "output": [["Character", "<!--<script></SCRIPT>-->"], ["EndTag", "script"]]},
+        {"description": "Script in a comment that ends with it", "input": "<!--<script>--></script>", "initialStates": ["Script data state"], "lastStartTag": "script", "output": [["Character", "<!--<script>-->"], ["EndTag", "script"]]},
+        {"description": "Comment without a script", "input": "<!--<scripts></script>", "initialStates": ["Script data state"], "lastStartTag": "script", "output": [["Character", "<!--<scripts>"], ["EndTag", "script"]]},
+        {"description": "Comment that does not end", "input": "<!--a", "initialStates": ["Script data state"], "lastStartTag": "script", "output": [["Character", "<!--a"]],
+          "errors": [{"code": "eof-in-script-html-comment-like-text", "line": 1, "col": 6}]},
         {"description": "PLAINTEXT", "input": "</plaintext>", "initialStates": ["PLAINTEXT state"], "output": [["Character", "</plaintext>"]]},
         {"description": "CDATA section", "input": "a]]>", "initialStates": ["CDATA section state"], "output": [["Character", "a"]]},
         {"description": "NUL, escaped twice", "input": "\\u0000<a\\u0000>", "doubleEscaped": true, "output": [["Character", "\\u0000"], ["StartTag", "a\\uFFFD", {}]],
@@ -41,12 +46,11 @@ public sealed class Html5LibTokenizerTests
     [TestMethod]
     public void OwnTests_AllPass()
     {
-        IReadOnlyList<Html5LibTokenizerTest> tests = Html5LibTokenizerSuite.Read("own.test", System.Text.Encoding.UTF8.GetBytes(OwnTests), out int skipped);
+        IReadOnlyList<Html5LibTokenizerTest> tests = Html5LibTokenizerSuite.Read("own.test", System.Text.Encoding.UTF8.GetBytes(OwnTests));
 
-        Html5LibTokenizerReport report = Html5LibTokenizerSuite.Run(tests, skipped);
+        Html5LibTokenizerReport report = Html5LibTokenizerSuite.Run(tests);
 
-        Assert.AreEqual(1, report.Skipped);
-        Assert.AreEqual(13, report.Cases);
+        Assert.AreEqual(18, report.Cases);
         Assert.IsEmpty(report.Failures, string.Join("\n", report.Failures));
     }
 
@@ -56,7 +60,7 @@ public sealed class Html5LibTokenizerTests
     {
         const string Wrong = """{"tests": [{"description": "x", "input": "<a>", "output": [["EndTag", "a"]]}, {"description": "y", "input": "</>", "output": []}]}""";
 
-        Html5LibTokenizerReport report = Html5LibTokenizerSuite.Run(Html5LibTokenizerSuite.Read("w.test", System.Text.Encoding.UTF8.GetBytes(Wrong), out _), 0);
+        Html5LibTokenizerReport report = Html5LibTokenizerSuite.Run(Html5LibTokenizerSuite.Read("w.test", System.Text.Encoding.UTF8.GetBytes(Wrong)));
 
         Assert.AreEqual("x: expected </a>, got <a>", report.Failures["w.test#1 Data state"]);
         Assert.AreEqual("y: expected the errors [], got [missing-end-tag-name]", report.Failures["w.test#2 Data state"]);
@@ -77,7 +81,6 @@ public sealed class Html5LibTokenizerTests
         }
 
         List<Html5LibTokenizerTest> tests = [];
-        int skipped = 0;
         using (var archive = new ZipArchive(new MemoryStream(suites.Read(Suite)[0])))
         {
             foreach (ZipArchiveEntry entry in archive.Entries.Where(static entry => entry.FullName.Contains("/tokenizer/", StringComparison.Ordinal) && entry.Name.EndsWith(".test", StringComparison.Ordinal))
@@ -86,15 +89,14 @@ public sealed class Html5LibTokenizerTests
                 using Stream stream = entry.Open();
                 var content = new MemoryStream();
                 stream.CopyTo(content);
-                tests.AddRange(Html5LibTokenizerSuite.Read(entry.Name, content.ToArray(), out int others));
-                skipped += others;
+                tests.AddRange(Html5LibTokenizerSuite.Read(entry.Name, content.ToArray()));
             }
         }
 
-        Html5LibTokenizerReport report = Html5LibTokenizerSuite.Run(tests, skipped);
+        Html5LibTokenizerReport report = Html5LibTokenizerSuite.Run(tests);
         string details = string.Join("\n", report.Failures.Select(static failure => failure.Key + ": " + failure.Value));
 
-        TestContext.WriteLine($"{report.Cases} cases, {report.Failures.Count} failed, {report.Skipped} skipped.");
+        TestContext.WriteLine($"{report.Cases} cases, {report.Failures.Count} failed.");
         Assert.IsGreaterThan(1000, report.Cases, "The archive has too few tests of the tokenizer.");
         CollectionAssert.AreEquivalent(suites.Get(Suite).KnownFailures.ToArray(), report.Failures.Keys.ToArray(), details);
         Assert.IsGreaterThanOrEqualTo(RequiredShare, 1 - ((double)report.Failures.Count / report.Cases), details);
