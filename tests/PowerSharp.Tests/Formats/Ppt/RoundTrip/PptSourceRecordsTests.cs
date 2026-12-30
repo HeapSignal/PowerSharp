@@ -11,6 +11,7 @@ using PowerSharp.Shapes;
 using PowerSharp.Tables;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Formats.Ppt.Writer;
+using PowerSharp.Transitions;
 
 namespace PowerSharp.Tests.Formats.Ppt.RoundTrip;
 
@@ -209,7 +210,14 @@ public sealed class PptSourceRecordsTests
         Assert.HasCount(1, sounds);
         Assert.Contains(RecordType.SoundDataBlob, sounds[0].ChildTypes);
         Assert.AreEqual(4, all.Count(static record => record.Type == RecordType.ExternalObjectRefAtom));
+
+        // The medium is a picture now, which is data that the outline does not have: the next save says the same.
+        var again = WrittenPpt.Write(written.Presentation);
+        uint[] flags = PersistFlags(written.Records);
+        Assert.Contains(4u, flags);
+        CollectionAssert.AreEqual(flags, PersistFlags(again.Records));
         written.Presentation.Dispose();
+        again.Presentation.Dispose();
     }
 
     [TestMethod]
@@ -278,6 +286,65 @@ public sealed class PptSourceRecordsTests
         string?[] targets = [.. written.Presentation.Slides.SelectMany(static slide => slide.Shapes.Descendants()).OfType<EmbeddedObjectShape>().Select(static frame => (frame.Source as LinkedOle)?.Target.OriginalString)];
         Assert.AreEqual(1, targets.Count(static target => target?.EndsWith("edited.xlsx", StringComparison.Ordinal) == true), string.Join(", ", targets));
         written.Presentation.Dispose();
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-361")]
+    public void Save_DirectionOfATransitionWithoutOne_IsThatOfTheFile()
+    {
+        WrittenRecord[] source = WrittenPpt.ReadCorpus("ppt-transitions");
+        using Presentation presentation = PptCorpus.Load("ppt-transitions");
+        byte[] expected = Directions(source);
+        int random = Array.FindIndex(expected, static direction => direction != 0);
+        Assert.IsGreaterThanOrEqualTo(0, random);
+
+        using Presentation same = SaveAndRead(presentation, out byte[] kept);
+        CollectionAssert.AreEqual(expected, kept);
+
+        presentation.Slides[random].GetOrCreateTransition().Set(TransitionKind.Fade);
+        using Presentation changed = SaveAndRead(presentation, out byte[] other);
+        expected[random] = 0;
+        CollectionAssert.AreEqual(expected, other);
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-330")]
+    public void Save_SoftnessOfAShadow_StaysInItsTable()
+    {
+        WrittenRecord[] source = WrittenPpt.ReadCorpus("ppt-shape-formats");
+        using Presentation presentation = PptCorpus.Load("ppt-shape-formats");
+        Assert.IsGreaterThan(0, SoftnessCount(source, RecordType.OfficeArtFOPT));
+
+        var written = WrittenPpt.Write(presentation);
+
+        Assert.AreEqual(SoftnessCount(source, RecordType.OfficeArtFOPT), SoftnessCount(written.Records, RecordType.OfficeArtFOPT));
+        Assert.AreEqual(SoftnessCount(source, RecordType.OfficeArtTertiaryFOPT), SoftnessCount(written.Records, RecordType.OfficeArtTertiaryFOPT));
+        written.Presentation.Dispose();
+    }
+
+    private static Presentation SaveAndRead(Presentation presentation, out byte[] directions)
+    {
+        var written = WrittenPpt.Write(presentation);
+        directions = Directions(written.Records);
+        return written.Presentation;
+    }
+
+    // The effectDirection of the slides, in the order of the file.
+    private static byte[] Directions(IEnumerable<WrittenRecord> records)
+    {
+        return [.. records.Where(static record => record.Type == RecordType.Slide).Select(static slide => slide.All.FirstOrDefault(static record => record.Type == RecordType.SlideShowSlideInfoAtom)?.Body[8] ?? 0)];
+    }
+
+    private static uint[] PersistFlags(IEnumerable<WrittenRecord> records)
+    {
+        return [.. records.SelectMany(static record => record.All).Where(static record => record.Type == RecordType.SlidePersistAtom).Select(static record => record.Number(4) & 4)];
+    }
+
+    private static int SoftnessCount(IEnumerable<WrittenRecord> records, RecordType table)
+    {
+        const int Softness = 0x021C;
+        return records.SelectMany(static record => record.All).Where(record => record.Type == table)
+            .Sum(static record => Enumerable.Range(0, record.Instance).Count(i => (System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(record.Body.AsSpan(i * 6)) & 0x3FFF) == Softness));
     }
 
     private static bool HasLaterRecords(WrittenPpt written)

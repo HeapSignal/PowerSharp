@@ -8,6 +8,7 @@ using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Odf.Formatting;
 using PowerSharp.Formats.Odf.Media;
+using PowerSharp.Formats.Odf.Objects;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Text;
 using PowerSharp.Formats.Odf.Values;
@@ -49,7 +50,10 @@ internal sealed class FrameReader
     // Holds the attributes of the frame and what comes before the content (titles, and content that the model does not have) until the shape is known.
     private readonly VectorShape _loose = new();
     private Shape? _shape;
+
+    // A chart that the model cannot say, which is an object unless the frame has a picture that the model can show: the shape to make, and what holds its element until that is known.
     private Func<Shape?>? _unread;
+    private readonly VectorShape _unreadElement = new();
     private ImageReference? _raster;
     private ImageReference? _svg;
     private Uri? _link;
@@ -130,12 +134,24 @@ internal sealed class FrameReader
                     return;
                 case "image" when _shape is null or PictureShape or EmbeddedObjectShape or ChartShape && TryReadImage(child):
                     return;
-                case "image" when (_shape is ChartShape or EmbeddedObjectShape || _document is not null) && _content.Count == 1 && HasFile(child):
+                case "image" when (_shape is ChartShape or EmbeddedObjectShape || _document is not null ? _content.Count == 1 : _shape is null && _unread is not null && _content.Count == 0) && HasFile(child):
                     // LibreOffice writes the pictures of its objects as metafiles that only it can draw.
                     _content.Add(OdfStyleElement.Read(child, _page.Part.Scope));
                     return;
-                case "object" or "object-ole" or "plugin" when _shape is null && TryReadContent(child):
-                    return;
+                case "object" or "object-ole" or "plugin" when _shape is null:
+                    bool isFirst = _unread is null;
+                    if (TryReadContent(child))
+                    {
+                        return;
+                    }
+
+                    if (isFirst && _unread is not null)
+                    {
+                        _page.Part.Capture.CaptureElement(child, _unreadElement, PreservedAnchor.PartLevel);
+                        return;
+                    }
+
+                    break;
                 case "applet" or "floating-frame":
                     _page.Part.Document.Losses.Report(
                         DiagnosticDescriptors.ControlAppletOrFloatingFramePreserved, _page.Part.Locate(child), deduplicationKey: "odf.preserved:" + child.LocalName);
@@ -171,9 +187,20 @@ internal sealed class FrameReader
         if (_shape is null && _raster is null && _svg is null && _link is null && _unread?.Invoke() is { } unread)
         {
             _ = Begin(unread);
+            _content.InsertRange(0, _unreadElement.Preserved.Select(ReadElement));
         }
 
         Shape shape = _shape ?? Begin(new VectorShape { IsTextBox = _attributes.Placeholder is null });
+        if (_unread is not null && shape is not EmbeddedObjectShape)
+        {
+            // The frame shows a picture instead of the object.
+            _isContentWhole = false;
+            foreach (PreservedPayload payload in _unreadElement.Preserved)
+            {
+                shape.Preserved.Add(payload);
+            }
+        }
+
         if (_raster is not null || _svg is not null || _link is not null)
         {
             var fill = new PictureFill(new Blip(_raster, _link, svgImage: _svg), mode: new StretchMode(null));
@@ -217,6 +244,13 @@ internal sealed class FrameReader
 
         _drawing.CompleteGluePoints(shape, _page);
         return OdfDrawingReader.CreateItem(shape, _attributes);
+    }
+
+    private OdfStyleElement ReadElement(PreservedPayload payload)
+    {
+        using XmlReader reader = OdfObjectReader.CreateReader(payload.Text!, _page.Part);
+        _ = reader.MoveToContent();
+        return OdfStyleElement.Read(reader, _page.Part.Scope);
     }
 
     private Shape Begin(Shape shape)

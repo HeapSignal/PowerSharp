@@ -1,13 +1,18 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Shapes;
+using PowerSharp.Testing;
 using PowerSharp.Tests.Formats.Ppt.Document;
 using PowerSharp.Tests.Formats.Ppt.Slides;
 using PowerSharp.Tests.Formats.Ppt.Text;
+using PowerSharp.Tests.Formats.Ppt.Writer;
 
 namespace PowerSharp.Tests.Formats.Ppt.RoundTrip;
 
@@ -43,6 +48,44 @@ public sealed class ContentMasterReaderTests
             PptText.AssertSequence(
                 [.. actual.Slides[i].Shapes.Shapes.Select(static shape => shape.Placeholder?.Index)],
                 [.. expected.Slides[i].Shapes.Shapes.Select(static shape => shape.Placeholder?.Index)]);
+        }
+    }
+
+    [TestMethod]
+    [DataRow(true, false)]
+    [DataRow(false, true)]
+    [Requirement("FR-PPT-068")]
+    public void Save_ShapesOfALayoutAmongItsPlaceholders_StayThere(bool masterHasPlaceholders, bool hasTag)
+    {
+        using var presentation = Presentation.Create();
+        SlideMaster master = presentation.Masters[0];
+        SlideLayout layout = master.Layouts.Single(static layout => layout.LayoutType == SlideLayoutKind.SingleObject);
+        int index = master.Layouts.IndexOf(layout);
+        ShapeList shapes = layout.Shapes.Shapes;
+        shapes.Move(shapes.IndexOf(shapes.First(static shape => shape.Placeholder?.Type == PlaceholderRole.DateTime)), 1);
+        if (!masterHasPlaceholders)
+        {
+            foreach (Shape shape in master.Shapes.Shapes.Where(static shape => shape.Placeholder?.Type is PlaceholderRole.Title or PlaceholderRole.Body).ToArray())
+            {
+                _ = master.Shapes.Shapes.Remove(shape);
+            }
+        }
+
+        string expected = Order(layout);
+        var written = WrittenPpt.Write(presentation);
+        var again = WrittenPpt.Write(written.Presentation);
+
+        Assert.AreEqual(expected, Order(written.Presentation.Masters[0].Layouts[index]));
+        Assert.AreEqual(expected, Order(again.Presentation.Masters[0].Layouts[index]));
+        Assert.IsNull(written.Presentation.Masters[0].Layouts[index].ExistingCustomData);
+        string content = System.Text.Encoding.Unicode.GetString([.. written.Records.SelectMany(static record => record.All).Where(static record => record.Type == RecordType.CString).SelectMany(static record => record.Body)]);
+        Assert.AreEqual(hasTag, content.Contains(LayoutOrderTag.Name, StringComparison.Ordinal));
+        written.Presentation.Dispose();
+        again.Presentation.Dispose();
+
+        static string Order(SlideLayout layout)
+        {
+            return string.Join(' ', layout.Shapes.Shapes.Select(static shape => shape.Placeholder?.Type));
         }
     }
 

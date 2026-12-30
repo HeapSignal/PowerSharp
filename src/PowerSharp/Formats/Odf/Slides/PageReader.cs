@@ -328,9 +328,11 @@ internal sealed class PageReader
     private static void ApplyHeaderFooter(Slide slide, OdfPageHeaderFooter items)
     {
         SlideHeaderFooter target = slide.HeaderFooter;
-        if (items.SlideNumberVisible && HasSource(slide, PlaceholderRole.SlideNumber))
+
+        // The order in which PowerPoint adds them, which is the order of the drawing.
+        if (items.DateTimeVisible && HasSource(slide, PlaceholderRole.DateTime))
         {
-            target.SetSlideNumberVisible(true);
+            ShowDateTime(slide, target, items.DateTime);
         }
 
         if (items.FooterVisible && HasSource(slide, PlaceholderRole.Footer))
@@ -338,9 +340,9 @@ internal sealed class PageReader
             target.FooterText = items.FooterText is { } text ? OdfPageText.Clean(text) : string.Empty;
         }
 
-        if (items.DateTimeVisible && HasSource(slide, PlaceholderRole.DateTime))
+        if (items.SlideNumberVisible && HasSource(slide, PlaceholderRole.SlideNumber))
         {
-            ShowDateTime(slide, target, items.DateTime);
+            target.SetSlideNumberVisible(true);
         }
     }
 

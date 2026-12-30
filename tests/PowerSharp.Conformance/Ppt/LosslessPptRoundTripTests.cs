@@ -26,13 +26,6 @@ public sealed class LosslessPptRoundTripTests
     // The binary format counts in 1/576 inch, so each edge of a frame may move by half of it, and its size by one.
     private const long ToleranceEmu = 1588;
 
-    // What is still lost, with the number of the differences. A deck of the list that has another number of them, or none, fails.
-    private static readonly Dictionary<string, (int Count, string Cause)> s_open = new(StringComparer.Ordinal)
-    {
-        ["team-authored/powerpoint-media-player"] = (1, "a control without data becomes its picture, and the tag has shapes only, so the control does not come back"),
-        ["team-authored/theme-components-libreoffice"] = (16, "the master has no title and no body, so the content master does not say which shapes of its layout are behind which placeholders"),
-    };
-
     /// <summary>Gets or sets the context of the running test.</summary>
     public required TestContext TestContext { get; set; }
 
@@ -71,12 +64,6 @@ public sealed class LosslessPptRoundTripTests
             null);
         TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{id}: {comparison.Failures.Count} differences"));
         WriteReport(id, report);
-        if (s_open.TryGetValue(id, out (int Count, string Cause) open))
-        {
-            Assert.HasCount(open.Count, comparison.Failures, "The list of open differences is not right any more:\n" + string.Join("\n", comparison.Failures.Take(ShownFindings)));
-            Assert.Inconclusive("Known failure: " + open.Cause);
-        }
-
         Assert.AreEqual(RoundTripOutcome.Passed, report.Outcome, $"{id}: {comparison.Failures.Count} differences:\n{string.Join("\n", comparison.Failures.Take(ShownFindings))}");
     }
 

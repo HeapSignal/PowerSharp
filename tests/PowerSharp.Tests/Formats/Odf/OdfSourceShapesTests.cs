@@ -161,6 +161,54 @@ public sealed class OdfSourceShapesTests
     }
 
     [TestMethod]
+    public void Save_Unchanged_GetsNoDefaultsThatTheFileDoesNotHave()
+    {
+        using Presentation presentation = Load();
+
+        XDocument before = Save(presentation).Styles;
+        ((VectorShape)presentation.Slides[0].Shapes.Shapes[0]).Format.Fill = new SolidFill(ColorSpec.FromSrgb(1, 2, 3));
+        XDocument after = Save(presentation).Styles;
+
+        Assert.AreEqual(0, Count(before, "default-style"));
+        Assert.AreEqual(0, before.Descendants(s_draw + "layer-set").Count());
+        Assert.IsEmpty(before.Descendants(s_style + "style").Where(static style => (string?)style.Attribute(s_style + "family") == "presentation"));
+        Assert.IsTrue(before.Descendants(s_style + "master-page").All(static page => page.Attribute(s_draw + "style-name") is null));
+
+        // A new shape needs what the model says about texts without a style.
+        Assert.AreNotEqual(0, Count(after, "default-style"));
+        Assert.AreEqual(1, after.Descendants(s_draw + "layer-set").Count());
+
+        static int Count(XDocument part, string name)
+        {
+            return part.Descendants(s_style + name).Count();
+        }
+    }
+
+    [TestMethod]
+    [DataRow("rect", "svg:x=\"2cm\" svg:y=\"3cm\" svg:width=\"5cm\" svg:height=\"4cm\" draw:corner-radius=\"0.5cm\"")]
+    [DataRow("ellipse", "svg:x=\"2cm\" svg:y=\"3cm\" svg:width=\"5cm\" svg:height=\"4cm\"")]
+    [DataRow("polygon", "svg:x=\"2cm\" svg:y=\"3cm\" svg:width=\"5cm\" svg:height=\"4cm\" svg:viewBox=\"0 0 5000 4000\" draw:points=\"0,0 5000,0 2500,4000\"")]
+    [DataRow("path", "svg:x=\"2cm\" svg:y=\"3cm\" svg:width=\"5cm\" svg:height=\"4cm\" svg:viewBox=\"0 0 5000 4000\" svg:d=\"M0 0l5000 0-2500 4000z\"")]
+    public void Save_BasicShape_KeepsItsElementUntilItChanges(string name, string attributes)
+    {
+        using Presentation presentation = Load($"<draw:{name} draw:style-name=\"gr7\" draw:layer=\"layout\" {attributes}><text:p>Text</text:p></draw:{name}>");
+
+        XElement kept = Save(presentation).Content.Descendants(s_draw + "page").Single().Elements().First();
+        Shape shape = presentation.Slides[0].Shapes.Shapes[0];
+        shape.DeclaredTransform = shape.DeclaredTransform! with { Extent = new Size2D(Length.FromCentimeters(9), Length.FromCentimeters(4)) };
+        XElement changed = Save(presentation).Content.Descendants(s_draw + "page").Single().Elements().First();
+
+        Assert.AreEqual(s_draw + name, kept.Name);
+        foreach (string outline in (string[])["corner-radius", "points"])
+        {
+            Assert.AreEqual(attributes.Contains("draw:" + outline, StringComparison.Ordinal), kept.Attribute(s_draw + outline) is not null, outline);
+        }
+
+        Assert.AreEqual("Text", kept.Element(s_text + "p")!.Value);
+        Assert.AreEqual(s_draw + "custom-shape", changed.Name);
+    }
+
+    [TestMethod]
     public void Save_MasterChanged_WritesTheMasterPageAnew()
     {
         using Presentation presentation = Load();

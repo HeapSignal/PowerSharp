@@ -47,6 +47,9 @@ internal sealed class LayerMapper
     /// <summary>Gets the layers, by name.</summary>
     public IReadOnlyDictionary<string, OdfLayer> Layers => _layers;
 
+    /// <summary>Gets a value indicating whether the document has a <c>draw:layer-set</c>.</summary>
+    public bool HasLayerSet { get; private set; }
+
     /// <summary>Reads a <c>draw:layer-set</c>.</summary>
     /// <param name="reader">The reader, on the start tag. It ends on the node after the element.</param>
     /// <param name="part">The part that holds the element.</param>
@@ -56,6 +59,7 @@ internal sealed class LayerMapper
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(part);
         DiagnosticLocation? location = part.Locate(reader);
+        HasLayerSet = true;
         foreach (OdfStyleElement child in OdfStyleElement.Read(reader, _scope).Children)
         {
             if (!child.Is(OdfNamespace.Draw, "layer") || child.GetAttribute(OdfNamespace.Draw, "name") is not { Length: > 0 } name)

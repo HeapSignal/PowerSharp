@@ -332,4 +332,55 @@ public sealed class OdpPresentationSaverTests
         // A flat document has no names for the documents in it, so they get new numbers.
         Assert.IsNotNull(zip.GetEntry(format == DocumentFormat.Odp ? "Object 2/content.xml" : "Object 1/content.xml"));
     }
+
+    /// <summary>Without the markers of PowerSharp the page says only which items it shows. They come back in the order in which PowerPoint adds them.</summary>
+    [TestMethod]
+    [Requirement("FR-ODP-089")]
+    public void Save_DateFooterAndNumber_ComeBackInTheirOrder()
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
+        slide.HeaderFooter.DateTime = DateTimeItem.Fixed("1 January");
+        slide.HeaderFooter.FooterText = "Footer";
+        slide.HeaderFooter.SetSlideNumberVisible(true);
+
+        using Presentation loaded = Reload(Save(presentation, DocumentFormat.Odp, new SaveOptions { Odp = new OdpSaveOptions { Extensions = OdfExtensions.LibreOffice } }));
+
+        PlaceholderRole?[] expected = [PlaceholderRole.DateTime, PlaceholderRole.Footer, PlaceholderRole.SlideNumber];
+        CollectionAssert.AreEqual(expected, loaded.Slides[0].Shapes.Shapes.Select(static shape => shape.Placeholder?.Type).Where(expected.Contains).ToArray());
+    }
+
+    /// <summary>A chart without series, which the model has no chart for, stays an object with its picture, also when only LibreOffice can draw the picture.</summary>
+    [TestMethod]
+    [Requirement("FR-ODP-371")]
+    public void Save_ChartWithoutSeries_KeepsItsPictureAndItsElement()
+    {
+        const string Type = "application/vnd.oasis.opendocument.chart";
+        const string Chart = "<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:chart=\"urn:oasis:names:tc:opendocument:xmlns:chart:1.0\" office:version=\"1.3\"><office:body><office:chart><chart:chart chart:class=\"chart:bar\"><chart:plot-area/></chart:chart></office:chart></office:body></office:document-content>";
+        byte[] picture = "VCLMTF not a picture that others can draw"u8.ToArray();
+        byte[] source = OdpPresentationLoaderTests.Package(
+            OdfPackageRun.Frame("<draw:object xlink:href=\"./Object 1\"><text:p/></draw:object><draw:image xlink:href=\"./ObjectReplacements/Object 1\"/>"),
+            files:
+            [
+                ("Object 1/", [], Type),
+                ("Object 1/content.xml", System.Text.Encoding.UTF8.GetBytes(Chart), "text/xml"),
+                ("ObjectReplacements/Object 1", picture, "application/x-openoffice-gdimetafile;windows_formatname=\"GDIMetaFile\""),
+            ]);
+        using Presentation presentation = Reload(source);
+        Assert.IsInstanceOfType<EmbeddedObjectShape>(presentation.Slides[0].Shapes.Shapes.Single());
+
+        using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(Save(presentation, DocumentFormat.Odp)));
+
+        using var kept = new MemoryStream();
+        using (Stream stream = zip.GetEntry("ObjectReplacements/Object 1")!.Open())
+        {
+            stream.CopyTo(kept);
+        }
+
+        CollectionAssert.AreEqual(picture, kept.ToArray());
+        using var content = new StreamReader(zip.GetEntry("content.xml")!.Open());
+        string xml = content.ReadToEnd();
+        Assert.Contains("<text:p /></draw:object><draw:image", xml.Replace("<text:p/>", "<text:p />", StringComparison.Ordinal));
+        Assert.Contains("xlink:href=\"./ObjectReplacements/Object 1\"", xml);
+    }
 }

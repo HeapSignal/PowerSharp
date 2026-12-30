@@ -31,6 +31,9 @@ internal sealed class OfficeArtPropertyWriter
 
     private readonly SortedDictionary<ushort, Entry> _entries = [];
 
+    // A shape that nobody has changed keeps the softness of its shadow in the table where the file had it.
+    private bool _hasSoftnessInPrimary;
+
     /// <summary>Gets the number of properties, a Boolean group counting as one.</summary>
     internal int Count => _entries.Count;
 
@@ -215,7 +218,7 @@ internal sealed class OfficeArtPropertyWriter
             BinaryPrimitives.WriteUInt32LittleEndian(table.AsSpan(offset), index);
         }
 
-        var properties = new OfficeArtPropertyWriter();
+        var properties = new OfficeArtPropertyWriter { _hasSoftnessInPrimary = records.HasSoftnessInPrimary };
         properties.AddPreserved(table, static _ => true, keepsPictures: true);
         foreach ((ushort id, uint value) in (ReadOnlySpan<(ushort, uint)>)[(PropertyIds.MasterShape, masterId), (PropertyIds.PictureId, objectId)])
         {
@@ -247,7 +250,7 @@ internal sealed class OfficeArtPropertyWriter
         var tertiary = new List<Entry>();
         foreach ((ushort id, Entry entry) in _entries)
         {
-            uint late = GetTertiaryBits(id);
+            uint late = id == PropertyIds.ShadowSoftness && _hasSoftnessInPrimary ? 0 : GetTertiaryBits(id);
             if (late == 0)
             {
                 primary.Add(entry);

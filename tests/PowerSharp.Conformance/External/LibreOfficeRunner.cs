@@ -75,7 +75,7 @@ public sealed class LibreOfficeRunner
 
     /// <summary>Converts a file.</summary>
     /// <param name="file">The file.</param>
-    /// <param name="format">The format, <c>pdf</c> or <c>png</c>. A picture is that of the first slide.</param>
+    /// <param name="format">The format, <c>pdf</c>, <c>png</c> or <c>odp</c>. A picture is that of the first slide.</param>
     /// <param name="outputFolder">The folder of the output, which gets the name of the file with the new extension.</param>
     /// <param name="ct">Cancels the wait and ends LibreOffice.</param>
     /// <returns>What happened. A file that does not open, an output that is missing and a run that takes too long are results and no errors of the runner.</returns>
@@ -84,9 +84,9 @@ public sealed class LibreOfficeRunner
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(file);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputFolder);
-        if (format is not ("pdf" or "png"))
+        if (format is not ("pdf" or "png" or "odp"))
         {
-            throw new ArgumentException("The runner converts to pdf and png.", nameof(format));
+            throw new ArgumentException("The runner converts to pdf, png and odp.", nameof(format));
         }
 
         if (!File.Exists(file))

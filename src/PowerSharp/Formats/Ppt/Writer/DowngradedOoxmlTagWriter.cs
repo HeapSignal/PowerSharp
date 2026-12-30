@@ -13,6 +13,7 @@ using System.Xml.Linq;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Animation;
+using PowerSharp.Objects;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
@@ -37,7 +38,8 @@ namespace PowerSharp.Formats.Ppt.Writer;
 /// <b>Elements.</b> A relationship of the package of the type <see cref="ShapeRelationship"/> leads to each shape with a loss, in the order of the shape tree. The part has the element
 /// that the shape has in the shape tree of a PPTX slide, with its <c>mc:AlternateContent</c> if there is one, and its <c>p:cNvPr</c> has the ID of the shape. A shape in a group that is
 /// there itself is not repeated. The ID of the relationship says where the shape was (<see cref="DowngradedShapePlace"/>). A relationship of the type <see cref="SlideRelationship"/> leads to a <c>p:sld</c> with the transition and the timing of a slide that loses one of
-/// them or a comment; its relationships lead to the comments and their authors too.
+/// them or a comment; its relationships lead to the comments and their authors too. A relationship of the type <see cref="ControlRelationship"/> leads to a control that is a picture in the
+/// binary format, or nothing: the part has the element that it has in <c>p:controls</c>, and the ID of the relationship names the shape of the picture and the place among the controls.
 /// </para>
 /// <para>
 /// <b>Related parts.</b> The parts that an element leads to, such as pictures and charts, are in the package with the names and relationships that they have in a PPTX file. Other pages are
@@ -51,6 +53,9 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
 
     /// <summary>The type of the relationships of the package to its shapes.</summary>
     internal const string ShapeRelationship = "http://schemas.powersharp.dev/2026/relationships/downgradedShape";
+
+    /// <summary>The type of the relationships of the package to its controls.</summary>
+    internal const string ControlRelationship = "http://schemas.powersharp.dev/2026/relationships/downgradedControl";
 
     /// <summary>The type of the relationship of the package to the properties of the slide.</summary>
     internal const string SlideRelationship = "http://schemas.powersharp.dev/2026/relationships/downgradedSlide";
@@ -128,7 +133,8 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
         List<Shape> shapes = [];
         AddDowngraded(model.Shapes.Shapes, shapes);
         bool isSlideDowngraded = _context.Losses.IsDowngraded(model) || LosesAnimatedShape(model);
-        return shapes.Count == 0 && !isSlideDowngraded ? slide : Insert(slide, CreatePackage(model, shapes, isSlideDowngraded));
+        ActiveXControl[] controls = [.. model.ControlsOrNull?.Where(_context.Losses.IsDowngraded) ?? []];
+        return shapes.Count == 0 && controls.Length == 0 && !isSlideDowngraded ? slide : Insert(slide, CreatePackage(model, shapes, controls, isSlideDowngraded));
     }
 
     private void AddDowngraded(ShapeList shapes, List<Shape> downgraded)
@@ -299,7 +305,7 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
 
     // ---- the package --------------------------------------------------------------------------------------------------------------------------------------------------------
 
-    private ReadOnlyMemory<byte> CreatePackage(Slide slide, List<Shape> shapes, bool isSlideDowngraded)
+    private ReadOnlyMemory<byte> CreatePackage(Slide slide, List<Shape> shapes, ActiveXControl[] controls, bool isSlideDowngraded)
     {
         OpcPackage source = OpenPptx();
         OpcPart page = source.GetPart(_slides[slide])!;
@@ -316,6 +322,17 @@ internal sealed class DowngradedOoxmlTagWriter : IDisposable
         foreach ((Shape shape, XElement element) in FindElements(root, slide, shapes))
         {
             AddElement(ShapeRelationship, element, [], null, DowngradedShapePlace.Of(shape).ToString());
+        }
+
+        // The PPTX file has the controls in the order of the slide.
+        XElement[] written = [.. root.Elements(s_presentation + "cSld").Elements(s_presentation + PptxNames.Controls).Elements()];
+        foreach (ActiveXControl control in controls)
+        {
+            int index = slide.Controls.IndexOf(control);
+            if (written.Length == slide.Controls.Count)
+            {
+                AddElement(ControlRelationship, Detach(written[index], root), [], null, new DowngradedControlPlace(_context.FileControlIds.GetValueOrDefault(control), index).ToString());
+            }
         }
 
         if (isSlideDowngraded)

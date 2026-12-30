@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Slides;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.RichText;
@@ -273,7 +274,8 @@ internal static class SlideWriter
                 context.Stage.WritePageExtensions(writer, page);
             }
         });
-        if (strings is not { Count: > 0 } && tag12.Length + tag9.Length + tag10.Length == 0)
+        string? order = page.Role == PptPageRole.ContentMaster ? LayoutOrderTag.Create((SlideLayout)page.Page, page.Master!.Page) : null;
+        if (strings is not { Count: > 0 } && order is null && tag12.Length + tag9.Length + tag10.Length == 0)
         {
             return;
         }
@@ -282,6 +284,11 @@ internal static class SlideWriter
         if (strings is not null)
         {
             ProgTagWriter.WriteStrings(writer, strings);
+        }
+
+        if (order is not null)
+        {
+            ProgTagWriter.WriteString(writer, LayoutOrderTag.Name, order);
         }
 
         ProgTagWriter.WriteBinary(writer, ProgTagWriter.Tag12, tag12);

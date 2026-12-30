@@ -1,19 +1,6 @@
 {
-  "ppt-twice": {
-    "team-authored/ppt-animation-legacy-text": 1,
-    "team-authored/ppt-animation-legacy": 1
-  },
-  "ppt-source": {
-    "team-authored/ppt-animation-builds": 1,
-    "team-authored/ppt-animation-legacy-text": 10,
-    "team-authored/ppt-animation-legacy": 10,
-    "team-authored/ppt-shape-formats": 2,
-    "team-authored/ppt-transitions": 1
-  },
+  "ppt-twice": {},
+  "ppt-source": {},
   "odp-twice": {},
-  "odp-source": {
-    "team-authored/odp-enhanced-paths": 20,
-    "team-authored/odp-pictures-objects": 2,
-    "team-authored/odp-smil-written": 13
-  }
+  "odp-source": {}
 }

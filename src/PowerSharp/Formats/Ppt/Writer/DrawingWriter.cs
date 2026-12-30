@@ -62,8 +62,14 @@ internal static class DrawingWriter
         _ = shapes.RemoveAll(drawn => drawn.Control is { } control ? !CanWrite(control, page, context) : drawn.Shape is { } shape && !CanWrite(shape, context));
         var order = new List<Shape?>(shapes.Count);
         var inner = new Dictionary<int, uint>();
+        var controls = new List<(ActiveXControl Control, int Position)>();
         foreach (DrawnShape drawn in shapes)
         {
+            if (drawn.Control is { } control)
+            {
+                controls.Add((control, order.Count));
+            }
+
             AddTree(order, inner, drawn.Shape, context);
         }
 
@@ -81,6 +87,11 @@ internal static class DrawingWriter
             {
                 context.FileShapeIds[known] = ids.Shapes[i];
             }
+        }
+
+        foreach ((ActiveXControl control, int position) in controls)
+        {
+            context.FileControlIds[control] = ids.Shapes[position];
         }
 
         EffectiveTheme theme = page.Page.GetEffectiveTheme();

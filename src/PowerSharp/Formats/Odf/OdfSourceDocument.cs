@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using PowerSharp.Formats.Odf.Scripts;
+using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Tables;
@@ -15,7 +16,8 @@ namespace PowerSharp.Formats.Odf;
 /// <param name="Name">The name that the layout or the master of the page had after the load.</param>
 /// <param name="StyleName">The name of the style of the page, or <see langword="null"/>.</param>
 /// <param name="Notes">Its notes page, when that is not what the notes master of the presentation was made from, or <see langword="null"/>.</param>
-internal sealed record OdfSourceMasterPage(string PageName, string? Name, string? StyleName, PreservedPayload? Notes = null);
+/// <param name="PageLayout">Its <c>style:page-layout</c>, when that has the size of the slides and names no files, or <see langword="null"/>.</param>
+internal sealed record OdfSourceMasterPage(string PageName, string? Name, string? StyleName, PreservedPayload? Notes = null, OdfStyleElement? PageLayout = null);
 
 /// <summary>A file of an ODF package that the model does not use and that is kept for the next save (spec 23 FR-ODP-393).</summary>
 /// <param name="Path">The path in the package.</param>
@@ -61,6 +63,9 @@ internal sealed record OdfSourceDocument
 
     /// <summary>Gets the master pages, by the layout or the master that each became.</summary>
     public IReadOnlyDictionary<SlideBase, OdfSourceMasterPage> MasterPages { get; init; } = ImmutableDictionary<SlideBase, OdfSourceMasterPage>.Empty;
+
+    /// <summary>Gets a value indicating whether the document declares its layers.</summary>
+    public bool HasLayerSet { get; init; }
 
     /// <summary>Gets the names of the table templates, by the table style that each became.</summary>
     public IReadOnlyDictionary<TableStyle, string> TableTemplates { get; init; } = ImmutableDictionary<TableStyle, string>.Empty;

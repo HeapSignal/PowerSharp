@@ -10,6 +10,7 @@ using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Formats.Ppt.Text;
 using PowerSharp.Formats.Ppt.Timing;
+using PowerSharp.Formats.Ppt.Writer;
 
 namespace PowerSharp.Formats.Ppt.Slides;
 
@@ -69,10 +70,15 @@ internal static class SlideReader
         // The private copy of what the binary format cannot hold counts before the records, which have less of the same.
         var original = DowngradedOoxmlTagReader.Open(context, reader, container);
         original?.RestoreShapes(slide);
+        original?.RestoreControls(slide, drawing.Shapes);
         if (original?.RestoreSlide(slide) != true)
         {
             context.Comments.Read(reader, container, slide);
-            _ = TransitionReader.Read(reader, container, slide, context.Sounds, context.Reporter);
+            if (TransitionReader.Read(reader, container, slide, context.Sounds, context.Reporter) is { } transition)
+            {
+                context.Presentation.PptRecords?.AddTransition(slide, transition[TransitionWriter.EffectOffset], transition[TransitionWriter.DirectionOffset]);
+            }
+
             TimingSourceSelector.Apply(
                 context, reader, container, slide, original is null ? drawing.Shapes : original.Follow(drawing.Shapes), original?.Follow(sink.Animated) ?? sink.Animated);
         }

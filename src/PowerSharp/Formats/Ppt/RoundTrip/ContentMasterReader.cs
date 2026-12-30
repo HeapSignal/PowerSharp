@@ -199,7 +199,7 @@ internal static class ContentMasterReader
             RoundTripLayout = layout,
         };
         DrawingResult drawing = context.Drawings.Read(reader, container, layout, sink);
-        sink.RestoreLayoutOrder();
+        sink.RestoreLayoutOrder(LayoutOrderTag.Read(reader, container, context.Reporter));
         sink.DropInheritedFrames();
         _ = TransitionReader.Read(reader, container, layout, context.Sounds, context.Reporter, owner.TransitionAtom);
         TimingSourceSelector.Apply(context, reader, container, layout, drawing.Shapes, sink.Animated);

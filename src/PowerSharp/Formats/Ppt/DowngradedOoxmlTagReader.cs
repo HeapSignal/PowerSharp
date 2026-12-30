@@ -20,6 +20,7 @@ using PowerSharp.Formats.Pptx.Animation;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Objects;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Shapes;
@@ -54,6 +55,8 @@ internal sealed class DowngradedOoxmlTagReader
     private readonly RoundTripPayloads _payloads;
     private readonly long _offset;
     private readonly List<(Shape Shape, DowngradedShapePlace? Place)> _shapes = [];
+    private readonly List<(ActiveXControl Control, DowngradedControlPlace? Place)> _controls = [];
+    private readonly HashSet<Shape> _removed = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Shape, Shape> _replaced = new(ReferenceEqualityComparer.Instance);
     private RoundTripPackage? _package;
     private PartGraphNode? _slidePart;
@@ -113,6 +116,23 @@ internal sealed class DowngradedOoxmlTagReader
         }
     }
 
+    /// <summary>Puts the controls of the tag in the place of the pictures that stand for them.</summary>
+    /// <param name="slide">The slide, whose drawing has been read.</param>
+    /// <param name="shapes">The shapes of the drawing by their identifiers.</param>
+    internal void RestoreControls(Slide slide, IReadOnlyDictionary<uint, Shape>? shapes)
+    {
+        ArgumentNullException.ThrowIfNull(slide);
+        foreach ((ActiveXControl control, DowngradedControlPlace? place) in _controls)
+        {
+            if (place is { ShapeId: not 0 } drawn && shapes?.GetValueOrDefault(drawn.ShapeId) is { ParentCollection: { } owner } picture && owner.Remove(picture))
+            {
+                _ = _removed.Add(picture);
+            }
+
+            slide.Controls.AttachAt(Math.Min(place?.Index ?? int.MaxValue, slide.Controls.Count), control);
+        }
+    }
+
     /// <summary>Reads the transition, the timing and the comments of the slide, when it lost one of them.</summary>
     /// <param name="slide">The slide, with the shapes of <see cref="RestoreShapes"/>.</param>
     /// <returns><see langword="true"/> when the slide has them now; otherwise its records say what it has.</returns>
@@ -145,7 +165,7 @@ internal sealed class DowngradedOoxmlTagReader
     /// <returns>The shapes that are on the slide.</returns>
     internal IReadOnlyDictionary<uint, Shape>? Follow(IReadOnlyDictionary<uint, Shape>? shapes)
     {
-        return shapes?.ToDictionary(static pair => pair.Key, pair => _replaced.GetValueOrDefault(pair.Value, pair.Value));
+        return shapes?.Where(pair => !_removed.Contains(pair.Value)).ToDictionary(static pair => pair.Key, pair => _replaced.GetValueOrDefault(pair.Value, pair.Value));
     }
 
     /// <summary>Gives the shapes with animation settings, with the restored ones in the place of those that they replaced.</summary>
@@ -154,7 +174,7 @@ internal sealed class DowngradedOoxmlTagReader
     internal IReadOnlyList<AnimatedShape> Follow(IReadOnlyList<AnimatedShape> shapes)
     {
         ArgumentNullException.ThrowIfNull(shapes);
-        return [.. shapes.Select(item => _replaced.TryGetValue(item.Shape, out Shape? shape) ? item with { Shape = shape } : item)];
+        return [.. shapes.Where(item => !_removed.Contains(item.Shape)).Select(item => _replaced.TryGetValue(item.Shape, out Shape? shape) ? item with { Shape = shape } : item)];
     }
 
     private static RecordEntry? FindData(RecordReader reader, in RecordEntry container)
@@ -199,7 +219,8 @@ internal sealed class DowngradedOoxmlTagReader
         foreach (PartGraphEdge edge in _package.PackageEdges)
         {
             bool isSlide = edge.Relationship.Type == DowngradedOoxmlTagWriter.SlideRelationship;
-            if (!isSlide && edge.Relationship.Type != DowngradedOoxmlTagWriter.ShapeRelationship)
+            bool isControl = edge.Relationship.Type == DowngradedOoxmlTagWriter.ControlRelationship;
+            if (!isSlide && !isControl && edge.Relationship.Type != DowngradedOoxmlTagWriter.ShapeRelationship)
             {
                 continue;
             }
@@ -213,6 +234,15 @@ internal sealed class DowngradedOoxmlTagReader
             {
                 _slidePart = part;
             }
+            else if (isControl)
+            {
+                if (ReadControl(part) is not { } control)
+                {
+                    return null;
+                }
+
+                _controls.Add((control, DowngradedControlPlace.TryParse(edge.Relationship.Id)));
+            }
             else
             {
                 if (ReadShape(part) is not { } shape)
@@ -225,7 +255,7 @@ internal sealed class DowngradedOoxmlTagReader
         }
 
         // The writer makes no empty package: the repair of a damaged one can leave nothing.
-        return _shapes.Count > 0 || _slidePart is not null ? this : null;
+        return _shapes.Count > 0 || _controls.Count > 0 || _slidePart is not null ? this : null;
     }
 
     private Slide? FindSlide(PartName part)
@@ -248,7 +278,7 @@ internal sealed class DowngradedOoxmlTagReader
             return null;
         }
 
-        using MemoryStream page = WritePage(element);
+        using MemoryStream page = WritePage(element, "sldLayout");
         Shape? shape = null;
         _package.ReadPart(part, (options, shapes) =>
         {
@@ -266,19 +296,45 @@ internal sealed class DowngradedOoxmlTagReader
         return shape;
     }
 
+    // Only slides have controls. What a control has in other parts is read here, while the package is open.
+    private ActiveXControl? ReadControl(PartGraphNode part)
+    {
+        if (_package!.ReadXml(part) is not { } element)
+        {
+            return null;
+        }
+
+        using MemoryStream page = WritePage(element, "sld", PptxNames.Controls);
+        ActiveXControl? control = null;
+        _package.ReadPart(part, (options, shapes) =>
+        {
+            var slide = new Slide(_context.Presentation);
+            using PptxPartReader reader = _payloads.Context.OpenStream(page, part.Name.Value);
+            _ = CommonSlideDataMapper.Read(_payloads.Context, reader, slide, PageSchema.Slide, static _ => { }, options);
+            shapes.Complete(slide);
+            shapes.Controls.Read(_payloads.Context, slide, part.Name.Value);
+            if (slide.Controls.Count > 0)
+            {
+                control = slide.Controls.DetachAt(0);
+                _ = control.BinaryData;
+            }
+        });
+        return control;
+    }
+
     // The readers of shapes read pages, so the element goes into the shape tree of one. The namespaces and the list of those that a reader may ignore go to its root. The tags of a shape are in
     // the binary shape, and the parts that hold them in a PPTX file are not read here.
-    private static MemoryStream WritePage(XElement element)
+    private static MemoryStream WritePage(XElement element, string root, string? list = null)
     {
         XElement[] tags = [.. element.Descendants(s_presentation + "custDataLst")];
-        foreach (XElement list in tags)
+        foreach (XElement tag in tags)
         {
-            list.Remove();
+            tag.Remove();
         }
 
         XAttribute? ignorable = element.Attribute(s_compatibility + "Ignorable");
         var page = new XElement(
-            s_presentation + "sldLayout",
+            s_presentation + root,
             element.Attributes().Where(static attribute => attribute.IsNamespaceDeclaration),
             ignorable,
             new XElement(
@@ -291,7 +347,8 @@ internal sealed class DowngradedOoxmlTagReader
                         new XElement(s_presentation + "cNvGrpSpPr"),
                         new XElement(s_presentation + "nvPr")),
                     new XElement(s_presentation + "grpSpPr"),
-                    element)));
+                    list is null ? element : null),
+                list is null ? null : new XElement(s_presentation + list, element)));
         page.Descendants().Attributes(s_compatibility + "Ignorable").Remove();
         var output = new MemoryStream();
         using (var writer = XmlWriter.Create(output, new XmlWriterSettings { CloseOutput = false, CheckCharacters = false }))
@@ -497,6 +554,35 @@ internal sealed class DowngradedOoxmlTagReader
                 yield return root;
             }
         }
+    }
+}
+
+/// <summary>Where a control of the private tag was, which is the ID of the relationship that leads to it: <c>control</c><i>ID</i><c>_</c><i>index</i>.</summary>
+/// <param name="ShapeId">The identifier of the picture that stands for it in the drawing, or 0 when it has none.</param>
+/// <param name="Index">Its place among the controls of the slide, from 0.</param>
+internal readonly record struct DowngradedControlPlace(uint ShapeId, int Index)
+{
+    private const string Prefix = "control";
+
+    /// <summary>Reads the ID of a relationship.</summary>
+    /// <param name="id">The ID.</param>
+    /// <returns>The place, or <see langword="null"/> when the ID says none.</returns>
+    internal static DowngradedControlPlace? TryParse(string id)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        string[] parts = id.StartsWith(Prefix, StringComparison.Ordinal) ? id[Prefix.Length..].Split('_') : [];
+        return parts.Length == 2
+            && uint.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out uint shape)
+            && int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out int index)
+                ? new DowngradedControlPlace(shape, index)
+                : null;
+    }
+
+    /// <summary>Gives the ID of the relationship.</summary>
+    /// <returns>The ID.</returns>
+    public override string ToString()
+    {
+        return string.Create(CultureInfo.InvariantCulture, $"{Prefix}{ShapeId}_{Index}");
     }
 }
 

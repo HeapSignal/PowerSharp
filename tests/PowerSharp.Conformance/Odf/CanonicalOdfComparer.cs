@@ -33,6 +33,9 @@ internal static partial class CanonicalOdfComparer
 {
     private static readonly XNamespace s_office = "urn:oasis:names:tc:opendocument:xmlns:office:1.0";
     private static readonly XNamespace s_style = "urn:oasis:names:tc:opendocument:xmlns:style:1.0";
+    private static readonly XNamespace s_draw = "urn:oasis:names:tc:opendocument:xmlns:drawing:1.0";
+    private static readonly XNamespace s_smil = "urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0";
+    private static readonly XNamespace s_animation = "urn:oasis:names:tc:opendocument:xmlns:animation:1.0";
     private static readonly XNamespace s_xlink = "http://www.w3.org/1999/xlink";
     private const string MarkerNamespace = "urn:powersharp:odf:2026";
     private static readonly string[] s_parts = ["content.xml", "styles.xml"];
@@ -110,6 +113,7 @@ internal static partial class CanonicalOdfComparer
         // The round-trip markers of the library (FR-ODP-089, FR-ODP-113, FR-ODP-410) are an addition in a namespace of their own that no other program reads; what they restore is compared itself.
         root.Descendants().Where(static element => element.Name.NamespaceName == MarkerNamespace).ToList().ForEach(static element => element.Remove());
         root.DescendantsAndSelf().Attributes().Where(static attribute => attribute.Name.NamespaceName == MarkerNamespace).Remove();
+        Normalize(root);
         var identifiers = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (XAttribute identifier in root.Descendants().Attributes().Where(static attribute => attribute.Name.LocalName == "id").ToArray())
         {
@@ -135,6 +139,33 @@ internal static partial class CanonicalOdfComparer
         }
 
         return root;
+    }
+
+    // What says nothing or cannot be said in a valid file; the list with the reasons is in docs/spec/23-odp-io.md, section 10.
+    private static void Normalize(XElement root)
+    {
+        // An empty list of styles or fonts is none.
+        root.Elements().Where(static element => element.Name.Namespace == s_office && element.Name.LocalName is "styles" or "font-face-decls" && !element.HasElements && !element.HasAttributes).Remove();
+        foreach (XElement element in root.Descendants())
+        {
+            // draw:id is the old name of xml:id, and has to have the same value.
+            if (element.Attribute(s_draw + "id") is { } old && old.Value == (string?)element.Attribute(XNamespace.Xml + "id"))
+            {
+                old.Remove();
+            }
+
+            // The schemas know replace and sum only. PowerSharp keeps these two as a marker; they are what happens without the attribute.
+            if (element.Attribute(s_smil + "additive") is { Value: "base" or "none" } additive)
+            {
+                additive.Remove();
+            }
+
+            // The schemas require a name, and a motion has only this one.
+            if (element.Name == s_animation + "animateMotion" && element.Attribute(s_smil + "attributeName") is null)
+            {
+                element.SetAttributeValue(s_smil + "attributeName", "x,y");
+            }
+        }
     }
 
     // Two styles with the same family and content are one. A style can refer to a list style, a data style or a page layout, so the names settle from the inside out.

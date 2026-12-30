@@ -39,6 +39,19 @@ internal static class OdfPageLayouts
         return null;
     }
 
+    /// <summary>Finds the whole element of a page layout that can be written again as it is.</summary>
+    /// <param name="index">The styles of the document.</param>
+    /// <param name="name">The name, or <see langword="null"/>.</param>
+    /// <returns>The <c>style:page-layout</c>, or <see langword="null"/> when there is none or it has more than its properties, which could name files.</returns>
+    public static OdfStyleElement? FindWhole(OdfStyleIndex index, string? name)
+    {
+        ArgumentNullException.ThrowIfNull(index);
+        return !string.IsNullOrEmpty(name)
+            && index.TryFindResource(OdfNamespace.Style, "page-layout", name, OdfStyleSource.Styles, out OdfStyleResource resource)
+            && resource.Element.Children is [{ Children.Count: 0 } properties]
+            && properties.Is(OdfNamespace.Style, "page-layout-properties") ? resource.Element : null;
+    }
+
     /// <summary>Reads the page size, reporting one that the model cannot hold (PS2308).</summary>
     /// <param name="scope">The operation.</param>
     /// <param name="layout">What <see cref="Find"/> returned.</param>

@@ -2,8 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Formats.Odf.Geometry;
+using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Tables;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
@@ -60,6 +62,11 @@ internal static class BasicShapeReader
         Size2D size = ShapeCommonReader.Place(attributes, page.Part, out _)?.Extent ?? default;
         ShapeGeometry geometry = CreateGeometry(reader, page.Part, attributes, size, out bool understood);
         var shape = new VectorShape { Geometry = geometry };
+        if (understood && OdfNamespaces.GetAttribute(reader, OdfNamespace.Draw, "transform") is null)
+        {
+            page.Part.Document.SourceShapes.AddGeometry(shape, ReadGeometry(reader));
+        }
+
         ShapeCommonReader.Apply(reader, shape, attributes, page, r => IsMapped(r, understood));
         if (geometry is PresetGeometry { Preset: PresetShape.Arc })
         {
@@ -69,6 +76,29 @@ internal static class BasicShapeReader
 
         drawing.ReadChildren(reader, shape, attributes, page);
         return OdfDrawingReader.CreateItem(shape, attributes);
+    }
+
+    // The element with what it says about the outline. The center and the radii of a circle say where it is, which the shape has as its box.
+    private static OdfStyleElement ReadGeometry(XmlReader reader)
+    {
+        OdfStyleElement head = OdfSourceContent.Head(reader);
+        return new OdfStyleElement(
+            head.NamespaceUri,
+            head.LocalName,
+            head.Prefix,
+            [.. head.Attributes.Where(static attribute => attribute.Namespace switch
+            {
+                OdfNamespace.Draw => IsOutline(attribute.LocalName),
+                OdfNamespace.Svg => attribute.LocalName is "d" or "viewBox",
+                _ => false,
+            })],
+            [],
+            string.Empty);
+    }
+
+    private static bool IsOutline(string localName)
+    {
+        return localName is "corner-radius" or "kind" or "start-angle" or "end-angle" or "points" or "corners" or "concave" or "sharpness";
     }
 
     // FR-ODP-116.
@@ -92,7 +122,7 @@ internal static class BasicShapeReader
 
         return OdfNamespaces.Identify(reader.NamespaceURI) switch
         {
-            OdfNamespace.Draw => reader.LocalName is "corner-radius" or "kind" or "start-angle" or "end-angle" or "points" or "corners" or "concave" or "sharpness",
+            OdfNamespace.Draw => IsOutline(reader.LocalName),
             OdfNamespace.Svg => reader.LocalName is "d" or "viewBox" or "cx" or "cy" or "r" or "rx" or "ry",
             _ => false,
         };

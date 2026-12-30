@@ -1458,7 +1458,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.23.03 — Lossless round-trip suite
 
-- Status: in-progress (172 of 174 decks have no difference; two are known failures with exact counts)
+- Status: done
 - Estimate: S
 - Depends on: T22.23.02, S36.03
 - Spec: FR-PPT-370, TR-PPT-005
@@ -1605,7 +1605,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.26.02 — Record-level round-trip
 
-- Status: in-progress (24 differences, from 99; written twice 2: 20 are a sound without data that must not be written, 4 are records without meaning. The corpus of T22.26.01 is not there)
+- Status: in-progress (no difference is left in the corpus that is there; the corpus of T22.26.01 is not there)
 - Estimate: M
 - Depends on: T22.26.01, T22.01.05
 - Spec: TR-PPT-002

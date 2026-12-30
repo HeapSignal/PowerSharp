@@ -66,7 +66,7 @@ internal static class PlaceholderDrawing
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(context);
         var result = new List<DrawnShape>();
-        Shape[] repeated = page.Role == PptPageRole.ContentMaster ? [.. page.Master!.Page.Shapes.Shapes.Where(static shape => shape.Placeholder is { Type: PlaceholderRole.Title or PlaceholderRole.Body })] : [];
+        Shape[] repeated = page.Role == PptPageRole.ContentMaster ? [.. page.Master!.Page.Shapes.Shapes.Where(IsRepeatedInContentMaster)] : [];
         int written = 0;
         int before = 0;
         int all = repeated.Length == 0 ? 0 : page.Page.Shapes.Shapes.Count(static shape => !IsDrawnInContentMaster(shape));
@@ -120,6 +120,15 @@ internal static class PlaceholderDrawing
     {
         ArgumentNullException.ThrowIfNull(shape);
         return shape.Placeholder is not { } marker || IsHeaderFooterItem(marker.Type);
+    }
+
+    /// <summary>Gets whether a content master repeats a shape of its main master.</summary>
+    /// <param name="shape">The shape of the main master.</param>
+    /// <returns><see langword="true"/> for the title and the body.</returns>
+    internal static bool IsRepeatedInContentMaster(Shape shape)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        return shape.Placeholder is { Type: PlaceholderRole.Title or PlaceholderRole.Body };
     }
 
     /// <summary>Writes the client anchor of a shape on a page.</summary>

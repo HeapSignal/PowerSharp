@@ -243,7 +243,21 @@ internal sealed class OutlineStyleSet
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="role"/> is not a member of <see cref="OutlineStyleRole"/>.</exception>
     public string NameOf(OutlineStyleRole role)
     {
+        IsReferenced = true;
         return this[role].Name;
+    }
+
+    /// <summary>Gets a value indicating whether something asked for a name to refer to.</summary>
+    internal bool IsReferenced { get; private set; }
+
+    /// <summary>Tells whether one of the styles has a name, which is then referred to.</summary>
+    /// <param name="name">The name.</param>
+    /// <returns><see langword="true"/> when one has.</returns>
+    internal bool Has(string name)
+    {
+        bool found = Array.Exists(_styles, style => style.Name == name);
+        IsReferenced |= found;
+        return found;
     }
 }
 
@@ -307,6 +321,7 @@ internal sealed class OutlineStyleWriter
     private readonly Dictionary<OutlineStyleSet, string[]> _setTypefaces = [];
     private readonly List<OutlineStyleSet> _sets = [];
     private readonly Dictionary<OutlineStyleSet, IReadOnlyList<OdfStyle>> _kept = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<OutlineStyleSet> _omitted = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Initializes a writer for one save.</summary>
     /// <param name="theme">The resolver of theme colors and fonts of the save.</param>
@@ -382,7 +397,7 @@ internal sealed class OutlineStyleWriter
     /// <returns>The typefaces.</returns>
     internal IReadOnlyCollection<string> FindTypefaces()
     {
-        return new SortedSet<string>(_typefaces.Concat(_setTypefaces.Where(pair => !_kept.ContainsKey(pair.Key)).SelectMany(static pair => pair.Value)), StringComparer.Ordinal);
+        return new SortedSet<string>(_typefaces.Concat(_setTypefaces.Where(pair => IsWritten(pair.Key)).SelectMany(static pair => pair.Value)), StringComparer.Ordinal);
     }
 
     /// <summary>Gets what a slot is written as: its property element, namespace, local name, and the value that takes a value of the chain back.</summary>
@@ -462,7 +477,7 @@ internal sealed class OutlineStyleWriter
 
         foreach (OutlineStyleSet set in _sets)
         {
-            if (_kept.ContainsKey(set))
+            if (!IsWritten(set))
             {
                 continue;
             }
@@ -479,7 +494,7 @@ internal sealed class OutlineStyleWriter
     /// <returns><see langword="true"/> when one has.</returns>
     internal bool Has(string name)
     {
-        return _sets.Exists(set => set.Styles.Any(style => style.Name == name));
+        return _sets.Exists(set => set.Has(name));
     }
 
     /// <summary>Writes the styles that a master page had in the file that was read in place of those that the model gives it.</summary>
@@ -490,6 +505,19 @@ internal sealed class OutlineStyleWriter
         ArgumentNullException.ThrowIfNull(set);
         ArgumentNullException.ThrowIfNull(styles);
         _kept[set] = styles;
+    }
+
+    /// <summary>Leaves the styles of a master page out as long as nothing refers to them: the file that was read has none for the page either.</summary>
+    /// <param name="set">The styles of the page.</param>
+    internal void OmitUnlessReferenced(OutlineStyleSet set)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        _ = _omitted.Add(set);
+    }
+
+    private bool IsWritten(OutlineStyleSet set)
+    {
+        return !_kept.ContainsKey(set) && (set.IsReferenced || !_omitted.Contains(set));
     }
 
     private static SlotInfo[] BuildSlots()

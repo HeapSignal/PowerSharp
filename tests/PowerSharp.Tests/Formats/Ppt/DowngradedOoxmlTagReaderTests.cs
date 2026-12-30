@@ -397,6 +397,58 @@ public sealed class DowngradedOoxmlTagReaderTests
         }
     }
 
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void Controls_ComeBack_InsteadOfTheirPictures(bool hasPicture)
+    {
+        using var presentation = Presentation.Create();
+        Slide slide = AddSlide(presentation);
+        _ = AddShape(slide, "Shape");
+        ActiveXControl first = slide.Controls.AddWindowsMediaPlayer(PictureDeck.Box(1_270_000, 1_270_000, 2_540_000, 1_270_000), new Uri("https://example.com/a.wmv"));
+        _ = slide.Controls.AddWindowsMediaPlayer(PictureDeck.Box(2_540_000, 1_270_000, 2_540_000, 1_270_000), new Uri("https://example.com/b.wmv"));
+        if (!hasPicture)
+        {
+            first.Fallback = null;
+        }
+
+        byte[] file = SaveFile(presentation);
+        using Presentation read = Load(file, out _);
+        using Presentation again = Load(SaveFile(read), out _);
+        using Presentation plain = Load(SaveFile(presentation, isOn: false), out _);
+
+        foreach (Presentation result in (Presentation[])[read, again])
+        {
+            Slide loaded = result.Slides[0];
+            Assert.AreEqual("Shape", loaded.Shapes.Shapes.Single().Name);
+            Assert.HasCount(2, loaded.Controls);
+            Assert.AreEqual(first.ClassId, loaded.Controls[0].ClassId);
+            Assert.AreEqual("https://example.com/a.wmv", loaded.Controls[0].Properties.Single(static property => property.Name == "URL").Value);
+            Assert.AreEqual("https://example.com/b.wmv", loaded.Controls[1].Properties.Single(static property => property.Name == "URL").Value);
+            Assert.AreEqual(hasPicture, loaded.Controls[0].Fallback is not null);
+            if (hasPicture)
+            {
+                Assert.AreEqual(first.Frame, loaded.Controls[0].Frame);
+            }
+        }
+
+        Assert.HasCount(0, plain.Slides[0].Controls);
+        Assert.HasCount(hasPicture ? 3 : 2, plain.Slides[0].Shapes.Shapes);
+    }
+
+    [TestMethod]
+    public void PlaceOfAControl_IsReadFromTheIdOfTheRelationship()
+    {
+        var place = new DowngradedControlPlace(1027, 2);
+
+        Assert.AreEqual("control1027_2", place.ToString());
+        Assert.AreEqual(place, DowngradedControlPlace.TryParse("control1027_2"));
+        foreach (string id in (string[])["rId1", "control1027", "control_2", "control1027_-2", "control1027_2_3"])
+        {
+            Assert.IsNull(DowngradedControlPlace.TryParse(id), id);
+        }
+    }
+
     private static Slide AddSlide(Presentation presentation)
     {
         return presentation.Slides.Add(presentation.Masters[0].Layouts.Single(static layout => layout.LayoutType == SlideLayoutKind.Blank));

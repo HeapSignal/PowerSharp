@@ -4,9 +4,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Odf.Formatting;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
@@ -162,6 +164,12 @@ internal sealed class MasterPageSource(
     public MasterPageShapeWriter? LayoutShapes { get; } = layoutShapes;
 
     public NotesPageSource? Notes { get; } = notes;
+
+    /// <summary>Gets the <c>style:page-layout</c> of the file that was read, which is written again when it has the size of the slides, or <see langword="null"/>.</summary>
+    public OdfStyleElement? PageLayout { get; init; }
+
+    /// <summary>Gets a value indicating whether the page has no style of its own: the master page of the file has none, and its background has not changed.</summary>
+    public bool HasNoDrawingPageStyle { get; init; }
 
     /// <summary>Gets a value indicating whether the frames of the placeholders are written; <see langword="false"/> when <see cref="LayoutShapes"/> writes them.</summary>
     public bool WritesPlaceholders { get; init; } = true;
@@ -650,6 +658,9 @@ internal sealed class MasterPageWriter
     /// <summary>Gets or sets a value indicating whether a shape is on <see cref="HiddenLayer"/>, so that the layer must be declared.</summary>
     internal bool HasHiddenShapes { get; set; }
 
+    /// <summary>Gets a value indicating whether the layers are not declared, as in the file that was read, of which nothing has changed.</summary>
+    internal bool OmitsLayers { get; init; }
+
     /// <summary>Gets what receives the losses of the save: the diagnostics, unless the save is planned.</summary>
     internal OdfSaveLosses Losses { get; init; }
 
@@ -733,10 +744,10 @@ internal sealed class MasterPageWriter
 
         PlaceholderFrame[] frames = Frames(source.Placeholders, onNotesPage: false);
         string presentationLayout = source.IsWhole ? string.Empty : PresentationLayoutFor(frames);
-        string pageLayout = PageLayoutFor(_slideWidth, _slideHeight);
+        string pageLayout = PageLayoutFor(_slideWidth, _slideHeight, source.PageLayout);
         string? notesLayout = source.Notes is null ? null : PageLayoutFor(_notesWidth, _notesHeight);
         PlaceholderFrame[] noteFrames = source.Notes is null ? [] : Frames(source.Notes.Placeholders, onNotesPage: true);
-        string? drawingPage = source.DrawingPageStyle ?? (source.DrawingPageProperties is { } background
+        string? drawingPage = source.HasNoDrawingPageStyle ? null : source.DrawingPageStyle ?? (source.DrawingPageProperties is { } background
             ? _automaticStyles.GetName(AutomaticStyleFamily.DrawingPage, new AutomaticStyleSpec(properties: background))
             : DrawingPageStyleName(set));
 
@@ -780,6 +791,12 @@ internal sealed class MasterPageWriter
         ArgumentNullException.ThrowIfNull(writer);
         foreach (PageLayout layout in _pageLayouts)
         {
+            if (layout.Source is { } known)
+            {
+                OdfResourcePreservation.Write(writer, WithName(known, layout.Name));
+                continue;
+            }
+
             Start(writer, OdfNamespace.Style, "page-layout");
             Attribute(writer, OdfNamespace.Style, "name", layout.Name);
             Start(writer, OdfNamespace.Style, "page-layout-properties");
@@ -832,6 +849,20 @@ internal sealed class MasterPageWriter
             return;
         }
 
+        if (!OmitsLayers || HasHiddenShapes)
+        {
+            WriteLayers(writer);
+        }
+
+        afterLayers?.Invoke(writer);
+        foreach (byte[] fragment in _fragments)
+        {
+            Replay(fragment, writer);
+        }
+    }
+
+    private void WriteLayers(XmlWriter writer)
+    {
         Start(writer, OdfNamespace.Draw, "layer-set");
         foreach (string layer in s_layers)
         {
@@ -849,11 +880,6 @@ internal sealed class MasterPageWriter
         }
 
         writer.WriteEndElement();
-        afterLayers?.Invoke(writer);
-        foreach (byte[] fragment in _fragments)
-        {
-            Replay(fragment, writer);
-        }
     }
 
     private static string Compose(string masterName, string layoutName)
@@ -949,18 +975,30 @@ internal sealed class MasterPageWriter
         return name;
     }
 
-    internal string PageLayoutFor(Length width, Length height)
+    private static OdfStyleElement WithName(OdfStyleElement element, string name)
+    {
+        return new OdfStyleElement(
+            element.NamespaceUri,
+            element.LocalName,
+            element.Prefix,
+            [.. element.Attributes.Select(attribute => attribute is { Namespace: OdfNamespace.Style, LocalName: "name" } ? attribute with { Value = name } : attribute)],
+            element.Children,
+            element.Text);
+    }
+
+    // A page layout of the file takes the place of ours for the same size; two that differ are two.
+    internal string PageLayoutFor(Length width, Length height, OdfStyleElement? source = null)
     {
         foreach (PageLayout known in _pageLayouts)
         {
-            if (known.Width == width && known.Height == height)
+            if (known.Width == width && known.Height == height && (source is null || ReferenceEquals(known.Source, source)))
             {
                 return known.Name;
             }
         }
 
         string name = "PM" + (_pageLayouts.Count + 1).ToString(CultureInfo.InvariantCulture);
-        _pageLayouts.Add(new PageLayout(name, width, height));
+        _pageLayouts.Add(new PageLayout(name, width, height, source));
         return name;
     }
 
@@ -1270,8 +1308,10 @@ internal sealed class MasterPageWriter
         public string? PromptText { get; } = promptText;
     }
 
-    private sealed class PageLayout(string name, Length width, Length height)
+    private sealed class PageLayout(string name, Length width, Length height, OdfStyleElement? source)
     {
+        public OdfStyleElement? Source { get; } = source;
+
         public string Name { get; } = name;
 
         public Length Width { get; } = width;

@@ -168,6 +168,15 @@ internal sealed class OdfKeptStyles
         return [.. found.OrderBy(static style => style.Order)];
     }
 
+    /// <summary>Tells whether the file has one of the styles of a master page.</summary>
+    /// <param name="names">The names that the styles of the page have.</param>
+    /// <returns><see langword="true"/> when there is one, or no file.</returns>
+    internal bool HasPresentationStyle(IReadOnlyList<string> names)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+        return Index is not { } index || names.Any(name => index.TryFindCommon(OdfStyleFamily.Presentation, name, out _));
+    }
+
     /// <summary>Tells whether everything that an element of the styles names can be written.</summary>
     /// <param name="element">The element.</param>
     /// <param name="source">The file of the element.</param>

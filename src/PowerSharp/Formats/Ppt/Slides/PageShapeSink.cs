@@ -399,9 +399,10 @@ internal sealed class PageShapeSink : IPptShapeSink
     internal IReadOnlyList<AnimatedShape> Animated => _animated;
 
     /// <summary>Puts the shapes that the XML of a layout leaves out where the drawing of the content master has them among the placeholders.</summary>
-    internal void RestoreLayoutOrder()
+    /// <param name="covered">How many placeholders each of them covers, when the content master says that itself (<see cref="LayoutOrderTag"/>).</param>
+    internal void RestoreLayoutOrder(int[]? covered)
     {
-        if (RoundTripLayout is null || _joined.Count == 0 || _joined[0].Behind == _refused)
+        if (RoundTripLayout is null || _joined.Count == 0)
         {
             return;
         }
@@ -413,13 +414,25 @@ internal sealed class PageShapeSink : IPptShapeSink
             _ = joined.TryAdd(shape, behind);
         }
 
+        Shape[] drawn = [.. shapes.Where(joined.ContainsKey)];
+        bool isTold = covered?.Length == drawn.Length;
+        if (!isTold && _joined[0].Behind == _refused)
+        {
+            return;
+        }
+
+        for (int i = 0; isTold && i < drawn.Length; i++)
+        {
+            joined[drawn[i]] = covered![i];
+        }
+
         // The placeholders of the drawing are the title and the body of the main master, whatever the layout has. A shape in front of one of them stands behind as many placeholders of the
         // XML; one behind the last of them is behind all.
         int placeholders = 0;
         var order = new List<(Shape Shape, int Key)>();
         foreach (Shape shape in shapes)
         {
-            order.Add((shape, !joined.TryGetValue(shape, out int behind) ? 2 * ++placeholders : behind == _refused ? int.MaxValue : (2 * behind) + 1));
+            order.Add((shape, !joined.TryGetValue(shape, out int behind) ? 2 * ++placeholders : behind == _refused && !isTold ? int.MaxValue : (2 * behind) + 1));
         }
 
         int place = 0;

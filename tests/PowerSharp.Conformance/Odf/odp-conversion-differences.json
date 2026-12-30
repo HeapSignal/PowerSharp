@@ -1,0 +1,297 @@
+{
+  "libreOffice": "26.8.4.1",
+  "decks": [
+    "team-authored/ppt-basic-legacy-converted",
+    "team-authored/header-footer-all",
+    "team-authored/hyperlink-first-slide",
+    "team-authored/hyperlink-url",
+    "team-authored/hyperlink-slide",
+    "team-authored/table-layout-and-borders",
+    "team-authored/charts-bar-line-area",
+    "team-authored/svg-picture",
+    "team-authored/animations-entrance",
+    "team-authored/transitions-all",
+    "team-authored/comments-legacy",
+    "team-authored/text-visual-features",
+    "team-authored/slide-size-a4",
+    "team-authored/placeholder-orphan",
+    "team-authored/drawing-order",
+    "team-authored/ole-embedded",
+    "team-authored/ppt-media-converted",
+    "team-authored/ppt-shape-types-converted",
+    "team-authored/inheritance-shapes",
+    "team-authored/numbering-labels"
+  ],
+  "rules": [
+    {
+      "id": "master-page",
+      "aspects": [
+        "layout"
+      ],
+      "cause": "The two number the layouts otherwise. LibreOffice writes each layout as a master page, used or not, and takes the kind of the layout from the placeholders of the slide; PowerSharp writes a master page for each layout that a slide uses.",
+      "decks": {
+        "team-authored/animations-entrance": 101,
+        "team-authored/charts-bar-line-area": 17,
+        "team-authored/comments-legacy": 1,
+        "team-authored/drawing-order": 22,
+        "team-authored/header-footer-all": 2,
+        "team-authored/hyperlink-first-slide": 2,
+        "team-authored/hyperlink-slide": 2,
+        "team-authored/hyperlink-url": 2,
+        "team-authored/numbering-labels": 41,
+        "team-authored/ole-embedded": 1,
+        "team-authored/placeholder-orphan": 6,
+        "team-authored/ppt-basic-legacy-converted": 5,
+        "team-authored/ppt-media-converted": 3,
+        "team-authored/ppt-shape-types-converted": 32,
+        "team-authored/slide-size-a4": 1,
+        "team-authored/svg-picture": 1,
+        "team-authored/table-layout-and-borders": 16,
+        "team-authored/text-visual-features": 7,
+        "team-authored/transitions-all": 145
+      }
+    },
+    {
+      "id": "text-box",
+      "aspects": [
+        "kind"
+      ],
+      "expected": "^VectorShape$",
+      "actual": "^TextBox$",
+      "isOfSource": true,
+      "cause": "LibreOffice writes a text box as a custom shape. OpenDocument has draw:text-box for it, which PowerSharp writes.",
+      "decks": {
+        "team-authored/hyperlink-first-slide": 2,
+        "team-authored/hyperlink-slide": 2,
+        "team-authored/hyperlink-url": 2,
+        "team-authored/numbering-labels": 41,
+        "team-authored/ppt-basic-legacy-converted": 4,
+        "team-authored/ppt-shape-types-converted": 3,
+        "team-authored/text-visual-features": 15
+      }
+    },
+    {
+      "id": "empty-table-placeholder",
+      "aspects": [
+        "kind",
+        "geometry",
+        "fill"
+      ],
+      "path": "Table Placeholder",
+      "expected": "^(Table)?$",
+      "isOfSource": true,
+      "cause": "LibreOffice makes an empty table of an empty table placeholder. PowerSharp keeps the placeholder.",
+      "decks": {
+        "team-authored/text-visual-features": 3
+      }
+    },
+    {
+      "id": "line-shape",
+      "aspects": [
+        "kind",
+        "fill"
+      ],
+      "expected": "^(Connector)?$",
+      "actual": "^(VectorShape|NoFill)$",
+      "isOfSource": true,
+      "cause": "LibreOffice writes a shape with the geometry of a line as draw:line. PowerSharp keeps it as a shape, with the fill that a shape has.",
+      "decks": {
+        "team-authored/ppt-shape-types-converted": 6
+      }
+    },
+    {
+      "id": "number-of-the-slide",
+      "aspects": [
+        "text"
+      ],
+      "expected": "<number>",
+      "isOfSource": true,
+      "cause": "LibreOffice writes a placeholder as the text of the field with the slide number, PowerSharp the number of the slide.",
+      "decks": {
+        "team-authored/ppt-basic-legacy-converted": 1,
+        "team-authored/text-visual-features": 1
+      }
+    },
+    {
+      "id": "header-footer-order",
+      "aspects": [
+        "name",
+        "placeholder",
+        "text",
+        "frame"
+      ],
+      "path": "(Date|Footer|Slide Number) Placeholder",
+      "cause": "LibreOffice keeps these items as shapes in the order of the slide. A file of PowerSharp without markers says only which of them a slide shows, so the reader adds them in the order of PowerPoint: date, footer, number.",
+      "decks": {
+        "team-authored/placeholder-orphan": 8,
+        "team-authored/text-visual-features": 1
+      }
+    },
+    {
+      "id": "inherited-fill",
+      "aspects": [
+        "fill"
+      ],
+      "expected": "^NoFill$",
+      "actual": "^SolidFill$",
+      "isOfSource": true,
+      "cause": "LibreOffice does not take the fill of a placeholder from the layout. PowerSharp writes the fill of the layout.",
+      "decks": {
+        "team-authored/inheritance-shapes": 35
+      }
+    },
+    {
+      "id": "series-order",
+      "aspects": [
+        "chart"
+      ],
+      "isOfSource": true,
+      "cause": "LibreOffice keeps the series in the order of the file, PowerPoint and PowerSharp have them in the order of c:order.",
+      "decks": {
+        "team-authored/drawing-order": 6
+      }
+    },
+    {
+      "id": "ole-verb",
+      "aspects": [
+        "click action"
+      ],
+      "actual": "^OleVerb",
+      "isOfSource": true,
+      "cause": "LibreOffice leaves out the action that opens an embedded object.",
+      "decks": {
+        "team-authored/ole-embedded": 2
+      }
+    },
+    {
+      "id": "ole-name",
+      "aspects": [
+        "name"
+      ],
+      "isOfSource": true,
+      "cause": "LibreOffice leaves out the name of an embedded object.",
+      "decks": {
+        "team-authored/ole-embedded": 2
+      }
+    },
+    {
+      "id": "media-effects",
+      "aspects": [
+        "effects"
+      ],
+      "isOfSource": true,
+      "cause": "LibreOffice adds an effect that plays each sound or movie. PowerPoint has the media nodes for it, which are no effects of the main sequence.",
+      "decks": {
+        "team-authored/ppt-media-converted": 2
+      }
+    },
+    {
+      "id": "media-object",
+      "aspects": [
+        "placeholder"
+      ],
+      "expected": "^Object$",
+      "actual": "^$",
+      "isOfSource": true,
+      "cause": "LibreOffice gives a sound or movie the class of an object placeholder. In the PPTX file it is none.",
+      "decks": {
+        "team-authored/ppt-media-converted": 6
+      }
+    },
+    {
+      "id": "placeholder-class",
+      "aspects": [
+        "placeholder"
+      ],
+      "expected": "^(Body|CenteredTitle)$",
+      "actual": "^(Object|Title)$",
+      "cause": "LibreOffice writes the class outline for a placeholder of any content, PowerSharp object. OpenDocument has one class for a title, so a centered title is one only through its layout.",
+      "decks": {
+        "team-authored/placeholder-orphan": 6,
+        "team-authored/ppt-basic-legacy-converted": 4
+      }
+    },
+    {
+      "id": "placeholder-without-layout",
+      "aspects": [
+        "frame"
+      ],
+      "path": "(Title|Content Placeholder)",
+      "cause": "The placeholder has no place, and its layout has no such placeholder. LibreOffice takes the place of the master, PowerPoint shows nothing. The reader takes the place of the title of another slide with the same master page.",
+      "decks": {
+        "team-authored/ppt-basic-legacy-converted": 4
+      }
+    },
+    {
+      "id": "row-height",
+      "aspects": [
+        "table grid"
+      ],
+      "isOfSource": true,
+      "cause": "LibreOffice writes rows as high as their text. PowerSharp writes the least height, which the PPTX file has; the reader or the program that shows the table lets the row grow.",
+      "decks": {
+        "team-authored/table-layout-and-borders": 16
+      }
+    },
+    {
+      "id": "covered-row",
+      "aspects": [
+        "table size",
+        "table text"
+      ],
+      "isOfSource": true,
+      "cause": "LibreOffice removes a row or column that merged cells cover, and the text of a covered cell. PowerSharp keeps both.",
+      "decks": {
+        "team-authored/table-layout-and-borders": 7
+      }
+    },
+    {
+      "id": "table-place",
+      "aspects": [
+        "frame"
+      ],
+      "path": "/T[0-9]+",
+      "isOfSource": true,
+      "cause": "LibreOffice writes a table of which it removed a row at the corner of the slide.",
+      "decks": {
+        "team-authored/table-layout-and-borders": 2
+      }
+    },
+    {
+      "id": "table-rotation",
+      "aspects": [
+        "rotation"
+      ],
+      "actual": "^0$",
+      "isOfSource": false,
+      "cause": "OpenDocument says nothing about a turned table: the report has PS2305 table.rotation. LibreOffice writes draw:transform for it.",
+      "decks": {
+        "team-authored/table-layout-and-borders": 2
+      }
+    },
+    {
+      "id": "transition-replaced",
+      "aspects": [
+        "transition"
+      ],
+      "isOfSource": false,
+      "cause": "OpenDocument has no form for the transition. PowerSharp writes the nearest one and reports PS2355, LibreOffice none or another one.",
+      "decks": {
+        "team-authored/transitions-all": 55
+      }
+    },
+    {
+      "id": "transition-left-out",
+      "aspects": [
+        "transition"
+      ],
+      "expected": "^$",
+      "actual": "^(Switch|Flip) ",
+      "isOfSource": true,
+      "cause": "LibreOffice leaves the transition out when it reads PPTX, although it has it. PowerSharp writes it.",
+      "decks": {
+        "team-authored/transitions-all": 8
+      }
+    }
+  ]
+}

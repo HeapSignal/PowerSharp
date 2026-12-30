@@ -871,7 +871,15 @@ internal sealed class OdfShapeWriter
             _services.Profile.Omit(OdfTargetProfile.OmissionCode, "shape.textBox");
         }
 
-        Start(xml, "custom-shape");
+        // A rectangle, an ellipse, a polygon or a path of the file stays one while its outline is the same (FR-ODP-371).
+        OdfStyleElement? source = _services.Presentation.OdfSource?.Shapes.FindGeometry(shape);
+        bool isBasic = source is { LocalName: not "enhanced-geometry" };
+        if (isBasic && (shape.IsTextBox || frame.FlipHorizontal || frame.FlipVertical || frame.Rotation != Angle.Zero))
+        {
+            (source, isBasic) = (null, false);
+        }
+
+        Start(xml, isBasic ? source!.LocalName : "custom-shape");
         WriteCommon(xml, shape, target, NameOf(properties));
         if (shape.IsTextBox && _services.Profile.WritesRoundTripMarkers)
         {
@@ -879,6 +887,11 @@ internal sealed class OdfShapeWriter
         }
 
         WritePlace(xml, frame);
+        foreach (OdfStyleAttribute attribute in isBasic ? source!.Attributes : [])
+        {
+            Attribute(xml, attribute.Namespace, attribute.LocalName, attribute.Value);
+        }
+
         WriteDescription(xml, shape);
         WriteListeners(xml, shape);
         OdfKeptNames? look = KeptOf(shape, target)?.Names;
@@ -887,7 +900,14 @@ internal sealed class OdfShapeWriter
             WriteText(xml, shape.TextBody!, target, look: look);
         }
 
-        if (_services.Presentation.OdfSource?.Shapes.FindGeometry(shape) is { } kept)
+        if (isBasic)
+        {
+            WriteKept(xml, shape);
+            xml.WriteEndElement();
+            return;
+        }
+
+        if (source is { } kept)
         {
             // The same shape as in the file that was read: the formulas of that file, and not those of the guides that the model made of them.
             OdfResourcePreservation.Write(xml, kept);

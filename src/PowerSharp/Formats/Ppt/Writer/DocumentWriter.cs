@@ -58,12 +58,12 @@ internal static class DocumentWriter
         WriteEnvironment(writer, context);
         context.Stage.WriteSounds(writer);
         WriteDrawingGroup(writer, context, preserved);
-        WriteList(writer, MasterList, context.Plan.Of(PptPageRole.MainMaster, PptPageRole.TitleMaster));
+        WriteList(writer, context, MasterList, context.Plan.Of(PptPageRole.MainMaster, PptPageRole.TitleMaster));
         WriteInformation(writer, context, preserved);
         DocumentSettingsWriter.WriteHeadersFooters(writer, HeadersFooters.SlidesInstance, presentation.Masters.Count > 0 ? presentation.Masters[0] : null);
         DocumentSettingsWriter.WriteHeadersFooters(writer, HeadersFooters.NotesInstance, presentation.NotesMaster);
-        WriteList(writer, SlideList, context.Plan.Of(PptPageRole.Slide, PptPageRole.Slide));
-        WriteList(writer, NotesList, context.Plan.Of(PptPageRole.Notes, PptPageRole.Notes));
+        WriteList(writer, context, SlideList, context.Plan.Of(PptPageRole.Slide, PptPageRole.Slide));
+        WriteList(writer, context, NotesList, context.Plan.Of(PptPageRole.Notes, PptPageRole.Notes));
         DocumentSettingsWriter.WriteShows(writer, context);
         WritePreserved(writer, preserved, RecordType.Summary);
         WritePreserved(writer, preserved, RecordType.DocRoutingSlipAtom);
@@ -177,7 +177,7 @@ internal static class DocumentWriter
         writer.EndContainer();
     }
 
-    private static void WriteList(RecordWriter writer, ushort instance, IEnumerable<PptPageEntry> pages)
+    private static void WriteList(RecordWriter writer, PptWriteContext context, ushort instance, IEnumerable<PptPageEntry> pages)
     {
         bool any = false;
         foreach (PptPageEntry page in pages)
@@ -191,7 +191,7 @@ internal static class DocumentWriter
             // The text is in the shapes, so the atom counts no texts.
             writer.BeginAtom((ushort)RecordType.SlidePersistAtom);
             writer.WriteUInt32(page.PersistId);
-            writer.WriteUInt32(HasOtherData(page) ? HasOtherDataFlag : 0);
+            writer.WriteUInt32(HasOtherData(page, context) ? HasOtherDataFlag : 0);
             writer.WriteInt32(0);
             writer.WriteUInt32(page.RecordId);
             writer.WriteUInt32(0);
@@ -205,12 +205,12 @@ internal static class DocumentWriter
     }
 
     // Data that is no text of the outline: on a slide PowerPoint counts all but the title, media and OLE objects, on a master those that are
-    // no placeholders (measured).
-    private static bool HasOtherData(PptPageEntry page)
+    // no placeholders (measured). A medium or an object without data is a picture in the file.
+    private static bool HasOtherData(PptPageEntry page, PptWriteContext context)
     {
         return page.Role switch
         {
-            PptPageRole.Slide => page.Page.Shapes.Shapes.Any(static shape => shape is not (MediaShape or EmbeddedObjectShape) && shape.Placeholder?.Type is not PlaceholderRole.Title),
+            PptPageRole.Slide => page.Page.Shapes.Shapes.Any(shape => !(shape is MediaShape or EmbeddedObjectShape && context.Stage.AddObject(shape) != 0) && shape.Placeholder?.Type is not PlaceholderRole.Title),
             PptPageRole.MainMaster or PptPageRole.ContentMaster or PptPageRole.TitleMaster => page.Page.Shapes.Shapes.Any(static shape => shape.Placeholder is null),
             _ => true,
         };

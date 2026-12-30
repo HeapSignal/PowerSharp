@@ -97,10 +97,14 @@ internal sealed class OfficeArtProperties
 
         var entries = new Dictionary<ushort, Entry>();
         ReadTable(reader, primary, entries, reporter);
+        bool isEarly = entries.ContainsKey(PropertyIds.ShadowSoftness);
         ReadTable(reader, secondary, entries, reporter);
         ReadTable(reader, tertiary, entries, reporter);
-        return new OfficeArtProperties(entries, reporter);
+        return new OfficeArtProperties(entries, reporter) { HasSoftnessInPrimary = isEarly };
     }
+
+    /// <summary>Gets a value indicating whether the softness of the shadow is in the primary table, where PowerPoint does not write it but reads it too.</summary>
+    internal bool HasSoftnessInPrimary { get; private init; }
 
     /// <summary>Tells whether the shape has a property.</summary>
     /// <param name="id">The property.</param>

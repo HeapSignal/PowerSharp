@@ -13,8 +13,13 @@ namespace PowerSharp.Formats.Ppt.Writer;
 internal static class TransitionWriter
 {
     private const int SoundOffset = 4;
-    private const int DirectionOffset = 8;
-    private const int EffectOffset = 9;
+
+    /// <summary>Where the <c>effectDirection</c> is in the atom.</summary>
+    internal const int DirectionOffset = 8;
+
+    /// <summary>Where the <c>effectType</c> is in the atom.</summary>
+    internal const int EffectOffset = 9;
+
     private const int FlagsOffset = 10;
     private const int SpeedOffset = 12;
     private const ushort ManualAdvance = 1;

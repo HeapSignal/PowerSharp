@@ -6,6 +6,7 @@ using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Records;
 using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Tables;
+using PowerSharp.Objects;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Shapes;
@@ -192,6 +193,9 @@ internal sealed class PptWriteContext : IDisposable
 
     /// <summary>Gets the identifiers that the shapes of the pages have in the file. The drawing of a page fills them in.</summary>
     internal Dictionary<Shape, uint> FileShapeIds { get; } = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Gets the identifiers of the shapes that show the controls of the slides.</summary>
+    internal Dictionary<ActiveXControl, uint> FileControlIds { get; } = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Gets the number that a comment has among those of its author: the one of the file, or one after the last.</summary>
     /// <param name="comment">The comment.</param>

@@ -1450,7 +1450,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.25.02 — Canonical round-trip comparison
 
-- Status: in-progress (35 differences in three files, from 1,354; written twice none, from 29: two handmade files without the styles that we add, and a chart without series)
+- Status: in-progress (no difference is left in the corpus that is there; the corpus of T23.25.01 is not there)
 - Estimate: M
 - Depends on: T23.25.01
 - Spec: TR-ODP-002
@@ -1460,7 +1460,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.25.03 — Conversion comparisons
 
-- Status: todo
+- Status: in-progress (PPTX to ODP is compared with LibreOffice over 20 decks, PPTX to ODP to PPTX by LosslessOdpRoundTripTests; ODP to PPTX needs the conversions of PowerPoint)
 - Estimate: M
 - Depends on: T23.25.01, T23.18.01
 - Spec: TR-ODP-004, TR-ODP-005

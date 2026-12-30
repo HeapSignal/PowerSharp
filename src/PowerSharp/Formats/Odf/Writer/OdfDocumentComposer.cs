@@ -82,6 +82,9 @@ internal sealed class OdfDocumentComposer
     private readonly OdfNotesWriter _notes;
     private readonly OdfShapeIds _ids;
     private readonly FontFaceWriter _fonts;
+
+    // Whether the presentation is what an ODF file said and nothing else, so that the file needs no defaults of the model.
+    private readonly bool _isUntouched;
     private readonly OdfThemeResolver _defaultTheme;
 
     // The files of the round trip need a package; a flat document has no place for them.
@@ -109,6 +112,7 @@ internal sealed class OdfDocumentComposer
         _graphics = new OdfGraphicStyleWriter(_profile, reference => presentation.Images.Find(reference.Id), media.AddPicture) { Losses = losses };
         _outline = new OutlineStyleWriter(_defaultTheme, scope) { Losses = losses };
         _kept = presentation.OdfSource?.Styles ?? OdfKeptStyles.None;
+        _isUntouched = IsCurrent && _kept.Index is not null && slides.All(slide => IsUntouched(slide) && (slide.Notes is not { } notes || IsUntouched(notes)));
         _templateNames.UnionWith(_kept.Templates.Select(static template => template.GetAttribute(OdfNamespace.Table, "name")!));
         _graphics.Offer(_kept.Resources);
         foreach ((string kind, string name) in _kept.UsedResources)
@@ -128,7 +132,7 @@ internal sealed class OdfDocumentComposer
         _timing = new SmilTimingWriter(_profile, scope, AddSound) { Losses = losses };
         _transitions = new OdfTransitionWriter(_profile, scope, AddSound) { Losses = losses };
         _ids = new OdfShapeIds(_timing.FindId);
-        _masters = new MasterPageWriter(_outline, _masterStyles, _profile, presentation.DeckSize, presentation.NotesSize, scope) { Losses = losses, IsPresentationLayoutTaken = name => IsCurrent && _kept.HasPageLayout(name) };
+        _masters = new MasterPageWriter(_outline, _masterStyles, _profile, presentation.DeckSize, presentation.NotesSize, scope) { Losses = losses, IsPresentationLayoutTaken = name => IsCurrent && _kept.HasPageLayout(name), OmitsLayers = _isUntouched && !presentation.OdfSource!.HasLayerSet };
         _pages = new PageWriter(_contentStyles, _defaultTheme, _profile, scope) { Losses = losses };
         _notes = new OdfNotesWriter(_masters, _masterStyles, _defaultTheme, _profile, scope);
         _fonts = new FontFaceWriter(options, AddFile, scope) { Losses = losses };
@@ -604,7 +608,8 @@ internal sealed class OdfDocumentComposer
             ReportTags(layout);
         }
 
-        PreservedPayload? ownNotes = IsCurrent ? _presentation.OdfSource!.MasterPages.GetValueOrDefault(page)?.Notes : null;
+        OdfSourceMasterPage? own = IsCurrent ? _presentation.OdfSource!.MasterPages.GetValueOrDefault(page) : null;
+        PreservedPayload? ownNotes = own?.Notes;
         var source = new MasterPageSource(
             master.Name ?? string.Empty,
             layout is null ? string.Empty : layout.Name,
@@ -646,6 +651,8 @@ internal sealed class OdfDocumentComposer
             LayoutTypeToken = layout?.LayoutTypeToken,
             IsWhole = isWhole,
             PageName = FindPageName(page),
+            PageLayout = isWhole ? own?.PageLayout : null,
+            HasNoDrawingPageStyle = isWhole && own is { StyleName: null },
             DrawingPageStyle = isWhole ? _masterKeeper?.FindMasterPageStyle(_presentation.OdfSource?.MasterPages.GetValueOrDefault(master)?.StyleName) : null,
             MasterPlaceholders = layout is null || !_mastersWithPlaceholders.Add(master) ? null : (xml, context) =>
             {
@@ -657,10 +664,17 @@ internal sealed class OdfDocumentComposer
         };
         MasterPageEntry entry = _masters.Add(source);
         _masterPages.Add(page, (entry, master));
-        List<string> styles = [.. Enum.GetValues<OutlineStyleRole>().Select(entry.TextStyles.NameOf)];
-        if (source.PageName is not null && IsCurrent && _kept.FindPresentationStyles(styles, _graphics.Use) is { Count: > 0 } kept)
+        List<string> styles = [.. entry.TextStyles.Styles.Select(static style => style.Name)];
+        if (source.PageName is not null && IsCurrent)
         {
-            _outline.Keep(entry.TextStyles, kept);
+            if (_kept.FindPresentationStyles(styles, _graphics.Use) is { Count: > 0 } kept)
+            {
+                _outline.Keep(entry.TextStyles, kept);
+            }
+            else if (!_kept.HasPresentationStyle(styles))
+            {
+                _outline.OmitUnlessReferenced(entry.TextStyles);
+            }
         }
 
         _losses.Leave(before);
@@ -1073,7 +1087,7 @@ internal sealed class OdfDocumentComposer
             OdfMacroPreserver.WriteScriptsElement(source.Macros, xml, _presentation.Blobs, _scope);
         }
 
-        Section(xml, "font-face-decls", _fonts.Write);
+        WriteFonts(xml);
         Section(xml, "automatic-styles", _contentStyles.Write);
         Start(xml, OdfNamespace.Office, "body");
         Start(xml, OdfNamespace.Office, "presentation");
@@ -1084,9 +1098,17 @@ internal sealed class OdfDocumentComposer
         xml.WriteEndElement();
     }
 
+    private void WriteFonts(XmlWriter xml)
+    {
+        if (_fonts.Count > 0)
+        {
+            Section(xml, "font-face-decls", _fonts.Write);
+        }
+    }
+
     private void WriteStyles(XmlWriter xml)
     {
-        Section(xml, "font-face-decls", _fonts.Write);
+        WriteFonts(xml);
         Section(
             xml,
             "styles",
@@ -1139,6 +1161,11 @@ internal sealed class OdfDocumentComposer
         }
     }
 
+    private bool IsUntouched(SlideBase page)
+    {
+        return _presentation.OdfSource!.Shapes.IsUntouched(page);
+    }
+
     // Whether the styles of the file still say what the model does.
     private bool IsCurrent => _presentation.OdfSource?.Shapes.IsCurrent == true;
 
@@ -1148,6 +1175,12 @@ internal sealed class OdfDocumentComposer
         if (IsCurrent && _kept.Default is { } known)
         {
             OdfResourcePreservation.Write(xml, known);
+            return;
+        }
+
+        if (_isUntouched)
+        {
+            // A default style would change the look of what the file has.
             return;
         }
 

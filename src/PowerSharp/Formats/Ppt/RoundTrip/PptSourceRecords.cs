@@ -5,6 +5,7 @@ using System.Buffers;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Linq;
+using System.Xml.Linq;
 using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Pictures;
@@ -95,6 +96,9 @@ internal sealed class PptShapeRecords(ushort shapeType, OfficeArtShapeFlags flag
     /// <summary>Gets a value indicating whether the shape has client data, which can be empty.</summary>
     internal bool HasClientData { get; init; }
 
+    /// <summary>Gets a value indicating whether the softness of the shadow stood in the primary property table.</summary>
+    internal bool HasSoftnessInPrimary { get; init; }
+
     /// <summary>Gets the group that stands for one shape of the model, or <see langword="null"/>.</summary>
     internal PptGroupRecords? Group { get; init; }
 }
@@ -138,6 +142,7 @@ internal sealed class PptSourceRecords
     private readonly Dictionary<SlideBase, uint> _drawings = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<SlideLayout> _titleMasters = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Slide, (SlideLayout? Layout, SlideAtom Atom)> _slides = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Slide, (byte Effect, byte Direction)> _transitions = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<SlideLayout> _layoutRecords = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<SlideBase, byte[]> _pages = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<SlideBase, PptTimingRecords> _timings = new(ReferenceEqualityComparer.Instance);
@@ -417,6 +422,7 @@ internal sealed class PptSourceRecords
             Pictures = blips,
             HasTextBox = source.ClientTextbox is not null,
             HasClientData = source.ClientData is not null,
+            HasSoftnessInPrimary = source.Properties.HasSoftnessInPrimary,
             Group = group is { IsClamped: false } container ? ReadGroup(reader, container, pictures) : null,
         };
     }
@@ -551,6 +557,29 @@ internal sealed class PptSourceRecords
     {
         ArgumentNullException.ThrowIfNull(slide);
         return _slides.GetValueOrDefault(slide).Atom;
+    }
+
+    /// <summary>Notes the effect of the transition of a slide and its direction, which can be one that the effect does not have.</summary>
+    /// <param name="slide">The slide.</param>
+    /// <param name="effect">The <c>effectType</c>.</param>
+    /// <param name="direction">The <c>effectDirection</c>.</param>
+    internal void AddTransition(Slide slide, byte effect, byte direction)
+    {
+        ArgumentNullException.ThrowIfNull(slide);
+        _transitions[slide] = (effect, direction);
+    }
+
+    /// <summary>Finds the direction that the file gave the transition of a page, when that says the same as another one.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="effect">The effect that a save writes.</param>
+    /// <param name="direction">The direction that it writes.</param>
+    /// <returns>The direction of the file, or <paramref name="direction"/>.</returns>
+    internal byte FindDirection(SlideBase page, byte effect, byte direction)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return page is Slide slide && _transitions.TryGetValue(slide, out (byte Effect, byte Direction) known) && known.Effect == effect
+            && TransitionMap.TryCreate(effect, known.Direction, out XElement? before) && TransitionMap.TryCreate(effect, direction, out XElement? now)
+            && XNode.DeepEquals(before, now) ? known.Direction : direction;
     }
 
     /// <summary>

@@ -79,6 +79,11 @@ internal sealed class PageAnimationWriter(Presentation presentation, PptSaveOpti
         }
 
         TransitionWriter.Fill(body, transition, AddSound);
+        if (presentation.PptRecords is { } records)
+        {
+            body[TransitionWriter.DirectionOffset] = records.FindDirection(page.Page, body[TransitionWriter.EffectOffset], body[TransitionWriter.DirectionOffset]);
+        }
+
         return true;
     }
 

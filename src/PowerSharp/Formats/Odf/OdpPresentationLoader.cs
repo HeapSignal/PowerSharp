@@ -334,14 +334,19 @@ internal sealed class OdpPresentationLoader
         return count > 0 && _load.TryDrop(EmbeddedBinaryKind.MacroProject, count) ? OdfMacros.Empty : macros;
     }
 
-    private static Dictionary<SlideBase, OdfSourceMasterPage> PagesOf(MasterPageReader masters)
+    private static Dictionary<SlideBase, OdfSourceMasterPage> PagesOf(MasterPageReader masters, OdfStyleIndex index)
     {
         var pages = new Dictionary<SlideBase, OdfSourceMasterPage>(ReferenceEqualityComparer.Instance);
         foreach (OdfMasterPage page in masters.Pages)
         {
             if (page.DisplayName.Length > 0 && ((SlideBase?)page.Layout ?? page.Master) is { } target)
             {
-                _ = pages.TryAdd(target, new OdfSourceMasterPage(page.DisplayName, target.Name, StyleNameMemory.TryGet(page.Extras, OdfNamespace.Draw, "style-name", out string style) ? style : null, page.Notes));
+                _ = pages.TryAdd(target, new OdfSourceMasterPage(
+                    page.DisplayName,
+                    target.Name,
+                    StyleNameMemory.TryGet(page.Extras, OdfNamespace.Draw, "style-name", out string style) ? style : null,
+                    page.Notes,
+                    page.Size is { } size && size == masters.Pages[0].Size ? OdfPageLayouts.FindWhole(index, page.PageLayoutName) : null));
             }
         }
 
@@ -373,7 +378,7 @@ internal sealed class OdpPresentationLoader
         progress.Complete();
         _scope.Diagnostics.ThrowIfAborted();
         _presentation.SetConversionReport(document.Losses.Build(_format));
-        _presentation.OdfSource = _presentation.OdfSource! with { Approximated = document.Losses.FeaturesByElement(), Shapes = document.SourceShapes, Styles = OdfKeptStyles.From(document.Index), MasterPages = PagesOf(masters), TableTemplates = document.TableTemplates.Names };
+        _presentation.OdfSource = _presentation.OdfSource! with { Approximated = document.Losses.FeaturesByElement(), Shapes = document.SourceShapes, Styles = OdfKeptStyles.From(document.Index), MasterPages = PagesOf(masters, document.Index), HasLayerSet = masters.Layers.HasLayerSet, TableTemplates = document.TableTemplates.Names };
         document.SourceShapes.Complete(_presentation);
         _presentation.EditDiagnostics = _options.Diagnostics.CreateReporter();
         _presentation.ChartOptions = _options.Charts;

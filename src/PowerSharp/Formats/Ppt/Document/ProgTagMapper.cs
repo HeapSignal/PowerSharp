@@ -108,7 +108,7 @@ internal static class ProgTagMapper
         {
             if (tag.Kind == ProgrammableTagKind.String)
             {
-                if (RoundTrip.AccessibilityTags.TryRead(node, tag.Name, tag.StringValue))
+                if (RoundTrip.AccessibilityTags.TryRead(node, tag.Name, tag.StringValue) || (node is SlideLayout && tag.Name == RoundTrip.LayoutOrderTag.Name))
                 {
                     continue;
                 }

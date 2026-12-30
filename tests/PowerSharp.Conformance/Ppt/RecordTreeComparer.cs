@@ -2,6 +2,7 @@
 
 using System.Buffers.Binary;
 using System.Globalization;
+using System.Text;
 using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -47,6 +48,15 @@ internal sealed class RecordTreeComparer
     private const int ShapeContainer = 0xF004;
     private const int ShapeAtom = 0xF00A;
     private const int Drawing = 0xF008;
+    private const int Text = 0x0FBA;
+    private const int Sound = 0x07E6;
+    private const int SoundDataBlob = 0x07E7;
+    private const int SoundIdentifier = 2;
+    private const int ObjectReference = 0x0BC1;
+    private const int MediaAtom = 0x1004;
+    private const int EmbeddedWave = 0x100F;
+    private const int EmbeddedWaveAtom = 0x1013;
+    private const byte HasOtherData = 4;
 
     private static readonly Lazy<Dictionary<int, string>> s_names = new(ReadNames);
 
@@ -89,8 +99,91 @@ internal sealed class RecordTreeComparer
     public static IReadOnlyList<RecordDifference> Compare(byte[] expected, byte[] actual)
     {
         var comparer = new RecordTreeComparer();
-        comparer.Compare(Tree.Read(expected), Tree.Read(actual), string.Empty);
+        Node source = Tree.Read(expected);
+        RemoveSoundsWithoutData(source);
+        RemoveCounts(source);
+        Node written = Tree.Read(actual);
+        RemoveCounts(written);
+        comparer.Compare(source, written, string.Empty);
         return comparer._differences;
+    }
+
+    // PowerPoint asks to repair a file that lists a sound without its data, so a save leaves out the sound, the object that plays it and the reference of the shape, which is then the picture that it shows.
+    private static void RemoveSoundsWithoutData(Node root)
+    {
+        var sounds = new HashSet<string>(StringComparer.Ordinal);
+        var objects = new HashSet<int>();
+        Remove(root, node =>
+        {
+            bool isSilent = node.Type == Sound && !node.Children.Exists(static record => record.Type == SoundDataBlob);
+            return isSilent && node.Children.Find(static record => record is { Type: Text, Instance: SoundIdentifier }) is { } id && sounds.Add(Encoding.Unicode.GetString(id.Data));
+        });
+        if (sounds.Count == 0)
+        {
+            return;
+        }
+
+        Remove(root, node => node.Type == EmbeddedWave
+            && node.Children.Find(static record => record.Type == EmbeddedWaveAtom) is { } wave && sounds.Contains(Number(wave).ToString(CultureInfo.InvariantCulture))
+            && node.Children.Find(static record => record.Type == MediaAtom) is { } medium && objects.Add(Number(medium)));
+        foreach (Node page in Descendants(root).Where(static node => node.Type == SlidePersistAtom).ToArray())
+        {
+            if (Remove(page, node => node.Type == ObjectReference && objects.Contains(Number(node))))
+            {
+                page.Data[4] |= HasOtherData;
+            }
+        }
+
+        static int Number(Node node)
+        {
+            return BinaryPrimitives.ReadInt32LittleEndian(node.Data);
+        }
+
+        static bool Remove(Node node, Predicate<Node> isGone)
+        {
+            bool any = node.Children.RemoveAll(isGone) > 0;
+            foreach (Node child in node.Children)
+            {
+                any |= Remove(child, isGone);
+            }
+
+            return any;
+        }
+    }
+
+    // The table of the shape numbers is counted anew, so only its length counts. PowerPoint leaves numbers at its end for drawings that the file does not have: the layouts of a master, which are no slides.
+    private static void RemoveCounts(Node root)
+    {
+        const int Head = 16;
+        const int Cluster = 8;
+        HashSet<int> drawings = [.. Descendants(root).Where(static node => node.Type == Drawing).Select(static node => node.Instance)];
+        Replace(root);
+
+        void Replace(Node node)
+        {
+            for (int i = 0; i < node.Children.Count; i++)
+            {
+                Node child = node.Children[i];
+                if (child.Type != DrawingGroup)
+                {
+                    Replace(child);
+                    continue;
+                }
+
+                int end = child.Data.Length;
+                while (end >= Head + Cluster && !drawings.Contains(BinaryPrimitives.ReadInt32LittleEndian(child.Data.AsSpan(end - Cluster))))
+                {
+                    end -= Cluster;
+                }
+
+                node.Children[i] = child with { Data = new byte[end] };
+            }
+        }
+    }
+
+    private static IEnumerable<Node> Descendants(Node node)
+    {
+        return node.Children.SelectMany(static child => Descendants(child).Prepend(child));
     }
 
     private void Compare(Node expected, Node actual, string path)
@@ -266,7 +359,7 @@ internal sealed class RecordTreeComparer
                 case ExternalOleObjectAtom or ExternalOleControl:
                     Reference(node, 16);
                     break;
-                case DrawingGroup or Drawing:
+                case Drawing:
                     node.Data.AsSpan().Clear();
                     break;
                 case BlipStoreEntry when node.Data.Length >= 36:

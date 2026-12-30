@@ -181,7 +181,7 @@ internal sealed class OdfSourceShapes
         entry.IsTransformed = isTransformed;
     }
 
-    /// <summary>Notes the enhanced geometry of a custom shape.</summary>
+    /// <summary>Notes the enhanced geometry of a custom shape, or the element of a basic shape with what it says about the outline.</summary>
     /// <param name="shape">The shape.</param>
     /// <param name="geometry">The element.</param>
     internal void AddGeometry(Shape shape, OdfStyleElement geometry)
@@ -306,7 +306,7 @@ internal sealed class OdfSourceShapes
         return _entries.GetValueOrDefault(shape)?.PresentationClass is { } name && IsUnchanged(shape) ? name : null;
     }
 
-    /// <summary>Finds the enhanced geometry that still says what the shape is.</summary>
+    /// <summary>Finds the enhanced geometry, or the element of a basic shape such as <c>draw:rect</c>, that still says what the shape is.</summary>
     /// <param name="shape">The shape.</param>
     /// <returns>The element, or <see langword="null"/>.</returns>
     internal OdfStyleElement? FindGeometry(Shape shape)
