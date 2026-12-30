@@ -241,6 +241,92 @@ function Invoke-Program([string] $File, [string[]] $Arguments, [string] $Log, [i
     finally { foreach ($name in $old.Keys) { [Environment]::SetEnvironmentVariable($name, $old[$name]) } }
 }
 
+# Writes a PDF file of a deck: slides, notes pages or handouts.
+function Export-DeckPdf($Deck, [string] $Path, [int] $Handout, [int] $Order) {
+    # Path, PDF, for print, no frame, the order of a handout (1: down, 2: across), what is printed, no hidden slides, the range, all, no name of a show, no document properties: they name the account.
+    $range = $Deck.PrintOptions.Ranges.Add(1, $Deck.Slides.Count)   # the call fails without a range, although it prints all
+    $Deck.ExportAsFixedFormat($Path, 2, 2, 0, $Order, $Handout, 0, $range, 1, '', $false, $true, $true, $true, $false)
+}
+
+# The pages of a deck as pictures, by way of a PDF file. The number of pages has to be that of the slides.
+function Export-PdfPages($Deck, $Job) {
+    $null = New-Item -ItemType Directory -Force -Path $Job.out
+    $pdf = Join-Path $Job.out 'pages.pdf'
+    Export-DeckPdf $Deck $pdf ([int] $Job.handout) 2
+    $pages = Save-PdfPages $pdf $Job.out ([int] $Job.width)
+    if ($pages -ne $Deck.Slides.Count) { throw "The PDF file has $pages pages for $($Deck.Slides.Count) slides." }
+    $pages
+}
+
+# Draws the pages of a PDF file as slide<n>.png in a folder, with the PDF engine of Windows (Windows.Data.Pdf), so that no other program is needed. A page is drawn four times as large
+# or larger (Windows multiplies the size by the scale of the display: 8 times at 200 %), and its pixels are averaged, because a line that is drawn at the final size can be moved to whole
+# pixels. Windows PowerShell 5.1 only: PowerShell 7 cannot load the types. Gives the number of pages.
+function Save-PdfPages([string] $Pdf, [string] $Folder, [int] $Width) {
+    Add-Type -AssemblyName System.Drawing, System.Runtime.WindowsRuntime
+    if (-not ('PowerSharp.Averaging' -as [type])) {
+        Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
+namespace PowerSharp {
+    using System.Drawing;
+    using System.Drawing.Imaging;
+    using System.IO;
+    using System.Runtime.InteropServices;
+    public static class Averaging {
+        public static void Save(Stream picture, string path, int width, int height) {
+            int times;
+            byte[] large;
+            using (Bitmap source = new Bitmap(picture)) {
+                times = source.Width / width;
+                if (times < 4 || source.Width != width * times || source.Height != height * times) throw new InvalidDataException("The page has " + source.Width + " by " + source.Height + " pixels.");
+                large = new byte[width * times * 3 * height * times];
+                BitmapData data = source.LockBits(new Rectangle(0, 0, source.Width, source.Height), ImageLockMode.ReadOnly, PixelFormat.Format24bppRgb);
+                for (int y = 0; y < source.Height; y++) Marshal.Copy(new System.IntPtr(data.Scan0.ToInt64() + (long)y * data.Stride), large, y * width * times * 3, width * times * 3);
+                source.UnlockBits(data);
+            }
+            using (Bitmap small = new Bitmap(width, height, PixelFormat.Format24bppRgb)) {
+                BitmapData data = small.LockBits(new Rectangle(0, 0, width, height), ImageLockMode.WriteOnly, PixelFormat.Format24bppRgb);
+                byte[] row = new byte[width * 3];
+                for (int y = 0; y < height; y++) {
+                    for (int x = 0; x < row.Length; x++) {
+                        int sum = times * times / 2;
+                        for (int j = 0; j < times; j++) for (int i = 0; i < times; i++) sum += large[((y * times + j) * width * times + x / 3 * times + i) * 3 + x % 3];
+                        row[x] = (byte)(sum / (times * times));
+                    }
+                    Marshal.Copy(row, 0, new System.IntPtr(data.Scan0.ToInt64() + (long)y * data.Stride), row.Length);
+                }
+                small.UnlockBits(data);
+                small.Save(path, ImageFormat.Png);
+            }
+        }
+    }
+}
+'@
+    }
+    $null = [Windows.Storage.StorageFile, Windows.Storage, ContentType = WindowsRuntime]
+    $null = [Windows.Data.Pdf.PdfDocument, Windows.Data.Pdf, ContentType = WindowsRuntime]
+    $null = [Windows.Storage.Streams.InMemoryRandomAccessStream, Windows.Storage.Streams, ContentType = WindowsRuntime]
+    # The calls of the Windows Runtime come back at once; a task waits for them.
+    $methods = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 }
+    $ofResult = $methods | Where-Object { $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' }
+    $ofAction = $methods | Where-Object { $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncAction' }
+    $file = $ofResult.MakeGenericMethod([Windows.Storage.StorageFile]).Invoke($null, @([Windows.Storage.StorageFile]::GetFileFromPathAsync((Resolve-Path -LiteralPath $Pdf).ProviderPath))).GetAwaiter().GetResult()
+    $document = $ofResult.MakeGenericMethod([Windows.Data.Pdf.PdfDocument]).Invoke($null, @([Windows.Data.Pdf.PdfDocument]::LoadFromFileAsync($file))).GetAwaiter().GetResult()
+    $null = New-Item -ItemType Directory -Force -Path $Folder
+    for ($i = 0; $i -lt $document.PageCount; $i++) {
+        $page = $document.GetPage($i)
+        $stream = New-Object Windows.Storage.Streams.InMemoryRandomAccessStream
+        try {
+            $height = [int] [Math]::Round($Width * $page.Size.Height / $page.Size.Width, [MidpointRounding]::AwayFromZero)
+            $options = New-Object Windows.Data.Pdf.PdfPageRenderOptions
+            $options.DestinationWidth = 4 * $Width
+            $options.DestinationHeight = 4 * $height
+            $null = $ofAction.Invoke($null, @($page.RenderToStreamAsync($stream, $options))).GetAwaiter().GetResult()
+            [PowerSharp.Averaging]::Save([System.IO.WindowsRuntimeStreamExtensions]::AsStream($stream), (Join-Path $Folder "slide$($i + 1).png"), $Width, $height)
+        }
+        finally { $stream.Dispose(); $page.Dispose() }
+    }
+    [int] $document.PageCount
+}
+
 function New-ZipFile([string] $Folder, [string] $Path) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     if (Test-Path -LiteralPath $Path) { Remove-Item -LiteralPath $Path }

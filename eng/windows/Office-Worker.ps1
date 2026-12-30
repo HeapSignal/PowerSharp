@@ -3,9 +3,11 @@
 #
 # A job: id, op, and what the op needs. seconds is the limit of the job, when it differs from that of the call.
 #   open      file, slides (optional): opens the file read-only with OpenAndRepair off, so that a file that needs a repair is refused. refuse = true: it has to be refused.
-#   pictures  file, out, width, kind (slides or notes), only (numbers of slides, optional): slide<n>.png for each page. average = 6: drawn six times as large, and each pixel is the mean of 36
+#   pictures  file, out, width, only (numbers of slides, optional): slide<n>.png for each page. average = 6: drawn six times as large, and each pixel is the mean of 36
 #   save      file, out, format: saves a copy in a format of PpSaveAsFileType, without personal information
 #   pdf       file, out, handout (a PpPrintOutputType, optional), order (1: down, 2: across)
+#   pages     file, out, width, handout (a PpPrintOutputType: 1 slides, 5 notes pages): slide<n>.png for each page of a PDF file, which stays beside them as pages.pdf. For what
+#             Slide.Export cannot do: it refuses notes pages, and draws another font in place of an embedded one
 #   print     file, out, color (a PpPrintColorType: 2 gray scale, 3 black and white): prints the slides into a PDF with the printer "Microsoft Print to PDF" of Windows
 #   book      file: opens a workbook without a repair, and counts its sheets
 #   script    script, arguments: calls the script with the program as its first argument. macros = true lets the macros of a file run, for files that this folder made.
@@ -123,15 +125,12 @@ function Invoke-Job($Job) {
             $null = New-Item -ItemType Directory -Force -Path $Job.out
             $deck = Open-Deck $Job.file -1
             try {
-                $notes = (Get-Member2 $Job 'kind' 'slides') -eq 'notes'
                 $width = [int] $Job.width
-                $height = if ($notes) { $width * $deck.NotesMaster.Height / $deck.NotesMaster.Width } else { $width * $deck.PageSetup.SlideHeight / $deck.PageSetup.SlideWidth }
-                $height = [int] [Math]::Round($height, [MidpointRounding]::AwayFromZero)
+                $height = [int] [Math]::Round($width * $deck.PageSetup.SlideHeight / $deck.PageSetup.SlideWidth, [MidpointRounding]::AwayFromZero)
                 $only = @(Get-Member2 $Job 'only' @())
                 foreach ($slide in $deck.Slides) {
                     if ($only.Count -and $only -notcontains $slide.SlideIndex) { continue }
-                    $page = if ($notes) { $slide.NotesPage } else { $slide }
-                    Export-Page $page (Join-Path $Job.out "slide$($slide.SlideIndex).png") $width $height ([int] (Get-Member2 $Job 'average' 1))
+                    Export-Page $slide (Join-Path $Job.out "slide$($slide.SlideIndex).png") $width $height ([int] (Get-Member2 $Job 'average' 1))
                 }
                 $result.pages = [int] $deck.Slides.Count
             }
@@ -151,11 +150,14 @@ function Invoke-Job($Job) {
             try {
                 $handout = [int] (Get-Member2 $Job 'handout' 1)
                 $order = [int] (Get-Member2 $Job 'order' 2)
-                # Path, PDF, for print, no frame, the order of a handout (1: down, 2: across), what is printed, no hidden slides, the range, all, no name of a show, no document properties: they name the account.
-                $range = $deck.PrintOptions.Ranges.Add(1, $deck.Slides.Count)   # the call fails without a range, although it prints all
-                $deck.ExportAsFixedFormat($Job.out, 2, 2, 0, $order, $handout, 0, $range, 1, '', $false, $true, $true, $true, $false)
+                Export-DeckPdf $deck $Job.out $handout $order
                 $result.bytes = (Get-Item -LiteralPath $Job.out).Length
             }
+            finally { Close-Deck $deck }
+        }
+        'pages' {
+            $deck = Open-Deck $Job.file -1
+            try { $result.pages = [int] (Export-PdfPages $deck $Job) }
             finally { Close-Deck $deck }
         }
         'print' {

@@ -46,7 +46,7 @@ try {
     foreach ($deck in (Read-JsonFile (Join-Path $repository 'corpus/visual/generated-decks.json')).decks) {
         $kind = Get-Value $deck 'windows' 'slides'
         $lacks = switch ($kind) { 'handout' { 'output', 'order' } 'print' { 'color' } default { @() } }
-        Assert-Equal $true ('slides', 'notes', 'handout', 'print', 'none' -contains $kind) "$($deck.name): $kind is known"
+        Assert-Equal $true ('slides', 'notes', 'pdf', 'handout', 'print', 'none' -contains $kind) "$($deck.name): $kind is known"
         foreach ($name in $lacks) { Assert-Equal $true ((Get-Value $deck $name 0) -gt 0) "$($deck.name): $name" }
         Assert-Equal $true ((Get-Value $deck 'width' 1280) -ge 1280) "$($deck.name): width"
     }
@@ -77,6 +77,20 @@ try {
     $count = Copy-CorpusFiles $fake (Join-Path $work 'store')
     Assert-Equal '0 1 1 team/b' "$($count.present) $($count.copied) $($count.missing) $($count.missingIds -join ' ')" 'files are copied, and hostile ones are not asked for'
     Assert-Equal 'True False' (@(Get-CorpusFiles $fake | ForEach-Object { Test-IsQuiet $_ }) -join ' ') 'decks that ask something'
+
+    # A PDF file as pictures: a page of 60 by 40 points whose left half is red. The PDF engine of Windows loads in Windows PowerShell 5.1 only.
+    if ($PSVersionTable.PSVersion.Major -eq 5) {
+        $objects = '<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>', '<</Type/Page/Parent 2 0 R/MediaBox[0 0 60 40]/Contents 4 0 R/Resources<<>>>>', "<</Length 24>>stream`n1 0 0 rg 0 0 30 40 re f  `nendstream"
+        $pdf = "%PDF-1.4`n"; $places = @(); $n = 0
+        foreach ($object in $objects) { $n++; $places += $pdf.Length; $pdf += "$n 0 obj$object endobj`n" }
+        $start = $pdf.Length
+        $pdf += "xref`n0 5`n0000000000 65535 f `n" + (($places | ForEach-Object { '{0:0000000000} 00000 n ' -f $_ }) -join "`n") + "`ntrailer<</Size 5/Root 1 0 R>>`nstartxref`n$start`n%%EOF"
+        Write-TextFile (Join-Path $work 'half.pdf') $pdf
+        Assert-Equal 1 (Save-PdfPages (Join-Path $work 'half.pdf') (Join-Path $work 'half') 120) 'pages of a PDF file'
+        $bitmap = New-Object System.Drawing.Bitmap (Join-Path $work 'half/slide1.png')
+        try { Assert-Equal '120 80 ffff0000 ffff0000 ffffffff' "$($bitmap.Width) $($bitmap.Height) $($bitmap.GetPixel(5, 5).Name) $($bitmap.GetPixel(58, 70).Name) $($bitmap.GetPixel(62, 5).Name)" 'the picture of a PDF page' }
+        finally { $bitmap.Dispose() }
+    }
 
     # The supervision: a job that hangs, one that ends the worker and one that fails do not stop the others.
     $jobs = @([ordered]@{ id = 'one'; op = 'echo'; text = 'hello' }, [ordered]@{ id = 'hang'; op = 'sleep'; time = 60; seconds = 3 }, [ordered]@{ id = 'bad'; op = 'fail' }, [ordered]@{ id = 'crash'; op = 'exit' }, [ordered]@{ id = 'last'; op = 'echo'; text = 'end' })

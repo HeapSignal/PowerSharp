@@ -132,6 +132,12 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
             Assert.HasCount(entry.Pages, deck.Slides, $"{Manifest} has another number of pages.");
         }
 
+        // Slide.Export replaces an embedded font by an installed one, so such pictures say nothing about these decks.
+        if (given is not null && entry.Windows == "pdf" && !File.Exists(Path.Combine(given, "pages.pdf")))
+        {
+            Assert.Inconclusive($"{Name}: the pictures are not made from a PDF file (pages.pdf beside them), so PowerPoint drew other fonts in place of the embedded ones: {string.Join(", ", deck.Fonts.EmbeddedFonts.Select(static font => font.Typeface))}");
+        }
+
         AssertFonts(deck, entry.Pages);
         List<(int Page, RgbaImage Expected, RgbaImage Actual)> pages = [];
         for (int page = 1; page <= entry.Pages; page++)
@@ -273,7 +279,8 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
         [
             .. json.RootElement.GetProperty("decks").EnumerateArray().Select(static deck => new Entry(
                 deck.GetProperty("name").GetString()!, deck.GetProperty("test").GetString()!, deck.GetProperty("pages").GetInt32(), deck.GetProperty("minimumSsim").GetDouble(), deck.GetProperty("reference").GetString(),
-                deck.TryGetProperty("recorded", out JsonElement recorded) ? recorded.GetString() : null, deck.TryGetProperty("open", out JsonElement open) ? open.GetString() : null)),
+                deck.TryGetProperty("recorded", out JsonElement recorded) ? recorded.GetString() : null, deck.TryGetProperty("open", out JsonElement open) ? open.GetString() : null,
+                deck.TryGetProperty("windows", out JsonElement windows) ? windows.GetString()! : "slides")),
         ];
     }
 
@@ -299,5 +306,6 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
     /// <param name="Reference">The tag of PowerPoint's pictures without <c>feature:</c> and <c>-reference</c>, or <see langword="null"/>.</param>
     /// <param name="Recorded">The tag of pictures that are in the corpus while our pages do not agree with them, written as that of the reference, or <see langword="null"/>.</param>
     /// <param name="Open">What does not agree with the recorded pictures, or <see langword="null"/>.</param>
-    public sealed record Entry(string Name, string Test, int Pages, double MinimumSsim, string? Reference, string? Recorded = null, string? Open = null);
+    /// <param name="Windows">How PowerPoint for Windows gives the pages: <c>slides</c>, <c>notes</c>, <c>pdf</c>, <c>handout</c>, <c>print</c> or <c>none</c>.</param>
+    public sealed record Entry(string Name, string Test, int Pages, double MinimumSsim, string? Reference, string? Recorded = null, string? Open = null, string Windows = "slides");
 }
