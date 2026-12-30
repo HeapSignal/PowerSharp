@@ -66,6 +66,7 @@ From the schema `pdf-export-request 1.0`. A member that is left out keeps its de
 | `fonts.syntheticStyles` | `textOperators`, `outlines`, `raster` | How bold and italic are made for fonts that do not have them. |
 | `fonts.colorGlyphs` | boolean | Whether colored characters keep their colors; the default is true. |
 | `images` | object | How pictures are written. |
+| `images.preset` | `standard`, `powerPoint` | Settings that the other members change: powerPoint makes files about as small as those of PowerPoint for Windows (220 pixels per inch, JPEG quality 75), and photos lose some detail; the default is standard. |
 | `images.jpegQuality` | integer, 1 to 100 | The quality of new JPEG data; the default is 95. |
 | `images.sufficientResolution` | number, 36 to 2400 | Pictures with more pixels per inch are made smaller; the default is 300. null keeps every pixel. |
 | `images.compression` | `auto`, `lossless`, `jpeg`, `smallest` | How pictures are compressed; the default is auto. |

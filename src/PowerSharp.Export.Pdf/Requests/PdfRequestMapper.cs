@@ -118,7 +118,7 @@ internal static class PdfRequestMapper
 
     private static PdfImageOptions Images(PdfImagesRequest? request, bool keepsResolution, ExportRequestChecks check)
     {
-        var defaults = new PdfImageOptions();
+        PdfImageOptions defaults = request?.Preset == PdfImagePreset.PowerPoint ? PdfImageOptions.PowerPoint : new PdfImageOptions();
         if (request is null)
         {
             return defaults;

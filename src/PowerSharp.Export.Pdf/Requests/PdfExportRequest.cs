@@ -82,6 +82,9 @@ public sealed record PdfFontsRequest
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record PdfImagesRequest
 {
+    /// <summary>Gets the settings that the members which are missing have.</summary>
+    public PdfImagePreset? Preset { get; init; }
+
     /// <summary>Gets the quality of JPEG images, from 1 to 100.</summary>
     public int? JpegQuality { get; init; }
 
@@ -343,6 +346,7 @@ public sealed record PdfSignatureRequest
         typeof(ExportRequestJson.Names<PdfFontEmbedding>), typeof(ExportRequestJson.Names<RestrictedFontHandling>), typeof(ExportRequestJson.Names<SyntheticStyleRendering>),
         typeof(ExportRequestJson.Names<PdfImageCompression>), typeof(ExportRequestJson.Names<PdfStreamCompression>), typeof(ExportRequestJson.Names<PdfCompressionLevel>),
         typeof(ExportRequestJson.Names<PdfOutlineMode>), typeof(ExportRequestJson.Names<PdfPageMode>), typeof(ExportRequestJson.Names<PdfPermissionName>),
+        typeof(ExportRequestJson.Names<PdfImagePreset>),
     ])]
 [JsonSerializable(typeof(PdfExportRequest))]
 internal sealed partial class PdfExportRequestJsonContext : JsonSerializerContext;

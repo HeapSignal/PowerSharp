@@ -783,3 +783,9 @@ static PowerSharp.Export.Pdf.PdfSigner.FromCertificate(System.Security.Cryptogra
 static PowerSharp.Export.Pdf.PdfSigner.FromCallback(System.Security.Cryptography.X509Certificates.X509Certificate2! certificate, System.Security.Cryptography.X509Certificates.X509Certificate2Collection? chain, System.Func<System.ReadOnlyMemory<byte>, System.Security.Cryptography.HashAlgorithmName, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<byte[]!>>! signDigest) -> PowerSharp.Export.Pdf.PdfSigner!
 PowerSharp.Export.Pdf.PdfExportOptions.Signature.get -> PowerSharp.Export.Pdf.PdfSignatureOptions?
 PowerSharp.Export.Pdf.PdfExportOptions.Signature.init -> void
+PowerSharp.Export.Pdf.PdfImagePreset
+PowerSharp.Export.Pdf.PdfImagePreset.PowerPoint = 1 -> PowerSharp.Export.Pdf.PdfImagePreset
+PowerSharp.Export.Pdf.PdfImagePreset.Standard = 0 -> PowerSharp.Export.Pdf.PdfImagePreset
+PowerSharp.Export.Pdf.Requests.PdfImagesRequest.Preset.get -> PowerSharp.Export.Pdf.PdfImagePreset?
+PowerSharp.Export.Pdf.Requests.PdfImagesRequest.Preset.init -> void
+static PowerSharp.Export.Pdf.PdfImageOptions.PowerPoint.get -> PowerSharp.Export.Pdf.PdfImageOptions!

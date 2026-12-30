@@ -60,6 +60,19 @@ public sealed class PdfRequestMapperTests
     }
 
     [TestMethod]
+    [DataRow("""{"images":{"preset":"powerPoint"}}""", 75, 220f)]
+    [DataRow("""{"images":{"preset":"powerPoint","jpegQuality":85}}""", 85, 220f)]
+    [DataRow("""{"images":{"preset":"powerPoint","sufficientResolution":null}}""", 75, null)]
+    [DataRow("""{"images":{"preset":"standard"}}""", 95, 300f)]
+    public void Preset_GivesTheMembersThatAreMissing(string json, int quality, float? resolution)
+    {
+        PdfExportOptions options = Map(json, out List<OpError> errors);
+        Assert.IsEmpty(errors, string.Join('\n', errors));
+        Assert.AreEqual(quality, options.Images.JpegQuality);
+        Assert.AreEqual(resolution, options.Images.SufficientResolution);
+    }
+
+    [TestMethod]
     public void NullResolution_KeepsEveryPixel()
     {
         Assert.IsNull(Map("""{"images":{"sufficientResolution":null}}""", out _).Images.SufficientResolution);

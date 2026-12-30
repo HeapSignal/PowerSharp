@@ -1,1 +1,22 @@
-{ "decks": [] }
+{
+    "decks":  [
+                  {
+                      "deck":  "m-1",
+                      "sha256":  "25c0ad8491658e8a0de17448ea0cad3c9d2be3dcba99ac0a301f70ab397f61a0",
+                      "powerPointBytes":  546706,
+                      "platform":  "PowerPoint 16.0 build 20729 for Windows"
+                  },
+                  {
+                      "deck":  "s-1",
+                      "sha256":  "3bfad0c652febcd653bfdf52207630abf43d4495958dcafc08b96bee0226fb20",
+                      "powerPointBytes":  198449,
+                      "platform":  "PowerPoint 16.0 build 20729 for Windows"
+                  },
+                  {
+                      "deck":  "xs-1",
+                      "sha256":  "fdfdc91e5b3d1a71969cd166a91ee3531bc8fead062a424954f4452e05f9957e",
+                      "powerPointBytes":  108453,
+                      "platform":  "PowerPoint 16.0 build 20729 for Windows"
+                  }
+              ]
+}

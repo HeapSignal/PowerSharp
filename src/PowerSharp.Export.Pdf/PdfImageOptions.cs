@@ -12,6 +12,15 @@ public sealed record PdfImageOptions
     private const int SmallestJpegQuality = 75;
 
     /// <summary>
+    /// Gets the settings of PowerPoint for Windows: 220 dots per inch and a JPEG quality of 75. The files are about as small as those that PowerPoint
+    /// writes, and photos lose some detail. The defaults keep more of it, in files that can be several times as large.
+    /// </summary>
+    /// <example>
+    /// <code>presentation.SaveAsPdf("deck.pdf", new PdfExportOptions { Images = PdfImageOptions.PowerPoint });</code>
+    /// </example>
+    public static PdfImageOptions PowerPoint { get; } = new() { JpegQuality = SmallestJpegQuality, SufficientResolution = 220f };
+
+    /// <summary>
     /// Gets the quality of images that are encoded as JPEG, 1 to 100. The default is 95. With <see cref="PdfImageCompression.Smallest"/> it is
     /// at most 75.
     /// </summary>
@@ -82,6 +91,16 @@ public enum PdfImageCompression
 
     /// <summary>The smallest of the encodings is used, with a JPEG quality of at most 75.</summary>
     Smallest = 3,
+}
+
+/// <summary>Image settings that belong together (spec 27 FR-PDF-162).</summary>
+public enum PdfImagePreset
+{
+    /// <summary>The defaults of <see cref="PdfImageOptions"/>.</summary>
+    Standard = 0,
+
+    /// <summary>The settings of <see cref="PdfImageOptions.PowerPoint"/>.</summary>
+    PowerPoint = 1,
 }
 
 /// <summary>A color that is transparent in images (spec 27 FR-PDF-151).</summary>

@@ -207,7 +207,9 @@ public sealed record PdfImageOptions
     public float MetafileRasterDpi { get; init; } = 300f;                        // 72..1200
     public float RasterIslandDpi { get; init; } = 300f;                          // 72..1200, capped by limits (chapter 05)
     public bool InvisibleTextOverIslands { get; init; } = true;                  // keep rasterized text searchable
+    public static PdfImageOptions PowerPoint { get; }                            // JpegQuality 75, SufficientResolution 220
 }
+public enum PdfImagePreset { Standard, PowerPoint }
 public enum PdfImageCompression { Auto, Lossless, Jpeg, Smallest }
 public sealed record ColorKeyMask(ColorF Color, int Tolerance = 0);              // tolerance per 8-bit channel, 0..64
 
@@ -509,6 +511,7 @@ public sealed record PdfExportStatistics(
 | FR-PDF-159 | Enhancement: JPEG re-encoding SHOULD use optimized Huffman tables, and 4:2:0 chroma subsampling below quality 90 and 4:4:4 at 90 and above, to cut size without visible loss; the encoder MUST stay deterministic. | P2 | M3 | B |
 | FR-PDF-160 | Enhancement: images that differ in encoded bytes but decode to identical pixels SHOULD be deduplicated by decoded-pixel hash when they are not passed through. | P2 | M3 | U |
 | FR-PDF-161 | JPEG and PNG-predictor encoding MUST use the managed encoders of [14](14-pictures-imaging.md) and [25](25-raster-backend.md); the PDF package MUST NOT contain its own image codecs. | P0 | M3 | A |
+| FR-PDF-162 | `PdfImageOptions.PowerPoint` MUST give the picture settings of PowerPoint for Windows (16.0 build 20729): `JpegQuality` 75 and `SufficientResolution` 220, everything else as by default. In an export request `images.preset` chooses it (`standard`, `powerPoint`), and the other members of `images` change the settings that it gives (D-205). | P1 | M3 | U |
 
 ### 4.10 Fonts and text
 
@@ -1135,7 +1138,7 @@ Failures with severity error throw `PdfExportException` (derived from `PowerShar
 |---|---|---|---|---|
 | NFR-PDF-001 | Exporting the 50-slide reference deck of the benchmark corpus with default options MUST take under 1.5 s single-threaded on the reference CI machine after warm-up, excluding first font loading. | P1 | M3 | B |
 | NFR-PDF-002 | Peak managed memory while exporting a 500-slide deck MUST stay under 64 MB plus the largest single decoded image, and MUST NOT grow with slide count beyond per-page bookkeeping (under 2 KB per page). | P0 | M3 | B |
-| NFR-PDF-003 | Over the benchmark corpus, default output size MUST be at most 120% of PowerPoint's own PDF export (median), and with `Compression = Smallest` and `SufficientResolution = 150` at most 80%. | P1 | M3 | B |
+| NFR-PDF-003 | Over the benchmark corpus, output size MUST be at most 120% of PowerPoint's own PDF export (median): of PowerPoint for macOS with the default options and of PowerPoint for Windows, which writes smaller pictures, with `PdfImageOptions.PowerPoint` (D-205). With `Compression = Smallest` and `SufficientResolution = 150` at most 80%. | P1 | M3 | B |
 | NFR-PDF-004 | With `MaxDegreeOfParallelism = 4` on a 4-core machine, a 100-slide export MUST be at least 2.5 times faster than sequential export. | P1 | M3 | B |
 | NFR-PDF-005 | Subsetting a 20 MB CJK font to 3,000 glyphs and writing it MUST take under 150 ms. | P1 | M3 | B |
 | NFR-PDF-006 | Writer allocations per typical slide (40 shapes, 500 glyphs, images excluded) MUST be under 256 KB. | P2 | M3 | B |
@@ -1204,6 +1207,7 @@ PDF parameters (`pdf` object):
 | `fonts.restricted` | string | `outline`, `raster`, `error` | `outline` |
 | `fonts.syntheticStyles` | string | `textOperators`, `outlines`, `raster` | `textOperators` |
 | `fonts.colorGlyphs` | boolean | | true |
+| `images.preset` | string | `standard`, `powerPoint` | `standard` |
 | `images.jpegQuality` | integer | 1–100 | 95 |
 | `images.sufficientResolution` | number or null | 36–2400 | 300 |
 | `images.compression` | string | `auto`, `lossless`, `jpeg`, `smallest` | `auto` |

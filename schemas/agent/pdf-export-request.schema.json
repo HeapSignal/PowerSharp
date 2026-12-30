@@ -86,6 +86,14 @@
         "null"
       ],
       "properties": {
+        "preset": {
+          "enum": [
+            "standard",
+            "powerPoint",
+            null
+          ],
+          "description": "Settings that the other members change: powerPoint makes files about as small as those of PowerPoint for Windows (220 pixels per inch, JPEG quality 75), and photos lose some detail; the default is standard."
+        },
         "jpegQuality": {
           "type": [
             "integer",
