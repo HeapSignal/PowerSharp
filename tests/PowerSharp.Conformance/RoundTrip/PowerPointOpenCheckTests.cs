@@ -24,6 +24,7 @@ public sealed class PowerPointOpenCheckTests
 
     [TestMethod]
     [DoNotParallelize]
+    [Timeout(3_600_000)]
     public void Outputs_OpenInPowerPointWithoutRepair()
     {
         if (Environment.GetEnvironmentVariable(PowerPointOpenCheck.CommandVariable) is not { Length: > 0 } tool)
