@@ -57,11 +57,11 @@
   <ol bind:this={list} bind:clientWidth={room} onscroll={() => (scroll = list?.scrollLeft ?? 0)} onkeydown={keys}>
     <li class="length" aria-hidden="true" role="presentation" style:inline-size="{slides.length * EXTENT}rem"></li>
     {#each built as slide (slide.ref)}
-      {@const isCurrent = slide.ref === session.slide?.ref}
-      {@const picture = session.state.thumbnails.get(slide.ref)}
+      {const isCurrent = $derived(slide.ref === session.slide?.ref)}
+      {const picture = $derived(session.state.thumbnails.get(slide.ref))}
       <li class="item" aria-setsize={slides.length} aria-posinset={slide.index} style:inset-inline-start="{(slide.index - 1) * EXTENT}rem">
         <!-- One stop for the Tab key, and the arrow keys from there. -->
-        <button type="button" aria-current={isCurrent ? 'true' : undefined} tabindex={isCurrent ? 0 : -1} class:hidden={slide.hidden} onclick={() => session.select(slide.ref)}>
+        <button type="button" aria-current={isCurrent ? 'true' : undefined} tabindex={isCurrent ? 0 : -1} class={{ hidden: slide.hidden }} onclick={() => session.select(slide.ref)}>
           <span class="picture" style:aspect-ratio={session.aspect}>
             {#if picture?.is === 'ready'}<img src={picture.value} alt="" draggable="false" />{:else if picture?.is === 'failed'}<span class="none">{t('picture.none')}</span>{/if}
           </span>

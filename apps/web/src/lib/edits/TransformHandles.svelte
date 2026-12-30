@@ -166,8 +166,7 @@
 {/snippet}
 
 <div
-  class="frame"
-  class:moving={draft !== null}
+  class={['frame', { moving: draft !== null }]}
   data-testid="handles"
   style:left="{(box.x / slide.width) * 100}%"
   style:top="{(box.y / slide.height) * 100}%"

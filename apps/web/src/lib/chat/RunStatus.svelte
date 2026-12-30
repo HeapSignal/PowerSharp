@@ -27,7 +27,7 @@
 </script>
 
 {#if run !== null || isRunning}
-  <div class="status" class:working={isRunning} data-testid="run-status">
+  <div class={['status', { working: isRunning }]} data-testid="run-status">
     <span class="words">{words}</span>
     {#each usage as part (part)}<span class="hint">{part}</span>{/each}
     {#if isRunning}

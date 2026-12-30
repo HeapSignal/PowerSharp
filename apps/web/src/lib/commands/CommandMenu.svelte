@@ -147,7 +147,7 @@
     {#if current === null}
       <ul class="list">
         {#each COMMANDS as item (item.id)}
-          {@const isOff = isEmpty && item.id !== 'generate'}
+          {const isOff = $derived(isEmpty && item.id !== 'generate')}
           <li>
             <button type="button" class="button" disabled={isOff} aria-describedby="{id}-{item.id}" onclick={() => choose(item.id)}>{t(item.name)}</button>
             <span class="hint" id="{id}-{item.id}">{isOff ? t('command.needsSlides') : t(item.hint)}</span>

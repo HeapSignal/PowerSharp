@@ -38,7 +38,7 @@
 {:else if route.name === 'home'}
   <Workspaces open={(id) => router.navigate(['w', id])} />
 {:else}
-  {@const id = route.params['workspaceId'] ?? ''}
+  {const id = $derived(route.params['workspaceId'] ?? '')}
   {#key id}<Workspace {id} onopen={(other) => router.navigate(['w', other])} />{/key}
 {/if}
 

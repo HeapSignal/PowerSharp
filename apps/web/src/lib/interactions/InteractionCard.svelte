@@ -85,7 +85,7 @@
   {:else if interaction === null}
     <p class="hint">{t('question.loading')}</p>
   {:else}
-    {@const { payload } = interaction}
+    {const { payload } = $derived(interaction)}
     {#if typeof interaction.message === 'string' && interaction.message !== ''}<p class="message" dir="auto">{interaction.message}</p>{/if}
     {#if payload.type === 'approval'}
       <Approval {workspace} {interaction} {payload} state={deck} {view} {disabled} onrespond={respond} />
@@ -96,7 +96,7 @@
     {:else if payload.type !== 'input'}
       <A2uiFallback text={withoutHeading(surfaceText, interaction.title, interaction.message ?? null)} responseSchema={interaction.responseSchema} {disabled} onrespond={respond} />
     {:else}
-      {@const fields = fieldsOf(interaction.responseSchema)}
+      {const fields = $derived(fieldsOf(interaction.responseSchema))}
       {#if fields !== null}
         <InputForm {fields} {disabled} onrespond={respond} />
       {:else}

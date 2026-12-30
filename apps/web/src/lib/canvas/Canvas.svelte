@@ -138,7 +138,7 @@
 <!-- Keys that a control inside does not use. -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <section aria-label={t('canvas.name')} onkeydown={keys}>
-  <div class="stage" bind:clientWidth={boxWidth} bind:clientHeight={boxHeight} class:zoomed={view.zoom > 1}>
+  <div class={['stage', { zoomed: view.zoom > 1 }]} bind:clientWidth={boxWidth} bind:clientHeight={boxHeight}>
     {#if slide === null}
       <p class="empty">{t('canvas.empty')}</p>
     {:else}

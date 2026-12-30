@@ -17,7 +17,7 @@
   });
 </script>
 
-<p class="hint" class:soon={left < 120} data-testid="expiry">{words}</p>
+<p class={['hint', { soon: left < 120 }]} data-testid="expiry">{words}</p>
 <!-- Said once when it gets late, and not each second. -->
 <p class="unseen" role="status">{left > 0 && left < 120 ? t('expiry.soon') : ''}</p>
 

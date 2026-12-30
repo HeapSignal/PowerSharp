@@ -17,11 +17,11 @@
 
 <div class="overlay" aria-hidden="true">
   {#if pointed !== undefined}
-    {@const { left, top, width, height } = box(pointed.bounds)}
+    {const { left, top, width, height } = $derived(box(pointed.bounds))}
     <div class="box hover" style:left style:top style:width style:height></div>
   {/if}
   {#each chosen as entry (entry.ref)}
-    {@const { left, top, width, height } = box(entry.bounds)}
+    {const { left, top, width, height } = $derived(box(entry.bounds))}
     <div class="box" data-testid="selected" data-ref={entry.ref} style:left style:top style:width style:height>
       <i></i><i></i><i></i><i></i>
     </div>

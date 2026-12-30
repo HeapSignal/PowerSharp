@@ -53,7 +53,7 @@
 
 <main
   bind:this={main}
-  class:full={isFull}
+  class={{ full: isFull }}
   aria-label={t('viewer.name')}
   style:--top="{host.insets[0]}px"
   style:--right="{host.insets[1]}px"
@@ -61,7 +61,7 @@
   style:--left="{host.insets[3]}px"
 >
   <h1 class="unseen">{t('viewer.name')}</h1>
-  <p role="status" class:unseen={status === ''} class:problem={view.phase === 'refused' || failure !== null}>
+  <p role="status" class={{ unseen: status === '', problem: view.phase === 'refused' || failure !== null }}>
     {status}
     {#if view.phase === 'refused' && view.code !== null}<span class="code">{view.code}</span>{/if}
     {#if failure?.code != null}<span class="code">{failure.code}</span>{/if}

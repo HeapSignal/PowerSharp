@@ -118,7 +118,7 @@
       <h3>{t('snapshot.title')}</h3>
       <ul data-testid="snapshots">
         {#each snapshots as snapshot (snapshot.number)}
-          {@const called = snapshotName(snapshot)}
+          {const called = $derived(snapshotName(snapshot))}
           <li>
             <span class="what" dir="auto">{called}</span>
             <span class="hint"><time datetime={snapshot.createdAt} title={moment(snapshot.createdAt)}>{since(snapshot.createdAt)}</time>, {t('count.slides', { count: snapshot.slideCount })}</span>
@@ -139,9 +139,9 @@
     {:else}
       <ol data-testid="changes">
         {#each page.changes as change (change.sequence)}
-          {@const called = changeName(change)}
-          {@const places = placesOf(change)}
-          <li class:undone={change.status === 'undone'}>
+          {const called = $derived(changeName(change))}
+          {const places = $derived(placesOf(change))}
+          <li class={{ undone: change.status === 'undone' }}>
             <span class="what">{called}</span>
             <span class="hint">
               {originName(change)}, <time datetime={change.time} title={moment(change.time)}>{since(change.time)}</time>{places === '' ? '' : ` · ${places}`}{change.status === 'undone' ? ` · ${t('version.isUndone')}` : ''}
@@ -163,7 +163,7 @@
 </section>
 
 {#if restoring !== null}
-  {@const snapshot = restoring}
+  {const snapshot = $derived(restoring)}
   <Dialog title={t('snapshot.ask', { name: snapshotName(snapshot) })} onclose={() => (restoring = null)}>
     <p>{t('snapshot.askWhat', { count: snapshot.slideCount })}</p>
     <div class="row">

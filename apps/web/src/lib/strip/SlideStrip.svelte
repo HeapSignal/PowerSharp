@@ -90,10 +90,10 @@
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <ol bind:this={list} onkeydown={keys}>
     {#each deck.slides as slide, i (slide.ref)}
-      {@const isCurrent = slide.ref === current}
-      <li class:before={over?.index === i && !over.isAfter} class:after={over?.index === i && over.isAfter}>
+      {const isCurrent = $derived(slide.ref === current)}
+      <li class={{ before: over?.index === i && !over.isAfter, after: over?.index === i && over.isAfter }}>
         <!-- One stop for the Tab key, and the arrow keys from there. -->
-        <button type="button" aria-current={isCurrent ? 'true' : undefined} tabindex={isCurrent ? 0 : -1} class:hidden={slide.hidden} onclick={() => view.go(slide.ref)}
+        <button type="button" aria-current={isCurrent ? 'true' : undefined} tabindex={isCurrent ? 0 : -1} class={{ hidden: slide.hidden }} onclick={() => view.go(slide.ref)}
           {@attach sortable(() => items()[i] ?? null, {
             items,
             isHorizontal: () => getComputedStyle(list!).gridAutoFlow === 'column',

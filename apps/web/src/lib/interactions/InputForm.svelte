@@ -31,14 +31,14 @@
   }}
 >
   {#each fields as field, i (field.name)}
-    {@const error = errors[field.name]}
-    {@const attributes = {
+    {const error = $derived(errors[field.name])}
+    {const attributes = $derived({
       id: `${id}-${i}`,
       disabled,
       'aria-required': field.required,
       'aria-invalid': error !== undefined,
       'aria-describedby': error === undefined ? undefined : `${id}-${i}-error`,
-    }}
+    })}
     <div class="field">
       {#if field.type === 'boolean'}
         <label class="row"><input type="checkbox" id="{id}-{i}" {disabled} bind:checked={() => values[field.name] === true, (value) => (values[field.name] = value)} />{field.label}</label>

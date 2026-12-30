@@ -34,7 +34,7 @@
         <ul>
           {#each group.slides as part (part.slide)}
             {#each part.findings as finding, i (i)}
-              {@const number = numberOf(part.slide)}
+              {const number = $derived(numberOf(part.slide))}
               <li>
                 {#if number === null}<span>{t('lint.deck')}</span>{:else}<button type="button" class="button plain" onclick={() => session.open(finding.ref)}>{t('slide.Number', { number })}</button>{/if}
                 <span class="message"><bdi>{finding.message}</bdi> <span class="code">{finding.ruleId}</span></span>

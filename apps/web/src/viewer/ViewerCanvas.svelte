@@ -139,7 +139,7 @@
     {/if}
   </details>
   <div class="bar">
-    <p class="hint" role="status" data-testid="selection" class:unseen={!isSelected}>
+    <p class={['hint', { unseen: !isSelected }]} role="status" data-testid="selection">
       {#if session.isSelectionLost}{t('viewer.selectionLost')}{:else if isSelected}{session.elements.length === 0
           ? t('viewer.selectedSlide', { slide: name })
           : t('viewer.selected', { slide: name, count: session.elements.length })}{/if}

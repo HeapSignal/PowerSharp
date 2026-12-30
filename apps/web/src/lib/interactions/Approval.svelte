@@ -56,7 +56,7 @@
 {#if payload.slides.length > 0}
   <ul class="changes">
     {#each payload.slides as slide (slide.slide)}
-      {@const [before, after] = around(CHANGES[slide.change], 'slide')}
+      {const [before, after] = $derived(around(CHANGES[slide.change], 'slide'))}
       <li>{before}<strong>{nameOf(slide.slide)}</strong>{after}{detailsOf(slide)}</li>
     {/each}
   </ul>
@@ -74,8 +74,8 @@
       <div>
         <span class="hint">{when === 'before' ? t('compare.Before') : t('compare.After')}</span>
         {#if typeof number === 'number'}
-          {@const path = api.previewPath(workspace, interaction.id, number)}
-          {@const alt = t(when === 'before' ? 'compare.beforeOf' : 'compare.afterOf', { slide: nameOf(preview.slide) })}
+          {const path = $derived(api.previewPath(workspace, interaction.id, number))}
+          {const alt = $derived(t(when === 'before' ? 'compare.beforeOf' : 'compare.afterOf', { slide: nameOf(preview.slide) }))}
           <button type="button" class="preview" aria-label={t('action.enlarge', { what: alt })} onclick={() => (enlarged = { path, alt })}><Picture {path} alt="" {aspect} brief /></button>
         {:else}
           <span class="none" style:aspect-ratio={aspect}>{when === 'before' ? t('compare.notYet') : t('compare.gone')}</span>

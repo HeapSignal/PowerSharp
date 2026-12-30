@@ -73,7 +73,7 @@
 <span class="frame" bind:this={frame} style:aspect-ratio={aspect}>
   {#if url !== null}<img src={url} {alt} draggable="false" />{/if}
   {#if error !== null}
-    <span class="error" class:over={url !== null}>
+    <span class={['error', { over: url !== null }]}>
       <span>{brief ? t('picture.none') : error.message} <span class="code">{error.code}</span></span>
       {#if !brief}<button type="button" class="button" onclick={() => image.show(path)}>{t('action.tryAgain')}</button>{/if}
     </span>

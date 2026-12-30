@@ -56,7 +56,7 @@
 
 <section
   aria-labelledby="chat-title"
-  class:drop={drags > 0}
+  class={{ drop: drags > 0 }}
   ondragenter={(event) => {
     if (hasFiles(event)) drags++;
   }}

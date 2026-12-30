@@ -122,14 +122,13 @@
     {/if}
     <ol>
       {#each group.slides as { key, slide } (key)}
-        {@const number = order.indexOf(key) + 1}
-        {@const lists = bulletLists(slide)}
-        <li data-key={key} class:before={over !== null && !over.isAfter && over.index === number - 1} class:after={over !== null && over.isAfter && over.index === number - 1}>
+        {const number = $derived(order.indexOf(key) + 1)}
+        {const lists = $derived(bulletLists(slide))}
+        <li data-key={key} class={{ before: over !== null && !over.isAfter && over.index === number - 1, after: over !== null && over.isAfter && over.index === number - 1 }}>
           <div class="head">
             <!-- The two arrow buttons do the same for the keyboard and for everybody who does not drag. -->
             <span
-              class="grip"
-              class:off={disabled}
+              class={['grip', { off: disabled }]}
               data-testid="grip"
               aria-hidden="true"
               {@attach disabled ? undefined : sortable(() => list?.querySelector(`[data-key="${key}"]`) ?? null, { items: rows, takesTouch: true, onpreview: (next) => (over = next), ondrop: drop })}
@@ -151,7 +150,7 @@
           {/if}
           {#if lists.length > 0 || columnsOf(slide).length > 0}
             {#each lists as { heading, owner }, i (i)}
-              {@const isColumn = owner !== slide}
+              {const isColumn = $derived(owner !== slide)}
               {#if isColumn && (heading !== null || slide.kind === 'comparison')}
                 <input class="input" dir="auto" aria-label={t('outline.heading', { number, column: i + 1 })} placeholder={t('outline.headingHint')} bind:value={() => heading ?? '', (value) => setText(owner, 'heading', value)} {disabled} />
               {/if}

@@ -38,8 +38,7 @@
 
 <dialog
   bind:this={dialog}
-  class:wide
-  class:full
+  class={{ wide, full }}
   aria-labelledby={full ? undefined : `${id}-title`}
   aria-label={full ? title : undefined}
   oncancel={(event) => {

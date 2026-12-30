@@ -119,7 +119,7 @@
     {#snippet header()}
       <a class="button plain icon" href="#/" aria-label={t('decks.all')} title={t('decks.all')}><Icon name="back" /></a>
       <h1 dir="auto">{deck.workspace.title}</h1>
-      <span class="hint saved" class:problem={deck.workspace.error !== null}>
+      <span class={['hint', 'saved', { problem: deck.workspace.error !== null }]}>
         {#if deck.workspace.error !== null}{t('deck.notSaved')} <span class="code">{deck.workspace.error}</span>{:else}{deck.workspace.saved ? t('deck.saved') : t('deck.saving')}{/if}
       </span>
       <div class="tools">
