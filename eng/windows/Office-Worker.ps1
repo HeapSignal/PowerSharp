@@ -113,9 +113,9 @@ function Invoke-Job($Job) {
             }
             try {
                 $result.slides = [int] $deck.Slides.Count
-                $wanted = Get-Member2 $Job 'slides' -1
+                $wanted = Get-Member2 $Job 'slides' $null
                 if ($mustRefuse) { $result.outcome = 'opened' }
-                elseif ($wanted -ge 0 -and $wanted -ne $result.slides) { $result.outcome = 'slides' }
+                elseif ($null -ne $wanted -and [int] $wanted -ne $result.slides) { $result.outcome = 'slides' }
             }
             finally { Close-Deck $deck }
         }

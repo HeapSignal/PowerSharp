@@ -94,8 +94,9 @@ function Get-Steps {
             # A password question or a server of a control waits for a person.
             if ($id -match 'encrypted|password|activex') { $left += $id; continue }
             # Decks that try the reader, with values that PowerPoint refuses for a reason: measures at the limit of the schema, names of guides that nobody defined, handmade ink, objects without data and frames
-            # of an unknown namespace. The files that PowerSharp writes for a person have none of them.
-            if ('corpora/formatting/formatting-effects.pptx', 'corpora/objects/objects-ink.pptx', 'corpora/objects/objects-ole.pptx', 'corpora/shapes/shapes-compatibility.pptx', 'corpora/shapes/shapes-custom-geometry.pptx' -contains $id) { $left += $id; continue }
+            # of an unknown namespace. The files that PowerSharp writes for a person have none of them. PowerPoint refuses the originals of the two strict decks too (their notes in the corpus manifest).
+            if ('corpora/formatting/formatting-effects.pptx', 'corpora/objects/objects-ink.pptx', 'corpora/objects/objects-ole.pptx', 'corpora/shapes/shapes-compatibility.pptx', 'corpora/shapes/shapes-custom-geometry.pptx',
+                'strict/team-authored_placeholder-patched-cameo.pptx', 'strict/team-authored_placeholder-patched-layout-header-slide-image.pptx' -contains $id) { $left += $id; continue }
             $jobs += [ordered]@{ id = $id; op = 'open'; file = $path }
         }
         # A damaged file that PowerPoint has to refuse: without it nobody knows whether the run sees a repair.
