@@ -1,8 +1,10 @@
 //! What every SIMD path has to do as the scalar one does (FR-NAT-151): random rows of every length up to 257 at every place, and
 //! all values where there are few. Each test file runs these for its instruction sets.
 
+#[cfg(not(target_family = "wasm"))]
+use ps_simd::detect;
 use ps_simd::kernels::{Extend, LinearRow, Pixel, Separable, TABLE_SIZE};
-use ps_simd::{Kernels, Level, detect};
+use ps_simd::{Kernels, Level};
 
 /// `xorshift64*`.
 struct Random(u64);
@@ -86,6 +88,7 @@ pub fn on_x86(test: fn(Level)) {
 }
 
 /// Runs a test for a level. A CPU without it, such as that of Miri, has no kernels for it, which the output of the test says.
+#[cfg(not(target_family = "wasm"))]
 pub fn on(level: Level, bit: u64, test: fn(Level)) {
     let is_there = detect::features() & bit != 0;
     assert_eq!(Kernels::of(level).is_some(), is_there, "{level:?}");
