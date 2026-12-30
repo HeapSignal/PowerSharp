@@ -124,14 +124,19 @@ public sealed class ZeroCopyTests
                 engine.Draw(page, surface, parameters, CancellationToken.None);
             }
 
+            // The least of a few rounds: what each page allocates is in all of them, and what the process allocates once is in one (6 KB, seen on linux-arm64).
             const int Pages = 20;
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < Pages; i++)
+            long perPage = long.MaxValue;
+            for (int round = 0; round < 5; round++)
             {
-                engine.Draw(page, surface, parameters, CancellationToken.None);
-            }
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < Pages; i++)
+                {
+                    engine.Draw(page, surface, parameters, CancellationToken.None);
+                }
 
-            long perPage = (GC.GetAllocatedBytesForCurrentThread() - before) / Pages;
+                perPage = Math.Min(perPage, (GC.GetAllocatedBytesForCurrentThread() - before) / Pages);
+            }
 
             // A buffer for the pixels would have 4.3 MB.
             Assert.IsLessThan(MaxBytesPerPage, perPage);
