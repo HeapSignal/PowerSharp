@@ -105,8 +105,35 @@ internal static class FillOverlay
     /// <param name="alpha">The alpha of the paint.</param>
     internal static void BlendAtop(BlendMode mode, Span<ushort> content, byte red, byte green, byte blue, byte alpha)
     {
+        if (content[3] != 0)
+        {
+            Blend(mode, content, red, green, blue, alpha, content[3], content[3] / 65535f);
+        }
+    }
+
+    /// <summary>
+    /// Blends one premultiplied 8-bit paint pixel over a premultiplied 16-bit content pixel, source-over: c_o = α_s ((1 − α_b) C_s + α_b B) + (1 − α_s) c_b and
+    /// α_o = α_s + (1 − α_s) α_b, so the paint shows where the content is transparent.
+    /// </summary>
+    /// <param name="mode">The blend mode.</param>
+    /// <param name="content">The four samples of the content pixel, which receive the result.</param>
+    /// <param name="red">The premultiplied red of the paint.</param>
+    /// <param name="green">The premultiplied green of the paint.</param>
+    /// <param name="blue">The premultiplied blue of the paint.</param>
+    /// <param name="alpha">The alpha of the paint.</param>
+    internal static void BlendOver(BlendMode mode, Span<ushort> content, byte red, byte green, byte blue, byte alpha)
+    {
+        int outside = ((alpha * (65535 - content[3])) + 127) / 255;
+        ushort result = (ushort)(content[3] + outside);
+        Blend(mode, content, red, green, blue, alpha, result, 1f);
+        content[3] = result;
+    }
+
+    // c_o = α_s w ((1 − α_b) C_s + α_b B) + (1 − α_s) c_b; w is α_b for source-atop and 1 for source-over. No colour is above the alpha of the result.
+    private static void Blend(BlendMode mode, Span<ushort> content, byte red, byte green, byte blue, byte alpha, ushort limit, float weight)
+    {
         ushort inside = content[3];
-        if (alpha == 0 || inside == 0)
+        if (alpha == 0)
         {
             return;
         }
@@ -114,7 +141,7 @@ internal static class FillOverlay
         float alphaS = alpha / 255f;
         float alphaB = inside / 65535f;
         float keepS = 1f - alphaB;
-        float both = alphaS * alphaB;
+        float both = alphaS * weight;
         float keepB = 1f - alphaS;
         var cs = new BlendColor(Unpremultiply(red, alpha), Unpremultiply(green, alpha), Unpremultiply(blue, alpha));
         var cb = new BlendColor(Unpremultiply16(content[0], inside), Unpremultiply16(content[1], inside), Unpremultiply16(content[2], inside));
@@ -124,20 +151,20 @@ internal static class FillOverlay
                 ? NonSeparableBlend.Evaluate(mode, cb, cs)
                 : new BlendColor(SeparableBlend.Evaluate(mode, cb.R, cs.R), SeparableBlend.Evaluate(mode, cb.G, cs.G), SeparableBlend.Evaluate(mode, cb.B, cs.B));
 
-        content[0] = Combine(cs.R, blended.R, content[0], keepS, alphaB, both, keepB, inside);
-        content[1] = Combine(cs.G, blended.G, content[1], keepS, alphaB, both, keepB, inside);
-        content[2] = Combine(cs.B, blended.B, content[2], keepS, alphaB, both, keepB, inside);
+        content[0] = Combine(cs.R, blended.R, content[0], keepS, alphaB, both, keepB, limit);
+        content[1] = Combine(cs.G, blended.G, content[1], keepS, alphaB, both, keepB, limit);
+        content[2] = Combine(cs.B, blended.B, content[2], keepS, alphaB, both, keepB, limit);
     }
 
-    // c_o = α_s α_b ((1 − α_b) C_s + α_b B) + (1 − α_s) c_b, rounded half up to 16 bits and limited to α_b.
-    private static ushort Combine(float source, float blended, ushort backdrop, float keepS, float alphaB, float both, float keepB, ushort inside)
+    // Rounded half up to 16 bits and limited to the alpha of the result.
+    private static ushort Combine(float source, float blended, ushort backdrop, float keepS, float alphaB, float both, float keepB, ushort limit)
     {
         float mixed = (keepS * source) + (alphaB * blended);
         float first = both * mixed;
         float second = keepB * (backdrop / 65535f);
         float scaled = MathF.Floor(((first + second) * 65535f) + 0.5f);
         int value = scaled <= 0f ? 0 : scaled >= 65535f ? 65535 : (int)scaled;
-        return value > inside ? inside : (ushort)value;
+        return value > limit ? limit : (ushort)value;
     }
 
     private static float Unpremultiply(byte value, byte alpha)
@@ -147,6 +174,6 @@ internal static class FillOverlay
 
     private static float Unpremultiply16(ushort value, ushort alpha)
     {
-        return Math.Min(1f, value / (float)alpha);
+        return alpha == 0 ? 0f : Math.Min(1f, value / (float)alpha);
     }
 }

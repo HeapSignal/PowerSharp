@@ -92,17 +92,6 @@ internal static class ImageOverlays
         return materializer.Materialize(image, target, context.Cancellation);
     }
 
-    // The part of source-over that the blend inside the picture leaves out: the premultiplied paint times what the picture did not cover.
-    private static void AddOutside(Span<ushort> content, int outside, byte red, byte green, byte blue, byte alpha)
-    {
-        ReadOnlySpan<byte> paint = [red, green, blue, alpha];
-        for (int channel = 0; channel < 4; channel++)
-        {
-            long added = (((long)paint[channel] * 257 * outside) + 32767) / 65535;
-            content[channel] = (ushort)Math.Min(content[channel] + added, ushort.MaxValue);
-        }
-    }
-
     private static void Apply(RenderContext context, ImageResource image, FillOverlayImageEffect overlay, Span<byte> pixels, Size2I size)
     {
         // The paint is laid out over the pixels of the whole picture, before the crop (spec 03 section 4.6).
@@ -143,11 +132,13 @@ internal static class ImageOverlays
                     (byte red, byte green, byte blue, byte alpha) = source.IsConstant
                         ? (source.Red, source.Green, source.Blue, source.Alpha)
                         : (segment[i], segment[i + 1], segment[i + 2], segment[i + 3]);
-                    int outside = overPicture ? 65535 - content[3] : 0;
-                    FillOverlay.BlendAtop(overlay.Blend, content, red, green, blue, alpha);
-                    if (outside > 0)
+                    if (overPicture)
                     {
-                        AddOutside(content, outside, red, green, blue, alpha);
+                        FillOverlay.BlendOver(overlay.Blend, content, red, green, blue, alpha);
+                    }
+                    else
+                    {
+                        FillOverlay.BlendAtop(overlay.Blend, content, red, green, blue, alpha);
                     }
 
                     for (int channel = 0; channel < 4; channel++)

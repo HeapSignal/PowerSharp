@@ -125,6 +125,38 @@ public sealed class PicturePixelTests
         Assert.AreEqual(blue, b, 2);
     }
 
+    /// <summary>
+    /// The alpha of a picture counts once under an overlay: PowerPoint shows (53, 139, 149) for a pixel (32, 192, 64) of half alpha multiplied with (96, 160, 240) over white.
+    /// </summary>
+    [TestMethod]
+    [Requirement("FR-SCN-181")]
+    public void AFillOverlayOfATranslucentPixel_CountsItsAlphaOnce()
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        using var source = RasterImage.Create(8, 8, PixelFormat.Rgba32);
+        for (int y = 0; y < 8; y++)
+        {
+            Span<byte> row = source.GetRowSpan(y);
+            for (int x = 0; x < 8; x++)
+            {
+                (row[4 * x], row[(4 * x) + 1], row[(4 * x) + 2], row[(4 * x) + 3]) = (32, 192, 64, 128);
+            }
+        }
+
+        using var stream = new System.IO.MemoryStream();
+        source.Encode(stream, new PngEncoderOptions());
+        ImageReference image = scene.Presentation.Images.Add(stream.ToArray()).Reference;
+        var blip = new Blip(image, effects: [new Formatting.FillOverlayImageEffect(Fill.Solid(ColorSpec.FromSrgb(96, 160, 240)), Formatting.BlendMode.Multiply)]);
+        _ = PictureScene.AddPicture(scene, new PictureFill(blip, mode: new StretchMode(null)), 20, 30, 200, 100);
+
+        using RasterIsland pixels = Render(scene);
+
+        (int r, int g, int b, _) = At(pixels, 60, 80);
+        Assert.AreEqual(53, r, 2);
+        Assert.AreEqual(139, g, 2);
+        Assert.AreEqual(149, b, 2);
+    }
+
     /// <summary>The path of a geometry darkens or lightens the pixels of a picture as it does a color (RR-SHP-005): red moves by 102/255 or 50/255 to black or white.</summary>
     [TestMethod]
     [Requirement("RR-SHP-005")]
