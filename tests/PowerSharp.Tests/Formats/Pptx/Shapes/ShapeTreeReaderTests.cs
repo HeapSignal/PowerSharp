@@ -10,6 +10,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.Formats.Pptx.Shapes;
@@ -499,6 +500,41 @@ public sealed class ShapeTreeReaderTests
         Run run = Read(Header + shape, seams, sink: sink);
 
         Assert.AreEqual(1, run.Tree.Shapes.Count);
+        Assert.AreEqual("PS2123", string.Join(' ', sink.Diagnostics.Select(static diagnostic => diagnostic.Code)));
+    }
+
+    [TestMethod]
+    [DataRow("<p:cNvSpPr txBox=\"1\"/><p:cNvSpPr/>")]
+    [DataRow("<p:nvPr/><p:nvPr userDrawn=\"1\"/><p:cNvSpPr txBox=\"1\"/>")]
+    public void Read_ASecondElementOfTheNonVisualProperties_IsDroppedWithPS2123(string properties)
+    {
+        var sink = new CollectingDiagnosticsSink();
+        var seams = new ShapeTreeSeams();
+        new NonVisualPropertiesReader(null).Register(seams);
+
+        Run run = Read(Header + "<p:sp><p:nvSpPr>" + properties + "</p:nvSpPr></p:sp>", seams, sink: sink);
+
+        Shape shape = At(run.Tree.Shapes, 0);
+        Assert.AreEqual(ShapeKind.TextBox, shape.Kind);
+        Assert.IsFalse(shape.Preserved.Any(static payload => payload.LocalName is "cNvSpPr" or "nvPr"));
+        Assert.AreEqual(1, sink.Diagnostics.Count(static diagnostic => diagnostic.Code.ToString() == "PS2123"));
+    }
+
+    [TestMethod]
+    public void Read_ASecondSetOfShapeProperties_IsDroppedWithPS2123()
+    {
+        var sink = new CollectingDiagnosticsSink();
+        var seams = new ShapeTreeSeams();
+        var geometries = new ShapeGeometryTable();
+        new NonVisualPropertiesReader(null).Register(seams);
+        GeometryMapping.Register(seams, new ShapeTransformTable(), geometries, null, reportMissingTransform: false);
+
+        Run run = Read(
+            Header + "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"A\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:prstGeom prst=\"ellipse\"/></p:spPr><p:spPr><a:prstGeom prst=\"rect\"/></p:spPr></p:sp>",
+            seams,
+            sink: sink);
+
+        Assert.AreEqual(PresetShape.Ellipse, ((PresetGeometry)geometries.Get(At(run.Tree.Shapes, 0))!).Preset);
         Assert.AreEqual("PS2123", string.Join(' ', sink.Diagnostics.Select(static diagnostic => diagnostic.Code)));
     }
 

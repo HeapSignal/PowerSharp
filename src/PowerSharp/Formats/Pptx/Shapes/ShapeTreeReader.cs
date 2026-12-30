@@ -843,7 +843,7 @@ internal sealed class ShapeTreeReader
         private readonly ShapeElementKind _kind;
         private readonly Shape _shape;
         private readonly ShapeChildTracker _tracker;
-        private bool _nonVisualSeen;
+        private ShapeChildren _childrenRead;
 
         public ShapeWalk(ShapeTreeReader owner, ShapeElementKind kind, Shape shape, ShapeChildTracker tracker)
         {
@@ -855,7 +855,7 @@ internal sealed class ShapeTreeReader
 
         public void OnChild(in PptxUnhandledChild child, PptxPartReader reader)
         {
-            _tracker.Add(_owner.ReadShapeChild(_kind, _shape, in child, reader, ref _nonVisualSeen));
+            _tracker.Add(_owner.ReadShapeChild(_kind, _shape, in child, reader, ref _childrenRead));
         }
     }
 
@@ -866,7 +866,7 @@ internal sealed class ShapeTreeReader
         private readonly UnknownGraphicShape _staging;
         private readonly ShapeChildTracker _tracker;
         private bool _graphicSeen;
-        private bool _nonVisualSeen;
+        private ShapeChildren _childrenRead;
 
         public GraphicFrameWalk(ShapeTreeReader owner, UnknownGraphicShape staging, ShapeChildTracker tracker)
         {
@@ -890,7 +890,7 @@ internal sealed class ShapeTreeReader
                 return;
             }
 
-            _tracker.Add(_owner.ReadShapeChild(ShapeElementKind.GraphicShape, _staging, in child, reader, ref _nonVisualSeen));
+            _tracker.Add(_owner.ReadShapeChild(ShapeElementKind.GraphicShape, _staging, in child, reader, ref _childrenRead));
         }
     }
 
@@ -922,9 +922,21 @@ internal sealed class ShapeTreeReader
         }
     }
 
-    // One child of a shape element: its extension list, a child that a registered reader takes (known), or one that is kept verbatim. The first non-visual properties are those of the shape; the schema has no
-    // place for more of them, so others are dropped with PS2123: kept, they would stand in for the first ones on save.
-    private bool ReadShapeChild(ShapeElementKind kind, Shape shape, in PptxUnhandledChild child, PptxPartReader reader, ref bool nonVisualSeen)
+    // The children of a shape element that the schema allows once.
+    [Flags]
+    private enum ShapeChildren
+    {
+        None = 0,
+        NonVisual = 1,
+        Properties = 2,
+        Style = 4,
+        Text = 8,
+        Transform = 16,
+    }
+
+    // One child of a shape element: its extension list, a child that a registered reader takes (known), or one that is kept verbatim. The first element of each kind is that of the shape; the schema has no
+    // place for more of them, so others are dropped with PS2123: read or kept, they would stand in for the first one.
+    private bool ReadShapeChild(ShapeElementKind kind, Shape shape, in PptxUnhandledChild child, PptxPartReader reader, ref ShapeChildren childrenRead)
     {
         if (string.Equals(child.Namespace, PptxNames.PresentationMl, StringComparison.Ordinal))
         {
@@ -934,8 +946,16 @@ internal sealed class ShapeTreeReader
                 return false;
             }
 
-            bool isNonVisual = child.LocalName is "nvSpPr" or "nvCxnSpPr" or "nvGraphicFramePr";
-            if (isNonVisual && nonVisualSeen)
+            ShapeChildren part = child.LocalName switch
+            {
+                "nvSpPr" or "nvCxnSpPr" or "nvGraphicFramePr" => ShapeChildren.NonVisual,
+                "spPr" => ShapeChildren.Properties,
+                "style" => ShapeChildren.Style,
+                "txBody" => ShapeChildren.Text,
+                "xfrm" => ShapeChildren.Transform,
+                _ => ShapeChildren.None,
+            };
+            if ((childrenRead & part) != ShapeChildren.None)
             {
                 _reader.Report(DiagnosticDescriptors.DuplicateElementDropped, default, string.Concat("PS2123:", child.LocalName));
                 _ = reader.ReadRawElement(out _);
@@ -944,7 +964,7 @@ internal sealed class ShapeTreeReader
 
             if (_seams.TryGetChild(kind, child.LocalName, out ShapeChildReader? read) && read(_services, reader, shape))
             {
-                nonVisualSeen |= isNonVisual;
+                childrenRead |= part;
                 return true;
             }
         }

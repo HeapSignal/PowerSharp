@@ -167,6 +167,33 @@ public sealed class CustomGeometryTargetTests
     }
 
     [TestMethod]
+    public void ANamespaceThatOnlyTheRootOfTheFirstWriteNames_IsNoDifference()
+    {
+        // The fallback has content of the ignorable namespace fz and is dropped when the block is written again. A Requires is no use of a namespace that mc:Ignorable is about, so
+        // nothing in the written part uses fz, which its root still names.
+        FuzzRunResult result = Run(
+            "<a:custGeom mc:Ignorable=\"fz\" xmlns:fz=\"urn:test:fz\"><a:pathLst><mc:AlternateContent><mc:Choice Requires=\"xml\"><a:path><e Requires=\"fz\"/><a:lnTo/></a:path></mc:Choice>"
+                + "<mc:Fallback><fz:e/></mc:Fallback></mc:AlternateContent></a:pathLst></a:custGeom>");
+
+        Assert.AreEqual(TextInput.Ok, result.Outcome);
+    }
+
+    [TestMethod]
+    [DataRow("<e Requires=\"fz\"/>", true)]
+    [DataRow("<mc:Choice Requires=\"fz\"/>", true)]
+    [DataRow("<fz:e/>", false)]
+    [DataRow("<e fz:x=\"\"/>", false)]
+    public void AnIgnorableNamespace_CountsWhenThePartUsesIt(string content, bool isEqual)
+    {
+        const string Declarations = "<root xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:fz=\"urn:test:fz\"";
+
+        string named = ShapeTreeFuzz.Canonical(Encoding.UTF8.GetBytes(Declarations + " mc:Ignorable=\"fz\">" + content + "</root>"));
+        string unnamed = ShapeTreeFuzz.Canonical(Encoding.UTF8.GetBytes(Declarations + ">" + content + "</root>"));
+
+        Assert.AreEqual(isEqual, string.Equals(named, unnamed, StringComparison.Ordinal));
+    }
+
+    [TestMethod]
     public void TheSameInput_GivesTheSameDigest()
     {
         FuzzRunResult first = Run(Triangle);

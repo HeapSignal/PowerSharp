@@ -63,6 +63,34 @@ public sealed class SmartArtTargetTests
     }
 
     [TestMethod]
+    [DataRow("", "fz", "", true)]
+    [DataRow("<e Requires=\"fz\"/>", "fz", "", true)]
+    [DataRow("<fz:e/>", "fz", "", false)]
+    [DataRow("<fz:e/>", "fz unused", "fz", true)]
+    [DataRow("<e fz:x=\"\"/>", "fz", "", false)]
+    [DataRow("<mc:Choice Requires=\"fz\"/>", "fz", "", true)]
+    [DataRow("", "undeclared", "", false)]
+    public void AnIgnorableNamespace_CountsWhenThePartUsesIt(string content, string first, string second, bool isEqual)
+    {
+        Assert.AreEqual(isEqual, SmartArtFuzz.FindDifference(Part(first), Part(second)) is null);
+
+        string Part(string ignorable)
+        {
+            return "<root xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:fz=\"urn:test:fz\" xmlns:unused=\"urn:test:unused\""
+                + (ignorable.Length == 0 ? string.Empty : " mc:Ignorable=\"" + ignorable + "\"") + ">" + content + "</root>";
+        }
+    }
+
+    [TestMethod]
+    public void ABlockWithAnIgnorableElementAndTheFallback_PassesTheOracle()
+    {
+        const string Part = "<dgm:styleDef xmlns:dgm=\"http://schemas.openxmlformats.org/drawingml/2006/diagram\" xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" mc:Ignorable=\"fz\" xmlns:fz=\"urn:test:fz\">"
+            + "<mc:AlternateContent><fz:e/><mc:Fallback><dgm:catLst>text</dgm:catLst></mc:Fallback></mc:AlternateContent></dgm:styleDef>";
+
+        Assert.AreEqual("styleDef", Run(Target("smartart-definition"), Encoding.UTF8.GetBytes(Part)).Outcome);
+    }
+
+    [TestMethod]
     [TestCategory(TestCategories.Fuzz)]
     [Timeout(TestTimeouts.Slow)]
     [DataRow("smartart-data")]

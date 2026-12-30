@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "smartart-definition",
+  "kind": "UnexpectedException",
+  "signature": "3a01401fc6a1ec37",
+  "exception": "System.InvalidOperationException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 123002,
+  "firstSeen": "2026-12-30T14:31:50.4978910Z",
+  "lastSeen": "2026-12-30T14:31:50.4978910Z",
+  "message": "Unexpected System.InvalidOperationException: The written definition reads as another one at 1655: awingml/2006/main}fontRef idx=_x0041_\u003E\u003C4 {http://schemas.openxmlformat | awingml/2006/main}fontRef idx=A\u003E\u003C4 {http://schemas.openxmlformats.org/"
+}

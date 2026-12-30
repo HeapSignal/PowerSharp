@@ -193,6 +193,12 @@ public sealed class ShapeTreeTargetTests
         Assert.AreEqual(TextInput.Ok, result.Outcome);
         Assert.AreEqual(2, result.Elements);
 
+        // So it is when the block is the content of another.
+        result = Run(Tree("<mc:AlternateContent><mc:Choice Requires=\"xml\"><mc:AlternateContent><mc:Choice Requires=\"p14\"><p:grpSp/></mc:Choice></mc:AlternateContent></mc:Choice></mc:AlternateContent>" + NoId));
+
+        Assert.AreEqual(TextInput.Ok, result.Outcome);
+        Assert.AreEqual(2, result.Elements);
+
         // An element of that name in no namespace is unknown content, not where the ID stands.
         result = Run(Tree("<mc:AlternateContent><mc:Choice Requires=\"a16\"><p:sp><nvSpPr/></p:sp></mc:Choice></mc:AlternateContent>" + NoId));
 

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "shape-tree",
+  "kind": "UnexpectedException",
+  "signature": "ffccbdf1beaaa860",
+  "exception": "PowerSharp.Fuzz.Targets.ShapeTreeTarget.TreeInvariantException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 123001,
+  "firstSeen": "2026-12-30T13:53:16.8225770Z",
+  "lastSeen": "2026-12-30T13:53:16.8225770Z",
+  "message": "Unexpected PowerSharp.Fuzz.Targets.ShapeTreeTarget\u002BTreeInvariantException: Reading what the writer wrote gives another tree. First read: Group#7[]  Group#8[]   VectorShape#9[]   VectorShape#10[]   UnknownShape#-[]   VectorShape#12[]   VectorShape#13[]   VectorShape#6[] Group#14[]  Group#15[]   VectorShape#16[]   VectorShape#17[]   VectorShape#18..."
+}

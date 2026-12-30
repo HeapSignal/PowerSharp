@@ -131,7 +131,10 @@ internal static class CustomGeometryWriter
             _writer.StartElement("a", "custGeom");
             List<PreservedPayload> kept = Kept(CustomGeometryElement.Geometry, 0);
             _services.WriteAttributes(kept);
-            var children = new PreservedChildWriter(_services, kept);
+
+            // The first list of a kind is the one of the model. The lists are written in the order of the schema, so the gap of a second one can be in front of the first; it then goes behind all of them.
+            List<PreservedPayload> repeated = kept.FindAll(payload => IsAheadOfFirst(payload, geometry));
+            var children = new PreservedChildWriter(_services, kept.FindAll(payload => !IsAheadOfFirst(payload, geometry)));
 
             // A geometry made through the API is written in the form of PowerPoint; one that was read keeps the lists the file had (SR-SHP-060).
             WriteGuideList(children, "avLst", CustomGeometryElement.AdjustList, CustomGeometryChildren.AdjustList, geometry.AdjustValues);
@@ -142,7 +145,47 @@ internal static class CustomGeometryWriter
             WriteList(children, "pathLst", CustomGeometryElement.PathList, CustomGeometryChildren.PathList, geometry.Paths, WritePath, required: true);
 
             children.Finish();
+            foreach (PreservedPayload payload in repeated)
+            {
+                _services.WritePayload(payload);
+            }
+
             _writer.EndElement();
+        }
+
+        // Whether a preserved child would be written in front of the list or rectangle of its name that is written from the model.
+        private bool IsAheadOfFirst(PreservedPayload payload, CustomGeometry geometry)
+        {
+            if (payload.Kind != PreservedKind.Element || payload.Anchor.Kind != PreservedAnchorKind.BeforeChild || !string.Equals(payload.NamespaceUri, PptxNames.DrawingMl, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            ReadOnlySpan<(string Name, bool IsWritten)> children =
+            [
+                ("avLst", IsListWritten(CustomGeometryChildren.AdjustList, geometry.AdjustValues.Count)),
+                ("gdLst", IsListWritten(CustomGeometryChildren.GuideList, geometry.Guides.Count)),
+                ("ahLst", IsListWritten(CustomGeometryChildren.HandleList, geometry.Handles.Count)),
+                ("cxnLst", IsListWritten(CustomGeometryChildren.SiteList, geometry.ConnectionSites.Count)),
+                ("rect", geometry.TextRect is not null || _read is null),
+                ("pathLst", true),
+            ];
+            int written = 0;
+            foreach ((string name, bool isWritten) in children)
+            {
+                written += isWritten ? 1 : 0;
+                if (string.Equals(payload.LocalName, name, StringComparison.Ordinal))
+                {
+                    return isWritten && payload.Anchor.ChildIndex < written;
+                }
+            }
+
+            return false;
+        }
+
+        private bool IsListWritten(CustomGeometryChildren child, int count)
+        {
+            return count != 0 || Declares(_read, child);
         }
 
         // The payloads of an element as the shape holds them now.
@@ -167,7 +210,7 @@ internal static class CustomGeometryWriter
             Action<T, int> writeItem,
             bool required = false)
         {
-            if (!required && items.Count == 0 && !Declares(_read, child))
+            if (!required && !IsListWritten(child, items.Count))
             {
                 return;
             }

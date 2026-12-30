@@ -438,13 +438,14 @@ internal sealed class AlternateContentBlock
     }
 
     // Whether a shape of the block has an ID that the block does not declare: the reader gave it one because it had none or that of another shape (spec 09 section 6.14). Written as recorded, the
-    // block would lose the new ID or repeat the old one (FR-SHP-273), so it has no hash and counts as changed. A repair takes IDs above every ID that the branches of the blocks declare.
+    // block would lose the new ID or repeat the old one (FR-SHP-273), so it has no hash and counts as changed, and so does a block around it. A repair takes IDs above every ID that the branches of the blocks declare.
     private bool HasRepairedId()
     {
         foreach (AlternateContentItem item in Items)
         {
             if ((item.Node is Shape shape && (IsRepaired(shape) || (shape is ShapeGroup group && HasRepairedId(group))))
-                || (item.Payload is { } payload && RawShapeIds.IsKeptGroup(payload) && HasRepairedGroup(item.Container, payload)))
+                || (item.Payload is { } payload && RawShapeIds.IsKeptGroup(payload) && HasRepairedGroup(item.Container, payload))
+                || (item.Block is { } nested && nested.HasRepairedId()))
             {
                 return true;
             }

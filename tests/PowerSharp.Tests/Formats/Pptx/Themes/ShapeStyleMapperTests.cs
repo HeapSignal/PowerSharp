@@ -36,6 +36,7 @@ public sealed class ShapeStyleMapperTests
         ["<p:style><a:lnRef idx=\"1000\"/><a:fillRef idx=\"999\"/><a:effectRef idx=\"2147483647\"/><a:fontRef idx=\"minor\"/></p:style>"],
         ["<p:style><a:fillRef idx=\"1\"/><a:fontRef idx=\"minor\"/></p:style>"],
         ["<p:style><a:lnRef idx=\"1\"/><a:fillRef idx=\"1\"/><a:effectRef idx=\"1\"/><a:fontRef idx=\"other\"/></p:style>"],
+        ["<p:style><a:lnRef idx=\"1\"/><a:fillRef idx=\"1\"/><a:effectRef idx=\"1\"/><a:fontRef idx=\"_x005F_x0041_\"/></p:style>"],
         ["<p:style><a:lnRef idx=\"1\"/><x:more v=\"1\"/><a:fillRef idx=\"1\"/><a:effectRef idx=\"1\"/><a:fontRef idx=\"minor\"/></p:style>"],
         ["<p:style x:flag=\"1\"><a:lnRef idx=\"1\"/><a:fillRef idx=\"1\"/><a:effectRef idx=\"1\"/><a:fontRef idx=\"minor\"/></p:style>"],
         [Full.Replace("</a:lnRef>", "<a:srgbClr val=\"010203\"/><a:srgbClr val=\"040506\"/><a:srgbClr val=\"070809\"/></a:lnRef>", StringComparison.Ordinal)],

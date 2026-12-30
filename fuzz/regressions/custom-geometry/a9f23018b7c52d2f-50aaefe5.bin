@@ -1,0 +1,1 @@
+<a:custGeom mc:Ignorable="fz" xmlns:fz="u"><a:pathLst><mc:AlternateContent><mc:Choice Requires="xml"><a:path><e Requires="fz"/><mc:AlternateContent><mc:Choice Requires="xml"><a:lnTo></a:lnTo></mc:Choice></mc:AlternateContent></a:path></mc:Choice><mc:Fallback><fz:e></fz:e></mc:Fallback></mc:AlternateContent></a:pathLst></a:custGeom>

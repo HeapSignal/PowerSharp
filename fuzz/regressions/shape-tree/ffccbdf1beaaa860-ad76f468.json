@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "shape-tree",
+  "kind": "UnexpectedException",
+  "signature": "ffccbdf1beaaa860",
+  "exception": "PowerSharp.Fuzz.Targets.ShapeTreeTarget.TreeInvariantException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 123001,
+  "firstSeen": "2026-12-30T14:35:12.2681970Z",
+  "lastSeen": "2026-12-30T14:35:12.2681970Z",
+  "message": "Unexpected PowerSharp.Fuzz.Targets.ShapeTreeTarget\u002BTreeInvariantException: Reading what the writer wrote gives another tree. First read: VectorShape#4294967295[Free] CustomGeometry  Second read: VectorShape#4294967295[Free]  The part that was written: \u003C?xml version=\u00221.0\u0022 encoding=\u0022UTF-8\u0022 standalone=\u0022yes\u0022?\u003E\\u000D\\u000A\u003Cp:sld xmlns:p=\u0022..."
+}

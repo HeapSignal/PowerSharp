@@ -252,13 +252,15 @@ internal static class ShapeTreeFuzz
     }
 
     private const string XmlnsNamespace = "http://www.w3.org/2000/xmlns/";
+    private const string McNamespace = "http://schemas.openxmlformats.org/markup-compatibility/2006";
 
     private static bool IsIgnorable(XmlReader reader)
     {
-        return reader.LocalName is "Ignorable" && string.Equals(reader.NamespaceURI, "http://schemas.openxmlformats.org/markup-compatibility/2006", StringComparison.Ordinal);
+        return reader.LocalName is "Ignorable" && string.Equals(reader.NamespaceURI, McNamespace, StringComparison.Ordinal);
     }
 
-    // The namespaces of the elements and attributes of a part, and those that a Requires names.
+    // The namespaces of the elements and attributes of a part. A namespace that only the Requires of an mc:Choice names is not one of them: mc:Ignorable has no part in the selection of a
+    // branch (FR-PKG-232, FR-PKG-235), so it means nothing there, and the writer does not list it (FR-PKG-280).
     private static HashSet<string> UsedNamespaces(byte[] part, XmlReaderSettings settings)
     {
         using var stream = new MemoryStream(part, writable: false);
@@ -275,10 +277,6 @@ internal static class ShapeTreeFuzz
             for (bool isOn = reader.MoveToFirstAttribute(); isOn; isOn = reader.MoveToNextAttribute())
             {
                 _ = used.Add(reader.NamespaceURI);
-                if (reader.LocalName is "Requires" && reader.NamespaceURI.Length == 0)
-                {
-                    used.UnionWith(reader.Value.Split((char[])[' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries).Select(prefix => reader.LookupNamespace(prefix) ?? string.Empty));
-                }
             }
 
             _ = reader.MoveToElement();
@@ -286,7 +284,6 @@ internal static class ShapeTreeFuzz
 
         return used;
     }
-
 
     /// <summary>Makes the infoset of a written part comparable: its elements by namespace name and local name with their attributes in order of name, and its text.</summary>
     /// <param name="part">The part.</param>

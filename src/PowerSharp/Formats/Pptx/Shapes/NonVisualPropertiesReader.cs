@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Xml;
+using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Pictures;
@@ -552,6 +553,14 @@ internal sealed class NonVisualPropertiesReader
                     _applicationSeen = true;
                     known = true;
                     ReadApplicationProperties();
+                }
+                else if (string.Equals(child.LocalName, _propertiesName, StringComparison.Ordinal) || string.Equals(child.LocalName, NvPr, StringComparison.Ordinal))
+                {
+                    // The schema has one of each: the writer puts what was read in the order of the schema, where a second one that was kept could stand in front of the first.
+                    reader.Report(DiagnosticDescriptors.DuplicateElementDropped, default, string.Concat("PS2123:", child.LocalName));
+                    _ = reader.ReadRawElement(out _);
+                    _tracker.Add(false);
+                    return;
                 }
 
                 _ranges.AddChild(start, _content.Count);

@@ -560,6 +560,11 @@ public sealed class CustomGeometryWriterTests
         ["<a:custGeom><a:avLst><a:gd name=\"adj\" fmla=\"val  7\"/></a:avLst><a:gdLst><a:gd name=\"g\" fmla=\"*/   w  1   2\"/></a:gdLst><a:pathLst/></a:custGeom>"],
         ["<a:custGeom><a:ahLst><a:ahXY gdRefX=\" adj1 \" gdRefY=\"\"><a:pos x=\"0\" y=\"0\"/></a:ahXY><a:ahPolar gdRefAng=\"adj2\"><a:pos x=\"0\" y=\"0\"/></a:ahPolar></a:ahLst><a:pathLst/></a:custGeom>"],
         ["<a:custGeom><a:pathLst><a:path><a:moveTo><a:pt x=\"0\" y=\"0\"/></a:moveTo><a:lnTo/><a:lnTo><a:pt x=\"1\" y=\"1\"/></a:lnTo></a:path><a:path w=\"3\"><a:close/></a:path></a:pathLst><a:rect l=\"1\" t=\"2\" r=\"3\" b=\"4\"/></a:custGeom>"],
+
+        // A second list of a kind stays behind the first, also when a list that the schema has further in front came after them.
+        ["<a:custGeom><a:pathLst/><a:pathLst><a:path/></a:pathLst><a:gdLst/></a:custGeom>"],
+        ["<a:custGeom><a:rect l=\"1\" t=\"2\" r=\"3\" b=\"4\"/><a:rect l=\"5\" t=\"6\" r=\"7\" b=\"8\"/><a:avLst/><a:pathLst/></a:custGeom>"],
+        ["<a:custGeom><a:rect l=\"1\"/><a:rect l=\"5\" t=\"6\" r=\"7\" b=\"8\"/><a:pathLst/></a:custGeom>"],
     ];
 
     [TestMethod]

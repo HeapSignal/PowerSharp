@@ -31,6 +31,7 @@ internal static class SmartArtFuzz
     private const string RelationshipsPart = "ppt/slides/_rels/slide1.xml.rels";
     private const string ContentTypesPart = "[Content_Types].xml";
 
+    private static readonly XNamespace s_mc = "http://schemas.openxmlformats.org/markup-compatibility/2006";
     private static readonly byte[] s_deck = BuildDeck();
 
     /// <summary>Gets the tokens of the diagram parts that more than one target inserts.</summary>
@@ -51,7 +52,8 @@ internal static class SmartArtFuzz
 
     /// <summary>
     /// Compares a part with what is written after it was read. The declarations of namespaces do not count: the first write declares those of the markup compatibility blocks that it then
-    /// resolves, and the second one has no such blocks.
+    /// resolves, and the second one has no such blocks. For the same reason the names in <c>mc:Ignorable</c> of the root count only when the part has something in their namespace: the name of a namespace
+    /// that is not used leaves nothing out (ECMA-376-3:2015).
     /// </summary>
     /// <returns><see langword="null"/> when both say the same, and otherwise where they differ, short enough for the message of a finding.</returns>
     public static string? FindDifference(string first, string? second)
@@ -83,7 +85,9 @@ internal static class SmartArtFuzz
         static string WithoutDeclarations(string part)
         {
             var text = new StringBuilder();
-            foreach (XNode node in XDocument.Parse(part, System.Xml.Linq.LoadOptions.PreserveWhitespace).DescendantNodes())
+            var document = XDocument.Parse(part, System.Xml.Linq.LoadOptions.PreserveWhitespace);
+            WithoutUnusedNames(document.Root!);
+            foreach (XNode node in document.DescendantNodes())
             {
                 _ = node is XElement element
                     ? text.Append('<').Append(element.Ancestors().Count()).Append(' ').Append(element.Name).AppendJoin(string.Empty, element.Attributes().Where(static attribute => !attribute.IsNamespaceDeclaration).Select(static attribute => $" {attribute.Name}={attribute.Value}")).Append('>')
@@ -91,6 +95,32 @@ internal static class SmartArtFuzz
             }
 
             return text.ToString();
+        }
+    }
+
+    // Takes the prefixes of the namespaces that no element and no attribute uses out of the mc:Ignorable of the root. A prefix that is not declared stays.
+    private static void WithoutUnusedNames(XElement root)
+    {
+        if (root.Attribute(s_mc + "Ignorable") is not { } ignorable)
+        {
+            return;
+        }
+
+        var used = new HashSet<string>(StringComparer.Ordinal);
+        foreach (XElement element in root.DescendantsAndSelf())
+        {
+            _ = used.Add(element.Name.NamespaceName);
+            used.UnionWith(element.Attributes().Where(static attribute => !attribute.IsNamespaceDeclaration).Select(static attribute => attribute.Name.NamespaceName));
+        }
+
+        string[] kept = [.. ignorable.Value.Split((char[])[' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries).Where(prefix => root.GetNamespaceOfPrefix(prefix) is not { } name || used.Contains(name.NamespaceName))];
+        if (kept.Length == 0)
+        {
+            ignorable.Remove();
+        }
+        else
+        {
+            ignorable.Value = string.Join(' ', kept);
         }
     }
 

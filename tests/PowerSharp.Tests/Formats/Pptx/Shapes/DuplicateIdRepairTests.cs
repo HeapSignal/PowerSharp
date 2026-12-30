@@ -352,6 +352,28 @@ public sealed class DuplicateIdRepairTests
         AssertSequence(WrittenIds(written), "1", "2", "21", "21", "5"); // The root, A, the block (twice) and B.
     }
 
+    // The block that holds the shape is the content of a choice of another block, whose recorded text has the shape without the new ID.
+    [TestMethod]
+    [Requirement("FR-SHP-273")]
+    [DataRow("", "3")]
+    [DataRow(" id=\"2\"", "3")]
+    public void Write_AShapeOfANestedBlockThatTheReaderNumbered_HasTheNewIdInTheBlock(string id, string expected)
+    {
+        string block =
+            "<mc:AlternateContent><mc:Choice Requires=\"xml\"><mc:AlternateContent><mc:Choice Requires=\"a16\">"
+            + "<p:sp><p:nvSpPr><p:cNvPr" + id + " name=\"Inner\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp>"
+            + "</mc:Choice></mc:AlternateContent></mc:Choice></mc:AlternateContent>";
+        Reading reading = Read(Header + Sp(2, "A") + block);
+        AssertSequence(reading.Ids.Select(static number => number.ToString(CultureInfo.InvariantCulture)), "2", expected);
+
+        XElement written = Write(reading);
+
+        AssertSequence(WrittenIds(written), "1", "2", expected);
+        XElement inner = written.Descendants(XName.Get("AlternateContent", Mc)).Last();
+        Assert.AreEqual("AlternateContent", inner.Parent!.Parent!.Name.LocalName, "The shape stays in both blocks.");
+        Assert.AreEqual(expected, (string?)inner.Descendants(XName.Get("cNvPr", P)).Single().Attribute("id"));
+    }
+
     [TestMethod]
     public void Write_ATreeThatWasRepaired_HasNoDuplicateIds()
     {

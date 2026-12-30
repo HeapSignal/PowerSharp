@@ -5,11 +5,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Drawing;
-using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Values;
 using PowerSharp.Shapes;
 using PowerSharp.Themes;
 
@@ -240,7 +240,9 @@ internal static class ShapeStyleMapper
                 _ = _values.TryReadString(IndexAttribute, out string? token, required: true);
                 int collection = Array.IndexOf(s_collections, token);
                 _style.Font = new FontReference((ThemeFontCollectionIndex)Math.Max(collection, 0), ReadColor());
-                _style.UnknownCollection = collection < 0 && token is not null ? CommonSlideDataMapper.ToAttributeText(token) : null;
+
+                // The value was decoded, so text that looks like an escape is escaped again.
+                _style.UnknownCollection = collection < 0 && token is not null ? OoxmlValues.EncodeXstring(token) : null;
                 return;
             }
 
