@@ -4,27 +4,28 @@ using PowerSharp.Formatting;
 
 namespace PowerSharp.Shapes.Geometry;
 
-/// <summary>How a sketch style bends the sides of an outline (RR-FMT-025).</summary>
-/// <param name="PieceLength">The length in points from which on a straight side has one curve more, or infinity for one curve a side.</param>
+/// <summary>How a sketch style bends the sides of an outline (RR-FMT-025). Lengths are in EMU.</summary>
+/// <param name="PieceLength">The longest side that is one curve; a longer one is a chain of them. Infinity for a style with one curve a side.</param>
 /// <param name="LineFactor">How far a control point leaves a straight side at most, as a share of the length of its curve.</param>
-/// <param name="CurveFactor">How far a control point of a curved side moves at most, as a share of the distance between the ends of the curve.</param>
-/// <param name="LastControl">The place of the second control point at most, as a share of the length of its curve.</param>
-internal readonly record struct SketchProfile(float PieceLength, float LineFactor, float CurveFactor, float LastControl);
+/// <param name="FirstControl">The nearest place of the first control point, as a share of the length of its curve; the farthest is the middle.</param>
+/// <param name="LastControl">The farthest place of the second control point, as a share of the length of its curve; the nearest is the middle.</param>
+/// <param name="IsWave">Whether the control points of a straight side lie on one side of it before a joint and on the other one after it, so that the line crosses it at every joint.</param>
+/// <param name="CurveFactor">How far a control point of a curved side moves at most, as a share of the shorter one of the last two sides of its control polygon.</param>
+/// <param name="SmallestShift">How far such a point moves at least, as a share of the farthest.</param>
+internal readonly record struct SketchProfile(double PieceLength, double LineFactor, double FirstControl, double LastControl, bool IsWave, double CurveFactor, double SmallestShift);
 
 /// <summary>
-/// The profiles of the sketch styles, read from 540 rectangles and ellipses of 6 to 800 pt that PowerPoint 16.118 for macOS sketched itself (T10.13.03). They do not depend on the width of the line.
+/// The profiles of the sketch styles, read from the coordinates of 1,000 outlines in the PDF files of PowerPoint 16.0 for Windows, which have them to 0.01 pt (T24.23.03). They do not depend on the
+/// width of the line.
 /// </summary>
 internal static class SketchProfiles
 {
-    /// <summary>The longest straight side whose curves are higher when it is longer.</summary>
-    internal const float LongestGrowingSide = 150;
+    /// <summary>The farthest that a control point of the style <c>curved</c> leaves a straight side.</summary>
+    internal const double LargestHeight = 170_000;
 
-    /// <summary>How far two curves of a straight side meet from the place that divides it evenly, as a share of the length of a curve.</summary>
-    internal const float JointFactor = 0.06f;
-
-    private static readonly SketchProfile s_curved = new(float.PositiveInfinity, 4 / 45f, 4 / 45f, 0.9f);
-    private static readonly SketchProfile s_freehand = new(60, 0.049f, 0.1f, 0.8f);
-    private static readonly SketchProfile s_scribble = new(48, 0.118f, 0.127f, 0.8f);
+    private static readonly SketchProfile s_curved = new(double.PositiveInfinity, 0.09, 0.1, 0.9, false, 0.2, 0.06);
+    private static readonly SketchProfile s_freehand = new(700_000, 0.05, 0.2, 0.8, false, 0.25, 0.09);
+    private static readonly SketchProfile s_scribble = new(600_000, 0.12, 0.2, 0.8, true, 0.3, 0.07);
 
     /// <summary>Gets the profile of a style, or <see langword="null"/> for a line that is not sketched.</summary>
     internal static SketchProfile? Get(LineSketch? sketch)

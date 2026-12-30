@@ -1679,12 +1679,12 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.23.03 — Sketch visual tests
 
-- Status: review (compared with PowerPoint for Windows on 2026-12-29: 18 of 27 lines pass; the 9 lines of 6 pt do not, and D-178 is open)
+- Status: done
 - Estimate: S
 - Depends on: T24.23.02, S36.04
 - Spec: FR-SCN-107
 - Files: corpus/visual/scene/sketch-lines.pptx, tests/PowerSharp.Rendering.Tests/Visual/Scene/SketchLineVisualTests.cs
-- Done when: A team-made deck with the three styles on rectangles, ellipses and freeform lines at three widths is compared with PowerPoint renders; because the noise differs from PowerPoint's, the test requires SSIM ≥ 0.85 after a 4 px Gaussian blur and stroke coverage per shape within 15% of the reference, with both thresholds recorded in the test.
+- Done when: A team-made deck with the three styles on rectangles, ellipses and freeform lines at three widths is compared with PowerPoint renders; the random numbers are those of PowerPoint, so the test requires SSIM ≥ 0.98 after a 4 px Gaussian blur and stroke coverage per shape within 15% of the reference, with both thresholds recorded in the test.
 - Tests: tests/PowerSharp.Rendering.Tests/Visual/Scene/SketchLineVisualTests.cs in the nightly visual job.
 
 ### S24.24 — Effect DAG approximation

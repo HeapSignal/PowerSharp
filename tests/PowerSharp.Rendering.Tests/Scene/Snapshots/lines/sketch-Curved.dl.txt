@@ -4,7 +4,7 @@ size 960 540
 background rgba(1 1 1 1)
 BeginElement "slide:256/shape:4"
   PushTransform [1 0 0 1 50 100]
-    path1 = M 0 0 C 7.9275 -1.4116 32.4912 -3.7751 60 0 C 60.3835 9.494 58.2976 22.4575 60 30 C 32.523 27.549 16.8196 31.1218 0 30 C -2.023 20.506 1.4963 13.9915 0 0 Z
+    path1 = M 0 0 C 12.3418 3.1836 51.0654 -3.7302 60 0 C 61.2192 6.0652 57.4795 23.4802 60 30 C 32.33 24.8708 6.6165 27.47 0 30 C -0.0498 19.9854 -2.3213 8.4463 0 0 Z
     stroke1 = width 3 join Round miterLimit 8
     paint1 = Solid rgba(0 0 0 1)
     StrokePath path1 stroke1 paint1

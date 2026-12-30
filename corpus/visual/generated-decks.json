@@ -13,7 +13,7 @@
     { "name": "color-fonts", "task": "T12.23.04", "test": "Text/FontVisualTests", "pages": 1, "minimumSsim": 0.95, "reference": null },
     { "name": "3d-shapes", "task": "T24.06.08", "test": "Scene/ThreeDVisualTests", "pages": 4, "minimumSsim": 0.85, "reference": null, "recorded": "3d-shapes-windows", "open": "5 of 56 shapes: three bevels, a donut and text" },
     { "name": "effect-dag", "task": "T24.24.03", "test": "Scene/EffectDagVisualTests", "pages": 2, "minimumSsim": 0.95, "reference": null, "recorded": "effect-dag-windows", "open": "2 of 12 shapes: a chain and siblings, which PowerPoint does not draw like the list beside them" },
-    { "name": "sketch-lines", "task": "T24.23.03", "test": "Scene/SketchLineVisualTests", "pages": 1, "minimumSsim": 0.85, "reference": null, "recorded": "sketch-lines-windows", "open": "9 of 27 lines, those of 6 pt" },
+    { "name": "sketch-lines", "task": "T24.23.03", "test": "Scene/SketchLineVisualTests", "pages": 1, "minimumSsim": 0.98, "reference": "sketch-lines-windows" },
     { "name": "image-effects", "task": "T14.26.05", "test": "Imaging/ImageEffectVisualTests", "pages": 2, "minimumSsim": 0.97, "reference": null, "recorded": "image-effects-windows", "open": "4 of 37 pictures, three of them blurs that PowerPoint does not draw" },
     { "name": "notes-pages", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 3, "minimumSsim": 0.97, "windows": "notes", "reference": "notes-pages-windows" },
     { "name": "handout-One", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 1, "minimumSsim": 0.97, "windows": "handout", "output": 10, "order": 2, "reference": "handout-one-windows" },

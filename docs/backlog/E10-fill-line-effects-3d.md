@@ -991,12 +991,12 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.13.03 — Sketched line rendering
 
-- Status: review (sketched shapes are stored with the bent outline and pass against the picture of PowerPoint for macOS; missing: the picture of PowerPoint for Windows)
+- Status: done
 - Estimate: M
 - Depends on: T10.08.01, T10.02.05
 - Spec: RR-FMT-025
 - Files: src/PowerSharp.Rendering/Scene/Strokes/SketchStrokeBuilder.cs, src/PowerSharp/Shapes/Geometry/Sketch/SketchProfiles.data.cs
-- Done when: Curved, freehand and scribble styles perturb the flattened outline with seeded deterministic noise using team-authored amplitude and frequency tables.
+- Done when: Curved, freehand and scribble styles perturb the flattened outline with seeded deterministic noise using the random numbers and ranges measured in PowerPoint (spec 24 section 6.5.6).
 - Tests: tests/PowerSharp.Rendering.Tests/Scene/Formatting/SketchStrokeBuilderTests.cs checks determinism and visual similarity with PowerPoint (SSIM ≥ 0.85).
 
 #### T10.13.04 — Hidden formatting restore

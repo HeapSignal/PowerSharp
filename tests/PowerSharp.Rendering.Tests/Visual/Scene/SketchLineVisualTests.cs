@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using PowerSharp.Formatting;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
@@ -10,8 +11,8 @@ using static PowerSharp.Rendering.Tests.Visual.Drawing;
 namespace PowerSharp.Rendering.Tests.Visual.Scene;
 
 /// <summary>
-/// The three styles of sketched lines on a rectangle, an ellipse and an open line in three widths (T24.23.03). The noise is not that of PowerPoint, so a comparison with it blurs both
-/// pictures and looks at the amount of ink.
+/// The three styles of sketched lines on a rectangle, an ellipse and an open line in three widths (T24.23.03). The random numbers are those of PowerPoint, so the lines have
+/// the same bends. The comparison blurs both pictures and looks at the amount of ink as well.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Visual)]
@@ -19,7 +20,7 @@ namespace PowerSharp.Rendering.Tests.Visual.Scene;
 public sealed class SketchLineVisualTests
 {
     /// <summary>The similarity after a blur of 4 pixels (T24.23.03).</summary>
-    private const double MinimumBlurredSsim = 0.85;
+    private const double MinimumBlurredSsim = 0.98;
 
     /// <summary>How much more or less ink a line may have than in PowerPoint (T24.23.03).</summary>
     private const double MostInkDifference = 0.15;
@@ -44,12 +45,9 @@ public sealed class SketchLineVisualTests
         Fixture.AssertLooksAsInPowerPoint(TestContext);
     }
 
-    /// <summary>
-    /// The amount of ink is the same with other noise and not with another width. The similarity after the blur forgives other noise only where the waves are small: a freehand or scribbled line of 3 or 6 pt
-    /// moves by more than the blur, and is as different from itself with another seed as 0.51.
-    /// </summary>
+    /// <summary>The comparison finds another seed in most of the lines and another width in all: the lines of PowerPoint have to have the same bends.</summary>
     [TestMethod]
-    public void TheComparison_ForgivesOtherNoise_AndNotAnotherWidth()
+    public void TheComparison_FindsAnotherSeed_AndAnotherWidth()
     {
         using Presentation deck = Fixture.Load();
         RgbaImage expected = Fixture.Render(deck, 1);
@@ -58,18 +56,10 @@ public sealed class SketchLineVisualTests
         Change(static line => line with { Width = line.Width * 1.5 });
         RgbaImage width = Fixture.Render(deck, 1);
 
-        Assert.IsNotEmpty(ExpectedPictures.Compare(expected, noise));
         IReadOnlyList<VisualFixture.Score> scores = Fixture.Compare(deck, 1, expected, noise);
         Assert.HasCount(27, scores);
-        foreach (VisualFixture.Score score in scores)
-        {
-            Assert.IsLessThanOrEqualTo(MostInkDifference, Math.Abs(score.Ink - 1), score.ToString());
-            if (score.Name.Contains("Curved", StringComparison.Ordinal) || score.Name.Contains(" 1 pt", StringComparison.Ordinal))
-            {
-                Assert.IsGreaterThanOrEqualTo(MinimumBlurredSsim, score.Ssim, score.ToString());
-            }
-        }
-
+        Assert.IsTrue(scores.All(static score => Math.Abs(score.Ink - 1) <= MostInkDifference), "The amount of ink does not depend on the seed.");
+        Assert.IsGreaterThan(scores.Count / 2, scores.Count(static score => score.Ssim < MinimumBlurredSsim), "The bends do: " + string.Join(", ", scores.Select(static score => score.Ssim.ToString("F3", CultureInfo.InvariantCulture))));
         Assert.HasCount(27, Fixture.Faults(deck, 1, noise, width, out _));
 
         void Change(Func<LineProperties, LineProperties> change)
