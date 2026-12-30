@@ -12,6 +12,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Imaging;
 using PowerSharp.Tests.Diagnostics;
 using PowerSharp.Tests.Formats.Pptx.Objects;
 using static PowerSharp.Rendering.Tests.Visual.Drawing;
@@ -27,7 +28,7 @@ namespace PowerSharp.Rendering.Tests.Visual.Objects;
 [Requirement("TR-MED-009")]
 public sealed class ObjectReferenceTests
 {
-    internal static readonly VisualFixture Ink = new("ink", "Objects", CreateInk, 0.95) { Scope = ScoreScope.Shape, Margin = 12, HasExpectedPictures = false };
+    internal static readonly VisualFixture Ink = new("ink", "Objects", static () => CreateInk(withEffects: true), 0.95) { Scope = ScoreScope.Shape, Margin = 12, HasExpectedPictures = false };
 
     internal static readonly VisualFixture Posters = new("object-posters", "Objects", CreatePosters, 0.95) { Scope = ScoreScope.Shape, Margin = 4, HasExpectedPictures = false };
 
@@ -35,7 +36,6 @@ public sealed class ObjectReferenceTests
 
     internal static readonly VisualFixture Zooms = new("object-zooms", "Objects", CreateZooms, 0.95)
     {
-        // PowerPoint draws a new preview of each target when it opens a file without one.
         Scope = ScoreScope.Shape,
         Margin = 4,
         HasExpectedPictures = false,
@@ -43,8 +43,11 @@ public sealed class ObjectReferenceTests
 
     internal static readonly VisualFixture LegacyDiagrams = new("legacy-diagrams", "Objects", CreateLegacyDiagrams, 0.95) { Scope = ScoreScope.Shape, Margin = 4, HasExpectedPictures = false };
 
-    /// <summary>The effects of pens. The task asks for 0.85, because no texture of PowerPoint may be copied. PowerPoint 2019 draws them in plain colors: the reference needs Microsoft 365.</summary>
-    internal static readonly VisualFixture InkEffects = new("ink-effects", "Objects", CreateInkEffects, 0.85) { Scope = ScoreScope.Shape, Margin = 4, HasExpectedPictures = false };
+    /// <summary>
+    /// The effects of pens. The task asks for 0.85, because no texture of PowerPoint may be copied. PowerPoint 2019 (16.0 build 20729) draws each stroke in the plain color of its brush: a reference
+    /// of the textures needs Microsoft 365.
+    /// </summary>
+    internal static readonly VisualFixture InkEffects = new("ink-effects", "Objects", static () => CreateInkEffects(withEffects: true), 0.85) { Scope = ScoreScope.Shape, Margin = 4, HasExpectedPictures = false };
 
     internal static readonly IReadOnlyList<VisualFixture> Fixtures = [Ink, Posters, Placeholders, Zooms, LegacyDiagrams, InkEffects];
 
@@ -54,7 +57,8 @@ public sealed class ObjectReferenceTests
     [Timeout(TestTimeouts.Slow)]
     public void Ink_LooksAsInPowerPoint()
     {
-        Ink.AssertLooksAsInPowerPoint(TestContext);
+        VisualFixture fixture = HasTextures(Ink) ? Ink : Ink with { Create = static () => CreateInk(withEffects: false) };
+        fixture.AssertLooksAsInPowerPoint(TestContext);
     }
 
     [TestMethod]
@@ -90,10 +94,47 @@ public sealed class ObjectReferenceTests
     [Requirement("RR-MED-012")]
     public void InkEffects_LookAsInPowerPoint()
     {
-        InkEffects.AssertLooksAsInPowerPoint(TestContext);
+        if (HasTextures(InkEffects))
+        {
+            InkEffects.AssertLooksAsInPowerPoint(TestContext);
+            return;
+        }
+
+        (InkEffects with { Create = static () => CreateInkEffects(withEffects: false), MinimumSsim = Ink.MinimumSsim }).AssertLooksAsInPowerPoint(TestContext);
+        Assert.Inconclusive("ink-effects: the strokes have the places and widths of PowerPoint's, but this PowerPoint draws every effect in the plain color of its brush, so nothing was compared with a texture. That needs Microsoft 365.");
     }
 
-    private static Presentation CreateInk()
+    // A PowerPoint without ink effects draws the color of the brush at every point of a stroke.
+    private static bool HasTextures(VisualFixture fixture)
+    {
+        using Presentation deck = fixture.Load();
+        (_, RgbaImage expected, _) = fixture.PowerPointPages(deck)[0];
+        double scale = expected.Width / deck.DeckSize.Width.ToPoints();
+        ReadOnlySpan<byte> plain = [0x3C, 0x78, 0xB8]; // Blue
+        foreach (InkShape ink in deck.Slides[0].Shapes.Shapes.OfType<InkShape>().Where(static ink => ink.Traces[0].Brush.Effect != InkEffect.None))
+        {
+            ShapePlacement frame = ink.GetEffectiveFrame().Value;
+            InkPoint first = ink.Traces[0].Points[0];
+            foreach (InkPoint point in ink.Traces[0].Points)
+            {
+                // The leftmost point is the first one, and the highest one lies on the top edge of the frame.
+                int x = (int)((frame.Offset.X + (point.X - first.X)).ToPoints() * scale);
+                int y = (int)((frame.Offset.Y + (point.Y - ink.Traces[0].Points.Min(static other => other.Y))).ToPoints() * scale);
+                ReadOnlySpan<byte> pixel = expected.Pixels.AsSpan(((y * expected.Width) + x) * 4, 3);
+                for (int channel = 0; channel < 3; channel++)
+                {
+                    if (Math.Abs(pixel[channel] - plain[channel]) > 2)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static Presentation CreateInk(bool withEffects)
     {
         var deck = Presentation.Create();
         Slide slide = AddSlide(deck);
@@ -117,7 +158,7 @@ public sealed class ObjectReferenceTests
             double y = 40 + (i / 3 * 120);
             AddLabel(slide, x, y - 26, 240, name);
             InkPen brush = new(
-                null, highlighter ? Rgb(0xFF, 0xF0, 0x20) : Blue, Length.FromPoints(width), Length.FromPoints(height), tip, Ratio.FromPercent(transparency), highlighter, !pressure, false, true, effect, null);
+                null, highlighter ? Rgb(0xFF, 0xF0, 0x20) : Blue, Length.FromPoints(width), Length.FromPoints(height), tip, Ratio.FromPercent(transparency), highlighter, !pressure, false, true, withEffects ? effect : InkEffect.None, null);
             InkPoint[] points = [.. Enumerable.Range(0, 41).Select(step => new InkPoint(Length.FromPoints(x + (step * 5.5)), Length.FromPoints(y + 30 + (26 * Math.Sin(step / 5.0))), pressure ? (float)(0.15 + (0.8 * step / 40)) : null, null))];
             slide.Shapes.Shapes.AddInk([new InkStroke(null, brush, points, null, null)]).Name = name;
         }
@@ -239,7 +280,7 @@ public sealed class ObjectReferenceTests
     }
 
     // Each effect as a wide wave, which shows much of its texture, and as a thin one.
-    private static Presentation CreateInkEffects()
+    private static Presentation CreateInkEffects(bool withEffects)
     {
         var deck = Presentation.Create();
         Slide slide = AddSlide(deck);
@@ -251,7 +292,7 @@ public sealed class ObjectReferenceTests
             AddLabel(slide, x, y - 22, 200, effects[i].ToString());
             foreach ((string size, double width, double below) in new[] { ("wide", 28.0, 0.0), ("thin", 6.0, 120.0) })
             {
-                InkPen brush = new(null, Blue, Length.FromPoints(width), Length.FromPoints(width), InkTip.Ellipse, Ratio.Zero, false, true, false, true, effects[i], null);
+                InkPen brush = new(null, Blue, Length.FromPoints(width), Length.FromPoints(width), InkTip.Ellipse, Ratio.Zero, false, true, false, true, withEffects ? effects[i] : InkEffect.None, null);
                 InkPoint[] points = [.. Enumerable.Range(0, 41).Select(step => new InkPoint(Length.FromPoints(x + 14 + (step * 4.4)), Length.FromPoints(y + below + 45 + (24 * Math.Sin(step / 5.0))), null, null))];
                 slide.Shapes.Shapes.AddInk([new InkStroke(null, brush, points, null, null)]).Name = $"{effects[i]} {size}";
             }
