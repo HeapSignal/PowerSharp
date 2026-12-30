@@ -148,12 +148,21 @@ public sealed class LutProfileTests
             Assert.IsNull(IccLut.TryRead(element.AsMemory(0, length), xyzInput: true), $"{length} of {element.Length} bytes");
         }
 
+        // One copy is damaged and repaired again: a new one of this size for each case takes longer than reading it.
+        byte[] damaged = [.. element];
+        int[] places = new int[3];
         for (int i = 0; i < 2000; i++)
         {
-            byte[] damaged = [.. element];
+            foreach (int place in places)
+            {
+                damaged[place] = element[place];
+            }
+
             for (int change = 0; change < 3; change++)
             {
-                damaged[random.Next(Math.Min(damaged.Length, change == 0 ? 64 : damaged.Length))] = (byte)random.Next(256);
+                // The order of the random numbers stays: first the place, then the value.
+                places[change] = random.Next(Math.Min(damaged.Length, change == 0 ? 64 : damaged.Length));
+                damaged[places[change]] = (byte)random.Next(256);
             }
 
             if (IccLut.TryRead(damaged, xyzInput: true) is not { } table)

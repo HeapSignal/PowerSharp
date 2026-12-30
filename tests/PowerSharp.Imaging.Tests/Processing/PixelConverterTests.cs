@@ -906,13 +906,19 @@ public sealed class PixelConverterTests
                 PixelConverter.ConvertRow(from, source, to, destination, 1000, palette);
             }
 
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 50; i++)
+            // The runtime allocates once more when it replaces code by a faster version. What a conversion allocates is in every round, so the smallest one counts.
+            long allocated = long.MaxValue;
+            for (int round = 0; round < 5 && allocated > 0; round++)
             {
-                PixelConverter.ConvertRow(from, source, to, destination, 1000, palette);
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 50; i++)
+                {
+                    PixelConverter.ConvertRow(from, source, to, destination, 1000, palette);
+                }
+
+                allocated = Math.Min(allocated, GC.GetAllocatedBytesForCurrentThread() - before);
             }
 
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
             Assert.AreEqual(0L, allocated, $"{source} to {destination} allocated {allocated} bytes.");
         }
     }
