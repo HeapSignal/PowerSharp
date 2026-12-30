@@ -288,7 +288,14 @@ function Clear-PdfAuthor([string] $Path) {
 
 function Export-DeckPdf($Deck, [string] $Path, [int] $Handout, [int] $Order) {
     # Path, PDF, for print, no frame, the order of a handout (1: down, 2: across), what is printed, no hidden slides, the range, all, no name of a show, no document properties: they name the account.
-    $range = $Deck.PrintOptions.Ranges.Add(1, $Deck.Slides.Count)   # the call fails without a range, although it prints all
+    # A deck with fonts that may not be edited is read-only and takes no range. SaveCopyAs writes its slides, and only those.
+    try { $range = $Deck.PrintOptions.Ranges.Add(1, $Deck.Slides.Count) }   # the call fails without a range, although it prints all
+    catch {
+        if ($Handout -ne 1) { throw }
+        $Deck.SaveCopyAs($Path, 32)
+        Clear-PdfAuthor $Path
+        return
+    }
     $Deck.ExportAsFixedFormat($Path, 2, 2, 0, $Order, $Handout, 0, $range, 1, '', $false, $true, $true, $true, $false)
 }
 
@@ -304,8 +311,9 @@ function Export-PdfPages($Deck, $Job) {
 
 # Draws the pages of a PDF file as slide<n>.png in a folder, with the PDF engine of Windows (Windows.Data.Pdf), so that no other program is needed. A page is drawn four times as large
 # or larger (Windows multiplies the size by the scale of the display: 8 times at 200 %), and its pixels are averaged, because a line that is drawn at the final size can be moved to whole
-# pixels. Windows PowerShell 5.1 only: PowerShell 7 cannot load the types. Gives the number of pages.
-function Save-PdfPages([string] $Pdf, [string] $Folder, [int] $Width) {
+# pixels. Windows PowerShell 5.1 only: PowerShell 7 cannot load the types. Gives the number of pages. With a ratio (width by height of a slide) the picture is that of the slide in the
+# middle of a printed page, which is as large as the page lets it be.
+function Save-PdfPages([string] $Pdf, [string] $Folder, [int] $Width, [double] $Ratio = 0) {
     Add-Type -AssemblyName System.Drawing, System.Runtime.WindowsRuntime
     if (-not ('PowerSharp.Averaging' -as [type])) {
         Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
@@ -359,8 +367,15 @@ namespace PowerSharp {
         $page = $document.GetPage($i)
         $stream = New-Object Windows.Storage.Streams.InMemoryRandomAccessStream
         try {
-            $height = [int] [Math]::Round($Width * $page.Size.Height / $page.Size.Width, [MidpointRounding]::AwayFromZero)
+            $wide = $page.Size.Width
+            $high = $page.Size.Height
             $options = New-Object Windows.Data.Pdf.PdfPageRenderOptions
+            if ($Ratio -gt 0) {
+                $wide = [Math]::Min($page.Size.Width, $page.Size.Height * $Ratio)
+                $high = $wide / $Ratio
+                $options.SourceRect = New-Object Windows.Foundation.Rect (($page.Size.Width - $wide) / 2), (($page.Size.Height - $high) / 2), $wide, $high
+            }
+            $height = [int] [Math]::Round($Width * $high / $wide, [MidpointRounding]::AwayFromZero)
             $options.DestinationWidth = 4 * $Width
             $options.DestinationHeight = 4 * $height
             $null = $ofAction.Invoke($null, @($page.RenderToStreamAsync($stream, $options))).GetAwaiter().GetResult()

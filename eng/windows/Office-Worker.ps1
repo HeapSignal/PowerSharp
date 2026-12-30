@@ -5,10 +5,10 @@
 #   open      file, slides (optional): opens the file read-only with OpenAndRepair off, so that a file that needs a repair is refused. refuse = true: it has to be refused.
 #   pictures  file, out, width, only (numbers of slides, optional): slide<n>.png for each page. average = 6: drawn six times as large, and each pixel is the mean of 36
 #   save      file, out, format: saves a copy in a format of PpSaveAsFileType, without personal information
-#   pdf       file, out, handout (a PpPrintOutputType, optional), order (1: down, 2: across)
+#   pdf       file, out, handout (a PpPrintOutputType, optional), order (1: down, 2: across), pictures and width (optional): a folder that gets slide<n>.png for each page
 #   pages     file, out, width, handout (a PpPrintOutputType: 1 slides, 5 notes pages): slide<n>.png for each page of a PDF file, which stays beside them as pages.pdf. For what
 #             Slide.Export cannot do: it refuses notes pages, and draws another font in place of an embedded one
-#   print     file, out, color (a PpPrintColorType: 2 gray scale, 3 black and white): prints the slides into a PDF with the printer "Microsoft Print to PDF" of Windows
+#   print     file, out, color (a PpPrintColorType: 2 gray scale, 3 black and white): prints the slides into a PDF with the printer "Microsoft Print to PDF" of Windows. pictures and width (optional) as for pdf, cut to the slide
 #   book      file: opens a workbook without a repair, and counts its sheets
 #   script    script, arguments: calls the script with the program as its first argument. macros = true lets the macros of a file run, for files that this folder made.
 #
@@ -152,6 +152,7 @@ function Invoke-Job($Job) {
                 $order = [int] (Get-Member2 $Job 'order' 2)
                 Export-DeckPdf $deck $Job.out $handout $order
                 $result.bytes = (Get-Item -LiteralPath $Job.out).Length
+                if ($folder = Get-Member2 $Job 'pictures' '') { $result.pages = Save-PdfPages $Job.out $folder ([int] $Job.width) }
             }
             finally { Close-Deck $deck }
         }
@@ -182,6 +183,7 @@ function Invoke-Job($Job) {
                     if ($result.bytes -gt 0) { break }
                 }
                 Clear-PdfAuthor $Job.out
+                if ($folder = Get-Member2 $Job 'pictures' '') { $result.pages = Save-PdfPages $Job.out $folder ([int] $Job.width) ($deck.PageSetup.SlideWidth / $deck.PageSetup.SlideHeight) }
             }
             finally { Close-Deck $deck }
         }

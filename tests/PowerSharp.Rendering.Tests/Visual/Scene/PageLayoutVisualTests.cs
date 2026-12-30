@@ -67,7 +67,7 @@ public sealed class PageLayoutVisualTests
     [DynamicData(nameof(HandoutNames))]
     public void Handouts_LookAsInPowerPoint(string name)
     {
-        Handouts.Single(handout => handout.Name == name).AssertLooksAsInPowerPoint(TestContext);
+        NotesHandoutVisualTests.WithoutFrames(Handouts.Single(handout => handout.Name == name)).AssertLooksAsInPowerPoint(TestContext);
     }
 
     private static VisualFixture SlideWithNotes(string name, NotesPlacement placement)

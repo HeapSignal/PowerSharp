@@ -90,6 +90,11 @@ try {
         $bitmap = New-Object System.Drawing.Bitmap (Join-Path $work 'half/slide1.png')
         try { Assert-Equal '120 80 ffff0000 ffff0000 ffffffff' "$($bitmap.Width) $($bitmap.Height) $($bitmap.GetPixel(5, 5).Name) $($bitmap.GetPixel(58, 70).Name) $($bitmap.GetPixel(62, 5).Name)" 'the picture of a PDF page' }
         finally { $bitmap.Dispose() }
+        # A slide twice as wide as high in the middle of that page: 60 by 30 points.
+        $null = Save-PdfPages (Join-Path $work 'half.pdf') (Join-Path $work 'slide') 120 2
+        $bitmap = New-Object System.Drawing.Bitmap (Join-Path $work 'slide/slide1.png')
+        try { Assert-Equal '120 60 ffff0000 ffffffff' "$($bitmap.Width) $($bitmap.Height) $($bitmap.GetPixel(58, 58).Name) $($bitmap.GetPixel(62, 2).Name)" 'the slide of a printed page' }
+        finally { $bitmap.Dispose() }
     }
 
     # The supervision: a job that hangs, one that ends the worker and one that fails do not stop the others.

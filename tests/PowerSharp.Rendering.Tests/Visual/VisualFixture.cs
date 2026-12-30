@@ -116,9 +116,12 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
         IReadOnlyList<string> faults = Faults(scores, out string report);
         context.WriteLine(report);
         Assert.IsEmpty(faults, report);
+
+        // The other pages were compared. The test does not pass, because these were not.
+        AssertFonts(deck, Entries().Single(entry => entry.Name == Name).Pages);
     }
 
-    /// <summary>Gets PowerPoint's picture of each page and ours of the same size with the installed fonts, or ends the test inconclusive without the pictures or the fonts.</summary>
+    /// <summary>Gets PowerPoint's picture of each page and ours of the same size with the installed fonts, or ends the test inconclusive without the pictures or the fonts. A page whose fonts are not here is left out.</summary>
     public IReadOnlyList<(int Page, RgbaImage Expected, RgbaImage Actual)> PowerPointPages(Presentation deck)
     {
         Entry entry = Entries().Single(entry => entry.Name == Name);
@@ -142,9 +145,14 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
             Assert.Inconclusive($"{Name}: the pictures are not made from a PDF file (pages.pdf beside them), so PowerPoint drew other fonts in place of the embedded ones: {string.Join(", ", deck.Fonts.EmbeddedFonts.Select(static font => font.Typeface))}");
         }
 
-        AssertFonts(deck, entry.Pages);
+        int[] drawable = [.. Enumerable.Range(1, entry.Pages).Where(page => MissingFonts(deck, page).Length == 0)];
+        if (drawable.Length == 0)
+        {
+            AssertFonts(deck, entry.Pages);
+        }
+
         List<(int Page, RgbaImage Expected, RgbaImage Actual)> pages = [];
-        for (int page = 1; page <= entry.Pages; page++)
+        foreach (int page in drawable)
         {
             RgbaImage expected = ExpectedPictures.Decode(given is null ? PowerPointRenders.ReferencePng(reference!, page) : ReadGiven(given, page));
             RgbaImage actual = Render(deck, page, expected.Width, Options);
@@ -164,17 +172,17 @@ internal sealed record VisualFixture(string Name, string Folder, Func<Presentati
     /// <param name="pages">The number of its pages.</param>
     public void AssertFonts(Presentation deck, int pages)
     {
-        var renderer = new ManagedRasterVisualRenderer(_ => deck, Layout is { } layout ? Options with { PageLayout = layout } : Options);
-        string[] missing =
-        [
-            .. Enumerable.Range(1, pages)
-                .SelectMany(page => renderer.GetMissingFonts(new VisualPage(Name, PageKind, page), new VisualSettings(PowerPointRenders.Width, 96, "color")))
-                .Distinct(StringComparer.Ordinal),
-        ];
+        string[] missing = [.. Enumerable.Range(1, pages).SelectMany(page => MissingFonts(deck, page)).Distinct(StringComparer.Ordinal)];
         if (missing.Length > 0)
         {
             Assert.Inconclusive($"{Name}: the reference has fonts that are not here: {string.Join(", ", missing)}");
         }
+    }
+
+    private string[] MissingFonts(Presentation deck, int page)
+    {
+        var renderer = new ManagedRasterVisualRenderer(_ => deck, Layout is { } layout ? Options with { PageLayout = layout } : Options);
+        return [.. renderer.GetMissingFonts(new VisualPage(Name, PageKind, page), new VisualSettings(PowerPointRenders.Width, 96, "color"))];
     }
 
     private static RgbaImage Below(RgbaImage above, RgbaImage below)
