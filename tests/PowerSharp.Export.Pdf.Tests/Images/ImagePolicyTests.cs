@@ -27,6 +27,16 @@ public sealed class ImageCompressionPolicyTests
     }
 
     [TestMethod]
+    [DataRow(PdfImageCompression.Auto, 95, 95)]
+    [DataRow(PdfImageCompression.Jpeg, 95, 95)]
+    [DataRow(PdfImageCompression.Smallest, 95, 75)]
+    [DataRow(PdfImageCompression.Smallest, 40, 40)]
+    public void Smallest_LimitsTheQuality(PdfImageCompression compression, int quality, int expected)
+    {
+        Assert.AreEqual(expected, new PdfImageOptions { Compression = compression, JpegQuality = quality }.EffectiveJpegQuality);
+    }
+
+    [TestMethod]
     [Requirement("FR-PDF-148")]
     public void Smallest_TakesTheShortest_AndFlateOnTies()
     {

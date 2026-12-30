@@ -308,7 +308,7 @@ internal sealed class PdfExportJob : IDisposable
             ImageSettings = new PdfImageSettings
             {
                 Compression = images.Compression,
-                JpegQuality = images.JpegQuality,
+                JpegQuality = images.EffectiveJpegQuality,
                 PassThroughJpeg = images.PassThroughJpeg,
                 TransparentColor = images.TransparentColor,
                 MaxPixels = Math.Min(limits.MaxImagePixels, limits.MaxRenderPixels),

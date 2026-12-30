@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using PowerSharp.Primitives.Colors;
 
 namespace PowerSharp.Export.Pdf;
@@ -7,7 +8,13 @@ namespace PowerSharp.Export.Pdf;
 /// <summary>The image settings of a PDF export (spec 27 section 3.4).</summary>
 public sealed record PdfImageOptions
 {
-    /// <summary>Gets the quality of images that are encoded as JPEG, 1 to 100. The default is 95.</summary>
+    // The quality that PowerPoint for Windows uses in its own PDF files (16.0 build 20729).
+    private const int SmallestJpegQuality = 75;
+
+    /// <summary>
+    /// Gets the quality of images that are encoded as JPEG, 1 to 100. The default is 95. With <see cref="PdfImageCompression.Smallest"/> it is
+    /// at most 75.
+    /// </summary>
     public int JpegQuality { get; init; } = 95;
 
     /// <summary>
@@ -40,6 +47,9 @@ public sealed record PdfImageOptions
     /// <summary>Gets a value that tells whether text in such parts is also written invisibly, so that it can be searched. The default is <see langword="true"/>.</summary>
     public bool InvisibleTextOverIslands { get; init; } = true;
 
+    /// <summary>Gets the quality that JPEG images get with these settings (FR-PDF-148).</summary>
+    internal int EffectiveJpegQuality => Compression == PdfImageCompression.Smallest ? Math.Min(JpegQuality, SmallestJpegQuality) : JpegQuality;
+
     internal void Validate()
     {
         PdfOptionChecks.Range(JpegQuality, 1, 100, nameof(JpegQuality));
@@ -70,7 +80,7 @@ public enum PdfImageCompression
     /// <summary>Opaque images that are not embedded unchanged are encoded as JPEG.</summary>
     Jpeg = 2,
 
-    /// <summary>The smallest of the encodings is used.</summary>
+    /// <summary>The smallest of the encodings is used, with a JPEG quality of at most 75.</summary>
     Smallest = 3,
 }
 
