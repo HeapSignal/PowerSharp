@@ -65,12 +65,12 @@ public sealed class CompositionSuite
     [TestMethod]
     [Requirement("FR-SCN-043")]
     [Requirement("FR-SCN-044")]
-    [DataRow("Title_Empty", "")]
+    [DataRow("Title_Empty", "title: FillPath StrokePath")]
     [DataRow("Title_Empty_Rendered", "title: FillPath StrokePath Name the quarter")]
     [DataRow("Title_Filled", "title: FillPath StrokePath Results")]
     [DataRow("FooterOfTheLayout", "own: FillPath")]
     [DataRow("FooterOfTheSlide", "own: FillPath|slideFooter: FillPath Slide")]
-    public void Placeholders_AreDrawnWithTheirTextOrNotAtAll(string fixture, string expected)
+    public void Placeholders_AreDrawnWithTheirOwnTextOrPrompt(string fixture, string expected)
     {
         using SuitePage page = SuiteRunner.Open("placeholders", fixture);
 
