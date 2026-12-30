@@ -98,6 +98,7 @@ public sealed class SoakRunTests
             Assert.IsEmpty(await load.CheckAsync([]));
             Assert.AreEqual(3, load.MostRuns);
             Assert.IsGreaterThan(0, load.SlowEvents);
+            Assert.IsGreaterThanOrEqualTo(9, load.Changes, "Each run but those whose client goes away has changed a title.");
         }
         finally
         {

@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.History;
+using PowerSharp.Ai;
 
 namespace PowerSharp.Agents;
 
@@ -34,13 +35,15 @@ internal sealed class ChangeList(IWorkspaceStore store)
         }
 
         Workspace workspace = access.Workspace;
-        (long version, OperationLogEntry[] live, Dictionary<long, ChangePlace> places) = await access.ReadAsync(
-            deck => (deck.Version, deck.OperationLog.ToArray(), PlacesOf(deck.History!)), cancellationToken).ConfigureAwait(false);
+        (long version, OperationLogEntry[] live, int dropped, Dictionary<long, ChangePlace> places) = await access.ReadAsync(
+            deck => (deck.Version, deck.OperationLog.ToArray(), PresentationSession.DroppedLogEntries(deck), PlacesOf(deck.History!)), cancellationToken).ConfigureAwait(false);
 
         // The entries of the deck in memory are the last ones of the log, and only their versions are those of the present deck.
         long takenSequence = workspace.Log?.TakenSequence ?? 0;
-        int taken = live.Count(entry => entry.Sequence <= takenSequence);
-        int unsaved = live.Length - taken;
+        int unsaved = live.Count(entry => entry.Sequence > takenSequence);
+
+        // Those that were stored and dropped from memory belong to this deck as well.
+        int taken = live.Length - unsaved + dropped;
         (int stored, long last, List<string> lines) = await ReadStoredAsync(
             workspace.Owner.Principal, workspace.Id, Math.Max(0, offset - unsaved) + limit, cancellationToken).ConfigureAwait(false);
         var changes = new List<ChangeEntry>();

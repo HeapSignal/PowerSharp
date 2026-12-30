@@ -153,6 +153,34 @@ public sealed class OperationLogBindingTests
         Assert.AreEqual(21, (await host.LogAsync(TestHost.Ann, id)).Single().Sequence);
     }
 
+    /// <summary>A deck that stays open keeps the entries that an undo reaches, not every change of its life; the list of the changes and the stored log lose nothing by it.</summary>
+    [TestMethod]
+    public async Task StoredEntries_DoNotPileUpInMemory()
+    {
+        const int Changes = AgentHost.MaxHistorySteps + 30;
+        await using var host = new AgentHost(TestHost.Options());
+        string id = await host.CreateAsync(TestHost.Ann, "One");
+        for (int i = 1; i <= Changes; i++)
+        {
+            _ = await host.ApplyAsync(TestHost.Ann, id, i % 2 == 0 ? Show : Hide);
+            if (i % 10 == 0)
+            {
+                await host.Workspaces.SaveAsync(TestHost.Ann, id);
+            }
+        }
+
+        using (WorkspaceAccess access = await host.Catalog().AcquireAsync(TestHost.Ann, id, exclusive: false, CancellationToken.None))
+        {
+            long[] inMemory = await access.ReadAsync(static deck => deck.OperationLog.Select(static entry => entry.Sequence).ToArray(), CancellationToken.None);
+            CollectionAssert.AreEqual(Enumerable.Range(31, AgentHost.MaxHistorySteps).Select(static number => (long)number).ToArray(), inMemory);
+            ChangePage page = await new ChangeList(host.Options.WorkspaceStore).ReadAsync(access, 0, ChangeList.MaxLimit, CancellationToken.None);
+            Assert.AreEqual(Changes, page.Total);
+            Assert.IsTrue(page.Changes.All(static change => change.Status == ChangeStatus.Present), "Also those that are only in the store are changes of the present deck.");
+        }
+
+        Assert.HasCount(Changes, await host.LogAsync(TestHost.Ann, id));
+    }
+
     [TestMethod]
     public async Task LogThatCannotBeWritten_KeepsNothingElseFromBeingSaved()
     {

@@ -22,9 +22,9 @@ internal sealed class ScriptedModel : IServerChatClientFactory, IChatClient
     public string DisplayName => "Script";
 
     /// <summary>Gets the text with which a person asks for a title.</summary>
-    public static string Ask(string slide, string title)
+    public static string Ask(string shape, string title)
     {
-        return Marker + slide + " " + title;
+        return Marker + shape + " " + title;
     }
 
     public IChatClient CreateClient(RunContext run)
@@ -52,7 +52,7 @@ internal sealed class ScriptedModel : IServerChatClientFactory, IChatClient
         {
             string text = all.Last(static message => message.Role == ChatRole.User && message.Text.Contains(Marker, StringComparison.Ordinal)).Text;
             string[] words = text[(text.LastIndexOf(Marker, StringComparison.Ordinal) + Marker.Length)..].Split([' ', '\n', '<'], 3);
-            var operations = JsonElement.Parse("[{\"op\":\"setText\",\"target\":\"" + words[0] + "/shape:2\",\"text\":\"" + words[1] + "\"}]");
+            var operations = JsonElement.Parse("[{\"op\":\"setText\",\"target\":\"" + words[0] + "\",\"text\":\"" + words[1] + "\"}]");
             yield return new ChatResponseUpdate(ChatRole.Assistant, [new FunctionCallContent("call-1", "apply_operations", new Dictionary<string, object?>(StringComparer.Ordinal) { ["ops"] = operations })]);
         }
 

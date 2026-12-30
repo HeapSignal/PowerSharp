@@ -169,7 +169,7 @@ internal static class SoakCli
         const long Megabyte = 1024 * 1024;
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"{sample.Elapsed:hh\\:mm\\:ss} working set {sample.WorkingSet / Megabyte} MB, heap {sample.ManagedHeap / Megabyte} MB, {sample.Handles} handles, {sample.Threads} threads ({sample.PoolThreads} of the pool), {sample.Rounds} decks");
+            $"{sample.Elapsed:hh\\:mm\\:ss} working set {sample.WorkingSet / Megabyte} MB, heap {sample.ManagedHeap / Megabyte} MB (free {sample.Free / Megabyte}, committed {sample.Committed / Megabyte}), native {sample.Native / Megabyte} MB, {sample.Handles} handles, {sample.Threads} threads ({sample.PoolThreads} of the pool), {sample.Rounds} decks");
     }
 
     private static string[] Generate(string folder, SizeClass[] sizes, bool allFormats)
@@ -213,6 +213,9 @@ internal static class SoakCli
                 writer.WriteNumber("seconds", Math.Round(sample.Elapsed.TotalSeconds, 1));
                 writer.WriteNumber("workingSet", sample.WorkingSet);
                 writer.WriteNumber("managedHeap", sample.ManagedHeap);
+                writer.WriteNumber("heapFree", sample.Free);
+                writer.WriteNumber("heapCommitted", sample.Committed);
+                writer.WriteNumber("nativeInUse", sample.Native);
                 writer.WriteNumber("handles", sample.Handles);
                 writer.WriteNumber("threads", sample.Threads);
                 writer.WriteNumber("poolThreads", sample.PoolThreads);

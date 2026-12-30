@@ -47,6 +47,41 @@ internal sealed class OperationLogRecorder
     /// <summary>Gets the entries, the oldest first. The list is live: it follows the log as batches are recorded.</summary>
     internal IReadOnlyList<OperationLogEntry> Entries { get; }
 
+    /// <summary>Gets how many entries <see cref="DropOldest"/> has removed.</summary>
+    internal int Dropped { get; private set; }
+
+    /// <summary>
+    /// Removes the oldest entries that the host has stored elsewhere; without that the list grows for as long as the deck is open. The last ones stay for who asks the deck itself, and the numbers go on.
+    /// </summary>
+    /// <param name="lastSequence">The last entry that is stored. Later ones stay.</param>
+    /// <param name="keep">The most stored entries that stay.</param>
+    /// <param name="keepCharacters">The most characters of operations in the stored entries that stay. The last entry stays, however large it is.</param>
+    internal void DropOldest(long lastSequence, int keep, long keepCharacters)
+    {
+        int first = _entries.Count;
+        int kept = 0;
+        long characters = 0;
+        while (first > 0)
+        {
+            OperationLogEntry entry = _entries[first - 1];
+            if (entry.Sequence <= lastSequence)
+            {
+                characters += entry.OperationsJson.Length;
+                if (kept > 0 && (kept == keep || characters > keepCharacters))
+                {
+                    break;
+                }
+
+                kept++;
+            }
+
+            first--;
+        }
+
+        _entries.RemoveRange(0, first);
+        Dropped += first;
+    }
+
     /// <summary>
     /// Writes the operations of a batch as the compact JSON array of an entry, with the contracts of <paramref name="registry"/>. The engine calls
     /// it before it commits, so that a batch that cannot be written is not committed unlogged.

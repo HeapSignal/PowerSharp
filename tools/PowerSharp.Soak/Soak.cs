@@ -160,7 +160,8 @@ internal static class Soak
 
     /// <summary>
     /// Measures this process. The working set is read after a full, compacting collection that returns free pages: between two collections it rises and falls by the hundred megabytes with what was drawn last,
-    /// and the collector keeps free pages for later, so that a line through the raw values rises or falls by chance. What is left after the collection is what the process holds on to.
+    /// and the collector keeps free pages for later, so that a line through the raw values rises or falls by chance. The C library keeps free pages of its own (<see cref="NativeHeap"/>), which go back
+    /// too. What is left after that is what the process holds on to. The managed heap is read from the report of the collection, because <see cref="GC.GetTotalMemory(bool)"/> has in it what was made since.
     /// </summary>
     public static SoakSample Measure(TimeSpan elapsed, long rounds)
     {
@@ -168,10 +169,13 @@ internal static class Soak
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
         GC.WaitForPendingFinalizers();
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        GCMemoryInfo collection = GC.GetGCMemoryInfo(GCKind.FullBlocking);
+        long native = NativeHeap.Trim();
+        long live = collection.HeapSizeBytes - collection.FragmentedBytes;
         process.Refresh();
         string descriptors = OperatingSystem.IsLinux() ? "/proc/self/fd" : "/dev/fd";
         int handles = OperatingSystem.IsWindows() ? process.HandleCount : Directory.EnumerateFileSystemEntries(descriptors).Count();
-        return new SoakSample(elapsed, process.WorkingSet64, GC.GetTotalMemory(forceFullCollection: false), handles, process.Threads.Count, rounds, PoolThreads: ThreadPool.ThreadCount);
+        return new SoakSample(elapsed, process.WorkingSet64, live, handles, process.Threads.Count, rounds, PoolThreads: ThreadPool.ThreadCount) { Free = collection.FragmentedBytes, Committed = collection.TotalCommittedBytes, Native = native };
     }
 
     /// <summary>

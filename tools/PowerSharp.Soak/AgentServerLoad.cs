@@ -11,12 +11,14 @@ using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using PowerSharp.AgentInterface;
 using PowerSharp.Agents;
 using PowerSharp.AgentServer;
 using PowerSharp.AgentServer.Auth;
 using PowerSharp.AgentServer.Composition;
 using PowerSharp.AgentServer.Http;
 using PowerSharp.AgentServer.Models;
+using PowerSharp.Shapes;
 
 namespace PowerSharp.Soak;
 
@@ -49,6 +51,7 @@ internal sealed class AgentServerLoad : IAsyncDisposable
     private readonly ConcurrentDictionary<string, Principal> _people = new(StringComparer.Ordinal);
     private long _rounds;
     private long _slowEvents;
+    private long _changes;
     private int _mostRuns;
 
     private AgentServerLoad(WebApplication server, HttpClient client, string data, AgentServerLoadSettings settings)
@@ -64,6 +67,9 @@ internal sealed class AgentServerLoad : IAsyncDisposable
 
     /// <summary>Gets how many events the slow subscribers have read.</summary>
     internal long SlowEvents => Interlocked.Read(ref _slowEvents);
+
+    /// <summary>Gets how many changes of decks the agent made.</summary>
+    internal long Changes => Interlocked.Read(ref _changes);
 
     private AgentHost Host => _server.Services.GetRequiredService<HostComposition>().Host;
 
@@ -180,8 +186,14 @@ internal sealed class AgentServerLoad : IAsyncDisposable
         content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment") { FileNameStar = Path.GetFileName(deck) };
         JsonElement created = await CallAsync(person, HttpMethod.Post, "/api/v1/workspaces", content);
         string id = created.GetProperty("id").GetString()!;
-        JsonElement state = await CallAsync(person, HttpMethod.Get, "/api/v1/workspaces/" + id + "/state");
-        _free.Enqueue(new Desk(person, id, state.GetProperty("slides")[0].GetProperty("ref").GetString()!));
+        _free.Enqueue(new Desk(person, id, TextOf(deck)));
+    }
+
+    // The shape whose text the agent changes. The server keeps the IDs of the file, so that the reference is the same there.
+    private static string TextOf(string deck)
+    {
+        using var presentation = Presentation.Load(deck);
+        return ElementRef.Of(presentation.Slides.SelectMany(static slide => slide.Shapes.Shapes).OfType<VectorShape>().First(static shape => shape.TextBody is not null)).ToString();
     }
 
     private async Task<string> WorkAsync()
@@ -218,7 +230,7 @@ internal sealed class AgentServerLoad : IAsyncDisposable
     private async Task RunAsync(Desk desk, string thread, string run, bool goesAway)
     {
         string input = JsonSerializer.Serialize(
-            new SoakRunInput(thread, run, new SoakEmpty(), [new SoakMessage("message-of-" + run, "user", ScriptedModel.Ask(desk.Slide, run))], [], [], new SoakEmpty()), SoakJsonContext.Default.SoakRunInput);
+            new SoakRunInput(thread, run, new SoakEmpty(), [new SoakMessage("message-of-" + run, "user", ScriptedModel.Ask(desk.Shape, run))], [], [], new SoakEmpty()), SoakJsonContext.Default.SoakRunInput);
         using HttpRequestMessage request = Request(desk.Person, HttpMethod.Post, "/agui", new StringContent(input, Encoding.UTF8, "application/json"));
         using HttpResponseMessage response = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
         if (response.StatusCode != HttpStatusCode.OK)
@@ -235,6 +247,17 @@ internal sealed class AgentServerLoad : IAsyncDisposable
             if (goesAway && ++lines == 12)
             {
                 return;
+            }
+
+            // A run whose edit is refused changes nothing, and the load would be none on the deck, its history and its log.
+            if (line.Contains("\"TOOL_CALL_RESULT\"", StringComparison.Ordinal))
+            {
+                if (!line.Contains("\\\"status\\\":\\\"applied\\\"", StringComparison.Ordinal))
+                {
+                    throw new InvalidOperationException("An edit was refused: " + line);
+                }
+
+                _ = Interlocked.Increment(ref _changes);
             }
 
             if (line.Contains("\"RUN_ERROR\"", StringComparison.Ordinal))
@@ -292,8 +315,8 @@ internal sealed class AgentServerLoad : IAsyncDisposable
         return request;
     }
 
-    /// <summary>A workspace, whose it is, and its first slide.</summary>
-    private sealed record Desk(string Person, string Workspace, string Slide);
+    /// <summary>A workspace, whose it is, and the shape whose text changes.</summary>
+    private sealed record Desk(string Person, string Workspace, string Shape);
 
     /// <summary>Everybody's token is their name.</summary>
     private sealed class NamesAsTokens : ITokenAuthentication

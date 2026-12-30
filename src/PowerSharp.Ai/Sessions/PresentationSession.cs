@@ -604,6 +604,30 @@ public sealed partial class PresentationSession : IDisposable
         }
     }
 
+    /// <summary>Lets go of the oldest entries of the operation log of a deck, which the host has stored. The deck and its version stay as they are.</summary>
+    /// <param name="deck">The handle.</param>
+    /// <param name="lastSequence">The last entry that is stored.</param>
+    /// <param name="keep">The most stored entries that stay in memory.</param>
+    /// <param name="keepCharacters">The most characters of operations in them.</param>
+    /// <param name="cancellationToken">Cancels the wait for the deck.</param>
+    internal async ValueTask DropStoredLogAsync(DeckHandle deck, long lastSequence, int keep, long keepCharacters, CancellationToken cancellationToken)
+    {
+        _ = await UseAsync(
+            deck,
+            open =>
+            {
+                open.Presentation.OperationLogRecorder?.DropOldest(lastSequence, keep, keepCharacters);
+                return true;
+            },
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Gets how many entries <see cref="DropStoredLogAsync"/> has removed from the present operation log of a deck.</summary>
+    internal static int DroppedLogEntries(Presentation presentation)
+    {
+        return presentation.OperationLogRecorder?.Dropped ?? 0;
+    }
+
     /// <summary>Runs an asynchronous function on a deck while its lock is held: until it ends, nobody changes the deck.</summary>
     internal async ValueTask<TResult> UseWhileAsync<TResult>(DeckHandle deck, Func<OpenDeck, ValueTask<TResult>> use, CancellationToken cancellationToken)
     {

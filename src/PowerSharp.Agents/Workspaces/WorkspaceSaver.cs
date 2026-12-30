@@ -12,7 +12,7 @@ internal sealed class WorkspaceSaver(IWorkspaceStore store, TimeProvider clock, 
 {
     private static readonly TimeSpan s_longestDelay = TimeSpan.FromMinutes(5);
 
-    private readonly OperationLogBinding _log = new(store, limits.MaxOperationLogBytes);
+    private readonly OperationLogBinding _log = new(store, limits.MaxOperationLogBytes, limits.MaxRetainedWorkspaceBytes);
 
     /// <summary>Starts the time to the save anew after a change.</summary>
     internal void Schedule(Workspace workspace)

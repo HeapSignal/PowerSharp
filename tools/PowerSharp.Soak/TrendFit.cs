@@ -13,6 +13,15 @@ namespace PowerSharp.Soak;
 /// <param name="PoolThreads">Those of the threads that are workers of the thread pool.</param>
 internal sealed record SoakSample(TimeSpan Elapsed, long WorkingSet, long ManagedHeap, int Handles, int Threads, long Rounds, long AtWork = 0, int PoolThreads = 0)
 {
+    /// <summary>Gets the free bytes between the objects of the managed heap after the collection.</summary>
+    public long Free { get; init; }
+
+    /// <summary>Gets the bytes that the collector holds from the system after the collection: the objects, the free space and its own records.</summary>
+    public long Committed { get; init; }
+
+    /// <summary>Gets the bytes of the C library that are in use, or 0 where it does not say so. What the working set has more than this and <see cref="Committed"/> is code, stacks and mapped files.</summary>
+    public long Native { get; init; }
+
     /// <summary>Gets the threads that somebody started, and those of the runtime. The pool has as many workers as the work of the moment needs, so their number says nothing about a leak.</summary>
     public int OwnThreads => Threads - PoolThreads;
 }

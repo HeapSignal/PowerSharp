@@ -26,7 +26,7 @@ internal sealed record StoredLog(long TakenSequence, long LastSequence, long Byt
 /// The log of a deck begins anew when the deck is loaded. The numbers of the stored entries go on, so that an entry can be named and a gap be seen; the versions of an entry are
 /// those of the deck in the life that it was made in.
 /// </remarks>
-internal sealed class OperationLogBinding(IWorkspaceStore store, long maxBytes)
+internal sealed class OperationLogBinding(IWorkspaceStore store, long maxBytes, long maxRetainedBytes)
 {
     private const int BufferSize = 64 * 1024;
 
@@ -87,6 +87,10 @@ internal sealed class OperationLogBinding(IWorkspaceStore store, long maxBytes)
         }
 
         workspace.Log = new StoredLog(entries[^1].Sequence, sequence, total - trimmer.Dropped);
+
+        // What is stored need not stay in memory as well: a deck that is open for weeks would keep every change of that time. As many stay as an undo reaches.
+        await workspace.Owner.Session.DropStoredLogAsync(
+            workspace.Deck.Handle, workspace.Log.TakenSequence, AgentHost.MaxHistorySteps, maxRetainedBytes / sizeof(char), cancellationToken).ConfigureAwait(false);
     }
 
     private static byte[] ToLine(OperationLogEntry entry)
