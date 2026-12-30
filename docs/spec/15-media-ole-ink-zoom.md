@@ -431,7 +431,7 @@ public readonly record struct Scale3D(double X, double Y, double Z);  // plain f
 | FR-MED-163 | New zoom frames MUST be written in `mc:AlternateContent` with a fallback picture carrying a hyperlink to the target (slide jump or first slide of the section), as PowerPoint does. | P1 | M4 | R |
 | FR-MED-164 | Deleting a target slide or section MUST keep the zoom, report it stale (`PS1508`) and render its stored image. | P1 | M4 | U |
 | FR-MED-165 | Moving slides between sections MUST keep section zoom targets by section identity. | P1 | M4 | U |
-| FR-MED-166 | Enhancement: `RefreshImage` MUST regenerate a zoom's preview image by rendering its target (without the background when `ShowBackground` is false) through a renderer registered by the rendering package (`Presentation.ZoomImageRenderer`, `ZoomImageRenderer.Instance`). | P2 | M4 | V |
+| FR-MED-166 | Enhancement: `RefreshImage` MUST regenerate a zoom's preview image by rendering its target (without the background when `ShowBackground` is false) through a renderer registered by the rendering package (`Presentation.ZoomImageRenderer`, `ZoomImageRenderer.Instance`). When a renderer is set, a save MUST draw the image of each preview that has none, because PowerPoint for Windows shows an error text for a zoom without an image. | P2 | M4 | V |
 | FR-MED-167 | Enhancement: render options MUST allow live previews (rendering the target at render time) instead of the stored image. | P2 | M4 | V |
 | FR-MED-168 | Adding or removing summary zoom items MUST lay out items for the grid layout by the team-authored grid rule (section 6.10). | P2 | M4 | U |
 | FR-MED-169 | Zoom frame outlines and effects MUST use the formatting model of [10](10-fill-line-effects-3d.md). | P1 | M4 | R |
@@ -627,7 +627,7 @@ Items have the aspect of the slide (a = slide width / slide height). For n items
 2. The box of all points (without the pen) maps onto the content part's frame by scale and translation (section 13): the leftmost and highest points lie on the left and top edges. The size of the box on an axis is the distance between its outermost points plus one whole number of the channel (360 EMU at 1,000 per cm), and the scale is the frame's extent divided by that size; an axis on which the points have no extent has scale 1. Both scales are 1 when an extent of the frame is 0, or, for channels of 1,000 per cm, when on both axes the extent differs from the size of the box by at most the smallest width of the brushes in use; a rotation then turns around the center of the box instead of the frame. The pen is not scaled, and flips of the frame do not apply. Frame moves and resizes change only the content part's transform. Written frames have the size of the box times the scale. (Measured with PowerPoint 16.0 build 20625.)
 3. Each trace becomes a path: a polyline, or with `fitToCurve` a centripetal Catmull–Rom spline converted to cubic Béziers.
 4. Width: the brush width, scaled per point by pressure when the trace has pressure values and `ignorePressure` is false (scale = 0.244 + 1.511 × p, with p the pressure normalized to 0 to 1 over the range of its channel, so half pressure draws the brush width; measured with PowerPoint 16.0 build 20625 and a 180,000 EMU pen); variable widths produce a filled outline from offset curves; ellipse tips use round caps and joins, rectangle tips square caps and miter joins.
-5. Color alpha = 1 − transparency/255. Highlighter traces (`maskPen`) are drawn into an isolated layer at full opacity and composited with the multiply blend mode.
+5. Color alpha = 1 − transparency/255; that of a highlighter is at most 0.5 (measured with PowerPoint 16.0 at a transparency of 0 and of 50 %). Highlighter traces (`maskPen`) are drawn into an isolated layer and composited with this alpha in the multiply blend mode.
 
 ### 6.12 GLB validation
 
@@ -646,13 +646,13 @@ All placeholders are team-authored vector drawings scaled to the frame: video (d
 | RR-MED-003 | Media with `HideWhenNotPlaying` MUST be omitted only when rendering with slide-show semantics (`RenderOptions.SlideShowSemantics`, [24](24-scene-construction.md)); other renders show them. | P1 | M4 | V |
 | RR-MED-004 | OLE frames MUST render their preview stretched to the frame, else the OLE placeholder. | P0 | M4 | V |
 | RR-MED-005 | ActiveX controls MUST render their fallback picture, else the control placeholder. | P0 | M4 | V |
-| RR-MED-006 | Legacy diagrams MUST render their converted group (section 6.9). | P2 | M4 | V |
-| RR-MED-007 | Slide and section zooms MUST render their image with its declared fill mode (tiled when none is declared, SR-FMT-037; measured in PowerPoint 16 for macOS), clipped to the zoom geometry, with the frame's outline and effects ([10](10-fill-line-effects-3d.md)). | P1 | M4 | V |
-| RR-MED-008 | Summary zooms MUST render each item's image at its bounds. | P1 | M4 | V |
+| RR-MED-006 | Legacy diagrams MUST render their converted group (section 6.9). The lines of its shapes lie wholly outside of their fill (measured with PowerPoint 16.0 build 20729 at 0.75 pt). | P2 | M4 | V |
+| RR-MED-007 | Slide and section zooms MUST render their image with its declared fill mode (tiled when none is declared, SR-FMT-037; measured in PowerPoint 16 for macOS), clipped to the zoom geometry, with the frame's outline and effects ([10](10-fill-line-effects-3d.md)). The outline lies wholly outside of the image, as that of a picture does (measured with PowerPoint 16.0 build 20729). | P1 | M4 | V |
+| RR-MED-008 | Summary zooms MUST render each item's image at its bounds, with the outline outside of it as RR-MED-007 says. | P1 | M4 | V |
 | RR-MED-009 | Enhancement: with live previews enabled, zooms MUST render their target's current content instead of the stored image. | P2 | M4 | V |
 | RR-MED-010 | Ink traces MUST render by section 6.11 in document order. | P0 | M4 | V |
-| RR-MED-011 | Highlighter traces MUST composite with multiply blending from an isolated layer. | P0 | M4 | V |
-| RR-MED-012 | Ink effects MUST render with team-authored procedural textures; until they exist each effect MUST render as a solid stroke in a team-authored base color. | P2 | M4 | V |
+| RR-MED-011 | Highlighter traces MUST composite with multiply blending from an isolated layer, at most half opaque (section 6.11). | P0 | M4 | V |
+| RR-MED-012 | Ink effects MUST render with team-authored procedural textures; until they exist each effect MUST render as a solid stroke in a team-authored base color. PowerPoint 2019 (16.0 build 20729) draws the effects of files that PowerSharp wrote in the plain color of the brush, so the textures are unconfirmed until they are compared with Microsoft 365. | P2 | M4 | V |
 | RR-MED-013 | Brushes with `antiAliased` false MAY render without antialiasing on raster backends. | P3 | M4 | V |
 | RR-MED-014 | A model whose poster is out of date is drawn from its mesh when that is possible (FR-MED-207). Other 3D models MUST render their poster, else their fallback picture, else the 3D placeholder. | P1 | M4 | V |
 | RR-MED-015 | Camera feeds MUST render their stored picture, else the camera placeholder. | P1 | M4 | V |
