@@ -2,6 +2,7 @@
 
 using System.Text.Json;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.SmartArt;
 using PowerSharp.Rendering.Tests.Visual.Scene;
 using PowerSharp.SmartArt;
@@ -43,12 +44,13 @@ public sealed class SmartArtVisualTests
                 TestContext.CancellationToken.ThrowIfCancellationRequested();
                 int number = entry.GetProperty("slide").GetInt32();
                 SmartArtDiagram diagram = deck.Slides[number - 1].Shapes.Shapes.OfType<DiagramShape>().Single().Diagram;
-                if (engine)
+                string layout = entry.GetProperty("layout").GetString()!;
+                if (engine && !TryRefresh(diagram, $"{deckName}#{number} {layout}", faults))
                 {
-                    diagram.RefreshDrawing(new SmartArtLayoutService(), TestContext.CancellationToken);
+                    // Without shapes the slide shows nothing, and that is what its score says.
+                    diagram.Load(new SmartArtDrawing([]));
                 }
 
-                string layout = entry.GetProperty("layout").GetString()!;
                 RgbaImage expected = ExpectedPictures.Decode(files.Read($"{deckName}/slide{number}.png") ?? throw new AssertFailedException($"{deckName} has no picture of slide {number}."));
                 RgbaImage actual = run.Compare(deckName, number, [layout[(layout.LastIndexOf('/') + 1)..]], deck.Slides[number - 1], expected);
                 double fills = FillDifference(expected, actual);
@@ -59,6 +61,7 @@ public sealed class SmartArtVisualTests
             }
         }
 
+        TestContext.WriteLine(string.Join('\n', faults));
         run.Finish(SceneThresholds.Load() with { Median = 0.97, FifthPercentile = 0.93 }, TestContext);
         Assert.IsEmpty(faults, string.Join('\n', faults));
     }
@@ -82,6 +85,18 @@ public sealed class SmartArtVisualTests
 
             return picture;
         }
+    }
+
+    // Lays the diagram out anew. A layout that the engine cannot evaluate is a fault of its own, so that the others are still compared.
+    private bool TryRefresh(SmartArtDiagram diagram, string name, List<string> faults)
+    {
+        if (diagram.TryRefreshDrawing(new SmartArtLayoutService(), out IReadOnlyList<Diagnostic> diagnostics, TestContext.CancellationToken))
+        {
+            return true;
+        }
+
+        faults.Add($"{name}: no drawing, {string.Join("; ", diagnostics.Select(static diagnostic => $"{diagnostic.Code} {diagnostic.Message}"))}");
+        return false;
     }
 
     // The median difference of the pixels that are inside of a flat color in both pictures and not the paper, which the first pixel shows.
