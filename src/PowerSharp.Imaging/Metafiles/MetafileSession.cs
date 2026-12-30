@@ -18,9 +18,9 @@ internal sealed class MetafileSession
 {
     /// <summary>
     /// The most points of paths that the player computes for one metafile: the lines of flattened curves and the outlines of strokes. An outline is several times as large as its path and can be made into an
-    /// outline again, so that a few records of eight bytes would fill the memory.
+    /// outline again, so that a few records of eight bytes would fill the memory. A drawing of a million points has more detail than a picture can show, and takes about 100 MB to read.
     /// </summary>
-    internal const int MaxComputedPoints = 4 * 1024 * 1024;
+    internal const int MaxComputedPoints = 1024 * 1024;
 
     private const int CheckInterval = 256;
 

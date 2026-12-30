@@ -129,12 +129,26 @@ impl Box2 {
         let (x_c, x_d) = (top * m21, bottom * m21);
         let (y_a, y_b) = (left * m12, right * m12);
         let (y_c, y_d) = (top * m22, bottom * m22);
+        let across = rounding_room([x_a, x_b, x_c, x_d, m31]);
+        let down = rounding_room([y_a, y_b, y_c, y_d, m32]);
         Self {
-            left: x_a.min(x_b) + x_c.min(x_d) + m31,
-            top: y_a.min(y_b) + y_c.min(y_d) + m32,
-            right: x_a.max(x_b) + x_c.max(x_d) + m31,
-            bottom: y_a.max(y_b) + y_c.max(y_d) + m32,
+            left: x_a.min(x_b) + x_c.min(x_d) + m31 - across,
+            top: y_a.min(y_b) + y_c.min(y_d) + m32 - down,
+            right: x_a.max(x_b) + x_c.max(x_d) + m31 + across,
+            bottom: y_a.max(y_b) + y_c.max(y_d) + m32 + down,
         }
+    }
+}
+
+/// How far an edge of the executor may be from the one computed here, from the terms of its sum. The executor keeps a box as
+/// a position and a size in `f32`, so the far edge of a path that begins very far away moves by many pixels. Below 65,536 the
+/// difference is less than a hundredth of a pixel.
+fn rounding_room(terms: [f64; 5]) -> f64 {
+    let magnitude: f64 = terms.iter().map(|term| term.abs()).sum();
+    if magnitude > 65_536.0 {
+        magnitude * f64::from(f32::EPSILON) * 4.0
+    } else {
+        0.0
     }
 }
 

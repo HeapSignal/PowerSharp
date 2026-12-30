@@ -364,6 +364,23 @@ fn a_clip_that_begins_far_to_the_left_shows_the_image() {
     }
 }
 
+/// A finding of the fuzz target `render_commands`: the executor keeps the clip as a position and a width in `f32`, so its right
+/// edge moves, and an image beyond the exact edge is drawn.
+#[test]
+fn a_clip_that_begins_far_to_the_left_asks_for_an_image_beyond_its_edge() {
+    let beyond = image(0, [8.0, 0.0, 0.0, 4.0, 20.0, 0.0]);
+    let wanted = [(7, 8, 4)];
+    for (far, count) in [(-1e9, 1), (-9.0, 0)] {
+        let mut file = File::full();
+        let points = [far, 0.0, 9.0, 0.0, 9.0, 9.0];
+        file.put(PATH_POINTS, 8, Bytes::new().f32(&points));
+        let page = [op(3).u32(0).u8(0).u8(1), beyond.clone(), op(5)];
+        file.streams(&page, &[&[]]);
+
+        assert_eq!(Scene::new(&file).requests(1.0), wanted[..count], "{far}");
+    }
+}
+
 // ----- where images hide -----
 
 /// Paint 0 is solid, paint 1 what the caller gives; image 0 is raster image 7, image 1 vector image 8 drawn by sub-list 0.
