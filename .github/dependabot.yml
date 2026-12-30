@@ -54,6 +54,9 @@ updates:
       - update-types:
           - version-update:semver-minor
           - version-update:semver-patch
+    ignore:
+      # The generators and analyzers load in the compiler of the user, and the oldest one of .NET 10 is 5.0 (Directory.Packages.props).
+      - dependency-name: Microsoft.CodeAnalysis.CSharp
     labels:
       - dependencies
     commit-message:
