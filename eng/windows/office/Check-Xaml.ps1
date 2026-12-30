@@ -77,6 +77,8 @@ foreach ($job in @(ConvertFrom-Json ([IO.File]::ReadAllText($JobsPath)) | ForEac
             $ours = ConvertTo-Bitmap $element $element.Width $element.Height (Join-Path $Out "$($job.name)-$number-xaml.png")
             if (-not $paginator) { throw "The XPS file did not load: $xpsProblem" }
             $other = $paginator.GetPage($number - 1)
+            # WPF measures the picture of a VisualBrush in its layout queue and not in GetPage. Without this the tiles of a page can be empty, and which pages lose them depends on what ran before.
+            $other.Visual.UpdateLayout()
             $theirs = ConvertTo-Bitmap $other.Visual $other.Size.Width $other.Size.Height (Join-Path $Out "$($job.name)-$number-xps.png")
             if ($ours.Height -ne $theirs.Height) { throw "The heights differ: $($ours.Height) and $($theirs.Height)." }
             $page.ssim = [Math]::Round([Similarity]::Of($ours.Pixels, $theirs.Pixels, $Width, $ours.Height), 4)
