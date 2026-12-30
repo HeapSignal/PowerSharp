@@ -33,7 +33,7 @@ foreach ($case in $cases) {
         $picture = $slide.Shapes.AddPicture($source, 0, -1, 60, 60, 405, 270)
         $effect = $picture.Fill.PictureEffects.Insert($case.type)
         $case.parameters = @(foreach ($parameter in $effect.EffectParameters) { $parameter.Name })
-        for ($i = 0; $i -lt $case.amounts.Count; $i++) { $effect.EffectParameters.Item($i + 1).Value = $case.amounts[$i] }
+        for ($i = 0; $i -lt $case.amounts.Count; $i++) { Set-ComValue $effect.EffectParameters.Item($i + 1) 'Value' ([double] $case.amounts[$i]) }
     }
     catch { $case.problem = $_.Exception.Message }
 }

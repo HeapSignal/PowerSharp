@@ -201,7 +201,8 @@ function Invoke-OfficeJobs([string] $Program, [object[]] $Jobs, [string] $Folder
 
 # Writes a value into a cell of Excel. Windows PowerShell keeps the type of the first value that a line assigns to a COM property, and then refuses a number where a text was ("Unable to cast object of type
 # System.Int32 to type System.String"), so the property is set by its name.
-function Set-CellValue($Cell, $Value) { $null = [__ComObject].InvokeMember('Value2', [Reflection.BindingFlags]::SetProperty, $null, $Cell, @(, $Value)) }
+function Set-ComValue($Object, [string] $Name, $Value) { $null = [__ComObject].InvokeMember($Name, [Reflection.BindingFlags]::SetProperty, $null, $Object, @(, $Value)) }
+function Set-CellValue($Cell, $Value) { Set-ComValue $Cell 'Value2' $Value }
 
 # Closes the workbook that PowerPoint opened in Excel for a chart. Excel ends with its last workbook, with an access violation when nobody holds the program any more, and sometimes PowerPoint ends with it
 # (16.0 build 20729: 4 of 4 times, and never when the program is held for a second).

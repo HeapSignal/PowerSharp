@@ -3,7 +3,7 @@
 #
 # A job: id, op, and what the op needs. seconds is the limit of the job, when it differs from that of the call.
 #   open      file, slides (optional): opens the file read-only with OpenAndRepair off, so that a file that needs a repair is refused. refuse = true: it has to be refused.
-#   pictures  file, out, width, kind (slides or notes), only (numbers of slides, optional): slide<n>.png for each page. average = 4: drawn four times as large, and each pixel is the mean of 16
+#   pictures  file, out, width, kind (slides or notes), only (numbers of slides, optional): slide<n>.png for each page. average = 6: drawn six times as large, and each pixel is the mean of 36
 #   save      file, out, format: saves a copy in a format of PpSaveAsFileType, without personal information
 #   pdf       file, out, handout (a PpPrintOutputType, optional), order (1: down, 2: across)
 #   print     file, out, color (a PpPrintColorType: 2 gray scale, 3 black and white): prints the slides into a PDF with the printer "Microsoft Print to PDF" of Windows
@@ -43,6 +43,7 @@ function Close-Deck($Deck) {
 }
 
 # PowerPoint moves lines and edges to whole pixels of the picture that it draws, so a reference is drawn larger and made smaller here.
+# The large picture needs a whole number of pixels for a point, because the widths of lines are rounded too: 7680 pixels are 8 a point on a slide of 960 points, but 5120 are 5.33.
 function Export-Page($Page, [string] $Path, [int] $Width, [int] $Height, [int] $Average) {
     if ($Average -le 1) { $Page.Export($Path, 'PNG', $Width, $Height); return }
     if (-not ('PowerSharpKit.Picture' -as [type])) {
