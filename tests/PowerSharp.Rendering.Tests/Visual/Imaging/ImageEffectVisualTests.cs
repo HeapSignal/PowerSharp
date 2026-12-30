@@ -20,8 +20,9 @@ namespace PowerSharp.Rendering.Tests.Visual.Imaging;
 [Requirement("TR-IMG-019")]
 public sealed class ImageEffectVisualTests
 {
-    // The score is that of each picture.
-    internal static readonly VisualFixture Fixture = new("image-effects", "Imaging", CreateDeck, 0.97) { Scope = ScoreScope.Shape, Margin = 0 };
+    // The score is that of each picture. The three blurred ones are not compared with PowerPoint (Windows, 16.0 build 20729), which draws the picture without the blur, while the
+    // spec asks for the blur (spec 10 section 6.14, P6). They score 0.53 to 0.54 for that reason alone; the expected pictures and EveryEffect_ChangesThePicture still cover them.
+    internal static readonly VisualFixture Fixture = new("image-effects", "Imaging", CreateDeck, 0.97) { Scope = ScoreScope.Shape, Margin = 0, Ignored = "blur " };
 
     private const int Columns = 8;
 
