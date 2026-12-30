@@ -93,7 +93,7 @@ internal sealed class OmmlTarget : IFuzzTarget
         if (again > count)
         {
             // An a14:m that the reader could not take, for example because mc:Ignorable names a prefix that is not declared, is written as it was. It is an equation once the writer has declared the prefix at the
-            // root. The written part is then the input: from there on the number has to stay, so that an equation that is written twice is still found.
+            // root, which it does for the namespaces of its own content only. The written part is then the input: from there on the number has to stay, so that an equation that is written twice is still found.
             (first, firstDetails, count) = (second, secondDetails, again);
             written = Write(scope, first, firstDetails, out relationships);
             (second, secondDetails, again) = ReadWritten(scope, written, relationships, count);
