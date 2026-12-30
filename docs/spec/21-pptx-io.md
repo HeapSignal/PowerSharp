@@ -154,7 +154,7 @@ internal sealed class PptxWriteContext { /* part plan, relationship allocator, n
 | FR-PPTX-032 | Parts reachable only through unknown relationship types MUST be preserved with their relationship parts and re-linked on save. | P0 | M1 | R |
 | FR-PPTX-033 | Two part names that are equal ignoring case MUST be treated as one name; the later part MUST be ignored with `PS2105`. | P0 | M1 | U |
 | FR-PPTX-034 | `LoadOptions.MaxDegreeOfParallelism` greater than 1 MAY parse slide parts in parallel; the resulting model and diagnostics order MUST be identical to sequential parsing. The workers decompress the parts and split them into their nodes; the mapping to the model stays on the thread of the load, so that identifiers, budgets and diagnostics do not depend on the threads. | P2 | M7 | U, B |
-| FR-PPTX-035 | `LoadOptions.DeferSlideParsing` MAY defer parsing each slide part until first access, keeping the raw part in the blob store. | P2 | M7 | U |
+| FR-PPTX-035 | `LoadOptions.DeferSlideParsing` MUST defer parsing each slide part until first access, keeping the raw part in the blob store. It is off by default. The diagnostics and the repairs of a deferred slide come at that access and not with the load (D-179). | P2 | M7 | U |
 
 ### 4.3 Writer framework
 

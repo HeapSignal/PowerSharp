@@ -30,6 +30,7 @@ Package-scoped additions (only the named package may reference the dependency; a
 | `ModelContextProtocol` 2.x (official MCP C# SDK, maintained by the MCP project with Microsoft, Apache-2.0) | `PowerSharp.Mcp` | Pending owner decision D-012; the 2.x line implements MCP revision 2026-07-28; otherwise an in-house MCP implementation |
 | `ModelContextProtocol.AspNetCore` and `ModelContextProtocol.Extensions.Tasks`, same version as `ModelContextProtocol` (same source and license) | none today; only `PowerSharp.Mcp` may reference them | Approved by [ADR-0012](adr/0012-mcp-http-and-tasks-packages.md) as the alternative to the in-house HTTP endpoint and task store of [39](39-ai-services-mcp.md) §7; they enter `eng/dependency-allowlist.json` only when they are referenced |
 | `System.Formats.Cbor` | `PowerSharp.Provenance` | CBOR/COSE for C2PA manifests ([40](40-enhancements.md)); pending owner decision D-016 |
+| `Microsoft.Agents.AI` | none; only the sample `samples/Ai/AgentFramework` | Shows the tools in Microsoft Agent Framework ([39](39-ai-services-mcp.md) TR-AIS-009; D-167). No package of PowerSharp may reference it |
 | `Microsoft.CodeAnalysis.CSharp` (build-time analyzer reference) | `PowerSharp.Generators` | Source generator; never a runtime dependency of user apps |
 
 Adding anything else needs an ADR approved by the project owner. Third-party packages (SkiaSharp, ImageSharp, HarfBuzzSharp, BouncyCastle, Open XML SDK and so on) are not allowed at runtime. The Open XML SDK exclusion is recorded in ADR-0002.

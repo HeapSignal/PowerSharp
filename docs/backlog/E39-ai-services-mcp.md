@@ -1344,7 +1344,7 @@
 
 #### T39.21.01 — Agent Framework sample
 
-- Status: todo
+- Status: in-progress (an agent of the Windows PC, 2026-12-30)
 - Estimate: M
 - Depends on: T39.01.08
 - Spec: TR-AIS-009, FR-AIS-103
