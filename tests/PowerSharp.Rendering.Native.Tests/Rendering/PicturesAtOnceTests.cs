@@ -66,6 +66,12 @@ public sealed class PicturesAtOnceTests
     [DataRow(RasterBackendKind.Native)]
     public void ACancelledPage_ThrowsAndLeavesNoWork(RasterBackendKind backend)
     {
+        if (backend == RasterBackendKind.Native)
+        {
+            // Without the library the test has no result; inside of the assertion that would be a wrong exception.
+            _ = NativeBuild.ApiOrInconclusive();
+        }
+
         for (int run = 0; run < 20; run++)
         {
             using var source = new CancellationTokenSource();
