@@ -22,14 +22,19 @@ internal static class HeroSlide
             layout => layout.LayoutType == SlideLayoutKind.Blank);
         Slide slide = deck.Slides.Add(blank);
         ShapeList shapes = slide.Shapes.Shapes;
+        slide.Background.SetFill(Fill.LinearGradient(
+            Angle.FromDegrees(45),
+            new GradientStop(Ratio.Zero, ColorSpec.FromHex("1420B8")),
+            new GradientStop(Ratio.One, ColorSpec.FromHex("3E55FF"))));
 
         //@Title
         VectorShape title = shapes.AddTextBox(
             Inches(0.7, 0.5, 11.9, 1),
             "The harbor is busiest before seven");
         Run words = title.TextBody!.Paragraphs[0].Runs.First();
-        words.Properties.Size = Length.FromPoints(40);
+        words.Properties.Size = Length.FromPoints(46);
         words.Properties.Bold = true;
+        words.Properties.Fill = Fill.Solid(ColorSpec.FromHex("FFFFFF"));
 
         //@Chart
         var boats = new NewChartData(
@@ -37,9 +42,13 @@ internal static class HeroSlide
             [new NewChartSeries("Boats", [22, 38, 27, 16, 11, 9])]);
         Chart chart = shapes.AddChart(
             ChartVariant.ClusteredColumn,
-            Inches(0.7, 1.8, 8, 5), boats).Chart;
+            Inches(0.5, 1.8, 8.4, 5.2), boats).Chart;
         chart.SetTitle("Boats leaving, by hour");
-        chart.TextFormat.DefaultRun.Size = Length.FromPoints(16);
+        DataSeries columns = chart.Series[0];
+        columns.Format.Fill = Fill.Solid(
+            ColorSpec.FromScheme(ThemeColorName.Accent5));
+        columns.Points[1].GetOrCreateFormat().Format.Fill =
+            Fill.Solid(ColorSpec.FromScheme(ThemeColorName.Accent2));
 
         //@Note
         VectorShape note = shapes.AddGeometry(
@@ -52,11 +61,11 @@ internal static class HeroSlide
         VectorShape arrow = shapes.AddGeometry(
             PresetShape.LeftArrow, Inches(9.2, 4.3, 1.5, 0.9));
         arrow.Format.Fill = Fill.Solid(
-            ColorSpec.FromScheme(ThemeColorName.Dark1));
+            ColorSpec.FromScheme(ThemeColorName.Accent3));
         //</hero>
         (title.Name, note.Name, arrow.Name) = ("Title", "Note", "Arrow");
         shapes.OfType<ChartShape>().Single().Name = "Chart";
-        SlideGallery.Finish(note);
+        SlideGallery.Finish(note, arrow, chart);
         return deck;
     }
 

@@ -39,7 +39,7 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
             <p>PowerSharp creates, reads, edits and draws presentations on Windows, macOS and Linux. It needs no Office, and it is free under the MIT license.</p>
             <p class="actions"><a class="button" href="guides/getting-started.html">Get started</a> <a class="plain" href="api/index.html">Look up a type</a></p></div>
             <div class="editor">
-            <figure class="canvas"><div class="slide"><img src="slides/harbor.svg" width="1280" height="720" alt="A slide with the title The harbor is busiest before seven, a column chart of boats by hour, a note and an arrow.">{shapes}</div><figcaption>Drawn by PowerSharp when this page was built. Choose a shape to find its code.</figcaption></figure>
+            <figure class="canvas"><div class="slide"><img src="slides/harbor.svg" width="1280" height="720" alt="A slide with the title The harbor is busiest before seven, a column chart of boats by hour, a note and an arrow, on blue.">{shapes}</div><figcaption>Drawn by PowerSharp when this page was built. Choose a shape to find its code.</figcaption></figure>
             <div class="script" tabindex="0" role="group" aria-label="The code that makes the slide">{Code()}</div>
             </div>
             </section>
@@ -48,8 +48,9 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
             {files}
             </section>
             <section class="sorter"><h2>What fits on a slide</h2>
-            <p>Everything stays editable in PowerPoint: a chart keeps its workbook, an equation stays an equation.</p>
+            <p>Nine slides, written in C# and drawn by PowerSharp. There is no picture on any of them: the mountains are shapes, the glow is an effect, the chart keeps its workbook. Take them apart in PowerPoint.</p>
             <ol>{Sheet()}</ol>
+            <p class="actions"><a class="button" href="files/gallery.pptx" download>Download the nine slides</a> <span>PPTX, set in the free font Archivo</span></p>
             </section>
             {agent}
             <section class="doors"><h2>Pick up where your work is</h2>
@@ -143,10 +144,10 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
     private string Sheet()
     {
         var html = new StringBuilder();
+        using Presentation deck = SlideGallery.NewDeck();
         for (int i = 0; i < GallerySlides.All.Count; i++)
         {
             GallerySlide item = GallerySlides.All[i];
-            using Presentation deck = SlideGallery.NewDeck();
             Slide slide = deck.Slides.Add(deck.Layouts.First(static layout => layout.LayoutType == SlideLayoutKind.Blank));
             item.Build(slide);
             string name = MarkdownHtml.Slug(item.Name);
@@ -154,6 +155,7 @@ internal sealed class FrontPage(string assets, string output, Func<string, strin
             _ = html.Append(CultureInfo.InvariantCulture, $"<li><a href=\"{guide(item.Guide)}\"><img src=\"slides/{name}.svg\" width=\"1280\" height=\"720\" alt=\"{MarkdownHtml.Escape(item.Picture)}\" loading=\"lazy\"><b>{MarkdownHtml.Escape(item.Name)}</b></a><code>{MarkdownHtml.Escape(item.Code)}</code></li>");
         }
 
+        deck.Save(Path.Combine(output, "files", "gallery.pptx"));
         return html.ToString();
     }
 

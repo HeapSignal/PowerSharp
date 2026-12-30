@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Charts;
 using PowerSharp.Export.Svg;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
@@ -47,14 +48,24 @@ internal static class SlideGallery
         return deck;
     }
 
-    /// <summary>What the page leaves out of the code: the text of the note, and no outline around it.</summary>
-    public static void Finish(VectorShape note)
+    /// <summary>What the page leaves out of the code: the text of the note, no outlines, and a quiet chart with white text.</summary>
+    public static void Finish(VectorShape note, VectorShape arrow, Chart chart)
     {
         RunProperties text = note.TextBody!.Paragraphs[0].Runs.First().Properties;
-        text.Size = Length.FromPoints(24);
+        text.Size = Length.FromPoints(28);
         text.Bold = true;
         text.Fill = Fill.Solid(ColorSpec.FromScheme(ThemeColorName.Dark1));
-        note.Format.Line = new LineProperties { Fill = Fill.None };
+        LineProperties none = new() { Fill = Fill.None };
+        note.Format.Line = arrow.Format.Line = none;
+        SolidFill white = Fill.Solid(ColorSpec.FromHex("FFFFFF"));
+        chart.TextFormat.DefaultRun.Size = Length.FromPoints(18);
+        chart.TextFormat.DefaultRun.Fill = white;
+        ((BarChartGroup)chart.PlotArea.Groups[0]).GapWidth = 45;
+        foreach (ChartAxis axis in chart.PlotArea.Axes)
+        {
+            axis.Format.Line = none;
+            axis.MajorGridlines?.Format.Line = LineProperties.Solid(ColorSpec.FromHex("FFFFFF").WithAlpha(Ratio.FromPercent(18)), Length.FromPoints(1));
+        }
     }
 
     /// <summary>Draws a slide as SVG with outlines for its text; every shape carries its name in <c>data-shape</c>.</summary>
