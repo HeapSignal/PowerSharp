@@ -21,7 +21,9 @@ namespace PowerSharp.Rendering.Tests.Visual.Scene;
 [Requirement("TR-SCN-006")]
 public sealed class CalibrationStudy
 {
-    internal static readonly VisualFixture Fixture = new("scene-calibration", "Scene", CreateDeck, 0.95) { Scope = ScoreScope.Shape, Margin = 4, HasExpectedPictures = false };
+    // PowerPoint 16.0 build 20729 gives a wave a period of whole pixels: 53, 40 and 26 for the three waves at 4000 pixels, where 53.75, 40.25 and 26.83 are asked for, so its waves leave ours along the
+    // line. That depends on the size of the picture and is not reproduced (spec 24, open question 4).
+    internal static readonly VisualFixture Fixture = new("scene-calibration", "Scene", CreateDeck, 0.95) { Scope = ScoreScope.Shape, Margin = 4, HasExpectedPictures = false, Ignored = "underline Wavy" };
 
     public TestContext TestContext { get; set; } = null!;
 
