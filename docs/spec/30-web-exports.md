@@ -935,7 +935,7 @@ Transition visuals have one definition: `TransitionComposer.Compose` of [20](20-
 | RR-WEB-003 | Each supported transition MUST look the same in the HTML5 player and in frames from `TransitionComposer` ([20](20-animation-transitions.md)) (SSIM ≥ 0.95 at progress 0.25, 0.5 and 0.75). | P1 | M6 | V |
 | RR-WEB-004 | GIF frames decoded back MUST reach SSIM ≥ 0.95 against the frame generator's images (≥ 0.90 without dithering for gradient-heavy slides). | P1 | M6 | V |
 | RR-WEB-005 | Frames from the frame generator MUST equal the managed rasterizer's rendering of `SlideAnimationPlayer.GetDisplayList` at the same time, bit for bit. | P1 | M6 | V |
-| RR-WEB-006 | XAML pages loaded in WPF MUST match the XPS rendering of the same slide (SSIM ≥ 0.97). | P2 | M6 | V |
+| RR-WEB-006 | XAML pages loaded in WPF MUST match the XPS rendering of the same slide (SSIM ≥ 0.97). Both pages MUST be measured, arranged and laid out (`UpdateLayout`) before they are drawn, because WPF lays out the content of a `VisualBrush` in its layout queue. | P2 | M6 | V |
 
 ## 8. Errors, limits and security
 

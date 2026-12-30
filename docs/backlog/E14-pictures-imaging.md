@@ -1844,7 +1844,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.26.02 — Metafile visual suite
 
-- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
+- Status: in-progress (33 of 35 files reach 0.98 against GDI and GDI+ on Windows 11, 2026-12-30; `emf-hatches` and `office-2` have a measured `differs` note; missing: the comparison with the merged library)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-010..011
