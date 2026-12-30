@@ -64,6 +64,14 @@ public sealed partial class ChartMappingCoverageTests
 
     public TestContext TestContext { get; set; } = null!;
 
+    // The charts serve every test of the class, so the first one does not make them in its own time.
+    [ClassInitialize]
+    public static void MakeTheCharts(TestContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        context.WriteLine($"{s_donors.Value.Length} charts");
+    }
+
     [TestMethod]
     [Timeout(600_000, CooperativeCancellation = true)]
     public void EveryRow_IsReadAndWritten()
