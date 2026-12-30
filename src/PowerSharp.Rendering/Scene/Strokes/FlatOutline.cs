@@ -17,6 +17,21 @@ internal static class FlatOutline
 {
     private const float Tolerance = 0.05f;
 
+    /// <summary>Joins the outlines of a shape into one when they lie over each other on one upright or level line, as the frame and the bar of a callout without width do.</summary>
+    /// <param name="paths">The outlines in points.</param>
+    /// <param name="style">Their stroke.</param>
+    /// <returns><paramref name="paths"/> when nothing is drawn twice.</returns>
+    internal static List<Path> Unite(List<Path> paths, StrokeStyle style)
+    {
+        if (paths.Count < 2)
+        {
+            return paths;
+        }
+
+        Path all = ShapeOutline.JoinPaths(paths);
+        return ReferenceEquals(Simplify(all, style).Path, all) ? paths : [all];
+    }
+
     /// <summary>Gets the parts of a flat outline as lines with their stroke.</summary>
     /// <param name="path">The outline in points.</param>
     /// <param name="style">The stroke of the outline.</param>
@@ -41,6 +56,7 @@ internal static class FlatOutline
         Flattener.Flatten(path, Tolerance, points, figures);
         var parts = new List<(float From, float To)>();
         float length = 0;
+        bool turnsBack = false;
         foreach (FlatSubpath figure in figures.WrittenSpan)
         {
             ReadOnlySpan<Vector2> line = points.WrittenSpan.Slice(figure.Start, figure.Count);
@@ -57,6 +73,7 @@ internal static class FlatOutline
             if (high > low)
             {
                 parts.Add((low, high));
+                turnsBack |= figure.IsClosed || TurnsBack(line, low, high);
             }
         }
 
@@ -72,7 +89,21 @@ internal static class FlatOutline
         // A connector whose parts follow each other keeps its corners.
         return parts.Count == 0 || length <= covered * 1.001f
             ? (path, style)
-            : (builder.ToPath(), new StrokeStyle(style.Width, GetCap(style.Join), style.Join, style.MiterLimit));
+            : (builder.ToPath(), new StrokeStyle(style.Width, turnsBack ? GetCap(path, style.Join) : style.Cap, style.Join, style.MiterLimit));
+
+        // An open figure ends there with its cap, unless it goes that far on its way.
+        bool TurnsBack(ReadOnlySpan<Vector2> line, float low, float high)
+        {
+            foreach (Vector2 point in line[1..^1])
+            {
+                if (Place(point) == low || Place(point) == high)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         float Place(Vector2 point)
         {
@@ -107,14 +138,23 @@ internal static class FlatOutline
         }
     }
 
-    // The corners at the ends of the outline reach as far as these.
-    private static StrokeCap GetCap(StrokeJoin join)
+    // The outline turns back at its ends. A round join is half a disk there; a pointed one is over every limit, so it is cut off at the end. Only a box, the one of mathMinus for example, keeps
+    // its pointed corners. Measured in PowerPoint 16.0 build 20729.
+    private static StrokeCap GetCap(Path path, StrokeJoin join)
     {
         return join switch
         {
             StrokeJoin.Round => StrokeCap.Round,
-            StrokeJoin.Miter => StrokeCap.Square,
+            StrokeJoin.Miter when IsBox(path) => StrokeCap.Square,
             _ => StrokeCap.Flat,
         };
+    }
+
+    // Two of the four sides of a box have no length when it is pressed flat.
+    private static bool IsBox(Path path)
+    {
+        ReadOnlySpan<Vector2> points = path.Points;
+        return path.Verbs.SequenceEqual([PathVerb.MoveTo, PathVerb.LineTo, PathVerb.LineTo, PathVerb.LineTo, PathVerb.Close])
+            && ((points[0] == points[1] && points[2] == points[3]) || (points[1] == points[2] && points[3] == points[0]));
     }
 }

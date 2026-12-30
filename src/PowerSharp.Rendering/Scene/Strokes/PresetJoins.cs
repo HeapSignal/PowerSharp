@@ -41,6 +41,7 @@ internal static class PresetJoins
         PresetShape.UpDownArrowCallout,
         PresetShape.QuadArrowCallout,
         PresetShape.Cube,
+        PresetShape.Moon,
         PresetShape.EllipseRibbon,
         PresetShape.EllipseRibbon2,
         PresetShape.Plus,

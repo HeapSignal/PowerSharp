@@ -60,6 +60,49 @@ public sealed class FlatOutlineTests
         Assert.AreEqual(2, style.Width);
     }
 
+    /// <summary>An outline that turns back is over every miter limit, so only a round join reaches beyond its ends.</summary>
+    [TestMethod]
+    [DataRow(StrokeJoin.Round, StrokeCap.Round)]
+    [DataRow(StrokeJoin.Miter, StrokeCap.Flat)]
+    [DataRow(StrokeJoin.Bevel, StrokeCap.Flat)]
+    public void TheEnds_AreThoseOfTheJoins(StrokeJoin join, StrokeCap cap)
+    {
+        var path = new PathBuilder().MoveTo(default).LineTo(new(9, 0)).Close().ToPath();
+
+        Assert.AreEqual(cap, FlatOutline.Simplify(path, new StrokeStyle(2, StrokeCap.Flat, join)).Style.Cap);
+    }
+
+    /// <summary>A box pressed flat keeps its pointed corners, and lines that only lie over each other keep their caps.</summary>
+    [TestMethod]
+    public void TheEnds_OfABoxAndOfOpenLines()
+    {
+        var box = new PathBuilder().MoveTo(default).LineTo(new(9, 0)).LineTo(new(9, 0)).LineTo(default).Close().ToPath();
+        var lines = new PathBuilder().MoveTo(default).LineTo(new(9, 0)).MoveTo(new(9, 0)).LineTo(default).ToPath();
+        var back = new PathBuilder().MoveTo(default).LineTo(new(9, 0)).LineTo(new(2, 0)).ToPath();
+
+        Assert.AreEqual(StrokeCap.Square, FlatOutline.Simplify(box, new StrokeStyle(2, StrokeCap.Flat, StrokeJoin.Miter)).Style.Cap);
+        Assert.AreEqual(StrokeCap.Round, FlatOutline.Simplify(box, s_style).Style.Cap);
+        Assert.AreEqual(StrokeCap.Flat, FlatOutline.Simplify(lines, s_style).Style.Cap);
+        Assert.AreEqual(StrokeCap.Round, FlatOutline.Simplify(back, s_style).Style.Cap);
+    }
+
+    /// <summary>The frame, the bar and the lines of a preset are paths of their own. Without width they lie over each other and are one stroke; dashed or with a width they stay apart.</summary>
+    [TestMethod]
+    [DataRow(PresetShape.AccentBorderCallout1, 0, false, 1)]
+    [DataRow(PresetShape.FlowChartOr, 0, false, 1)]
+    [DataRow(PresetShape.FlowChartOr, 72, false, 2)]
+    [DataRow(PresetShape.FlowChartOr, 0, true, 2)]
+    public void PathsOverEachOther_AreStrokedOnce(PresetShape preset, double width, bool isDashed, int strokes)
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        VectorShape shape = scene.Presentation.Slides[0].Shapes.Shapes.AddGeometry(preset, TestSceneEnvironment.Box(50, 100, width, 72));
+        shape.Format.Line = new LineProperties(Length.FromPoints(2), fill: Fill.Solid(ColorSpec.FromSrgb(0, 0, 0)), dash: isDashed ? new PresetDash(PresetLineDash.Dash) : null);
+
+        ScenePage page = scene.BuildSlide(0);
+
+        Assert.HasCount(strokes, page.Commands(Opcode.StrokePath).ToArray());
+    }
+
     [TestMethod]
     public void OtherOutlines_StayAsTheyAre()
     {

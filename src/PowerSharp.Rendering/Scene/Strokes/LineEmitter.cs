@@ -76,7 +76,7 @@ internal sealed class LineEmitter : IElementPart
         if (first < 0 && last < 0)
         {
             PaintId only = builder.AddPaint(source);
-            foreach (Path path in paths)
+            foreach (Path path in FlatOutline.Unite(paths, style))
             {
                 (Path drawn, StrokeStyle stroke) = FlatOutline.Simplify(path, style);
                 StrokeEmitter.Draw(builder, drawn, stroke, line, only, ShapeOutline.FillRule);

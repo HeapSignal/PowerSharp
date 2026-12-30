@@ -67,6 +67,7 @@ public sealed class ClosedOutlineLineTests
     [TestMethod]
     [DataRow(PresetShape.RightArrow, "round", StrokeJoin.Miter)]
     [DataRow(PresetShape.Star5, "round", StrokeJoin.Miter)]
+    [DataRow(PresetShape.Moon, "round", StrokeJoin.Miter)]
     [DataRow(PresetShape.RightArrow, "bevel", StrokeJoin.Bevel)]
     [DataRow(PresetShape.Rectangle, "round", StrokeJoin.Round)]
     [DataRow(PresetShape.LeftArrow, "round", StrokeJoin.Round)]
