@@ -441,10 +441,11 @@ function Get-Steps {
         $jobs = @(); $problems = @()
         foreach ($file in @(Get-ChildItem -LiteralPath (Join-Path $c.Decks 'features') -Filter *.pptx) + @(Get-ChildItem -LiteralPath $c.Pictures -Filter *.pptx)) {
             $target = New-StepFolder (Join-Path $c.Out "pages/$($file.BaseName)")
+            Get-ChildItem -LiteralPath $target -File | Where-Object { '.xaml', '.xps' -contains $_.Extension } | Remove-Item -Force   # those of an earlier run
             $xps = Join-Path $target 'deck.xps'
             $codes = @(
-                (Invoke-Program 'dotnet' @($dll, 'convert', $file.FullName, '--to', 'xaml', '-o', (Join-Path $target 'page.xaml')) (Join-Path $target 'xaml.log.txt') 300),
-                (Invoke-Program 'dotnet' @($dll, 'convert', $file.FullName, '--to', 'xps', '-o', $xps) (Join-Path $target 'xps.log.txt') 300))
+                (Invoke-Program 'dotnet' @($dll, 'convert', $file.FullName, '--to', 'xaml', '-o', (Join-Path $target 'page.xaml'), '--overwrite') (Join-Path $target 'xaml.log.txt') 300),
+                (Invoke-Program 'dotnet' @($dll, 'convert', $file.FullName, '--to', 'xps', '-o', $xps, '--overwrite') (Join-Path $target 'xps.log.txt') 300))
             $pages = @(Get-ChildItem -LiteralPath $target -Recurse -Filter *.xaml | Sort-Object { [int] ('0' + [regex]::Match($_.BaseName, '\d+$').Value) } | ForEach-Object { $_.FullName })
             if (@($codes | Where-Object { $_ -ne 0 }).Count -or $pages.Count -eq 0) { $problems += $file.BaseName; continue }
             $jobs += [ordered]@{ name = $file.BaseName; xaml = $pages; xps = $xps }
