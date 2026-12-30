@@ -22,12 +22,15 @@ $edits = [ordered]@{
     'move-down'      = { param($s) $s.AllNodes.Item(2).ReorderDown() }
     'text'           = { param($s) $s.AllNodes.Item(2).TextFrame2.TextRange.Text = 'Other text' }
 }
+# PowerPoint has its lists of layouts, colors and styles only while a presentation has a window.
+$window = $app.Presentations.Add(-1)
+if ($app.SmartArtLayouts.Count -eq 0) { throw 'PowerPoint lists no layouts of SmartArt.' }
 $all = @()
 foreach ($layout in 'default', 'orgChart1', 'hierarchy2', 'process1', 'cycle2') {
     $definition = $null
     foreach ($one in $app.SmartArtLayouts) { if ($one.Id.EndsWith("/layout/$layout", [StringComparison]::OrdinalIgnoreCase)) { $definition = $one } }
     if (-not $definition) { "$layout is not in this PowerPoint"; continue }
-    $deck = $app.Presentations.Add(-1)   # with a window: without one, PowerPoint has no list of layouts, colors and styles
+    $deck = $app.Presentations.Add(0)
     foreach ($name in $edits.Keys) {
         $slide = $deck.Slides.Add($deck.Slides.Count + 1, 12)
         $smart = $slide.Shapes.AddSmartArt($definition, 80, 60, 560, 400).SmartArt
@@ -50,3 +53,5 @@ foreach ($layout in 'default', 'orgChart1', 'hierarchy2', 'process1', 'cycle2') 
 }
 [IO.File]::WriteAllText((Join-Path $out 'nodes.json'), (ConvertTo-Json -Depth 8 -InputObject $all).Replace("`r`n", "`n") + "`n")
 "$($all.Count) edits"
+$window.Saved = -1
+$window.Close()

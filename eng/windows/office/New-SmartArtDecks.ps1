@@ -23,10 +23,13 @@ function Save-Deck($deck, [string] $name, $list) {
     "$name $(@($list).Count) slides"
 }
 
+# PowerPoint has its lists of layouts, colors and styles only while a presentation has a window.
+$window = $app.Presentations.Add(-1)
+if ($app.SmartArtLayouts.Count -eq 0) { throw 'PowerPoint lists no layouts of SmartArt.' }
 foreach ($layout in 'default', 'orgChart1') {
     foreach ($kind in 'colors', 'quickstyles') {
         $collection = if ($kind -eq 'colors') { $app.SmartArtColors } else { $app.SmartArtQuickStyles }
-        $deck = $app.Presentations.Add(-1)   # with a window: without one, PowerPoint has no list of layouts, colors and styles
+        $deck = $app.Presentations.Add(0)
         $deck.PageSetup.SlideWidth = 960; $deck.PageSetup.SlideHeight = 540
         $list = @()
         foreach ($style in $collection) {
@@ -43,7 +46,7 @@ foreach ($layout in 'default', 'orgChart1') {
 foreach ($layout in 'pictureOrgChart', 'radial2', 'radial5', 'RadialCluster', 'hierarchy4', 'hierarchy5', 'hierarchy6') {
     $definition = Find-One $app.SmartArtLayouts "/layout/$layout"
     if (-not $definition) { "$layout is not in this PowerPoint"; continue }
-    $deck = $app.Presentations.Add(-1)   # with a window: without one, PowerPoint has no list of layouts, colors and styles
+    $deck = $app.Presentations.Add(0)
     $deck.PageSetup.SlideWidth = 960; $deck.PageSetup.SlideHeight = 540
     $list = @()
     # A flat list of n nodes, then a root with n children of which the first has two of its own.
@@ -67,3 +70,5 @@ foreach ($layout in 'pictureOrgChart', 'radial2', 'radial5', 'RadialCluster', 'h
     }
     Save-Deck $deck "smartart-layout-$layout" $list
 }
+$window.Saved = -1
+$window.Close()

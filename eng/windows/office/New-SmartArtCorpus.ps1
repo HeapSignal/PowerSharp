@@ -43,12 +43,15 @@ function Set-Pictures($smart) {
     $set
 }
 
+# PowerPoint has its lists of layouts, colors and styles only while a presentation has a window.
+$window = $app.Presentations.Add(-1)
+if ($app.SmartArtLayouts.Count -eq 0) { throw 'PowerPoint lists no layouts of SmartArt.' }
 $layouts = @(foreach ($layout in $app.SmartArtLayouts) { $layout })
 $made = 0
 for ($first = 0; $first -lt $layouts.Count; $first += 8) {
     $name = 'smartart-corpus-{0:00}' -f ($first / 8 + 1)
     if (Test-Path -LiteralPath (Join-Path $out "$name.json")) { "$name is there"; continue }
-    $deck = $app.Presentations.Add(-1)   # with a window: without one, PowerPoint has no list of layouts, colors and styles
+    $deck = $app.Presentations.Add(0)
     $deck.PageSetup.SlideWidth = 960; $deck.PageSetup.SlideHeight = 540
     $list = @()
     foreach ($layout in $layouts[$first..([Math]::Min($first + 7, $layouts.Count - 1))]) {
@@ -79,3 +82,5 @@ for ($first = 0; $first -lt $layouts.Count; $first += 8) {
 }
 Remove-Item -LiteralPath $picture
 "$($layouts.Count) layouts, $made slides made"
+$window.Saved = -1
+$window.Close()
