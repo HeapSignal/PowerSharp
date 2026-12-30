@@ -185,7 +185,7 @@ internal sealed class MathRow
         MathRunProperties properties = run.DeclaredProperties;
         float size = context.SizeOf(run, style);
         var tokens = new List<AtomToken>();
-        AtomSpacing.Tokenize(text, properties.EffectiveNormalText, isFunctionName, _atoms.Count > 0 ? _atoms[^1].Right : null, tokens);
+        AtomSpacing.Tokenize(text, properties.EffectiveNormalText, isFunctionName, _atoms.Count > 0 ? _atoms[^1].Right : null, tokens, context.Calibration.SymbolClassesOfPowerPoint);
 
         // The scene joins the glyphs of one run, which it knows by this object, so that the one that all runs share is not taken.
         RunProperties? format = run.DrawingProperties;

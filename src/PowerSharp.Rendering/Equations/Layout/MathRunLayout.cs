@@ -179,8 +179,8 @@ internal static class MathRunLayout
             style = MathStyle.Plain;
         }
 
-        // The hyphen of a formula is a minus sign (MathML Core section 3.2.1.1; PowerPoint draws it so).
-        return MathAlphanumerics.MapText(text, script, style, convention).Replace('-', Minus);
+        // The hyphen of a formula is a minus sign (MathML Core section 3.2.1.1; PowerPoint draws it so), and in PowerPoint an apostrophe is a prime.
+        return MathAlphanumerics.MapText(text, script, style, convention).Replace('-', Minus).Replace('\'', Prime);
     }
 
     /// <summary>
@@ -198,6 +198,8 @@ internal static class MathRunLayout
     }
 
     private const char Minus = '\u2212';
+
+    private const char Prime = '\u2032';
 
     private static int CountLetters(string text)
     {
@@ -241,9 +243,10 @@ internal static class MathRunLayout
             return (secondary, codePoint);
         }
 
-        if (codePoint == Minus)
+        if (codePoint is Minus or Prime)
         {
-            return primary.TryGetGlyph('-', out _) || secondary is null ? (primary, '-') : (secondary, '-');
+            char plain = codePoint == Minus ? '-' : '\'';
+            return primary.TryGetGlyph(plain, out _) || secondary is null ? (primary, plain) : (secondary, plain);
         }
 
         if (CharUnicodeInfo.GetUnicodeCategory(codePoint) == UnicodeCategory.Format)

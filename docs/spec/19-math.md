@@ -637,7 +637,7 @@ Space inserted between adjacent atoms (rows: left atom; columns: right atom), in
 | Punct | (thin) | (thin) | — | (thin) | (thin) | (thin) | (thin) | (thin) |
 | Inner | (thin) | thin | (medium) | (thick) | (thin) | 0 | (thin) | (thin) |
 
-The table is calibrated against PowerPoint renders in S19.21 (constant `MathSpacing`).
+The table is calibrated against PowerPoint for Windows (T19.21.02, [calibration](../research/math/calibration.md)). Twelve symbols are spaced unlike their class in Unicode, and the layout follows PowerPoint (`MathLayoutCalibration.SymbolClassesOfPowerPoint`): `/`, `\` and U+00D7 are Ord; `*` and U+223A are Bin; `!` and U+203C are Punct; U+223E, U+22B9 and U+2605 are Rel; U+2026 and U+22EF are Inner. An apostrophe is drawn as U+2032.
 
 #### 6.6.3 Letter styles
 
@@ -906,8 +906,8 @@ How the rules decide:
 1. Namespace `PowerSharp.Equations` for the math model. Decides: E01 API review with D-006.
 2. Should new equations store mathematical alphanumeric characters in `m:t`, as PowerPoint does, or plain letters? Proposed default: alphanumeric characters, with an option for plain letters. Decides: E19 after checking how PowerPoint edits both.
 3. Default fallback without `IMathSnapshotService`: `LinearText` (old readers see readable text) or `None` (smaller files). Proposed default: `LinearText`. Decides: owner. Tracked as D-046.
-4. Italic convention for upper-case Greek letters. Proposed default: upright (TeX), calibrated against PowerPoint. Decides: E19 (S19.21).
-5. Inter-atom spacing calibration against PowerPoint (section 6.6.2). Decides: E19 (S19.21) with D-010 reference renders.
+4. Italic convention for upper-case Greek letters. Resolved (T19.21.02): italic, as in PowerPoint ([calibration](../research/math/calibration.md)).
+5. Inter-atom spacing calibration against PowerPoint (section 6.6.2). Resolved (T19.21.02): the table holds, and twelve symbols have another class ([calibration](../research/math/calibration.md)).
 6. MathML 4 is cited only once it is a W3C Recommendation; until then the full profile follows MathML 3.0 Second Edition. Decides: E19 per ADR-0008.
 7. Line breaking of long display equations (FR-MTH-190) in 1.0. Proposed default: P2, after 1.0 unless PowerPoint is shown to wrap. Decides: owner. Tracked as D-047.
 8. LaTeX macro definitions stay unsupported for safety and determinism. Decides: API review.

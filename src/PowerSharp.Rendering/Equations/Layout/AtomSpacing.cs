@@ -82,16 +82,36 @@ internal static class AtomSpacing
     /// <summary>Gets the atom class of one character: its Unicode MathClass mapped by the rule of §6.6.2.</summary>
     /// <param name="codePoint">The code point, 0 to 0x10FFFF; a value outside that range has no class and reads as an ordinary atom.</param>
     /// <param name="fenceOpens">For a character of class F only: <see langword="true"/> when it stands where an opening delimiter does, <see langword="false"/> when it closes.</param>
-    /// <returns>The atom class; never <see cref="MathAtomClass.Inner"/>.</returns>
-    public static MathAtomClass GetCharacterClass(int codePoint, bool fenceOpens = true)
+    /// <param name="asPowerPoint">Whether the few symbols that PowerPoint spaces differently have its class (<see cref="MathLayoutCalibration.SymbolClassesOfPowerPoint"/>).</param>
+    /// <returns>The atom class; <see cref="MathAtomClass.Inner"/> only for the dots of PowerPoint.</returns>
+    public static MathAtomClass GetCharacterClass(int codePoint, bool fenceOpens = true, bool asPowerPoint = false)
     {
         if (codePoint is < 0 or > 0x10FFFF)
         {
             return MathAtomClass.Ord;
         }
 
+        if (asPowerPoint && GetPowerPointClass(codePoint) is { } atomClass)
+        {
+            return atomClass;
+        }
+
         // The hyphen of a formula is a minus sign, which is how it is drawn.
         return MathClass.GetAtomClass(codePoint == '-' ? 0x2212 : codePoint, fenceOpens);
+    }
+
+    // The symbols, of 308, whose spaces between two letters are not those of their class in Unicode (docs/research/math/calibration.md).
+    private static MathAtomClass? GetPowerPointClass(int codePoint)
+    {
+        return codePoint switch
+        {
+            '/' or '\\' or 0x00D7 => MathAtomClass.Ord,
+            '*' or 0x223A => MathAtomClass.Bin,
+            '!' or 0x203C => MathAtomClass.Punct,
+            0x223E or 0x22B9 or 0x2605 => MathAtomClass.Rel,
+            0x2026 or 0x22EF => MathAtomClass.Inner,
+            _ => null,
+        };
     }
 
     /// <summary>
@@ -104,8 +124,9 @@ internal static class AtomSpacing
     /// <param name="isFunctionName"><see langword="true"/> for the text of a function name (<c>m:fName</c>), which is one operator atom; it wins over <paramref name="isNormalText"/>.</param>
     /// <param name="previous">The class of the atom before the first one of the text, or <see langword="null"/> at the start of a zone or argument; it decides whether a fence opens.</param>
     /// <param name="tokens">The list that receives the atoms in text order; it is not cleared.</param>
+    /// <param name="asPowerPoint">See <see cref="GetCharacterClass"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="tokens"/> is <see langword="null"/>.</exception>
-    public static void Tokenize(ReadOnlySpan<char> text, bool isNormalText, bool isFunctionName, MathAtomClass? previous, List<AtomToken> tokens)
+    public static void Tokenize(ReadOnlySpan<char> text, bool isNormalText, bool isFunctionName, MathAtomClass? previous, List<AtomToken> tokens, bool asPowerPoint = false)
     {
         ArgumentNullException.ThrowIfNull(tokens);
         if (text.IsEmpty)
@@ -122,7 +143,7 @@ internal static class AtomSpacing
         int index = 0;
         while (index < text.Length)
         {
-            int length = ReadAtom(text, index, previous, out MathAtomClass atomClass);
+            int length = ReadAtom(text, index, previous, asPowerPoint, out MathAtomClass atomClass);
             tokens.Add(new AtomToken(index, length, atomClass));
             previous = atomClass;
             index += length;
@@ -132,9 +153,10 @@ internal static class AtomSpacing
     /// <summary>Gets the atom class of a run as one atom: the class of its only atom, or ordinary when the run holds several (a sub-formula is an ordinary atom).</summary>
     /// <param name="run">The run.</param>
     /// <param name="fenceOpens">See <see cref="GetCharacterClass"/>.</param>
+    /// <param name="asPowerPoint">See <see cref="GetCharacterClass"/>.</param>
     /// <returns>The atom class; <see cref="MathAtomClass.Ord"/> for an empty run and for a normal-text run.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="run"/> is <see langword="null"/>.</exception>
-    public static MathAtomClass GetRunClass(EquationRun run, bool fenceOpens = true)
+    public static MathAtomClass GetRunClass(EquationRun run, bool fenceOpens = true, bool asPowerPoint = false)
     {
         ArgumentNullException.ThrowIfNull(run);
         string text = run.Text;
@@ -143,7 +165,7 @@ internal static class AtomSpacing
             return MathAtomClass.Ord;
         }
 
-        int length = ReadAtom(text, 0, fenceOpens ? null : MathAtomClass.Ord, out MathAtomClass atomClass);
+        int length = ReadAtom(text, 0, fenceOpens ? null : MathAtomClass.Ord, asPowerPoint, out MathAtomClass atomClass);
         return length == text.Length ? atomClass : MathAtomClass.Ord;
     }
 
@@ -154,6 +176,7 @@ internal static class AtomSpacing
     /// </summary>
     /// <param name="node">The node.</param>
     /// <param name="fenceOpens">See <see cref="GetCharacterClass"/>.</param>
+    /// <param name="asPowerPoint">See <see cref="GetCharacterClass"/>.</param>
     /// <returns>The atom class.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
     /// <remarks>
@@ -162,7 +185,7 @@ internal static class AtomSpacing
     /// A base of several nodes (or none) is a sub-formula and an ordinary atom. Radicals, accents, bars, group characters, boxes, phantoms,
     /// border boxes, equation arrays and preserved nodes are ordinary: chapter 19 §6.6.2 does not list them.
     /// </remarks>
-    public static MathAtomClass GetNodeClass(EquationNode node, bool fenceOpens = true)
+    public static MathAtomClass GetNodeClass(EquationNode node, bool fenceOpens = true, bool asPowerPoint = false)
     {
         ArgumentNullException.ThrowIfNull(node);
         EquationNode current = node;
@@ -180,7 +203,7 @@ internal static class AtomSpacing
 
         return current switch
         {
-            EquationRun run => GetRunClass(run, fenceOpens),
+            EquationRun run => GetRunClass(run, fenceOpens, asPowerPoint),
             EquationFraction or EquationDelimiter or EquationMatrix => MathAtomClass.Inner,
             EquationNary or EquationFunction => MathAtomClass.Op,
             _ => MathAtomClass.Ord,
@@ -294,7 +317,7 @@ internal static class AtomSpacing
     // Reads the atom that starts at start and returns its length in UTF-16 code units: a sequence of digits with an inner decimal point
     // (digit, '.', digit) or one character. A fence is an opening delimiter at the start and after an atom that wants an operand
     // (Bin, Rel, Op, Open, Punct) and a closing one after an operand.
-    private static int ReadAtom(ReadOnlySpan<char> text, int start, MathAtomClass? previous, out MathAtomClass atomClass)
+    private static int ReadAtom(ReadOnlySpan<char> text, int start, MathAtomClass? previous, bool asPowerPoint, out MathAtomClass atomClass)
     {
         Rune.DecodeFromUtf16(text[start..], out Rune rune, out int consumed);
         int end = start + consumed;
@@ -324,7 +347,7 @@ internal static class AtomSpacing
         }
 
         bool fenceOpens = previous is null or MathAtomClass.Bin or MathAtomClass.Rel or MathAtomClass.Op or MathAtomClass.Open or MathAtomClass.Punct;
-        atomClass = GetCharacterClass(rune.Value, fenceOpens);
+        atomClass = GetCharacterClass(rune.Value, fenceOpens, asPowerPoint);
         return consumed;
     }
 

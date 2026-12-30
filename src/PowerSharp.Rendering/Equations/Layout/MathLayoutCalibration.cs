@@ -24,6 +24,7 @@ internal sealed record MathLayoutCalibration
     public static MathLayoutCalibration Standard { get; } = new()
     {
         ItalicConvention = MathItalicConvention.TeX,
+        SymbolClassesOfPowerPoint = false,
         DisplayFractionsKeepSize = false,
         CentersRadicalSigns = false,
         SplitsScriptGap = false,
@@ -54,6 +55,12 @@ internal sealed record MathLayoutCalibration
 
     /// <summary>Gets the italic convention of letters without a style: upper-case Greek letters are italic too.</summary>
     public MathItalicConvention ItalicConvention { get; init; } = MathItalicConvention.Iso;
+
+    /// <summary>
+    /// Gets a value indicating whether the symbols that PowerPoint spaces unlike their class in Unicode have its class: a multiplication sign, a slash and a
+    /// backslash stand as close as letters, an exclamation mark is punctuation, an asterisk is a binary operator, and dots are spaced like a fraction.
+    /// </summary>
+    public bool SymbolClassesOfPowerPoint { get; init; } = true;
 
     /// <summary>Gets a value indicating whether the parts of a fraction in display math keep the size of the fraction at every depth.</summary>
     public bool DisplayFractionsKeepSize { get; init; } = true;

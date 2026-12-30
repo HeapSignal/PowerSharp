@@ -66,7 +66,7 @@ internal static class DelimiterLayout
 
         // One separator serves every place, so that many arguments do not build many assemblies.
         MathPositionedBox? separator = parts.Length > 1 ? Fence(delimiter.EffectiveSeparatorSign) : null;
-        MathAtomClass between = MathLayoutContext.FirstRune(delimiter.EffectiveSeparatorSign) is { } sign ? AtomSpacing.GetCharacterClass(sign.Value) : MathAtomClass.Ord;
+        MathAtomClass between = MathLayoutContext.FirstRune(delimiter.EffectiveSeparatorSign) is { } sign ? AtomSpacing.GetCharacterClass(sign.Value, asPowerPoint: context.Calibration.SymbolClassesOfPowerPoint) : MathAtomClass.Ord;
         between = between is MathAtomClass.Open or MathAtomClass.Close ? MathAtomClass.Ord : between;
         Add(Fence(delimiter.EffectiveBeginCharacter));
         for (int i = 0; i < parts.Length; i++)

@@ -187,6 +187,30 @@ public sealed class AtomSpacingTests
 
     [TestMethod]
     [Requirement("FR-MTH-183")]
+    [DataRow('/', "Ord")]
+    [DataRow('\\', "Ord")]
+    [DataRow('\u00D7', "Ord")]
+    [DataRow('*', "Bin")]
+    [DataRow('\u223A', "Bin")]
+    [DataRow('!', "Punct")]
+    [DataRow('\u203C', "Punct")]
+    [DataRow('\u223E', "Rel")]
+    [DataRow('\u22B9', "Rel")]
+    [DataRow('\u2605', "Rel")]
+    [DataRow('\u2026', "Inner")]
+    [DataRow('\u22EF', "Inner")]
+    public void GetCharacterClass_AsPowerPoint_ChangesTheMeasuredSymbols(char character, string expectedName)
+    {
+        MathAtomClass expected = Enum.Parse<MathAtomClass>(expectedName);
+        Assert.AreEqual(expected, AtomSpacing.GetCharacterClass(character, asPowerPoint: true));
+        Assert.AreNotEqual(expected, AtomSpacing.GetCharacterClass(character));
+        List<AtomToken> tokens = [];
+        AtomSpacing.Tokenize("a" + character, false, false, null, tokens, asPowerPoint: true);
+        Assert.AreEqual(expected, tokens[1].AtomClass);
+    }
+
+    [TestMethod]
+    [Requirement("FR-MTH-183")]
     public void GetCharacterClass_FenceIsOpenOrCloseByPosition()
     {
         Assert.AreEqual(MathAtomClass.Open, AtomSpacing.GetCharacterClass('|', fenceOpens: true));

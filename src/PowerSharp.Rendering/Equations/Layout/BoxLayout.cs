@@ -28,7 +28,7 @@ internal static class BoxLayout
         var row = MathRow.Create(context, box.Base.Nodes, context.StyleOf(box.Base, style, MathStyleRole.Same));
         if (row.Atoms.Count == 1)
         {
-            return IsLoneOperator(box, out MathAtomClass lone) ? MathAtomLayout.Of(row.ToBox(), lone) : row.ToAtom();
+            return IsLoneOperator(context, box, out MathAtomClass lone) ? MathAtomLayout.Of(row.ToBox(), lone) : row.ToAtom();
         }
 
         MathAtomClass emulated = MathAtomClass.Ord;
@@ -117,9 +117,9 @@ internal static class BoxLayout
     }
 
     // A lone operator in a box has no neighbor in the row, which makes a binary operator ordinary there; outside the box it is what it was.
-    private static bool IsLoneOperator(EquationBox box, out MathAtomClass atomClass)
+    private static bool IsLoneOperator(MathLayoutContext context, EquationBox box, out MathAtomClass atomClass)
     {
-        atomClass = box.Base.Nodes.Count == 1 ? AtomSpacing.GetNodeClass(box.Base.Nodes[0]) : MathAtomClass.Ord;
+        atomClass = box.Base.Nodes.Count == 1 ? AtomSpacing.GetNodeClass(box.Base.Nodes[0], asPowerPoint: context.Calibration.SymbolClassesOfPowerPoint) : MathAtomClass.Ord;
         return atomClass == MathAtomClass.Bin;
     }
 

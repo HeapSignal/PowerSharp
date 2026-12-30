@@ -55,7 +55,7 @@ public sealed class MathCalibrationTests
                 double[] ours = Gaps(Crop(deck, shape, actual), actual.Width);
                 string row = $"| {shape.Name} | {Text(theirs)} | {Text(ours)} |";
                 table.Add(row);
-                if (theirs.Length != ours.Length || theirs.Zip(ours, static (a, b) => Math.Abs(a - b)).Any(static difference => difference > Tolerance))
+                if (theirs.Length != ours.Length || theirs.Zip(ours, static (a, b) => Math.Abs(a - b)).Any(static difference => difference > Tolerance + 1e-9))
                 {
                     faults.Add(row);
                 }

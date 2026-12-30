@@ -1158,7 +1158,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.21.02 — Spacing and letter-style calibration
 
-- Status: in-progress (deck, comparison and step for the Windows PC exist since 2026-12-29; missing: the run, docs/dev/windows-tasks.md)
+- Status: done
 - Estimate: M
 - Depends on: T19.21.01
 - Spec: FR-MTH-183, FR-MTH-184
