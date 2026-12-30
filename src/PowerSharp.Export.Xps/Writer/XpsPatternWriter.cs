@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Xml;
+using PowerSharp.Export.Xps.Images;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Paints;
@@ -16,7 +17,8 @@ namespace PowerSharp.Export.Xps.Writer;
 /// <param name="PartName">The part name of the image, for example <c>/Documents/1/Resources/Images/&lt;hash&gt;.png</c> (<see cref="XpsPartNames"/>).</param>
 /// <param name="NaturalWidth">The width of the image in XPS units (1/96 inch) at the resolution it is stored with (spec 28 section 6.5); above zero.</param>
 /// <param name="NaturalHeight">The height of the image in XPS units at the resolution it is stored with; above zero.</param>
-internal readonly record struct XpsImageSource(string PartName, double NaturalWidth, double NaturalHeight);
+/// <param name="Index">The place of the image in the registry when its part is written later. The size in the part, which the encoding decides, then takes the place of the two sizes.</param>
+internal readonly record struct XpsImageSource(string PartName, double NaturalWidth, double NaturalHeight, int? Index = null);
 
 /// <summary>
 /// Hands out the image part of an image resource, the seam of the image registry (T28.08.01): it interns the image (encoding, pass-through, resolution reduction), records that the page
@@ -206,7 +208,9 @@ internal static class XpsPatternWriter
         }
 
         RectangleF crop = image.Crop;
-        string viewbox = Rectangle(crop.X * source.NaturalWidth, crop.Y * source.NaturalHeight, crop.Width * source.NaturalWidth, crop.Height * source.NaturalHeight);
+        string viewbox = source.Index is int index
+            ? XpsImagePlacement.ViewboxToken(index, crop)
+            : Rectangle(crop.X * source.NaturalWidth, crop.Y * source.NaturalHeight, crop.Width * source.NaturalWidth, crop.Height * source.NaturalHeight);
         return new XpsTileBrush("ImageBrush", [.. Attributes(viewbox, TileRectangle(paint)), .. Transform(paint), new("ImageSource", source.PartName)], writeVisual: null);
     }
 

@@ -14,6 +14,8 @@ namespace PowerSharp.Export.Xps.Writer;
 /// <summary>Writes image paints as tiled <c>ImageBrush</c> elements (spec 28 FR-XPS-046, SR-XPS-022).</summary>
 internal static class XpsImagePaintWriter
 {
+    private const double PointsPerUnit = 72d / 96d;
+
     /// <summary>Makes the <c>ImageBrush</c> of an image paint over the bounds of the geometry that it paints (SR-SVG-012 for the grid); null when it paints nothing.</summary>
     public static IXpsBrush? Brush(XpsRendition rendition, ImagePaint paint, ImageResource image, RectangleF geometry, Matrix3x2 current)
     {
@@ -23,8 +25,9 @@ internal static class XpsImagePaintWriter
         }
 
         (double naturalWidth, double naturalHeight) = XpsPatternWriter.NaturalSize(image);
-        double width = naturalWidth * paint.ScaleX;
-        double height = naturalHeight * paint.ScaleY;
+        // The brush is in the space of the page, whose unit is the point; the transform of its canvas makes units of XPS of it.
+        double width = naturalWidth * PointsPerUnit * paint.ScaleX;
+        double height = naturalHeight * PointsPerUnit * paint.ScaleY;
         if (!(width > 0d && height > 0d && double.IsFinite(width) && double.IsFinite(height)))
         {
             return null;

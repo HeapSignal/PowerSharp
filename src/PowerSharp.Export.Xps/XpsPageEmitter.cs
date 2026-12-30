@@ -870,7 +870,13 @@ internal sealed class XpsPageEmitter
         {
             case Route.Solid:
                 PrepareContent();
-                _ = XpsPathWriter.WriteStroke(_page, path, style, Tint(route.Color));
+                if (XpsHairline.NeedsPageSpace(style, CurrentTransform, out Matrix3x2 back))
+                {
+                    _ = XpsPathWriter.WriteStroke(_page, PathTransform.Transform(path, CurrentTransform), style, Tint(route.Color), back);
+                    break;
+                }
+
+                _ = XpsPathWriter.WriteStroke(_page, path, XpsHairline.InSpaceOf(style, CurrentTransform), Tint(route.Color));
                 break;
             case Route.Wedges:
                 {
@@ -896,7 +902,7 @@ internal sealed class XpsPageEmitter
                     if (brush is not null)
                     {
                         PrepareContent();
-                        _ = XpsPathWriter.WriteStroke(_page, path, style, brush);
+                        _ = XpsPathWriter.WriteStroke(_page, path, XpsHairline.InSpaceOf(style, CurrentTransform), brush);
                     }
                     break;
                 }

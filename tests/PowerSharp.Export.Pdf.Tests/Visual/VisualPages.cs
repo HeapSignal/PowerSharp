@@ -120,11 +120,12 @@ internal static partial class VisualPages
 
     /// <summary>Gets the conformance scenes, all of them, and how each is compared; see <see cref="SceneViews"/>.</summary>
     /// <param name="report">Receives the resolution and the reason of the scenes that are not drawn at <see cref="Dpi"/>.</param>
-    public static IEnumerable<(ConformanceSceneInfo Info, SceneView View)> Scenes(ViewerReport report)
+    /// <param name="own">The scenes that a format compares in its own way, or <see langword="null"/>.</param>
+    public static IEnumerable<(ConformanceSceneInfo Info, SceneView View)> Scenes(ViewerReport report, IReadOnlyDictionary<string, SceneView>? own = null)
     {
         foreach (ConformanceSceneInfo info in ConformanceScenes.All)
         {
-            SceneView view = SceneViews.Of(info.Name);
+            SceneView view = own is not null && own.TryGetValue(info.Name, out SceneView special) ? special : SceneViews.Of(info.Name);
             if (view.Dpi != Dpi)
             {
                 string pictures = view.Enlarge == 1 ? string.Empty : FormattableString.Invariant($", pictures of {view.Enlarge} times the pixels");

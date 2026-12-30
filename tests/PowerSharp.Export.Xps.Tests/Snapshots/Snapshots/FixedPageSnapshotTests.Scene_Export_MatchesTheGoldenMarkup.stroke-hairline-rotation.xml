@@ -6,10 +6,10 @@
       <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="0.96582,0.258789,-0.258789,0.96582,23.431396,-17.979492">
-      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.7501"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="0.923828,0.382568,-0.382568,0.923828,36.704346,-24.525146">
-      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.7501"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="0.865967,0.5,-0.5,0.865967,50.718018,-29.281982">
       <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
@@ -18,7 +18,7 @@
       <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="0.707031,0.707031,-0.707031,0.707031,80,-33.136963">
-      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.7501"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="0.608643,0.793457,-0.793457,0.608643,94.767334,-32.169189">
       <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
@@ -27,10 +27,10 @@
       <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="0.382568,0.923828,-0.923828,0.382568,123.295654,-24.525146">
-      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.7501"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="0.258789,0.96582,-0.96582,0.258789,136.568604,-17.979492">
-      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.7501"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="0.130615,0.991455,-0.991455,0.130615,148.873535,-9.757568">
       <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
@@ -42,10 +42,10 @@
       <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="-0.258789,0.96582,-0.96582,-0.258789,177.979492,23.431396">
-      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.7501"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="-0.382568,0.923828,-0.923828,-0.382568,184.525146,36.704346">
-      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.7501"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="-0.5,0.865967,-0.865967,-0.5,189.281982,50.718018">
       <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
@@ -54,7 +54,7 @@
       <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="-0.707031,0.707031,-0.707031,-0.707031,193.136963,80">
-      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.7501"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="-0.793457,0.608643,-0.608643,-0.793457,192.169189,94.767334">
       <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
@@ -63,10 +63,10 @@
       <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="-0.923828,0.382568,-0.382568,-0.923828,184.525146,123.295654">
-      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.7501"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="-0.96582,0.258789,-0.258789,-0.96582,177.979492,136.568604">
-      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>
+      <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.7501"/>
     </ns1:Canvas>
     <ns1:Canvas RenderTransform="-0.991455,0.130615,-0.130615,-0.991455,169.757568,148.873535">
       <ns1:Path Data="F1 M 20,80 L 140,80" Stroke="#1B2A6B" StrokeEndLineCap="Flat" StrokeLineJoin="Miter" StrokeMiterLimit="10" StrokeStartLineCap="Flat" StrokeThickness="0.75"/>

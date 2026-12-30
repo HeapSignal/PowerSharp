@@ -93,7 +93,8 @@ internal static class XpsImagePlacement
         return new XpsImageSource(
             ImageToken(index),
             image.PixelSize.Width * (native ? 96d / dpiX : 1d),
-            image.PixelSize.Height * (native ? 96d / dpiY : 1d));
+            image.PixelSize.Height * (native ? 96d / dpiY : 1d),
+            index);
     }
 
     // The part name and the viewbox are known once every image is encoded; the pages hold these tokens until then.

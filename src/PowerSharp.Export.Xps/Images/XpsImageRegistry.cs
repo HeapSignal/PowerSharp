@@ -200,8 +200,6 @@ internal sealed class XpsImageRegistry(
     {
         int width = Math.Max(1, image.PixelSize.Width);
         int height = Math.Max(1, image.PixelSize.Height);
-        double dpiX = image.DpiX > 0f ? image.DpiX : 96d;
-        double dpiY = image.DpiY > 0f ? image.DpiY : 96d;
         bool tile = rendition.Kind == XpsRenditionKind.Tile;
         double scale = tile ? 1d : Reduction(rendition, width * (double)image.Crop.Width, height * (double)image.Crop.Height);
         PresentationImage? source = presentation.Images.Find(image.Source);
@@ -213,8 +211,10 @@ internal sealed class XpsImageRegistry(
         {
             rendition.Source = source;
             rendition.Format = jpeg ? XpsImageFormat.Jpeg : XpsImageFormat.Png;
-            rendition.NaturalWidth = width * 96d / dpiX;
-            rendition.NaturalHeight = height * 96d / dpiY;
+
+            // A viewer reads the resolution of the file, which a display list may state in another way.
+            rendition.NaturalWidth = width * 96d / (source.Info.DpiX > 0d ? source.Info.DpiX : 96d);
+            rendition.NaturalHeight = height * 96d / (source.Info.DpiY > 0d ? source.Info.DpiY : 96d);
             return;
         }
 

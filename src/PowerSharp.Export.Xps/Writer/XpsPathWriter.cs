@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Numerics;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Colors;
@@ -101,10 +102,11 @@ internal static class XpsPathWriter
     /// <param name="path">The path, in the points of the canvas.</param>
     /// <param name="style">The stroke style.</param>
     /// <param name="color">The color of the stroke.</param>
+    /// <param name="transform">The transform of the element, or <see langword="null"/> when the path is in the space around it.</param>
     /// <returns><see langword="true"/> when an element was written.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="page"/>, <paramref name="path"/> or <paramref name="style"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">A coordinate, a width or a dash length is larger than 1e9 in magnitude.</exception>
-    public static bool WriteStroke(FixedPageWriter page, Path path, StrokeStyle style, ColorF color)
+    public static bool WriteStroke(FixedPageWriter page, Path path, StrokeStyle style, ColorF color, Matrix3x2? transform = null)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(path);
@@ -118,7 +120,13 @@ internal static class XpsPathWriter
         string data = XpsGeometryWriter.Write(path, FillRule.NonZero);
         string stroke = XpsBrushWriter.FormatColor(color);
         XpsStrokeWriter.StrokeAttributes attributes = XpsStrokeWriter.Resolve(style);
+        string? matrix = transform is { } m ? XpsNumberFormat.Matrix(m.M11, m.M12, m.M21, m.M22, m.M31, m.M32) : null;
         page.Xml.WriteStartElement(PathElement, page.Namespace);
+        if (matrix is not null)
+        {
+            page.Xml.WriteAttributeString("RenderTransform", matrix);
+        }
+
         page.Xml.WriteAttributeString("Data", data);
         page.Xml.WriteAttributeString("Stroke", stroke);
         XpsStrokeWriter.WriteAttributes(page.Xml, attributes);

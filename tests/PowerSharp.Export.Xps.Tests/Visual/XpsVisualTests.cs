@@ -29,6 +29,15 @@ namespace PowerSharp.Export.Xps.Tests.Visual;
 [Requirement("TR-XPS-010")]
 public sealed class XpsVisualTests
 {
+    // XPS has no line of one device pixel. FR-XPS-027 writes one pixel at 96 DPI, so this is the resolution at which both sides mean the same width.
+    private static readonly SceneView s_hairline = new(96, 1, "A hairline is written as wide as one pixel at 96 DPI (FR-XPS-027); the rasterizer draws one pixel of any resolution.");
+
+    private static readonly Dictionary<string, SceneView> s_hairlines = new(StringComparer.Ordinal)
+    {
+        ["stroke-hairline-rotation"] = s_hairline,
+        ["stroke-hairline-scale"] = s_hairline,
+    };
+
     // What the tasks T28.04.04, T28.05.01, T28.05.03, T28.06.03, T28.06.04, T28.08.02 and T28.08.03 want to see in a consumer.
     private static readonly string[] s_waiting =
     [
@@ -72,7 +81,7 @@ public sealed class XpsVisualTests
         CancellationToken ct = TestContext.CancellationToken;
         var renderer = XpsConsumerRenderers.Require();
         ViewerReport report = Report("Conformance scenes", variant);
-        foreach ((ConformanceSceneInfo info, SceneView view) in VisualPages.Scenes(report))
+        foreach ((ConformanceSceneInfo info, SceneView view) in VisualPages.Scenes(report, s_hairlines))
         {
             using var blobs = new BlobStore();
             DisplayList scene = VisualPages.Load(info, blobs, view.Enlarge);
@@ -170,7 +179,9 @@ public sealed class XpsVisualTests
         }
 
         using var output = new MemoryStream();
-        var options = new XpsExportOptions { Thumbnail = null, Variant = variant };
+        // Enlarged pictures have far more pixels than the limit of the export; reduced again, they would be compared with ones that are not.
+        XpsImageOptions images = enlarge == 1 ? new XpsImageOptions() : new XpsImageOptions { SufficientResolution = null };
+        var options = new XpsExportOptions { Thumbnail = null, Variant = variant, Images = images };
         _ = XpsExportPipeline.Export(presentation, output, options, variant, extensionMismatch: false, default, _ => scene);
         return output.ToArray();
     }

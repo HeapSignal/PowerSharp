@@ -1,9 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
+using System.Linq;
 using System.Numerics;
 using System.Xml.Linq;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Export.Xps.Tests.Writer;
 
@@ -22,18 +25,21 @@ public sealed class XpsImagePaintWriterTests
         XElement brush = Brush(mode, ImageAlignment.TopLeft, 1f, Matrix3x2.Identity);
 
         Assert.AreEqual(expected, (string?)brush.Attribute("TileMode"));
-        Assert.AreEqual("0,0,20,10", (string?)brush.Attribute("Viewbox"));
+        // A PNG file states whole pixels per metre, so its 96 dpi are 96.012.
+        double[] viewbox = [.. ((string)brush.Attribute("Viewbox")!).Split(',').Select(part => double.Parse(part, CultureInfo.InvariantCulture))];
+        Assert.AreEqual(20d, viewbox[2], 0.01);
+        Assert.AreEqual(10d, viewbox[3], 0.01);
         Assert.AreEqual("Absolute", (string?)brush.Attribute("ViewboxUnits"));
     }
 
     [TestMethod]
-    [DataRow(ImageAlignment.TopLeft, "10,20,40,20")]
-    [DataRow(ImageAlignment.Top, "40,20,40,20")]
-    [DataRow(ImageAlignment.Center, "40,50,40,20")]
-    [DataRow(ImageAlignment.BottomRight, "70,80,40,20")]
+    [DataRow(ImageAlignment.TopLeft, "10,20,30,15")]
+    [DataRow(ImageAlignment.Top, "45,20,30,15")]
+    [DataRow(ImageAlignment.Center, "45,52.5,30,15")]
+    [DataRow(ImageAlignment.BottomRight, "80,85,30,15")]
     public void Viewport_IsTheScaledImageAtItsAlignmentInTheGeometry(ImageAlignment alignment, string expected)
     {
-        // The geometry is 100 x 80 at (10, 20) and the image 20 x 10 units, twice as large.
+        // The geometry is 100 x 80 at (10, 20) points and the image 20 x 10 pixels at 96 dpi, which are 15 x 7.5 points, twice as large.
         XElement brush = Brush(ImageTileMode.Tile, alignment, 2f, Matrix3x2.Identity);
 
         Assert.AreEqual(expected, (string?)brush.Attribute("Viewport"));
@@ -46,7 +52,24 @@ public sealed class XpsImagePaintWriterTests
         XElement brush = Brush(ImageTileMode.Tile, ImageAlignment.TopLeft, 1f, Matrix3x2.CreateTranslation(5f, 7f));
 
         Assert.AreEqual("1,0,0,1,5,7", (string?)brush.Attribute("Transform"));
-        Assert.AreEqual("5,13,20,10", (string?)brush.Attribute("Viewport"));
+        Assert.AreEqual("5,13,15,7.5", (string?)brush.Attribute("Viewport"));
+    }
+
+    [TestMethod]
+    public void Viewbox_OfAPatternFollowsTheResolutionOfTheFile()
+    {
+        // The list states 72 dpi and the file 96: a viewer reads the file, in which 20 pixels are 20 units.
+        XElement brush = XpsTestExport.Run((builder, presentation) =>
+        {
+            ImageId image = builder.AddImage(XpsTestExport.Image(presentation, XpsTestExport.Picture(20, 10, jpeg: false, 96d), 20, 10, jpeg: false, 72f));
+            XpsTestExport.Fill(builder, PatternPaint.FromImage(image, new RectangleF(0f, 0f, 16f, 8f)), 10f, 20f, 100f, 80f);
+        }).One("ImageBrush");
+
+        // A PNG file states whole pixels per metre, so its 96 dpi are 96.012.
+        double[] viewbox = [.. ((string)brush.Attribute("Viewbox")!).Split(',').Select(part => double.Parse(part, CultureInfo.InvariantCulture))];
+        Assert.AreEqual(20d, viewbox[2], 0.01);
+        Assert.AreEqual(10d, viewbox[3], 0.01);
+        Assert.AreEqual("0,0,16,8", (string?)brush.Attribute("Viewport"));
     }
 
     private static XElement Brush(ImageTileMode mode, ImageAlignment alignment, float scale, Matrix3x2 transform)

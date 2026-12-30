@@ -3,17 +3,17 @@
     <ns1:Path Data="F1 M 0,0 L 180,0 L 180,60 L 0,60 Z" Fill="#FFFFFF"/>
     <ns1:Path Data="F1 M 4,4 L 56,4 L 56,56 L 4,56 Z">
       <ns1:Path.Fill>
-        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/4d1416b64d75607aded571d952676a15.png" TileMode="Tile" Viewbox="0,0,42.6667,32" ViewboxUnits="Absolute" Viewport="0,0,16,12" ViewportUnits="Absolute"/>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/4d1416b64d75607aded571d952676a15.png" TileMode="Tile" Viewbox="0,0,32,24" ViewboxUnits="Absolute" Viewport="0,0,16,12" ViewportUnits="Absolute"/>
       </ns1:Path.Fill>
     </ns1:Path>
     <ns1:Path Data="F1 M 64,4 L 116,4 L 116,56 L 64,56 Z">
       <ns1:Path.Fill>
-        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/4d1416b64d75607aded571d952676a15.png" TileMode="Tile" Viewbox="0,0,42.6667,32" ViewboxUnits="Absolute" Viewport="5,5,24,18" ViewportUnits="Absolute"/>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/4d1416b64d75607aded571d952676a15.png" TileMode="Tile" Viewbox="0,0,32,24" ViewboxUnits="Absolute" Viewport="5,5,24,18" ViewportUnits="Absolute"/>
       </ns1:Path.Fill>
     </ns1:Path>
     <ns1:Path Data="F1 M 124,4 L 176,4 L 176,56 L 124,56 Z">
       <ns1:Path.Fill>
-        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/4d1416b64d75607aded571d952676a15.png" TileMode="Tile" Transform="0.699951,0.399902,-0.399902,0.699951,0,0" Viewbox="0,0,42.6667,32" ViewboxUnits="Absolute" Viewport="0,0,32,24" ViewportUnits="Absolute"/>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/4d1416b64d75607aded571d952676a15.png" TileMode="Tile" Transform="0.699951,0.399902,-0.399902,0.699951,0,0" Viewbox="0,0,32,24" ViewboxUnits="Absolute" Viewport="0,0,32,24" ViewportUnits="Absolute"/>
       </ns1:Path.Fill>
     </ns1:Path>
   </ns1:Canvas>
