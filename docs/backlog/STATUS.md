@@ -29,7 +29,7 @@
 | [E23](E23-odp-io.md) | OpenDocument presentation I/O | 26 | 124 | 118 | 1 | 0 | 200.3 |
 | [E24](E24-scene-construction.md) | Scene construction and page layouts | 29 | 163 | 148 | 6 | 0 | 251.8 |
 | [E25](E25-raster-backend.md) | Managed raster backend and image outputs | 22 | 123 | 114 | 2 | 0 | 172 |
-| [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 85 | 2 | 0 | 180 |
+| [E26](E26-native-core.md) | Rust native rendering core | 19 | 114 | 85 | 3 | 0 | 180 |
 | [E27](E27-pdf-export.md) | PDF export | 26 | 146 | 139 | 1 | 0 | 210.3 |
 | [E28](E28-xps-export.md) | XPS export | 14 | 50 | 45 | 0 | 0 | 58.5 |
 | [E29](E29-svg-emf-export.md) | SVG and EMF export | 18 | 61 | 60 | 0 | 0 | 83.5 |
@@ -44,7 +44,7 @@
 | [E39](E39-ai-services-mcp.md) | AI services and MCP server | 23 | 116 | 105 | 4 | 0 | 150.5 |
 | [E40](E40-enhancements.md) | Enhancements beyond parity | 40 | 220 | 214 | 0 | 0 | 330 |
 | [E41](E41-agent-host-web-app.md) | Agent host, protocol adapters and web app | 18 | 150 | 141 | 2 | 0 | 253 |
-| **Total** | | 929 | 4885 | 4541 | 73 | 1 | 7162.5 |
+| **Total** | | 929 | 4885 | 4541 | 74 | 1 | 7162.5 |
 
 Requirements defined in the spec: 8866.
 
