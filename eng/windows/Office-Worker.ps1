@@ -3,7 +3,7 @@
 #
 # A job: id, op, and what the op needs. seconds is the limit of the job, when it differs from that of the call.
 #   open      file, slides (optional): opens the file read-only with OpenAndRepair off, so that a file that needs a repair is refused. refuse = true: it has to be refused.
-#   pictures  file, out, width, kind (slides or notes), only (numbers of slides, optional): slide<n>.png for each page
+#   pictures  file, out, width, kind (slides or notes), only (numbers of slides, optional): slide<n>.png for each page. average = 4: drawn four times as large, and each pixel is the mean of 16
 #   save      file, out, format: saves a copy in a format of PpSaveAsFileType, without personal information
 #   pdf       file, out, handout (a PpPrintOutputType, optional), order (1: down, 2: across)
 #   print     file, out, color (a PpPrintColorType: 2 gray scale, 3 black and white): prints the slides into a PDF with the printer "Microsoft Print to PDF" of Windows
@@ -42,6 +42,63 @@ function Close-Deck($Deck) {
     $Deck.Close()
 }
 
+# PowerPoint moves lines and edges to whole pixels of the picture that it draws, so a reference is drawn larger and made smaller here.
+function Export-Page($Page, [string] $Path, [int] $Width, [int] $Height, [int] $Average) {
+    if ($Average -le 1) { $Page.Export($Path, 'PNG', $Width, $Height); return }
+    if (-not ('PowerSharpKit.Picture' -as [type])) {
+        Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
+using System;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
+namespace PowerSharpKit
+{
+    public static class Picture
+    {
+        // The mean of each block of by x by pixels, rounded to the nearest value. The pages of PowerPoint are opaque.
+        public static void Reduce(string source, string target, int width, int height, int by)
+        {
+            using (var large = new Bitmap(source))
+            using (var small = new Bitmap(width, height, PixelFormat.Format24bppRgb))
+            {
+                if (large.Width != width * by || large.Height != height * by) { throw new InvalidOperationException("The picture has " + large.Width + " x " + large.Height + " pixels."); }
+                BitmapData from = large.LockBits(new Rectangle(0, 0, large.Width, large.Height), ImageLockMode.ReadOnly, PixelFormat.Format24bppRgb);
+                BitmapData to = small.LockBits(new Rectangle(0, 0, width, height), ImageLockMode.WriteOnly, PixelFormat.Format24bppRgb);
+                var row = new byte[from.Stride];
+                var line = new byte[to.Stride];
+                var sums = new int[width * 3];
+                int count = by * by;
+                for (int y = 0; y < height; y++)
+                {
+                    Array.Clear(sums, 0, sums.Length);
+                    for (int j = 0; j < by; j++)
+                    {
+                        Marshal.Copy(IntPtr.Add(from.Scan0, ((y * by) + j) * from.Stride), row, 0, row.Length);
+                        for (int x = 0, at = 0; x < width; x++)
+                        {
+                            for (int i = 0; i < by; i++, at += 3) { sums[3 * x] += row[at]; sums[(3 * x) + 1] += row[at + 1]; sums[(3 * x) + 2] += row[at + 2]; }
+                        }
+                    }
+                    for (int k = 0; k < sums.Length; k++) { line[k] = (byte)((sums[k] + (count / 2)) / count); }
+                    Marshal.Copy(line, 0, IntPtr.Add(to.Scan0, y * to.Stride), line.Length);
+                }
+                large.UnlockBits(from);
+                small.UnlockBits(to);
+                small.Save(target, ImageFormat.Png);
+            }
+        }
+    }
+}
+'@
+    }
+    $large = "$Path.large.png"
+    try {
+        $Page.Export($large, 'PNG', $Width * $Average, $Height * $Average)
+        [PowerSharpKit.Picture]::Reduce($large, $Path, $Width, $Height, $Average)
+    }
+    finally { Remove-Item -LiteralPath $large -Force -ErrorAction SilentlyContinue }
+}
+
 function Invoke-Job($Job) {
     $result = [ordered]@{ id = $Job.id; outcome = 'ok' }
     switch ($Job.op) {
@@ -73,7 +130,7 @@ function Invoke-Job($Job) {
                 foreach ($slide in $deck.Slides) {
                     if ($only.Count -and $only -notcontains $slide.SlideIndex) { continue }
                     $page = if ($notes) { $slide.NotesPage } else { $slide }
-                    $page.Export((Join-Path $Job.out "slide$($slide.SlideIndex).png"), 'PNG', $width, $height)
+                    Export-Page $page (Join-Path $Job.out "slide$($slide.SlideIndex).png") $width $height ([int] (Get-Member2 $Job 'average' 1))
                 }
                 $result.pages = [int] $deck.Slides.Count
             }

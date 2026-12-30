@@ -27,7 +27,7 @@ foreach ($layout in 'default', 'orgChart1', 'hierarchy2', 'process1', 'cycle2') 
     $definition = $null
     foreach ($one in $app.SmartArtLayouts) { if ($one.Id.EndsWith("/layout/$layout", [StringComparison]::OrdinalIgnoreCase)) { $definition = $one } }
     if (-not $definition) { "$layout is not in this PowerPoint"; continue }
-    $deck = $app.Presentations.Add(0)
+    $deck = $app.Presentations.Add(-1)   # with a window: without one, PowerPoint has no list of layouts, colors and styles
     foreach ($name in $edits.Keys) {
         $slide = $deck.Slides.Add($deck.Slides.Count + 1, 12)
         $smart = $slide.Shapes.AddSmartArt($definition, 80, 60, 560, 400).SmartArt

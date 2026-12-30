@@ -73,7 +73,8 @@ internal static class PowerPointInterop
         File.WriteAllText(jobsPath, JsonSerializer.Serialize(jobs.Select(static j => new { file = j.File, password = j.Password })), new UTF8Encoding(false));
 
         string text = Run("open-encrypted-in-powerpoint.ps1", reportPath, jobsPath, reportPath);
-        using var report = JsonDocument.Parse(File.ReadAllBytes(reportPath));
+        // Windows PowerShell 5.1 writes UTF-8 with a byte order mark, which the parser of bytes refuses.
+        using var report = JsonDocument.Parse(File.ReadAllText(reportPath));
         var results = new List<PowerPointOpenResult>();
         foreach (JsonElement item in report.RootElement.EnumerateArray())
         {

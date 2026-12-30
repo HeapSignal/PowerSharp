@@ -26,7 +26,7 @@ function Save-Deck($deck, [string] $name, $list) {
 foreach ($layout in 'default', 'orgChart1') {
     foreach ($kind in 'colors', 'quickstyles') {
         $collection = if ($kind -eq 'colors') { $app.SmartArtColors } else { $app.SmartArtQuickStyles }
-        $deck = $app.Presentations.Add(0)
+        $deck = $app.Presentations.Add(-1)   # with a window: without one, PowerPoint has no list of layouts, colors and styles
         $deck.PageSetup.SlideWidth = 960; $deck.PageSetup.SlideHeight = 540
         $list = @()
         foreach ($style in $collection) {
@@ -43,7 +43,7 @@ foreach ($layout in 'default', 'orgChart1') {
 foreach ($layout in 'pictureOrgChart', 'radial2', 'radial5', 'RadialCluster', 'hierarchy4', 'hierarchy5', 'hierarchy6') {
     $definition = Find-One $app.SmartArtLayouts "/layout/$layout"
     if (-not $definition) { "$layout is not in this PowerPoint"; continue }
-    $deck = $app.Presentations.Add(0)
+    $deck = $app.Presentations.Add(-1)   # with a window: without one, PowerPoint has no list of layouts, colors and styles
     $deck.PageSetup.SlideWidth = 960; $deck.PageSetup.SlideHeight = 540
     $list = @()
     # A flat list of n nodes, then a root with n children of which the first has two of its own.

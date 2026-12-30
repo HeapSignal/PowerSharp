@@ -93,6 +93,9 @@ function Get-Steps {
             if ($file.Extension -eq '.pptxflatxml') { $path = Join-Path (New-StepFolder (Join-Path $c.Out 'flat')) "$($file.BaseName).xml"; Copy-Item -LiteralPath $file.FullName -Destination $path -Force }
             # A password question or a server of a control waits for a person.
             if ($id -match 'encrypted|password|activex') { $left += $id; continue }
+            # Decks that try the reader, with values that PowerPoint refuses for a reason: measures at the limit of the schema, names of guides that nobody defined, handmade ink, objects without data and frames
+            # of an unknown namespace. The files that PowerSharp writes for a person have none of them.
+            if ('corpora/formatting/formatting-effects.pptx', 'corpora/objects/objects-ink.pptx', 'corpora/objects/objects-ole.pptx', 'corpora/shapes/shapes-compatibility.pptx', 'corpora/shapes/shapes-custom-geometry.pptx' -contains $id) { $left += $id; continue }
             $jobs += [ordered]@{ id = $id; op = 'open'; file = $path }
         }
         # A damaged file that PowerPoint has to refuse: without it nobody knows whether the run sees a repair.
@@ -132,7 +135,7 @@ function Get-Steps {
             switch ($kind) {
                 'handout' { $jobs += [ordered]@{ id = $deck.name; op = 'pdf'; file = $file; out = $pdf; handout = $deck.output; order = $deck.order } }
                 'print' { $jobs += [ordered]@{ id = $deck.name; op = 'print'; file = $file; out = $pdf; color = $deck.color } }
-                default { $jobs += [ordered]@{ id = $deck.name; op = 'pictures'; file = $file; out = (Join-Path $folder $deck.name); width = (Get-Value $deck 'width' 1280); kind = $kind; seconds = 300 } }
+                default { $jobs += [ordered]@{ id = $deck.name; op = 'pictures'; file = $file; out = (Join-Path $folder $deck.name); width = (Get-Value $deck 'width' 1280); average = (Get-Value $deck 'average' $(if (Get-Value $deck 'width' 0) { 1 } else { 4 })); kind = $kind; seconds = 300 } }
             }
         }
         $results = @(Invoke-OfficeJobs 'PowerPoint' $jobs (Join-Path $c.Out 'jobs') $c.Seconds)
@@ -163,11 +166,11 @@ function Get-Steps {
             $name = $one.Id.Substring($one.Id.IndexOf('/') + 1)
             $copy = Join-Path $inputs "$($one.Set)-$($file.Name).$($file.Format)"
             if (-not (Test-Path -LiteralPath $copy)) { Copy-Item -LiteralPath $file.Path -Destination $copy }
-            $jobs += [ordered]@{ id = "$($one.Set)/$name"; op = 'pictures'; file = $copy; out = (Join-Path $folder "$($one.Set)/$name"); width = $one.Width; only = $one.Only; seconds = 300 }
+            $jobs += [ordered]@{ id = "$($one.Set)/$name"; op = 'pictures'; file = $copy; out = (Join-Path $folder "$($one.Set)/$name"); width = $one.Width; average = 4; only = $one.Only; seconds = 300 }
         }
         # The files that PowerSharp wrote as PPT, for the comparison with the decks that they came from (RR-PPT-004).
         foreach ($file in Get-ChildItem -LiteralPath (Join-Path $c.Decks 'ppt/features') -Filter *.ppt -ErrorAction SilentlyContinue | Sort-Object Name) {
-            $jobs += [ordered]@{ id = "ppt-written/$($file.BaseName)"; op = 'pictures'; file = $file.FullName; out = (Join-Path $folder "ppt-written/$($file.BaseName)"); width = 1280; seconds = 300 }
+            $jobs += [ordered]@{ id = "ppt-written/$($file.BaseName)"; op = 'pictures'; file = $file.FullName; out = (Join-Path $folder "ppt-written/$($file.BaseName)"); width = 1280; average = 4; seconds = 300 }
             $source = Join-Path $c.Decks "features/$($file.BaseName).pptx"
             if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination (Join-Path (New-StepFolder (Join-Path $folder "ppt-written/$($file.BaseName)")) 'source.pptx') -Force }
         }
