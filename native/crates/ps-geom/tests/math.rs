@@ -187,6 +187,15 @@ fn fnv(hash: u64, value: f64) -> u64 {
     })
 }
 
+/// The value, a NaN as the quiet one: a 32-bit x86 process of the generator makes a signaling NaN quiet when a method returns it.
+fn quiet(value: f64) -> f64 {
+    if value.is_nan() {
+        f64::from_bits(value.to_bits() | (1 << 51))
+    } else {
+        value
+    }
+}
+
 fn fixture(name: &str) -> String {
     let directory = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/fixtures/kernels/");
     std::fs::read_to_string(format!("{directory}{name}")).unwrap()
@@ -230,7 +239,7 @@ fn every_case_is_bit_exact() {
                 None => (function.input)(&mut sequence),
             };
             for &value in &input[..function.arity] {
-                inputs = fnv(inputs, value);
+                inputs = fnv(inputs, quiet(value));
             }
             outputs = fnv(outputs, (function.kernel)(input));
             if (i + 1) % CASES_PER_BLOCK == 0 {

@@ -1,11 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using PowerSharp.AgentInterface;
 
 namespace PowerSharp.Agents;
@@ -16,7 +16,8 @@ namespace PowerSharp.Agents;
 /// </summary>
 internal static class ChangeSummaryWriter
 {
-    private static readonly FrozenDictionary<string, ChangeKind> s_kinds = new Dictionary<ChangeKind, string>
+    // Made at the first use, so that the type initializer stays cheap (NFR-NFR-134).
+    private static Dictionary<string, ChangeKind> Kinds => LazyInitializer.EnsureInitialized(ref field, static () => new Dictionary<ChangeKind, string>
     {
         [ChangeKind.SlidesAdded] = "addSlide duplicateSlide buildSlide importSlides startDeck",
         [ChangeKind.SlidesDeleted] = "deleteSlide",
@@ -44,29 +45,7 @@ internal static class ChangeSummaryWriter
         [ChangeKind.Comments] = "addComment editComment deleteComment replyToComment resolveComment convertComments",
         [ChangeKind.Settings] = "setSlideSize resizeSlides setProperties setPresentationSettings setSlideShowSettings setViewProperties setFirstSlideNumber setHeaderFooter setLanguage"
             + " setTags addCustomShow updateCustomShow deleteCustomShow",
-    }.SelectMany(static item => item.Value.Split(' ').Select(name => KeyValuePair.Create(name, item.Key))).ToFrozenDictionary(StringComparer.Ordinal);
-
-    private static readonly FrozenDictionary<ChangeKind, string> s_words = new Dictionary<ChangeKind, string>
-    {
-        [ChangeKind.Other] = "changed the deck",
-        [ChangeKind.SlidesAdded] = "added slides",
-        [ChangeKind.SlidesDeleted] = "deleted slides",
-        [ChangeKind.SlidesMoved] = "moved slides",
-        [ChangeKind.SlidesHidden] = "hid or showed slides",
-        [ChangeKind.Text] = "changed text",
-        [ChangeKind.Notes] = "changed notes",
-        [ChangeKind.AltText] = "changed alternative text",
-        [ChangeKind.Arrangement] = "moved or resized elements",
-        [ChangeKind.ElementsAdded] = "added elements",
-        [ChangeKind.ElementsDeleted] = "deleted elements",
-        [ChangeKind.Tables] = "changed tables",
-        [ChangeKind.Charts] = "changed charts",
-        [ChangeKind.Formatting] = "changed formatting",
-        [ChangeKind.Design] = "changed the design",
-        [ChangeKind.Animation] = "changed animations",
-        [ChangeKind.Comments] = "changed comments",
-        [ChangeKind.Settings] = "changed settings of the deck",
-    }.ToFrozenDictionary();
+    }.SelectMany(static item => item.Value.Split(' ').Select(name => KeyValuePair.Create(name, item.Key))).ToDictionary(StringComparer.Ordinal));
 
     // The members of operations that name a slide, or something on one.
     private static readonly string[] s_targets = ["target", "targets", "slide", "slides", "shape", "shapes", "after", "before"];
@@ -88,7 +67,7 @@ internal static class ChangeSummaryWriter
                 return ([ChangeKind.Restored], string.Create(CultureInfo.InvariantCulture, $"Restored snapshot {number}."), [], number);
             }
 
-            _ = kinds.Add(name is not null && s_kinds.TryGetValue(name, out ChangeKind kind) ? kind : ChangeKind.Other);
+            _ = kinds.Add(name is not null && Kinds.TryGetValue(name, out ChangeKind kind) ? kind : ChangeKind.Other);
             foreach (string member in s_targets)
             {
                 if (operation.TryGetProperty(member, out JsonElement value))
@@ -103,7 +82,7 @@ internal static class ChangeSummaryWriter
             _ = kinds.Add(ChangeKind.Other);
         }
 
-        string text = string.Join(", ", kinds.Select(static kind => s_words[kind]));
+        string text = string.Join(", ", kinds.Select(Words));
         return ([.. kinds], char.ToUpperInvariant(text[0]) + text[1..] + ".", slides, null);
     }
 
@@ -131,5 +110,30 @@ internal static class ChangeSummaryWriter
                 slides.Add(slide);
             }
         }
+    }
+
+    private static string Words(ChangeKind kind)
+    {
+        return kind switch
+        {
+            ChangeKind.SlidesAdded => "added slides",
+            ChangeKind.SlidesDeleted => "deleted slides",
+            ChangeKind.SlidesMoved => "moved slides",
+            ChangeKind.SlidesHidden => "hid or showed slides",
+            ChangeKind.Text => "changed text",
+            ChangeKind.Notes => "changed notes",
+            ChangeKind.AltText => "changed alternative text",
+            ChangeKind.Arrangement => "moved or resized elements",
+            ChangeKind.ElementsAdded => "added elements",
+            ChangeKind.ElementsDeleted => "deleted elements",
+            ChangeKind.Tables => "changed tables",
+            ChangeKind.Charts => "changed charts",
+            ChangeKind.Formatting => "changed formatting",
+            ChangeKind.Design => "changed the design",
+            ChangeKind.Animation => "changed animations",
+            ChangeKind.Comments => "changed comments",
+            ChangeKind.Settings => "changed settings of the deck",
+            _ => "changed the deck",
+        };
     }
 }

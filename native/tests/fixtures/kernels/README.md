@@ -47,7 +47,7 @@ One entry per line, LF line ends:
 ```
 
 A case id is `<kernel>.<number>`. Numbers are the IEEE 754 bit patterns of `f64` values as 16 hexadecimal digits. A checksum
-is FNV-1a 64 over the eight bytes (lowest first) of every value of the block. A failing block `sin.7` is cases 7,000 to 7,999:
+is FNV-1a 64 over the eight bytes (lowest first) of every value of the block; an input that is a signaling NaN counts as the quiet one, since x86 changes it. A failing block `sin.7` is cases 7,000 to 7,999:
 a different input checksum means the two generators differ, a different output checksum means the kernels do.
 
 `flatten.txt` and `flatten.sums` use 8 hexadecimal digits for `f32` values. A curve is the coordinates of its points; the ids

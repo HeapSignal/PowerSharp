@@ -809,13 +809,18 @@ public sealed class UnitParsingTests
         // Warm up so that JIT and static initialization are not measured.
         Exercise();
 
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++)
+        // The runtime allocates once more when it replaces code by a faster version, so the round with the least counts; an allocation of the parser is in each of them.
+        long allocated = long.MaxValue;
+        for (int round = 0; round < 5 && allocated > 0; round++)
         {
-            Exercise();
-        }
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++)
+            {
+                Exercise();
+            }
 
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            allocated = Math.Min(allocated, GC.GetAllocatedBytesForCurrentThread() - before);
+        }
 
         Assert.AreEqual(0L, allocated);
 

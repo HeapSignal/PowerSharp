@@ -73,7 +73,7 @@ internal static partial class KernelFixtureWriter
                 cases.Append(CultureInfo.InvariantCulture, $"{name}.{i} {Hex(x)} => {Hex(result)}\n");
             }
 
-            inputs = Fnv(inputs, x);
+            inputs = Fnv(inputs, InputBits(x));
             outputs = Fnv(outputs, result);
             EndBlock(sums, name, i, ref inputs, ref outputs);
         }
@@ -93,7 +93,7 @@ internal static partial class KernelFixtureWriter
                 cases.Append(CultureInfo.InvariantCulture, $"{name}.{i} {Hex(x)} {Hex(y)} => {Hex(result)}\n");
             }
 
-            inputs = Fnv(Fnv(inputs, x), y);
+            inputs = Fnv(Fnv(inputs, InputBits(x)), InputBits(y));
             outputs = Fnv(outputs, result);
             EndBlock(sums, name, i, ref inputs, ref outputs);
         }
@@ -115,6 +115,12 @@ internal static partial class KernelFixtureWriter
     private static ulong Fnv(ulong hash, double value)
     {
         return Fnv(hash, BitConverter.DoubleToUInt64Bits(value));
+    }
+
+    /// <summary>The bits of an input, a NaN as the quiet one: a 32-bit x86 process makes a signaling NaN quiet when a method returns it.</summary>
+    private static ulong InputBits(double value)
+    {
+        return BitConverter.DoubleToUInt64Bits(value) | (double.IsNaN(value) ? 0x0008_0000_0000_0000UL : 0UL);
     }
 
     private static ulong Fnv(ulong hash, ulong bits)

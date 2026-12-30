@@ -119,6 +119,7 @@ internal static class ProcessRunner
     /// <summary>Runs <c>dotnet</c> with <paramref name="arguments"/>.</summary>
     public static ProcessResult Dotnet(IEnumerable<string> arguments, string workingDirectory, IReadOnlyDictionary<string, string?>? environment = null, int timeoutSeconds = 600)
     {
-        return Run("dotnet", arguments, workingDirectory, environment, timeoutSeconds);
+        // On Windows "dotnet" is first looked for beside the program that runs, and the x86 runtime that runs the tests of the 32-bit leg has no SDK.
+        return Run(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } host ? host : "dotnet", arguments, workingDirectory, environment, timeoutSeconds);
     }
 }

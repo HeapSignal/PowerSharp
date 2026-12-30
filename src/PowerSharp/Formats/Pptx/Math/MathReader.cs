@@ -5,6 +5,7 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Equations;
@@ -105,7 +106,7 @@ internal static class MathReader
     private const string RunName = "r";
     private const string ValueName = "val";
 
-    private static readonly MceOptions s_defaultOptions = WithMathNamespaces(PptxUnderstoodNamespaces.MceOptions);
+    private static MceOptions DefaultOptions => LazyInitializer.EnsureInitialized(ref field, static () => WithMathNamespaces(PptxUnderstoodNamespaces.MceOptions));
 
     /// <summary>
     /// Reads an <c>a14:m</c> element that a reader kept as XML into the inline item of the paragraph: an <see cref="EquationItem"/> that holds the math and the element, or
@@ -141,7 +142,7 @@ internal static class MathReader
             throw new ArgumentException("The payload must hold the XML of an a14:m element, not " + element + ".", nameof(element));
         }
 
-        MceOptions options = ReferenceEquals(context.Mce, PptxUnderstoodNamespaces.MceOptions) ? s_defaultOptions : WithMathNamespaces(context.Mce);
+        MceOptions options = ReferenceEquals(context.Mce, PptxUnderstoodNamespaces.MceOptions) ? DefaultOptions : WithMathNamespaces(context.Mce);
         PptxReadContext payloadContext = context.WithMce(options);
         MathContent? content = null;
         MathReadOutcome outcome = MathReadOutcome.OtherContent;

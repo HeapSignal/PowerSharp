@@ -41,6 +41,8 @@ GitHub has few arm64 Macs, and it cancels a job that gets none within about 50 m
 
 Such a Mac has 3 processors and 7 GB of memory. A job that uses all of it ends with "The hosted runner lost communication with the server", without results or annotations. So `Build.cs test --ci` stops the build servers before the tests, and on a Mac `DOTNET_GCHighMemPercent` makes the garbage collector give memory back earlier. When the job is lost again, look for the test project that takes the most memory first.
 
+The tests of the leg `win-x86` run in a 32-bit process, which has 4 GB of addresses. There the same variable counts them, so the collector gives memory back from 2 GB on; `DOTNET_GCHeapHardLimit` does nothing in such a process.
+
 The job `determinism` compares the RIDs that left hashes and fails for one that left none. Its first line tells the two apart: `not compared, because the test job of the RID left no hashes: osx-arm64; the outputs of linux-arm64, linux-x64, win-x64 are the same` means that only the job `test` of that RID needs a look.
 
 ## Why a run failed
