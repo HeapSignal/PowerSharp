@@ -115,8 +115,8 @@ internal static class OutputShapeBuilder
             return null;
         }
 
-        // PowerPoint draws only connectors of a transition of their own.
-        if (item.Algorithm == AlgorithmType.Connector && !(item.Instance.Context.IsTransition && item.Instance.PresentationOf.Contains(item.Instance.Context)))
+        // PowerPoint draws only connectors of a transition of their own, and those that name both of their ends (Windows 16.0.20729, Vertical Curved List and Segmented Cycle).
+        if (item.Algorithm == AlgorithmType.Connector && !ConnectorAlgorithm.NamesBothEnds(item) && !(item.Instance.Context.IsTransition && item.Instance.PresentationOf.Contains(item.Instance.Context)))
         {
             return null;
         }
@@ -149,12 +149,13 @@ internal static class OutputShapeBuilder
         // Before it means in the presentation tree, also where chOrder draws the shapes the other way round (macOS 16.118.1, Labeled Hierarchy).
         foreach (OutputShape hidden in shapes.Where(static shape => shape.HidesGeometry && shape.Item.Algorithm == AlgorithmType.Text).OrderByDescending(static shape => shape.Item.Index).ToArray())
         {
+            // The last one before it, and without one the first after it (Windows 16.0.20729, Bending Picture Accent List and Segmented Process).
             int best = -1;
             for (int i = 0; i < shapes.Count; i++)
             {
                 OutputShape shape = shapes[i];
                 if (!shape.HidesGeometry && shape.TextItem is null && shape.Item.Algorithm == AlgorithmType.Space
-                    && shape.Item.Index < hidden.Item.Index && (best < 0 || shape.Item.Index > shapes[best].Item.Index)
+                    && (best < 0 || IsNearer(shape.Item.Index, shapes[best].Item.Index, hidden.Item.Index))
                     && shape.Item.Instance.PresentationOf.SequenceEqual(hidden.Item.Instance.PresentationOf))
                 {
                     best = i;
@@ -177,6 +178,11 @@ internal static class OutputShapeBuilder
                 TextFrame = hidden.TextFrame is { } frame ? frame with { Rotation = Angle.FromDegrees(((turn % 360) + 360) % 360) } : null,
             };
             _ = shapes.RemoveAll(shape => ReferenceEquals(shape, hidden));
+        }
+
+        static bool IsNearer(int index, int other, int hidden)
+        {
+            return index < hidden ? other > hidden || index > other : other > hidden && index < other;
         }
     }
 

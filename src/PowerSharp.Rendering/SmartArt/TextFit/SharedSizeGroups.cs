@@ -120,7 +120,12 @@ internal static class SharedSizeGroups
 
         ConstraintType type = group.Constraint.ReferenceType;
         double size = type == ConstraintType.Height ? drawn.Height : drawn.Width;
-        bool isFollowing = solver.Store.TryGetFitted(group.Targets[0], group.Constraint.Type, out double known);
+
+        // The containers that both are in scale the target too, so their part does not count (Windows 16.0.20729, Process List and the arrows between shapes).
+        LayoutItem first = group.Targets[0];
+        double scale = GetSharedScale(group.Declarer, reference, first, type == ConstraintType.Height);
+        size = scale > 0 && double.IsFinite(scale) ? size / scale : size;
+        bool isFollowing = solver.Store.TryGetFitted(first, group.Constraint.Type, out double known);
         if (size >= solver.Get(reference, type) - LayoutPass.Tolerance)
         {
             // A smaller text can give the item its whole size back.
@@ -140,6 +145,20 @@ internal static class SharedSizeGroups
 
         SetFollowed(solver, group, value);
         return true;
+    }
+
+    // How much the containers around both of two items scaled them, below the item whose constraint connects the two.
+    private static double GetSharedScale(LayoutItem declarer, LayoutItem one, LayoutItem other, bool isHeight)
+    {
+        List<LayoutItem> first = PathTo(one);
+        List<LayoutItem> second = PathTo(other);
+        int i = 1;
+        while (i < first.Count && i < second.Count && first[i] == second[i])
+        {
+            i++;
+        }
+
+        return i >= second.Count ? 1 : isHeight ? second[i].ScaleY / declarer.ScaleY : second[i].ScaleX / declarer.ScaleX;
     }
 
     // Whether an item comes earlier in the presentation tree than another one.

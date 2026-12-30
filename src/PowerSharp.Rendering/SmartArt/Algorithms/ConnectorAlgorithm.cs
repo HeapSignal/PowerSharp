@@ -122,6 +122,13 @@ internal static class ConnectorAlgorithm
     {
         // PowerPoint connects what shows data and has a shape; connectors count themselves.
         LayoutItem connector = placed[index].Block.Item;
+        ConnectorTarget? source = FindNamed(connector, ParameterId.SourceNode, placed, index, -1, isRing);
+        ConnectorTarget? destination = FindNamed(connector, ParameterId.DestinationNode, placed, index, 1, isRing);
+        if (source is { } start && destination is { } finish)
+        {
+            return (start, finish);
+        }
+
         if (!IsStop(placed[index]))
         {
             return null;
@@ -136,7 +143,7 @@ internal static class ConnectorAlgorithm
             (from, to) = family;
         }
 
-        return (FindNamed(connector, ParameterId.SourceNode, placed, index, -1, isRing) ?? from, FindNamed(connector, ParameterId.DestinationNode, placed, index, 1, isRing) ?? to);
+        return (source ?? from, destination ?? to);
 
         static bool IsStop(PlacedBlock block)
         {
@@ -187,7 +194,30 @@ internal static class ConnectorAlgorithm
             }
         }
 
-        return !isRing && Neighbor(placed, index, step, isRing: false) is { } neighbor ? Find(neighbor, name) : null;
+        return isRing ? null
+            : Neighbor(placed, index, step, isRing: false) is { } neighbor && Find(neighbor, name) is { } next ? next
+            : FindSibling(placed, name, index, step) ?? FindSibling(placed, name, index, -step);
+    }
+
+    // The nearest child of the same container with a name, on one side of the connector. A composite can have both ends before or after the connector (Windows
+    // 16.0.20729, Gear and Segmented Cycle).
+    private static ConnectorTarget? FindSibling(PlacedBlock[] placed, string name, int index, int step)
+    {
+        for (int i = index + step; i >= 0 && i < placed.Length; i += step)
+        {
+            if (string.Equals(placed[i].Block.Item.Name, name, StringComparison.Ordinal))
+            {
+                return Target(placed[i]);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Whether a connector names the shapes at both of its ends. It is drawn then whatever it presents.</summary>
+    internal static bool NamesBothEnds(LayoutItem connector)
+    {
+        return Name(connector, ParameterId.SourceNode) is { Length: > 0 } && Name(connector, ParameterId.DestinationNode) is { Length: > 0 };
     }
 
     private static ConnectorTarget Target(PlacedBlock block)
