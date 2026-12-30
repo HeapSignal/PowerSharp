@@ -23,6 +23,7 @@ $names = @{ PowerPoint = 'POWERPNT'; Excel = 'EXCEL' }
 $app = $null
 $programId = 0
 $programStart = ''
+$excelIsReady = $false
 
 function Get-Member2($Object, [string] $Name, $Default) {
     if ($Object.PSObject.Properties.Name -contains $Name) { return $Object.$Name }
@@ -124,8 +125,16 @@ function Invoke-Job($Job) {
             finally { Close-Deck $deck }
         }
         'book' {
-            try { $book = $app.Workbooks.Open($Job.file, 0, $true, [Type]::Missing, [Type]::Missing, [Type]::Missing, $true, [Type]::Missing, [Type]::Missing, $false, $false, [Type]::Missing, $false, $false, 0) }
-            catch { $result.outcome = 'refused'; $result.error = $_.Exception.Message; return $result }
+            # Excel refuses every file in its first seconds, so a refusal counts only when a file was opened before, or after 20 seconds.
+            $book = $null
+            for ($try = 0; -not $book; $try++) {
+                try { $book = $app.Workbooks.Open($Job.file, 0, $true, [Type]::Missing, [Type]::Missing, [Type]::Missing, $true, [Type]::Missing, [Type]::Missing, $false, $false, [Type]::Missing, $false, $false, 0) }
+                catch {
+                    if ($script:excelIsReady -or $try -ge 40) { $result.outcome = 'refused'; $result.error = $_.Exception.Message; return $result }
+                    Start-Sleep -Milliseconds 500
+                }
+            }
+            $script:excelIsReady = $true
             try { $result.sheets = [int] $book.Worksheets.Count } finally { $book.Close($false) }
         }
         'script' {

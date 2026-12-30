@@ -111,6 +111,21 @@ function Stop-OwnProcess([int] $Id, [string] $StartedAt) {
     $true
 }
 
+# Windows starts a PowerPoint again that ended with an error: without a file on its command line and seconds later. It would keep the next one from starting. One that a person has open is older than the job.
+function Stop-RestartedPowerPoint([DateTime] $Since) {
+    if ($env:OS -ne 'Windows_NT') { return }
+    $crash = @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000; StartTime = $Since.ToLocalTime() } -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'POWERPNT\.EXE' })
+    if ($crash.Count -eq 0) { return }
+    $crashed = ($crash | Sort-Object TimeCreated | Select-Object -Last 1).TimeCreated
+    for ($i = 0; $i -lt 20; $i++) {
+        foreach ($process in @(Get-Process -Name POWERPNT -ErrorAction SilentlyContinue)) {
+            $line = [string] (Get-CimInstance Win32_Process -Filter "ProcessId = $($process.Id)" -ErrorAction SilentlyContinue).CommandLine
+            if ($process.StartTime -ge $crashed.AddSeconds(-5) -and $process.StartTime -le $crashed.AddSeconds(30) -and $line -match 'POWERPNT\.EXE"?\s*$') { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue; return }
+        }
+        Start-Sleep -Milliseconds 500
+    }
+}
+
 function Get-StartText($Process) { $Process.StartTime.ToUniversalTime().ToString('o') }
 
 # A date from JSON: PowerShell 7 makes a DateTime of it and 5.1 leaves the text.
@@ -161,6 +176,7 @@ function Invoke-OfficeJobs([string] $Program, [object[]] $Jobs, [string] $Folder
         try { $last = Read-JsonFile $state } catch { }
         if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue; $null = $process.WaitForExit(10000) }
         if ($last -and $last.programId) { $null = Stop-OwnProcess ([int] $last.programId) (ConvertTo-StartText $last.programStart) }
+        if ($Program -eq 'PowerPoint') { Stop-RestartedPowerPoint $since }
         $after = @{}
         foreach ($result in Read-JsonLines $log) { $after[[string] $result.id] = $true }
         if ($last -and $last.id -and -not $after.ContainsKey([string] $last.id)) {
