@@ -15,7 +15,7 @@ public sealed class WindowsObservationTests
 {
     /// <summary>Segmented Process and the arrows between shapes: a length with <c>op="equ"</c> shrinks once with the flow that both items are in, not twice.</summary>
     [TestMethod]
-    [Requirement("FR-SMA-194")]
+    [Requirement("FR-SMA-154")]
     public void EqualLength_ShrinksOnceWithTheFlowOfBoth()
     {
         // 100 and 150 mm in 100 mm, of which up to 0.3 mm can stay free.
@@ -75,5 +75,110 @@ public sealed class WindowsObservationTests
             // From the right side of the first shape to the left side of the second.
             Assert.Contains(" 80 ", lines[0]);
         }
+    }
+
+    /// <summary>Vertical Box List: a container with the height INF is as high as its content.</summary>
+    [TestMethod]
+    [Requirement("FR-SMA-153")]
+    public void InfiniteHeight_IsThatOfTheContent()
+    {
+        string[] shapes = TestDiagram.Lay(
+            """
+            <layoutNode name="root"><alg type="lin"><param type="linDir" val="fromT"/></alg><constrLst><constr type="w" for="ch" val="20"/><constr type="h" for="ch" forName="row" val="INF"/>
+            <constr type="h" for="des" forName="a" val="30"/><constr type="h" for="ch" forName="b" val="10"/></constrLst>
+            <layoutNode name="row"><alg type="lin"/><layoutNode name="a"><alg type="sp"/><shape type="rect"/><constrLst><constr type="w" val="20"/></constrLst></layoutNode></layoutNode>
+            <layoutNode name="b"><alg type="sp"/><shape type="rect"/></layoutNode></layoutNode>
+            """,
+            1);
+
+        Assert.AreEqual("a 70 30 20 30|b 70 60 20 10", string.Join('|', shapes));
+    }
+
+    /// <summary>Vertical Box List and Accent Process: a length that follows a font size keeps to it, whatever a bound says that refers to an item further down.</summary>
+    [TestMethod]
+    [Requirement("FR-SMA-154")]
+    [DataRow("refType=\"primFontSz\" refFor=\"ch\" refForName=\"a\"", 40)]
+    [DataRow("val=\"40\"", 10)]
+    public void LengthOfAFontSize_IsNotBoundByAnItemBelow(string height, double expected)
+    {
+        string[] shapes = TestDiagram.Lay(
+            $"""
+            <layoutNode name="root"><alg type="composite"/><constrLst><constr type="w" for="ch" val="20"/><constr type="primFontSz" for="ch" forName="a" val="40"/><constr type="h" for="ch" forName="a" val="20"/>
+            <constr type="h" for="ch" forName="b" {height}/><constr type="h" for="ch" forName="b" refType="h" refFor="des" refForName="a" op="lte" fact="0.5"/></constrLst>
+            <layoutNode name="a"><alg type="sp"/><shape type="rect"/></layoutNode><layoutNode name="b"><alg type="sp"/><shape type="rect"/></layoutNode></layoutNode>
+            """,
+            1);
+
+        Assert.EndsWith(FormattableString.Invariant($" 20 {expected}"), shapes[1]);
+    }
+
+    /// <summary>Target List and Vertical Picture List: a circle whose height is equal to its width stays round when the box cuts its height. A plain reference does not hold it.</summary>
+    [TestMethod]
+    [Requirement("FR-SMA-154")]
+    [DataRow("op=\"equ\"", "a 30 0 100 100")]
+    [DataRow("", "a 20 0 120 100")]
+    public void EqualSides_AreCutTogether(string op, string expected)
+    {
+        string[] shapes = TestDiagram.Lay(
+            $"""
+            <layoutNode name="root"><alg type="composite"/><constrLst><constr type="w" for="ch" val="120"/><constr type="h" for="ch" refType="w" refFor="ch" refForName="a" {op}/></constrLst>
+            <layoutNode name="a"><alg type="sp"/><shape type="rect"/></layoutNode></layoutNode>
+            """,
+            1);
+
+        Assert.AreEqual(expected, string.Join('|', shapes));
+    }
+
+    /// <summary>Horizontal Picture List: two sides that bound each other are both as long as the shorter one.</summary>
+    [TestMethod]
+    [Requirement("FR-SMA-155")]
+    [DataRow(60, 30)]
+    [DataRow(30, 60)]
+    public void SidesThatBoundEachOther_AreBothTheShorter(double width, double height)
+    {
+        using var diagram = new TestDiagram(
+            $"""
+            <layoutNode name="root"><alg type="composite"/><constrLst><constr type="w" for="ch" val="{width}"/><constr type="h" for="ch" val="{height}"/>
+            <constr type="h" for="ch" refType="w" refFor="ch" refForName="a" op="lte"/><constr type="w" for="ch" refType="h" refFor="ch" refForName="a" op="lte"/></constrLst>
+            <layoutNode name="a"><alg type="sp"/><shape type="rect"/></layoutNode></layoutNode>
+            """,
+            TestDiagram.Nodes(1));
+
+        Assert.AreEqual("a 65 35 30 30", string.Join('|', diagram.Lay()));
+        Assert.AreEqual(string.Empty, diagram.Codes);
+    }
+
+    /// <summary>Vertical Picture List and Alternating Flow: a row that shrinks counts what is in a composite, not the box that the content leaves free.</summary>
+    [TestMethod]
+    [Requirement("FR-SMA-171")]
+    public void ShrinkingRow_CountsTheContentOfAComposite()
+    {
+        // 2 x 60 + 40 mm of content in 100 mm; the boxes are 100 mm high each.
+        string[] shapes = TestDiagram.Lay(
+            """
+            <layoutNode name="root"><alg type="lin"><param type="linDir" val="fromT"/></alg><constrLst><constr type="w" for="ch" val="50"/><constr type="h" for="ch" forName="box" val="100"/>
+            <constr type="h" for="ch" forName="gap" val="40"/></constrLst>
+            <forEach axis="ch" ptType="node"><layoutNode name="box"><alg type="composite"/><constrLst><constr type="h" for="ch" refType="w" op="equ" fact="1.2"/><constr type="h" for="ch" refType="h" op="lte"/></constrLst>
+            <layoutNode name="a"><alg type="sp"/><shape type="rect"/></layoutNode></layoutNode>
+            <forEach axis="followSib" ptType="sibTrans" cnt="1"><layoutNode name="gap"><alg type="sp"/><shape/></layoutNode></forEach></forEach></layoutNode>
+            """,
+            2);
+
+        Assert.AreEqual("a 55 0 50 37.5|a 55 62.5 50 37.5", string.Join('|', shapes));
+    }
+
+    /// <summary>Basic Pyramid: a level in a container gets its trapezoid also when no node has text beside the pyramid.</summary>
+    [TestMethod]
+    [Requirement("FR-SMA-174")]
+    public void PyramidLevel_InAContainerHasItsPartWithoutAccents()
+    {
+        string[] shapes = TestDiagram.Lay(
+            """
+            <layoutNode name="root"><alg type="pyra"><param type="linDir" val="fromB"/><param type="txDir" val="fromT"/><param type="pyraAcctPos" val="aft"/><param type="pyraLvlNode" val="level"/><param type="pyraAcctBkgdNode" val="back"/></alg><constrLst><constr type="pyraAcctRatio" val="0"/></constrLst>
+            <forEach axis="ch" ptType="node"><layoutNode name="part"><alg type="composite"/><layoutNode name="level"><alg type="sp"/><shape type="trapezoid"/></layoutNode></layoutNode></forEach></layoutNode>
+            """,
+            2);
+
+        Assert.AreEqual("level 40 0 80 50|level 0 50 160 50", string.Join('|', shapes));
     }
 }

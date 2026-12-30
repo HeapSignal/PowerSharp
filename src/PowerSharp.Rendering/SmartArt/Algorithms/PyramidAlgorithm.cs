@@ -52,6 +52,7 @@ internal static class PyramidAlgorithm
         double from = 0;
         for (int i = 0; i < levels.Length; i++)
         {
+            // Without accents the level of a container still has its part of the pyramid (Windows 16.0.20729, Basic Pyramid).
             int index = firstAtTop ? i : levels.Length - 1 - i;
             double size = heights[index] * shrink;
             double near = height > 0 ? from / height : 0;
@@ -60,10 +61,11 @@ internal static class PyramidAlgorithm
             double inset = width * (far - near) / 2;
             double x = pyramidLeft + ((width - levelWidth) / 2);
             double shorter = Math.Min(levelWidth, size);
+            bool hasParts = hasAccents || levels[index].Children.Any(accents.IsLevel);
             var level = new Level(levelWidth, size, shorter > 0 ? inset / shorter : 0, pointsDown);
-            placed[index] = new PlacedBlock(ArrangeLevel(pass, levels[index], slot, level, probe, hasAccents ? accents : null, x, whole, inset), left + (hasAccents ? 0 : x), top + from)
+            placed[index] = new PlacedBlock(ArrangeLevel(pass, levels[index], slot, level, probe, hasParts ? accents : null, hasAccents ? x : 0, hasAccents ? whole : levelWidth, inset), left + (hasAccents ? 0 : x), top + from)
             {
-                Rotation = pointsDown && !hasAccents && levels[index].Algorithm is AlgorithmType.Text or AlgorithmType.Space ? 180 : 0,
+                Rotation = pointsDown && !hasParts && levels[index].Algorithm is AlgorithmType.Text or AlgorithmType.Space ? 180 : 0,
             };
             from += size;
         }
@@ -146,6 +148,11 @@ internal static class PyramidAlgorithm
 
     private sealed record Accents(string? Level, string? Background, string? Text, bool IsBefore, bool IsStacked, bool IsUsed)
     {
+        internal bool IsLevel(LayoutItem part)
+        {
+            return !string.IsNullOrEmpty(Level) && string.Equals(part.Name, Level, StringComparison.Ordinal);
+        }
+
         internal static Accents Of(LayoutItem item)
         {
             string? level = Name(ParameterId.PyramidLevelNode);

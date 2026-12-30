@@ -24,7 +24,8 @@ internal sealed class ConstraintSolver
     // Deeper chains of references count as cycles, so that a hostile definition cannot use up the stack.
     private const int MaxChain = 200;
 
-    private readonly HashSet<(int Item, ConstraintType Type)> _open = [];
+    // The values that are being computed, with how many others were before them.
+    private readonly Dictionary<(int Item, ConstraintType Type), int> _open = [];
     private readonly Dictionary<ConstraintBinding, LayoutItem?> _references = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<ConstraintBinding, (ConstraintBinding Binding, int Depth)> _declared = new(ReferenceEqualityComparer.Instance);
     private readonly List<ConstraintBinding> _groups = [];
@@ -34,6 +35,9 @@ internal sealed class ConstraintSolver
     private Dictionary<LayoutItem, List<ConstraintBinding>>? _followersOf;
     private readonly long _limit;
     private long _evaluations;
+
+    // The outermost open value whose bound was left out, so that what lies between it and here is not the final value.
+    private int _provisional = int.MaxValue;
 
     /// <summary>Creates a solver for a presentation tree.</summary>
     /// <param name="root">The root.</param>
@@ -144,7 +148,21 @@ internal sealed class ConstraintSolver
     /// <summary>Whether a constraint, a rule or the parent sets a value.</summary>
     internal bool IsSet(LayoutItem item, ConstraintType type)
     {
-        return Store.TryGetReplaced(item, type, out _) || Store.FindAssignment(item, type) is not null;
+        return Store.TryGetReplaced(item, type, out _) || (Store.FindAssignment(item, type) is { } assignment && !IsOpen(assignment.Constraint));
+    }
+
+    // A length that follows a font size keeps to it: a bound that refers to an item further down or to a value of the definition does not hold for it, one that refers
+    // to another length of the item itself does (Windows 16.0.20729, Vertical Box List, Accent Process and Continuous Arrow Process).
+    private static bool IsLeftOut(ConstraintBinding bound, ConstraintBinding? assignment)
+    {
+        return assignment is not null && !IsFontSize(bound.Constraint.Type) && IsFontSize(assignment.Constraint.ReferenceType)
+            && (bound.Constraint.ReferenceFor == ConstraintRelationship.Descendant || bound.Constraint.ReferenceType is >= ConstraintType.UserA and <= ConstraintType.UserZ);
+    }
+
+    // val="INF" gives an item all the room there is, so its size is that of its content (Windows 16.0.20729, Vertical Box List).
+    private static bool IsOpen(Constraint constraint)
+    {
+        return constraint.ReferenceType == ConstraintType.None && IsLength(constraint.Type) && double.IsPositiveInfinity(constraint.Value);
     }
 
     /// <summary>Gives an item its size while it is laid out, or takes it away with NaN.</summary>
@@ -184,7 +202,7 @@ internal sealed class ConstraintSolver
             return 0;
         }
 
-        if (_open.Count >= MaxChain || !_open.Add((item.Index, type)))
+        if (_open.Count >= MaxChain || !_open.TryAdd((item.Index, type), _open.Count))
         {
             HadCycle = true;
             return GetDefault(item, type, inCycle: true);
@@ -200,7 +218,12 @@ internal sealed class ConstraintSolver
             _ = _open.Remove((item.Index, type));
         }
 
-        Store.Remember(item, type, value);
+        if (_provisional >= _open.Count)
+        {
+            _provisional = int.MaxValue;
+            Store.Remember(item, type, value);
+        }
+
         return value;
     }
 
@@ -270,19 +293,25 @@ internal sealed class ConstraintSolver
 
     private double Compute(LayoutItem item, ConstraintType type)
     {
+        ConstraintBinding? assignment = Store.FindAssignment(item, type);
         double value = Store.TryGetReplaced(item, type, out double replaced) ? replaced
-            : Store.FindAssignment(item, type) is { } assignment ? Evaluate(assignment, item)
+            : assignment is not null && !IsOpen(assignment.Constraint) ? Evaluate(assignment, item)
             : GetDefault(item, type, inCycle: false);
         foreach (ConstraintBinding bound in Store.GetBounds(item, type))
         {
             // PowerPoint leaves out a bound that refers to a name that no item has.
-            if (!HasReference(bound))
+            if (!HasReference(bound) || IsLeftOut(bound, assignment) || IsMutual(bound))
             {
                 continue;
             }
 
             double limit = Evaluate(bound, item);
             value = bound.Constraint.Operator == BoolOperator.LessThanOrEqual ? Math.Min(value, limit) : Math.Max(value, limit);
+        }
+
+        if (IsLength(type) && item.Parent is { Algorithm: AlgorithmType.Composite } container)
+        {
+            value = Math.Min(value, GetGreatestTogether(item, container, type, assignment));
         }
 
         if (Store.TryGetShared(item, type, out double shared))
@@ -308,6 +337,39 @@ internal sealed class ConstraintSolver
             : _declared.TryGetValue(binding, out (ConstraintBinding Binding, int Depth) declared) && FindReference(binding) is null
                 ? LayoutUnits.Bound(LayoutUnits.Bound(constraint.Factor) * Evaluate(declared.Binding, target))
             : LayoutUnits.Bound(constraint.Value);
+    }
+
+    // Two lengths that bound each other are both the smaller one: each sees the other without the bound by itself (Windows 16.0.20729, Horizontal Picture List).
+    private bool IsMutual(ConstraintBinding bound)
+    {
+        if (bound.Constraint.ReferenceType == ConstraintType.None || FindReference(bound) is not { } reference || !_open.TryGetValue((reference.Index, bound.Constraint.ReferenceType), out int depth))
+        {
+            return false;
+        }
+
+        _provisional = Math.Min(_provisional, depth);
+        return true;
+    }
+
+    // A height that is equal to the width of the same item (op="equ"), or the other way round, keeps to it when the box of a composite cuts one of them: a circle stays round
+    // (Windows 16.0.20729, Target List and Vertical Picture List).
+    private double GetGreatestTogether(LayoutItem item, LayoutItem container, ConstraintType type, ConstraintBinding? assignment)
+    {
+        ConstraintType other = type == ConstraintType.Width ? ConstraintType.Height : ConstraintType.Width;
+        return assignment is not null && IsEqualTo(assignment, item, other) ? GetRoom(type)
+            : Store.FindAssignment(item, other) is { } equal && IsEqualTo(equal, item, type) ? GetRoom(other) / equal.Constraint.Factor
+            : double.PositiveInfinity;
+
+        // A container without a size of its own is as large as its content and cuts nothing.
+        double GetRoom(ConstraintType size)
+        {
+            return container.Parent is null || IsSet(container, size) ? Get(container, size) : double.PositiveInfinity;
+        }
+    }
+
+    private bool IsEqualTo(ConstraintBinding binding, LayoutItem item, ConstraintType type)
+    {
+        return binding.Constraint is { Operator: BoolOperator.Equal, Factor: > 0 } constraint && constraint.ReferenceType == type && FindReference(binding) == item;
     }
 
     private bool HasReference(ConstraintBinding binding)

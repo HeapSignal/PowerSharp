@@ -78,6 +78,9 @@ internal static class LinearAlgorithm
                     : block.GrewHigher || pass.Solver.Store.TryGetShared(child, ConstraintType.Height, out _);
                 // A container without a length of its own is as long as what is in it, and shrinks from there.
                 grew |= isContainer && !isUniform && !pass.Solver.IsSet(child, isRow ? ConstraintType.Width : ConstraintType.Height);
+
+                // So is a composite whose content does not fill its box: what is in it counts, and not the box (Windows 16.0.20729, Vertical Picture List and Alternating Flow).
+                grew |= isContainer && !isUniform && child.Algorithm == AlgorithmType.Composite && (isRow ? block.Width : block.Height) is var filled && filled > 0 && filled < (isRow ? width : height) - LayoutPass.FitTolerance;
                 grown[i] = !grew ? 0 : isRow ? block.Width : block.Height;
             }
 
