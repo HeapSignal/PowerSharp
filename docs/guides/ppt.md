@@ -80,7 +80,7 @@ foreach (ConversionLoss loss in report.Losses)
 
 ## PowerPoint 95
 
-Files of PowerPoint 95 and older are recognized and refused (`PS2218`). `PowerPoint95Handling.ReadBestEffort` is declared and not implemented.
+Files of PowerPoint 95 and older are recognized and refused (`PS2218`). `PowerPoint95Handling.ReadBestEffort` changes nothing: these files are not read.
 
 ## Loss table
 
